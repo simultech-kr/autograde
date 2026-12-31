@@ -15,16 +15,29 @@ export type PracticePackage = {
 
 // R10.41 adds five notices without changing the course script or its CSP.
 // Only the public lesson varies in length. Match both reviewed ranges.
-const prefixSize = 14991;
 const afterLesson = new TextEncoder().encode('],"worker":');
 const shells = [
+  // R10.49.33 disables editing during loading. Both HTML controls and the
+  // boot script changed. The previous prefix and suffix must still travel together.
+  {prefix:"2120c5841c059b99b9f44842255cd754aa10b21fe6b8c79849ffe6e32fdfde31", prefixSize:15069,
+   suffix:"a6df4515bec72f5d068e53e563c3a3285bd41d35f125a13eadcf5281f6ca07c9", size:18271440},
+  // R10.49.20 adds explicit student save confirmation. Keep previous versions
+  // paired with their own CSP prefix so a rolling server upgrade is safe.
+  {prefix:"c83eb1926e7887af59d4055353d372b5a3539aa384717a91b9e4daa81973aa4e",
+   suffix:"8cc400b43b165507be52561e21efa7111d710fc5acc864e6cfc9372cf8b37fe9", size:18271349},
+  // Guarded offline drafts and a fresh interpreter for every public example.
+  {prefix:"fdb39624845f031eba88a0998a3dadcd132d19704151e1b46a2d6c8c502c1493",
+   suffix:"4502384b2ade9cdf75317cd46ed3a3db347817d35a700f2c4903c7b0fbd16904", size:18267666},
+  {prefix:"1a645c8e1526bce11742081a5545f126398414b398e34fb6d8443e3e9e283b0a",
+   suffix:"93287fc44a804565f4baee0bcff683a9a98a23669105ce14a22664677d3e8ba3", size:18265929},
   {prefix:"8b0b13669c76887202c3dd82a0b37cef5f5d1427b781839b44ab62133a91cb78",
    suffix:"165485336486cc4c3c1d3cd7a1bbc4f22e2bd6da2b86639c7c28ab12f5f82310", size:18265524},
   {prefix:"8b0b13669c76887202c3dd82a0b37cef5f5d1427b781839b44ab62133a91cb78",
    suffix:"58faeb3399acbbdea19da099cc0767432047e86089c85f02276bfff5c45a25b4", size:18241803},
   {prefix:"84dec42a46c2c165690a2e508a4a5cc4c765df44351d558051bef30cb4f733cb",
    suffix:"a99a3451c4d35ae150e8483688583d31bdffbfe3767c37489aa7c4f3eb78e141", size:18241304},
-];
+].map(shell => ({...shell, prefixSize: shell.prefixSize ?? 14991}));
+const prefixSizes = new Set(shells.map(shell => shell.prefixSize));
 const maxLessonBytes = 640 * 1024;
 const pageName = new TextEncoder().encode("Autograde-Python-Lab.html");
 const localSize = 30 + pageName.length, directorySize = 46 + pageName.length;
@@ -53,7 +66,7 @@ function member(bytes: Uint8Array<ArrayBuffer>) {
     pageName.every((b,i) => bytes[dir+46+i] === b));
   const size = long(22);
   // Includes worst-case escaping of the public text, source and five cases.
-  check(shells.some(shell => size > prefixSize + shell.size && size <= prefixSize + shell.size + maxLessonBytes));
+  check(shells.some(shell => size > shell.prefixSize + shell.size && size <= shell.prefixSize + shell.size + maxLessonBytes));
   return {raw:bytes.subarray(localSize,dir), size, crc:long(14)};
 }
 
@@ -137,20 +150,22 @@ export async function decodePracticePackage(blob: Blob, signal: AbortSignal): Pr
     const compressed = new Uint8Array(await blob.arrayBuffer());
     signal.throwIfAborted();
     const page = await unpack(compressed,signal);
-    const prefix = await digest(page.subarray(0,prefixSize));
+    const prefixes = new Map<number,string>();
+    for (const size of prefixSizes) prefixes.set(size, await digest(page.subarray(0,size)));
     signal.throwIfAborted();
     // The JSON array must end directly before the pinned suffix. A comma
     // in a title or the code cannot select a different unverified suffix.
     const shell = shells.find(item => {
       const boundary = page.length - item.size;
-      return item.prefix === prefix && boundary > prefixSize && boundary <= prefixSize + maxLessonBytes &&
+      return item.prefix === prefixes.get(item.prefixSize) && boundary > item.prefixSize &&
+        boundary <= item.prefixSize + maxLessonBytes &&
         afterLesson.every((b, i) => page[boundary - 1 + i] === b);
     });
     check(shell);
     const end = page.length - shell.size;
     const suffix = page.subarray(end);
     const utf8 = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true});
-    const lesson = publicLesson(utf8.decode(page.subarray(prefixSize,end)));
+    const lesson = publicLesson(utf8.decode(page.subarray(shell.prefixSize,end)));
     check(await digest(suffix) === shell.suffix);
     signal.throwIfAborted();
     // The pinned suffix begins with ,"worker":… and ends its data block

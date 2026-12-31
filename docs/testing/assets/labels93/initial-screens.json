@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 473446484,
+  "validated": {
+    "catalog_controls": "4493ab105aea5b38943b56fa1fb1a92fb85ae4cb8d64569a033ac9ab483a7fe8",
+    "portal_admin_navigation": "8f5e5abe7f3203709c050ecd03d3886ec75d28d7809c5888c80c2bd93e11c13f",
+    "portal_menu_fit": "fdfbf3a08eed0ff5f3959830a0fe0ab0548625f0d317257a8d94c9562630293b",
+    "portal_menu_loading": "5672134c45e87cac0e896f6f2cb18958e62e3bac937f46b0c729adfa6920159e",
+    "portal_navigation": "30a6244bf8e7ec4bb1359d30a2fa889f1634045f33b4bbc2c1ef633f1867518e",
+    "portal_navigation_archived": "f32c81007d247e8d354de8eb942d76b53e8aebaa7f2bb3a7dc7d71e5cc493cee",
+    "student_attempts_next": "10ef40531aae50ffbcebd532e8517424f73fcb8466b780eb1a64e75c1b183589",
+    "student_handoff": "448292ff5833b83e0a5275f0a04a0f93a3c30fd89c828469711324bd4ed5a945",
+    "student_navigation_return": "c61c1b6fa791d732ab7371de1985ecdafaa6d363f8928b4273f5dada2b29f384",
+    "student_records": "a8afd66e917dfd26fe11b319036ec90f824e4aea5f5641c9d8f443fa5eedc77f"
+  },
+  "web_sha256": "c23f654ca26119f0d175485ed7aa3f79abc316d3d3697a54c2e6c5450936f3bb"
+}

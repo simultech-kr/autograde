@@ -1,0 +1,86 @@
+{
+  "browser": {
+    "chrome": "159.0.8154.113",
+    "compact_bytes_removed": {
+      "google-macos-arm64": 113678204,
+      "google-ubuntu-amd64": 117268908,
+      "google-ubuntu-arm64": 115010490,
+      "standard-macos-arm64": 112614840,
+      "standard-ubuntu-amd64": 116205546,
+      "standard-ubuntu-arm64": 113947260
+    },
+    "errors": 0,
+    "external_requests": 0,
+    "images": {
+      "verify-1366-light.png": "b9c331040c72570c6dcde537c9ee53efced5bec1f4b63be9d5eb3fc9ab8f0f7f",
+      "verify-375-dark.png": "8398adf52e476d1dc917831aa42a778404225cabf9c1ac373c26a9a9abfeda18"
+    },
+    "keyboard": true,
+    "offline": true,
+    "outcomes": {
+      "missing_file": true,
+      "missing_proof": true,
+      "no_unsigned_fallback": true,
+      "profile_invalidates_selection": true,
+      "repair_single_file": true,
+      "reset_during_read": true,
+      "same_size_change": true,
+      "truncated": true,
+      "wrong_fingerprint": true,
+      "wrong_name": true,
+      "wrong_signature": true
+    },
+    "signed_profiles": 6,
+    "signed_replacement": true,
+    "signed_update": true,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "views": 10,
+    "widths": [
+      320,
+      375,
+      768,
+      1024,
+      1366
+    ]
+  },
+  "cli": {
+    "inputs_unchanged": true,
+    "isolated_processes": true,
+    "no_receipt_or_copy": true,
+    "outcomes": {
+      "continuity": 1,
+      "files_matched": 6,
+      "previous": 2,
+      "replacement": 1,
+      "runtime": 1,
+      "signature": 4,
+      "update": 4,
+      "usage": 30,
+      "verified": 5
+    },
+    "passed": true,
+    "production_approved": false,
+    "scratch_removed": true,
+    "synthetic_signer": true,
+    "temporary_file_bytes": 113934301,
+    "tests": 54
+  },
+  "passed": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "release": "R10.49.63",
+  "scratch_removed": true,
+  "sha256": {
+    "Autograde-Receive.pyz": "4609f4f439fbeb4e7709af4b88fb2c7b9d5917dacdb0fd28a54ffa1bc005b7c5",
+    "Autograde-Verify-R10.49.63.zip": "637a9976c34d090d14de8355ac4592a7e47284678c0effcef94db89ed4738f82",
+    "README.md": "d5138c9abe491192f4128979cc484318b171351eabaa8338276cbd79c2380e6e",
+    "SHA256SUMS": "03255c3ac41e49103f37253d6b6e6752742299ec14087a811956d46f733420b0",
+    "VERIFY.html": "f3e4e4426f1646f4fd0e931389e4c2e43d1e1192000b2f0bf49e7e546db75527",
+    "delivery.json": "26aac2472ea613cf5c3791489fc99de73b089c7d78a604398458ddb02f6e5a9f"
+  },
+  "synthetic_signer": true,
+  "temporary_file_bytes": 802662419
+}

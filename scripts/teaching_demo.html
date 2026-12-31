@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; script-src 'sha256-@@js@@'; style-src 'sha256-@@css@@'">
+<title>Python 실습 수업 · Autograde</title>
+<style>
+:root{color-scheme:light;--bg:#f2f5f9;--ink:#182b44;--muted:#52637a;--line:#d2dce7;--paper:#fff;--wash:#eaf1ff;--accent:#124faa;--solid:#1254bc;--positive:#076b54;--warm:#825116;--shadow:0 4px 18px #183e6710}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101823;--ink:#f2f5ff;--muted:#bfccdd;--line:#425167;--paper:#182435;--wash:#243955;--accent:#a5cbff;--solid:#205cb6;--positive:#7bdfbb;--warm:#ffcd89}}
+*{box-sizing:border-box}
+body{font:16px/1.64 system-ui,-apple-system,"Malgun Gothic",sans-serif;letter-spacing:-.018em;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);margin:0}
+[hidden]{display:none!important}
+main,header,footer{max-width:1160px;margin:auto;padding-inline:clamp(16px,4vw,46px)}
+header,footer,.row,.actions,nav,.stats{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding-block:22px;border-bottom:1px solid var(--line);color:var(--muted)}
+header b{font-size:23px;letter-spacing:-.055em;color:var(--accent)}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px}
+header strong{color:var(--warm);font-size:14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3.7vw,44px);letter-spacing:-.05em;line-height:1.27;margin:30px 0 9px}
+h2{font-size:clamp(22px,2.3vw,30px);letter-spacing:-.04em;line-height:1.42;margin:9px 0 16px}
+h3{font-size:17px;line-height:1.5}
+p,footer,small{color:var(--muted)}
+button,a,select{font:inherit;cursor:pointer;text-decoration:none;min-height:46px;border-radius:8px;display:inline-flex;justify-content:center;align-items:center;padding:9px 16px;color:var(--accent);background:var(--paper);border:1px solid var(--line);font-weight:650;line-height:1.45}
+button:hover,a:hover,select:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.primary{background:var(--solid);border-color:var(--solid);color:white;gap:10px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0 16px;gap:10px}
+nav button{padding-block:15px;gap:10px;color:var(--muted)}
+nav span{font:650 14px ui-monospace,monospace}
+nav button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--wash);box-shadow:inset 0 -3px 0 var(--accent)}
+section{padding:clamp(17px,3vw,34px);background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(20px,4vw,50px);align-items:center}
+article,aside{min-width:0}
+.kicker{color:var(--accent);font-size:14px;font-weight:700}
+aside{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:clamp(15px,2vw,23px)}
+aside p{font-size:15px}
+.actions{margin:23px 0 12px;justify-content:flex-start;gap:10px}
+ol{list-style:none;padding:0;margin:0}
+li{display:flex;align-items:center;gap:14px;padding:17px 0;border-bottom:1px solid var(--line)}
+li:first-child{padding-top:0}
+li:last-child{border-bottom:none;padding-bottom:0}
+li span{flex-shrink:0;color:var(--accent);font:600 17px ui-monospace,monospace}
+li b{display:block;font-size:17px;margin-bottom:3px}
+#panel-practice .forecast{margin:22px 0 0;background:var(--wash);border-radius:8px;padding:12px 16px;color:var(--ink)}
+.stats{margin:12px 0;align-items:flex-start}
+.stats span{display:block;font-size:14px;color:var(--muted)}
+.stats b{display:block;font-size:clamp(20px,2.3vw,27px);letter-spacing:-.04em}
+#student-score,#worst{color:var(--positive)}
+#worst[data-over=true],#target[data-over=true]{color:var(--warm)}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+#publish{margin:14px 0 8px;width:100%}
+label{font-weight:650}
+select{margin-left:5px;padding-inline:10px}
+.big{display:block;font-size:clamp(30px,4.3vw,49px);line-height:1.25;letter-spacing:-.05em;margin:7px 0}
+.bar{display:grid;align-items:center;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px;margin:12px 0;font-size:14px}
+.bar b{text-align:right}
+meter{width:100%;height:24px;accent-color:var(--positive)}
+footer{margin-top:18px;font-size:14px;align-items:flex-start;gap:6px;padding-bottom:22px}
+@media(max-width:840px){section{grid-template-columns:1fr}nav button{flex-direction:column;gap:3px;padding:10px 4px}nav{gap:6px}header{gap:6px}.actions>*{flex-grow:1}}
+@media(max-width:480px){body{font-size:15px}header{padding-block:14px}h1{margin-top:22px}nav{margin-top:18px}nav button{font-size:14px}nav span{font-size:12px}.brand{gap:8px}.stats{gap:8px}.stats b{font-size:18px}.stats span{font-size:13px}li{align-items:flex-start}li span{margin-top:5px}.bar{grid-template-columns:53px minmax(0,1fr) 50px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><b>Autograde</b><span>Python 수업 시연</span></div><strong>교수자 전용 · 정답 포함</strong></header>
+<main>
+<h1>한 줄을 고친 뒤, 무엇이 달라질까요?</h1>
+<p>학생이 피드백을 읽고 다시 제출하는 과정부터 교수자의 성적 공개와 실습실 대기시간까지 살펴봅니다.</p>
+<nav aria-label="시연할 장면">
+  <button type="button" aria-pressed="true" id="step-practice" aria-controls="panel-practice"><span>01</span>코드 실습</button>
+  <button type="button" aria-pressed="false" id="step-scores" aria-controls="panel-scores"><span>02</span>성적 공개</button>
+  <button type="button" aria-pressed="false" id="step-results" aria-controls="panel-results"><span>03</span>동시 제출</button>
+</nav>
+<section id="panel-practice" aria-labelledby="practice-title">
+  <article>
+    <div class="kicker">학생 실습 · 약 3분</div>
+    <h2 id="practice-title">25분 무료인 자전거를<br>26분 빌리면 얼마일까요?</h2>
+    <p>무료 시간 이후에는 15분마다 700원이 붙습니다. 1분만 넘어도 한 단위로 계산해야 하는데, 지금 코드는 0원이라고 답합니다.</p>
+    <div class="actions"><a class="primary" id="practice" href="practice.html" target="_blank" rel="noopener">Python 실습 열기 <span aria-hidden="true">↗</span></a></div>
+    <small>새 탭에서 직접 코드를 실행합니다. 실습 후 이 탭의 ‘성적 공개’로 돌아오세요.</small>
+  </article>
+  <aside>
+    <ol>
+      <li><span>01</span><div><b>첫 답안 실행</b><p>예상 요금을 선택하고 ‘실행하고 채점’을 누릅니다.</p></div></li>
+      <li><span>02</span><div><b>틀린 입력부터 확인</b><p>기대 출력과 실제 출력을 대조한 뒤 ‘고칠 줄 찾기’로 계산식을 고칩니다.</p></div></li>
+      <li><span>03</span><div><b>수정한 풀이 비교</b><p>다시 채점해 어떤 테스트를 더 통과했는지 확인합니다.</p></div></li>
+    </ol>
+    <p class="forecast">예시 풀이의 변화　<b>60점 → 100점</b></p>
+  </aside>
+</section>
+<section id="panel-scores" aria-labelledby="scores-title" hidden>
+  <article>
+    <div class="kicker">교수자 검토 · 공개 전후 비교</div>
+    <h2 id="scores-title">재제출한 100점은<br>언제 성적표에 보일까요?</h2>
+    <p>담당 교수가 실습 점수를 반영하고 공개하면 기존 시험·출석 점수 옆에 추가됩니다. 학생 B의 중간고사 0점과 실습 미제출도 비교해 보세요.</p>
+    <div class="actions">
+      <a class="primary" id="scores" href="scores.html" target="_blank" rel="noopener">실제 화면과 절차 보기 ↗</a>
+      <a href="score-input.xlsx" download="Autograde-Python-990001-990002.xlsx" id="excel">예제 엑셀 받기</a>
+    </div>
+    <small>Mac 앱의 별도 모의 수업 기록입니다. 30분 무료, 이후 10분 단위로 계산합니다. 첫 실습 탭에서 실행한 결과는 이 예제에 반영되지 않습니다.</small>
+  </article>
+  <aside>
+    <h3>학생 A · 재제출 완료</h3>
+    <div class="stats"><div><span>중간고사</span><b>87점</b></div><div><span>출석</span><b>8점</b></div><div><span>실습</span><b id="student-score" role="status">미공개</b></div></div>
+    <hr>
+    <h3>학생 B · 미제출</h3>
+    <div class="stats"><div><span>중간고사</span><b>0점</b></div><div><span>출석</span><b>10점</b></div><div><span>실습</span><b id="absent">미공개</b></div></div>
+    <button type="button" id="publish" aria-pressed="false">공개 후 비교하기</button>
+    <p>시연용 비교 화면입니다. 실제 학생에게 전송되지 않습니다.</p>
+  </aside>
+</section>
+@@room@@
+<noscript>단계를 전환하려면 브라우저에서 JavaScript를 허용하세요.</noscript>
+</main>
+<footer><span>모의 학생만 사용하는 내부 평가용 자료입니다. 학생에게는 별도 학생용 ZIP만 전달하세요.</span><span>데스크톱 Chrome 권장</span></footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const steps = [...document.querySelectorAll('nav button')];
+for (const step of steps) step.addEventListener('click', () => {
+  for(const button of steps) {
+    button.setAttribute('aria-pressed', String(step === button));
+    byId(button.getAttribute('aria-controls')).hidden = step !== button;
+  }
+});
+byId('publish').addEventListener('click', () => {
+  const show = byId('publish').getAttribute('aria-pressed') !== 'true';
+  byId('publish').setAttribute('aria-pressed', String(show));
+  byId('publish').textContent = show ? '공개 전으로 돌아가기' : '공개 후 비교하기';
+  byId('student-score').textContent = show ? '100점' : '미공개';
+  byId('absent').textContent = show ? '미입력' : '미공개';
+});
+@@chart@@
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "active_setups": 4,
+  "browser_errors": 0,
+  "chrome": "159.0.8154.113",
+  "client_storage_empty": true,
+  "external_requests": 0,
+  "layouts": 304,
+  "modes": 3,
+  "normal_setups": 4,
+  "offline": true,
+  "passed": true,
+  "prepare_visits": 5,
+  "production_approved": false,
+  "profiles": 4,
+  "restore_blocks": 4,
+  "screenshot_sha256": "e0a76b59acd115da5691337b7915277336c9529af09a789e37e630531a990204",
+  "site_visits": 4,
+  "summary": "설치판과 운영체제별로 복원 대기 시 진행 차단과 현장 점검 화면 연결을 확인했습니다.",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    768,
+    1280
+  ]
+}

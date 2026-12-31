@@ -1,28 +1,87 @@
 // Local instructor work only. No student package, server API or persistent browser store.
 function checkDisclosure(d){
-  // Match complete, nontrivial examples. Single numbers and fragments such as
-  // imports are common in exercise descriptions and do not prove disclosure.
+  // Match copies of complete examples, not Python fragments or inferred solutions.
   const lines=(text,code=false)=>text.split(/\r?\n/).map(line=>line.trim())
     .filter(line=>line && (!code || !line.startsWith("#")));
-  const block=items=>"\n"+items.join("\n")+"\n";
   const solution=lines(d.solution,true);
-  const solutionForms=[block(solution),block(lines(d.solution))];
-  const privateInputs=new Set();
-  for(const test of d.tests){
+  const single=solution[0]||"";
+  // A first-week exercise may be solved entirely by one print statement.
+  // An import, a bare input() or an illustration such as x = 1 is too generic.
+  const substantial=single.length>=8 && /[=(]/.test(single) &&
+    !/^(?:input|print)\s*\(\s*\)$/.test(single) && !/^(?:from|import)\s[^;]+$/.test(single);
+  const solutionForms=solution.length>=2 || (solution.length===1 && substantial)
+    ? new Set([solution.join("\n"),lines(d.solution).join("\n")]) : new Set();
+  const privateInputs=new Set(), privatePairs=[];
+  for(const [index,test] of d.tests.entries()){
     if(test.public)continue;
     const parts=lines(test.input);
     if(parts.length && (parts.length>1 || /\s/.test(parts[0]) || [...parts[0]].length>=8))
-      privateInputs.add(block(parts));
+      privateInputs.add(parts.join("\n"));
+    const input=test.input.trim(), output=test.output.trim();
+    if(input && output && !/[\r\n]/.test(input) && !/[\r\n]/.test(output))
+      privatePairs.push({input,output,number:index+1});
   }
-  function check(text,field){
+  // A short number alone is common in instructions. Only match the exact pair
+  // in the same row of a Markdown table with explicit input and output columns.
+  function checkTables(text,field){
+    if(!privatePairs.length || !text.includes("|"))return;
+    function cells(line){
+      const row=line.trim().replace(/^#\s*/,"").replace(/^\||\|$/g,"");
+      return row.split("|").map(cell=>cell.trim());
+    }
+    function value(cell){
+      return cell?.length>=2 && cell.startsWith("`") && cell.endsWith("`")
+        ? cell.slice(1,-1).trim() : cell;
+    }
+    const rows=text.split(/\r?\n/);
+    let columns;
+    for(let i=0;i<rows.length;i++){
+      if(!rows[i].includes("|")){columns=null;continue;}
+      const row=cells(rows[i]);
+      if(columns){
+        const input=value(row[columns.input]), output=value(row[columns.output]);
+        const match=privatePairs.find(t=>t.input===input && t.output===output);
+        if(match)throw new Error(field+"에 비공개 입력과 예상 출력이 함께 표시됩니다. "+
+          (i+1)+"행의 예시를 지우거나 항목 "+match.number+"을 공개로 변경하세요.");
+      }
+      if(!rows[i+1]?.includes("|"))continue;
+      const labels=row.map(cell=>value(cell).replace(/\s/g,"").toLowerCase());
+      const input=labels.findIndex(label=>/^(?:(?:예제|예시)?입력|input)$/.test(label));
+      const output=labels.findIndex(label=>/^(?:(?:예제|예시)?(?:예상)?출력|(?:expected)?output)$/.test(label));
+      if(input<0 || output<0)continue;
+      const separator=cells(rows[i+1]);
+      if(separator.length===row.length && separator.every(cell=>/^:?-{3,}:?$/.test(cell))){
+        columns={input,output};
+        i++;
+      }
+    }
+  }
+  // Fixed character tests keep code, punctuation and test inputs literal.
+  // In particular "-10 1" must not match "-10 100" or "-10 1.5".
+  function contains(body,needle,code){
+    for(let start=body.indexOf(needle);start!==-1;start=body.indexOf(needle,start+1)){
+      const end=start+needle.length, before=body[start-1]||"", after=body[end]||"";
+      if(/[\w.]/.test(before) || (!code && /[+-]/.test(before)))continue;
+      if(/\w/.test(after) || (after==="." && /\d/.test(body[end+1]||"")))continue;
+      return true;
+    }
+    return false;
+  }
+  function check(text,field,io=false){
     if(!text)return;
     const plain=lines(text);
-    const bodies=[block(plain)];
-    if(text.includes("#"))bodies.push(block(plain.map(s=>s.replace(/^#\s*/,"")).filter(Boolean)));
-    if(solution.length>=2 && bodies.some(body=>solutionForms.some(form=>body.includes(form))))
-      throw new Error(field+"에 정답 코드가 들어 있습니다. 공개할 부분을 다시 확인하세요.");
+    const bodies=[plain.join("\n")];
+    if(text.includes("#"))bodies.push(plain.map(s=>s.replace(/^#\s*/,"")).filter(Boolean).join("\n"));
+    for(const form of solutionForms){
+      if(bodies.some(body=>contains(body,form,true)))
+        throw new Error(field+"에 정답 코드가 들어 있습니다. 공개할 부분을 다시 확인하세요.");
+    }
+    checkTables(text,field);
     for(const item of privateInputs){
-      if(bodies.some(body=>body.includes(item)))
+      // Public arrays may share values and prose can mention a single word.
+      // Only search inline for a complete multi-token copy in explanatory text.
+      const inline=!io && /\s/.test(item);
+      if(bodies.some(body=>inline?contains(body,item,false):("\n"+body+"\n").includes("\n"+item+"\n")))
         throw new Error(field+"에 비공개 입력이 들어 있습니다. 공개할 부분을 다시 확인하세요.");
     }
   }
@@ -35,10 +94,17 @@ function checkDisclosure(d){
     check(t.hint,label+"힌트");
     if(t.public){
       check(t.title,label+"제목");
-      check(t.input,label+"입력");
-      check(t.output,label+"예상 출력");
+      check(t.input,label+"입력",true);
+      check(t.output,label+"예상 출력",true);
     }
   });
+}
+
+// Match the grader's Python str[:400], including astral characters and line breaks.
+// The practice handout uses the complete strings, independent of this preview.
+function feedbackExample(text){
+  const chars=Array.from(text);
+  return {visible:chars.slice(0,400).join(""),length:chars.length,shortened:chars.length>400};
 }
 
 function renderFeedbackReview(d){
@@ -51,14 +117,24 @@ function renderFeedbackReview(d){
     root.append(node);
     return node;
   }
-  add(parent,"p","결과 공개 설정에 따라 표시 범위가 달라집니다. 비공개 테스트의 평가 요소와 실패 시 힌트도 학생에게 보일 수 있습니다.");
+  function showExample(group,label,text,practice){
+    const value=feedbackExample(text);
+    add(group,"small",label+(value.shortened?" · 전체 "+value.length+"자 중 앞 400자":""));
+    add(group,"pre",value.visible||"(빈 "+label+")");
+    if(value.shortened){
+      const full=add(group,"details","");
+      add(full,"summary","생략된 부분을 포함한 "+label+" 전체 보기");
+      add(full,"small",practice?"학생용 연습 예제에는 전체 내용이 포함됩니다.":"채점은 전체 내용으로 진행합니다.");
+      add(full,"pre",text);
+    }
+  }
+  add(parent,"p","상세 결과에서는 공개 입력과 예상 출력을 각각 최대 400자까지 표시합니다. 결과 공개 설정과 전체 피드백 길이에 따라 일부 내용이 생략될 수 있습니다. 비공개 테스트의 평가 요소와 실패 시 힌트도 학생에게 보일 수 있습니다.");
   d.tests.forEach((test,i)=>{
     const group=add(parent,"section","");
     add(group,"h3","항목 "+(i+1)+(test.public?" · "+test.title:" · 비공개 테스트"));
     if(test.public){
-      add(group,"small","공개 입력 / 예상 출력");
-      add(group,"pre",test.input||"(빈 입력)");
-      add(group,"pre",test.output||"(빈 출력)");
+      showExample(group,"입력",test.input,test.practice);
+      showExample(group,"예상 출력",test.output,test.practice);
     }
     add(group,"p","평가 요소 · "+(test.evaluation?.trim() || "미작성"));
     add(group,"p","실패 시 힌트 · "+(test.hint?.trim() || "미작성"));

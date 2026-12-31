@@ -1,0 +1,38 @@
+{
+  "distinct_boot_ids": 2,
+  "editions": {
+    "google": {
+      "cleaned_bytes": 238515990,
+      "containers_remaining": 0,
+      "current": [
+        60,
+        100
+      ],
+      "previous_best": [
+        100,
+        60
+      ],
+      "report_sha256": "535f19b11f2773e7296e574e209e86e11d92f0fd1782f8f4d526b499a13b30ab",
+      "restored": "previous-restored"
+    },
+    "standard": {
+      "cleaned_bytes": 238485276,
+      "containers_remaining": 0,
+      "current": [
+        60,
+        100
+      ],
+      "previous_best": [
+        100,
+        60
+      ],
+      "report_sha256": "2bd7368321884d28a124382caf73352f65157f40942fc0f833d2e7222eecb53b",
+      "restored": "previous-restored"
+    }
+  },
+  "emulated": true,
+  "production_approved": false,
+  "same_path_unchanged": true,
+  "synthetic": true,
+  "verified": true
+}

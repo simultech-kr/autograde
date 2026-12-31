@@ -76,13 +76,31 @@ def build_handout(teacher: Path, template: Path) -> bytes:
     return lab._render_zip(amended, lesson)
 
 
+def build_course_handout(template: Path) -> bytes:
+    """Use the same public fields as the reviewed handout with today's guarded editor."""
+    from autograde.python_workshop import build_workshop
+
+    data = build_workshop()
+    doc = data['document']
+    with ZipFile(BytesIO(data["starter"])) as public:
+        code = public.read('main.py').decode('utf-8')
+    lesson = practice_lesson(doc["title"], doc["description"], code,
+                             [t for t in doc['tests'] if t.get('public') is True and t.get('practice') is True])
+    canonical = json.dumps(lesson, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    if sha256(canonical).hexdigest() != LESSON_SHA256:
+        raise ValueError("공개 문제와 시작 코드 또는 공개 예제 검토가 필요합니다.")
+    return lab._render_zip(lab.read_template(template, packaged=True), lesson, course=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--teacher", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--teacher", type=Path)
+    mode.add_argument("--course", action="store_true")
     parser.add_argument("--template", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    handout = build_handout(args.teacher, args.template)
+    handout = build_course_handout(args.template) if args.course else build_handout(args.teacher, args.template)
     with args.output.open("xb") as target:
         target.write(handout)
     print(sha256(handout).hexdigest(), args.output)

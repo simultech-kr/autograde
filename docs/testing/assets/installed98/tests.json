@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "deployment1": {
+      "count": 448,
+      "files": [
+        "tests/unit/test_deployment_config.py",
+        "tests/unit/test_deployment_runner.py",
+        "tests/unit/test_upgrade_release.py"
+      ]
+    },
+    "kit2": {
+      "count": 413,
+      "files": [
+        "tests/unit/test_build_bicycle_institution.py",
+        "tests/unit/test_portal_source_bundle.py",
+        "tests/unit/test_python_institution_kit.py"
+      ]
+    },
+    "operator1": {
+      "count": 81,
+      "files": [
+        "tests/unit/test_pack_portal_trial.py",
+        "tests/unit/test_portal_ux_release.py",
+        "tests/unit/test_qa_run.py"
+      ]
+    }
+  },
+  "passed": 942,
+  "production_approved": false,
+  "skipped": 0
+}

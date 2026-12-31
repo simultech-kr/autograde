@@ -1,0 +1,72 @@
+{
+  "chrome": "159.0.8154.113",
+  "client_storage_empty": true,
+  "download_sha256": {
+    "google-macos-arm64": {
+      "bom": "27a68dcaeb9da80be95a71d793d1943595357ef6976baf48cc9865474ec5f94b",
+      "details": "40a4a292043ee5c30eafbffad0978b41147086b27af67295622935d774d7940c",
+      "notices": "ebc701f7608a9b06230e12002708cff65bf7fbe84cb7253f3e3afb4229140ad2"
+    },
+    "google-ubuntu-amd64": {
+      "bom": "44e81ca0a66a141fa3476e05c656bf87be137b91a2db9b162542a2c780cc3233",
+      "details": "d148190372628b670a1d916a76bfb626fdc2391261d49c3853472cb0916a5aaf",
+      "notices": "cb8084f8f7f8bd47cb9f60b4348acfac2d88638db53384bd81f7cd41e7e9a529"
+    },
+    "google-ubuntu-arm64": {
+      "bom": "035d819940fc5335f30d01c3900387d19c2b6d81dae6c9314342c28223ce9ff9",
+      "details": "3051cfd31dc1505d85b939566118ec58e9274e988103c62203b9f8d847125526",
+      "notices": "5e9ed537edb07ff25e227766dbd92785e1f45b2911b934d48b7db49ccef32728"
+    },
+    "standard-macos-arm64": {
+      "bom": "96315764c76f7a562a5184b77d4a88737017a904e4593955dd21cf74506c5dc4",
+      "details": "10ee4e4c24596484134440a912dafcc213c78ce2840bcebc2151f897e2700118",
+      "notices": "5f45e1bf70a1ce2bb92aa1de9c4de47fcdb2016bea80366ab2284524f9dc74a5"
+    },
+    "standard-ubuntu-amd64": {
+      "bom": "71abd40ea5af31fc6dc162d6aca721b9d6b8154d8b34fd5fc125486a0113b41f",
+      "details": "dbc5d5a094b5acff680fae18ddfaee9acc65feaa5ac4e7c62df67748e32e9fbc",
+      "notices": "798011068aee1fdafdf8debc059c5bb1651e0dafd3ed6265d93515e0581ff7c3"
+    },
+    "standard-ubuntu-arm64": {
+      "bom": "13b48aee1a9a8aa9f6a68da79ebe9dea5f08207824a40fb3ef2947bab9b5900d",
+      "details": "11f3ab49ddbaba334e0dcf3f568255b47ecf8ac9976a4e3d0dac1942356cec66",
+      "notices": "96e716ffeda4b11c2f221c06fa785bd40414599888f1a59b968eeb09793e40c8"
+    }
+  },
+  "downloads": 18,
+  "external_requests": 0,
+  "installations": 0,
+  "layouts": 912,
+  "offline": true,
+  "orders_created": 0,
+  "page_sha256": {
+    "google-macos-arm64": "b79157b9559b7b23e8b76806d3e889d2bc1eb0de6f607d657078b95f9d4b3dbf",
+    "google-ubuntu-amd64": "5538c5c078b6a094c16a858a322cecc55ae233e646ae560b5b6374af67868a34",
+    "google-ubuntu-arm64": "189ac2a076365788f627543af5a1e6fc4d78243a1f5eaac7e9d33f748275ec05",
+    "standard-macos-arm64": "9a61939d1facc52b02d7947efe4e913af3324468a546793ebcf7d58208f3c3a9",
+    "standard-ubuntu-amd64": "4893ba5376bda97401c157b6fa75f0de5b3f8a5b4ca872cdffd61429d0afb6ef",
+    "standard-ubuntu-arm64": "ddc0b946833717f76cbd7859fb5dbd006d5b5b9d9ab71fbb56ddb633d3269d66"
+  },
+  "passed": true,
+  "production_approved": false,
+  "profiles": 6,
+  "recoveries": 96,
+  "redistribution_approved": false,
+  "rejections": 96,
+  "release": "3d1ca87cd4ba",
+  "screenshot_sha256": null,
+  "signed": false,
+  "stale_reads": 12,
+  "synthetic_installed_reports": 6,
+  "temporary_removed": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    768,
+    1280
+  ]
+}

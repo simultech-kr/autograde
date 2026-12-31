@@ -1,11 +1,12 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('plan', 'preflight', 'install', 'init-admin', 'start', 'stop', 'status', 'check', 'backup', 'restore', 'proxy-start', 'cloud-deploy', 'upgrade-plan', 'upgrade', 'rollback-plan', 'rollback', 'recover-upgrade')]
+    [ValidateSet('plan', 'preflight', 'install', 'setup-status', 'init-admin', 'check-google', 'start', 'stop', 'status', 'check', 'backup', 'restore', 'proxy-start', 'cloud-deploy', 'upgrade-plan', 'upgrade', 'rollback-plan', 'rollback', 'recover-upgrade')]
     [string]$Command,
     [Parameter(Mandatory = $true)][string]$Profile,
     [string]$Distribution = 'Ubuntu',
     [string]$SourceRoot,
+    [switch]$ForRestore,
     [string]$Username,
     [string]$Name,
     [string]$Destination,
@@ -29,6 +30,7 @@ if ($Distribution -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$') {
     throw 'Use the exact Ubuntu distribution name listed by wsl.exe --list --verbose.'
 }
 $Command = $Command.ToLowerInvariant()
+if ($ForRestore -and $Command -ne 'install') { throw '-ForRestore is only valid with install.' }
 if ($Command -in @('upgrade', 'rollback')) {
     if ([string]::IsNullOrWhiteSpace($Backup) -or $BackupSha256 -notmatch '\A[0-9a-fA-F]{64}\z') {
         throw 'upgrade and rollback require -Backup and its separately recorded -BackupSha256.'
@@ -92,6 +94,7 @@ $repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $pythonEntry = Convert-ToWslPath (Join-Path $PSScriptRoot 'deploy.py')
 $profilePath = Convert-ToWslPath $Profile
 $arguments = @('--distribution', $Distribution, '--exec', 'python3', $pythonEntry, $Command, '--profile', $profilePath)
+if ($ForRestore) { $arguments += '--for-restore' }
 
 if ($Command -in @('upgrade', 'rollback')) {
     $arguments += @('--backup', (Convert-ToWslPath $Backup), '--backup-sha256', $BackupSha256)

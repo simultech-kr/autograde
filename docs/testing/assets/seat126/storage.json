@@ -1,0 +1,14 @@
+{
+  "affects_production": false,
+  "failed_test_logs_preserved": true,
+  "free_space_change_measured": false,
+  "one_candidate_preserved": true,
+  "removed_logical_bytes": {
+    "guest_pair": 30616850209,
+    "initial_wheel_scratch": 10847420,
+    "prepared_disks": 15111572981,
+    "repeated_wheel_scratch": 10847420,
+    "superseded_images": 136870
+  },
+  "total": 45750254900
+}

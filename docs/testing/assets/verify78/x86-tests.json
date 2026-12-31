@@ -1,0 +1,17 @@
+{
+  "guest_started_by_unit_tests": false,
+  "inputs_sha256": {
+    "google": "634386190b8ee665a01c95fd413d03c3ebd000effe06e38791384f84d0769869",
+    "standard": "bd7c101e6fea1108d09e2a0d61cbd4a74e7d18ea1c105339e318807b1acecfd3"
+  },
+  "log_sha256": "d77d6851af387d3057647c55d6ef17605da743343ebff1606147855253532328",
+  "modules": [
+    "receipt_amd64",
+    "amd64_final_trial",
+    "account_x86"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "synthetic": true,
+  "tests": 390
+}

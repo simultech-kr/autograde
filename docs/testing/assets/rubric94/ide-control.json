@@ -1,0 +1,9 @@
+{
+  "candidate_control": "5f2548a9642bff9cc792080b43016cdf34608a44e2ee2caefd9f9506342e0dd3",
+  "passed": true,
+  "production_approved": false,
+  "restored_039_control": "fef498b10dafdb390c13fff4ac034584fccb1e051c447749675cbd5fdf534c2b",
+  "scratch_removed": true,
+  "temporary_file_bytes": 234628,
+  "tests": 22
+}

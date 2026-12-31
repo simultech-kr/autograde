@@ -1,0 +1,14 @@
+{
+  "modules": [
+    "tests/integration/test_assignment_role_consistency.py",
+    "tests/integration/test_student_assignment_link.py",
+    "tests/integration/test_student_portal_ux.py",
+    "tests/integration/test_course_portal.py",
+    "tests/integration/test_assignment_participation.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 48366166,
+  "tests": 41
+}

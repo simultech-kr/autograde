@@ -1,0 +1,25 @@
+{
+  "files": {
+    "Autograde-Seats-R10.49.57.pyz": {
+      "bytes": 59494,
+      "sha256": "722267878c5b0cf22c34323fa5b1898f8807e2c92efbb2e5201c55afa38ed8f5"
+    },
+    "Autograde-Seats-R10.49.57.zip": {
+      "bytes": 102005,
+      "sha256": "044fa4d0d9fef7b26c8b5a593a43b0c006dd7afb70b80dd57d0254664332efb0"
+    },
+    "SHA256SUMS": {
+      "bytes": 173,
+      "sha256": "febbb556cec0e491cbedfaab8a3c8093fb243791c428f4f4f287615c710afe2e"
+    },
+    "START.html": {
+      "bytes": 41990,
+      "sha256": "6ee5f1816ee4e84c9d9db48ac8a8e49d2ca2a15b71adf5f4b60eafe87be7c929"
+    }
+  },
+  "production_approved": false,
+  "rebuilt": false,
+  "release": "R10.49.57",
+  "signed": false,
+  "verified": true
+}

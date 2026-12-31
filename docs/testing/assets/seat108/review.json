@@ -1,0 +1,141 @@
+{
+  "build_id": "2CjOvI3Bh6UXsP-aWfozJ",
+  "clients": {
+    "latest": 100,
+    "previous": 60
+  },
+  "extension_javascript": {
+    "count": 149,
+    "sha256": "b9c0eac3d26a62a3614cf13e69ea19c72b7efd05a058b1b59addd9d2257e213a"
+  },
+  "forced_wait_at_least_seconds": 120,
+  "grading_workers": 2,
+  "ide_https": {
+    "current": 100,
+    "polls": 28,
+    "posts": 1,
+    "previous": 60,
+    "result_reads": 1,
+    "slow_intervals": 6
+  },
+  "ide_mock_clock": {
+    "duration_seconds": 120,
+    "fixed_3s_reference_including_initial": 1640,
+    "observed": 1000,
+    "seats": 40
+  },
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "listener_counters": {
+    "api": {
+      "active": 0,
+      "completed": 46,
+      "limit": 32,
+      "rejected": 0,
+      "slow": 0,
+      "timeouts": 0,
+      "wait_limit": 32,
+      "waiting": 0
+    },
+    "web": {
+      "active": 0,
+      "completed": 107,
+      "limit": 32,
+      "rejected": 0,
+      "slow": 0,
+      "timeouts": 0,
+      "wait_limit": 32,
+      "waiting": 0
+    }
+  },
+  "local_yyyy_mm_dd": "2026-12-29",
+  "next_version": "16.4.6",
+  "node": "v26.13.0",
+  "production_approved": false,
+  "python": "3.12.7",
+  "queue_clock": "real",
+  "saved_shots": [
+    "faculty-delayed-1280.png",
+    "faculty-delayed-360.png",
+    "faculty-running-360.png",
+    "student-delayed-360.png",
+    "student-published-360.png"
+  ],
+  "shots": {
+    "faculty-delayed-1280.png": "ff2f613576c4b1f4d088a4554c6996c63d610063638e2241e64d9ec006c746a7",
+    "faculty-delayed-360.png": "d36023966add8c9f035c3e4137d006f2ab8cda15c5e00e893b7809a395206f8d",
+    "faculty-queued-1280.png": "182671d1e9616c141c212504f8cc9749070c7042b402caec8e839d9b4c00874e",
+    "faculty-queued-360.png": "e8e17f350b3878a54af4211e104686970a405963c750271444475dc1df2a1216",
+    "faculty-running-1280.png": "5aa87018cad6d09af2d1ad54f421ebabb1fe2270eb64d66c4a6d3750af74c344",
+    "faculty-running-360.png": "4bca489789e8b8ecbf884f909e5b6428d35e784cab7d963003ff6fda6a2b3558",
+    "student-after-deadline-1280.png": "1de02c5c8005b63c0b5f8ecc2545c1953632c5e0b83160a7618d4305e4d1c3b8",
+    "student-after-deadline-360.png": "f2f637a056f969182afd2ad197a45a64c51ef545215c29a32f6f3bc55986f25f",
+    "student-delayed-1280.png": "6e7a9759769cf4b053666168ea8f325268e647566195f79bdd3955cb0741d207",
+    "student-delayed-360.png": "2fec93ed2a7089df181b471479d94e5bbe208c94b91e69cda68512a3fd16e03d",
+    "student-published-1280.png": "c814d827a9736af6857dcdf4154b6820c80bee21ecd6e7664c1cf1e41a2e5eae",
+    "student-published-360.png": "60a695653de7c9d94532f4eaca2ab7007f2f46a42375e6b5d951a2020ee80aa5",
+    "student-queued-1280.png": "0fbcb0ef6ddaeeec53bfd261c9812d5113e2074e398e7c6f4d9da7a5c87d13dc",
+    "student-queued-360.png": "80d079f8fde6815717ad21a9bb4e7da9450b650c4c874a126f53e2fbf7484038"
+  },
+  "source": {
+    "extension": {
+      "count": 149,
+      "sha256": "c963e46b1d2a2d7e4ab72074d292ef83a7a00a84706e2e1b33e880e03b714a2d"
+    },
+    "files": {
+      "extensions/vscode/package-lock.json": "755e4fe1c7b96e89f9f3c2bc7bd08287cfb7da028e800867795c8252688a031c",
+      "extensions/vscode/package.json": "425d91a7bd18d526d95ddf53b2d1a14b8e458df3030b856a3d842c40922e0c71",
+      "extensions/vscode/tsconfig.json": "686e1870315a85ef82a0d91a58e5f6166d755c8548785b89458fe01289d4bb76",
+      "src/autograde/instructor_results_query.py": "24bdc2ad2bd8ed853c7e05be68a771e26bf45d6844f5524ef46968de82e3bfef",
+      "src/autograde/instructor_seat.js": "372a9131dde966d0abf8a9c9f36391c3e9dcf7710dad964d44a74df059cc7c19",
+      "src/autograde/instructor_web_api.py": "09d3ac6a7ab627fc5a476d77688588f64da0e55c3c86d08576d4cf0cdacff137",
+      "src/autograde/operations.py": "d8eef1fbcf7dc8ba7da9a30329bcaf6c54132775b50068e712c1642011a24231",
+      "src/autograde/platform_http.py": "554ccf6b4d187bde2c500e6807b1d9d1c0c4b3ed076f8471b5db15ba98fbab72",
+      "src/autograde/web_tokens.css": "8284c140f11a088e6dfa188f89c822d0bdbcdbd5da1f60230a0d7c9d7a919b3c",
+      "tests/integration/test_instructor_web_api.py": "cfd5c769c558ea2fdc0e67e3d173f9e89c4ee52150afa95dc22c7c0ee7a3bc5d",
+      "tests/isolated/conftest.py": "55fb57ad38d95224027d7129f7f485244b4734bba0e32bfd5b403ad2c7220360",
+      "tests/isolated/test_python_live_receipt.py": "f74650e499d1eba0e9f35302313211ca01b1aa02262eb6779bbf67482411dcdc",
+      "tests/isolated/watch_classroom_receipt.cjs": "73cb3fd7952b3d30b2ce5cec974b8b84c2721af5d763a00ea87f7affcdb14171",
+      "tests/unit/test_dashboard_scope.py": "bb71ede02cf15923687dbafa8c528e92a566b5ef4cf95de24f8e758458ae1262",
+      "web/next.config.ts": "27e11bccdabc9a4ff3b04c1748301101c9541c8839839795805ca67c8346854d",
+      "web/package-lock.json": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+      "web/package.json": "3c4b984eadc04ccb20a2fb3ddcfdcc0d1449a1744d70680f2401d0217323a9fc",
+      "web/tests/fixtures.ts": "32a527d553ac595a73fe45f4dd62d2d89697be002315abf1749e314359116fa4",
+      "web/tsconfig.json": "4987fb0b772e72fce37177bd12047434f757e81b84c57877343d16cb682492c6"
+    },
+    "web": {
+      "count": 93,
+      "sha256": "ca9e50b098a485e8a046d3170e3bc674567768cca3c36a93b765ff589dbb5b83"
+    },
+    "web_tests": {
+      "count": 31,
+      "sha256": "ff4dbf6514510c7d083788b1a4d04651951a5e30386e5fadb9854ca4baa3372f"
+    }
+  },
+  "synthetic": true,
+  "tests": {
+    "extension": 919,
+    "https": 1,
+    "python": 521,
+    "python_modules": [
+      "test_dashboard_scope",
+      "test_operations_queue",
+      "test_operations_latency",
+      "test_operations",
+      "test_operations_readiness",
+      "test_platform_http",
+      "test_platform_asgi",
+      "test_platform_bundle_worker",
+      "test_platform_state",
+      "test_submission_connections",
+      "test_instructor_web_api",
+      "test_instructor_grading_recovery",
+      "test_instructor_results_gateway",
+      "test_instructor_submission_guidance",
+      "test_instructor_submission_review",
+      "test_student_portal_home",
+      "test_student_portal_ux",
+      "test_submission_timeline"
+    ],
+    "web": 592
+  }
+}

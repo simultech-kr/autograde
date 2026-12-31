@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 준비 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--ink:#15243b;--muted:#50617a;--line:#ccd6e0;--paper:#fff;--soft:#f2f6fc;--blue:#184fba;--a:#204fba;--tag:#865016;--tagbg:#fff3d7}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.62 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:anywhere}
+main,header,footer{width:min(1030px,91%);margin:auto}
+header,footer,.links,.row,.group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:20px 0;color:var(--muted);font-size:.9rem}
+header strong{font-size:1.23rem;color:var(--ink);letter-spacing:-.05em}
+header svg{vertical-align:-6px;margin-right:9px}
+.lead{padding:clamp(22px,4.5vw,52px);background:var(--soft);border-radius:18px;display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:32px}
+h1,h2,h3,p,ol{margin:0}h1,h2,h3{line-height:1.25;letter-spacing:-.04em}
+h1{font-size:clamp(2rem,4vw,3.05rem);margin:7px 0 13px}
+h2{font-size:1.45rem;margin-bottom:12px}
+h3{font-size:1.06rem}
+p{color:var(--muted)}
+.eyebrow{font-size:.87rem;color:var(--blue);font-weight:750}
+a{color:var(--a);text-decoration-thickness:1px;text-underline-offset:4px;font-weight:650;display:inline-flex;align-items:center;min-height:44px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--a);outline-offset:4px}
+.button{background:#1c50b1;color:white;padding:11px 18px;border-radius:8px;text-decoration:none}
+.button:hover{background:#143d8b}
+.links{margin-top:20px;gap:10px 20px}
+ol{list-style:none;padding:0;counter-reset:steps}
+li{position:relative;padding-left:46px;counter-increment:steps}
+li+li{margin-top:20px}
+li:before{content:"0" counter(steps);font:650 1rem/1.6 ui-monospace,monospace;color:var(--blue);position:absolute;left:4px}
+li p,.row p{font-size:.93rem;margin-top:3px}
+section,details{margin-top:32px}
+.tag{display:inline-block;color:var(--tag);background:var(--tagbg);padding:3px 10px;font-weight:650;font-size:.86rem;border-radius:5px}
+.row{border-top:1px solid var(--line);padding:17px 0;justify-content:space-between;gap:6px 24px}
+.row>div:first-child{flex:1 1 335px}
+.group{gap:4px 21px}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:0;padding:8px 0}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+details>p{margin:4px 0 15px}
+@media(max-width:760px){.lead{grid-template-columns:1fr;gap:20px}.links{margin-top:12px}.row{align-items:flex-start;flex-direction:column}.row>div:first-child{flex:auto}.group{gap:0 16px}header{gap:4px}li+li{margin-top:14px}}
+@media(prefers-color-scheme:dark){:root{--ink:#f0f6ff;--muted:#bfd0e6;--paper:#101821;--soft:#1a293b;--line:#3d5066;--a:#a8c8ff;--blue:#9ec4ff;--tag:#ffda9d;--tagbg:#47361f}}
+@media print{.lead{display:block}ol{margin-top:22px}a{color:inherit}}
+</style>
+</head>
+<body>
+<header>
+<strong><svg width="27" height="27" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#2056be"/><path d="m6 15 5 5 11-12" fill="none" stroke="white" stroke-width="3.5"/></svg>Autograde</strong>
+<span>교수자·운영자용　/　기관 평가판 R10.49.11</span>
+</header>
+<main>
+<div class="lead">
+  <div>
+    <div class="eyebrow">교수자 시연　·　약 5분</div>
+    <h1>Python 수업 준비</h1>
+    <p>코드 한 줄을 고쳐 보고, 재제출한 답안과 점수를 비교하세요. Chrome에서 인터넷 연결 없이 시작할 수 있습니다.</p>
+    <div class="links">
+      <a class="button" href="instructor-only/START.html">시연 시작하기　→</a>
+      <a download href="Autograde-Python-Instructor-Only.zip">교수자용 ZIP 저장</a>
+    </div>
+  </div>
+  <ol>
+    <li><strong>학생 실습</strong><p>31분 대여료를 고쳐 예제 3개를 통과합니다.</p></li>
+    <li><strong>재제출 확인</strong><p>모의 기록에서 최신 60점과 최고 100점의 코드를 비교합니다.</p></li>
+    <li><strong>직접 출제</strong><p>예상 출력과 배점을 바꾸고 세 가지 답안을 모의 채점합니다.</p></li>
+  </ol>
+</div>
+<section aria-labelledby="share">
+  <h2 id="share">학생에게 전달할 자료</h2>
+  <p><span class="tag">공유 전 확인</span> 아래 두 파일만 학생용입니다. 전체 폴더와 교수자용 ZIP에는 정답이 들어 있습니다.</p>
+  <div style="margin-top:18px" class="row">
+    <div><h3>Decimal 정밀도와 나눗셈</h3><p>압축을 풀고 HTML 파일을 여세요. 공개 예제 2개로 연습합니다.</p></div>
+    <a download href="student/Autograde-Student-Decimal.zip">학생용 ZIP 저장</a>
+  </div>
+  <div class="row">
+    <div><h3>카페 주문 프로그램</h3><p>함수, 입력 검증, 영수증 출력을 3주에 걸쳐 실습합니다.</p></div>
+    <div class="group"><a href="preview/Autograde-Cafe.html">실습 미리보기</a>
+    <a download href="student/Autograde-Student-Cafe.zip" aria-label="카페 주문 프로그램 학생용 ZIP 저장">학생용 ZIP 저장</a></div>
+  </div>
+</section>
+<details>
+  <summary>과제를 직접 만들고 공식 제출 받기</summary>
+  <p>오프라인 실습은 점수에 반영되지 않습니다. 교수자 편집기에서 만든 과제 ZIP을 서버의 과제 관리 화면에 비공개 초안으로 등록하세요. 모의 채점과 공개 범위를 확인한 뒤 공개합니다.</p>
+  <div class="row"><div><h3>Decimal 예제 수정</h3><p>편집기에서 ZIP 열기를 누르고 방금 저장한 예제 원본을 선택하세요.</p></div>
+  <div class="group"><a download href="instructor-only/Autograde-Instructor-Python.zip">교수자 예제 원본 저장</a>
+  <a href="instructor-only/MAKE-LESSON.html">편집기 열기</a></div></div>
+  <div class="row"><div><h3>카페 실습 3주 등록</h3><p>교수자용 자료를 풀고 안내에 따라 수업 주차와 마감일을 지정하세요.</p></div>
+  <a download href="instructor-only/Autograde-Cafe-Transfer-Trial-Instructor-Only.zip">교수자 자료 저장</a></div>
+</details>
+<details>
+  <summary>기관 서버와 실습실 점검</summary>
+  <p>전산 담당자는 operations 폴더의 두 파일로 새 시험 서버를 준비하세요. 실습실 담당자는 room 폴더의 ZIP을 별도로 풀고 START.html을 엽니다.</p>
+  <div class="row"><div><h3>모의 수업 결과</h3><p>Mac 한 대에서 각 설치판에 모의 학생 20명으로 시험했습니다. 실제 좌석에서 별도 확인이 필요합니다.</p></div>
+  <div class="group"><a href="checks/standard/classroom-20.html">표준판 결과</a><a href="checks/google/classroom-20.html">Google 선택판 결과</a></div></div>
+  <div class="group"><a href="operations-guide.md">설치 순서</a>
+  <a download href="room/Autograde-Field-R10.49.11.zip">실습실 점검 ZIP 저장</a><a href="review/START.html">실행 환경과 고지</a></div>
+</details>
+</main>
+<footer><span>오프라인 실습은 자동 저장되지 않습니다. 필요한 코드를 먼저 저장하세요.</span><div class="group"><a href="outage.html">제출이 끊겼을 때</a><a href="README.md">사용 안내</a></div></footer>
+</body>
+</html>

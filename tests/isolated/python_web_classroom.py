@@ -195,9 +195,11 @@ def rehearse(browser_config, root, teacher, portal, course, assignment, code, pi
                 student.get_by_test_id("practice-editor-code").fill(_SEAT_DRAFT)
                 expect(student.get_by_test_id("practice-editor-code")).to_have_value(_SEAT_DRAFT)
                 assert student.request.get(course_url).status == 200
+            student_portal = root / "source/web/src/features/student/StudentPortal.tsx"
             _rehearse_editor(profile(), teacher, course, assignment, code, editor_pin,
                              check_files, evidence, url, course_url, toggle, renew, student if real_expiry else None,
-                             custom_input=(root / "source/src/autograde/python_faculty.py").is_file())
+                             custom_input=(root / "source/src/autograde/python_faculty.py").is_file(),
+                             review_logout=b'data-testid="logout-review"' in student_portal.read_bytes())
             if real_expiry:
                 # The other profile has logged out. Sign in at the original
                 # seat without reloading the page or clearing its storage.
@@ -400,7 +402,7 @@ def _seat_login(page, key, pin):
 
 
 def _rehearse_editor(ctx, teacher, course, assignment, code, pin, check_files, evidence, url, course_url, toggle, renew,
-                     idle_seat=None, *, custom_input=False):
+                     idle_seat=None, *, custom_input=False, review_logout=False):
     """Real login → local examples → confirmation → score → edit the same draft, no file picker."""
     from playwright.sync_api import expect
     student = ctx.new_page()
@@ -565,7 +567,7 @@ def _rehearse_editor(ctx, teacher, course, assignment, code, pin, check_files, e
             elapsed = time.monotonic() - started
             assert 416 <= elapsed <= 451, elapsed
             print(f"Real expiry · renewal offered after {elapsed:.1f} seconds", flush=True)
-        expect(editor.get_by_text("로그인 종료 시 코드가 사라집니다.", exact=False)).to_be_visible(
+        expect(editor.get_by_role("alert").filter(has_text=re.compile(r"로그인 종료 시 (?:미제출 코드는|코드가) 사라집니다\."))).to_be_visible(
             timeout=80_000 if idle_seat else 5000)
         if idle_seat is not None:
             elapsed = time.monotonic() - started
@@ -620,6 +622,11 @@ def _rehearse_editor(ctx, teacher, course, assignment, code, pin, check_files, e
     expect(get("web-submission-open")).to_have_count(0)
     print("Browser editor · draft preserved on revalidation and read-only on withdrawal", flush=True)
     student.get_by_role("button", name="로그아웃", exact=True).click()
+    if review_logout:
+        review = student.get_by_test_id("logout-review")
+        expect(review).to_contain_text("작성 중인 답안 1개")
+        expect(review).not_to_contain_text(draft)
+        review.get_by_role("button", name="이 탭의 작업을 지우고 로그아웃").click()
     expect(student.locator("form input[name=student_key]")).to_be_visible()
     assert student.request.get(course_url).status == 401
     ctx.close()

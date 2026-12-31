@@ -1,0 +1,9 @@
+{
+  "passed": 36,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_ubuntu_portal_components.py": "644a3e855bcc336e0a6264200f979c654255052db75330c3341310d9592116b5"
+  }
+}

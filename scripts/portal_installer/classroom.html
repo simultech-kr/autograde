@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Autograde · 수업 포털 설치와 점검</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#152843;background:#f4f7fb;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{border-bottom:1px solid #d6dfec;background:#fff}
+header div,main{width:min(100% - 32px,976px);margin:auto}
+header div{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 0}
+header b{display:grid;place-items:center;background:#2454af;color:#fff;width:34px;height:34px;border-radius:5px}
+header strong{font-size:19px}
+header span{margin-left:auto;font-size:14px}
+main{padding-bottom:40px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,4vw,34px);line-height:1.3;margin:32px 0 8px}
+h2{font-size:21px;line-height:1.45;margin:8px 0}
+p,header span{color:#425671}
+aside{padding:12px 16px;background:#fff4df;color:#704005;border-inline-start:4px solid #ab6100;margin:20px 0}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+article{display:flex;align-items:flex-start;flex-direction:column;min-width:0;padding:20px;border:1px solid #cbd7e7;border-radius:8px;background:white}
+article strong{font-size:14px;color:#194fa6}
+article p{margin-bottom:20px}
+a{display:inline-flex;align-items:center;min-height:44px;color:#174da3;text-underline-offset:4px}
+article a{justify-content:center;align-self:stretch;margin-top:auto;border-radius:5px;padding:8px 12px;color:#fff;background:#214faa;text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible{outline:3px solid #ae5000;outline-offset:4px}
+summary{cursor:pointer;color:#174da3;font-weight:600;padding:10px 0;min-height:44px}
+details{margin:20px 0 12px;border-block:1px solid #cbd7e7}
+details p{padding:8px 0}
+code{display:block;word-break:break-all;font:14px/1.6 monospace;padding:4px 0;user-select:all}
+@media(prefers-color-scheme:dark){
+body{background:#101927;color:#f1f6ff}
+header,article{background:#19283d;border-color:#435570}
+p,header span{color:#c4d2e6}
+aside{background:#372a19;color:#ffe3b2;border-color:#ffc069}
+a,article strong,summary{color:#a9ceff}
+article a{color:#102040;background:#a9ceff}
+a:focus-visible,summary:focus-visible{outline-color:#ffc069}
+}
+@media(forced-colors:active){article a{border:1px solid LinkText}}
+</style>
+</head>
+<body>
+<header><div><b aria-hidden="true">A</b><strong>Autograde</strong><span>기관 평가판 · R10.49.48</span></div></header>
+<main>
+<h1>수업 포털 설치와 점검</h1>
+<p>현재 서버 상태에 맞는 작업을 선택하세요. 이 화면에서는 파일을 열거나 저장할 수 있습니다. 서버 설정은 바뀌지 않습니다.</p>
+<aside><strong>운영 담당자 전용</strong> · 설치 및 갱신 파일에는 교수자용 채점 자료가 있습니다. 학생에게 전달하지 마세요. 기관 인수 전에는 모의 계정과 시험 자료를 사용하세요.</aside>
+<nav aria-label="서버 상태에 맞는 작업">
+<article>
+<strong>비어 있는 시험 서버</strong>
+<h2>새로 설치</h2>
+<p>표준판 또는 Google 연동판을 선택합니다. 설치 ZIP을 풀지 말고 다음 화면의 검증과 준비 명령을 따르세요.</p>
+<a href="START.html">설치판 선택하기</a>
+</article>
+<article>
+<strong>R10.49.47 기관 평가판</strong>
+<h2>기존 수업 유지하며 갱신</h2>
+<p>수정하지 않은 같은 판만 지원합니다. 갱신 ZIP을 새 폴더에 풀고 그 안의 START.html을 열어 백업부터 확인하세요.</p>
+<a download href="Autograde-Portal-Update-R10.49.48.zip">갱신 도구 저장</a>
+</article>
+<article>
+<strong>이미 실행 중인 포털</strong>
+<h2>실습실에서 접속 점검</h2>
+<p>실습실 PC에서 점검 ZIP을 별도 폴더에 풀고 START.html을 엽니다. 점검 명령을 실행한 뒤 모의 학생으로 로그인하세요.</p>
+<a download href="Autograde-Portal-Check.zip">접속 점검 도구 저장</a>
+</article>
+</nav>
+<details><summary>파일을 사용하기 전에 SHA-256 확인하기</summary>
+<p>파일을 저장한 뒤 실제 SHA-256을 발행자에게 별도 경로로 받은 값과 대조하세요. 값이 다르면 진행을 멈추세요. 이 목록만으로 발행자를 확인할 수 없습니다.</p>
+{{CHECKSUMS}}
+<a href="SHA256SUMS">전체 파일 검증 목록 열기</a>
+</details>
+<p>Git으로 실행 중인 파일럿, 클라우드 설치, 더 오래된 버전에는 갱신 도구를 사용하지 마세요. 새 설치에는 채점 이미지, HTTPS 인증서와 서버 의존성을 따로 준비해야 합니다.</p>
+</main>
+</body>
+</html>

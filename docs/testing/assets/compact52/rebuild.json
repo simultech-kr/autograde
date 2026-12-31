@@ -1,0 +1,37 @@
+{
+  "changed": [
+    "src/autograde/instructor_browser.py",
+    "src/autograde/instructor_design.py",
+    "src/autograde/web_tokens.css",
+    "web/src/components/InstructorUI.tsx",
+    "web/src/components/instructor-ui.module.css",
+    "web/tests/instructor-dashboard.test.ts"
+  ],
+  "checkout_checked": true,
+  "local_documents": [
+    "README.md",
+    "web/README.md"
+  ],
+  "production_approved": false,
+  "release": "R10.49.52",
+  "results": {
+    "google": {
+      "identical_archive": true,
+      "previous_sha256": "1f867e35a921748cce50711fde2bfc4b01bcfb61ca26a0dfd4adca3eaca4f77a",
+      "server_sha256": "d83355e4de896d7e65ad2cdb8d4319d136f671c591e50fc0f6de5b8c25aa40ca",
+      "source_files": 432,
+      "verified_local_links": 34,
+      "wheel_sha256": "8e9c11caafc101cbbd5fca4d9c3ace9cc691806ccfd296d0e600beafdcf211da"
+    },
+    "standard": {
+      "identical_archive": true,
+      "previous_sha256": "19520e23c40310a04198b1dd7efcbaf02baaf3059bf1eac5ed1539b1e8cb1176",
+      "server_sha256": "4a82399a771496a7a44f22b0a26bc4e01abe3f3cb626de4d587e8cbb1c12cf0c",
+      "source_files": 432,
+      "verified_local_links": 31,
+      "wheel_sha256": "8e9c11caafc101cbbd5fca4d9c3ace9cc691806ccfd296d0e600beafdcf211da"
+    }
+  },
+  "reused_lab": true,
+  "reused_metadata": true
+}

@@ -1,0 +1,59 @@
+{
+  "difference_review_only": true,
+  "edition": "google",
+  "files": {
+    "difference.json": "57a07d5a9531494f1de3711e76cbb313752d30072a8a072be05f7077a6be5966",
+    "installed.cdx.json": "c5a0b31daf8aa3807634b5bf859db19a9f132e063844ceb60e7174f07079a2b6",
+    "review.json": "a40b515133fd46802c91894d85c875f02098867ffac1fa7c69a0dcad972ba6ea"
+  },
+  "grader_executed": false,
+  "input_bom_sha256": "27a68dcaeb9da80be95a71d793d1943595357ef6976baf48cc9865474ec5f94b",
+  "inspector_sha256": "b0a4dffe3b1e69bb19b3f3e33f052e22009cb09ad7f285b369480086df702bf1",
+  "installation": {
+    "conversion_to_restore_refused": true,
+    "guide_commands": [
+      "verify",
+      "preflight",
+      "install",
+      "install"
+    ],
+    "installation_state": "installed",
+    "installer_sha256": "4a38359d18dce756dd69d6cbba6763a5361d24518468cbb47a9ce93e74609e41",
+    "intact_installation_entries": 18011,
+    "invalid_profile_refused": true,
+    "inventory_code": "ok",
+    "inventory_rows": 120,
+    "kit_bytes": 106088348,
+    "kit_sha256": "5a8c884bccc5e76bbbb1c3cfb98bd2cc485d7e09b3ab962220598474b734ee65",
+    "npm_installed": 66,
+    "npm_packed": 68,
+    "preflight_created_root": false,
+    "python_dependencies": 20,
+    "release_id": "classroom-5b6dce664de9ddc3",
+    "repeated_install_unchanged": true,
+    "seconds": {
+      "install": 32.27,
+      "package": 0.89,
+      "preflight": 0.88,
+      "repeat": 2.44
+    },
+    "temporary_cache_removed": true
+  },
+  "installation_unchanged": true,
+  "installed_components": 88,
+  "matched_inspector": true,
+  "package_removed": "client-only",
+  "passed": true,
+  "production_approved": false,
+  "prompt_checked": true,
+  "real_google_checked": false,
+  "release": "3d1ca87cd4ba",
+  "restored_same_cdx": true,
+  "schema_checked": true,
+  "service_started": false,
+  "synthetic": true,
+  "target": "macos-arm64",
+  "temporary_removed": true,
+  "tool_sha256": "2cd5835b4cfccc45f288e5324df19cfd31f94ea889d855c366bcda2e997c7818",
+  "unsafe_save_refused": true
+}

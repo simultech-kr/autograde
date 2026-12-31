@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-@@style@@'; base-uri 'none'; form-action 'none'">
+<title>세 번 제출한 학생의 성적 · Autograde Python 실습</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f7;--card:#fff;--text:#132f39;--second:#4d626d;--flag:#04665a;--border:#d6e2e1;--focus:#1062bd;--tint:#e4f5ec}
+@media(prefers-color-scheme:dark){:root{--bg:#101d23;--card:#182a32;--text:#effbf9;--second:#c2d0d3;--flag:#89e8c9;--border:#36535a;--focus:#99c7ff;--tint:#173d3a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1100px;padding:24px; margin:auto}
+header{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--second);font-size:.9rem}
+header b{font-size:1.25rem;color:var(--flag);letter-spacing:-.03em}
+h1,h2,p{margin:0}h1{font-size:clamp(1.55rem,4vw,2.45rem);letter-spacing:-.045em;margin:28px 0 5px;line-height:1.3}
+h2{font-size:clamp(1.23rem,2.3vw,1.6rem);line-height:1.4;letter-spacing:-.025em}
+.intro,footer,.hint{color:var(--second)}.content{display:grid;grid-template-columns:minmax(210px,24%) minmax(0,1fr);gap:16px;margin:25px 0}
+nav{display:flex;flex-direction:column;gap:6px}a{text-decoration:none;color:inherit}
+nav a{border-radius:9px;border:1px solid var(--border);background:var(--card);padding:12px 16px;display:flex;gap:4px;justify-content:space-between;align-items:center;min-height:54px}
+nav a b{font-size:.94rem;color:var(--flag)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+a:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+section{display:none;scroll-margin:18px;background:var(--card);padding:24px;border:1px solid var(--border);border-radius:12px}
+section:target,main:not(:has(section:target)) #review{display:block}
+main:not(:has(section:target)) a[href="#review"],main:has(#review:target) a[href="#review"],main:has(#first:target) a[href="#first"],main:has(#second:target) a[href="#second"],main:has(#third:target) a[href="#third"],main:has(#ledger:target) a[href="#ledger"]{background:var(--tint);border-color:var(--flag);box-shadow:inset 4px 0 var(--flag)}
+.tag{font-weight:700;font-size:.9rem;color:var(--flag);margin-bottom:6px}
+section p{margin-top:10px}
+.content>div{min-width:0}figure{margin:10px 0}figure label,figure span{font-size:.93rem}figure span{display:none;color:var(--second)}
+figure div{overflow:auto;border-radius:6px;border:1px solid var(--border)}figure div:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+img{width:100%;height:auto;display:block}figure:has(:checked) img{width:auto;max-width:none}figure:has(:checked) span{display:inline}
+summary{cursor:pointer;color:var(--flag);padding:10px 0;font-weight:650}
+details[open]{padding-bottom:12px}
+.buttons{display:flex;align-items:center;gap:12px;justify-content:space-between;padding-top:15px;margin-top:10px;border-top:1px solid var(--border)}
+.buttons a{color:var(--flag);font-weight:650;display:inline-flex;align-items:center;min-height:44px}
+.buttons a:last-child{background:var(--flag);color:var(--card);border-radius:6px;padding:9px 16px}
+fieldset{margin:18px 0 8px;border:1px solid var(--border);border-radius:8px;padding:8px 16px 18px;min-width:0}
+legend{font-weight:650}label{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;margin-right:15px}
+input{margin:0 7px 0 0;width:18px;height:18px;accent-color:var(--flag)}
+.choice{padding:12px 16px;margin-top:6px;border-radius:8px;background:var(--tint)}
+.choice b{font-size:1.35rem;color:var(--flag);display:block}
+fieldset:has(#best:checked) .latest,fieldset:not(:has(#best:checked)) .best{display:none}
+footer,.hint{font-size:.92rem}
+@media(max-width:790px){main{padding:16px}.content{grid-template-columns:1fr}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav a{flex-direction:column;justify-content:center;padding:8px;gap:0;font-size:.93rem}section{padding:16px}main:has(section:target) nav{gap:5px}.buttons a:last-child{padding:8px}.buttons{font-size:.94rem}nav a:first-child,nav a:last-child{grid-column:span 3;flex-direction:row;gap:12px;min-height:44px}}
+@media print{nav,.buttons,details,fieldset label,figure label,figure span{display:none!important}section{display:block!important;break-before:page;border:0;padding:0}.content{display:block}#review{break-before:auto}img{width:100%!important;max-height:65vh;object-fit:contain}.choice{display:block!important}main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header><b>Autograde</b><span>Python 실습　/　교수자 시연 · 합성 계정</span></header>
+<h1>만점 뒤 다시 60점을 받으면?</h1>
+<p class="intro">한 학생이 자전거 대여료 과제를 세 번 제출했습니다. 마지막 화면에서 정산 기준을 바꿔 보세요.</p>
+<div class="content">
+<nav aria-label="시연 장면">
+<a href="#review">출제 검토 <b>총 120점</b></a>
+<a href="#first">첫 제출 <b>60점</b></a>
+<a href="#second">재제출 <b>120점</b></a>
+<a href="#third">세 번째 <b>60점</b></a>
+<a href="#ledger">교수자 정산 <b>기준 비교</b></a>
+</nav>
+<div>
+<section id="review" tabindex="-1">
+<p class="tag">1 / 5　교수자 · 출제</p>
+<h2>학생은 공개 예제 3개로 먼저 연습합니다</h2>
+<p>교수자가 테스트 2개를 추가했습니다. 과제를 공개하기 전에 공개 3개, 비공개 4개, 총 120점인지 확인합니다.</p>
+<figure><label><input type="checkbox">원본 크기로 보기</label><span>좌우로 이동해 보세요.</span>
+<div role="region" aria-label="실습 화면 확대 영역" tabindex="0">
+<img src="data:image/png;base64,@@review@@" alt="교수자 포털의 저장 전 확인 화면. 채점 테스트 7개, 정답 120점, 오답 0점.">
+</div></figure>
+<p class="hint">기존 100점 실습과 구분해 새로 만든 과제입니다. 시험 중 마감되지 않도록 연습 분반의 기한은 2099년으로 설정했습니다.</p>
+<div class="buttons"><span>공개 전 확인</span><a href="#first">첫 제출 보기 →</a></div>
+</section>
+<section id="first" tabindex="-1">
+<p class="tag">2 / 5　학생 · 첫 제출</p>
+<h2>연습 2개 통과, 공식 점수 60점</h2>
+<p>처음 30분은 무료이고 이후 10분마다 500원을 받습니다. 학생의 코드는 40분과 41분에 같은 요금을 냈습니다.</p>
+<figure><label><input type="checkbox">원본 크기로 보기</label><span>좌우로 이동해 보세요.</span>
+<div role="region" aria-label="실습 화면 확대 영역" tabindex="0">
+<img src="data:image/png;base64,@@result-1@@" alt="첫 제출 60점. 이전에 제출한 점수가 없습니다.">
+</div></figure>
+<details><summary>학생에게 어떤 힌트를 줄까요?</summary>무료 시간을 뺀 뒤 10으로 나누어 보세요. 10분 단위로 나눈 몫은 같은데 나머지가 있으면 요금이 어떻게 달라지나요?</details>
+<div class="buttons"><a href="#review">← 출제 검토</a><a href="#second">수정 결과 →</a></div>
+</section>
+<section id="second" tabindex="-1">
+<p class="tag">3 / 5　학생 · 재제출</p>
+<h2>남은 1분까지 반영해 120점을 받았습니다</h2>
+<p>40분은 500원, 41분은 1,000원입니다. 공개 예제 3개가 모두 통과했고, 제출 후 서버에서 비공개 테스트까지 통과했습니다.</p>
+<figure><label><input type="checkbox">원본 크기로 보기</label><span>좌우로 이동해 보세요.</span>
+<div role="region" aria-label="실습 화면 확대 영역" tabindex="0">
+<img src="data:image/png;base64,@@result-2@@" alt="두 번째 제출은 120점이고 이전 최고점은 60점입니다.">
+</div></figure>
+<p class="hint">만점을 받은 뒤에는 ‘복습하러 가기’에서 다시 코드를 살펴볼 수 있습니다.</p>
+<div class="buttons"><a href="#first">← 첫 제출</a><a href="#third">다시 제출하면 →</a></div>
+</section>
+<section id="third" tabindex="-1">
+<p class="tag">4 / 5　학생 · 세 번째 제출</p>
+<h2>이번 제출과 이전 최고점을 구분합니다</h2>
+<p>점수가 내려간 경우를 확인하려고 첫 버전과 같은 계산 방식을 다시 제출했습니다. 60점은 이번 결과이고 120점은 앞선 제출 중 가장 높은 점수입니다.</p>
+<figure><label><input type="checkbox">원본 크기로 보기</label><span>좌우로 이동해 보세요.</span>
+<div role="region" aria-label="실습 화면 확대 영역" tabindex="0">
+<img src="data:image/png;base64,@@result-3@@" alt="세 번째 제출 60점과 이전 최고점 120점이 나란히 표시됩니다.">
+</div></figure>
+<div class="buttons"><a href="#second">← 재제출</a><a href="#ledger">정산해 보기 →</a></div>
+</section>
+<section id="ledger" tabindex="-1">
+<p class="tag">5 / 5　교수자 · 성적 정산</p>
+<h2>어느 제출을 성적에 반영할까요?</h2>
+<p>교수자 대시보드에서 학생이 확인한 두 점수를 대조합니다. 아래에서 학기 정산 기준별로 CSV에 들어갈 점수와 제출 ZIP에 들어갈 코드를 살펴보세요.</p>
+<figure><label><input type="checkbox">원본 크기로 보기</label><span>좌우로 이동해 보세요.</span>
+<div role="region" aria-label="실습 화면 확대 영역" tabindex="0">
+<img src="data:image/png;base64,@@teacher@@" alt="교수자 화면의 합성 학생 제출 3건, 최신 60점, 이전 최고 120점.">
+</div></figure>
+<fieldset><legend>정산 기준 비교</legend>
+<label><input type="radio" id="latest" name="policy" checked>최신 제출</label>
+<label><input type="radio" id="best" name="policy">최고 점수</label>
+<div role="status">
+<div class="choice latest"><b>60 / 120점</b>세 번째 제출의 점수와 코드가 선택됩니다. 최종 제출본으로 평가할 때의 결과입니다.</div>
+<div class="choice best"><b>120 / 120점</b>두 번째 제출의 점수와 코드가 선택됩니다. 세 번 중 가장 높은 점수입니다.</div>
+</div></fieldset>
+<p class="hint">정산의 최고 점수는 이번 제출까지 포함합니다. 이 시연에서 기준을 바꿔도 서버의 수업과 성적은 변경되지 않습니다.</p>
+<div class="buttons"><a href="#third">← 세 번째 제출</a><a href="#review">처음으로 ↑</a></div>
+</section>
+</div>
+</div>
+<footer>Autograde R10.49.25　·　교수자와 학생 화면을 캡처한 오프라인 예시입니다. 실제 수강생의 기록은 포함하지 않습니다.</footer>
+</main>
+</body>
+</html>

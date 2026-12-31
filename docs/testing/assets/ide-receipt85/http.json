@@ -1,0 +1,33 @@
+{
+  "cases": [
+    "test_bad_claim_is_denied_without_500_then_fresh_claim_works[None-403-assignment_claim_denied]",
+    "test_bad_claim_is_denied_without_500_then_fresh_claim_works[123456-403-assignment_claim_denied]",
+    "test_bad_claim_is_denied_without_500_then_fresh_claim_works[AK1-AAAA-BBBB-CCCC-401-invalid_grant]",
+    "test_expired_claim_never_approves_device_and_new_claim_recovers",
+    "test_expired_device_can_be_replaced_without_consuming_still_valid_claim",
+    "test_consumed_claim_and_device_cannot_issue_a_second_session",
+    "test_access_expiry_refresh_and_absolute_session_expiry",
+    "test_new_login_revokes_old_shared_seat_tokens",
+    "test_unauthenticated_other_course_and_other_student_cannot_download_or_read_submission",
+    "test_invalid_bundle_does_not_create_receipt_and_valid_retry_recovers[not-gzip]",
+    "test_invalid_bundle_does_not_create_receipt_and_valid_retry_recovers[starter-kind]",
+    "test_invalid_bundle_does_not_create_receipt_and_valid_retry_recovers[parent-traversal]",
+    "test_upload_type_and_size_rejections_do_not_break_next_valid_request",
+    "test_duplicate_retry_is_same_receipt_but_changed_payload_same_key_conflicts",
+    "test_deadline_rejects_new_work_but_allows_exact_acknowledgement_retry",
+    "test_queue_limit_returns_retry_hint_instead_of_accepting_lost_work",
+    "test_storage_failure_is_retryable_and_does_not_admit_partial_submission",
+    "test_queue_notification_failure_preserves_durable_receipt_for_recovery",
+    "test_lost_ack_read_only_candidate_then_explicit_exact_replay[first]",
+    "test_lost_ack_read_only_candidate_then_explicit_exact_replay[same-archive-and-timestamp]"
+  ],
+  "modules": [
+    "tests/integration/test_codeoss_api_failure_scenarios.py",
+    "tests/integration/test_codeoss_receipt_recovery.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 26185304,
+  "tests": 20
+}

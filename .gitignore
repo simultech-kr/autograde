@@ -6,12 +6,15 @@ Thumbs.db
 !extensions/vscode/.vscode/
 !extensions/vscode/.vscode/*.json
 *.swp
+# Syncthing conflict copies can trigger duplicate checks, especially under .github/workflows.
+*.sync-conflict-*
 
 # Secrets and local configuration
 .env
 .env.*
 !.env.example
 *.local
+maintenance-utc.txt
 student_roster.csv
 *-github-app.pem
 github-app*.pem

@@ -1,0 +1,195 @@
+{
+  "schema": "autograde.institution-rehearsal.v1",
+  "synthetic": true,
+  "production_approved": false,
+  "started_utc": "2026-12-25T23:56:10.042153+00:00",
+  "os": "Ubuntu 24.04.5 LTS",
+  "arch": "aarch64",
+  "python": "3.12.3",
+  "passed": true,
+  "runs": [
+    {
+      "scenario": "fresh",
+      "passed": true,
+      "checks": {
+        "runtime": true,
+        "repeat_install": true,
+        "css_failure": true,
+        "api_failure": true,
+        "readiness": true,
+        "probe": true,
+        "mfa": true,
+        "export": true,
+        "scores": true,
+        "backup": true,
+        "tls_cli": true,
+        "teaching": true,
+        "practice": true,
+        "case_resolved": true,
+        "cafe_fresh": true,
+        "term_fresh": true,
+        "term_schedule_fresh": true,
+        "semester_checker": true,
+        "table_authoring": true,
+        "precheck_lesson": true,
+        "portal_practice": true,
+        "browser_practice": true,
+        "web_submission": true,
+        "receipt_feedback": true,
+        "grading_progress": true,
+        "workshop_catalog": true,
+        "web_results_scope": true,
+        "preview": true,
+        "delivery": true,
+        "direct_claim_route": true,
+        "grade_withdrawn": true,
+        "access_review": true,
+        "tls_portal": true,
+        "student_attempts": true,
+        "worker_count": true,
+        "phases": true,
+        "web_capacity": true
+      },
+      "phases": {
+        "first": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 21.422,
+            "max": 22.315
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.844,
+            "max": 5.889
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.034,
+            "max": 0.053
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 26.561,
+            "max": 27.023
+          }
+        },
+        "final": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 20.888,
+            "max": 22.78
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.647,
+            "max": 5.683
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.05,
+            "max": 0.057
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 26.227,
+            "max": 26.915
+          }
+        }
+      },
+      "web_capacity": {
+        "students": 20,
+        "workers": 4,
+        "submissions": 40,
+        "replays": 8,
+        "improved": 10,
+        "regressed": 10,
+        "verified_exports": 2,
+        "portal_results": 40,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "practice_downloads": 20,
+        "web_submissions": 40,
+        "ide_claims": 0,
+        "cross_student_denials": 1,
+        "retries": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "retry_stages": {
+          "login": {
+            "web_429": 0,
+            "web_busy": 0
+          },
+          "practice": {
+            "web_429": 0,
+            "web_busy": 0
+          },
+          "first": {
+            "web_429": 0,
+            "web_busy": 0
+          },
+          "final": {
+            "web_429": 0,
+            "web_busy": 0
+          },
+          "export": {
+            "web_429": 0,
+            "web_busy": 0
+          },
+          "logout": {
+            "web_429": 0,
+            "web_busy": 0
+          }
+        },
+        "setup_seconds": {
+          "p95": 1.853,
+          "max": 1.981
+        },
+        "first_receipt_seconds": {
+          "p95": 2.199,
+          "max": 2.415
+        },
+        "first_result_seconds": {
+          "p95": 26.561,
+          "max": 27.023
+        },
+        "final_receipt_seconds": {
+          "p95": 2.445,
+          "max": 2.617
+        },
+        "final_result_seconds": {
+          "p95": 26.227,
+          "max": 26.915
+        },
+        "practice_seconds": {
+          "p95": 0.636,
+          "max": 0.637
+        },
+        "first_visible_seconds": {
+          "p95": 29.212,
+          "max": 29.431
+        },
+        "final_visible_seconds": {
+          "p95": 29.462,
+          "max": 29.66
+        },
+        "restore": {
+          "verified_latest": 20,
+          "stale_denied": 1,
+          "other_student_denied": 1,
+          "restore_seconds": {
+            "p95": 0.117,
+            "max": 0.118
+          }
+        },
+        "guidance": {
+          "messages": 20,
+          "acknowledged": 20,
+          "retained": 20,
+          "other_student_denied": 1,
+          "stale_denied": 1,
+          "replay_verified": 1
+        }
+      },
+      "seconds": 162.8
+    }
+  ],
+  "kit_sha256": "fc5d40a22b95918383ccdfe94641c8d80806c3f77d9f9146ac29210149a12766",
+  "runner_sha256": "7ae078c38662417cde3c5da5fc9e14a40b7ee51e12814c59b046236c4443fb10",
+  "image_platform": "linux/arm64",
+  "image_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6"
+}

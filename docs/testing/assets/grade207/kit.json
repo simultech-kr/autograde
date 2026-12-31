@@ -1,0 +1,12 @@
+{
+  "includes_order": false,
+  "intake_sha256": "1eef370033db3d31d23511a12a7ed92f916964fe015736be52ed9ec387b51760",
+  "lab_sha256": "6d3dcae712cce90a3b8609bf55c91345e16182a85d7914050e84f60138a34bf3",
+  "ok": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "3405e7cc80d5",
+  "seat_sha256": "be374511e153839403ecf7fdf03ea199b708742780226578722ae131419177d3",
+  "zip_bytes": 402094,
+  "zip_sha256": "8226023506e040785c7af00d7a2360fcec4f5a2d15e7e20b81e3412c243d740e"
+}

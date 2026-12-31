@@ -1,0 +1,14 @@
+{
+  "build": "Next.js webpack",
+  "bytes": 116273283,
+  "passed": true,
+  "production_approved": false,
+  "source": "6ca1fe61393a39a967a5c3d74be165f49728a38abed53c93777b872cf754f741",
+  "surfaces": [
+    "classroom",
+    "results",
+    "static",
+    "student",
+    "teacher"
+  ]
+}

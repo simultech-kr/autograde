@@ -1,0 +1,13 @@
+{
+  "files": [
+    "tests/integration/test_operations_readiness_http.py",
+    "tests/integration/test_operations_browser.py",
+    "tests/integration/test_extension_distribution_http.py",
+    "tests/integration/test_instructor_extensions.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 62872724,
+  "tests": 50
+}

@@ -1,4 +1,4 @@
-"""Transfer instructor-only Mac materials into one institutional course.
+"""Transfer instructor-only Python materials into one institutional course.
 
 No staging files, validation jobs, grants or automatic publications. A request
 receipt and any lesson markers share the draft transaction and its retention.
@@ -15,35 +15,43 @@ from .assignment_admin import _document
 from .instructor_upload import MAX_TERM_SCHEDULE_BYTES
 from .platform_auth import new_public_id
 from .platform_state import PlatformConflict, PlatformNotFound, utc_iso
-from .python_term_archive import read_archive
+from .python_term_archive import WorkbookDrafts, read_archive
 
 
 def _items(admin, db, course, digest, rows):
     # A second tab or an interrupted connection must not create a second set
     # of copies. Titles are not stable identifiers. Allow deleted rows again
     # only through a new request, never by replaying the original receipt.
-    imported = {int(r[0].rsplit(':', 1)[1]) for r in db.execute("""
+    workbook = isinstance(rows, WorkbookDrafts)
+    pattern = 'workbook:*' if workbook else f'transfer:*:{digest}:*'
+    imported = {r[0].rsplit(':', 1)[1] for r in db.execute("""
         SELECT r.request_key FROM instructor_assignment_create_requests r
         JOIN instructor_assignment_drafts d ON d.course_key=r.course_key AND d.draft_id=r.draft_id
         WHERE r.course_key=? AND r.request_key GLOB ? AND d.deleted_at IS NULL
           AND NOT EXISTS (SELECT 1 FROM instructor_assignment_deletions x
                           WHERE x.course_key=d.course_key AND x.assignment_id=d.published_assignment_id)
-    """, (course, f'transfer:*:{digest}:*'))}
+    """, (course, pattern))}
     used = (semester._existing(db, course, semester.bank(), admin.demo_sample_id)
             if any(row[3] for row in rows) else set())
     for index, (doc, uploads, _, lesson) in enumerate(rows):
         blocked = ''
-        if index in imported:
-            blocked = '이 파일에서 이미 가져온 과제입니다.'
+        item_key = rows.digests[index] if workbook else f'{index:02}'
+        if item_key in imported:
+            blocked = ('이 분반에 이미 가져온 과제입니다.' if workbook else '이 파일에서 이미 가져온 과제입니다.')
         elif lesson in used:
             blocked = f'{lesson[:2]}회 실습이 이미 있습니다. 학기 일정을 확인하세요.'
         tests = doc['tests']
         template = doc['mode'] == 'template'
+        details = {}
+        if workbook:
+            details = dict(public_count=sum(t['public'] for t in tests),
+                           practice_count=sum(bool(t.get('practice')) for t in tests),
+                           negative_score=doc['negative_score'])
         yield dict(index=index, title=doc['title'], lesson=lesson, test_count=len(tests),
                    max_score=10 if template else sum(t['weight'] for t in tests), blocked=blocked,
                    template=template, complete=template or (bool(tests) and len(uploads) == 3),
                    scheduled=bool(doc['opens_at'] or doc['due_at']),
-                   requires_deadline=doc['result_policy'] == 'after_deadline')
+                   requires_deadline=doc['result_policy'] == 'after_deadline', **details)
 
 
 def _read(admin, course, content):
@@ -59,7 +67,8 @@ def preview(admin, course, content):
         db.execute('BEGIN')
         admin._course_transaction(db, course)
         return dict(sha256=digest, available=admin._draft_slots(db, course),
-                    items=list(_items(admin, db, course, digest, rows)))
+                    items=list(_items(admin, db, course, digest, rows)),
+                    **({'workbook': True} if isinstance(rows, WorkbookDrafts) else {}))
 
 
 def _receipt_rows(db, course, token):
@@ -104,7 +113,7 @@ def _indices(value, count):
         numbers = [int(n) for n in value.split(',')]
         if len(numbers) == len(set(numbers)) and max(numbers) < count:
             return sorted(numbers)
-    raise ValueError('파일에서 가져올 과제를 한 개 이상 다시 선택하세요.')
+    raise ValueError('저장할 과제를 한 개 이상 다시 선택하세요.')
 
 
 _MINUTE = r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}'
@@ -146,6 +155,8 @@ def create(admin, course, content, *, creation_key, selection, review_sha256, co
     admin._validate_creation_key(creation_key)
     digest, rows = _read(admin, course, content)
     if review_sha256 != digest:
+        if isinstance(rows, WorkbookDrafts):
+            raise ValueError('목록 확인 후 문제 또는 조건이 바뀌었습니다.')
         raise ValueError('목록을 확인한 ZIP과 다릅니다. 파일을 다시 선택하고 과제 목록을 확인하세요.')
     indices = _indices(selection, len(rows))
     delayed = any(rows[i][0]['result_policy'] == 'after_deadline' for i in indices)
@@ -184,7 +195,12 @@ def create(admin, course, content, *, creation_key, selection, review_sha256, co
             draft_id = new_public_id('draft')
             admin._insert_draft(db, course, draft_id, utc_iso(), f'transfer:{token}:{digest}:{i:02}',
                                 identity, doc, uploads, metadata, imported=True)
-            if lesson:
+            if isinstance(rows, WorkbookDrafts):
+                # Different workbooks can contain the same problem at different
+                # indices. Keep its marker in the same transaction as the draft.
+                db.execute('INSERT INTO instructor_assignment_create_requests VALUES (?,?,?,?)',
+                           (course, f'workbook:{token}:{rows.digests[i]}', draft_id, identity))
+            elif lesson:
                 # Preserve schedule membership even when the instructor revised
                 # a title. Batch validation independently checks pristine content.
                 db.execute('INSERT INTO instructor_assignment_create_requests VALUES (?,?,?,?)',

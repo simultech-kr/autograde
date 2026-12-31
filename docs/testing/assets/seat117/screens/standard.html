@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>첫 제출 채점 시간 비교 · 표준판 · ARM64 · Autograde</title>
+<style>
+:root{--bg:#f3f6fa;--paper:white;--ink:#17243c;--muted:#455a77;--line:#d6e0ed;
+--accent:#164d9f;--hint:#fff6e6;--alert:#8b4800}
+*{box-sizing:border-box}body{margin:auto;width:min(94%,920px);color:var(--ink);background:var(--bg);
+font:16px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header,footer,dl{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+header,footer{justify-content:space-between;color:var(--muted);font-size:14px;padding:16px 0}
+header{border-bottom:1px solid var(--line)}strong{color:var(--accent);font-size:20px}
+h1,h2,p,dl,dd,ul{margin:0}h1{font-size:clamp(23px,4vw,32px);margin:20px 0 6px;line-height:1.3}
+h2{font-size:19px;margin-bottom:6px}section,dl,aside{padding:clamp(12px,3vw,22px);margin-top:16px;
+border:1px solid var(--line);background:var(--paper);border-radius:9px;break-inside:avoid}
+dl div{flex:1 1 150px}dd{font-size:24px;font-weight:700;color:var(--accent)}
+p,dt,caption{font-size:15px;color:var(--muted)}table{width:100%;border-collapse:collapse;text-align:right;
+font-size:15px;table-layout:fixed;margin:10px 0}th:first-child,caption{text-align:left}th:first-child{width:44%}
+td,th{padding:6px 0;border-bottom:1px solid var(--line)}ul{padding-left:20px}li+li{margin-top:6px}
+aside{background:var(--hint);border-left:4px solid var(--alert);color:var(--alert)}
+@media(max-width:580px){dl div{display:flex;flex-basis:100%;justify-content:space-between;align-items:center}
+dd{font-size:19px}table{font-size:13px}th:first-child{width:38%}}
+@media screen and (prefers-color-scheme:dark){:root{--bg:#101b2c;--paper:#182841;--ink:#f3f6fc;
+--muted:#c4d3e9;--line:#415776;--accent:#abccff;--hint:#3c2f1c;--alert:#ffda98}}
+@page{size:A4;margin:12mm}
+@media print{body{width:100%;background:white;font-size:10pt;line-height:1.35}
+header,footer,dl,section,aside{padding:8px;margin-top:8px}h1{font-size:17pt;margin-top:8px}
+h2,dd{font-size:12pt}p,table,dt,caption,footer{font-size:9pt}th,td{padding:3px 0}}
+
+th:first-child{width:35%}td:last-child,th:last-child{width:27%}tbody tr:last-child{color:var(--accent);font-weight:700}
+@media(max-width:580px){td,th{padding:7px 2px}th:first-child{width:29%}}
+@media print{table{margin:6px 0}section{padding:5px 10px}}</style></head><body>
+<header><strong>Autograde</strong><span>d833beb51633 · 표준판 · ARM64</span></header>
+<main><h1>첫 제출 접수부터 결과 공개까지</h1>
+<p>웹 20명과 IDE 제출 경로 20명 · 작업자 2개 · 시험별로 첫 제출과 재제출을 합쳐 80건씩 복원을 확인했습니다.</p>
+<dl><div><dt>기본 엔진 · 95백분위</dt><dd>68.573초</dd></div><div><dt>전용 엔진 · 95백분위</dt><dd>14.150초</dd></div>
+<div><dt>기본 엔진 대비</dt><dd>79.4% 단축</dd></div></dl>
+<section><h2>40건 중 38번째 시간 · 95백분위</h2><table><caption>단위는 초입니다. 대기·채점·공개 구간은 첫 제출 기준입니다.</caption><thead><tr><th scope="col">구간</th><th scope="col">기본</th><th scope="col">전용</th><th scope="col">변화</th></tr></thead><tbody><tr><th scope="row">첫 제출 접수</th><td>3.308</td><td>2.950</td><td>10.8% 단축</td></tr><tr><th scope="row">재제출 접수</th><td>2.652</td><td>2.281</td><td>14.0% 단축</td></tr><tr><th scope="row">접수 → 채점 시작</th><td>64.842</td><td>13.356</td><td>79.4% 단축</td></tr><tr><th scope="row">채점 시작 → 채점 완료</th><td>4.078</td><td>0.808</td><td>80.2% 단축</td></tr><tr><th scope="row">채점 완료 → 결과 공개</th><td>0.026</td><td>0.040</td><td>53.8% 증가</td></tr><tr><th scope="row">접수 → 결과 공개</th><td>68.573</td><td>14.150</td><td>79.4% 단축</td></tr></tbody></table></section>
+<section><h2>가장 오래 걸린 시간</h2><table><caption>단위는 초입니다. 대기·채점·공개 구간은 첫 제출 기준입니다.</caption><thead><tr><th scope="col">구간</th><th scope="col">기본</th><th scope="col">전용</th><th scope="col">변화</th></tr></thead><tbody><tr><th scope="row">첫 제출 접수</th><td>3.477</td><td>3.186</td><td>8.4% 단축</td></tr><tr><th scope="row">재제출 접수</th><td>2.833</td><td>2.488</td><td>12.2% 단축</td></tr><tr><th scope="row">접수 → 채점 시작</th><td>68.363</td><td>13.926</td><td>79.6% 단축</td></tr><tr><th scope="row">채점 시작 → 채점 완료</th><td>4.133</td><td>0.811</td><td>80.4% 단축</td></tr><tr><th scope="row">채점 완료 → 결과 공개</th><td>0.028</td><td>0.560</td><td>1900.0% 증가</td></tr><tr><th scope="row">접수 → 결과 공개</th><td>72.065</td><td>14.712</td><td>79.6% 단축</td></tr></tbody></table></section>
+<aside><h2>수업에 적용하기 전에</h2>
+구간마다 순위가 달라집니다. 각 구간을 합산하지 말고 마지막 행에서 전체 시간을 확인하세요.
+장비 사양, 저장 설정과 동시 부하가 달랐는지 확인하세요. 두 번의 측정으로 실제 수업의 응답 시간을 보장할 수 없습니다.
+이 화면은 제출 기록과 결과 파일의 일치 여부를 확인하며 발행자 신원은 확인하지 않습니다.</aside></main>
+<footer>시험 기록 SHA-256 앞 12자리<span>기본 a8e333935e9c</span><span>전용 3451d8240e37</span></footer></body></html>

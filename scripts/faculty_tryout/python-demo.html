@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'self' file:; img-src 'self' file:; style-src '@@style@@'; script-src '@@script@@'">
+<title>교수자 시연 · Autograde Python</title>
+<style>
+:root{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color-scheme:light;--ink:#122644;--dim:#455d7b;--line:#cedaea;--bg:#f4f6fa;--paper:#fff;--blue:#124fbf;--tint:#e6efff;--green:#076252;--mint:#d8f6ec;--nav:#10233e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;height:100vh;height:100dvh;display:flex;flex-direction:column}
+[hidden]{display:none!important}header{color:#f0f6ff;background:var(--nav);flex:none}
+.bar{margin:auto;width:min(1280px,96%);min-height:60px;display:flex;align-items:center;gap:24px}
+.brand{font-size:18px;letter-spacing:-.5px;display:flex;gap:9px;align-items:center;line-height:1.1}.brand svg{width:27px}
+nav{display:flex;flex:1;align-self:stretch;gap:8px}
+a,button{color:inherit;font:inherit;font-size:15px;font-weight:650;min-height:44px;cursor:pointer;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:9px 16px;display:inline-flex;align-items:center;justify-content:center;background:transparent}
+a:hover,button:hover,a[aria-current=page],button[aria-pressed=true]{background:var(--tint);color:var(--blue);border-color:var(--blue)}
+header a{border:0;color:#d4deed;border-bottom:3px solid transparent;padding:5px 13px 2px;border-radius:0}
+header a[aria-current=page],header a:hover{background:#203e65;color:white;border-color:#90b7ff}
+header span{color:#c5d8f7;font-size:13px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}header a:focus-visible{outline-color:#f6d37a;outline-offset:-4px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}iframe{border:0;display:block;width:100%;flex:1;min-height:0;background:var(--paper)}
+section{overflow:auto;flex:1;min-height:0}.inner{width:min(1160px,92%);margin:auto;padding:36px 0 54px}
+h1,h2,p,figure{margin:0}h1,h2{line-height:1.3;letter-spacing:-.03em}h1{font-size:clamp(25px,3vw,36px);margin:8px 0 12px}h2{font-size:21px}
+p,small{color:var(--dim)}small{font-size:14px}.cap{font-size:14px;color:var(--blue);font-weight:700}
+.choices,.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.choices button{flex:1;text-align:left;display:block;min-width:130px;line-height:1.4}
+.choices b{display:block;font-size:22px}button[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+article,details,figure{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:24px}
+article{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+article p{flex:1}article .cap{background:var(--mint);color:var(--green);padding:3px 10px;border-radius:6px}
+.primary,.primary:hover{color:white;background:#1459cf;border-color:transparent}.primary:hover{background:#0b409e}
+details{margin:18px 0}summary{cursor:pointer;font-weight:680}details p{margin:12px 0}
+#notices details{padding:10px 14px;margin:8px 0}#notices summary{padding:8px 0}#notices pre{max-height:48vh;overflow:auto;white-space:pre-wrap;word-break:normal;font-size:14px}
+.evidence{display:grid;grid-template-columns:minmax(260px,32%) 1fr;gap:20px;align-items:start;margin-top:20px}
+.evidence article{border:none;padding:16px 8px 16px 0;background:transparent}
+figure{padding:14px}figure img{display:block;width:100%;height:auto}figcaption{padding-top:10px;font-size:14px;color:var(--dim)}
+#enlarge{display:block;padding:0;width:100%;border:0;cursor:zoom-in}
+#photo{width:min(1400px,96%);max-width:96%;max-height:95dvh;padding:0;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px}
+#photo::backdrop{background:#071427c9}#photo .actions{margin:0;position:sticky;top:0;justify-content:space-between;background:var(--paper);padding:10px 14px;border-bottom:1px solid var(--line)}
+#photo img{display:block;max-width:100%;margin:auto}#photo[data-zoom] img{max-width:none}
+#photo h2{flex:1;min-width:156px;font-size:16px}
+#return{display:flex;align-items:center;background:var(--paper);border-bottom:1px solid var(--line);gap:14px;padding:4px 3%}
+#return button{padding:4px 12px;font-size:14px}#return span{font-size:14px;color:var(--dim)}
+code{font-size:14px}
+@media(max-width:1000px){
+.bar{gap:12px}.brand{font-size:16px}nav{gap:0}header a{font-size:14px;padding-inline:9px}.bar span{font-size:12px}
+}
+@media(max-width:855px){
+.bar{flex-wrap:wrap;gap:0 10px;padding-top:8px}.bar span{margin-left:auto}nav{order:3;width:100%;flex-basis:100%}
+nav a{flex:1;padding:4px 2px 2px;text-align:center}.brand svg{width:21px}
+.grid,.evidence{grid-template-columns:1fr}.inner{padding-top:20px}.evidence{gap:0}
+.choices{gap:6px}.choices button{padding:10px;min-width:82px;font-size:13px}.choices b{font-size:18px}
+article,details{padding:17px}.actions{margin-top:12px}#return span{display:none}
+}
+@media(max-width:460px){.bar{width:97%}header a{font-size:13px;line-height:1.22}.bar span{font-size:11px}.brand{font-size:15px;gap:4px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#f1f6ff;--dim:#bdd0e6;--line:#415875;--bg:#0c1625;--paper:#19263b;--blue:#a2c3ff;--tint:#253d65;--mint:#124339;--green:#74eac1}}
+@media(forced-colors:active){a[aria-current=page],button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<strong class="brand"><svg aria-hidden="true" viewBox="0 0 32 30" fill="none"><path d="M2 26 15 3h3l13 23H2Z" stroke="#9cc1ff" stroke-width="2" stroke-linejoin="round"/><path d="m9 17 6 6 10-12" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Autograde</strong>
+<nav aria-label="Python 교수자 시연">
+<a href="#practice">학생 실습</a><a href="#results">제출 기록</a><a href="#studio">과제 제작</a><a href="#share">학생 배포</a><a href="#operations">운영 점검</a>
+</nav><span>교수자 시연 · 오프라인</span></div></header>
+<main>
+<noscript>ZIP 파일을 모두 풀고 JavaScript를 켠 Chrome에서 START.html을 여세요.</noscript>
+<div hidden id="return"><button type="button">← 돌아가기</button><span></span></div>
+<section id="results" hidden aria-labelledby="history-title">
+<div class="inner">
+<div class="cap">모의 수업에서 기록한 화면 · 합성 학생 A</div>
+<h1 id="history-title">힌트를 받은 뒤 어떤 답안을 다시 냈을까요?</h1>
+<p>이 수업은 공개 예제 3개와 비공개 평가 2개를 합쳐 채점했습니다. 아래는 서버에 제출한 기록입니다. 이 창에서 연습한 코드는 전송되지 않습니다.</p>
+<div class="choices" role="group" aria-label="모의 수업의 제출 시점">
+<button aria-pressed="true">첫 제출<b>60점</b></button>
+<button aria-pressed="false">두 번째<b>100점</b></button>
+<button aria-pressed="false">세 번째<b>60점</b></button>
+</div>
+<div class="evidence">
+<article aria-live="polite"><div class="cap" id="metric"></div><h2 id="question"></h2><p id="note"></p><button class="primary" id="advance"></button></article>
+<figure><button id="enlarge" aria-label="현재 화면 크게 보기" aria-haspopup="dialog"><img id="capture" alt=""></button><figcaption><span id="caption"></span> · 누르면 확대</figcaption></figure>
+</div>
+<article id="follow" hidden>
+<h2>힌트를 받은 두 학생이 모두 다시 제출했나요?</h2>
+<p>두 학생 모두 다시 제출했습니다. 한 명만 힌트 확인 버튼을 눌렀습니다. 교수자 화면에서는 확인 응답과 제출 여부를 구분하고, 다시 틀린 항목을 살펴볼 수 있습니다.</p>
+<div class="actions"><button data-photo="third-followup" aria-haspopup="dialog">교수자의 피드백 추적 화면</button><button data-photo="third-submission" aria-haspopup="dialog">세 학생의 최종 제출 현황</button></div>
+</article>
+<div class="actions"><a href="#steps">교수자와 학생의 화면 9단계</a><a href="#studio">과제 직접 만들기 →</a></div>
+</div></section>
+<section id="share" hidden aria-labelledby="share-title"><div class="inner">
+<div class="cap">학생 배포</div>
+<h1 id="share-title">학생에게는 아래 실습 ZIP만 전달하세요</h1>
+<p>두 파일 모두 Chrome에서 오프라인으로 실행할 수 있습니다. 이 시연 폴더 전체와 과제 원본에는 정답이 들어 있습니다.</p>
+<div class="grid">
+<article><div class="cap">조건문 · 1문제</div><h2>캠퍼스 자전거 대여료</h2><p>학생은 함수의 빈 부분부터 직접 작성합니다. 교수자 시연용 첫 답안과 수정 예시는 포함하지 않습니다.</p>
+<a class="primary" download target="_blank" rel="noopener" href="faculty/student/Autograde-Bicycle.zip">자전거 실습 ZIP 받기</a></article>
+<article><div class="cap">함수와 입력 검증 · 3문제</div><h2>캠퍼스 카페</h2><p>메뉴 가격, 주문 수량, 영수증 계산을 연습합니다. 문제를 옮겨도 같은 창에서 편집한 내용이 남습니다.</p>
+<a class="primary" download target="_blank" rel="noopener" href="faculty/student/Autograde-Cafe.zip">카페 실습 ZIP 받기</a></article>
+</div>
+<details open><summary>저장과 공식 제출 안내</summary>
+<p>ZIP을 모두 풀고 HTML 파일을 엽니다. 예제 실행 후 ‘저장’에서 <code>main.py</code>를 다운로드합니다. 공용 PC에서는 저장한 파일을 가져간 뒤 다운로드 폴더와 휴지통을 정리합니다.</p>
+<p>공식 점수는 수업 서버에서만 기록합니다. 웹 제출이 허용된 과제는 학생 포털에서 해당 과제를 선택하고 파일을 제출합니다. 접수번호를 확인한 뒤 최신 점수를 확인합니다.</p></details>
+<details><summary>교수자용 원본과 직접 만든 과제</summary>
+<p>수정한 과제는 ‘과제 제작’에서 새로 검증한 뒤 학생용 파일과 교수자용 파일을 각각 저장하세요. 위의 ZIP은 처음 배포된 실습입니다.</p>
+<a href="#studio">과제 제작으로 이동</a> <a download target="_blank" rel="noopener" href="faculty/Instructor.zip">교수자 전용 원본 ZIP · 정답 포함</a></details>
+</div></section>
+<section id="operations" hidden aria-labelledby="ops-title"><div class="inner">
+<div class="cap">교수자와 전산 담당자</div><h1 id="ops-title">수업 전 무엇을 확인할까요?</h1>
+<p>실습실에서 진행할 점검과 개발 중 얻은 측정 기록을 구분해 확인하세요.</p>
+<div class="grid">
+<article><div class="cap">현장 점검</div><h2>이번 수업의 준비 상태</h2><p>학교망에서 서버 연결과 과제 수령을 확인합니다. 모의 학생으로 첫 제출, 재제출, 좌석 교대까지 점검하고 기록을 저장합니다.</p>
+<div><strong>시작 전에 준비하세요</strong>
+<ul><li>실습실 PC와 수업 서버 주소</li><li>점검용 학생 계정과 Python 과제</li><li>점검 기록을 보관할 폴더</li></ul></div>
+<a class="primary" href="#field">실습실 점검 열기</a></article>
+<article><div class="cap">채점기 수정 후 · 표준판</div><h2>합성 학생 20명의 제출과 재제출</h2>
+@@currentResults@@
+<p>학교 서버에서 수업 전에 같은 인원으로 다시 확인하세요.</p></article>
+</div>
+<details><summary>수정 전 시험 기록과 비교하기</summary>
+<p>이전 Mac 표준판과 Google 선택판의 제출·피드백 기록, Ubuntu 가상 서버에서 첫 제출 후 360초 이내에 점수를 확인하지 못한 사례를 확인합니다.</p>
+<a href="#review">수정 전 기록 열기</a></details>
+<details open><summary>시연 창을 닫기 전에</summary><p>메뉴를 옮겨도 작성 중인 내용은 이 창에 남습니다. 닫거나 새로고침하기 전에 실습 코드는 파일로, 제작 중인 과제는 작업본으로 저장하세요. 공용 PC에서는 다음 사용자가 오기 전에 시연 탭을 닫고 다운로드한 자료도 정리하세요.</p></details>
+<details id="notices"><summary>브라우저 실행 환경과 오픈소스 고지 14건</summary>
+<p>Python 3.12.7 · Pyodide 0.27.7. 학생용 ZIP 두 개에는 각각 전체 고지가 들어 있습니다. 전산 담당자용 점검 파일은 기본 고지 9건을 포함하므로 추가 고지 5건이 담긴 notices 폴더와 함께 보관하세요. 파일별 대조 결과는 notices/browser.json에 있습니다.</p>
+@@notices@@
+</details>
+</div></section>
+</main>
+<dialog id="photo" aria-labelledby="photo-name">
+<div class="actions"><h2 id="photo-name"></h2><button id="zoom">원본 크기</button><button id="close-photo" autofocus>닫기</button></div>
+<img alt="">
+</dialog>
+<script>
+"use strict";
+const main=document.querySelector("main"), links=Array.from(document.querySelectorAll("nav a"));
+const back=document.getElementById("return");
+const pages=new Map([
+  ["practice",["학생 실습","faculty/practice.html"]],
+  ["studio",["과제 제작","faculty/MAKE-LESSON.html"]],
+  ["steps",["교수자와 학생의 화면 9단계","walkthrough.html","results"]],
+  ["field",["실습실 점검","field/START.html","operations"]],
+  ["review",["수정 전 시험 기록","review/START.html","operations"]]
+]);
+function route(){
+  const requested=location.hash.slice(1);
+  const id=pages.has(requested)||["share","results","operations"].includes(requested)?requested:"practice";
+  const info=pages.get(id), parent=info?.[2], current=parent||id;
+  const active=links.find(a=>a.hash==="#"+current);
+  for(const link of links) {
+    if(link===active) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  }
+  for(const item of main.querySelectorAll("section,iframe")) item.hidden=item.id!==id;
+  // Keep both editors alive for the duration of this tab. Never persist code in storage.
+  if(info && !document.getElementById(id)){
+    const frame=document.createElement("iframe");
+    frame.id=id;
+    frame.title=info[0];
+    frame.setAttribute("referrerpolicy","no-referrer");
+    frame.src=info[1];
+    main.append(frame);
+  }
+  back.hidden=!parent;
+  back.querySelector("button").onclick=()=>{location.hash=parent;};
+  if(parent){
+    back.querySelector("button").textContent="← "+active.textContent;
+    back.querySelector("span").textContent=info[0];
+  }
+  document.title=(info?.[0]||active.textContent)+" · Autograde Python 교수자 시연";
+  if(!info) document.getElementById(id).scrollTop=0;
+}
+const steps=[
+ ["첫 제출 60점","31분을 무료로 계산했습니다","유료 시간 1분을 10으로 나눈 몫이 0입니다. 교수자가 같은 오류를 보인 학생에게 나머지를 확인하라는 힌트를 전달했습니다.","faculty/screens/guided-comparison.png","학생이 받은 힌트와 첫 제출 코드","수정 답안 보기 →"],
+ ["이번 점수 100점 · 이전 최고 60점","남은 1분도 한 구간으로 계산합니다","나머지가 있을 때 구간 수를 1 늘렸습니다. 두 번째 제출에서 40점 올랐습니다. 세 번째 제출에서는 첫 답안을 다시 제출했습니다.","faculty/screens/guided-correction.png","수정 전과 수정 후의 코드 비교","세 번째 결과 보기 →"],
+ ["이번 점수 60점 · 이전 최고 100점","마지막 답안에서 오류가 다시 나타났습니다","학생은 최신 점수와 이전 최고점을 구분해 봅니다. 교수자는 학기 정산에서 적용할 기준을 선택할 수 있습니다.","screens/third-score.png","최신 60점과 이전 최고 100점을 보여 주는 학생 화면","첫 제출부터 다시 보기"]
+];
+const choices=Array.from(document.querySelectorAll(".choices button"));
+function show(i){
+  const [metric,title,note,image,caption,label]=steps[i];
+  document.getElementById("follow").hidden=i!==2;
+  choices.forEach((button,n)=>button.setAttribute("aria-pressed",String(n===i)));
+  for(const [id,value] of Object.entries({metric,question:title,note,caption,advance:label})) document.getElementById(id).textContent=value;
+  const capture=document.getElementById("capture");
+  capture.alt=caption;capture.src=image;
+  document.getElementById("advance").onclick=()=>show((i+1)%steps.length);
+}
+const photo=document.getElementById("photo"),zoom=document.getElementById("zoom"),picture=photo.querySelector("img");
+function openPhoto(src,name){
+  document.getElementById("photo-name").textContent=picture.alt=name;
+  picture.src=src;
+  photo.removeAttribute("data-zoom");
+  zoom.textContent="원본 크기";
+  photo.showModal();
+  photo.scrollTo(0,0);
+}
+document.getElementById("close-photo").onclick=()=>photo.close();
+zoom.onclick=()=>{zoom.textContent=photo.toggleAttribute("data-zoom")?"화면에 맞추기":"원본 크기";};
+document.getElementById("enlarge").onclick=()=>{
+  const current=document.getElementById("capture");
+  openPhoto(current.src,current.alt);
+};
+for(const button of document.querySelectorAll("[data-photo]")){
+  button.onclick=()=>openPhoto("screens/"+button.dataset.photo+".png",button.textContent);
+}
+choices.forEach((button,i)=>button.onclick=()=>show(i));
+show(0);
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body></html>

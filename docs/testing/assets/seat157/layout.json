@@ -1,0 +1,10 @@
+{
+  "check": "check_portal_navigation",
+  "passed": true,
+  "production_approved": false,
+  "scratch_bytes": 2231805,
+  "scratch_removed": true,
+  "screenshots": 27,
+  "status": "9 screens × 8 widths verified",
+  "synthetic": true
+}

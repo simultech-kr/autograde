@@ -146,11 +146,46 @@ def test_home_and_course_keep_current_work_and_resolve_links_beyond_overview_cut
     focused = read(browser, f'/student/api/course/{COURSE}/assignments/{target}')['overview']
     item, = focused['assignments']
     assert item['assignment_id'] == target and item['title_context']
+    assert '과제 구분' not in item['title_context']
+    for view in (home, detail, focused):
+        assert view['latest'][0]['title_context'] == item['title_context']
+    assert focused['history'][0]['title_context'] == item['title_context']
     assert [row['submission_id'] for row in focused['history']] == [published]
     status, _, page = browser.request(f'/courses/{COURSE}/portal')
     assert status == 200 and b'data-accepted-assignment="accepted_lab"' in page
     older = read(browser, f'/student/api/course/{COURSE}/assignments/archived_week_100')['overview']
     assert [row['assignment_id'] for row in older['assignments']] == ['archived_week_100']
+
+
+def test_focused_result_uses_visible_title_peers_in_the_same_course_only(portal):
+    web, _, services, _, _ = portal
+    state = services[COURSE].state
+    template = state.get_bundle_assignment('asn_' + COURSE)
+    fields = {key: getattr(template, key) for key in ('starter_path', 'starter_digest', 'starter_size_bytes',
+        'assessment_path', 'assessment_digest', 'runner_image', 'rubric_version', 'max_score')}
+    for key, title, due, course in (
+        ('first', 'Python 실습', '2035-04-03T04:50:01Z', COURSE),
+        ('second', 'PYTHON 실습', '2035-04-03T04:50:59Z', COURSE),
+        ('later', 'python 실습', '2035-04-03T04:51:00Z', COURSE),
+        ('foreign', 'Python 실습', '2035-04-03T04:51:00Z', OTHER),
+        ('unrelated', 'Python 실습 2', '2035-04-03T04:51:00Z', COURSE),
+    ):
+        state.register_bundle_assignment_release(**fields, course_key=course, assignment_id=key, assignment_key=key,
+            title=title, release_id='v1', result_policy='immediate', ready=True, due_at=due)
+    browser = CookieBrowser(web)
+    login(browser)
+    full = {row['assignment_id']: row for row in own(browser)['overview']['assignments']}
+    prefix = f'/student/api/course/{COURSE}/assignments/'
+    for key, expected in (
+        ('first', '과제 02 · 마감 2035-04-03 13:50 KST'),
+        ('second', '과제 03 · 마감 2035-04-03 13:50 KST'),
+        ('later', '과제 04 · 마감 2035-04-03 13:51 KST'),
+        ('unrelated', None),
+    ):
+        row, = read(browser, prefix + key)['overview']['assignments']
+        assert row == full[key]
+        assert row.get('title_context') == expected
+    assert read(browser, prefix + 'foreign')['overview']['assignments'] == []
 
 
 def test_a_receipt_is_hidden_everywhere_before_the_assignment_opens(portal, tmp_path, monkeypatch):

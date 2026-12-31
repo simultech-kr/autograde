@@ -1,0 +1,29 @@
+{
+  "errors": 0,
+  "failed": 0,
+  "modules": [
+    "emergency_guest",
+    "emergency_recovery",
+    "emergency_page",
+    "emergency_manual",
+    "emergency_kit",
+    "emergency_records",
+    "board_restore_lesson",
+    "restore_setup_bundle",
+    "board_restore_setup",
+    "board_restore_page",
+    "board_restore_records",
+    "publication_move",
+    "publication_operations",
+    "transfer_review",
+    "transfer_content",
+    "transfer_publications",
+    "transfer_check",
+    "transfer_review_vm",
+    "stable_run"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "skipped": 0,
+  "tests": 731
+}

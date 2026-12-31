@@ -12,7 +12,7 @@ from .instructor_results_query import CourseResultsQuery
 from .classroom_state import ClassroomState
 from .platform_service import PlatformAPIError, PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformNotFound, PlatformConflict, utc_iso
-from .instructor_navigation import can_view_student_results, course_groups, portal_groups
+from .instructor_navigation import can_view_student_results, course_groups, instructor_caption, portal_groups, task_groups
 
 
 PREFIX = '/instructor/api/v1'
@@ -27,15 +27,30 @@ def matches(path):
     return path == PREFIX or path.startswith(PREFIX + '/')
 
 
+def _principal(principal):
+    if not principal:
+        return {'id': 'shared', 'display_name': '공유 교수자', 'mode': 'shared'}
+    return {'id': principal.user_id, 'display_name': principal.display_name, 'mode': 'personal',
+            'caption': instructor_caption(principal)}
+
+
 def _cookie(web, value):
     secure = '; Secure' if web.web_url.startswith('https://') else ''
     return f'autograde_instructor_web={value}; Path=/; Max-Age=3600; HttpOnly; SameSite=Strict{secure}'
 
 
-def _courses(web, enabled=None):
+def _courses(web, visible, enabled=None):
     fields = ('course_key', 'name', 'code', 'year', 'semester', 'section', 'status')
     return [{**{key: course[key] for key in fields}, 'navigation': course_groups(web, course)}
-            for course in web.courses.list_courses() if enabled is None or course['course_key'] in enabled]
+            for course in visible if enabled is None or course['course_key'] in enabled]
+
+
+def _browser_deadline(session):
+    # Only a personal, revocable browser login has these fields. The Basic
+    # modes use independently signed CSRF state with no browser session.
+    if 'scope' not in session:
+        return {}
+    return {'session_scope': session['scope'], 'session_remaining_seconds': session['remaining_seconds']}
 
 
 def request(web, method, path, query, cookies, authorization, *, origin=None):
@@ -52,14 +67,17 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
     try:
         from .instructor_account_web import authorization as browser_authorization
         authorization = browser_authorization(web, cookies, authorization)
-        scoped = web._scoped(authorization)
+        # Results refresh, re-bootstrap, classroom snapshots and every SSE
+        # iteration are reads, not evidence that the instructor is present.
+        # Check the same deadline again without touching it in _session below.
+        scoped = web._scoped(authorization, touch_session=False)
         command_match = _COMMANDS.fullmatch(path)
         if command_match:
             if scoped.principal and scoped.principal.read_only:
                 raise PlatformAccessDenied()
             if method != 'POST':
                 raise PlatformAPIError(405, 'method_not_allowed', 'IDE 요청은 POST만 허용합니다.', headers={'Allow': 'POST'})
-            session, _ = scoped._session(cookies, required=True)
+            session, _ = scoped._session(cookies, required=True, touch=False)
             if origin != scoped.web_url:
                 raise PlatformAPIError(403, 'instructor_origin', '교수자 웹 주소에서 다시 시도해 주세요.')
             supplied = query.get('csrf')
@@ -69,6 +87,7 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
             course = scoped.courses.get_course(course_key)
             if course['status'] != 'active':
                 raise PlatformAccessDenied('course is not active')
+            scoped._session(cookies, required=True)
             from .classroom_commands import ClassroomCommands
             payload = {key: value for key, value in query.items() if key != 'csrf'}
             result = ClassroomCommands(web.courses.state).create(course_key, student_key, payload,
@@ -96,16 +115,17 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
             target = {'course_key': course_key} if course_key else {}
             if 'assignment_id' in query:
                 assignment = query['assignment_id']
-                if (classroom_entry or not course_key or not isinstance(assignment, str)
-                        or not re.fullmatch(r'[a-zA-Z0-9_.~-]{1,128}', assignment)):
+                if (not course_key or not isinstance(assignment, str)
+                        or not re.fullmatch(r'[a-zA-Z0-9_.~-]{1,128}', assignment)
+                        or (classroom_entry and not ClassroomState(web.courses.state).offers_assignment(course_key, assignment))):
                     raise PlatformAPIError(400, 'invalid_return_target', '이동할 과제를 확인해 주세요.')
                 target['assignment_id'] = assignment
             if 'case_filter' in query:
                 from .instructor_case_insights import parse_case_filter
-                if 'assignment_id' not in target or not parse_case_filter(query['case_filter']):
+                if classroom_entry or 'assignment_id' not in target or not parse_case_filter(query['case_filter'], results=True):
                     raise PlatformAPIError(400, 'invalid_return_target', '이동할 과제와 테스트를 확인해 주세요.')
                 target['case_filter'] = query['case_filter']
-            _, signed = scoped._session(cookies, required=False)
+            _, signed = scoped._session(cookies, required=False, touch=False)
             headers['Location'] = ('/app/classroom' if classroom_entry else '/app') + ('?' + urlencode(target) if target else '')
             if signed:
                 headers['Set-Cookie'] = _cookie(scoped, signed)
@@ -113,13 +133,14 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
         if classroom_bootstrap:
             if query:
                 raise PlatformAPIError(400, 'invalid_query', '조회 조건을 확인해 주세요.')
-            session, signed = scoped._session(cookies, required=False)
+            session, signed = scoped._session(cookies, required=False, touch=False)
             principal = scoped.principal
-            payload = dict(courses=_courses(scoped),
+            visible = scoped.courses.list_courses()
+            payload = dict(courses=_courses(scoped, visible), task_navigation=task_groups(scoped, visible),
                 portal_navigation=portal_groups(scoped),
-                principal={'id': principal.user_id if principal else 'shared',
-                           'display_name': principal.display_name if principal else '공유 교수자',
-                           'mode': 'personal' if principal else 'shared'}, csrf=session['csrf'], capabilities=['classroom.read'] + ([] if principal and principal.read_only else ['classroom.control']))
+                **_browser_deadline(session),
+                principal=_principal(principal), csrf=session['csrf'],
+                capabilities=['classroom.read'] + ([] if principal and principal.read_only else ['classroom.control']))
             sharing = getattr(web, 'screen_sharing', None)
             if sharing and principal and not principal.read_only:
                 for course in payload['courses']:
@@ -131,7 +152,7 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
                 headers['Set-Cookie'] = _cookie(scoped, signed)
             return PlatformResponse(200, {**metadata, **payload}, headers)
         if classroom_match:
-            scoped._session(cookies, required=True)
+            scoped._session(cookies, required=True, touch=False)
             course_key, student_key = classroom_match.groups()
             scoped.courses.get_course(course_key)
             payload = ClassroomState(web.courses.state).snapshot(course_key, query, student_key=student_key)
@@ -139,14 +160,19 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
         if path in {PREFIX + '/bootstrap', PREFIX + '/courses'}:
             if query:
                 raise PlatformAPIError(400, 'invalid_query', '조회 조건을 확인해 주세요.')
-            payload = {'courses': _courses(scoped, enabled)}
+            visible = scoped.courses.list_courses()
+            payload = {'courses': _courses(scoped, visible, enabled)}
             if path.endswith('/bootstrap'):
-                session, signed = scoped._session(cookies, required=False)
+                session, signed = scoped._session(cookies, required=False, touch=False)
                 principal = scoped.principal
-                payload.update(principal={'id': principal.user_id if principal else 'shared',
-                                          'display_name': principal.display_name if principal else '공유 교수자',
-                                          'mode': 'personal' if principal else 'shared'},
-                               csrf=session['csrf'], capabilities=['results.read'], portal_navigation=portal_groups(scoped))
+                payload.update(principal=_principal(principal),
+                               csrf=session['csrf'], capabilities=['results.read', 'results.guidance', 'results.activity'],
+                               **_browser_deadline(session),
+                               portal_navigation=portal_groups(scoped), task_navigation=task_groups(scoped, visible))
+                if (scoped.submission_review and scoped._guidance_state is not None
+                        and (principal is None or principal.role in {'admin', 'instructor'})):
+                    payload['capabilities'].append('results.guidance.batch')
+                    payload['capabilities'].append('results.guidance.followup')
                 if signed:
                     headers['Set-Cookie'] = _cookie(scoped, signed)
             return PlatformResponse(200, {**metadata, **payload}, headers)
@@ -157,7 +183,10 @@ def request(web, method, path, query, cookies, authorization, *, origin=None):
             if course_key not in enabled:
                 raise PlatformAPIError(404, 'next_ui_disabled', '이 수업은 기존 교수자 화면을 이용해 주세요.')
             # Use the original service's store only after request-local ACL checks.
-            reader = CourseResultsQuery(web.courses.state, include_semester_student=can_view_student_results(scoped, course))
+            from .instructor_submission_guidance import can_write_guidance
+            reader = CourseResultsQuery(web.courses.state,
+                                        include_semester_student=can_view_student_results(scoped, course),
+                                        can_write_guidance=can_write_guidance(scoped, course))
             payload = reader.read(course_key, query)
             return PlatformResponse(200, {**metadata, **payload}, headers)
         raise PlatformAPIError(404, 'not_found', '조회 경로를 찾을 수 없습니다.')

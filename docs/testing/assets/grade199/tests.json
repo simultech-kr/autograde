@@ -1,0 +1,18 @@
+{
+  "passed": 252,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_history_components.py": "ed059422eeb18e1b76b6e8c85887eb2b29dc6d545a88f06712d98bf304007f2d",
+    "tests/unit/test_history_match.py": "d404b4c4a82d71117e20deffec7a8de4e4d9a5b855330534c44d57e065e06d82",
+    "tests/unit/test_installed_pack.py": "466482585e0895ae6b0559f948062c9b9353bc683b121f97d15fbc39c4cdd9f3",
+    "tests/unit/test_installed_pack_wheels.py": "7a68b22f471bbbdedcd16ba98e96d4ae5d93aac121142d1a267a418de3959cdc",
+    "tests/unit/test_offline_disclosure.py": "aefca5ffc7452be00acc9e81830179113c9efd21ca93e3483605b29fa1e9a2f9",
+    "tests/unit/test_offline_order.py": "37285fc6dc580d45a23953ea3f2a82d69782570e301001deb6fc0defc6f25a6a",
+    "tests/unit/test_portal_notices.py": "9b41a4da3f6866d439fdb2693b5e79193106ed5fa2f7eeb847fddaa79fccd73d",
+    "tests/unit/test_portal_notices_npm.py": "bc4b1045ad9441ddb2ae9294a0872b336a7b1f8020647f4b1fc693f173b969a2",
+    "tests/unit/test_portal_notices_python.py": "89ace70777bc4cf2074d8d4da2f7cc67cc6ec9b8fd9754e052b2a8739bccded5",
+    "tests/unit/test_vips_inventory.py": "08e5eff4de1a31e07f82473e46497dc923fea682bb60021e27a8231a79f71de4"
+  }
+}

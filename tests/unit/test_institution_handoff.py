@@ -19,6 +19,17 @@ SCRIPT = Path(__file__).resolve().parents[2] / "scripts/build_institution_handof
 EVALUATION = "Autograde-Institution-Evaluation-R10.10.zip"
 REVIEW = "Autograde-Installation-Review-R10.10.zip"
 RECOVERY = "Autograde-Python-Recovery-R10.11.zip"
+OPENING = "Autograde-Python-Opening-R10.49.21.zip"
+OPENING_REVIEW = "Autograde-Python-Review-R10.49.21.zip"
+READINESS = "Autograde-Python-Readiness-R10.49.22.zip"
+READINESS_REVIEW = "Autograde-Python-Review-R10.49.22.zip"
+DELIVERY_KIT = "Autograde-Python-Delivery-R10.49.23.zip"
+DELIVERY_REVIEW = "Autograde-Python-Review-R10.49.23.zip"
+COURSE_PAIRS = {
+    OPENING: ("R10.49.21", OPENING_REVIEW),
+    READINESS: ("R10.49.22", READINESS_REVIEW),
+    DELIVERY_KIT: ("R10.49.23", DELIVERY_REVIEW),
+}
 pytestmark = pytest.mark.skipif(os.name != "posix", reason="Institution tooling targets macOS and Ubuntu")
 
 
@@ -36,6 +47,123 @@ def originals(tool, tmp_path, monkeypatch):
         monkeypatch.setitem(tool["PINS"], name, (len(content), sha256(content).hexdigest()))
         paths.append(path)
     return paths
+
+
+@pytest.fixture
+def opening(tool, tmp_path, monkeypatch):
+    paths = []
+    for name, data in ((OPENING, b"synthetic opening kit"), (OPENING_REVIEW, b"synthetic review kit")):
+        path = tmp_path.resolve() / name
+        path.write_bytes(data)
+        monkeypatch.setitem(tool["OPENING_PINS"], name, (len(data), sha256(data).hexdigest()))
+        paths.append(path)
+    return paths
+
+
+@pytest.fixture
+def readiness(tool, tmp_path, monkeypatch):
+    paths = []
+    for name, data in ((READINESS, b"synthetic readiness kit"), (READINESS_REVIEW, b"synthetic new review")):
+        path = tmp_path.resolve() / name
+        path.write_bytes(data)
+        monkeypatch.setitem(tool["READINESS_PINS"], name, (len(data), sha256(data).hexdigest()))
+        paths.append(path)
+    return paths
+
+
+@pytest.fixture
+def delivery(tool, tmp_path, monkeypatch):
+    paths = []
+    for name, data in ((DELIVERY_KIT, b"synthetic new release"), (DELIVERY_REVIEW, b"matching review")):
+        path = tmp_path.resolve() / name
+        path.write_bytes(data)
+        monkeypatch.setitem(tool["DELIVERY_PINS"], name, (len(data), sha256(data).hexdigest()))
+        paths.append(path)
+    return paths
+
+
+@pytest.fixture(params=["opening", "readiness", "delivery"])
+def course_pair(request):
+    return request.getfixturevalue(request.param)
+
+
+def test_opening_pair_is_a_separate_reviewed_set(tool):
+    assert tool["OPENING_RELEASE"] == "R10.49.21"
+    assert list(tool["OPENING_PINS"]) == [OPENING, OPENING_REVIEW]
+    assert tool["OPENING_PINS"][OPENING] == (
+        19680832, "fd109f1b153a849c0b296a6c70ca7a6a6c4756e0bb8b9050e5d74e688695abd8")
+    assert tool["OPENING_PINS"][OPENING_REVIEW] == (
+        525289, "3e4a448d69a1d8de41a24f27447827225665b29fe590a8afc4c31ed86e606591")
+
+
+def test_readiness_pair_is_a_separate_reviewed_set(tool):
+    assert tool["READINESS_RELEASE"] == "R10.49.22"
+    assert list(tool["READINESS_PINS"]) == [READINESS, READINESS_REVIEW]
+    assert tool["READINESS_PINS"][READINESS] == (
+        19695512, "6f7af5d03b2aeccee961cabd8d683ace742adf619686d9a5d550a96a6d59f0b4")
+    assert tool["READINESS_PINS"][READINESS_REVIEW] == (
+        525283, "ed91e551f6f8157355ba679af00bc5760b68c2f71fe22a86e7939575b8c0b0b3")
+
+
+def test_course_verifiers_embed_and_display_both_institution_files_in_order(tool, course_pair):
+    kit, review = course_pair
+    release, expected = COURSE_PAIRS[kit.name]
+    assert review.name == expected
+    other = [name for k, (_, v) in COURSE_PAIRS.items() if k != kit.name for name in (k, v)]
+    out = kit.parent / "verification"
+    assert tool["build"](out, course_pair[::-1]) == tool["build"](out.parent / "repeat", course_pair)
+    raw = (out / "delivery.json").read_bytes()
+    assert json.loads(raw) == dict(schema="autograde.delivery.v1", production_approved=False, artifacts=[
+        dict(name=path.name, audience="institution", release=release,
+             size=path.stat().st_size, sha256=sha256(path.read_bytes()).hexdigest()) for path in course_pair])
+    with ZipFile(out / "Autograde-Verify.pyz") as z:
+        assert b64encode(raw) in z.read("__main__.py")
+        assert b"practice=False" in z.read("__main__.py")
+        assert b"from institution_pair import main" in z.read("__main__.py")
+        assert "institution_pair.py" in z.namelist()
+    page = (out / "VERIFY.html").read_bytes()
+    assert page.index(kit.name.encode()) < page.index(review.name.encode())
+    for text in (f"{release} Python 수업 기관 설치 파일 확인", "두 ZIP을 모두 확인", "ZIP을 하나씩 확인",
+                 '<input id="audience" type="hidden" value="institution">', "audience.value='institution';"):
+        assert text.encode() in page
+    for text in ("<option", EVALUATION, REVIEW, RECOVERY, *other, "unsafe-inline"):
+        assert text.encode() not in page
+    assert b64encode(raw) in page and b"connect-src 'none'" in page
+    script, = re.findall(b"<script>(.*?)</script>", page, re.S)
+    assert b"script-src 'sha256-" + b64encode(sha256(script).digest()) + b"'" in page
+
+
+def test_course_requires_both_reviewed_files_and_rejects_other_sets(tool, course_pair, originals, recovery, monkeypatch):
+    kit, review = course_pair
+    out = kit.parent / "rejected"
+    for paths in ([kit], [review], [kit, kit], [kit, review, recovery], [kit, originals[1]], [originals[0], review]):
+        with pytest.raises(ValueError, match="같은 버전"):
+            tool["build"](out, paths)
+        assert not out.exists()
+    pins = tool["PYTHON_PAIRS"][COURSE_PAIRS[kit.name][0]]
+    monkeypatch.setitem(pins, review.name, None)
+    with pytest.raises(ValueError, match="검토가 끝나지 않은"):
+        tool["build"](out, course_pair)
+    assert not out.exists()
+
+
+def test_course_pairs_cannot_combine_different_release_installers_and_reviews(tool, opening, readiness):
+    out = opening[0].parent / "rejected"
+    for first, second in ((opening, readiness), (readiness, opening)):
+        for pair in ([first[0], second[1]], [first[0], second[0]], [first[1], second[1]]):
+            with pytest.raises(ValueError, match="같은 버전"):
+                tool["build"](out, pair)
+            assert not out.exists()
+
+
+@pytest.mark.parametrize("index", [0, 1])
+def test_course_rejects_either_zip_with_same_size_modified_bytes(tool, course_pair, index):
+    path = course_pair[index]
+    path.write_bytes(path.read_bytes()[:-1] + b"x")
+    out = path.parent / "rejected"
+    with pytest.raises(ValueError, match="SHA-256"):
+        tool["build"](out, course_pair)
+    assert not out.exists()
 
 
 @pytest.fixture
@@ -232,11 +360,15 @@ def test_large_zip_authenticates_every_slice_and_the_trailing_byte(tool, origina
 
 @pytest.mark.skipif(not Path("/usr/bin/ssh-keygen").is_file(), reason="OpenSSH required")
 @pytest.mark.parametrize("from_delivery_root", [False, True])
-@pytest.mark.parametrize("release", ["R10.10", "R10.11"])
+@pytest.mark.parametrize("release", ["R10.10", "R10.11", "R10.49.21", "R10.49.22"])
 def test_terminal_accepts_synthetic_external_signature_only_for_institution(
-        tool, originals, recovery, from_delivery_root, release):
+        tool, originals, recovery, opening, readiness, from_delivery_root, release):
     if release == "R10.11":
         originals = [recovery]
+    elif release == "R10.49.21":
+        originals = opening
+    elif release == "R10.49.22":
+        originals = readiness
     output = originals[0].parent / "verification"
     tool["build"](output, originals)
     # Disposable key covers only the fixture bytes above. Remove the key before verification.
@@ -266,3 +398,50 @@ def test_terminal_accepts_synthetic_external_signature_only_for_institution(
         assert verify(path, "instructor").returncode == 1
         path.write_bytes(path.read_bytes()[:-1] + b"x")
         assert verify(path, "institution").returncode == 1
+
+
+@pytest.mark.skipif(not Path("/usr/bin/ssh-keygen").is_file(), reason="OpenSSH required")
+def test_pair_receipt_requires_two_checked_artifacts_and_does_not_overwrite(tool, course_pair):
+    root = course_pair[0].parent
+    output = root / "verification"
+    tool["build"](output, course_pair)
+    manifest = (output / "delivery.json").read_bytes()
+    with tempfile.TemporaryDirectory() as home:
+        keygen(home, "-q", "-t", "ed25519", "-C", "synthetic", "-N", "", "-f", "key")
+        pin = keygen(home, "-lf", "key.pub", "-E", "sha256").decode().split()[1]
+        (root / "signer.pub").write_bytes((Path(home) / "key.pub").read_bytes())
+        for name, namespace in (("proof", "EVALUATION"), ("demo", "PRACTICE")):
+            (root / name).write_bytes(keygen(home, "-Y", "sign", "-f", "key", "-n",
+                                             tool["DELIVERY"][namespace], "-O", "hashalg=sha512", data=manifest))
+
+    def check(*, fingerprint=pin, signature="proof", output_name="receipt.json", extra=()):
+        return subprocess.run([sys.executable, "-ISB", "verification/Autograde-Verify.pyz", "pair",
+                               "--directory", ".", "--signature", signature, "--public-key", "signer.pub",
+                               "--fingerprint", fingerprint, "--receipt", output_name, *extra],
+                              cwd=root, capture_output=True, timeout=15).returncode
+
+    receipt = root / "receipt.json"
+    assert check(signature="demo") == check(fingerprint="SHA256:" + "0" * 43) == 1
+    assert check(extra=["--fingerprint", pin]) == 2
+    assert check(output_name="test.txt") == 1
+    assert not receipt.exists()
+    for path in course_pair:
+        saved = path.read_bytes()
+        path.unlink()
+        assert check() == 1 and not receipt.exists()
+        path.write_bytes(saved[:-1] + b"x")
+        assert check() == 1 and not receipt.exists()
+        path.write_bytes(saved)
+    receipt.symlink_to(root / "should-not-exist")
+    assert check() == 1 and not (root / "should-not-exist").exists()
+    receipt.unlink()
+    assert check() == 0
+    data = receipt.read_bytes()
+    result = json.loads(data)
+    assert result["signature_verified"] and not result["production_approved"] and not result["receipt_signed"]
+    assert result["artifacts"] == json.loads(manifest)["artifacts"]
+    assert result["manifest_sha256"] == sha256(manifest).hexdigest()
+    assert result["signature_sha256"] == sha256((root / "proof").read_bytes()).hexdigest()
+    assert result["signer_fingerprint"] == pin and str(root).encode() not in data
+    assert not (receipt.stat().st_mode & 0o077)
+    assert check() == 1 and receipt.read_bytes() == data

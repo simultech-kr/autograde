@@ -34,8 +34,8 @@ else:
         sys.path.pop(0)
 
 
-VERSION = "10.48.1"
-BUILD = "1048.1"
+VERSION = install.VERSION
+BUILD = install.BUILD
 MINIMUM = install.MINIMUM
 APP = "Autograde Python Setup.app"
 EXECUTABLE = "AutogradeSetup"
@@ -62,7 +62,7 @@ def reviewed_icon(payload, pin, *, classroom_source=None):
         index_pin = sha256(archive.read("index.json")).hexdigest()
         expected = (HERE / "install.py").read_bytes().replace(install.INDEX.encode(), index_pin.encode())
         program = archive.read("__main__.py")
-        if program != expected or f"Autograde Python {VERSION} ·".encode() not in program:
+        if program != expected:
             raise ValueError(f"검토된 {VERSION} 설치 프로그램이 필요합니다.")
         index = install.inventory(archive, index_pin)
         runtime.verify(index)
@@ -99,7 +99,8 @@ def verify(app, pin):
     resources = contents / "Resources"
     info = plistlib.loads((contents / "Info.plist").read_bytes())
     targets = compat.audit_tree(app, MINIMUM)
-    if (info.get("LSMinimumSystemVersion") != MINIMUM
+    if (info.get("CFBundleShortVersionString") != VERSION or info.get("CFBundleVersion") != BUILD
+            or info.get("LSMinimumSystemVersion") != MINIMUM
             or targets.get("Contents/MacOS/" + EXECUTABLE) != MINIMUM):
         raise ValueError("설치 앱과 macOS 실행 버전을 확인하세요.")
     if (any(p.is_symlink() for p in app.rglob("*"))
@@ -170,7 +171,7 @@ def main():
     parser.add_argument("--installer", type=Path, required=True)
     parser.add_argument("--sha256", type=str.lower, required=True)
     parser.add_argument("--classroom-source", type=Path,
-                        help="경량 수업용 설치본일 때만 원본 10.48.1 전체 PYZ를 지정합니다.")
+                        help="검증된 경량 수업용 설치본일 때만 같은 버전의 원본 전체 PYZ를 지정합니다.")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     os.umask(0o077)

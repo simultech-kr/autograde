@@ -1,0 +1,32 @@
+{
+  "kit": "4724bdbecc02f2ac572291646a29ec65bba1979e73d0ad596f3de966769d1b4d",
+  "home": "968ca746d7108e3fc2cac823fe75376e445b389c1794d517efe0a29a0c882c5e",
+  "widths": [
+    320,
+    375,
+    530,
+    531,
+    768,
+    800,
+    801,
+    1024,
+    1280
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "accepted_editions": [
+    "standard",
+    "google"
+  ],
+  "rejected_bad_name": true,
+  "rejected_bad_content": true,
+  "offline": true,
+  "external_requests": 0,
+  "clipboard_mock": true,
+  "keyboard": true,
+  "no_script": true,
+  "production_approved": false,
+  "passed": true
+}

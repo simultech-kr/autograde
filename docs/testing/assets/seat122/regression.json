@@ -1,0 +1,27 @@
+{
+  "modules": [
+    "tests/unit/test_portal_candidate.py",
+    "tests/unit/test_check_first_release.py",
+    "tests/unit/test_python_institution_kit.py",
+    "tests/unit/test_portal_source_bundle.py",
+    "tests/unit/test_score_catalog_deployment.py",
+    "tests/unit/test_pack_portal_trial.py",
+    "tests/unit/test_instructor_identity.py",
+    "tests/unit/test_qa_run.py",
+    "tests/integration/test_course_open_submissions.py",
+    "tests/integration/test_course_opening.py",
+    "tests/integration/test_course_start.py",
+    "tests/integration/test_instructor_grant_picker.py",
+    "tests/integration/test_instructor_account_history.py",
+    "tests/integration/test_instructor_browser_auth.py",
+    "tests/integration/test_instructor_personal_auth.py",
+    "tests/integration/test_instructor_portal.py",
+    "tests/integration/test_instructor_task_navigation.py",
+    "tests/integration/test_portal_ui_navigation.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 216680580,
+  "tests": 641
+}

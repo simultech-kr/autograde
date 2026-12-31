@@ -1,0 +1,359 @@
+{
+  "cpu": "Nehalem-v1",
+  "edition": "standard",
+  "emulated": true,
+  "guest_result": {
+    "archive_sha256": "9560786e6dedd3cb54ee69d531b44bcbe7fda1194a294f9681a7687bd05e9d74",
+    "bytes": 1310307125,
+    "candidate_sha256": "08de10c0aa15965f1fcb8092a6f759c74c8388e0c5c91cfe898ac84d922bfffb",
+    "checked_exports": [
+      "latest",
+      "best"
+    ],
+    "current": [
+      60,
+      100
+    ],
+    "diagnostics": [
+      {
+        "code": "UPD-BACKUP-STALE",
+        "cpu": "amd64",
+        "elapsed_seconds": 26,
+        "message": "백업 이후 수업 내용이 바뀌었거나 최신 백업이 아닙니다.",
+        "next_action": "작업 종료 후 upgrade-plan으로 현재 상태를 먼저 확인하세요. 모든 쓰기를 멈추고 현재 판의 새 백업을 만들어 복원 연습을 반복하세요. 이전 백업은 보존하세요.",
+        "ok": false,
+        "operation": "upgrade",
+        "platform": "linux",
+        "release": "abc69d6ee0b9",
+        "signal": null,
+        "stage": "backup",
+        "state": "unknown"
+      },
+      {
+        "code": "UPD-BACKUP-STALE",
+        "cpu": "amd64",
+        "elapsed_seconds": 81,
+        "message": "백업 이후 수업 내용이 바뀌었거나 최신 백업이 아닙니다.",
+        "next_action": "작업 종료 후 upgrade-plan으로 현재 상태를 먼저 확인하세요. 모든 쓰기를 멈추고 현재 판의 새 백업을 만들어 복원 연습을 반복하세요. 이전 백업은 보존하세요.",
+        "ok": false,
+        "operation": "rollback",
+        "platform": "linux",
+        "release": "abc69d6ee0b9",
+        "signal": null,
+        "stage": "backup",
+        "state": "unknown"
+      },
+      {
+        "code": "UPD-RECOVER",
+        "cpu": "amd64",
+        "elapsed_seconds": 0,
+        "message": "중단된 전환의 복구가 필요합니다.",
+        "next_action": "서버와 자동 재시작을 중지하고 전환 작업 종료를 확인하세요. 같은 도구와 ZIP으로 중단 복구 절차를 따르세요.",
+        "ok": false,
+        "operation": "upgrade-plan",
+        "platform": "linux",
+        "release": "abc69d6ee0b9",
+        "signal": null,
+        "stage": "recovery",
+        "state": "recovery_required"
+      }
+    ],
+    "final_backup_receipts": 4,
+    "first_admin": [
+      "create",
+      "create",
+      "ready",
+      "service-active"
+    ],
+    "google_available": false,
+    "gradebook_recovery": {
+      "hidden_columns_excluded": true,
+      "percent_verified": true,
+      "private_draft_preserved": true,
+      "republished": true,
+      "students": 2,
+      "unchanged_after_rollback": true,
+      "versions": [
+        1,
+        2,
+        3
+      ]
+    },
+    "guest": {
+      "architecture": "x86_64",
+      "boot_id": "060c25b6-b8e2-4857-a89d-ee52c36080c3",
+      "checker_sha256": "136a60cd5c5bde4b1d9d2a100276ca62b9d6d3070709e4791d94718627dae409",
+      "containers_remaining": 0,
+      "network_interfaces": [
+        "lo"
+      ],
+      "node": "v24.18.0",
+      "python": "3.12.3",
+      "ubuntu": "24.04"
+    },
+    "ide_revocation_preserved": true,
+    "image": "docker.io/library/autograde-kit-python-312-4427763a1ba36f5a@sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+    "interruption": {
+      "after_source_move": true,
+      "data_config_unchanged": true,
+      "recovered": "previous-restored",
+      "repeat_no_pending": true,
+      "report_revisions": 2,
+      "restore_rehearsal": true,
+      "same_runtime": true,
+      "submission_receipts": 4
+    },
+    "local_https": true,
+    "mode": "upgrade",
+    "modified": false,
+    "no_spurious_lock": true,
+    "operator_zip": "standard",
+    "original_report_link": true,
+    "passed": true,
+    "pending_draft_refusals": [
+      "rollback-plan",
+      "rollback"
+    ],
+    "platform": "ubuntu",
+    "premature_start_blocked": true,
+    "previous_best": [
+      100,
+      60
+    ],
+    "previous_student_cookies_rejected": true,
+    "production_approved": false,
+    "release_id": "classroom-546f29c326de7884",
+    "rollback": {
+      "after": "6927bcf50145",
+      "backup_checks": 2,
+      "before": "abc69d6ee0b9",
+      "fresh_backup_rehearsed_before_restart": true,
+      "preservation": {
+        "assignment_history_compared": true,
+        "assignments": 1,
+        "checkpoint_history_compared": true,
+        "closure_history_compared": true,
+        "closure_history_source": "installation",
+        "exam_paper_files": 0,
+        "extension_history_compared": true,
+        "external_digest_checked": true,
+        "ide_extension_releases": 0,
+        "ide_extensions_published": 0,
+        "identity_history_compared": true,
+        "individual_material_files": 2,
+        "learning_checkpoints": 0,
+        "legacy_roster_omitted": false,
+        "material_objects": 0,
+        "reference_closures": 0,
+        "report_history_compared": true,
+        "report_revisions": 2,
+        "report_templates": 1,
+        "rubric_history_compared": true,
+        "rubric_offline_assessments": 0,
+        "rubric_versions": 0,
+        "rubric_web_assessments": 0,
+        "seat_history_compared": true,
+        "submission_history_compared": true,
+        "submission_receipts": 4
+      },
+      "proxy_changed": false,
+      "restore_rehearsal": true,
+      "stale_backup_rejected": true,
+      "status": "rolled-back",
+      "stopped": true,
+      "unchanged_files": 47
+    },
+    "routes": [
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      },
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      },
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      },
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      },
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      }
+    ],
+    "scratch_removed": true,
+    "source_commit": "6927bcf50145497f8bf3361589fae29e3a448e67",
+    "source_files": 485,
+    "stopped": true,
+    "synthetic": true,
+    "target_sha256": "7e48d0085d8cf64c7a74f104cab99f360f69b266ae12e91468742470fe6e7fe5",
+    "updater_sha256": "7bd6e8e2d88a2522af49dc9f77a652f806060fd6cb00c1106a8852bb4b407598",
+    "upgrade": {
+      "after": "abc69d6ee0b9",
+      "backup_checks": 2,
+      "before": "6927bcf50145",
+      "fresh_backup_rehearsed_before_restart": true,
+      "preservation": {
+        "assignment_history_compared": true,
+        "assignments": 1,
+        "checkpoint_history_compared": true,
+        "closure_history_compared": true,
+        "closure_history_source": "installation",
+        "exam_paper_files": 0,
+        "extension_history_compared": true,
+        "external_digest_checked": true,
+        "ide_extension_releases": 0,
+        "ide_extensions_published": 0,
+        "identity_history_compared": true,
+        "individual_material_files": 2,
+        "learning_checkpoints": 0,
+        "legacy_roster_omitted": false,
+        "material_objects": 0,
+        "reference_closures": 0,
+        "report_history_compared": true,
+        "report_revisions": 2,
+        "report_templates": 1,
+        "rubric_history_compared": true,
+        "rubric_offline_assessments": 0,
+        "rubric_versions": 0,
+        "rubric_web_assessments": 0,
+        "seat_history_compared": true,
+        "submission_history_compared": true,
+        "submission_receipts": 2
+      },
+      "proxy_changed": false,
+      "restore_rehearsal": true,
+      "stale_backup_rejected": true,
+      "status": "upgraded",
+      "stopped": true,
+      "unchanged_files": 44
+    },
+    "wheel_sha256": "c769d12995cc4a652c3c66052a9b3e33ef995c9349d54945a478b9c455547b6d",
+    "worker_count": 2
+  },
+  "inputs": {
+    "ag-init": "3df70daacb36c92b30876d84835c5ce8bada0ab8f7c71cfef127463d68e821de",
+    "ag-trial": "8c9778ca6b4fbacc9ccbf3f4acd01222560fa1538d5607a26b5d923cb2c4edd5",
+    "assemble": "180569baa23edb349723bc4b5ae3e50ba9c867cc2942ac1c19d9232740d95c8a",
+    "check_progress_upgrade.py": "1ec4e6ad95cf7c56a792b079f729b2b3bdfd72ba31478903a7c05b98e6b25116",
+    "checker.pyz": "136a60cd5c5bde4b1d9d2a100276ca62b9d6d3070709e4791d94718627dae409",
+    "connection_update_ide.py": "f0a50fab5b09f5099564e131f1477e8abd7c2c904984aba14b441485493ba28a",
+    "gradebook_release.py": "1561e3b9c96e938a9b16acfbcd1d4160e31c5fa9442d433c1c346cbff2b07c0c",
+    "installed_google_connection.py": "9c8c4ac0362c5f735fce180dce69b1aebee4f41a4f95fc1fe0c9ef4bb202ea95",
+    "installed_gradebook.py": "85618e139d04ef4c043f6da83781f53c1e452c056647640d6882d5f9039372ac",
+    "new.zip": "7e48d0085d8cf64c7a74f104cab99f360f69b266ae12e91468742470fe6e7fe5",
+    "node.tgz": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+    "old.zip": "9560786e6dedd3cb54ee69d531b44bcbe7fda1194a294f9681a7687bd05e9d74",
+    "progress_release.py": "912888a5e3b779c59210d60689a0944ff22a951e13277282dda212d71f7ae412",
+    "seat_lesson.py": "72c1c2861ea6e268b1ca399b6a0b02f2be280e006689736ee3050d1658467d6a",
+    "seat_publications.py": "1ad6380aa12daef8307792eb473de1ab9c8a5a23ced3250b47398a7f06a30f7a",
+    "seat_transfer_records.py": "50e6615fce068b0f2d60ebbb85c06236ca9f641511a6b49423898e2209ec3b99",
+    "seat_update_guest.py": "613000343bf8d11ebda58f7ae5549a5c50d35bf37b813df9b375f1fc56aa390d",
+    "update.pyz": "7bd6e8e2d88a2522af49dc9f77a652f806060fd6cb00c1106a8852bb4b407598"
+  },
+  "mac_reference_sha256": "b7ea91563c2623032f9a87dfc0c0662fc83d50bde920974997c318304968c4d6",
+  "passed": true,
+  "physical_server": false,
+  "production_approved": false,
+  "report_sha256": "722a96dd0337282309f9f5a0268b2a6e533104547f1bd71241030909e1ce5241",
+  "schema": "ubuntu-gradebook-x86-v1",
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 238669890,
+  "transcript_sha256": "453c625303bd00caf6be5fe723beb85e2682be4f1c0da83f12c305fd1b3a3682",
+  "vcpus": 2
+}

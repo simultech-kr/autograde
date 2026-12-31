@@ -47,9 +47,32 @@ def _utilities():
                                 for file in ("author_archive.js", "author_read.js", "author_draft.js"))])
 
 
-@lru_cache(maxsize=1)
-def render() -> bytes:
+def with_score_review(template: str) -> str:
+    """Use the same review in portal downloads and the offline batch studio.
+
+    Assemble it before hashing the page. Older signed manifests still need
+    the original source frame to reproduce their exact historical files.
+    """
+    script = (_assets() / "score_notice.js").read_text(encoding="utf-8")
+    changes = (
+        ('function refresh(){', script + '\nfunction refresh(){'),
+        ('  const gaps=feedbackGaps(d);',
+         '  const notice=reviewScoreText(d);\n  if(notice&&!correction)correction=notice;\n  const gaps=feedbackGaps(d);'),
+        ('<button id="fix"', '<button id="score-fix" type="button" hidden></button>\n<button id="fix"'),
+        ('  try{checkDisclosure(item);}', '  if(scoreNotice(item)){refresh();fix("문제 설명");return;}\n  try{checkDisclosure(item);}'),
+    )
+    for anchor, replacement in changes:
+        if template.count(anchor) != 1:
+            raise ValueError("편집기의 배점 안내 위치를 확인하세요.")
+        template = template.replace(anchor, replacement)
+    return template
+
+
+@lru_cache(maxsize=2)
+def render(*, review_points=False) -> bytes:
     template = (_assets() / "editor.html").read_text(encoding="utf-8")
+    if review_points:
+        template = with_score_review(template)
     examples = json.dumps(_examples(), ensure_ascii=True, separators=(",", ":"), allow_nan=False)
     examples = examples.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     if template.count("@@EXAMPLES@@") != 1 or template.count("@@UTILITIES@@") != 1:

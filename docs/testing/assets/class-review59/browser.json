@@ -1,0 +1,29 @@
+{
+  "chrome": "159.0.8154.113",
+  "csv_filter": true,
+  "errors": [],
+  "menu_placements": 108,
+  "offline": true,
+  "production_approved": false,
+  "profile_category_pairs": 36,
+  "profiles": 6,
+  "release": "R10.49.59",
+  "schema_downloads": 6,
+  "sha256": "55cebf09535d81be1d647ae541a42158a5ff97b6abf5994c6d33239d54e88738",
+  "text_links_opened": 3,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    700,
+    701,
+    768,
+    910,
+    911,
+    1100,
+    1366
+  ]
+}

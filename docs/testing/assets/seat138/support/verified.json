@@ -1,0 +1,20 @@
+{
+  "errors": 0,
+  "failed": 0,
+  "modules": [
+    "board_pair",
+    "board_ubuntu_records",
+    "board_course_review",
+    "ubuntu_course_review",
+    "course_x86",
+    "ubuntu_board_release",
+    "ubuntu_legacy_qa",
+    "ubuntu_seat_release",
+    "ubuntu_field_release",
+    "ubuntu_ide_release"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "skipped": 0,
+  "tests": 148
+}

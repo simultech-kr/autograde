@@ -73,6 +73,61 @@ export function sharedSessionLayout(base, learner, policy = 'standard', id = ran
     workspaceRoot: workspace, workspace, materials: path.join(root, 'materials'), runtime: path.join(root, 'r') };
 }
 
+// Only the student editor inherits this environment. The supervisor keeps its
+// original home for institution settings, seat reporting and app updates.
+const desktopKeys = new Set(['PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'LANGUAGE', 'TERM',
+  'COLORTERM', 'TZ', 'SSL_CERT_FILE', 'SSL_CERT_DIR', 'LC_ALL', 'LC_COLLATE', 'LC_CTYPE', 'LC_MESSAGES',
+  'LC_MONETARY', 'LC_NUMERIC', 'LC_TIME', 'LC_ADDRESS', 'LC_IDENTIFICATION', 'LC_MEASUREMENT',
+  'LC_NAME', 'LC_PAPER', 'LC_TELEPHONE']);
+const linuxKeys = new Set(['DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'XDG_RUNTIME_DIR', 'XDG_SESSION_TYPE',
+  'XDG_CURRENT_DESKTOP', 'XDG_SESSION_DESKTOP', 'DESKTOP_SESSION', 'XDG_CONFIG_DIRS', 'XDG_DATA_DIRS',
+  'DBUS_SESSION_BUS_ADDRESS', 'GTK_IM_MODULE', 'QT_IM_MODULE', 'XMODIFIERS', 'PULSE_SERVER', 'PIPEWIRE_REMOTE']);
+const macKeys = new Set(['__CF_USER_TEXT_ENCODING', 'DEVELOPER_DIR', 'SDKROOT', 'MACOSX_DEPLOYMENT_TARGET']);
+const wslKeys = new Set(['WSL_DISTRO_NAME', 'WSL_INTEROP']);
+
+export function cleanDesktopEnvironment(inherited, platform) {
+  const env = Object.fromEntries(Object.entries(inherited).filter(([name]) =>
+    desktopKeys.has(name) ||
+    (platform === 'darwin' && macKeys.has(name)) ||
+    ((platform === 'linux' || platform === 'wsl') && linuxKeys.has(name)) ||
+    (platform === 'wsl' && wslKeys.has(name))));
+  // X11 normally finds ~/.Xauthority. Keep the original authority path when
+  // replacing HOME so local X11 and XWayland can still authenticate.
+  if (platform === 'linux' && env.DISPLAY && !env.XAUTHORITY && env.HOME && path.isAbsolute(env.HOME)) {
+    const authority = path.join(env.HOME, '.Xauthority');
+    if (fs.existsSync(authority)) env.XAUTHORITY = authority;
+  }
+  return env;
+}
+
+// Portable IDE state alone does not cover terminal history and language tools.
+// Keep these paths inside the same owned tree as workspace and editor profiles.
+export function desktopSessionPaths({ root, sessionId }) {
+  // A terminal can be in a different process group. A delayed history flush
+  // from the previous seat must never target the next session's home. Keep
+  // the workspace stable but shorten the private suffix for Darwin sockets.
+  if (typeof sessionId !== 'string' || !/^[0-9a-f]{24}$/.test(sessionId)) throw new Error('Invalid desktop session id');
+  const suffix = Buffer.from(sessionId, 'hex').toString('base64url');
+  const location = name => path.join(root, name, suffix);
+  const home = location('home'), temp = location('tmp');
+  return {
+    TMPDIR: temp, TMP: temp, TEMP: temp,
+    HOME: home, ZDOTDIR: home, HISTFILE: path.join(home, '.shell_history'),
+    PYTHON_HISTORY: path.join(home, '.python_history'), PYTHONHISTFILE: path.join(home, '.python_history'),
+    LESSHISTFILE: path.join(home, '.lesshst'),
+    XDG_CONFIG_HOME: location('config'), XDG_CACHE_HOME: location('cache'),
+    XDG_DATA_HOME: location('data'), XDG_STATE_HOME: location('state'),
+  };
+}
+
+export function prepareDesktopDirectories(layout) {
+  const paths = desktopSessionPaths(layout);
+  for (const key of ['TMPDIR', 'HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME']) {
+    fs.mkdirSync(path.dirname(paths[key]), { mode: 0o700 });
+    fs.mkdirSync(paths[key], { mode: 0o700 });
+  }
+}
+
 function readSession(base, root) {
   chain(base);
   if (path.dirname(root) !== base || !ownedName(path.basename(root))) throw new Error('Invalid shared session root');

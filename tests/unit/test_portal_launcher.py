@@ -601,3 +601,81 @@ def test_interrupted_build_cleans_up_npm_process_group(processes):
     assert processes.marker("npm-child", ".signal").exists()
     assert not is_alive(npm_pid)
     wait_for(lambda: not is_alive(descendant_pid), description="npm descendant termination")
+
+
+@pytest.mark.parametrize("path", ["src/features/results/ResultsView.tsx", "public/bundle.svg",
+                                  "next.config.ts", "tsconfig.json", "package-lock.json",
+                                  "../src/autograde/web_tokens.css", "../src/autograde/instructor_seat.js",
+                                  "../src/autograde/maintenance_notice.js"])
+def test_manual_build_stale_after_portal_change(launcher, checkout, path, capsys):
+    web = checkout / "web"
+    target = web / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("updated")
+    changed = (web / ".next/BUILD_ID").stat().st_mtime_ns + 5_000_000_000
+    os.utime(target, ns=(changed, changed))
+    before = snapshot_tree(checkout)
+    assert launcher.main(["--check"], root=checkout) == 1
+    captured = capsys.readouterr()
+    assert "--build" in captured.out + captured.err
+    assert snapshot_tree(checkout) == before
+
+
+def test_missing_shared_notice_requires_matching_server_and_web(launcher, checkout):
+    web = checkout / 'web'
+    client = web / 'src/components/MaintenanceNotice.tsx'
+    client.parent.mkdir(parents=True, exist_ok=True)
+    client.write_text('notice')
+    with pytest.raises(ValueError, match='점검 안내'):
+        launcher.web_inputs(web)
+
+
+def test_missing_faculty_session_asset_requires_matching_server_and_web(launcher, checkout):
+    web = checkout / 'web'
+    client = web / 'src/app/useFacultySession.ts'
+    client.parent.mkdir(parents=True, exist_ok=True)
+    client.write_text('session')
+    with pytest.raises(ValueError, match='교수자 세션'):
+        launcher.web_inputs(web)
+
+
+@pytest.mark.parametrize("action", ["remove", "replace", "move", "new", "build_id", "bad_record"])
+def test_web_record_detects_drift_even_with_restored_times(launcher, checkout, action, monkeypatch):
+    web = checkout / "web"
+    page = web / "src/page.tsx"
+    page.parent.mkdir()
+    page.write_text("first")
+    launches = []
+    monkeypatch.setattr(launcher, "run_services", lambda *a, **kw: launches.append(True) or 0)
+    assert launcher.main(["--build"], root=checkout) == 0
+    record = web / launcher.BUILD_RECORD
+    assert set(json.loads(record.read_text())) == {"build", "sources"}
+    page.touch()
+    (web / "README.md").write_text("notes")
+    (web / ".env.local").write_text("private")
+    assert launcher.main(["--check"], root=checkout) == 0
+    if action == "remove":
+        page.unlink()
+    elif action == "replace":
+        page.write_text("other")
+        os.utime(page, ns=(1_000_000_000, 1_000_000_000))
+    elif action == "move":
+        page.rename(page.with_name("old.tsx"))
+    elif action == "new":
+        (page.parent / "student.tsx").write_text("first")
+    elif action == "build_id":
+        (web / ".next/BUILD_ID").write_text("another")
+    else:
+        record.write_text("{invalid")
+    assert launcher.main(["--check"], root=checkout) == 1
+    assert launcher.main([], root=checkout) == 1
+    assert launches == [True]
+
+
+def test_source_change_during_build_cannot_be_recorded(launcher, checkout):
+    web = checkout / "web"
+    before, _ = launcher.web_inputs(web)
+    (web / "next.config.ts").write_text("changed")
+    with pytest.raises(ValueError, match="--build"):
+        launcher.check_web_build(web, just_built=before)
+    assert not (web / launcher.BUILD_RECORD).exists()

@@ -5,6 +5,7 @@ students only receive their own row of the current published snapshot.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import secrets
 
@@ -91,28 +92,119 @@ def _revision(book, revision):
         raise PlatformConflict('다른 화면에서 성적표가 변경되었습니다. 새로고침 후 다시 확인하세요.')
 
 
+def _review_identity(book, roster, rows):
+    # A reset can reuse the same student key, and a cascading deletion can
+    # remove an imported row without changing the draft revision.
+    digest = hashlib.sha256()
+    digest.update(_json([book['course_key'], book['draft_id'], book['revision'], book['title'],
+                         book['columns_json'], sorted(roster.items())]).encode())
+    for row in rows:
+        digest.update(_json([row['student_key'], row['student_id'], row['source_row'],
+                             row['values_json']]).encode())
+    return digest.hexdigest()
+
+
+def _book_columns(book):
+    """Read version-local metadata without inheriting it through an old semester merge."""
+    columns = json.loads(book['columns_json'])
+    # Older versions copy unknown attributes when combining the last publication
+    # with current semester scores. Such a copy does not describe the new book.
+    if (book['filename'] == '학기 과제 정산' and book['base_revision'] >= 0
+            and isinstance(columns, list) and columns and isinstance(columns[0], dict)
+            and any(isinstance(c, dict) and c.get('origin') == 'semester_total'
+                    and isinstance(c.get('semester_review'), dict) for c in columns)):
+        first = columns[0]
+        owner = first.get('_published_draft')
+        marker = first.get('_restore')
+        # Restored sheets never have a semester binding of their own. Only a
+        # version-only publication tag, never a pending restore, can be copied.
+        published_tag = isinstance(marker, dict) and set(marker) == {'version'}
+        if ((owner is not None and owner != book['draft_id'] and (marker is None or published_tag))
+                or (owner is None and published_tag)):
+            first.pop('_published_draft', None)
+            first.pop('_published_rows', None)
+            first.pop('_restore', None)
+    return columns
+
+
+def _restorable(db, course, book, roster):
+    """Project exactly what each student could see, preserving the original recipients."""
+    if book['status'] not in ('hidden', 'superseded') or not book['published_at'] or not book['version']:
+        raise PlatformConflict('공개를 중지한 성적표 또는 이전 공개본만 초안으로 복원할 수 있습니다.')
+    invalid = '이전 공개본의 항목이나 학생 행이 불완전합니다. 원본 성적표를 확인해 주세요.'
+    columns = _book_columns(book)
+    keys = json.loads(book['selected_json'])
+    if (not isinstance(columns, list) or not isinstance(keys, list) or not keys
+            or not all(isinstance(k, str) for k in keys) or len(set(keys)) != len(keys)
+            or any(not isinstance(c, dict) or not isinstance(c.get('key'), str)
+                   or not isinstance(c.get('label'), str) for c in columns)):
+        raise PlatformConflict(invalid)
+    # Never inherit semester-review bindings or private columns. These scores
+    # are historical values, not a request to re-run a semester calculation.
+    visible = [dict(key=c['key'], label=c['label']) for c in columns if c['key'] in keys]
+    if [c['key'] for c in visible] != keys:
+        raise PlatformConflict(invalid)
+    rows = []
+    for row in db.execute('''SELECT student_key,student_id,source_row,values_json FROM course_gradebook_rows
+                             WHERE course_key=? AND draft_id=? ORDER BY source_row''', (course, book['draft_id'])):
+        key = row['student_key']
+        if row['student_id'] is None or roster.get(key) != row['student_id']:
+            raise PlatformConflict('이전 공개본의 학생 계정과 현재 수강 명단이 일치하지 않습니다. 학번과 수강 상태를 확인하세요.')
+        values = json.loads(row['values_json'])
+        if not isinstance(values, dict) or not all(k in values for k in keys):
+            raise PlatformConflict(invalid)
+        rows.append(dict(student_key=key, student_id=row['student_id'], source_row=row['source_row'], matched=True,
+                         values={k: values[k] for k in keys}))
+    # Older publications predate the count. For new publications this detects
+    # a student deletion even if it also cascaded into the historical rows.
+    if not rows or columns[0].get('_published_rows', len(rows)) != len(rows):
+        raise PlatformConflict(invalid)
+    binding = dict(draft_id=book['draft_id'], version=book['version'], revision=book['revision'],
+                   count=len(rows), roster=hashlib.sha256(_json(sorted(roster.items())).encode()).hexdigest())
+    visible[0]['_restore'] = binding
+    return dict(sheet_name='공개 항목', columns=visible, rows=rows, selected_columns=keys)
+
+
 class CourseGradebook:
     def __init__(self, state):
         self.state = state
         initialize(state)
 
     @staticmethod
-    def _review(db, course, draft, *, include_rows=True):
+    def _review(db, course, draft, *, include_rows=True, include_ids=False):
         book = _book(db, course, draft)
         roster = _roster(db, course)
         value_field = 'values_json' if include_rows else 'NULL AS values_json'
         rows = [dict(row) for row in db.execute('SELECT student_key,student_id,source_row,' + value_field + ' '
                 'FROM course_gradebook_rows WHERE course_key=? AND draft_id=? ORDER BY source_row', (course, draft))]
-        unknown = [row['student_key'] for row in rows if row['student_key'] not in roster]
-        present = {row['student_key'] for row in rows}
+        columns = _book_columns(book)
+        restoration = None
+        if columns:
+            columns[0].pop('_published_rows', None)
+            columns[0].pop('_published_draft', None)
+            restoration = columns[0].pop('_restore', None)
+        # Fresh imports may match a later enrollment. An old grade belongs to
+        # its original account even when the same student number is reused.
+        pinned = book['status'] != 'draft' or restoration is not None
+        present = {row['student_key'] for row in rows if row['student_key'] in roster
+                   and (not pinned or row['student_id'] == roster[row['student_key']])}
+        unknown = [row['student_key'] for row in rows if row['student_key'] not in present]
         result = {key: book[key] for key in ('draft_id', 'course_key', 'title', 'filename', 'sheet_name', 'status',
                                              'revision', 'version', 'created_at', 'published_at')}
-        result.update(columns=json.loads(book['columns_json']), selected_columns=json.loads(book['selected_json']),
+        result.update(columns=columns, selected_columns=json.loads(book['selected_json']),
                       student_count=len(rows), matched_count=len(rows) - len(unknown), unmatched_keys=unknown,
                       missing_student_count=sum(key not in present for key in roster))
+        if restoration:
+            result['restored_from_version'] = restoration['version']
         if include_rows:
+            for column in result['columns']:
+                if 'semester_review' in column:
+                    result['semester_review'] = column['semester_review']
+            if book['status'] == 'draft':
+                result['review_id'] = _review_identity(book, roster, rows)
             result['rows'] = [{'student_key': row['student_key'], 'source_row': row['source_row'],
-                              'values': json.loads(row['values_json']), 'matched': row['student_key'] in roster}
+                              **({'student_id': row['student_id']} if include_ids else {}),
+                              'values': json.loads(row['values_json']), 'matched': row['student_key'] in present}
                              for row in rows]
         return result
 
@@ -121,20 +213,99 @@ class CourseGradebook:
         # Keep only a display basename, never a caller-provided filesystem path.
         filename = _text(filename, '파일 이름', 255).replace('\\', '/').rsplit('/', 1)[-1]
         parsed = parse_workbook(data, filename, orientation=orientation, sheet_name=sheet_name, student_column=student_column)
-        draft = 'gbook_' + secrets.token_urlsafe(18)
         with self.state._write() as db:
-            _course(db, course_key, writable=True)
-            db.execute('INSERT OR IGNORE INTO course_gradebook_state(course_key) VALUES(?)', (course_key,))
-            state = db.execute('SELECT revision FROM course_gradebook_state WHERE course_key=?', (course_key,)).fetchone()
-            roster = _roster(db, course_key)
-            db.execute('''INSERT INTO course_gradebooks(draft_id,course_key,title,filename,sheet_name,status,
-                base_revision,columns_json,selected_json,created_at) VALUES(?,?,?,?,?,'draft',?,?,?,?)''',
-                (draft, course_key, title, filename, parsed['sheet_name'], state['revision'], _json(parsed['columns']),
-                 _json([]), utc_iso()))
-            db.executemany('INSERT INTO course_gradebook_rows(course_key,draft_id,student_key,student_id,source_row,values_json) VALUES(?,?,?,?,?,?)',
-                [(course_key, draft, row['student_key'], roster.get(row['student_key']), row['source_row'], _json(row['values']))
-                 for row in parsed['rows']])
-            return self._review(db, course_key, draft)
+            state = self._writable(db, course_key)
+            return self._store_draft(db, course_key, state, title, filename, parsed)
+
+    def restore_draft(self, course_key, draft_id, revision):
+        """Copy a previous publication into a private draft without switching the public pointer."""
+        with self.state._write() as db:
+            state = self._writable(db, course_key)
+            book = _book(db, course_key, draft_id)
+            _revision(book, revision)
+            snapshot = _restorable(db, course_key, book, _roster(db, course_key))
+            return self._store_draft(db, course_key, state, book['title'], f"공개본 v{book['version']} 복원", snapshot,
+                                     restored=True)
+
+    @staticmethod
+    def _writable(db, course):
+        _course(db, course, writable=True)
+        db.execute('INSERT OR IGNORE INTO course_gradebook_state(course_key) VALUES(?)', (course,))
+        return db.execute('SELECT * FROM course_gradebook_state WHERE course_key=?', (course,)).fetchone()
+
+    def _store_draft(self, db, course, state, title, filename, parsed, *, restored=False):
+        draft = 'gbook_' + secrets.token_urlsafe(18)
+        roster = _roster(db, course)
+        # Pre-restoration servers cannot enforce the identity binding. Reserve
+        # the negative range so their ordinary revision check always refuses
+        # to publish a pending restoration after rollback or backup recovery.
+        base_revision = -1 - state['revision'] if restored else state['revision']
+        db.execute('''INSERT INTO course_gradebooks(draft_id,course_key,title,filename,sheet_name,status,
+            base_revision,columns_json,selected_json,created_at) VALUES(?,?,?,?,?,'draft',?,?,?,?)''',
+            (draft, course, title, filename, parsed['sheet_name'], base_revision, _json(parsed['columns']),
+             _json(parsed.get('selected_columns', [])), utc_iso()))
+        db.executemany('INSERT INTO course_gradebook_rows(course_key,draft_id,student_key,student_id,source_row,values_json) VALUES(?,?,?,?,?,?)',
+            [(course, draft, row['student_key'], roster.get(row['student_key']), row['source_row'], _json(row['values']))
+             for row in parsed['rows']])
+        return self._review(db, course, draft)
+
+    @staticmethod
+    def _semester_source(db, course, source):
+        from .semester_results import _semester_report, assignment_catalog_id, select_assignments
+        changed = '검토 후 제출·점수·과제 또는 수강 명단이 변경되었습니다. 학기 정산에서 다시 반영하세요.'
+        try:
+            report = _semester_report(db, course, policy=source['policy'])
+            catalog = [a['assignment_key'] for a in report['assignments']]
+            catalog_id = assignment_catalog_id(report)
+            if source['keys'] is not None:
+                if source.get('catalog', catalog_id) != catalog_id:
+                    raise PlatformConflict(changed)
+                report = select_assignments(report, source['keys'])
+        except ValueError as exc:
+            raise PlatformConflict(changed) from exc
+        if report['snapshot_id'] != source['snapshot']:
+            raise PlatformConflict(changed)
+        if any(cell['score'] is not None and cell['state'] != 'published'
+               for s in report['students'] if s['active'] for cell in s['cells']):
+            raise PlatformConflict('학생에게 아직 공개하지 않은 점수가 있습니다. 먼저 과제 결과를 공개하거나 공개 최고점을 선택하세요.')
+        return dict(report, all_assignment_keys=catalog, catalog_id=catalog_id)
+
+    def draft_semester(self, course_key, *, policy, mode, assignment_keys, expected_snapshot):
+        """Build a private draft from server records inside one write transaction."""
+        from .semester_gradebook import merge_scores
+        from .semester_results import SEMESTER_POLICIES
+        source = dict(policy=policy, mode=mode, snapshot=expected_snapshot, keys=assignment_keys)
+        with self.state._write() as db:
+            state = self._writable(db, course_key)
+            report = self._semester_source(db, course_key, source)
+            previous = (self._review(db, course_key, state['publication_id'], include_ids=True)
+                        if state['publication_id'] else None)
+            merged = merge_scores(report, previous, mode=mode)
+            active = [s for s in report['students'] if s['active']]
+            selected = {a['assignment_key'] for a in report['assignments']}
+            mask = sum(1 << i for i, key in enumerate(report['all_assignment_keys']) if key in selected)
+            differences = []
+            for i, assignment in enumerate(report['assignments']):
+                mismatches = sum(cell['score'] is not None and
+                                 (bool(cell.get('basis_changes')) or cell['max_score'] != assignment['max_score'])
+                                 for cell in (s['cells'][i] for s in active))
+                if mismatches:
+                    differences.append([assignment['title'], mismatches])
+            source.update(added=merged['added_labels'], updated=merged['updated_labels'],
+                          titles=[a['title'] for a in report['assignments']], differences=differences,
+                          catalog=report['catalog_id'], mask=format(mask, 'x'),
+                          blank=sum(s['total'] is None for s in active),
+                          pending=sum(s['prior_pending_count'] + s['review_count'] for s in active),
+                          previous=previous['version'] if previous else None)
+            # Keep exactly one review binding. The other generated columns retain
+            # their provenance so future updates cannot replace manual columns.
+            scope = sorted(selected)
+            for column in merged['columns']:
+                column.pop('semester_review', None)
+                if column.get('origin') == 'semester_total' and column['assignment_keys'] == scope:
+                    column['semester_review'] = source
+            merged['sheet_name'] = SEMESTER_POLICIES[policy]
+            return self._store_draft(db, course_key, state, merged['title'], '학기 과제 정산', merged)
 
     def review(self, course_key, draft_id):
         with self.state._connection() as db:
@@ -160,7 +331,7 @@ class CourseGradebook:
             ids = [row[0] for row in db.execute('SELECT draft_id FROM course_gradebooks WHERE course_key=? ORDER BY created_at DESC,rowid DESC', (course_key,))]
             return [self._review(db, course_key, draft, include_rows=False) for draft in ids]
 
-    def publish(self, course_key, draft_id, revision, *, selected_columns=None):
+    def publish(self, course_key, draft_id, revision, *, selected_columns=None, reviewed_id=None):
         with self.state._write() as db:
             _course(db, course_key, writable=True)
             book = _book(db, course_key, draft_id)
@@ -168,18 +339,42 @@ class CourseGradebook:
             if book['status'] != 'draft':
                 raise PlatformConflict('초안 성적표만 공개할 수 있습니다.')
             state = db.execute('SELECT * FROM course_gradebook_state WHERE course_key=?', (course_key,)).fetchone()
-            if state['revision'] != book['base_revision']:
+            columns = _book_columns(book)
+            source = next((c['semester_review'] for c in columns if 'semester_review' in c), None)
+            restoration = columns[0].get('_restore') if columns else None
+            if restoration is not None or book['base_revision'] < 0:
+                if (not isinstance(restoration, dict) or not restoration.get('draft_id')
+                        or source is not None or book['base_revision'] != -1 - state['revision']):
+                    raise PlatformConflict('복원 초안을 만든 뒤 공개 상태가 변경되었습니다. 이전 공개본에서 다시 초안을 만들어 주세요.')
+            elif state['revision'] != book['base_revision']:
+                if source:
+                    raise PlatformConflict('기준 성적표가 변경되었습니다. 학기 정산에서 최신 공개본에 다시 반영하세요.')
                 raise PlatformConflict('이 초안을 만든 뒤 다른 성적표가 공개되거나 비공개로 변경되었습니다. 최신 엑셀을 다시 올려 주세요.')
-            keys = [column['key'] for column in json.loads(book['columns_json'])]
-            selected = keys if selected_columns is None else selected_columns
+            if source:
+                self._semester_source(db, course_key, source)
+            keys = [column['key'] for column in columns]
+            defaults = json.loads(book['selected_json']) if source else keys
+            selected = defaults if selected_columns is None else selected_columns
             if not isinstance(selected, (list, tuple)) or not selected or any(not isinstance(key, str) for key in selected) or len(set(selected)) != len(selected) or any(key not in keys for key in selected):
                 raise ValueError('학생에게 공개할 점수 항목을 1개 이상 선택하세요.')
-            review = self._review(db, course_key, draft_id)
+            review = self._review(db, course_key, draft_id, include_ids=bool(restoration))
+            if reviewed_id is not None and review['review_id'] != reviewed_id:
+                raise PlatformConflict('검토 후 수강 명단이나 성적표 내용이 바뀌었습니다. 학생 공개 내용을 다시 확인하세요.')
             if review['unmatched_keys']:
                 raise PlatformConflict('수강 명단과 연결되지 않은 학번이 있습니다. 명단이나 엑셀을 수정한 뒤 다시 확인하세요.')
             if not review['student_count']:
                 raise PlatformConflict('공개할 학생 행이 없습니다. 엑셀을 다시 올려 주세요.')
             roster = _roster(db, course_key)
+            if restoration:
+                original = _book(db, course_key, restoration['draft_id'])
+                snapshot = _restorable(db, course_key, original, roster)
+                if (book['title'] != original['title'] or columns != snapshot['columns']
+                        or review['selected_columns'] != snapshot['selected_columns']
+                        or review['rows'] != snapshot['rows']):
+                    raise PlatformConflict('복원 이후 수강 명단이나 성적표가 변경되었습니다. 이전 공개본에서 다시 초안을 만들어 주세요.')
+                columns[0]['_restore'] = {'version': restoration['version']}
+            columns[0]['_published_rows'] = review['student_count']
+            columns[0]['_published_draft'] = draft_id
             # Resolve identifiers at publication, then permanently pin the
             # published values to those student identities, not a future key.
             db.executemany('UPDATE course_gradebook_rows SET student_id=? WHERE course_key=? AND draft_id=? AND student_key=?',
@@ -187,8 +382,8 @@ class CourseGradebook:
             if state['publication_id']:
                 db.execute("UPDATE course_gradebooks SET status='superseded',revision=revision+1 WHERE course_key=? AND draft_id=?", (course_key, state['publication_id']))
             now, version = utc_iso(), state['version'] + 1
-            db.execute("UPDATE course_gradebooks SET status='published',revision=revision+1,version=?,selected_json=?,published_at=? WHERE course_key=? AND draft_id=?",
-                       (version, _json([key for key in keys if key in selected]), now, course_key, draft_id))
+            db.execute("UPDATE course_gradebooks SET status='published',revision=revision+1,version=?,base_revision=?,columns_json=?,selected_json=?,published_at=? WHERE course_key=? AND draft_id=?",
+                       (version, state['revision'], _json(columns), _json([key for key in keys if key in selected]), now, course_key, draft_id))
             db.execute('UPDATE course_gradebook_state SET publication_id=?,revision=revision+1,version=? WHERE course_key=?',
                        (draft_id, version, course_key))
             return self._review(db, course_key, draft_id)

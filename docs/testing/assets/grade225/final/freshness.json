@@ -1,0 +1,29 @@
+{
+  "differences": {
+    "build": {
+      "added": 0,
+      "changed": 0,
+      "removed": 0
+    },
+    "installation": {
+      "added": 0,
+      "changed": 0,
+      "removed": 0
+    }
+  },
+  "editions": {
+    "google": {
+      "python_modules": 284,
+      "source_files": 486,
+      "wheel_sha256": "85390f04dbf499de78f29983321b7d255648f7416e5e9ebc1f02ad18e13f39ed"
+    },
+    "standard": {
+      "python_modules": 284,
+      "source_files": 486,
+      "wheel_sha256": "85390f04dbf499de78f29983321b7d255648f7416e5e9ebc1f02ad18e13f39ed"
+    }
+  },
+  "production_approved": false,
+  "release": "81c570880dc0",
+  "reviewed_inputs_match": true
+}

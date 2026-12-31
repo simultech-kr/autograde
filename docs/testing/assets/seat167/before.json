@@ -1,0 +1,20 @@
+{
+  "clock_advance_seconds": 45,
+  "inputs_sha256": "3faec2c738e2d27619d1dc29bb6f63403845d7bd9125c61824e045a50305fca4",
+  "production_approved": false,
+  "records": {
+    "/app/student?view=account": {
+      "login_required": true,
+      "probes": 0,
+      "stale": true
+    },
+    "/student/account": {
+      "login_required": true,
+      "probes": 0,
+      "stale": true
+    }
+  },
+  "scratch_bytes": 118402476,
+  "scratch_removed": true,
+  "synthetic": true
+}

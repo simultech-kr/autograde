@@ -1,0 +1,84 @@
+{
+  "container_trial": false,
+  "isolated_guest": false,
+  "production_approved": false,
+  "profiles": {
+    "google": {
+      "artifacts": {
+        "Autograde-Portal-Maintenance-3405e7cc80d5.zip": "fb9df992246e6ea84db2b416ed557971bea65788d6440739a9fdf82b60e9b62a",
+        "Autograde-Portal-google.zip": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+        "Guide-google-macos-arm64.html": "063c9021a88907a0fa7d6443d47ec154ae3046db55a98355d9d9d43f514daef9",
+        "Portal-Offline-google-macos-arm64.pyz": "cb9696ee55f71df3e4c1f80dfd4431d2647c7d7b7eeb5c7c658dca8b39aff30e"
+      },
+      "cpu": "arm64",
+      "edition": "google",
+      "existing_result_preserved": true,
+      "installed": false,
+      "kit_verified": true,
+      "manifest_sha256": "71128edd9972541e0ee99c6ffc018c13866a5f9b2d0178a31eb58db96e6f2094",
+      "offline_manifest_sha256": "749a84e1ed67dfd559e95cc4f7f3504063b880abb1760c32454aa1f8ab075dd2",
+      "ok": true,
+      "order_unchanged": true,
+      "prepared_files": 504,
+      "private_permissions": true,
+      "production_approved": false,
+      "python": "3.12.7",
+      "redistribution_approved": false,
+      "refused": [
+        "target",
+        "delivery",
+        "publisher",
+        "offline_signature",
+        "kit",
+        "guide",
+        "location"
+      ],
+      "service_started": false,
+      "sums_sha256": "18e4f45dfbd318f7459c7dba196ba25fde46e76159c4558f3ec41597e2445f81",
+      "target": "macos-arm64",
+      "tool_sha256": "c39b42f5a4b51bd5905135805fd87fa8c38357a25cac5ceb51f48396c5c3370f",
+      "verified_signatures": 2
+    },
+    "standard": {
+      "artifacts": {
+        "Autograde-Portal-Maintenance-3405e7cc80d5.zip": "fb9df992246e6ea84db2b416ed557971bea65788d6440739a9fdf82b60e9b62a",
+        "Autograde-Portal-standard.zip": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+        "Guide-standard-macos-arm64.html": "17af13ba0c675ddfc09695f5cc39bb0bc6d68415b70f1613ab1d3cac128d7a5c",
+        "Portal-Offline-standard-macos-arm64.pyz": "c01d32d50d1fef0cab5d9320531e979e08916b45a81686e6a6be207934c6f18e"
+      },
+      "cpu": "arm64",
+      "edition": "standard",
+      "existing_result_preserved": true,
+      "installed": false,
+      "kit_verified": true,
+      "manifest_sha256": "71128edd9972541e0ee99c6ffc018c13866a5f9b2d0178a31eb58db96e6f2094",
+      "offline_manifest_sha256": "749a84e1ed67dfd559e95cc4f7f3504063b880abb1760c32454aa1f8ab075dd2",
+      "ok": true,
+      "order_unchanged": true,
+      "prepared_files": 503,
+      "private_permissions": true,
+      "production_approved": false,
+      "python": "3.12.7",
+      "redistribution_approved": false,
+      "refused": [
+        "target",
+        "delivery",
+        "publisher",
+        "offline_signature",
+        "kit",
+        "guide",
+        "location"
+      ],
+      "service_started": false,
+      "sums_sha256": "614eb2b26d4af03b8730c3a7755c6ebce4af5314fd79046e3b1faff876b67a62",
+      "target": "macos-arm64",
+      "tool_sha256": "c39b42f5a4b51bd5905135805fd87fa8c38357a25cac5ceb51f48396c5c3370f",
+      "verified_signatures": 2
+    }
+  },
+  "release": "3405e7cc80d5",
+  "synthetic_signer": true,
+  "target": "macos-arm64",
+  "temporary_image_removed": null,
+  "temporary_removed": true
+}

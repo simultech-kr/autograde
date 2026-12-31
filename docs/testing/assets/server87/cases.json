@@ -1,0 +1,15 @@
+{
+  "modules": [
+    "tests/unit/test_lookup_update.py",
+    "tests/unit/test_lookup_update_guide.py",
+    "tests/unit/test_receipt_update.py",
+    "tests/unit/test_receipt_update_guide.py",
+    "tests/unit/test_portal_ops_update.py",
+    "tests/unit/test_ide_update.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 379667686,
+  "tests": 83
+}

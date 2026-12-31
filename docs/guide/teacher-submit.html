@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>교수자에게 제출 요청을 받았다면 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--paper:#fff;--ink:#132337;--muted:#415670;--edge:#d7e0eb;--key:#174fba;--tint:#ebf2ff;--ok:#096348;--okbg:#e3f6ec}
+@media(prefers-color-scheme:dark){:root{--bg:#111923;--paper:#1a2635;--ink:#f1f5ff;--muted:#c2cddd;--edge:#40536b;--key:#acceff;--tint:#1c3556;--ok:#98eabe;--okbg:#163932}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.64 system-ui,-apple-system,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--edge)}
+header>div,main{width:min(920px,calc(100% - 36px));margin:auto}
+header>div{display:flex;align-items:center;gap:.4rem 1rem;min-height:64px;flex-wrap:wrap;padding:12px 0}
+header b{color:var(--key);font-size:1.15rem}
+header span{margin-left:auto;color:var(--muted);font-size:.88rem}
+main{padding-block:clamp(24px,4vw,44px)}
+h1,h2,h3,p{margin:0}
+h1{font-weight:750;letter-spacing:-.04em;font-size:clamp(1.72rem,4vw,2.3rem);line-height:1.27}
+h1+p{color:var(--muted);margin:10px 0 22px;font-size:1.05rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--edge);padding-bottom:14px}
+a{color:var(--key);text-decoration:none;font-weight:650;padding:9px 13px;border-radius:6px;background:var(--tint);display:inline-flex;align-items:center;min-height:44px}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+section{margin-top:24px;scroll-margin-top:18px}
+section:target h2{color:var(--key);text-decoration:underline;text-underline-offset:5px}
+h2{font-size:1.26rem;line-height:1.45;margin-bottom:10px}
+h3,dt{font-weight:700;font-size:1rem}
+ol,dl,.teacher{border-radius:10px;border:1px solid var(--edge);background:var(--paper);padding:0;margin:0}
+ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+li{padding:18px 20px}
+li+li{border-left:1px solid var(--edge)}
+h3 span{font-variant-numeric:tabular-nums;color:var(--key);margin-right:8px}
+li p{margin-top:6px;color:var(--muted)}
+dl div{display:grid;grid-template-columns:minmax(170px,25%) 1fr;align-items:baseline;gap:6px 18px;padding:14px 20px}
+dl div+div{border-top:1px solid var(--edge)}
+dd{margin:0;color:var(--muted)}
+strong{color:var(--ink)}
+.example{display:grid;grid-template-columns:auto auto 1fr;gap:10px 30px;padding:16px 20px;background:var(--okbg);border-radius:9px;align-items:center}
+.example p{color:var(--ok);font-size:.94rem}
+.example b{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums;line-height:1.3}
+.teacher{padding:16px 20px}
+footer{font-size:.9rem;color:var(--muted);margin-top:20px}
+@media(max-width:710px){
+ ol,dl div{grid-template-columns:1fr}
+ li+li{border-left:0;border-top:1px solid var(--edge)}
+ li,dl div,.teacher,.example{padding:14px}
+ nav{display:grid;grid-template-columns:1fr 1fr}
+ nav a{justify-content:center;padding-inline:3px;font-size:.95rem}
+ .example{grid-template-columns:1fr 1fr;gap:10px}
+ .example div{grid-column:1/-1}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{color-scheme:light;--ink:#10151d;--muted:#1f2730;--edge:#aeb7c0;--paper:white;--bg:white;--key:#152840;--ok:#182638;--okbg:white}
+ body{font-size:10.5pt;line-height:1.45}
+ nav{display:none}
+ header>div,main{width:100%;padding-block:7pt;min-height:0}
+ h1{font-size:19pt}
+ h1+p{font-size:11pt;margin:5pt 0}
+ h2{font-size:13pt;margin-bottom:4pt}
+ h3,dt{font-size:10.5pt}
+ section{margin-top:12pt;break-inside:avoid}
+ li,dl div,.teacher,.example{padding:7pt 9pt}
+ .example{border:1px solid var(--edge);gap:12pt}
+ .example b{font-size:15pt}
+ footer{font-size:9pt;margin-top:9pt}
+}
+</style>
+</head>
+<body>
+<header><div><b>Autograde</b><span>VS Code 확장 0.5.44 · 실습실 안내</span></div></header>
+<main>
+<h1>교수자에게 제출 요청을 받았다면</h1>
+<p><strong>수락한 뒤에도 제출을 취소할 수 있습니다.</strong> 과제명과 폴더를 확인하고 마지막 제출 버튼을 눌러야 답안이 전송됩니다.</p>
+<nav aria-label="상황별 안내"><a href="#steps">제출 순서</a><a href="#check">접수 확인</a><a href="#score">점수 읽기</a><a href="#teacher">교수자 안내</a></nav>
+<section id="steps" tabindex="-1">
+<h2>제출은 학생이 결정합니다</h2>
+<ol>
+<li><h3><span>01</span>요청 확인</h3><p>요청한 교수자와 과제를 확인합니다. 진행하려면 <strong>수락</strong>을 누르세요. <strong>거절</strong>하면 거절 여부만 전달됩니다.</p></li>
+<li><h3><span>02</span>파일 확인</h3><p>저장할 파일과 제출할 폴더를 확인하세요. 다른 과제이거나 작업 중이라면 확인창에서 <strong>취소</strong>하세요.</p></li>
+<li><h3><span>03</span>제출 후 확인</h3><p><strong>본인 작업물 확인 후 제출</strong>을 누릅니다. 학습 홈에서 접수번호와 시각을 확인하세요. 점수는 수업의 공개 시점에 표시됩니다.</p></li>
+</ol>
+</section>
+<section id="check" tabindex="-1">
+<h2>제출할 때 이런 안내가 나왔나요?</h2>
+<dl>
+<div><dt>같은 답안이 이미 접수됨</dt><dd><strong>기존 접수 확인</strong>을 누르면 파일을 다시 보내지 않습니다. <strong>같은 답안 새로 제출</strong>은 제출 횟수가 늘 수 있습니다.</dd></div>
+<div><dt>접수 확인 필요</dt><dd>창을 열어 둡니다. 연결이 복구되면 학습 홈에서 <strong>접수 여부 확인</strong>을 누르세요. 교수자 요청을 다시 받아도 앞선 답안을 자동으로 보내지 않습니다.</dd></div>
+<div><dt>제출 기록이 바뀌어 추가 접수하지 않았습니다</dt><dd>다른 창에서 먼저 접수되어 추가 제출이 중단됐을 수 있습니다. <strong>제출 이력 · 코드 복원</strong>에서 시각과 코드를 대조한 뒤 수정본이 필요할 때만 제출하세요.</dd></div>
+<div><dt>창을 닫은 뒤 다시 시작</dt><dd>학생 포털에서 새 수령 코드를 발급받고 같은 과제로 연결하세요. 작업 폴더가 남아 있다면 <strong>기존 과제 이어서 열기</strong>를 선택하세요.</dd></div>
+</dl>
+</section>
+<section id="score" tabindex="-1">
+<h2>점수는 제출 순서에 따라 구분됩니다</h2>
+<div class="example"><p>이번 제출 점수<b>60점</b></p><p>이전 제출 중 최고점<b>100점</b></p><div>이 예시에서 방금 제출한 답안은 60점입니다. 이전 최고점은 앞서 공개된 점수 중 가장 높은 값입니다. 최종 반영 기준은 수업 공지를 확인하세요.</div></div>
+</section>
+<section id="teacher" tabindex="-1">
+<h2>교수자가 다시 요청하기 전</h2>
+<p class="teacher">요청 수락과 공식 접수는 별도로 기록됩니다. <strong>이번 요청으로 새로 접수된 답안이 확인되지 않았습니다</strong>라는 안내가 뜨면 학생의 제출 이력부터 확인하세요. 기존 접수를 열었거나 통신이 끊긴 경우에도 답안이 서버에 있을 수 있습니다.</p>
+</section>
+<footer>마감이 임박하면 과제명과 시도 시각을 교수자에게 알려 주세요. 비밀번호와 수령 코드는 공유하지 마세요. 일반 VS Code의 작업 폴더는 창을 닫아도 남습니다.</footer>
+</main>
+</body>
+</html>

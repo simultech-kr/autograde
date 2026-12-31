@@ -1,0 +1,210 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "result": {
+    "admin_grant_verified": true,
+    "bad_digest_rejected": true,
+    "browser_widths": [
+      1366,
+      1100,
+      768,
+      375,
+      320
+    ],
+    "clean_stops": 2,
+    "content_commit_preserved": true,
+    "docker": true,
+    "edition": "google",
+    "elapsed_seconds": 173.2,
+    "external_google_account_tested": false,
+    "faculty_operations_denied": 403,
+    "google_local_check": true,
+    "guided_backup_restored": true,
+    "ide_backup_status": {
+      "checkpoints": "same",
+      "extensions": "same"
+    },
+    "ide_files_verified_after_reopening": true,
+    "ide_history": [
+      {
+        "action": "rehearse",
+        "checkpoint_history_compared": true,
+        "extension_history_compared": true,
+        "ide_extension_releases": 1,
+        "ide_extensions_published": 1,
+        "learning_checkpoints": 2,
+        "official": {
+          "published": 2,
+          "receipts": 2,
+          "results": 2
+        },
+        "roster": {
+          "platform_enrollments": 1,
+          "platform_students": 1,
+          "student_accounts": 1,
+          "student_course_eligibility": 1,
+          "student_course_registrations": 1
+        }
+      },
+      {
+        "action": "restore",
+        "checkpoint_history_compared": true,
+        "extension_history_compared": true,
+        "ide_extension_releases": 1,
+        "ide_extensions_published": 1,
+        "learning_checkpoints": 2,
+        "official": {
+          "published": 2,
+          "receipts": 2,
+          "results": 2
+        },
+        "roster": {
+          "platform_enrollments": 1,
+          "platform_students": 1,
+          "student_accounts": 1,
+          "student_course_eligibility": 1,
+          "student_course_registrations": 1
+        }
+      },
+      {
+        "action": "rehearse",
+        "checkpoint_history_compared": true,
+        "extension_history_compared": true,
+        "ide_extension_releases": 1,
+        "ide_extensions_published": 1,
+        "learning_checkpoints": 2,
+        "official": {
+          "published": 2,
+          "receipts": 2,
+          "results": 2
+        },
+        "roster": {
+          "platform_enrollments": 1,
+          "platform_students": 1,
+          "student_accounts": 1,
+          "student_course_eligibility": 1,
+          "student_course_registrations": 1
+        }
+      }
+    ],
+    "inspected": true,
+    "installed_starts": [
+      {
+        "installed_sources_matched": true,
+        "release": "R10.49.60",
+        "wheel_sha256": "57915cf5efa078cac098c0528c05c4bbea4bc438a245ed57eb8e1a823575fa36"
+      },
+      {
+        "installed_sources_matched": true,
+        "release": "R10.49.61",
+        "wheel_sha256": "f5ad7f4412416b3ecab150daf03904cb6341a9d2501ca5fe4b11bac820b2ac5a"
+      }
+    ],
+    "intake_only": true,
+    "intake_zip_sha256": "3c4efd43f2e1b44dbda768a600d0be1f9f96cff1df0acb1ff51dc5cd1caeb630",
+    "kit_sha256": "89dfeb13291988b6a3faf689a0873ee906170a57cc64a22e46e303f774f4ef5e",
+    "loopback": true,
+    "mfa_login": true,
+    "navigation": {
+      "catalog_served": true,
+      "grade_filters_retained": true,
+      "next_pages_verified": 2,
+      "readiness_restricted": true,
+      "same_course_menu": true,
+      "source_parent_verified": true,
+      "student_return_served": true,
+      "task_count": 15
+    },
+    "next_student_score_refreshed": true,
+    "ok": true,
+    "operations_sha256": "42b4082df0f019fc5eceb09dcd61aae3788a5475bd48f0da5c8b56644a6634f9",
+    "original_installation_isolated": true,
+    "original_profile_preserved": true,
+    "portal_and_api_history": [
+      60,
+      100,
+      60
+    ],
+    "previous_backup_rejected": true,
+    "previous_ide_session_revoked": true,
+    "previous_kit_sha256": "2d59d85eda967f45a11979f53207f52ab56d13a673c0da8ea6c6f3c7e32d1b12",
+    "previous_tool_rejected": true,
+    "production_approved": false,
+    "rebuild_sha256": "7464cfef0a563b579ea959a4f950dbdbc11355325dae807ddba4edc1889e9834",
+    "release": "R10.49.61",
+    "replacement_backup_verified": true,
+    "restored": true,
+    "routes": [
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      },
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      }
+    ],
+    "second_restore_rejected": true,
+    "server_sha256": "814c8ccdb021d7c21c7e4f9d0f0e0990e1941a326dbd22276f3f5b9a3a97b872",
+    "status_after_restore": [
+      "stopped",
+      "https",
+      "ready"
+    ],
+    "status_before_update": [
+      "stopped",
+      "https",
+      "ready"
+    ],
+    "student_latest_and_previous_best": [
+      60,
+      100
+    ],
+    "student_pdf_and_download_history": true,
+    "synthetic": true,
+    "target": "macos-arm64",
+    "tool_sha256": "83dd0dfd0b7d40e01fe2709b8a7f5d376f876f7aeacab9289a47290323552d95",
+    "upgrade_sha256": "e39865bde91041cf4c43ba6183154d20b68466dc70fcf21ccdabf5e80f4e0d46",
+    "upgraded_from": "R10.49.60",
+    "wheel_sha256": "f5ad7f4412416b3ecab150daf03904cb6341a9d2501ca5fe4b11bac820b2ac5a",
+    "wrong_confirmation_rejected": true
+  },
+  "scratch_removed": true,
+  "temporary_file_bytes": 2214415536
+}

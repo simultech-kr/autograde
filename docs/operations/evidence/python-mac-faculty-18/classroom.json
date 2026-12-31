@@ -1,0 +1,254 @@
+{
+  "app_verified_before_after": true,
+  "archive_verified_before_after": true,
+  "check": "PASSED",
+  "desktop_lifecycle": {
+    "cancelled_at_author": true,
+    "command_pipe_eof_cleanup": true,
+    "duplicate_refused": true,
+    "early_eof_rejected": true,
+    "elapsed_seconds": 48.95,
+    "finish_cleanup": true,
+    "isolated_from_injected_environment": true,
+    "resource_change_rejected": true,
+    "sha256": "547ac6134eaeeda4cbaac123bc0f22245c62e7856d99cb6765d7432b9d6d87f3",
+    "tested_synthetic": true,
+    "two_chrome_desks_ready": true
+  },
+  "fixtures": "temporary loopback HTTPS / generated demo identities",
+  "offline": {
+    "custom": {
+      "40": 500,
+      "41": 1000
+    },
+    "errors": [],
+    "external_requests": 0,
+    "fee_31": [
+      0,
+      500
+    ],
+    "guide_images": 10,
+    "guide_sha256": "4e9b8402dd0cdad41499c97072e7d085d88f02de07c12bbc26cd2b094b41afa9",
+    "guide_widths": [
+      1280,
+      320
+    ],
+    "offline_chrome": "159.0.8154.113",
+    "practice_matches_student_html": true,
+    "public_passes": [
+      2,
+      3
+    ],
+    "reset_checked": true,
+    "student_sha256": "6eaa5c454defae8c582da82529eb9f43625192f09165076be58cc386228147a3"
+  },
+  "publication": {
+    "corrected_example_passes": [
+      2,
+      3
+    ],
+    "distinct_submissions": true,
+    "first_correction_checked": true,
+    "logins": [
+      "teacher",
+      "a",
+      "b",
+      "a"
+    ],
+    "loopback_https": true,
+    "no_default_public_fields": true,
+    "official_receipts": [
+      202,
+      202
+    ],
+    "previous_best": 60,
+    "publication_stopped": true,
+    "published_versions": [
+      null,
+      1,
+      1,
+      2,
+      null
+    ],
+    "session_directory_removed": true,
+    "stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "GRADEBOOK",
+      "TWO_STUDENT_VIEWS",
+      "CLEAN"
+    ],
+    "student_a": [
+      87,
+      8,
+      100,
+      100
+    ],
+    "student_b": [
+      0,
+      10,
+      null,
+      null
+    ],
+    "submissions": [
+      60,
+      100
+    ],
+    "synthetic": true,
+    "teacher_notes_visible": false,
+    "workbook_export_total": [
+      100,
+      null
+    ]
+  },
+  "release": {
+    "application_files": 7827,
+    "architecture": "arm64",
+    "build_number": "9",
+    "changed_after_trial": false,
+    "classroom_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "CLEAN",
+      "PASSED"
+    ],
+    "faculty_sha256": "0ef05d83897615134043da225b629b374ea2e4030c0f067ef12b595b0c68aa05",
+    "minimum_macos": "15.0",
+    "name": "Autograde-Python-Mac-Preview.zip",
+    "notarized": false,
+    "prepared_files_bytes": 442805954,
+    "production_approved": false,
+    "server": "R10.49.39",
+    "sha256": "547ac6134eaeeda4cbaac123bc0f22245c62e7856d99cb6765d7432b9d6d87f3",
+    "signature": "ad-hoc",
+    "size_bytes": 179702706,
+    "version": "1.8.0"
+  },
+  "screenshot_sha256": {
+    "publication/student-a.png": "369e0e21851d6e9af215c5afdd4a6df1b9825a6918cea817b53320f3780ce471",
+    "publication/student-b.png": "8fc112971644d03b4299b7f610636d64a192fb5883e99c8213e217fc1d10082a",
+    "publication/teacher.png": "7caed94ce62d3e2909de0d65c787ac9eb7972d27e11b694d515b36b30510c5c1"
+  },
+  "source_pair": {
+    "candidate": "R10.49.39",
+    "editions": {
+      "google": {
+        "backend_files": 267,
+        "sha256": "32603aa7cefae8275073ec8536ec934a440b3205563a7e2ca192518c539e4bba",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "f33f1ed1324520ca0a7c1bd3d9258aba6b93157578a1ec56664fc61f2e9563de"
+      },
+      "standard": {
+        "backend_files": 267,
+        "sha256": "ceb3989d38660d1c12292c756984441da538c5e4cd1956d88f1d8dd83526e9c2",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "f33f1ed1324520ca0a7c1bd3d9258aba6b93157578a1ec56664fc61f2e9563de"
+      }
+    },
+    "input_comparison_only": true
+  },
+  "tariff": {
+    "archive_reimport_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "CLEAN"
+    ],
+    "check": "PASSED",
+    "count": 1,
+    "editing_disabled_during_loading": true,
+    "exports": {
+      "instructor.zip": "089c629ad22a8edc535071c0a97e8c1f71cb9ecc9e2fc172f7e1a05fd9d702f8",
+      "practice.zip": "d5cee30731a026d01a55a6e193a4a51465d63688481ae5295afd3697599e5f94",
+      "starter.zip": "68627a345c5c9a2634fbb41ebb4e54bc542aacdae1b70d95039c08b4aacee6d8"
+    },
+    "loopback": true,
+    "offline_external_requests": 0,
+    "offline_practice": [
+      2,
+      3
+    ],
+    "parameters": [
+      25,
+      15,
+      700,
+      4200
+    ],
+    "previous_best": 60,
+    "public": [
+      [
+        25,
+        0
+      ],
+      [
+        55,
+        1400
+      ],
+      [
+        26,
+        700
+      ]
+    ],
+    "second_student": "not submitted",
+    "stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "RECOVERED_ONCE",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "ONE_ASSIGNMENT",
+      "CLEAN"
+    ],
+    "submissions": [
+      60,
+      100
+    ],
+    "synthetic": true
+  },
+  "test_script_sha256": {
+    "tests/isolated/check_bicycle_mac_app.py": "437a77c25ba6ebe770cbb56908b99b8cabdcfa28d1537468a6a59b9b58668ded",
+    "tests/isolated/check_bicycle_mac_offline.py": "52b8697cebd3bbb12dc14046498657eb5d8045e6d039450813c36361803fc2d4",
+    "tests/isolated/check_bicycle_mac_publication.py": "1608144a116b25b9d89fd7b452ec62dbc969e45e57482f6fae5d59f5d11e9288",
+    "tests/isolated/check_bicycle_mac_tariff.py": "55de31849dbd10a9a79540225e717522d3ad092b3fcbd91c6bad826f8f182435",
+    "tests/isolated/check_bicycle_pair.py": "ad53c6dfb6e68d0a853c99de9094be931f9d844b6164264055653981bde90c9c"
+  }
+}

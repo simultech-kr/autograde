@@ -1,0 +1,61 @@
+{
+  "a4_pages": {
+    "blocked": 1,
+    "course": 1,
+    "graded": 1,
+    "published": 1,
+    "receipt": 1,
+    "site": 3
+  },
+  "additional_hints": 14,
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "horizontal_overflow": false,
+  "installations": 0,
+  "keyboard_navigation": true,
+  "keyboard_widths": [
+    320,
+    1366
+  ],
+  "layouts": 144,
+  "minimum_contrast": 5.88,
+  "offline": true,
+  "passed": true,
+  "print_layout": true,
+  "production_approved": false,
+  "release": "e27cbae6b282",
+  "report_sha256": {
+    "blocked": "966611e2d6441e986cdfb30b9cd44bc2ad700e1e5208c6baa424b2b8f62d6735",
+    "course": "0b09b49e24baa5663915d85afa0488445fcbb517f394c6e16d7da8771214d008",
+    "graded": "c7259f04fe15009bb108534bf2d809cef8768aa64c4d44e95675c69e949509f0",
+    "published": "68b9ce1a6f2967093aebc0a1169ae50abfd157c1f6a2441cc9185cafdb9240f5",
+    "receipt": "0ca33ea4ad14bc0920fd1aba54bc4598e7468b3cdf5aa184de260db83f18dfff",
+    "site": "9772f363e466f2cf98130e17659ea8f81a6c3d67e7bc39314e13fd27a940bd5d"
+  },
+  "screens_sha256": {
+    "dark": "06284a913197e5bb5db80c8590cf7b79f6a0f7897040ee3732fbde39b0eef024",
+    "light": "f48426862a303eb2625493c9d5447efbd29ab3129f96c484595eb17ac141338f"
+  },
+  "synthetic": true,
+  "temporary_removed": true,
+  "terminal_matches": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    360,
+    390,
+    512,
+    513,
+    600,
+    800,
+    801,
+    928,
+    929,
+    1024,
+    1366
+  ],
+  "worker_hints": 24
+}

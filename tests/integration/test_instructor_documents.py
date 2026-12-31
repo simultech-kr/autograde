@@ -32,8 +32,8 @@ class Courses:
             raise PlatformNotFound()
         return dict(self.entries[key])
 
-    def list_courses(self):
-        return list(self.entries.values())
+    def list_courses(self, *, course_keys=None):
+        return [row for key, row in self.entries.items() if course_keys is None or key in course_keys]
 
 
 class AssignmentDocuments:
@@ -67,7 +67,7 @@ class AssignmentDocuments:
                              history=[entry, *self.document['history']])
         return deepcopy(self.document)
 
-    def get_draft(self, course, draft_id):
+    def get_draft(self, course, draft_id, *, review_delivery=True):
         if course != 'come2201' or draft_id != 'draft_one':
             raise PlatformNotFound()
         return dict(draft_id=draft_id, revision=1, title='Synthetic lab', language='cpp', platform='windows',
@@ -252,7 +252,8 @@ def test_course_and_assignment_scopes_are_not_interchangeable(editor):
 def test_personal_instructor_cannot_read_or_edit_unassigned_course(editor):
     browser, _, assignments = editor
     principal = InstructorPrincipal('teacher', 'teacher', 'Teacher', 'instructor', 1, frozenset({'come2201'}))
-    browser.web.identities = SimpleNamespace(browser_auth=False, authenticate=lambda authorization: principal)
+    browser.web.identities = SimpleNamespace(
+        browser_auth=False, authenticate=lambda authorization, *, touch_session=True: principal)
     browser.get()  # Rebind the signed cookie to the individual instructor identity.
     count = len(assignments.reads)
     foreign = '/courses/come3105/instructor/assignments/basn_one/document'

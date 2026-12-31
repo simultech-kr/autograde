@@ -1,0 +1,25 @@
+{
+  "classroom_archive": "Autograde-Classroom-R10.49.61-standard-ubuntu-amd64.zip",
+  "classroom_archives_present": 1,
+  "classroom_sha256": "e2d367a3ac569504a44e30c89c4b4a672d37f49f91b7a5bcb817a586a3deeb8c",
+  "classroom_variants_reproduced": 6,
+  "internal_media_verified": true,
+  "kits": 11,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.61",
+  "review_index_sha256": "ea89f3b98330e9549797c705d588a91301552289abfc2544bb547e296fabe4f3",
+  "runtime": {
+    "build_base": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+    "build_modified": true,
+    "checkout_compared": false,
+    "python_modules": 252,
+    "server_installers": 6,
+    "wheel_payload": 286,
+    "wheel_sha256": "f5ad7f4412416b3ecab150daf03904cb6341a9d2501ca5fe4b11bac820b2ac5a"
+  },
+  "server_review_pending": 43,
+  "signed": false,
+  "start_sha256": "37fea196d6b37c02a26a7adf0fd27ae31d2c9e8772dee52b38917b5fa49897dc",
+  "targets": 16
+}

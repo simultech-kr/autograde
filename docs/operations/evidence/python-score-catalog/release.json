@@ -1,0 +1,32 @@
+{
+  "candidate": "R10.49.44",
+  "editions": {
+    "google": {
+      "google_client_available": true,
+      "manifest_sha256": "5793030344cf9de0914dcb02d98d87d01dedadcf736fcc29e0906777063c4f5f",
+      "modified": false,
+      "production_approved": false,
+      "requirements_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+      "schema": "autograde.python-installation.v1",
+      "sha256": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+      "source_commit": "75481c712df20cd7190760e8632219058eab9404",
+      "source_files": 428,
+      "trial": true,
+      "wheel_sha256": "3a99465d35dcb72d228528b0b6223db02ae661141714799b1a4f8b851b3dc1ec"
+    },
+    "standard": {
+      "manifest_sha256": "7515c1573fa0f308a5362aa7d778af741e0facef4c9c271f4c683d530c977b2f",
+      "modified": false,
+      "production_approved": false,
+      "requirements_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+      "schema": "autograde.python-installation.v1",
+      "sha256": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b",
+      "source_commit": "75481c712df20cd7190760e8632219058eab9404",
+      "source_files": 428,
+      "trial": true,
+      "wheel_sha256": "3a99465d35dcb72d228528b0b6223db02ae661141714799b1a4f8b851b3dc1ec"
+    }
+  },
+  "new_install_only": true,
+  "parent_snapshot": "d636b448a5c1dd5e577e3cef0f905370b5b05377"
+}

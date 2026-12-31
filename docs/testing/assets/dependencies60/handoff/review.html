@@ -1,0 +1,205 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>배포 자료 검토 · R10.49.60</title><style>
+*{box-sizing:border-box}body{margin:0;color:#162b42;background:#fff;font:16px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1080px;margin:auto;padding:28px clamp(16px,4vw,44px)}p,h1,h2,h3,dl,dd{margin:0}
+h1,h2,h3{line-height:1.35;letter-spacing:-.025em}h1{font-size:clamp(26px,4vw,36px);margin:6px 0}h2{font-size:22px;margin:32px 0 10px}h3{font-size:18px}
+header,nav,dl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 13px;border:1px solid #92a4be;border-radius:4px;color:#144f99;text-decoration:none}
+nav a:first-child{background:#1455a6;color:white;border-color:#1455a6}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #b35000;outline-offset:3px}
+dl{margin:20px 0;background:#edf3fa;padding:16px 20px}dl div{flex:1 1 126px}dt,small,footer{color:#435971;font-size:14px}dd{font-size:24px;font-weight:700;line-height:1.25}
+article{display:grid;grid-template-columns:32% minmax(0,1fr);gap:22px;padding:16px 0;border-top:1px solid #c7d4e1;break-inside:avoid}
+article b{color:#104e91}article small{display:block;margin-top:5px}code{font-size:.9em}strong{color:#803b0c}
+aside{background:#f3f6fa;padding:16px 20px}aside h2{margin-top:0;font-size:18px}aside p+p{margin-top:6px}
+footer{margin:24px 0;border-top:2px solid #415d79;padding-top:16px}footer p+p{margin-top:6px}
+@media(max-width:700px){article{grid-template-columns:1fr;gap:10px}nav{gap:8px}nav a{padding-inline:9px}}
+@media print{main{padding:0}body,small,footer,dt{font-size:10pt}nav{display:none}dl,aside{padding:8px 0;border-block:1px solid #678}
+h2{break-after:avoid;margin-top:14px;font-size:14pt}h3{font-size:12pt}article{padding:9px 0;grid-template-columns:32% minmax(0,1fr)}}
+</style>
+<main><header><div><small>Autograde　R10.49.59 → R10.49.60</small>
+<h1>배포 자료 검토</h1><p>설치본 전체와 갱신본</p></div>
+<nav aria-label="검토 파일"><a href="intake.csv" download>회신 접수표 받기</a><a href="comparison.json" download>상세 비교 JSON</a></nav></header>
+<dl><div><dt>검토 필요</dt><dd>43</dd></div><div><dt>검토 대상</dt><dd>43</dd></div><div><dt>항목 정보 변경</dt><dd>1</dd></div><div><dt>기술 기록 변경</dt><dd>8</dd></div><div><dt>검증한 회신 묶음</dt><dd>0</dd></div></dl><p>한 항목의 정보와 기술 기록이 함께 바뀔 수 있습니다. 두 수치를 합산하지 마세요.</p>
+<p><strong>내부 검토용입니다.</strong> 이전 검토 기록은 승계하지 않습니다. 검토 완료 후에도 재배포와 판매에는 별도 승인이 필요합니다.</p>
+<h2>회신을 기록하는 방법</h2><aside>
+<p>접수표에서 항목 ID와 담당자를 확인하세요. 모든 행을 유지하고 <b>current_state</b>가 <code>missing</code>인 행의 마지막 두 칸만 입력하세요.</p>
+<p>예를 들어 원문을 받았다면 <b>state</b>에 <code>received</code>, <b>document</b>에 <code>reply.pdf</code>를 입력합니다.
+추가 확인은 <code>needs-info</code>, 자료 대조를 마친 경우에만 <code>reviewed</code>를 사용합니다.</p>
+<p>나머지 행은 두 칸 모두 비워 두세요. UTF-8 CSV와 회신 원문을 분리해 담당자에게 전달하세요. 서명 검증 후 새 보고서에 반영됩니다.</p></aside>
+<h2>먼저 확인할 변경 항목 · 8건</h2><article><div><h3>school-autograde</h3>
+    <p>제품 책임자 · <strong>자료 미접수</strong></p>
+    <small><code>component-0261</code></small></div>
+    <div><b>변경 · 대조 기준, 자체 빌드, 대상 지문, 기술 요약</b><p>제품 책임자가 권리 주체와 기관의 설치·복제·갱신 범위를 확정하고 계약 문서와 대조하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64 / 갱신본</small></div></article><article><div><h3>cffi</h3>
+    <p>Python 배포 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0235</code></small></div>
+    <div><b>변경 · 설치본별 고지 파일 대조 정보</b><p>설치 Mac의 현재 참조 버전을 별도 확인하고 공급자에게 추가 정적 코드 포함 범위를 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64</small></div></article><article><div><h3>cffi</h3>
+    <p>Python 배포 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0236</code></small></div>
+    <div><b>변경 · 설치본별 고지 파일 대조 정보</b><p>실제 버전과 변경 파일, 함께 제공할 고지는 공급자의 빌드 기록과 대조하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Ubuntu x86-64</small></div></article><article><div><h3>cffi</h3>
+    <p>Python 배포 담당 · <strong>자료 미접수</strong></p>
+    <small><code>file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890</code></small></div>
+    <div><b>변경 · 설치본별 고지 파일 대조 정보</b><p>실제 버전과 변경 파일, 함께 제공할 고지는 공급자의 빌드 기록과 대조하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Ubuntu ARM64</small></div></article><article><div><h3>cryptography</h3>
+    <p>Python 배포 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0239</code></small></div>
+    <div><b>변경 · 설치본별 고지 파일 대조 정보</b><p>실제 구성별 포함·제외와 빌드 변경, 추가 고지는 공급자의 링크 기록으로 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64</small></div></article><article><div><h3>cryptography</h3>
+    <p>Python 배포 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0240</code></small></div>
+    <div><b>변경 · 설치본별 고지 파일 대조 정보</b><p>실제 구성별 포함·제외와 빌드 변경, 추가 고지는 공급자의 링크 기록으로 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Ubuntu x86-64</small></div></article><article><div><h3>cryptography</h3>
+    <p>Python 배포 담당 · <strong>자료 미접수</strong></p>
+    <small><code>file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04</code></small></div>
+    <div><b>변경 · 설치본별 고지 파일 대조 정보</b><p>실제 구성별 포함·제외와 빌드 변경, 추가 고지는 공급자의 링크 기록으로 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Ubuntu ARM64</small></div></article><article><div><h3>pyasn1-modules</h3>
+    <p>Python 배포 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0252</code></small></div>
+    <div><b>변경 · 설치본별 고지 파일 대조 정보</b><p>고지 분류와 실제 납품물에서 이용자가 확인할 위치는 배포 담당자가 최종 확인하세요.</p>
+    <small>적용 범위　Google 연동판 · Mac ARM64 / Google 연동판 · Ubuntu x86-64 / Google 연동판 · Ubuntu ARM64</small></div></article><h2>나머지 검토 대상 · 35건</h2><article><div><h3>BLAKE2 · 참조 구현</h3>
+    <p>브라우저 실습 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0001</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>객체 목록에서 구분되지 않는 구현 선택과 추가 패치는 빌드 담당자의 컴파일 기록으로 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64 / 갱신본</small></div></article><article><div><h3>HACL*</h3>
+    <p>브라우저 실습 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0006</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>다른 지문 1건과 별도 라이브러리의 실제 링크 내역을 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64 / 갱신본</small></div></article><article><div><h3>KaRaMeL · HACL* 지원 헤더</h3>
+    <p>브라우저 실습 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0007</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>개별 헤더의 실제 포함 여부와 독립 KaRaMeL 커밋은 공급자에게 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64 / 갱신본</small></div></article><article><div><h3>LLVM compiler-rt</h3>
+    <p>브라우저 실습 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0008</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>컴파일러 리비전과 내장 라이브러리를 구분해 최종 링크한 객체의 기록을 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64 / 갱신본</small></div></article><article><div><h3>Stackframe</h3>
+    <p>브라우저 실습 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0010</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>TypeScript 이식본의 독립 버전 표기와 최종 빌드 기록을 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64 / 갱신본</small></div></article><article><div><h3>musl</h3>
+    <p>브라우저 실습 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0012</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>소스 트리 차이가 실제 링크 결과에 반영됐는지 최종 libc 링크 목록으로 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64 / 갱신본</small></div></article><article><div><h3>@edge-runtime/cookies</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0087</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>별도 원문의 적용 범위를 배포 전에 검토하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>@edge-runtime/ponyfill</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0088</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>별도 원문의 적용 범위를 배포 전에 검토하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>@edge-runtime/primitives</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0089</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>별도 원문의 적용 범위를 배포 전에 검토하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>@next/font</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0093</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>fontkit 2.0.2와 dfa 1.2.0의 고지 원문, brotli와 @swc/helpers의 적용 범위를 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>babel-packages</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0106</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>개별 입력에만 버전이 있습니다. 번들의 제작 근거와 외부 참조 14개, 고지 적용 범위를 검토하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>client-only</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0114</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>constants-browserify</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0119</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>별도 원문의 적용 범위를 배포 전에 검토하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>css.escape</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0125</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>별도 원문의 적용 범위를 배포 전에 검토하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>data-uri-to-buffer</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0126</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>별도 원문의 적용 범위를 배포 전에 검토하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>http-proxy-agent</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0138</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>별도 원문의 적용 범위를 배포 전에 검토하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>https-proxy-agent</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0140</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>별도 원문의 적용 범위를 배포 전에 검토하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>punycode</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0178</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>두 버전 표기의 차이와 2.1.1 원문의 적용 범위를 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>semver</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0198</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>교체 범위를 확인하고 실제 배포 시점에 적용한 내역을 보관하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64 / 갱신본</small></div></article><article><div><h3>server-only</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0201</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>setimmediate</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0202</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>별도 원문의 적용 범위를 배포 전에 검토하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>string-hash</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0209</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>배포본의 선언과 공식 참조문이 이 내장 코드에 적용되는지 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>undici/lib/milo</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0219</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>제공할 고지의 적용 범위와 설치 후 열람 위치를 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>undici/lib/web/fetch</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0220</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>undici-fetch 1.0.0-rc.4는 비교용입니다. 내장 코드의 변경 이력과 고지 범위를 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>unistore</h3>
+    <p>웹 내장 코드 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0221</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>3.4.1에 적용할 원문을 요청하세요. 과거 고지는 이력을 대조할 때만 사용하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>@img/sharp-libvips-darwin-arm64</h3>
+    <p>웹 패키지 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0027</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>공급자의 실제 빌드 기록, 정적 링크 목록, 대응 소스와 고지 제공 범위를 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64</small></div></article><article><div><h3>@img/sharp-libvips-linux-arm64</h3>
+    <p>웹 패키지 담당 · <strong>자료 미접수</strong></p>
+    <small><code>file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>공급자의 실제 빌드 기록, 정적 링크 목록, 대응 소스와 고지 제공 범위를 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Ubuntu ARM64</small></div></article><article><div><h3>@img/sharp-libvips-linux-x64</h3>
+    <p>웹 패키지 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0028</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>공급자의 실제 빌드 기록, 정적 링크 목록, 대응 소스와 고지 제공 범위를 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Ubuntu x86-64</small></div></article><article><div><h3>@img/sharp-linux-arm64</h3>
+    <p>웹 패키지 담당 · <strong>자료 미접수</strong></p>
+    <small><code>file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>기관 서버에서 최종 로드 경로와 시스템 라이브러리 제공 범위를 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Ubuntu ARM64</small></div></article><article><div><h3>@next/env</h3>
+    <p>웹 패키지 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0031</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>@next/env 빌드에 포함된 코드에 이 고지가 적용되는지 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>@next/swc-darwin-arm64</h3>
+    <p>웹 패키지 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0032</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>실제 링크 범위, 배포 절차와 두 소스맵의 정확한 고지 원문을 공급자와 확인하세요. 경로만으로 링크 여부를 판정할 수 없습니다.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64</small></div></article><article><div><h3>@next/swc-linux-arm64-gnu</h3>
+    <p>웹 패키지 담당 · <strong>자료 미접수</strong></p>
+    <small><code>file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>실제 링크 범위, 배포 절차와 두 소스맵의 정확한 고지 원문을 공급자와 확인하세요. 경로만으로 링크 여부를 판정할 수 없습니다.</p>
+    <small>적용 범위　표준·Google 연동판 · Ubuntu ARM64</small></div></article><article><div><h3>@next/swc-linux-x64-gnu</h3>
+    <p>웹 패키지 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0033</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>실제 링크 범위, 배포 절차와 두 소스맵의 정확한 고지 원문을 공급자와 확인하세요. 경로만으로 링크 여부를 판정할 수 없습니다.</p>
+    <small>적용 범위　표준·Google 연동판 · Ubuntu x86-64</small></div></article><article><div><h3>client-only</h3>
+    <p>웹 패키지 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0043</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article><article><div><h3>saxes</h3>
+    <p>웹 패키지 담당 · <strong>자료 미접수</strong></p>
+    <small><code>component-0064</code></small></div>
+    <div><b>검토 항목과 기술 기록 동일</b><p>개발 도구를 포함한 전달본에 저작자 목록과 고지문을 함께 제공할지 확인하세요.</p>
+    <small>적용 범위　표준·Google 연동판 · Mac ARM64, Ubuntu x86-64, Ubuntu ARM64</small></div></article>
+<footer><p>전체 배포 목록에서 같은 항목의 기록이 바뀐 건수　배포 파일 7 / 7건 · 패키지 기록 0 / 96건 · 첨부 자료 119 / 782건</p>
+<p>위 상태는 이 보고서를 만들 때 지정한 현재 판의 회신 묶음만 반영합니다. 묶음이 없으면 모든 항목이 미접수로 표시됩니다.</p>
+<p>현재 판의 검토 목록 SHA-256　<code>d9e9f404b84e17740fd24784b3a5ad1539a03c5f0d050f3911967c51c27075fe</code></p></footer></main></html>

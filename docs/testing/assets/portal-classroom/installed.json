@@ -1,0 +1,93 @@
+{
+  "ok": true,
+  "edition": "standard",
+  "operator_sha256": "19008657441a5b078cc30b40b029fb4a70b933d511db3ddba79d7d582b3a6ba7",
+  "server_sha256": "38ee9d0f4db1630770e36e826a67dd218b5f21c2fca438e3ae47a115cb82f917",
+  "installed_wheel_sha256": "15c3be2ebbc0244b729aac95c95641c85bb238e5f02f00a8b8bb0c44cd157596",
+  "loopback": true,
+  "synthetic": true,
+  "platform": "macos-arm64",
+  "production_approved": false,
+  "scenarios": {
+    "new": {
+      "state": "attention",
+      "checks": {
+        "next": "ok",
+        "external": "ok",
+        "portal": "ok",
+        "workers": "ok",
+        "backup": "warning",
+        "validation": "ok",
+        "exports": "ok"
+      },
+      "external_http_200": 4,
+      "portal_details": [
+        "교수자 포털 /app · 정상",
+        "학생 포털 /app/student · 정상",
+        "교수자 로그인 /instructor/login · 정상",
+        "학생 로그인 준비 /student/api/bootstrap · 정상",
+        "동작 파일 (JavaScript) · 정상",
+        "스타일 파일 (CSS) · 정상"
+      ]
+    },
+    "app_404": {
+      "state": "attention",
+      "checks": {
+        "next": "ok",
+        "external": "ok",
+        "portal": "error",
+        "workers": "ok",
+        "backup": "ok",
+        "validation": "ok",
+        "exports": "ok"
+      },
+      "external_http_200": 4,
+      "portal_details": [
+        "교수자 포털 /app · 경로 없음 (404)",
+        "동작 파일 (JavaScript) · 확인 보류",
+        "스타일 파일 (CSS) · 확인 보류",
+        "학생 포털 /app/student · 정상",
+        "교수자 로그인 /instructor/login · 정상",
+        "학생 로그인 준비 /student/api/bootstrap · 정상"
+      ]
+    },
+    "restored": {
+      "state": "ready",
+      "checks": {
+        "next": "ok",
+        "external": "ok",
+        "portal": "ok",
+        "workers": "ok",
+        "backup": "ok",
+        "validation": "ok",
+        "exports": "ok"
+      },
+      "external_http_200": 4,
+      "portal_details": [
+        "교수자 포털 /app · 정상",
+        "학생 포털 /app/student · 정상",
+        "교수자 로그인 /instructor/login · 정상",
+        "학생 로그인 준비 /student/api/bootstrap · 정상",
+        "동작 파일 (JavaScript) · 정상",
+        "스타일 파일 (CSS) · 정상"
+      ]
+    }
+  },
+  "chrome": "159.0.8154.113",
+  "mfa_enrolled": true,
+  "totp_after_restart": true,
+  "anonymous_status": 401,
+  "enrollment_status": 403,
+  "backup_verified": true,
+  "clean_stops": 2,
+  "readiness_posts": 3,
+  "result_to_action_keyboard": true,
+  "isolated_python_scores": [
+    100,
+    0
+  ],
+  "viewport_widths": [
+    1366,
+    375
+  ]
+}

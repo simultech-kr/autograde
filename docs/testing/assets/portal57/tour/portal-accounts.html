@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' file:;style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none';base-uri 'none'">
+<title>교수자 로그인과 분반 배정 | Autograde 화면 안내</title>
+<style>
+:root{color-scheme:light dark;--page:#fff;--ink:#152742;--muted:#485d77;--blue:#1954ad;--line:#cfd9e5;--soft:#f1f5f9;--tint:#edf4ff;--green:#086655}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);margin:0;font:16px/1.6 system-ui,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{display:inline-flex;align-items:center;color:var(--blue);min-height:44px;text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:3px}
+header,nav,.steps,.related,figcaption,.shots,footer{display:flex;align-items:center;gap:16px}
+header,nav,figcaption,footer{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:15px 0}
+header strong{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-.8px}
+header strong:before{content:"A";display:grid;place-items:center;background:var(--blue);color:var(--page);width:34px;height:34px;border-radius:7px}
+header span,footer,.intro,figcaption{color:var(--muted)}
+header span,footer,figcaption,.related{font-size:14px}
+header span{text-align:right}
+h1,h2{line-height:1.35;letter-spacing:-.04em}
+h1{font-size:clamp(24px,3vw,33px);margin:22px 0 5px}
+h2{font-size:clamp(20px,2vw,25px);margin:6px 0 14px}
+p,figure{margin:0}
+nav{border-bottom:1px solid var(--line);margin:14px 0 22px}
+nav a,.shots a{text-decoration:none;font-weight:650;justify-content:center}
+.steps a{border-bottom:3px solid transparent;color:var(--muted);padding:10px 15px;gap:8px}
+.steps a[aria-current]{color:var(--blue);border-color:var(--blue)}
+.steps span{font-size:13px;font-variant-numeric:tabular-nums}
+.related a{gap:6px}
+.related a:hover{text-decoration:underline}
+.stage{display:grid;grid-template-columns:minmax(290px,27%) minmax(0,1fr);gap:clamp(18px,3vw,44px)}
+.role{color:var(--green);font-size:14px;font-weight:700}
+ol{margin:0;padding-left:1.4em}
+li{padding:0 0 11px 4px}
+li::marker{color:var(--blue);font-weight:700}
+.tip{background:var(--soft);padding:12px 15px;border-left:3px solid var(--blue);font-size:15px;margin-top:6px}
+.next{margin-top:10px;font-weight:650}
+.shots{gap:5px;flex-wrap:wrap}
+.shots a{border:1px solid var(--line);border-radius:6px;font-size:14px;padding:6px 13px;color:var(--muted)}
+.shots a[aria-current]{color:var(--blue);border-color:var(--blue);background:var(--tint);box-shadow:inset 0 -2px var(--blue)}
+.steps a:hover,.shots a:hover{background:var(--soft)}
+figcaption{gap:8px;margin:4px 0}
+figcaption a{flex-shrink:0}
+.frame{background:var(--soft);border:1px solid var(--line);border-radius:6px;display:grid;justify-items:center;align-content:start;padding:8px}
+img{max-width:100%;height:auto;display:block;box-shadow:0 0 0 1px var(--line)}
+footer{margin:24px 0 16px;padding:12px 0;border-top:1px solid var(--line);gap:10px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--page:#101d2e;--ink:#f0f4fc;--muted:#bccbe0;--line:#53657d;--blue:#a8caff;--green:#8ce2c6;--soft:#202f42;--tint:#1d3a60}}
+@media(max-width:1000px){
+ .stage{grid-template-columns:1fr;gap:12px}
+ h2{margin:4px 0 10px}
+ li{padding-bottom:6px}
+ .next{margin:0}
+}
+@media(max-width:720px){
+ header{gap:8px;padding:10px 0}
+ header strong{font-size:18px;gap:6px}
+ header span{font-size:12px}
+ h1{margin-top:16px}
+ .intro{font-size:15px}
+ nav{display:block;margin:8px 0 16px}
+ .steps,.related{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+ .steps a{gap:4px;padding:9px 0;font-size:15px}
+ .related{grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+ .shots{display:grid;grid-template-columns:repeat(2,1fr)}
+ .shots a{padding:6px 2px}
+ .shots a:last-child:nth-child(odd){grid-column:1/-1}
+ figcaption{font-size:13px}
+ .frame{padding:3px}
+}
+@media(max-width:390px){.steps span{display:none}}
+@media(forced-colors:active){a[aria-current]{outline:2px solid Highlight;outline-offset:-4px;text-decoration:underline}}
+[hidden]{display:none}
+.account-review{max-width:1472px;margin:auto;padding:0 clamp(16px,3vw,44px);}</style><style data-review>
+html{scrollbar-gutter:stable}
+body>.reviewer-bar{display:grid;grid-template-columns:1fr repeat(3,134px);align-items:center;
+ width:min(1220px,92%);max-width:none;margin:0 auto;padding:10px 0;gap:0;border-bottom:1px solid #adbfd5;
+ color:#162b48;font:600 15px/22px system-ui,sans-serif;letter-spacing:0;word-break:keep-all}
+.reviewer-bar>strong{font:700 17px/26px system-ui,sans-serif;letter-spacing:-.4px}
+.reviewer-bar>a{box-sizing:border-box;display:grid;place-items:center;text-align:center;min-height:46px;
+ padding:4px 0;color:inherit;background:none;text-decoration:none;border:0;border-radius:0;border-bottom:3px solid transparent}
+.reviewer-bar>a[aria-current]{color:#1550aa;border-color:currentColor}
+.reviewer-bar>a:focus-visible{outline:3px solid #2272cb;outline-offset:-3px}
+.reviewer-bar>a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1000px){body>.reviewer-bar{grid-template-columns:repeat(3,minmax(0,1fr));font-size:14px}
+ .reviewer-bar>strong{grid-column:1/-1;font-size:15px}}
+@media(max-width:640px){body>.reviewer-bar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-color-scheme:dark){body>.reviewer-bar{color:#e5efff;border-color:#435461}
+ .reviewer-bar>a[aria-current]{color:#a9cbff}.reviewer-bar>a:focus-visible{outline-color:#ffc580}}
+@media print{body>.reviewer-bar{display:none}}
+
+@media screen{.reviewer-bar+header{display:none}
+body>.reviewer-bar{width:min(1440px,94vw)}.reviewer-bar>a{min-width:0}}
+</style>
+</head>
+<body>
+<div class="reviewer-bar" role="navigation" aria-label="포털 화면 안내"><strong>Autograde · 모의 수업 화면</strong><a href="START.html">수업 화면</a><a href="portal-accounts.html" aria-current="page">로그인·권한</a><a href="first-class-57.html">안내문 만들기</a></div><div class="account-review">
+
+<main>
+<h1>교수자 로그인과 분반 배정</h1>
+<p class="intro">R10.49.55 시험 계정으로 촬영한 로그인·분반 배정 예시입니다. 로그인과 권한 변경은 소속 기관의 포털에서 진행하세요.</p>
+<nav aria-label="화면 안내">
+  <div class="steps">
+    <a href="#login"><span aria-hidden="true">01</span>로그인</a>
+    <a href="#accounts"><span aria-hidden="true">02</span>계정·분반</a>
+    <a href="#history"><span aria-hidden="true">03</span>관리 이력</a>
+  </div>
+  <div class="related">
+    <a href="START.html#course">수업 메뉴 <span aria-hidden="true">↗</span></a>
+    <a href="START.html#roster-wait">학생 화면 <span aria-hidden="true">↗</span></a>
+  </div>
+</nav>
+<noscript>각 화면의 원본을 눌러 확인하세요. 자바스크립트를 켜면 이 안내 안에서 장면을 바꿀 수 있습니다.</noscript>
+<div class="stage">
+<div>
+  <section id="login" aria-labelledby="login-title">
+    <p class="role">교수자 · 기관 관리자</p>
+    <h2 id="login-title">첫 로그인과 인증 앱 등록</h2>
+    <ol>
+      <li>인증 앱 등록 전에는 <b>계정명과 비밀번호</b>만 입력하세요. 세 번째 칸은 비워 둡니다.</li>
+      <li>관리자는 <b>내 교수자 계정 → 인증 앱 등록 시작</b>에서 설정 키를 앱에 추가하고 6자리 코드를 입력합니다.</li>
+      <li>한 번만 표시되는 복구 코드 8개를 보관하세요. 다음 로그인부터 앱 코드도 입력합니다.</li>
+    </ol>
+    <p class="tip">다른 탭에서 이미 로그인했다면 이전 탭의 <b>로그인 상태 확인하기</b>를 누르세요.</p>
+    <a class="next" href="#accounts">다음 · 계정과 분반 연결 →</a>
+  </section>
+  <section id="accounts" aria-labelledby="accounts-title">
+    <p class="role">기관 관리자</p>
+    <h2 id="accounts-title">담당 교수자에게 수업 배정</h2>
+    <ol>
+      <li>상단 <b>교과목·분반 관리</b>에서 수업을 만든 뒤 <b>계정·포털 → 교수자 계정 관리</b>로 이동합니다.</li>
+      <li><b>계정 생성</b>에서 이름을 입력하고 역할을 고릅니다. 기존 계정은 바로 <b>담당 분반 관리</b>를 여세요.</li>
+      <li>계정과 분반을 고르고 관리자 본인의 비밀번호와 새 인증 앱 코드를 입력한 뒤 <b>담당 분반 추가</b>를 누릅니다.</li>
+    </ol>
+    <p class="tip">분반을 추가하거나 회수하면 해당 교수자가 다시 로그인해야 합니다. <b>담당 수업</b>에서 배정된 분반을 확인하세요.</p>
+    <a class="next" href="#history">다음 · 배정 기록 확인 →</a>
+  </section>
+  <section id="history" aria-labelledby="history-title">
+    <p class="role">기관 관리자</p>
+    <h2 id="history-title">분반을 누가 언제 변경했나요?</h2>
+    <ol>
+      <li><b>계정별 담당 분반</b>에서 교수자를 찾아 <b>이력 보기</b>를 누릅니다. 모든 계정의 기록은 <b>관리 이력</b>에서 확인하세요.</li>
+      <li><b>작업 종류 → 담당 분반</b>을 고르고 <b>조회</b>를 누릅니다. 작업자와 대상 계정, 관련 분반을 대조하세요.</li>
+      <li>예시의 Python 기초 실습 02분반은 담당 분반 추가 후 회수되었습니다. 최신 작업이 위에 있습니다.</li>
+    </ol>
+    <p class="tip">시각은 한국 시간입니다. 계정명과 분반명은 현재 이름으로 표시됩니다.</p>
+    <a class="next" href="#login">처음으로 · 로그인 안내 ↑</a>
+  </section>
+</div>
+<div>
+  <div class="shots" data-section="login" role="group" aria-label="로그인 예시">
+    <a href="../../faculty-accounts/login-1366.png" data-view="login" data-alt="교수자 로그인 양식의 세 번째 칸에 인증 앱 코드 또는 복구 코드를 입력하는 화면">첫 로그인 · PC</a>
+    <a href="../../faculty-accounts/login-390.png" data-view="mobile" data-alt="어두운 화면에서 로그인 입력칸과 인증 앱 등록 전 안내를 한 열로 표시한 모습">첫 로그인 · 휴대폰</a>
+    <a href="../../faculty-accounts/confirm-retry-390.png" data-view="retry" data-alt="인증 앱 등록 실패 안내 아래 빈 6자리 코드 입력칸과 등록 화면으로 돌아가기 링크">인증 코드 재입력</a>
+    <a href="../../faculty-accounts/password-retry-1366.png" data-view="password" data-alt="새 비밀번호가 서로 다를 때 내 교수자 계정에 표시되는 비밀번호 변경 다시 시도 링크">비밀번호 오류</a>
+  </div>
+  <div class="shots" data-section="accounts" role="group" aria-label="교수자 계정 예시">
+    <a href="../../faculty-accounts/accounts.png" data-view="accounts" data-alt="계정 생성 양식 위에 담당 분반 관리, 계정별 담당 분반, 계정 변경, 관리 이력 메뉴가 있는 화면">계정 생성과 분반 메뉴</a>
+  </div>
+  <div class="shots" data-section="history" role="group" aria-label="관리 이력 예시">
+    <a href="../../faculty-accounts/grants-1366.png" data-view="history" data-alt="담당 교수의 분반 추가와 회수 기록 두 건을 최신순으로 나열한 표">분반 이력 · PC</a>
+    <a href="../../faculty-accounts/grants-390.png" data-view="cards" data-alt="분반 변경 두 건의 작업자와 대상 계정, 관련 분반을 각각 한 카드에 표시한 화면">분반 이력 · 휴대폰</a>
+    <a href="../../faculty-accounts/history-1366.png" data-view="all" data-alt="모든 계정과 모든 작업으로 조회한 로그인, 복구 코드 사용, 담당 분반 회수 기록">전체 이력</a>
+  </div>
+  <p class="tip" id="retry-tip" hidden>같은 화면에서 인증 앱의 새 6자리 코드를 입력하세요. 설정 키가 없거나 10분이 지났다면 <b>등록 화면으로 돌아가기</b>를 눌러 다시 시작하세요.</p>
+  <p class="tip" id="password-tip" hidden>새 비밀번호가 일치하지 않으면 입력칸이 비워집니다. <b>비밀번호 변경 다시 시도</b>를 누르고 다시 입력하세요.</p>
+  <figure>
+    <figcaption><span id="caption" role="status">예시 화면 · 첫 로그인</span><a id="original" target="_blank" rel="noopener" href="../../faculty-accounts/login-1366.png" aria-label="원본 열기 (새 탭)">원본 열기 ↗</a></figcaption>
+    <div class="frame"><img id="capture" alt="교수자 로그인 예시" src="../../faculty-accounts/login-1366.png"></div>
+  </figure>
+</div>
+</div>
+</main>
+<footer><span>모의 수업 · Chrome 캡처</span><span>화면에서 선택한 계정과 분반은 예시입니다.</span></footer>
+<script>
+const groups = document.querySelectorAll(".shots");
+const views = [...document.querySelectorAll("[data-view]")];
+const steps = [...document.querySelectorAll(".steps a")];
+const byId = id => document.getElementById(id);
+// Keep normal anchor navigation without JavaScript. With it, avoid native jumps to hidden sections.
+const sections = document.querySelectorAll("section");
+for (const section of sections) {
+  section.dataset.step = section.id;
+  section.removeAttribute("id");
+}
+for (const link of views) {
+  link.dataset.image = link.getAttribute("href");
+  link.href = "#" + link.dataset.view;
+}
+function select(items, current) {
+  for (const item of items) {
+    if (item === current) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  }
+}
+function display() {
+  const scene = views.find(link => link.hash === location.hash) || (matchMedia("(max-width:640px)").matches ? views[1] : views[0]);
+  const group = scene.parentElement;
+  const step = group.dataset.section;
+  const fromNext = document.activeElement.matches(".next");
+  for (const section of sections) section.hidden = section.dataset.step !== step;
+  for (const row of groups) row.hidden = row !== group;
+  select(steps, steps.find(link => link.hash === "#" + step));
+  select(views, scene);
+  for (const name of ["retry", "password"]) byId(name + "-tip").hidden = scene.dataset.view !== name;
+  byId("capture").src = byId("original").href = scene.dataset.image;
+  byId("capture").alt = scene.dataset.alt;
+  byId("caption").textContent = "예시 화면 · " + scene.textContent;
+  if (fromNext) {
+    document.querySelector(".steps a[aria-current]").focus();
+    window.scrollTo(0, 0);
+  }
+}
+window.addEventListener("hashchange", display);
+display();
+</script>
+</div></body>
+</html>

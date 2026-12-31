@@ -1,0 +1,24 @@
+{
+  "archive": "Autograde-Portal-Update-R10.49.47.zip",
+  "automatic_rollback_after_commit": false,
+  "cross_edition": false,
+  "editions": {
+    "google": {
+      "after_sha256": "0b98252089fa1a788d77adc7b0972619cbf75e7ccf865a968661cc69907ef26e",
+      "before_sha256": "6dc69908824823e3bc726ac787421fcb7d09b6b26b14d11e2b876f48a8d3d4ff"
+    },
+    "standard": {
+      "after_sha256": "1134fe3d9aa662795943a47bfca6edfbe95e9067460bc92c3c32b66a0ac14217",
+      "before_sha256": "144e2ea474e84ffda1256ae7652991591dd329b8072eedd73e6b93edabe52c8d"
+    }
+  },
+  "installation": "institution-trial",
+  "platform_schema": 28,
+  "previous": "R10.49.46",
+  "production_approved": false,
+  "sha256": "220b636b1585f068f1250e76688b9f6fd684c5779aeb481fefe4d9fd72e88b1f",
+  "size_bytes": 20769603,
+  "source_package": "Autograde-Portal-Trial",
+  "target": "R10.49.47",
+  "transition": "portal-r10.49.46-r10.49.47"
+}

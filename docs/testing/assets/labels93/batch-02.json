@@ -1,0 +1,19 @@
+{
+  "checks_sha256": "374faddd4ce0d5000e10d9b231daaa1fc448ce79b67453d1926cfcca886c0ba0",
+  "modules": {
+    "tests/unit/test_instructor_submission_downloads.py": 18,
+    "tests/unit/test_python_demo_console_unit.py": 81,
+    "tests/unit/test_python_practice_draft_unit.py": 11,
+    "tests/unit/test_python_web_submission.py": 68,
+    "tests/unit/test_recovery_report.py": 23,
+    "tests/unit/test_restore_lab_reports.py": 25,
+    "tests/unit/test_semester_downloads.py": 18,
+    "tests/unit/test_web_design_tokens.py": 33
+  },
+  "passed": true,
+  "portal_sha256": "5b0a83c422a7af21d6b155432ff8e380314eabfb87e562527425c7aa3ae6b53c",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 192459122,
+  "tests": 277
+}

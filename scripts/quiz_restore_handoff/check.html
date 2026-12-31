@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-__PIN__'; base-uri 'none'; form-action 'none'">
+<title>수업 백업 점검 · Autograde Python</title>
+<style>__STYLE__
+main,.wrap{max-width:990px}
+#picker{justify-content:start;gap:12px 18px;margin-top:18px}
+#picker p{flex:1 1 230px}
+#choose{position:relative;padding:0}
+#choose span{padding:10px 20px}
+#choose input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#choose:focus-within{outline:3px solid var(--accent);outline-offset:4px}
+#report{border-left:5px solid var(--warn)}
+#report[data-state="compared"]{border-color:var(--teal)}
+#report h2{color:var(--warn)}
+#report[data-state="compared"] h2{color:var(--teal)}
+#action{margin-top:12px}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+dl>div{padding:14px;border-radius:8px;background:var(--bg)}
+dl>div,dd{min-width:0;overflow-wrap:anywhere}
+dt{font-size:14px;color:var(--muted)}
+dd{font-variant-numeric:tabular-nums;font-size:25px;font-weight:700;margin:3px 0 0}
+#id{font-family:monospace;font-size:14px}
+.summary{margin:8px 0}
+#steps a{display:inline-block;padding:10px 0}
+#tasks{display:grid;gap:7px;padding:0;margin:14px 0}
+#tasks label{padding:12px;align-items:center}
+#tasks input{margin:2px 6px}
+#tasks small{margin-top:3px}
+#record{margin-top:12px}
+@media(max-width:600px){dl{grid-template-columns:repeat(2,1fr)}#choose{width:100%}}
+@media print{header a,#picker,#steps details,.primary,#tasks label{border:none}
+header a,#picker,#steps details,.primary,#report[hidden]{display:none!important}section{break-inside:avoid;margin:8px 0;padding:8px}
+#tasks label{padding:2px}#report h2{color:black}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="brand">Autograde Python</span><a href="START.html#backup">← 첫 수업 준비</a></div></header>
+<main>
+<p class="kicker">기관 평가판 R10.49.45 · 전산 담당자</p>
+<h1>수업 백업 점검</h1>
+<p>수업을 다시 열기 전에 교수자의 과제와 학생의 제출 기록이 최신 사본과 일치하는지 확인하세요.</p>
+<section id="steps">
+<div class="row"><h2>1. 복원 연습 결과 확인</h2><a href="BACKUP.html">운영 절차 전체 보기</a></div>
+<p class="summary">서버에서 복원 연습을 마친 후 <code>rehearse-restore</code>의 JSON 결과 파일을 선택하세요.</p>
+<div class="row" id="picker">
+<label id="choose" class="primary"><span>점검 결과 선택</span><input id="file" type="file" accept=".json,application/json" disabled></label>
+<p class="muted">이 브라우저에서만 읽습니다. 수업 백업 원본, 학생 명단, 인증 파일은 선택하지 마세요.</p>
+</div>
+<noscript><p class="warn">결과를 읽으려면 JavaScript가 필요합니다. 운영 절차 3단계에서 직접 대조할 수 있습니다.</p></noscript>
+<details>
+<summary>점검 결과를 파일로 저장하는 방법</summary>
+<p><a href="BACKUP.html#step-3">운영 절차 1~3단계</a>에서 백업 지문을 확인하고 비교 대상을 선택하세요. 3단계 A 또는 B의 복원 연습 명령을 실행하는 자리에 아래 명령을 사용합니다. 같은 Bash 터미널에서 실행하세요.</p>
+<pre tabindex="0" dir="ltr">(
+  umask 077
+  proof=$(mktemp -d) || exit 1
+  printf '점검 파일 %s\n' "$proof/rehearsal.json"
+  "${ops[@]}" rehearse-restore "$archive" --sha256 "$digest" \
+    "${comparison[@]}" &gt; "$proof/rehearsal.json"
+)</pre>
+<p>출력된 경로에서 파일을 가져오세요. 오류가 나면 후속 작업을 중지하고 원인을 확인하세요. 원본이나 파기 이력 파일을 이 페이지에 옮기지 마세요.</p>
+</details>
+</section>
+<section id="report" hidden tabindex="-1" aria-labelledby="title">
+<div class="row"><h2 id="title" role="status"></h2><button id="clear">결과 지우기</button></div>
+<p id="action"></p>
+<div id="metrics" hidden>
+<dl><div><dt>등록 과제</dt><dd id="assignments"></dd></div><div><dt>제출 접수</dt><dd id="submission_receipts"></dd></div><div><dt>강의자료 객체</dt><dd id="material_objects"></dd></div><div><dt>파기 이력</dt><dd id="reference_closures"></dd></div></dl>
+<p class="muted">백업 번호 <span id="id"></span></p>
+<p class="muted">등록 과제는 배포 버전 기준입니다. 비공개 초안 수는 포함하지 않습니다.</p>
+</div>
+</section>
+<section>
+<div class="row"><h2>2. 접수 재개 전 확인</h2><span id="progress" class="tag" aria-live="polite">0 / 4 확인</span></div>
+<p class="summary">교수자와 전산 담당자가 함께 확인합니다. 학생에게 접속을 허용하기 전에 모의 분반에서 시험하세요.</p>
+<div id="tasks">
+<label><input type="checkbox" autocomplete="off"><span><strong>대상 수업과 백업 번호</strong><small>별도 보관한 관리 대장의 번호와 생성 시각, 설치 판, 기관, 마지막 제출을 대조했습니다.</small></span></label>
+<label><input type="checkbox" autocomplete="off"><span><strong>과제와 공개 범위</strong><small>초안과 비공개 테스트, 마감일, 웹 제출 허용, 점수 공개 상태와 파기 이력을 확인했습니다.</small></span></label>
+<label><input type="checkbox" autocomplete="off"><span><strong>학생 로그인과 코드 복원</strong><small>복원 전 로그인은 만료되고, 다시 로그인하면 본인의 저장본만 열립니다.</small></span></label>
+<label><input type="checkbox" autocomplete="off"><span><strong>재제출과 성적표</strong><small>첫 제출 60점, 재제출 100점, 이전 최고 60점과 교수자 화면의 40점 상승을 확인했습니다.</small></span></label>
+</div>
+<div class="row"><a href="Python-Class.html">모의 수업 예시 보기 →</a><button id="print" hidden>점검표 인쇄</button></div>
+<p id="record" class="muted">결과와 확인 표시는 창을 닫으면 사라집니다. 이 화면은 입력한 결과를 요약합니다. 백업의 진위 확인, 서버 복원, 접수 재개는 담당자가 직접 진행합니다.</p>
+</section>
+<footer>교수자·전산 담당자 전용 · 외부 통신 없음 · 신규 설치 평가용</footer>
+</main>
+<script>__JS__</script>
+</body></html>

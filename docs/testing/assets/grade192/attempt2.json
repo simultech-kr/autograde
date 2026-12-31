@@ -1,0 +1,41 @@
+{
+  "both_verified": false,
+  "editions": {
+    "google": {
+      "state": "waiting"
+    },
+    "standard": {
+      "diagnostics": [
+        "deploy.check.exit_2",
+        "https.instructor_portal",
+        "https.student_portal",
+        "guest_error",
+        "kernel.web_signal_11"
+      ],
+      "earlier": [
+        {
+          "diagnostics": [
+            "deploy.install.exit_1",
+            "deploy.SIGSEGV",
+            "deploy.npm_failed",
+            "deploy.RuntimeError",
+            "guest_error"
+          ],
+          "phase": "이전 판 설치 중단",
+          "timings_ms": []
+        }
+      ],
+      "failures": 2,
+      "kernel_counts": {
+        "oom_kill": 0,
+        "web_signal_11": 2
+      },
+      "phase": "접속 경로 점검 중단",
+      "state": "failed",
+      "timings_ms": []
+    }
+  },
+  "physical_server": false,
+  "production_approved": false,
+  "release": "3405e7cc80d5"
+}

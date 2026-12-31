@@ -1,0 +1,11 @@
+{
+  "compact_sha256": "7b90c59437811dde8c549429ab75dded3178ec3b78d0f7ec2eecc9b4281e58ce",
+  "edition": "standard",
+  "passed": true,
+  "preflight": "compression-only",
+  "production_approved": false,
+  "scratch_removed": true,
+  "server_sha256": "99161842715997c323541643481bd20b2c91b84de30e67858b662f74ef2ca11c",
+  "temporary_file_bytes": 287000235,
+  "timer_checks": 72
+}

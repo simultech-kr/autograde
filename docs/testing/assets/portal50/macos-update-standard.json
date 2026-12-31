@@ -1,0 +1,144 @@
+{
+  "account_mfa": [
+    "admin",
+    "instructor"
+  ],
+  "after": "bd6d468af4b74a3669421b3c0482ba15f28b45589f5c5478f5a924c0c2fc8204",
+  "backup_checks": 2,
+  "before": "a65dbb2788468fb78811b375bf00e1186d216efe6194dc683e0cce5418e42237",
+  "classroom_sha256": "d85c2428565e24711929ecd9c06daa2e9105f15263acd49167c2ab16ee0b7efe",
+  "clean_stops": 3,
+  "content_commit_preserved": true,
+  "docker": true,
+  "edition": "standard",
+  "elapsed_seconds": 150.6,
+  "external_google_account_tested": false,
+  "grader": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "guided": true,
+  "idempotent_update": true,
+  "instructor_semester_csv_preserved": true,
+  "interruption_recovery": true,
+  "local_google_config_checked": false,
+  "loopback": true,
+  "maintenance_sha256": "510165784e8baf355ae84647f3c812fce6021fcf5459cbc946a9657db5867ddd",
+  "missing_css_recovery": true,
+  "navigation": {
+    "catalog_served": true,
+    "existing_proxy_preserved": true,
+    "grade_filters_retained": true,
+    "next_pages_verified": 2,
+    "readiness_restricted": true,
+    "same_course_menu": true,
+    "source_parent_verified": true,
+    "student_return_served": true,
+    "task_count": 15
+  },
+  "ok": true,
+  "platform": "darwin",
+  "post_submission_backup_receipts": 3,
+  "preservation": {
+    "assignment_history_compared": true,
+    "assignments": 3,
+    "closure_history_compared": true,
+    "closure_history_source": "installation",
+    "external_digest_checked": true,
+    "identity_history_compared": true,
+    "material_objects": 1,
+    "reference_closures": 0,
+    "seat_history_compared": true,
+    "submission_history_compared": true,
+    "submission_receipts": 2
+  },
+  "previous_best": 100,
+  "prior_grades": [
+    60,
+    100
+  ],
+  "private_material_and_history_verified": true,
+  "production_approved": false,
+  "resubmission": 60,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "schema": {
+    "data_changed": false,
+    "from_schema": 28,
+    "to_schema": 28,
+    "verified": true
+  },
+  "scoped_instructor_403": [
+    "accounts",
+    "admin/plugins"
+  ],
+  "stale_account_backup_rejected": true,
+  "student_private_source_restored": true,
+  "submission_sources_verified": 3,
+  "synthetic": true,
+  "transition": "portal-r10.49.49-r10.49.50",
+  "wrong_sha_rejected": true
+}

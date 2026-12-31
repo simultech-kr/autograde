@@ -1,0 +1,186 @@
+{
+  "synthetic": true,
+  "loopback": true,
+  "portal_display_tested": false,
+  "production_approved": false,
+  "archives": {
+    "R10.49.48": "38ee9d0f4db1630770e36e826a67dd218b5f21c2fca438e3ae47a115cb82f917",
+    "R10.49.49": "a65dbb2788468fb78811b375bf00e1186d216efe6194dc683e0cce5418e42237"
+  },
+  "grading_image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "docker": "28.5.2",
+  "python": "3.12.7",
+  "platform": "Darwin",
+  "arch": "arm64",
+  "temporary_classes_removed": true,
+  "trials": [
+    {
+      "version": "R10.49.48",
+      "timings": {
+        "create_admission": {
+          "calls": 125,
+          "p95_ms": 0.36,
+          "total_seconds": 0.022
+        },
+        "grade": {
+          "calls": 25,
+          "p95_ms": 3463.33,
+          "total_seconds": 62.822
+        },
+        "inspect": {
+          "calls": 25,
+          "p95_ms": 78.8,
+          "total_seconds": 1.469
+        },
+        "run": {
+          "calls": 125,
+          "p95_ms": 655.89,
+          "total_seconds": 60.737
+        }
+      },
+      "metrics": {
+        "admission_to_all_published_seconds": 18.51,
+        "concurrent_admission_seconds": 0.934,
+        "concurrent_replay_seconds": 0.902,
+        "exercise": "bicycle",
+        "grade_calls": 25,
+        "including_fixture_preparation_seconds": 27.108,
+        "language": "python",
+        "load_and_shutdown_seconds": 19.773,
+        "logical_image_checks": 25,
+        "peak_grading_jobs": 4,
+        "peak_registered_containers": 4,
+        "remaining_instance_containers": 0,
+        "students": 25,
+        "unique_receipts": 25,
+        "worker_count": 4
+      }
+    },
+    {
+      "version": "R10.49.49",
+      "timings": {
+        "create_admission": {
+          "calls": 125,
+          "p95_ms": 0.54,
+          "total_seconds": 0.044
+        },
+        "grade": {
+          "calls": 25,
+          "p95_ms": 2772.68,
+          "total_seconds": 61.113
+        },
+        "inspect": {
+          "calls": 12,
+          "p95_ms": 78.02,
+          "total_seconds": 0.615
+        },
+        "run": {
+          "calls": 125,
+          "p95_ms": 704.26,
+          "total_seconds": 59.509
+        }
+      },
+      "metrics": {
+        "admission_to_all_published_seconds": 17.888,
+        "concurrent_admission_seconds": 0.858,
+        "concurrent_replay_seconds": 0.862,
+        "exercise": "bicycle",
+        "grade_calls": 25,
+        "including_fixture_preparation_seconds": 24.865,
+        "language": "python",
+        "load_and_shutdown_seconds": 19.103,
+        "logical_image_checks": 25,
+        "peak_grading_jobs": 4,
+        "peak_registered_containers": 4,
+        "remaining_instance_containers": 0,
+        "students": 25,
+        "unique_receipts": 25,
+        "worker_count": 4
+      }
+    },
+    {
+      "version": "R10.49.49",
+      "timings": {
+        "create_admission": {
+          "calls": 125,
+          "p95_ms": 0.33,
+          "total_seconds": 0.031
+        },
+        "grade": {
+          "calls": 25,
+          "p95_ms": 2503.24,
+          "total_seconds": 51.715
+        },
+        "inspect": {
+          "calls": 14,
+          "p95_ms": 49.89,
+          "total_seconds": 0.618
+        },
+        "run": {
+          "calls": 125,
+          "p95_ms": 619.33,
+          "total_seconds": 50.088
+        }
+      },
+      "metrics": {
+        "admission_to_all_published_seconds": 15.635,
+        "concurrent_admission_seconds": 0.888,
+        "concurrent_replay_seconds": 1.103,
+        "exercise": "bicycle",
+        "grade_calls": 25,
+        "including_fixture_preparation_seconds": 20.959,
+        "language": "python",
+        "load_and_shutdown_seconds": 16.891,
+        "logical_image_checks": 25,
+        "peak_grading_jobs": 4,
+        "peak_registered_containers": 4,
+        "remaining_instance_containers": 0,
+        "students": 25,
+        "unique_receipts": 25,
+        "worker_count": 4
+      }
+    },
+    {
+      "version": "R10.49.48",
+      "timings": {
+        "create_admission": {
+          "calls": 125,
+          "p95_ms": 0.2,
+          "total_seconds": 0.014
+        },
+        "grade": {
+          "calls": 25,
+          "p95_ms": 2197.73,
+          "total_seconds": 49.535
+        },
+        "inspect": {
+          "calls": 25,
+          "p95_ms": 58.77,
+          "total_seconds": 1.233
+        },
+        "run": {
+          "calls": 125,
+          "p95_ms": 462.48,
+          "total_seconds": 47.862
+        }
+      },
+      "metrics": {
+        "admission_to_all_published_seconds": 14.861,
+        "concurrent_admission_seconds": 0.885,
+        "concurrent_replay_seconds": 0.901,
+        "exercise": "bicycle",
+        "grade_calls": 25,
+        "including_fixture_preparation_seconds": 19.751,
+        "language": "python",
+        "load_and_shutdown_seconds": 16.126,
+        "logical_image_checks": 25,
+        "peak_grading_jobs": 4,
+        "peak_registered_containers": 4,
+        "remaining_instance_containers": 0,
+        "students": 25,
+        "unique_receipts": 25,
+        "worker_count": 4
+      }
+    }
+  ]
+}

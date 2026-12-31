@@ -1,0 +1,10 @@
+{
+  "directory": "Autograde-Portal-Python-98d4db2c0858-Relocation",
+  "files": {
+    "README.ko.md": "b15ee2ef159a350599438fbb10fbf5bd2cc77ea9abec913d8c2fd82f58868dcd",
+    "SHA256SUMS": "aedcbd06137f8298bcbcc3813eb629ab01c9d173b5c2a2ec01d86b5e17a0d7d5",
+    "START.html": "85dd74c42f3a533cca2a908df858b73fb3a7f8f22d36d3c9de083f2ed6052eb3",
+    "relocation.py": "ef61ee7dd881c36ec277915a98a72c75eaf107a03404d73ff3e6cc8a1103fe70"
+  },
+  "production_approved": false
+}

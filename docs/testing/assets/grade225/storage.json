@@ -1,0 +1,20 @@
+{
+  "completed_class_bytes": 5012531134,
+  "previous_unexplained_interruption_preserved": true,
+  "production_approved": false,
+  "retained_empty_directories": 20,
+  "socket_test_failure": {
+    "original_failed": 1,
+    "original_passed": 913,
+    "reason": "AF_UNIX path too long",
+    "rerun_passed": 914
+  },
+  "superseded_bytes": {
+    "prototype_with_separate_final_frame": 24316459,
+    "prototype_without_live_panel": 24312075,
+    "reproduced_counter_discrepancy": 685598230,
+    "superseded_socket_test": 445156557
+  },
+  "synthetic": true,
+  "total_bytes": 6191914455
+}

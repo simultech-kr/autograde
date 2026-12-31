@@ -1,0 +1,59 @@
+{
+  "cases": {
+    "css_missing": {
+      "health": "ok",
+      "instructor": "css_http_404",
+      "student": "css_http_404"
+    },
+    "css_stale": {
+      "health": "ok",
+      "instructor": "css_mismatch",
+      "student": "css_mismatch"
+    },
+    "healthy": {
+      "health": "ok",
+      "instructor": "ok",
+      "student": "ok"
+    },
+    "js_missing": {
+      "health": "ok",
+      "instructor": "js_http_404",
+      "student": "js_http_404"
+    },
+    "js_stale": {
+      "health": "ok",
+      "instructor": "js_mismatch",
+      "student": "js_mismatch"
+    },
+    "repaired": {
+      "health": "ok",
+      "instructor": "ok",
+      "student": "ok"
+    },
+    "student_redirect": {
+      "health": "ok",
+      "instructor": "ok",
+      "student": "http_302"
+    }
+  },
+  "engine_sha256": "a2ad99d72daba6ea486ccda9e5c2d51022500cca6b7232509edc4bf70e8727a3",
+  "identical_nginx_templates": 2,
+  "identical_web_inputs": 142,
+  "internal_before_after_ok": true,
+  "loopback_only": true,
+  "next": "16.4.6",
+  "nginx": "1.31.10",
+  "node": "26.13.0",
+  "passed": true,
+  "physical_ubuntu": false,
+  "platform": "darwin-arm64",
+  "production_approved": false,
+  "release_manifests": {
+    "3405e7cc80d5": "6bcb22045a5da2e3e146004898ab7008cfcc9debf0c29e4f9e4e382a5b6129f7",
+    "e0d6c0c18db4": "cdd2a5ac4ef4ce0916516e547c2f06a9cc413fc56433269b3a0fa99ee53e1604"
+  },
+  "restored_assets_checked": 16,
+  "semver_rebuilt": true,
+  "shared_web_sources": 3,
+  "temporary_removed": true
+}

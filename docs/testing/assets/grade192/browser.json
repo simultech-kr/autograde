@@ -1,0 +1,58 @@
+{
+  "chrome": "159.0.8154.113",
+  "components": {
+    "chrome": "159.0.8154.113",
+    "downloads": 6,
+    "layouts": 72,
+    "notice_texts_verified": 179,
+    "offline": true,
+    "passed": true,
+    "production_approved": false
+  },
+  "external_requests": 0,
+  "layouts": 228,
+  "match": {
+    "chrome": "159.0.8154.113",
+    "file_sha256": "c2e06b2c8fb2c3825a98673ba2126c36659969882856e0fe722c68d0e59df138",
+    "handout_files": 12,
+    "layouts": 72,
+    "mismatches": 18,
+    "offline": true,
+    "passed": true,
+    "production_approved": false,
+    "profiles": {
+      "google-macos-arm64": "09c415882abdeb0ab33b94cad6303a436bd20da61ba3e943c9d8d5175ec8d3db",
+      "google-ubuntu-amd64": "d370bffc313f2ba3bd98094a94338d1fdbebf316a612455de60e9cad11a3a409",
+      "google-ubuntu-arm64": "f4928d42e1a431706319fe21f66a30832a10d004ccf8c76aadac200c50cc87d2",
+      "standard-macos-arm64": "1b61c0c6479646474a5c4d029a923d495062bb066f083e3848ab5cbdb6c0d150",
+      "standard-ubuntu-amd64": "6b4bfc11c87cfa72b8e65ef253331957268a08f80d48be0b06d2bdc5d41b4dee",
+      "standard-ubuntu-arm64": "f24d594af70b1cf2ef5ef9a78b1052dc5c32cc85aafee2a11e9fbebb5c8e1c97"
+    },
+    "request_sent": false,
+    "stale_read_discarded": true
+  },
+  "notices": {
+    "chrome": "159.0.8154.113",
+    "layouts": 72,
+    "offline": true,
+    "original_texts": 186,
+    "passed": true,
+    "production_approved": false,
+    "profiles": 6,
+    "sha256": "3111ca95801f831a793d4d2e2bdd64cdc20a7e3c312f6fbd273d03764efc28a4",
+    "verified_downloads": 64
+  },
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "profiles": 6,
+  "release": "3405e7cc80d5",
+  "request_sent": false,
+  "supplier": {
+    "desk_zip_sha256": "3bc4da7be1553831a0ef920849d322ea86767a3716020b1ac2d75465229202f1",
+    "layouts": 12,
+    "links": 9,
+    "review_pages_opened": 3
+  },
+  "temporary_removed": true
+}

@@ -14,7 +14,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 
 from .assignment_choice import add_choice_contexts
-from .submission_presentation import instructor_stage
+from .submission_presentation import PUBLISHED_AS_OF_SQL, RELEASED_GRADE_SQL, instructor_stage
 from .platform_service import PlatformAPIError
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound, utc_iso
 
@@ -59,6 +59,19 @@ def validate_event(payload):
 
 def _time(value):
     return datetime.fromisoformat(value.replace('Z', '+00:00'))
+
+
+# A reauthentication link must never make a retired or unopened task visible.
+# Keep its membership check in sync with the live snapshot, without reading the
+# roster, expiring commands or computing grades on a link request.
+_CLASSROOM_TASKS = """
+    SELECT assignment_id,title,assignment_key,release_id,due_at,'bundle' AS delivery_mode
+    FROM bundle_assignment_releases WHERE course_key=:course AND active=1
+      AND ready=1 AND (opens_at IS NULL OR opens_at<=:now)
+    UNION ALL SELECT assignment_id,assignment_key AS title,assignment_key,release_id,due_at,'git' AS delivery_mode
+    FROM platform_assignments WHERE course_key=:course AND active=1
+      AND ready=1 AND (opens_at IS NULL OR opens_at<=:now)
+"""
 
 
 class ClassroomState:
@@ -122,6 +135,13 @@ class ClassroomState:
                     (identity, session.course_key, session.student_id, sequence, payload['kind'], assignment, now))
         return dict(accepted=True, duplicate=False, ignored=False, sequence=sequence, server_time=now)
 
+    def offers_assignment(self, course_key, assignment, *, at=None):
+        if not isinstance(assignment, str) or not _ASSIGNMENT.fullmatch(assignment):
+            return False
+        with self.state._connection() as db:
+            return db.execute("SELECT 1 FROM (" + _CLASSROOM_TASKS + ") WHERE assignment_id=:task LIMIT 1",
+                              dict(course=course_key, now=utc_iso(at), task=assignment)).fetchone() is not None
+
     def snapshot(self, course_key, query=None, *, student_key=None, at=None):
         from .classroom_commands import ACTIONS, ClassroomCommands
         query = query or {}
@@ -134,14 +154,9 @@ class ClassroomState:
         ClassroomCommands(self.state).expire(course_key, at=at)
         with self.state._connection() as db:
             db.execute('BEGIN')
-            assignments = [dict(row) for row in db.execute('''
-                SELECT assignment_id,title,assignment_key,release_id,due_at,'bundle' AS delivery_mode
-                FROM bundle_assignment_releases WHERE course_key=? AND active=1
-                  AND ready=1 AND (opens_at IS NULL OR opens_at<=?)
-                UNION ALL SELECT assignment_id,assignment_key AS title,assignment_key,release_id,due_at,'git' AS delivery_mode
-                FROM platform_assignments WHERE course_key=? AND active=1
-                ORDER BY assignment_key,release_id,assignment_id''', (course_key, now, course_key))]
-            add_choice_contexts(assignments)
+            assignments = [dict(row) for row in db.execute(
+                _CLASSROOM_TASKS + ' ORDER BY assignment_key,release_id,assignment_id', dict(course=course_key, now=now))]
+            add_choice_contexts(assignments, db, course_key)
             for row in assignments:
                 row.pop('due_at')
             if assignment and not any(row['assignment_id'] == assignment for row in assignments):
@@ -190,14 +205,26 @@ class ClassroomState:
                 FROM platform_enrollments e JOIN platform_students p ON p.id=e.student_id
                 WHERE e.course_key=? AND e.active=1 AND p.active=1''', (course_key,))}
             # Limit each student's source records in SQL, not a per-card N+1 read.
-            attempts = self._attempts(db, course_key, assignment)
+            attempts = self._attempts(db, course_key, assignment, now)
             commands = ClassroomCommands.histories(db, course_key)
             students = []
+            # An older submission may still be in flight when the student
+            # submits again. The open dialog refreshes on the roster version,
+            # even when the latest card and previous best stay unchanged.
+            version = hashlib.sha256()
             for row in roster:
                 eligible = recipient is None or recipient == row['id']
                 history = attempts.get(row['id'], []) if eligible else []
                 latest = history[0] if history else None
-                previous = [item for item in history[1:] if item['state'] == 'published' and item['published_at'] and item['score'] is not None]
+                previous = [item for item in history[1:] if item['state'] == 'published'
+                            and item['published_at'] and item['score'] is not None]
+                if student_key is None and len(history) > 1:
+                    # Hash one student's visible history at a time. The latest
+                    # attempt is already in the card. Keep older records out
+                    # of the roster response and ignore rows past the dialog.
+                    older = [self._public_attempt(item) for item in history[1:20]]
+                    version.update(json.dumps([row['student_key'], older], sort_keys=True,
+                                              separators=(',', ':')).encode('ascii'))
                 best = max(previous, key=lambda item: item['score']) if previous else None
                 official = bool(latest is not None and latest['any_receipt_recorded'])
                 recent_commands = commands.get(row['id'], [])
@@ -241,8 +268,8 @@ class ClassroomState:
                 payload = dict(course_key=course_key, selected_assignment_id=assignment or None,
                                student=next(item for item in students if item['student_key'] == student_key))
         # Do not hash wall-clock time: unchanged snapshots must not create events.
-        version = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=True, separators=(',', ':')).encode()).hexdigest()
-        return {**payload, 'version': version, 'server_time': now}
+        version.update(json.dumps(payload, sort_keys=True, separators=(',', ':')).encode('ascii'))
+        return {**payload, 'version': version.hexdigest(), 'server_time': now}
 
     @staticmethod
     def _presence(client, now):
@@ -254,20 +281,26 @@ class ClassroomState:
                     environment=json.loads(client['environment_json']) if client['environment_json'] else None)
 
     @staticmethod
-    def _attempts(db, course_key, assignment):
+    def _attempts(db, course_key, assignment, now):
         if not assignment:
             return {}
-        records = db.execute('''WITH attempts AS (
+        # Keep instructor access to an already graded score. An unconfirmed
+        # publication must not qualify as a previous best or a public result.
+        records = db.execute(f'''WITH attempts AS (
             SELECT r.student_id,r.submission_id,r.assignment_id,r.state,r.received_at,r.rowid AS ordering,
-                g.score,g.max_score,g.published_at,receipt.source_digest AS code_version,
+                g.score,g.max_score,CASE WHEN {RELEASED_GRADE_SQL} THEN g.published_at END AS published_at,
+                receipt.source_digest AS code_version,
                 receipt.submission_id IS NOT NULL AS receipt_recorded,'bundle' AS delivery_mode,a.ready AS assignment_ready
             FROM bundle_submission_requests r JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id
             LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id AND g.student_id=r.student_id
             LEFT JOIN bundle_submission_receipts receipt ON receipt.submission_id=r.submission_id
+              AND receipt.student_id=r.student_id AND receipt.assignment_id=a.assignment_id
+              AND receipt.course_key=a.course_key AND receipt.received_at=r.received_at
             WHERE a.course_key=:course AND r.assignment_id=:assignment
             UNION ALL
             SELECT r.student_id,r.submission_id,r.assignment_id,r.state,r.received_at,r.rowid AS ordering,
-                g.score,g.max_score,g.published_at,receipt.commit_sha AS code_version,
+                g.score,g.max_score,CASE WHEN {PUBLISHED_AS_OF_SQL} THEN g.published_at END AS published_at,
+                receipt.commit_sha AS code_version,
                 receipt.submission_id IS NOT NULL AS receipt_recorded,'git' AS delivery_mode,a.active AS assignment_ready
             FROM submission_requests r JOIN platform_assignments a ON a.assignment_id=r.assignment_id
             LEFT JOIN submission_results g ON g.submission_id=r.submission_id
@@ -282,7 +315,7 @@ class ClassroomState:
                     AND max_score>0 AND max_score<1e999 AND score>=0 AND score<=max_score) DESC,
                 score DESC,received_at DESC,ordering DESC) AS best_position FROM ranked
         ) SELECT * FROM best WHERE position<=20 OR best_position=1
-        ORDER BY student_id,position''', {'course': course_key, 'assignment': assignment})
+        ORDER BY student_id,position''', {'course': course_key, 'assignment': assignment, 'as_of': now})
         # All history participates in SQL's previous-best selection, but at most
         # 21 records per student enter Python. The detail list exposes 20.
         result = {}

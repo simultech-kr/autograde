@@ -1,0 +1,43 @@
+{
+  "all_ten_images": true,
+  "links_to_cleanup": true,
+  "local": true,
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "source_sha256": "3175dc8d9f95093720395163d2997e41c4836bfd956de861b67c9c082cf8ff30",
+  "views": [
+    [
+      320,
+      "light"
+    ],
+    [
+      320,
+      "dark"
+    ],
+    [
+      375,
+      "light"
+    ],
+    [
+      375,
+      "dark"
+    ],
+    [
+      768,
+      "light"
+    ],
+    [
+      768,
+      "dark"
+    ],
+    [
+      1366,
+      "light"
+    ],
+    [
+      1366,
+      "dark"
+    ]
+  ]
+}

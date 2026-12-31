@@ -30,8 +30,10 @@ def test_admin_checks_both_answers_before_first_lesson(request, tmp_path, monkey
     health, health_thread = health_server()
     try:
         public = f"http://127.0.0.1:{health.server_port}"
+        export_cache = ops.paths.cache / "instructor-submission-downloads"
         ops.readiness = ClassroomReadiness(public_api_url=public, public_web_url=public,
-                                            next_port=health.server_port, grading_runtime=isolated_runtime)
+                                            next_port=health.server_port, grading_runtime=isolated_runtime,
+                                            export_cache=export_cache)
         worker = SimpleNamespace(healthy=True, python_enabled=True, grading_runtime=isolated_runtime,
                                  runner_image=isolated_image)
         ops.readiness.register_validation_worker(worker, runner_image=isolated_image)
@@ -54,11 +56,18 @@ def test_admin_checks_both_answers_before_first_lesson(request, tmp_path, monkey
                     expect(probe).not_to_be_checked()
                     panel = page.locator("[data-readiness-panel]")
                     expect(panel).to_have_attribute("data-readiness-state", "not_checked")
+                    exports = panel.get_by_role("article", name="제출물 내보내기")
+                    expect(exports).to_have_attribute("data-readiness-state", "unknown")
                     probe.check()
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                     panel.locator("[data-readiness-submit]").click()
                     expect(panel).to_have_attribute("data-readiness-state", "checking")
+                    expect(exports).to_have_attribute("data-readiness-state", "checking")
+                    exports.locator("summary").press("Enter")
                     expect(panel).to_have_attribute("data-readiness-state", "ready", timeout=75000)
+                    expect(exports).to_have_attribute("data-readiness-state", "ok")
+                    expect(exports.locator("details")).to_have_js_property("open", True)
+                    expect(exports).not_to_contain_text(str(ops.paths.root))
                     card = panel.locator('[data-readiness-card="validation"]')
                     expect(card).to_contain_text("정답 100점, 오답 0점")
                     card.locator("summary").click()
@@ -69,6 +78,7 @@ def test_admin_checks_both_answers_before_first_lesson(request, tmp_path, monkey
                         page.emulate_media(color_scheme=scheme)
                         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                         assert panel.evaluate("(el) => el.scrollWidth <= el.clientWidth")
+                        assert exports.evaluate("(el) => el.scrollWidth <= el.clientWidth")
                     assert not errors and posts == [origin + "/instructor/operations/readiness"]
                 finally:
                     browser.close()

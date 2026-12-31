@@ -1,0 +1,68 @@
+{
+  "chrome": "159.0.8154.113",
+  "dark": true,
+  "filters": true,
+  "keyboard": true,
+  "offline": true,
+  "production_approved": false,
+  "results": {
+    "fail": {
+      "browser_errors": 0,
+      "components": 81,
+      "download_match": true,
+      "edition": "standard",
+      "external_requests": 0,
+      "index_sha256": "18cee90a7f5185b7e07ef98480b3af9465fe30802ffee935d579b8d585f1270d",
+      "issues_shown": 5,
+      "no_script_readable": true,
+      "redistribution_approved": false,
+      "release": "R10.49.50",
+      "report_sha256": "a8648c418ff0dc14a9cee20a69d7d19e6c7e55567652906ed92defab09b42adb",
+      "review_counts": {
+        "absent_optional": 2,
+        "difference": 4,
+        "matched": 23,
+        "other_profile": 10,
+        "parent_matched": 6,
+        "test_only": 5
+      },
+      "target": "macos-arm64",
+      "unexpected_npm": 1
+    },
+    "pass": {
+      "browser_errors": 0,
+      "components": 89,
+      "download_match": true,
+      "edition": "google",
+      "external_requests": 0,
+      "index_sha256": "7f2a1e3fdea4f4865a233c2b9a10ac4f9fbd5fdc670229622cb78344e40d514a",
+      "issues_shown": 0,
+      "no_script_readable": true,
+      "redistribution_approved": false,
+      "release": "R10.49.50",
+      "report_sha256": "3e4d1a672be6a88aa7cd8c2ab674860bf00ef726e1daf0ac0586f9d98548889f",
+      "review_counts": {
+        "absent_optional": 2,
+        "matched": 28,
+        "other_profile": 9,
+        "parent_matched": 6,
+        "test_only": 5
+      },
+      "target": "macos-arm64",
+      "unexpected_npm": 0
+    }
+  },
+  "widths": [
+    1366,
+    1024,
+    865,
+    864,
+    768,
+    689,
+    688,
+    513,
+    512,
+    375,
+    320
+  ]
+}

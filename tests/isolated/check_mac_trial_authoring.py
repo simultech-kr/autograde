@@ -291,6 +291,8 @@ def restore(ui, original, draft, text):
     form = importer.locator('form[action$="/assignments/import"]')
     form.locator("[name=file]").set_input_files(original)
     form.locator("[name=no_deadline]").check()
+    form.locator("[data-import-preview]").click()
+    expect(form.locator("[data-import-summary]")).to_be_visible()
     form.get_by_role("button", name="비공개 초안으로 가져오기").click()
     expect(importer.locator("[data-draft-revision]")).to_have_text("1")
     assert urlsplit(importer.url).path != urlsplit(draft).path

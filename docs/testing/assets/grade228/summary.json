@@ -1,0 +1,31 @@
+{
+  "mac": {
+    "google": {
+      "identical_retry": true,
+      "install": "installed",
+      "prepared": 508
+    },
+    "standard": {
+      "identical_retry": true,
+      "install": "installed",
+      "prepared": 507
+    }
+  },
+  "older_copies_removed": 6,
+  "older_copy_bytes": 346049705,
+  "passed": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "school_shipments": 0,
+  "selected_temporary_bytes": 3841539223,
+  "temporary_bytes": {
+    "cache_probes": 1286666172,
+    "guided_receipts": 478568975,
+    "mac_trials": 1600022566,
+    "ubuntu_orders": 476281510
+  },
+  "tests": 208,
+  "ubuntu_installed": 0,
+  "ubuntu_validated_orders": 4
+}

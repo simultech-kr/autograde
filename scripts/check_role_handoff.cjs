@@ -18,18 +18,23 @@ async function check(browser, width) {
     origin: origin.origin, username: 'teacher', password: 'synthetic-next-pilot-password',
   }});
   const learner = await browser.newContext({viewport});
+  staff.setDefaultTimeout(9000);
+  learner.setDefaultTimeout(9000);
   try {
     const instructor = await staff.newPage();
     await instructor.goto(new URL(catalog, origin).href);
-    const checkbox = instructor.getByRole('checkbox', {name: /^반복자 실습 · 마감 .* · 과제 구분 qa_feedback 선택$/});
+    const checkbox = instructor.getByRole('checkbox', {name: /^과제 03 · 반복자 실습 · 마감 .* KST 선택$/});
     await checkbox.waitFor();
     const name = (await checkbox.getAttribute('aria-label')).replace(/ 선택$/, '');
-    const context = name.slice('반복자 실습 · '.length);
+    const heading = '과제 03 · 반복자 실습';
+    const context = name.slice(heading.length + ' · '.length);
+    assert.match(context, /^마감 .* KST$/);
     await checkbox.check();
     const review = instructor.getByRole('button', {name: '보관 검토'});
     if (!await review.isVisible()) await instructor.getByText('선택 과제 관리', {exact:true}).click();
     await review.click();
     const preview = instructor.getByRole('table').getByRole('row').last();
+    assert((await preview.innerText()).includes(heading));
     assert((await preview.innerText()).includes(context));
     assert(!(await preview.innerText()).includes('qa_score_only'));
     await instructor.getByRole('link', {name:'취소 · 과제 목록으로'}).click();
@@ -43,9 +48,12 @@ async function check(browser, width) {
     await student.addLocatorHandler(student.getByRole('dialog'), () =>
       student.getByRole('button', {name:'나중에 선택', exact:true}).click());
     const assignment = student.locator('[data-assignment="qa_feedback"]');
+    await assignment.getByRole('heading', {name:heading, exact:true}).waitFor();
     await assignment.getByText(context, {exact:true}).waitFor();
     await assignment.getByRole('button', {name:/코드 발급/}).click();
-    await student.getByRole('region', {name:'과제 수령 코드'}).getByText(context, {exact:true}).waitFor();
+    const claim = student.getByRole('region', {name:'과제 수령 코드'});
+    await claim.getByRole('heading', {name:heading + ' · IDE에서 이어가기', exact:true}).waitFor();
+    await claim.getByText(context, {exact:true}).waitFor();
     await student.getByRole('button', {name:'코드 지우기', exact:true}).click();
     await assignment.getByRole('button', {name:name + ' · 평가 결과 보기', exact:true}).click();
     const result = student.locator('[data-score-assignment="qa_feedback"]');
@@ -53,11 +61,12 @@ async function check(browser, width) {
     assert.equal(await result.locator('dl dd').first().innerText(), '35 / 100점');
     assert.equal(await result.locator('dl dd').nth(1).innerText(), '95 / 100점');
 
-    await instructor.getByRole('link', {name:name + ' · 제출·미제출 명단', exact:true}).click();
+    await instructor.getByRole('link', {name:'제출 현황 보기 · ' + name + ' · 제출·미제출 명단', exact:true}).click();
     const row = instructor.getByTestId('result-row').filter({hasText:'20260001'});
     await row.waitFor();
     const selected = instructor.getByTestId('assignment-select').locator('option:checked');
     assert.equal(await selected.innerText(), name);
+    assert.equal(await instructor.getByTestId('assignment-selection').innerText(), name);
     assert.match(await row.getByTestId('current-score').innerText(), /35\s*\/\s*100/);
     assert.match(await row.getByTestId('previous-best').innerText(), /95\s*\/\s*100/);
     assert((await result.innerText()).includes(await row.locator('time').first().innerText()));

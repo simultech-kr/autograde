@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "ide/code-oss/linux-endpoints.test.mjs",
+    "scripts/ide/check-ubuntu-classroom.test.mjs"
+  ],
+  "passed": 23,
+  "skipped": 0,
+  "tests": 23,
+  "verified": true
+}

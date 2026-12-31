@@ -1,0 +1,90 @@
+{
+  "archive_sha256": "e4bfc2f1e842cab9924b2c996986f4f122d73ea5d6263f2e98d7e12ffc2a999e",
+  "cache_control_no_store": true,
+  "check": "PASSED",
+  "cleanup_delay_seconds": 0,
+  "cleanup_draft_requests": 60,
+  "collisions": 20,
+  "concurrent_writers": 40,
+  "denied_peer_versions": 20,
+  "drafts_remaining": 0,
+  "exercise_lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+  "http_server": "uvicorn-asgi",
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "initial_saves": 20,
+  "installed_imports_checked": true,
+  "installed_package_files": 269,
+  "logouts_verified": 40,
+  "loopback_https": true,
+  "native_nginx": true,
+  "next_build_id": "jKpS1NebCxQ817SYRP_ub",
+  "no_retries": true,
+  "private_overviews": 20,
+  "production_approved": false,
+  "receipts": 0,
+  "rejected_after_delete": 20,
+  "rejected_stale_deletes": 20,
+  "rejected_stale_saves": 20,
+  "restored_exact_winners": 20,
+  "rotated_clients": 20,
+  "seconds": {
+    "collision": {
+      "max": 0.46,
+      "p95": 0.399
+    },
+    "first_save": {
+      "max": 0.134,
+      "p95": 0.128
+    },
+    "restore": {
+      "max": 0.627,
+      "p95": 0.627
+    }
+  },
+  "semver_component": "semver@7.8.6",
+  "semver_provenance_sha256": "0324ca5c4e4fd362a1d60db7d6003fcaedbfc439709813822a5d1a3229a55013",
+  "semver_verified": true,
+  "separate_gradebook_trial": {
+    "exported": 20,
+    "handovers": 20,
+    "missing": 3,
+    "parallel_status_requests": 360,
+    "previous_best_verified": 20,
+    "receipts": 40,
+    "remaining": 0,
+    "seconds": [
+      {
+        "accepted": {
+          "max": 0.328,
+          "p95": 0.298
+        },
+        "score": 60,
+        "visible": {
+          "max": 12.583,
+          "p95": 12.556
+        }
+      },
+      {
+        "accepted": {
+          "max": 0.317,
+          "p95": 0.314
+        },
+        "score": 100,
+        "visible": {
+          "max": 12.53,
+          "p95": 12.509
+        }
+      }
+    ],
+    "student_retries": 0,
+    "students": 20
+  },
+  "source_bytes": 32768,
+  "students": 20,
+  "submission_requests": 0,
+  "synthetic": true,
+  "temporary_classroom_removed": true,
+  "wheel_sha256": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa",
+  "winning_updates": 20,
+  "workload_draft_requests": 140
+}

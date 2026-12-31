@@ -1,0 +1,37 @@
+{
+  "proof_source": "a9b32d3a5f3f99e4f5998c87672c3d68e8fff7e5e60d1b7137c2c2bad6431517",
+  "retired": [
+    {
+      "area": "review",
+      "logical_bytes": 116425984,
+      "tree_sha256": "f1f914281acf073bffee71795eb2767f5b9dbaee94571b3219cb958cdbba199a"
+    },
+    {
+      "area": "final",
+      "logical_bytes": 116430306,
+      "tree_sha256": "c92de7476a4235e36462f818d563b5341f6bbc014c4bef4a856765c38c0a6500"
+    },
+    {
+      "area": "menu1",
+      "logical_bytes": 257097,
+      "tree_sha256": "c7d7d33952d1c98b2cb2bb77a58a74c2a179815a9baa953aac4178ba09409c96"
+    },
+    {
+      "area": "menu2",
+      "logical_bytes": 211554,
+      "tree_sha256": "12e8449726fd32611f10bf646ebffe2e90189bee90b36634a6e658c8a41f4e05"
+    },
+    {
+      "area": "menu3",
+      "logical_bytes": 211502,
+      "tree_sha256": "0396022292d9d316b1965bd3a6b3b744138ecd294f0cd7e0d8be9caba400ef82"
+    },
+    {
+      "area": "debug",
+      "logical_bytes": 71732,
+      "tree_sha256": "0196224b48e3145d6b3559fab63c584f306ee2c5bb5bae8058d42f29b34cda35"
+    }
+  ],
+  "logical_bytes": 233608175,
+  "synthetic": true
+}

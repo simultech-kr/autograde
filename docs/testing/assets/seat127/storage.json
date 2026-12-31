@@ -1,0 +1,17 @@
+{
+  "compared_cases": 1003,
+  "diagnostics_preserved": true,
+  "junit_xml_bytes": {
+    "compact": 149702,
+    "previous": 36849800
+  },
+  "live_installation_changed": false,
+  "logical_file_bytes": {
+    "blank": 15111572920,
+    "completed_pair": 30616911810,
+    "superseded_guest": 15308374754
+  },
+  "measured_free_space_delta": false,
+  "retired_total": 61036859484,
+  "same_test_functions_and_counts": true
+}

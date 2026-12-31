@@ -1,0 +1,45 @@
+{
+  "arch": "arm64",
+  "bundle_sha256": "77155c4bc42ef3919dbbdf8b72490961180c18e69bde420146071779b5f17540",
+  "desk_sha256": "b9b80f8c9e51f6f3e8c6876e9ee4530a19e6c4a7cff87a05816414bfdc01569f",
+  "editions": {
+    "google": {
+      "guide_commands": true,
+      "initial_files": 500,
+      "initial_manifest": "5e8b30335802dfe9e79bf8bef0681d070b6d1a092059cdd8aa17124c304aa903",
+      "original_unchanged": true,
+      "overwrite_refused": true,
+      "prepared_files": 5,
+      "server_sha256": "2adfea7423b3017557b7ae975bdca167683c5cc0b28b81ce7df2f903183d5c37",
+      "updater_sha256": "cd49fe6017bfc958807366361ae4f396fa0199e471d83ddb763b8c613745bfcf",
+      "wrong_fingerprint_refused": true
+    },
+    "standard": {
+      "guide_commands": true,
+      "initial_files": 499,
+      "initial_manifest": "f431ba755ca6a6a4f99119d0707404946478aafc950b8f82d35d2fd7035e384d",
+      "original_unchanged": true,
+      "overwrite_refused": true,
+      "prepared_files": 5,
+      "server_sha256": "5a3ce111cb99e74ccfa1afbced6cf5b826e083f8a06e999ee7bee057486d4c4c",
+      "updater_sha256": "cd49fe6017bfc958807366361ae4f396fa0199e471d83ddb763b8c613745bfcf",
+      "wrong_fingerprint_refused": true
+    }
+  },
+  "host_mounts": false,
+  "installed": false,
+  "institutional_approval": false,
+  "intake_network": false,
+  "intake_release": "e0d6c0c18db4",
+  "machine": "aarch64",
+  "passed": true,
+  "preparation_network": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "python": "3.12.3",
+  "release": "24.04",
+  "synthetic": true,
+  "temporary_image_removed": true,
+  "temporary_removed": true,
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2"
+}

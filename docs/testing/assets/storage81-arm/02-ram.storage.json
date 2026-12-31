@@ -1,0 +1,23 @@
+{
+  "capacity_bytes": 1610612736,
+  "case_tmpfs": true,
+  "container_metadata_observed": 315,
+  "data_device": "0:30",
+  "data_fs": "tmpfs",
+  "disk_device": "253:0",
+  "docker_root_bytes": 208793600,
+  "docker_version": "29.1.3",
+  "image_config_and_layer_bytes": 45093782,
+  "image_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "image_verified": true,
+  "index": 2,
+  "name": "02-ram",
+  "request_read_only_on_disk": true,
+  "root_read_only_overlay": true,
+  "service_database_on_disk": true,
+  "snapshots": 4,
+  "snapshotter": "overlayfs",
+  "tmpfs_free_bytes": 1401819136,
+  "vda_write_ms": 130834,
+  "vda_written_bytes": 1625243648
+}

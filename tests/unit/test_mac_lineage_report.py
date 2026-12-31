@@ -22,7 +22,7 @@ URL = "https://registry.npmjs.org/example/-/example.tgz"
 REF = dict(url=URL, sha256="5"*64, name='example <script> & "value"')
 
 
-@pytest.fixture(params=["10.46.1", "10.47.0", "10.48.0", "10.48.1"])
+@pytest.fixture(params=["10.46.1", "10.47.0", "10.48.0", "10.48.1", "10.49.0", "10.49.2"])
 def setup(tmp_path, monkeypatch, request):
     release = request.param
     work = tmp_path.resolve()

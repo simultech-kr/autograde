@@ -1,0 +1,67 @@
+{
+  "build_network": false,
+  "cli_sha256": "2cd5835b4cfccc45f288e5324df19cfd31f94ea889d855c366bcda2e997c7818",
+  "containers_removed": true,
+  "driver_sha256": "f9e9d8396c57ece911583a1e1bc5b876cdae7c0be4e089e9d7229cc2568c0662",
+  "fixture_sha256": "75830a1b6a4fef7a63a8010850baca0a5c7e8506915c6b72782f41b0ac6473e9",
+  "host_mounts": false,
+  "image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2",
+  "inspect_sha256": "b0a4dffe3b1e69bb19b3f3e33f052e22009cb09ad7f285b369480086df702bf1",
+  "live_installations": 0,
+  "node_sha256": "445cbe20f8dd106dabd470c81bcb0f7758684dac81dc2b68dffcb8af6de927b5",
+  "nonroot": true,
+  "observations": {
+    "google": {
+      "changed_bom_withheld": true,
+      "changed_packages": 2,
+      "checked_at": "2026-12-30T18:57:06Z",
+      "edition": "google",
+      "files": {
+        "difference.json": "f087a7e12f4f23f0efa3c5c8d08d2ba04cd1d370e8d937e9ed09a39d537aace2",
+        "installed.cdx.json": "aceaba90165a3099400e93c46cd9f5dd6fa146a73bbaacf1ea038d3c53146386",
+        "review.json": "a7d758756df107f6908e6282ba86bf42cba3c01cb02b5f537549894a091cbff9"
+      },
+      "inspect_agrees": true,
+      "installer_sha256": "4a38359d18dce756dd69d6cbba6763a5361d24518468cbb47a9ce93e74609e41",
+      "npm": 66,
+      "offline_sha256": "2b4cdb2094ace94bd8b1fe8f15c09cc8434a55e31bb3bf2d32c71f47c2f64fc5",
+      "package_metadata_unchanged_by_checks": true,
+      "python_dependencies": 20,
+      "restored_bom_identical": true,
+      "target": "ubuntu-arm64",
+      "verified": 87
+    },
+    "standard": {
+      "changed_bom_withheld": true,
+      "changed_packages": 2,
+      "checked_at": "2026-12-30T18:56:16Z",
+      "edition": "standard",
+      "files": {
+        "difference.json": "e090201449c8a6b2f9c872439cd13734469e5a3e43bc11c6843c58a2859a078a",
+        "installed.cdx.json": "900e9df88a3e0ca1a42890b2138fb7d359b3b61f9257e6691f3007627bea84f9",
+        "review.json": "629026de92765ffd5d91d4020ea0770de9ccf18e2a57868214d8f4508287a12f"
+      },
+      "inspect_agrees": true,
+      "installer_sha256": "5d11b00cb410b6abd0233bfde02c485758548e666c554ee837210f1307a3897e",
+      "npm": 66,
+      "offline_sha256": "83847818ae3685161704b9cebb2ca2d5efd534107a29e3b9b912426ba8b7a2c3",
+      "package_metadata_unchanged_by_checks": true,
+      "python_dependencies": 12,
+      "restored_bom_identical": true,
+      "target": "ubuntu-arm64",
+      "verified": 79
+    }
+  },
+  "os_setup_network": true,
+  "passed": true,
+  "physical_server": false,
+  "production_approved": false,
+  "real_packages": true,
+  "release": "3d1ca87cd4ba",
+  "service_started": false,
+  "simulated_installation_state": true,
+  "target": "ubuntu-arm64",
+  "temporary_image_removed": true,
+  "ubuntu": "24.04",
+  "web_builds": 2
+}

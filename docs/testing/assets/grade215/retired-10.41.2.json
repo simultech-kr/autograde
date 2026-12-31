@@ -1,0 +1,17 @@
+{
+  "action": "apply",
+  "member": "Autograde Python Setup.app/Contents/Resources/Trial.pyz",
+  "copies": [
+    {
+      "case": "10.41.2",
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-install-r1041-2/Autograde-Python-Trial-10.41.2-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-setup-r1041-2/Autograde-Python-Setup-10.41.2-arm64.zip",
+      "bytes": 196494008,
+      "sha256": "8649cc140df2a1422170ab5a5f4564486c9d2c16ee5a86865148449cd981e3e7",
+      "retained_sha256": "f007358fe59a749f0059f89a388d281d30a69362cb420b9740c1ae72e428fdf3",
+      "checked": 6
+    }
+  ],
+  "removed_bytes": 196494008
+}

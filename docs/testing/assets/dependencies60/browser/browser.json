@@ -1,0 +1,23 @@
+{
+  "actual_downloads": 18,
+  "chrome": "159.0.8154.113",
+  "dependency_roundtrips": 24,
+  "errors": [],
+  "menu_clicks": 48,
+  "notice_hash_checks": 12,
+  "offline": true,
+  "production_approved": false,
+  "profile_layouts": 24,
+  "profiles": 6,
+  "release": "R10.49.60",
+  "summary_sha256": "30e3c0364f1d91835e2e60cd732f0f291d0456b253194fc5f97a5d3d4e8aab63",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "verified_export_targets": 13,
+  "widths": [
+    1366,
+    360
+  ]
+}

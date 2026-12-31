@@ -1,0 +1,142 @@
+{
+  "check": "PASSED",
+  "sha256": "36243aa7b482ee47c3784e85c40f2a3ad2f97a75befd360923408161e207f22b",
+  "offline": true,
+  "chrome": "159.0.8154.113",
+  "variants": {
+    "count-50": {
+      "instructor": "f24ebe3af5d447fb7fb6df562d061c1882b099c206cbe2018d51fa5d65befce1",
+      "starter": "40e0890ae43ea3255ec0d884d024164131e0047ef0ffc2ec96383e4c7320fc90",
+      "practice": "695cd89892737f0b90e3d042c74f178efd2bd2a169b77aabef1a208e337cda73"
+    },
+    "count-55": {
+      "instructor": "bc1329111014e0dbb0c011b59f536be1547171fabe89a6e6cc93fb3fbabfb17e",
+      "starter": "eba80d6edc555fe572489e035090e9880a6bdc97d60e3f47571af4e3a588a4ff",
+      "practice": "d7f903967751b3871f661787267e311a323c100c6a073de11317c4e4f21782a0"
+    },
+    "count-60": {
+      "instructor": "8396eeb2d0a36739bc72c825efb154e562f702bb2004e0fadfc01102997135b8",
+      "starter": "9f68c4c0e04730895885577e022f8677cc7f2a644adc73d3a8d62ebde06b3df3",
+      "practice": "3f923c7656a837280f43e5a337f9ea4429022330131491b6961dbfb446382d4b"
+    },
+    "count-65": {
+      "instructor": "8df5f3621395fb4f464b066624bf3670117f884420c744a9c9b1b2c89988308e",
+      "starter": "cf03630a373045e836e76b175894ba9ee2f8009c33d1cbd9ec034b2637191eb5",
+      "practice": "edc4f058a2faf180297e5dfd43d7f054bf88b4886eb90f598cc5a87b2be87962"
+    },
+    "count-70": {
+      "instructor": "cbd930670e13c36eca93655b5c8f77bc31324e7a7e6e9e2ef1a6a68b3c50764b",
+      "starter": "416be5171d26705c5dde5db636a256cbf9e9cb1425f7ab9a91ad51149f383d5d",
+      "practice": "34c246345b0b4bf290f18d6cc7b5252ba22a3339f19eca41043a98de79748063"
+    },
+    "count-75": {
+      "instructor": "eb5b2ff412871c63ffbc571268334a2c16ab115d94e69cca990b723e512214db",
+      "starter": "05155054eea2c68a981e5f7d2d63b7796228727164fdf40ebd9198b2c00c1048",
+      "practice": "960f6cf6b310f6f985637657c1804f5f492d42ba8c78370243e6a17120207703"
+    },
+    "count-80": {
+      "instructor": "d2a5b50faae0762423df625fef6b309e28a67b67be02d86286b60c019f06f456",
+      "starter": "ea4070f45b8a5951fe015c00e0f40b6d802a589f4589c7fc497bfecb7c62e82d",
+      "practice": "d61e4b325db716e4683404241c492baf7abab0033a7ef88902341c6c4c1856cc"
+    },
+    "count-85": {
+      "instructor": "069ed2ad28407f26ccc2a91b858fced6cca7974dc8245a4d904ef15d0b14c68f",
+      "starter": "94558396d1b86b5ae497c4db85794acc4d757a7abd05bbb9afd039ffba880ca7",
+      "practice": "7f6d25c49caa50aca69e8901702e457cfdb2a524da7aa9875bc24689bfd12acd"
+    },
+    "count-90": {
+      "instructor": "36d1a76653b008499aac705d5a4959a28139bfcb9e3abd828be138cafb03ea3b",
+      "starter": "ac01026703dcaf666855a8937b733f758135b47451844ddafa47a22a7b548bf0",
+      "practice": "03f10f3316bbc0239e637c846e12edc270973e960edeb7052ea0e40c4fb68042"
+    },
+    "streak-50": {
+      "instructor": "30752ebcfc9fa0e34a4c11570f2419a12610f832d0f7dff58ffd90ba9a82fc2d",
+      "starter": "e21e10924d65a6f0ad0686f0fe3811fe7f1e6465660c0544d4f32b481adb511d",
+      "practice": "ec14b0453657f77311c80b8713dc1f03f70e042c784f5856e350413e40cee7cc"
+    },
+    "streak-55": {
+      "instructor": "e0ead0428ab2a448b88bcd5566c07f149e4902a8e977c2851526af90c1efe315",
+      "starter": "5d32e63acc125284db5a8f3eb22d416bb52fc5c3d7e9a2b1d4d1a406493e9cdd",
+      "practice": "8d92df7b4557d5ccbc3e4f61ac49842a43e85f2f14388ef6d9eba40333a5d1f2"
+    },
+    "streak-60": {
+      "instructor": "37e415fe619e0cef057fafe788f9cb11f7ce808461618367cf7f58403de4fede",
+      "starter": "3a62f6c36fab284eedc0de5d2adc86e9bf5debc220849862441a99059d7932f6",
+      "practice": "dbc4a9f66eb90e8d15e92bfc0dd5ea0f20451bfbbfb7fbaee41de8e2b1d5aee1"
+    },
+    "streak-65": {
+      "instructor": "94eddc4c74916f05a0ef1e87824891a7fbae025e5824b49de69bb2943b8fa110",
+      "starter": "d9fcda2f5b34bca911611208457ac51c156ee4adbebe077033833d13ce79e204",
+      "practice": "2125ba36122ad00040dfdf23af62d41345a2a51805d4cde3f624f2759251c555"
+    },
+    "streak-70": {
+      "instructor": "1812a7819b142c1ad8f80d7f9b167c19b489d80d252976b8bce2a913f07196c6",
+      "starter": "9ba95f39249716bb8efa3225dacf9e6633fb50ed079e6ac8da6754c32ecbdd24",
+      "practice": "d731dc626303da91b78030faa3928d9d66f1bc32bf7a6e061a8f05be32604cd4"
+    },
+    "streak-75": {
+      "instructor": "4b0d015fb7be94f0f68965b6f855d258833a462d54688ef93be52361d77d0c86",
+      "starter": "e4bd31eda557889048126da5298cc56379c5b631609bbd8604c2621a6ff05b30",
+      "practice": "3d5972d7d6fa24c41bcdb09469926ab3a012b7ebc39cdd46fe56765d38007ecc"
+    },
+    "streak-80": {
+      "instructor": "527a3e6903abac68ebc597ab006dfcc202b8aa26052653976e8af6a8bb8f4011",
+      "starter": "721c81d352d341c55036154d15a716130f370d8d2657cd4da8892f8733069787",
+      "practice": "4a78f1e0d20fe82d2e2a30f2f12d613afa1d82abf76863b2b4f252284d4e2c1d"
+    },
+    "streak-85": {
+      "instructor": "a6336199e3757562f93140669e79d5e1a8f9c4dca56582fb6403cc0c9591ab68",
+      "starter": "ac9ac23b1cf698bc17071e9f5ae26f7d9c0e49c4982ae5e52557fade9a0ddfaf",
+      "practice": "8f4faf05ea63f06e6794a2294df2b09c7f2a8f1b377230e02a77c62bdb51e636"
+    },
+    "streak-90": {
+      "instructor": "6671fadf794e575d4300cc0da003ca8d0b07ed263887dc8a13e6e6cd6d7f94ef",
+      "starter": "c261c766c9ccaf5376cedbe7162597ebeb3ac402f19c2908c704b7221b1c26d6",
+      "practice": "eef640e2015dc6c35acac6356ed15d33b676ae7619745ebc8e4ad201d6b61883"
+    },
+    "best-2": {
+      "instructor": "f6f0045e6be2a358795e39163c5e28bbe7d24d51bd9d38c4381181e05603bb1c",
+      "starter": "01b297595aafffa8a0e6d6fd787ec8bd9a1ba48885671ef35c627b33b5b3d2c8",
+      "practice": "de4b08bf2f6e64e857698792e77cf0fe6d2b0737d8bfe38654f251a012d6a85f"
+    },
+    "best-3": {
+      "instructor": "e802223388a84df3ea6570abee219f52808f91cf53ed7d9a717e8dff926b9101",
+      "starter": "99f31bbfdafccedba1799f83ee6e9f6d91585b74a939e4049fbf8432ef74aa56",
+      "practice": "7843533f3e682c24ec440ca80413efe0a0e78ef6c619e756439d3eb0b950a03d"
+    },
+    "best-4": {
+      "instructor": "ae449e190255864685d7e4d8f6e18a24e581d530e1a67675b0ae01518474974f",
+      "starter": "e3d8b1574f74eeda497b5192320e884a31052c5d2bc856cec134ef44937d68bb",
+      "practice": "d6877ad03df5a5f0b93f612a666d773ee33c342dfae07efc3feddaa7d44bca3a"
+    },
+    "best-5": {
+      "instructor": "267ca137d991f17d86a2efefddd70a8697782b10201557c61d19dc296166c2d1",
+      "starter": "82bd98ad48168a421000349f3f9713432dbc97d2c095f54f7a6143618b686b5d",
+      "practice": "a281fd4050e000dd6e4e2ade2bca7df9dd1ceea33a3835b680e66115e0712091"
+    }
+  },
+  "graded_defaults": {
+    "count": 70,
+    "streak": 70,
+    "best": 3
+  },
+  "faculty_scores": [
+    60,
+    100
+  ],
+  "student_practice": [
+    2,
+    3
+  ],
+  "stop": true,
+  "save_code": true,
+  "previous_best": true,
+  "isolated_edits": true,
+  "unexpected_requests": 0,
+  "widths": [
+    320,
+    375,
+    981,
+    1366
+  ]
+}

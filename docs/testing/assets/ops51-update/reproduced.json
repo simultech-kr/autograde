@@ -1,0 +1,38 @@
+{
+  "changed_inputs": [
+    "scripts/deploy/deploy.py",
+    "src/autograde/backup_health.py",
+    "src/autograde/deployment_backup.py",
+    "src/autograde/instructor_design.py",
+    "src/autograde/operations.py",
+    "src/autograde/operations_cli.py",
+    "src/autograde/operations_readiness.py",
+    "src/autograde/operations_web.py"
+  ],
+  "editions": {
+    "google": {
+      "after": "1f867e35a921748cce50711fde2bfc4b01bcfb61ca26a0dfd4adca3eaca4f77a",
+      "before": "0348132cdbced103b501889297695b404f014de3bb8d9eb6824fffe3d4a6be11",
+      "files": 432,
+      "identical_runtime_inputs": 423,
+      "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+      "requirements_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+      "wheel_sha256": "480b64f74dad7cbc4b101b959079c94294b6306a565c3f2b4d34d6c327996dfe"
+    },
+    "standard": {
+      "after": "19520e23c40310a04198b1dd7efcbaf02baaf3059bf1eac5ed1539b1e8cb1176",
+      "before": "bd6d468af4b74a3669421b3c0482ba15f28b45589f5c5478f5a924c0c2fc8204",
+      "files": 432,
+      "identical_runtime_inputs": 423,
+      "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+      "requirements_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+      "wheel_sha256": "480b64f74dad7cbc4b101b959079c94294b6306a565c3f2b4d34d6c327996dfe"
+    }
+  },
+  "guides_and_metadata_reused": true,
+  "production_approved": false,
+  "python": "3.12.7",
+  "setuptools": "84.2.1",
+  "update_sha256": "cebe92f6eb8830db40d3a01ffb51c1e276cec804bf4678c5884727dcb2b1d851",
+  "uv": "0.10.9"
+}

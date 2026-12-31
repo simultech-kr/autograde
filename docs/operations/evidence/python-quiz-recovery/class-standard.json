@@ -1,0 +1,47 @@
+{
+  "title": "02 · 70점 이상 최장 연속 통과",
+  "validated_scores": [
+    100,
+    60
+  ],
+  "explicit_publications": 1,
+  "teacher_comparison": true,
+  "teacher_score_delta": 40,
+  "submissions": [
+    60,
+    100
+  ],
+  "failed_cases_with_hints": 2,
+  "previous_best": 60,
+  "first_score_preserved": true,
+  "non_submitters_blank": 2,
+  "student_downloads_verified": true,
+  "chrome": "159.0.8154.113",
+  "synthetic": true,
+  "loopback": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "grading": "Docker",
+  "spec": "count-85,streak-70,best-3",
+  "workbook_sha256": "dd0163ee704daf27ca59319872e27bcfee262d5d02ab055d19bfc4d1db2c6b1c",
+  "uploaded_at_creation": false,
+  "draft_count": 3,
+  "automatic_publications": 0,
+  "automatic_grading_jobs": 0,
+  "changed_after_preview_refused": true,
+  "invalid_csrf_refused": true,
+  "mixed_sources_refused": true,
+  "duplicate_zip_entries_blocked": 3,
+  "duplicate_native_entries_blocked": 3,
+  "receipt_replay": true,
+  "overlapping_native_and_zip_only_new_allowed": true,
+  "private_drafts_hidden": true,
+  "browser_errors": 0,
+  "widths": [
+    1320,
+    375,
+    320
+  ],
+  "class_removed": true,
+  "production_approved": false,
+  "backend": "wheel"
+}

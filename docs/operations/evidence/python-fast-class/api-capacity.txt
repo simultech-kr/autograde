@@ -1,0 +1,10 @@
+
+OCI_TIMING {"create_admission": {"calls": 25, "p95_ms": 0.77, "total_seconds": 0.007}, "grade": {"calls": 25, "p95_ms": 472.19, "total_seconds": 10.78}, "inspect": {"calls": 25, "p95_ms": 83.9, "total_seconds": 1.193}, "run": {"calls": 25, "p95_ms": 401.2, "total_seconds": 9.338}}
+
+ISOLATED_CAPACITY {"admission_to_all_published_seconds": 4.792, "concurrent_admission_seconds": 0.998, "concurrent_replay_seconds": 0.957, "exercise": "hello-world", "grade_calls": 25, "including_fixture_preparation_seconds": 8.02, "language": "python", "load_and_shutdown_seconds": 6.171, "peak_grading_jobs": 4, "peak_registered_containers": 4, "remaining_instance_containers": 0, "students": 25, "unique_receipts": 25, "worker_count": 4}
+.
+OCI_TIMING {"create_admission": {"calls": 125, "p95_ms": 0.25, "total_seconds": 0.017}, "grade": {"calls": 25, "p95_ms": 2030.72, "total_seconds": 48.64}, "inspect": {"calls": 25, "p95_ms": 69.34, "total_seconds": 1.228}, "run": {"calls": 125, "p95_ms": 416.77, "total_seconds": 46.928}}
+
+ISOLATED_CAPACITY {"admission_to_all_published_seconds": 14.858, "concurrent_admission_seconds": 0.873, "concurrent_replay_seconds": 0.87, "exercise": "bicycle", "grade_calls": 25, "including_fixture_preparation_seconds": 19.785, "language": "python", "load_and_shutdown_seconds": 16.085, "peak_grading_jobs": 4, "peak_registered_containers": 4, "remaining_instance_containers": 0, "students": 25, "unique_receipts": 25, "worker_count": 4}
+.
+2 passed, 1 deselected in 28.42s

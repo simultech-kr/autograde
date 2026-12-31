@@ -1,0 +1,24 @@
+{
+  "bytes_before_retry": 288772758,
+  "complete": false,
+  "console_sha256": "c24a9bce2fc2e82605277ac408de744f4541160d04245079c9caaadfeb0495b8",
+  "edition": "standard",
+  "error": "service",
+  "exit": 1,
+  "markers": [
+    "[guest] Ubuntu 24.04 x86_64 linux/amd64 v24.18.0 systemd lo 2",
+    "[field] program-ae641c8dde17a74100236a8f8f2b514ea10dbc22fbfe264e01df692156d073d3",
+    "[boot] installing",
+    "[boot] installed",
+    "[boot] guarded",
+    "[boot] first-ready",
+    "[boot] graded-100",
+    "[boot] stopped",
+    "[boot] blocked-service",
+    "[boot] blocked-archive"
+  ],
+  "production_approved": false,
+  "release": "7b9bba1fb0d4",
+  "stopped_at": "recovery_service_check",
+  "trial": "minimal-system-source"
+}

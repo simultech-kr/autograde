@@ -1,0 +1,11 @@
+{
+  "actual_boot": false,
+  "original_log": "aa59c26e94a23ac8d0c203eb89d3650f0eb20f867940c287947802a392ffd35d",
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "replayed": true,
+  "scratch_removed": true,
+  "source_zip_reconstructed": true,
+  "temporary_file_bytes": 332239768
+}

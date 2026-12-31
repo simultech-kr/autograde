@@ -1,0 +1,25 @@
+{
+  "modules": [
+    "tests/unit/test_asgi_server.py",
+    "tests/unit/test_google_membership.py",
+    "tests/unit/test_operations.py",
+    "tests/unit/test_operations_seats_browser.py",
+    "tests/integration/test_student_login_pressure.py",
+    "tests/integration/test_student_registration.py",
+    "tests/integration/test_student_membership_api.py",
+    "tests/integration/test_student_shared_browser.py",
+    "tests/integration/test_student_password_self_service.py",
+    "tests/integration/test_course_portal.py",
+    "tests/integration/test_student_browser_sessions.py",
+    "tests/integration/test_student_material_http.py",
+    "tests/integration/test_exam_paper_http.py",
+    "tests/integration/test_google_login.py",
+    "tests/integration/test_google_classroom_web.py",
+    "tests/integration/test_operations_http.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 409509301,
+  "tests": 402
+}

@@ -1,0 +1,23 @@
+{
+  "bytes": 55979,
+  "delivery_signature_checked": false,
+  "full_sbom": false,
+  "installed_environment_checked": false,
+  "inventory_sha256": "cad6cc74c0e26b636e1518a59d40ff2b471a9086613d8d86e4c85afc663c7834",
+  "license_review_complete": false,
+  "notice_receipt_sha256": "5b8a21d97a7015b9a5ea643cf153919e6ac12cec2e88037489b26540ba881fe4",
+  "production_approved": false,
+  "records": {
+    "google-macos-arm64": "1538eca055103590ea2aa2c5b2b92f21187b1f4c3ab5e781cf8111c64204d54e",
+    "google-ubuntu-amd64": "72175c4e89e943cd56e0f148a2b41c876a2b9abce5af3f0c4fb7bbefc7f73ce8",
+    "google-ubuntu-arm64": "6401cbeb6e4a0f9e98e40e2991fad6a3d7af053b3ee22d3256c785ca38119f70",
+    "standard-macos-arm64": "573820899506e8b96a898b5b48b0d67327cef27842dd7c86df07e662eea83b07",
+    "standard-ubuntu-amd64": "3dd428afb8cac0e9dd94ac46642ef3330788a33a98303b9dc8c14908b059ee73",
+    "standard-ubuntu-arm64": "f698daffa294360f3761e1b3d40d4461f54f75e0d5e8c35c009fff1e6bb38981"
+  },
+  "redistribution_approved": false,
+  "release": "3d1ca87cd4ba",
+  "request_sha256": "c60f7bc3b407f2c665562e4dc296e64ee52fd9ce5fbda0e3ae9fbb3494f51cf2",
+  "sha256": "1e81e60c6bbe64f19c4c580a1e3e6601d02d96566879d5b68ac7e2a6eb9d5118",
+  "verified": true
+}

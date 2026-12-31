@@ -272,7 +272,9 @@ def test_workspace_root_symlink_is_rejected_without_mutating_target(
 ) -> None:
     archive = _archive(tmp_path / "source.tar.gz", [("file", "main.py", "ok")])
     target = tmp_path / "outside-workspaces"
-    target.mkdir(mode=0o755)
+    target.mkdir()
+    # Do not let the caller's umask mask a chmod on the symlink target.
+    target.chmod(0o755)
     root = tmp_path / "workspaces-link"
     root.symlink_to(target, target_is_directory=True)
 
@@ -488,3 +490,105 @@ def test_non_gzip_tar_is_rejected(tmp_path: Path) -> None:
 
     with pytest.raises(UnsafeArchiveError, match="valid tar.gz"):
         WorkspaceBuilder(tmp_path / "workspaces").prepare("plain", archive)
+
+
+def _verified_copy(tmp_path, prefix="bsub", *, stale_lock=False):
+    key = prefix + "_" + "A-b_" * 6
+    root = tmp_path / "workspaces"
+    builder = WorkspaceBuilder(root)
+    archive = _archive(tmp_path / "answer.tar.gz", [("file", "main.py", "print(123)")])
+    inputs = tmp_path / "instructor"
+    (inputs / "tests").mkdir(parents=True)
+    (inputs / "tests/expected").write_text("123")
+    digest = builder.digest_instructor_tree(inputs).sha256
+    lock = root / (".prepare-" + hashlib.sha256(key.encode()).hexdigest() + ".lock")
+    if stale_lock:
+        lock.write_text("prior")
+    workspace = builder.prepare(key, archive, inputs,
+                                expected_source_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),
+                                expected_assessment_sha256=digest)
+    return builder, workspace, archive, inputs, lock
+
+
+@pytest.mark.parametrize("prefix", ["bsub", "bretry", "validation"])
+def test_discard_uses_creator_and_checked_inputs_only(tmp_path, prefix):
+    from dataclasses import replace
+    builder, workspace, archive, inputs, lock = _verified_copy(tmp_path, prefix)
+    other = builder.root / ("bsub_" + "B" * 24)
+    other.mkdir()
+    (other / "prior").write_text("retain")
+    assert not WorkspaceBuilder(builder.root).discard_prepared(workspace)
+    assert not builder.discard_prepared(replace(workspace))
+    assert not builder.discard_prepared(replace(workspace, path=other))
+    # A sandbox may have created and removed its own scratch under this directory.
+    scratch = workspace.path / ".fixed-stdio-evaluation-scratch"
+    scratch.mkdir()
+    scratch.rmdir()
+    assert builder.discard_prepared(workspace)
+    assert not builder.discard_prepared(workspace)
+    assert not workspace.path.exists() and not lock.exists()
+    assert (other / "prior").read_text() == "retain"
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() == workspace.source_sha256
+    assert (inputs / "tests/expected").read_text() == "123"
+
+
+@pytest.mark.parametrize("changed", [
+    "archive", "assessment", "root", "copy", "subtree", "extra", "hardlink",
+    "link", "replaced", "content", "lock", "busy",
+])
+def test_discard_refuses_changed_or_unowned_tree_before_removing_any_files(tmp_path, changed):
+    import fcntl
+    builder, workspace, archive, inputs, lock = _verified_copy(tmp_path)
+    root, folder = builder.root, workspace.path
+    other = tmp_path / "external"
+    other.mkdir()
+    secret = other / "main.py"
+    secret.write_text("retain")
+    secret.chmod(0o400)
+    verified = folder
+    with lock.open("rb") as held:
+        if changed == "archive":
+            archive.write_bytes(b"changed")
+        elif changed == "assessment":
+            (inputs / "tests/expected").unlink()
+        elif changed == "root":
+            root.rename(tmp_path / "old")
+            root.symlink_to(tmp_path / "old", target_is_directory=True)
+        elif changed == "copy":
+            verified = folder.rename(tmp_path / "old")
+            folder.symlink_to(other, target_is_directory=True)
+        elif changed == "subtree":
+            (folder / "submission").rename(tmp_path / "old")
+            (folder / "submission").symlink_to(other, target_is_directory=True)
+        elif changed == "extra":
+            (folder / "unexpected").write_text("retain")
+        elif changed == "hardlink":
+            os.link(secret, folder / "submission/bad")
+        elif changed == "link":
+            (folder / "submission/bad").symlink_to(secret)
+        elif changed == "replaced":
+            workspace.manifest.rename(tmp_path / "old")
+            workspace.manifest.write_bytes((tmp_path / "old").read_bytes())
+            workspace.manifest.chmod(0o400)
+        elif changed == "content":
+            (folder / "submission/main.py").write_text("print(4567)")
+        elif changed == "lock":
+            lock.unlink()
+            lock.touch(mode=0o600)
+        else:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        assert not builder.discard_prepared(workspace)
+    assert secret.read_text() == "retain" and stat.S_IMODE(secret.stat().st_mode) == 0o400
+    assert (verified / "manifest.json").is_file()
+    assert (verified / "assessment/tests/expected").read_text() == "123"
+    assert stat.S_IMODE((verified / "assessment").stat().st_mode) == 0o500
+
+
+def test_discard_never_removes_older_lock_or_snapshot(tmp_path):
+    builder, workspace, archive, _, lock = _verified_copy(tmp_path, stale_lock=True)
+    assert builder.discard_prepared(workspace)
+    assert lock.read_text() == "prior"
+    for key in ("snapshot-42", "bsub_unknown", "bsub_" + "C" * 24):
+        extra = builder.prepare(key, archive)
+        assert not builder.discard_prepared(extra)
+        assert extra.manifest.is_file()

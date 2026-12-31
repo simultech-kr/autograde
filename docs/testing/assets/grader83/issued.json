@@ -1,0 +1,13 @@
+{
+  "bytes": 54102,
+  "files": {
+    "Autograde-Engine-R10.49.62.pyz": "89c9d55fd72bb43017c3a278aa3bab45941cc315010fd3ba26f4878dd86f2540",
+    "README.md": "8d703cada1fdf5c452980c8d11cda34db3743142ed4e9678d72ee7a187197b01",
+    "SHA256SUMS": "3cfd6fffc03d3587fbbc12fae46f8ca131a2325f3cf1cd7f9e85fe6efdd3b55a",
+    "START.html": "6ffb4d49d9b5c98ab55f32f3fb4d5415c41509176257ac7ac4ba9dde297d6936",
+    "autograde-grader.service": "8944c7ced5db92421f1bcccb886af794fc700f1d5734a6fc2767dbc006f28f2f",
+    "daemon.json": "52b3a0ebab6c156f158b7da5cda86120add85c9430ce65b18f4aebf12116ce83"
+  },
+  "package": "Autograde-Engine-R10.49.62",
+  "production_approved": false
+}

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'sha256-@STYLE_HASH@';script-src 'sha256-@SCRIPT_HASH@';base-uri 'none';form-action 'none'">
+<title>설치 패키지 대조 · Autograde</title>
+<style>@STYLE@</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <strong>Autograde</strong><span>기관 설치 도구</span>
+    <span class="local">오프라인 결과 분석</span>
+  </div>
+</header>
+<main class="wrap">
+  <h1>설치 패키지 대조</h1>
+  <p class="lead">학교 서버의 Python과 웹 패키지를 설치판·기종별 목록과 비교합니다. 운영 이력판 <code>3405e7cc80d5</code> 전용입니다.</p>
+  <noscript>결과를 확인하려면 이 파일에서 JavaScript 실행을 허용하세요.</noscript>
+  <div class="setup">
+    <section aria-labelledby="run">
+      <h2 id="run"><span class="step">1</span>서버에서 점검</h2>
+      <p>설치 계정으로 <code>Installed-Pack.pyz</code>가 있는 폴더에서 실행하세요. Python 3.12 전체 패키지가 필요합니다.</p>
+      <div class="terminal">
+        <code id="command" tabindex="0">(set -C &amp;&amp; python3.12 -ISB Installed-Pack.pyz &gt; review.json)</code>
+        <button id="copy" type="button">명령 복사</button>
+      </div>
+      <p id="copied" class="hint" role="status"></p>
+      <p class="hint">경로를 물으면 서버 설치 폴더의 절대 경로를 입력하세요. 최대 3분 걸리며 기존 파일은 덮어쓰지 않습니다.</p>
+    </section>
+    <section aria-labelledby="read">
+      <h2 id="read"><span class="step">2</span>결과 파일 열기</h2>
+      <p id="file-help">방금 생성한 <code>review.json</code>을 선택하세요. 결과는 이 화면에서만 읽습니다. CycloneDX 명세는 열 수 없습니다.</p>
+      <div class="actions">
+        <button id="open" type="button" class="primary" aria-describedby="file-help error">점검 결과 열기</button>
+        <input id="file" type="file" accept=".json,application/json" aria-label="점검 결과 JSON" hidden>
+        <button id="clear" class="plain" type="button">모두 지우기</button>
+      </div>
+      <p id="error" role="alert"></p>
+      <p id="status" role="status"></p>
+      <p class="hint">명령이 중단되거나 같은 이름의 파일이 있다면 새 폴더에 도구를 풀고 다시 실행하세요. 이전 결과를 다시 열지 않도록 점검 시각을 확인하세요.</p>
+    </section>
+  </div>
+  <section id="result" aria-labelledby="verdict" hidden>
+    <div class="summary">
+      <div class="headline">
+        <h2 id="verdict" tabindex="-1"></h2>
+        <p id="metadata"></p>
+      </div>
+      <p id="advice"></p>
+    </div>
+    <dl class="stats">
+      <div><dt>패키지 일치</dt><dd id="present"></dd></div>
+      <div><dt>설치 도구</dt><dd id="tools"></dd></div>
+      <div><dt>선택 항목 미설치</dt><dd id="absent"></dd></div>
+      <div><dt>설치 차이</dt><dd id="different"></dd></div>
+    </dl>
+    <div class="review">
+      <h3 id="packages" tabindex="-1">패키지별 결과</h3>
+      <p id="notice" class="hint"></p>
+      <div class="filters">
+        <label>표시할 항목
+          <select id="filter">
+            <option value="all">전체</option>
+            <option value="difference">설치 차이</option>
+            <option value="notice">직접 고지 미확인</option>
+            <option value="python">Python</option>
+            <option value="npm">웹 · npm</option>
+          </select>
+        </label>
+        <label>패키지 검색
+          <input id="search" type="search" maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="이름 또는 버전">
+        </label>
+        <button id="reset" type="button">전체 보기</button>
+      </div>
+      <p id="count" role="status"></p>
+      <table aria-labelledby="packages" aria-describedby="notice" role="table">
+        <thead role="rowgroup"><tr role="row">
+          <th role="columnheader" scope="col">패키지</th>
+          <th role="columnheader" scope="col">버전</th>
+          <th role="columnheader" scope="col">대조 결과</th>
+          <th role="columnheader" scope="col">직접 고지</th>
+        </tr></thead>
+        <tbody id="rows" role="rowgroup"></tbody>
+      </table>
+      <nav aria-label="패키지 목록 이동" hidden>
+        <button id="prev" type="button">이전</button>
+        <span id="page"></span>
+        <button id="next" type="button">다음</button>
+      </nav>
+    </div>
+    <div class="bottom">
+      <p id="follow"></p>
+      <button id="again" type="button">다른 결과 열기</button>
+    </div>
+  </section>
+  <aside>
+    <h2>점검 범위</h2>
+    <p>현재 창에는 <strong>파일을 만든 시점</strong>의 결과가 표시됩니다. 서버가 바뀌었다면 새로 점검하세요. 공용 PC에서는 <strong>모두 지우기</strong>를 누르고 파일도 별도로 정리하세요.</p>
+    <p>운영체제·채점 이미지·학생 IDE와 실제 수업 동작은 별도 점검이 필요합니다. 재배포 조건과 기관 운영 승인도 따로 확인하세요.</p>
+  </aside>
+</main>
+<script>@SCRIPT@</script>
+</body>
+</html>

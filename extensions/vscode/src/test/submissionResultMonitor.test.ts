@@ -7,6 +7,123 @@ import type { GradeResult, SubmissionSummary } from "../types";
 const receipt: SubmissionSummary = { id: "current", state: "queued", sourceDigest: "source" };
 const result: GradeResult = { state: "published", sourceDigest: "source", score: 25, maxScore: 100, rubric: [], diagnostics: [],
   previousBest: { submissionId: "previous", receivedAt: "2026-09-22T00:00:00Z", score: 100, maxScore: 100 } };
+const flush = () => new Promise<void>(resolve => setImmediate(resolve));
+
+test("40 waiting seats slow down after one minute, speed back up on running and stop at publication", async t => {
+  t.mock.timers.enable({apis: ["setTimeout", "Date"], now: 1_800_000_000_000});
+  let state = "queued";
+  const status = new Map<string, number>();
+  const scores: string[] = [];
+  const latest = new Map<string, ResultUpdate>();
+  for (let i = 0; i < 40; i++) {
+    const id = "bsub_" + i;
+    const monitor = new SubmissionResultMonitor({
+      getSubmission: async requested => {
+        assert.equal(requested, id);
+        status.set(id, (status.get(id) ?? 0) + 1);
+        return {...receipt, id, state, score: 999, previousBest: result.previousBest};
+      },
+      getResult: async requested => { assert.equal(requested, id); scores.push(id); return result; },
+    });
+    t.after(() => monitor.cancel());
+    monitor.start(monitor.begin(), {submission: {...receipt, id}, isSessionCurrent: () => true,
+      onUpdate: update => latest.set(id, update), onAuthenticationRequired: () => assert.fail()});
+  }
+  await flush();
+  const tick = async (ms: number) => { t.mock.timers.tick(ms); await flush(); };
+  for (let i = 0; i < 40; i++) await tick(3_000);
+  assert.equal(status.size, 40);
+  assert.ok([...status.values()].every(count => count === 25)); // 1000 reads instead of 1640 incl. t=0
+  assert.equal(scores.length, 0);
+  assert.ok([...latest.values()].every(u => u.watching && u.notice.includes("15초") &&
+    u.result.score === undefined && u.result.previousBest?.score === 100));
+  state = "running";
+  await tick(15_000);
+  assert.ok([...latest.values()].every(u => u.result.state === "running" && u.notice.includes("3초")));
+  state = "published";
+  await tick(3_000);
+  await tick(600_000);
+  assert.equal(new Set(scores).size, 40);
+  assert.equal(scores.length, 40);
+  assert.ok([...status.values()].every(count => count === 27));
+  assert.ok([...latest.values()].every(u => !u.watching && u.result.score === 25 && u.result.previousBest?.score === 100));
+});
+
+test("ten minutes of waiting are bounded even when the timer wakes after sleep", async t => {
+  t.mock.timers.enable({apis: ["setTimeout", "Date"], now: 1_800_000_000_000});
+  let calls = 0;
+  const updates: ResultUpdate[] = [];
+  const monitor = new SubmissionResultMonitor({getSubmission: async () => { calls++; return receipt; }, getResult: async () => result});
+  t.after(() => monitor.cancel());
+  monitor.start(monitor.begin(), {submission: receipt, isSessionCurrent: () => true,
+    onUpdate: update => updates.push(update), onAuthenticationRequired: () => assert.fail()});
+  await flush();
+  for (let i = 0; i < 200; i++) { t.mock.timers.tick(3_000); await flush(); }
+  assert.equal(calls, 56);
+  assert.equal(updates.at(-1)?.watching, false);
+  await monitor.refresh();
+  assert.equal(calls, 57);
+  t.mock.timers.tick(900_000); await flush();
+  assert.equal(calls, 57);
+  assert.equal(updates.at(-1)?.watching, false);
+});
+
+for (const status of [429, 503, 425]) {
+  test(`server Retry-After is not capped at 30 seconds or bypassed by manual refresh (${status})`, async t => {
+    t.mock.timers.enable({apis: ["setTimeout", "Date"], now: 1_800_000_000_000});
+    let calls = 0;
+    const updates: ResultUpdate[] = [];
+    const error = new ApiError("untrusted server message", status, undefined, 90_000);
+    const monitor = new SubmissionResultMonitor({
+      getSubmission: async id => {
+        assert.equal(id, receipt.id);
+        if (++calls === 1 && status !== 425) throw error;
+        return {...receipt, state: "published"};
+      },
+      getResult: async () => { if (calls === 1) throw error; return result; },
+    });
+    t.after(() => monitor.cancel());
+    monitor.start(monitor.begin(), {submission: receipt, isSessionCurrent: () => true,
+      onUpdate: update => updates.push(update), onAuthenticationRequired: () => assert.fail()});
+    await flush();
+    assert.match(updates.at(-1)!.notice, /90초/);
+    assert.doesNotMatch(updates.at(-1)!.notice, /untrusted/);
+    t.mock.timers.tick(89_999);
+    await monitor.refresh();
+    assert.equal(calls, 1);
+    t.mock.timers.tick(1); await flush();
+    assert.equal(calls, 2);
+    assert.equal(updates.at(-1)?.result.score, 25);
+  });
+}
+
+test("access loss or another assignment after publication removes both scores and feedback", async t => {
+  for (const reason of [403, 404, "mismatch"]) {
+    const updates: ResultUpdate[] = [];
+    let valid = true;
+    const active = {...receipt, assignmentId: "a", state: "published"};
+    const monitor = new SubmissionResultMonitor({
+      getSubmission: async () => {
+        if (valid) return active;
+        if (reason === "mismatch") return {...active, assignmentId: "b"};
+        throw new ApiError("private", Number(reason));
+      },
+      getResult: async () => ({...result, rubric: [{name:"private"}], diagnostics:[{message:"private"}]}),
+    });
+    t.after(() => monitor.cancel());
+    monitor.start(monitor.begin(), {submission: active, isSessionCurrent: () => true,
+      onUpdate: update => updates.push(update), onAuthenticationRequired: () => assert.fail()});
+    await flush();
+    assert.equal(updates.at(-1)?.result.score, 25);
+    valid = false; await monitor.refresh();
+    const update = updates.at(-1)!;
+    assert.equal(update.result.state, "unavailable");
+    assert.equal(update.watching, false);
+    assert.doesNotMatch(JSON.stringify(update), /score|previousBest|private/);
+    valid = true; await monitor.refresh();
+    assert.equal(updates.at(-1)?.result.score, 25);
+  }
+});
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>(done => { resolve = done; });

@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "runs": [
+    {
+      "active": true,
+      "concurrent_confirmations": [
+        303,
+        409
+      ],
+      "local_controller_ms": [
+        14.01,
+        11.48,
+        10.8,
+        10.81,
+        10.75
+      ],
+      "median_ms": 10.81,
+      "revisions_added": 1,
+      "settings_requests": 5,
+      "stale_status": 409,
+      "synthetic_roster": 40
+    },
+    {
+      "active": true,
+      "concurrent_confirmations": [
+        303,
+        409
+      ],
+      "local_controller_ms": [
+        21.9,
+        21.98,
+        21.67,
+        21.5,
+        21.57
+      ],
+      "median_ms": 21.67,
+      "revisions_added": 1,
+      "settings_requests": 5,
+      "stale_status": 409,
+      "synthetic_roster": 10000
+    }
+  ],
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 3952640
+}

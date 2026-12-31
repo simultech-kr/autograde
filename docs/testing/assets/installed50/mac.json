@@ -1,0 +1,49 @@
+{
+  "editions": {
+    "standard": {
+      "files": 13808,
+      "components": 81,
+      "review": {
+        "matched": 27,
+        "parent_matched": 6,
+        "other_profile": 10,
+        "absent_optional": 2,
+        "test_only": 5
+      },
+      "report_sha256": "227939917e518bba0c7221c761931ffc1b01ea3185827fb6cfc1c9aa8cc7433c"
+    },
+    "google": {
+      "files": 14176,
+      "components": 89,
+      "review": {
+        "matched": 28,
+        "parent_matched": 6,
+        "other_profile": 9,
+        "absent_optional": 2,
+        "test_only": 5
+      },
+      "report_sha256": "3e4d1a672be6a88aa7cd8c2ab674860bf00ef726e1daf0ac0586f9d98548889f"
+    }
+  },
+  "checker_sha256": "7fa598ad5badfd291f53a6db4b86e2d94db648cd537257be180e62e4132da3a6",
+  "expected_differences": {
+    "school-autograde": [
+      "size"
+    ],
+    "Next.js 내장 semver": [
+      "missing",
+      "content"
+    ],
+    "client-only": [
+      "unsafe"
+    ],
+    "cffi": [
+      "content"
+    ]
+  },
+  "wrong_edition_rejected": true,
+  "existing_preserved": true,
+  "internal_output_rejected": true,
+  "python": "3.12.7",
+  "production_approved": false
+}

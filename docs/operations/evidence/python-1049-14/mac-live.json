@@ -1,0 +1,151 @@
+{
+  "release": "10.49.14",
+  "profile": "local-mac-faculty",
+  "platform": "darwin-arm64",
+  "synthetic": true,
+  "hosts": 1,
+  "professor_zip_sha256": "826fc377de11f2694d9061443619de3a1eb9b2af384d285e81381fe3dee7d07e",
+  "setup_sha256": "9c10b52bf33acc3459f6479f02bc60e4cdf2c79008d1429a1c9525355b07328a",
+  "installer_sha256": "2b7d13a2ab1e1ece824cc27994a5b8109040ba10210e2a80dda7cef1ab1a8be1",
+  "same_handoff_rebuilt": true,
+  "files_checked": 46,
+  "downloads_checked": {
+    "mac/Autograde-Python-Classroom-Setup-10.49.14-arm64.zip": "9c10b52bf33acc3459f6479f02bc60e4cdf2c79008d1429a1c9525355b07328a",
+    "faculty/student/Autograde-Student-Bicycle.zip": "4614e32c2702bf38966547076e7cb3868ea5f72842f974c4762d1bbfbb2a8693",
+    "faculty/instructor-only/Autograde-Instructor-Bicycle.zip": "554cc31218cf2f53919c9f4f2d056ecd5f67b1960ba27a16d0ffd261aa54ba4a"
+  },
+  "local_macos": "27.2.1",
+  "installations_on_same_host": 2,
+  "live_course_installations": 1,
+  "existing_grader_image_reused": true,
+  "portal_routes": 20,
+  "studio": {
+    "scores": [
+      60,
+      100,
+      60
+    ],
+    "previous_best": 100,
+    "feedback_confirmed": true,
+    "peer_denied": 3,
+    "latest": {
+      "points": 60,
+      "version": 3,
+      "missing_blank": true,
+      "matched_zip": true
+    },
+    "best": {
+      "points": 100,
+      "version": 2,
+      "missing_blank": true,
+      "matched_zip": true
+    },
+    "version": "10.49.14",
+    "private_python": "3.12.16",
+    "synthetic": true,
+    "public_network": false,
+    "embedded_proxy": true,
+    "local_grading": true,
+    "student_count": 2,
+    "cleanup": true,
+    "launcher_messages": [
+      "READY",
+      "EXIT_REVIEW"
+    ],
+    "production_approved": false,
+    "files": {
+      "dark-1366.png": "57beb5376663143faa7feb3cec3439a58711d277c35a01363d02492b47ad7761",
+      "dark-375.png": "8fc56bbfc48bc67b780f294450bd16a72ecc0dccb5edc9ce95806b756126f1a3",
+      "light-1366.png": "1320a1bd98868325e99fd2f95fa9626307b855d35a48526dfdd8f4d0305a16de",
+      "light-375.png": "3ff32a509a3d7a4ee2531a972c342d9c6f32faff07305a58685548982ee0760e",
+      "results.png": "feb04fba8246f367c8c425121790e4858325ea504b95dce2f5d571ffe50566c4"
+    }
+  },
+  "offline_handoff_layouts": 8,
+  "offline_lessons": 4,
+  "startup": {
+    "passed": true,
+    "synthetic": true,
+    "local": true,
+    "production_approved": false,
+    "release": "R10.49.14",
+    "private_python_verified": true,
+    "simulated_engine_offline": true,
+    "error_then_exit": true,
+    "practice_without_docker": true,
+    "denied_mount_checked": false,
+    "live_grader_ready": true,
+    "commands": [
+      "show-guide",
+      "finish"
+    ],
+    "temporary_cleanup": true,
+    "application_sha256": "48aa05fa1a2e4e80a21823a15a7f23d5c8b489f1eba51cc88edfa5769e71e4d0"
+  },
+  "shutdown": {
+    "version": "10.49.14",
+    "synthetic": true,
+    "finish": {
+      "events": [
+        "READY",
+        "show-guide",
+        "review-exit",
+        "EXIT_REVIEW",
+        "finish",
+        "STOPPED"
+      ],
+      "exit_code": 0,
+      "temporary_folders_removed": true
+    },
+    "parent_eof": {
+      "events": [
+        "READY",
+        "EOF",
+        "STOPPED"
+      ],
+      "exit_code": 0,
+      "temporary_folders_removed": true
+    }
+  },
+  "native": {
+    "app_version": "10.49.14",
+    "production_approved": false,
+    "native_app_launched": true,
+    "private_live_entry": true,
+    "embedded_driver_chrome": true,
+    "child_sigterm": true,
+    "normal_exit": true,
+    "temporary_course_and_proxy_removed": true,
+    "strict_signature_after_exit": true
+  },
+  "signature_gate": {
+    "version": "10.49.14",
+    "ad_hoc": true,
+    "strict_signature": true,
+    "developer_id_gate_rejected": true,
+    "production_approved": false,
+    "notarized": false
+  },
+  "rehearsal": {
+    "native_files": 75,
+    "architecture_signatures": 78,
+    "wheels": 14,
+    "notarized": false
+  },
+  "tests": {
+    "mac_and_launcher": 1726,
+    "static_https_builtin": 1,
+    "static_https_asgi": 1,
+    "rebuilt_next_submission_guidance_asgi": 2,
+    "next_clean_build_stale_rejected": true,
+    "command_compatibility": true
+  },
+  "skipped_external": [
+    "independent_teacher_observation",
+    "school_lab",
+    "external_google_consent",
+    "commercial_redistribution_approval",
+    "developer_id_and_notarization"
+  ],
+  "production_approved": false
+}

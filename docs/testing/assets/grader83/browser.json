@@ -1,0 +1,44 @@
+{
+  "comparison": {
+    "layouts": 10,
+    "page": "a7e60127bed7baddc78b9e0d89a7c7742f33ff63c6c8211652d8a8aca7ff4b8f",
+    "printed_pages": 1,
+    "screenshot": "b885f560f1a16771632e067346cfaaba322dc4ab72c1fd0177d5915a1176242d",
+    "thresholds": [
+      1,
+      60,
+      30,
+      45
+    ]
+  },
+  "errors": 0,
+  "external_requests": 0,
+  "images": {
+    "dark.png": "87f9868b9395b294a0d84add4195754bc6b708532ed02b7a87a17be2c7278640",
+    "light.png": "ca3d68aa987ee08e8c1a719210c024dbdef43ebb33773b298e0e2b0504e92ce0"
+  },
+  "layouts": 50,
+  "navigation": true,
+  "no_script_all": true,
+  "offline": true,
+  "package": {
+    "bytes": 54102,
+    "files": {
+      "Autograde-Engine-R10.49.62.pyz": "89c9d55fd72bb43017c3a278aa3bab45941cc315010fd3ba26f4878dd86f2540",
+      "README.md": "8d703cada1fdf5c452980c8d11cda34db3743142ed4e9678d72ee7a187197b01",
+      "SHA256SUMS": "3cfd6fffc03d3587fbbc12fae46f8ca131a2325f3cf1cd7f9e85fe6efdd3b55a",
+      "START.html": "6ffb4d49d9b5c98ab55f32f3fb4d5415c41509176257ac7ac4ba9dde297d6936",
+      "autograde-grader.service": "8944c7ced5db92421f1bcccb886af794fc700f1d5734a6fc2767dbc006f28f2f",
+      "daemon.json": "52b3a0ebab6c156f158b7da5cda86120add85c9430ce65b18f4aebf12116ce83"
+    },
+    "package": "Autograde-Engine-R10.49.62",
+    "production_approved": false
+  },
+  "pages": 7,
+  "passed": true,
+  "print_all": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 62351,
+  "version": "159.0.8154.113"
+}

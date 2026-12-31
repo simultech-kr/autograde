@@ -1,0 +1,43 @@
+{
+  "edition": "google",
+  "sha256": "1176450fa97478027b6344aa23299ab1362ff84422e33e4838183fa079fa7517",
+  "CLASS_METRICS": {
+    "students": 40,
+    "workers": 4,
+    "submissions": 80,
+    "replays": 16,
+    "improved": 20,
+    "regressed": 20,
+    "verified_exports": 2,
+    "portal_results": 80,
+    "previous_verified": 40,
+    "verified_logouts": 40,
+    "setup_seconds": {
+      "p95": 4.256,
+      "max": 4.504
+    },
+    "first_receipt_seconds": {
+      "p95": 0.387,
+      "max": 0.543
+    },
+    "first_result_seconds": {
+      "p95": 18.857,
+      "max": 19.066
+    },
+    "final_receipt_seconds": {
+      "p95": 0.711,
+      "max": 0.759
+    },
+    "final_result_seconds": {
+      "p95": 19.04,
+      "max": 19.115
+    },
+    "retries": {
+      "web_429": 0,
+      "api_429": 0,
+      "api_busy": 0,
+      "result": 0,
+      "catalog": 0
+    }
+  }
+}

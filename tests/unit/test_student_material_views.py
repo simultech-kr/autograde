@@ -97,7 +97,7 @@ def portal(monkeypatch):
     # Keep persistence out of the view tests, but exercise the actual shared
     # membership cookies, course sessions and revocation on both download pages.
     account = dict(student_id=7, student_key='0001', verified=True, password_hash='synthetic')
-    credential = SimpleNamespace(**account, locked_until=None)
+    credential = SimpleNamespace(**account, locked_until=None, enrollment_id=1)
     state = SimpleNamespace(get_student_password_credential=lambda **kwargs: credential)
     store = SimpleNamespace(state=state, account=lambda key: account)
     monkeypatch.setattr(registration, 'StudentRegistration', lambda state: store)
@@ -108,6 +108,7 @@ def portal(monkeypatch):
                           _course_label=lambda key: 'COME2201')
     obj.members = registration.StudentMembership(obj)
     obj._session = obj.members.course_session
+    obj._confirm_student_session = CoursePortal._confirm_student_session.__get__(obj)
     obj._cookie = lambda course, raw, **kwargs: CoursePortal._cookie(obj, course, raw, **kwargs)
     obj._login_headers = lambda course, raw: CoursePortal._login_headers(obj, course, raw)
     obj._revoke_browser_sessions = lambda cookies: CoursePortal._revoke_browser_sessions(obj, cookies)
@@ -117,7 +118,7 @@ def portal(monkeypatch):
     obj.csrf = session.csrf
     obj._entry = lambda course, message='', status=200, **kwargs: PlatformResponse(status, {'entry': kwargs, 'message': message}, {})
     obj._login_session = lambda course, form, cookies, **kwargs: (token, session)
-    obj._student_nav = lambda course, current: CoursePortal._student_nav(obj, course, current)
+    obj._student_nav = lambda course, current, session: CoursePortal._student_nav(obj, course, current, session)
     return obj
 
 

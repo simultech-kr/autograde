@@ -1,0 +1,23 @@
+standard SHA-256 1134fe3d9aa662795943a47bfca6edfbe95e9067460bc92c3c32b66a0ac14217
+google SHA-256 0b98252089fa1a788d77adc7b0972619cbf75e7ccf865a968661cc69907ef26e
+Field kit SHA-256 63de301b78e5e848bcb7f7572302a3e9486339fed56b929073eba26cb1c2ceb4
+Linux 6.8.0-163-generic aarch64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+v26.15.1
+Python 3.12.3
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Linux 6.8.0-163-generic aarch64
+Python 25개와 npm 68개 오프라인 설치 및 모듈 점검 통과 · 현재 서버에 한정
+START standard
+Fresh installation · MFA, new course, registration, scoped Next.js enable/disable/re-enable
+Fresh installation · course claim, 60 -> 100, previous 60, export verified
+Recovered installation · MFA, gradebook, 3 verified sources, 60 -> 100 -> 60, previous 100, logout
+fb457ce3349a4de4b657e9a44eb4a5c22cc445eb036afa3d2c7eb7a1dd41aa44  standard.json
+START google
+Fresh installation · MFA, new course, registration, scoped Next.js enable/disable/re-enable
+Fresh installation · course claim, 60 -> 100, previous 60, export verified
+Recovered installation · MFA, gradebook, 3 verified sources, 60 -> 100 -> 60, previous 100, logout
+22361aa28659783d35e99643919b841f6eb277f4a372908396bd83a687b0bb2c  google.json
+FINISHED
+[VM] trial result 0
+STOP

@@ -1,0 +1,33 @@
+{
+  "archive_review_pending": 43,
+  "artifacts": 7,
+  "core_folders_reproduced": 0,
+  "internal_copy": {
+    "bytes": 1797814730,
+    "files": 2388,
+    "internal_only": true,
+    "kits": 11,
+    "start": "Autograde-Start-R10.49.59.html"
+  },
+  "internal_media_verified": true,
+  "kits": 11,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.59",
+  "review_index_sha256": "cf99a7a63454aa786dc43bcd60501b048ce05804dbc57178ff8489594b84df97",
+  "runtime": {
+    "build_base": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+    "build_modified": true,
+    "checkout_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+    "checkout_compared": true,
+    "checkout_inputs": 437,
+    "checkout_modified": true,
+    "python_modules": 245,
+    "server_installers": 6,
+    "wheel_payload": 279,
+    "wheel_sha256": "3c0a4143479118ec35dbb226e14fb9a69a18d465d78f3c5b5a19e8a12395aab6"
+  },
+  "signed": false,
+  "start_sha256": "4bf86577551f6eccb1683bbc65c796c6947076e8cf6641e248b609ed76e3418a",
+  "targets": 32
+}

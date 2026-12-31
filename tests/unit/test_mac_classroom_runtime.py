@@ -56,8 +56,8 @@ def test_next_start_includes_apple_arm_compiler_and_webpack_aliases():
 
 
 def test_current_and_archived_pins_are_distinct():
-    assert app.RELEASE == app.notices.VERSION == "10.48.1"
-    assert set(app.ARCHIVED) == {"10.48.0", "10.47.0", "10.46.1"}
+    assert app.RELEASE == app.notices.VERSION == app.install.VERSION == "10.49.2"
+    assert set(app.ARCHIVED) == {"10.49.0", "10.48.1", "10.48.0", "10.47.0", "10.46.1"}
     pins = {app.ORIGINAL, app.CLASSROOM, app.SCOPE_PIN}
     for archive_pins in app.ARCHIVED.values():
         pins.update(astuple(archive_pins))

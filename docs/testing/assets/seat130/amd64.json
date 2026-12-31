@@ -1,0 +1,96 @@
+{
+  "apt_network": true,
+  "archive_sha256": {
+    "google": "73e482307fe1d50e9b67c619a33cb732a30718d8811d553739689d94a855fc34",
+    "standard": "dbc3c664d693c87f0a4fe5b2e1d6f8e3f18b3b006823ec99a05117298e6945d6"
+  },
+  "driver_sha256": "8d68b65d482849efb6ebcbd4dd4246ab2e3101de08a36fed9fd0a8edb5b894ca",
+  "editions": {
+    "google": {
+      "component_http": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "corrupted_archive_rejected": true,
+      "corrupted_runtime_rejected": true,
+      "docker_socket_absent": true,
+      "full_service_started": false,
+      "inputs_unchanged": true,
+      "launcher": {
+        "action": "build-check",
+        "arch": "amd64",
+        "edition": "google",
+        "image": "docker.io/library/autograde-kit-python-312-4427763a1ba36f5a@sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+        "installed": false,
+        "offline": true,
+        "ok": true,
+        "ready": true,
+        "release": "ac34029ae9c2",
+        "temporary_removed": true
+      },
+      "loopback_only": true,
+      "scratch_empty": true,
+      "servers_stopped": true,
+      "startup_denied": "runner_image_runtime_unavailable",
+      "synthetic_google_config": true,
+      "temporary_runtime_removed": true
+    },
+    "standard": {
+      "component_http": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "corrupted_archive_rejected": true,
+      "corrupted_runtime_rejected": true,
+      "docker_socket_absent": true,
+      "full_service_started": false,
+      "inputs_unchanged": true,
+      "launcher": {
+        "action": "build-check",
+        "arch": "amd64",
+        "edition": "standard",
+        "image": "docker.io/library/autograde-kit-python-312-4427763a1ba36f5a@sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+        "installed": false,
+        "offline": true,
+        "ok": true,
+        "ready": true,
+        "release": "ac34029ae9c2",
+        "temporary_removed": true
+      },
+      "loopback_only": true,
+      "scratch_empty": true,
+      "servers_stopped": true,
+      "startup_denied": "runner_image_runtime_unavailable",
+      "synthetic_google_config": false,
+      "temporary_runtime_removed": true
+    }
+  },
+  "grading_tested": false,
+  "handoff_sha256": {
+    "google": "e90e99122f01b3ba11282768bf01d4794fb0612d1a2686deb1cf6fc179de72ec",
+    "standard": "401d13bad90a2133b6280c508abf3a70ea8b0c6099cf54f9adc0c3dc8771ae04"
+  },
+  "install_network": false,
+  "installer_sha256": "1fd38416a4f2563fdddf8ebfb50bf9d73e746d9fb1b0c4ae09156faada7a4d7a",
+  "node": "v26.15.1",
+  "node_sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+  "passed": true,
+  "production_approved": false,
+  "real_workstations": false,
+  "runtime_sha256": "e3463bc0922df25fef0bb55b0c114eb2bc1acfd53d30e19b1443e1441759c73c",
+  "temporary_resources_removed": true,
+  "ubuntu": "24.04",
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2"
+}

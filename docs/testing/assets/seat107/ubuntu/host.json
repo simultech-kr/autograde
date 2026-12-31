@@ -1,0 +1,24 @@
+{
+  "archive_sha256": {
+    "google": "8fcca8ba4976dd5ccc510d8aad50a917fa1a2680e8f139669613cf6adc008815",
+    "standard": "2a15852f498f302b6815ecf8a63593a1aac9be08599440256dca8c1decc4bc71"
+  },
+  "files": {
+    "google": {
+      "RESULT.html": "febff71bfb0f45e8b714f6551ce169ee38fac4c6be373ba1bd5c71efc0c176d7",
+      "summary.json": "83a09a0cd9da554ebdca43d42e34091eb9f35bb8f92db1527b7573c32f474ed5",
+      "verified.json": "2779d8f4c344e1ac081901557e314678436999dc42b688014da66c6273e4f159"
+    },
+    "standard": {
+      "RESULT.html": "83497875ee6cabde46ef187ae82ff80d38ae62d03e584b57b8e5c60f7773de62",
+      "summary.json": "c0889592f54aebfe1c079fef7d3b8d3b8b56fad976c0c4f58f71ef1f5cf2dccf",
+      "verified.json": "b5b5c4df3efc377056aa0c29cceffa9394b795c01f88c189d9e575f52cdc64e2"
+    }
+  },
+  "kit_sha256": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+  "production_approved": false,
+  "staged_sha256": "2ae2fbf0e278be9f1cabef1b2c80cda6af9cdcd936b1cae2a494fb6fb41a28ac",
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "virtual_machine": true
+}

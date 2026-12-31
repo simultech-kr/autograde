@@ -44,11 +44,13 @@ def exports(tmp_path_factory):
             published = dict(status="결과 공개", state="published", has_receipt=True)
             cell = dict(**column, **published, submission_id=sid, score=score, source_digest=digest,
                         latest=dict(**published, submission_id=attempts[-1][0]), receipt_id=sid + "_receipt",
-                        version=attempts.index(chosen) + 1, needs_review=False)
+                        version=attempts.index(chosen) + 1, needs_review=False,
+                        prior_pending_count=0, prior_pending=None)
             rows.append(dict(student_key=key, student_id=int(key), active=True, total=score, total_max=100, name="", cells=[cell],
-                             review_count=0))
+                             review_count=0, prior_pending_count=0))
         report = _snapshot(dict(course_key="test", course={}, policy=policy, students=rows, assignments=[column],
                                 as_of="2026-10-10T00:00:00Z"))
+        assert report["prior_pending_count"] == report["prior_pending_students"] == 0
         outputs[policy] = (semester_csv(report), downloads._semester_guarded("test", report)["path"].read_bytes())
     return students, outputs
 

@@ -1,0 +1,123 @@
+{
+  "actual_google_signin": false,
+  "admin_resumed": true,
+  "current": 60,
+  "distinct_certificates": true,
+  "distinct_machines": true,
+  "docker": "29.1.3",
+  "edition": "standard",
+  "evidence": [
+    {
+      "raw": "{\"archive\":\"7f0f8b5cbc48a912dee094a4ac3e8502e51c5627cec5dd42a91b0ede5b145dd0\",\"boot\":\"7d9e4abf8955b2e320da879e8eaac171f5cd31f8726eb84286d4ede385368c80\",\"cert\":\"a277e21a336df921ad84911f8805a8547fc72f2022187876cc7aad52016af4c7\",\"docker\":\"29.1.3\",\"length\":62940,\"machine\":\"cbcafcc056a0e04ff459511b385ddd1a237325ddab8e09b4a09ac68c94e25c6b\",\"proof\":\"17ab7fd268ab59a67399c807f8a53e8c72b5c1ddc1d2e6e12a9c8f47c461937e\",\"score\":100,\"systemd\":255,\"transfer\":\"5fd8f57315cafe2beb5290406f3ef14ac2f3f5db102bba07d2dc90999e9a4746\"}",
+      "serial": "[field] program-7161ae7cd4100d0f754f342465374a7f3a349dea4415da6a2631c8eee69fed44\r\n[boot] installing\r\n[boot] installed\r\n[boot] guarded\r\n[boot] first-ready\r\n[lesson] {\"current\":100,\"distinct_marks\":2,\"distinct_pdfs\":2,\"drafts_hidden\":true,\"edition\":\"standard\",\"mfa_verified\":true,\"phase\":\"before\",\"prior_best\":null,\"private_column_hidden\":true,\"roster_activated\":2,\"second_student_no_submission\":true,\"source_verified\":true,\"submissions\":1,\"trial_downloads\":4,\"trial_kit_sha256\":\"521cc4190955c90338ecc23884ee378d66ea96664aeb6b36e9012cea718c39ec\"}\r\n[boot] graded-100\r\n[boot] stopped\r\n[boot] blocked-service\r\n[boot] blocked-archive\r\n[report] source 17ab7fd268ab59a67399c807f8a53e8c72b5c1ddc1d2e6e12a9c8f47c461937e {\"publications\":{\"content\":\"1dcb82ad1c55e617414953f0fe787d5e1bd0f8e1b71fe78eacb462eaffed4bf5\",\"exams\":\"76e0fd7480d3f8f5fc8ce1c195afda331540a7806562d07640d473f66fccad80\",\"grades\":\"4c6afcbe4a77d3fe916185761233d9bb82743d86ccf0a4fa3c5ace9723c7f179\",\"materials\":\"a689bce6352d814c69129c0c1f618bc1802eea368e9a7b848ca5e0a173d63b82\",\"results\":\"a0dd88395c7a54f07f1d42e8ca1643ff9240a456c91cc0c2d5440129dadc79e1\"},\"transfer\":{\"archive\":\"7f0f8b5cbc48a912dee094a4ac3e8502e51c5627cec5dd42a91b0ede5b145dd0\",\"content\":\"ee78a9394befb6b69b03ae4e180b06a735b6d87c642b539b22c5653fec999d0a\",\"counts\":{\"published\":1,\"receipts\":1,\"results\":1},\"installation\":{\"configuration\":\"96985469349fca2c1a3d4ff931966357e51e730bbd97b987d6f4bc0f2f7f938c\",\"cpu\":\"arm64\",\"edition\":\"standard\",\"release\":\"7b9bba1fb0d4\",\"rubrics\":false},\"machine\":\"61fa42fe67ce5efb232cf913153d04199e8d078ed19831fcd04cf5c3238dbdff\",\"origin\":\"61fa42fe67ce5efb232cf913153d04199e8d078ed19831fcd04cf5c3238dbdff\",\"phase\":\"source\",\"production_approved\":false,\"schema\":1,\"source_check\":\"3007883dd013bfcb886660839f080dd5456f0ab159a49c3f8704e0449a9de305\"},\"version\":2}\r\n[boot] checked-source\r\n[recovery] reserve 44de92da733da2e5631c48fdaa72534ab59d715b45d5aefbf9aa93ec140ddcdf {\"access_review_confirmed\":false,\"archive_sha256\":\"7f0f8b5cbc48a912dee094a4ac3e8502e51c5627cec5dd42a91b0ede5b145dd0\",\"closure_sha256\":\"b37288f27e2200f5ba18743f462b74bff2f94b2b950e9580a4f30873d8a68a4e\",\"counts\":{\"published\":1,\"receipts\":1,\"results\":1},\"cpu\":\"arm64\",\"created_at\":\"2026-10-15T15:59:10.370842Z\",\"edition\":\"standard\",\"machine\":\"61fa42fe67ce5efb232cf913153d04199e8d078ed19831fcd04cf5c3238dbdff\",\"origin\":\"61fa42fe67ce5efb232cf913153d04199e8d078ed19831fcd04cf5c3238dbdff\",\"phase\":\"reserve\",\"previous_sha256\":\"17ab7fd268ab59a67399c807f8a53e8c72b5c1ddc1d2e6e12a9c8f47c461937e\",\"production_approved\":false,\"release\":\"7b9bba1fb0d4\",\"schema\":\"autograde.emergency.v1\",\"snapshot_id\":\"20261015T155910Z-6b69d9c47f26\",\"source_sha256\":\"17ab7fd268ab59a67399c807f8a53e8c72b5c1ddc1d2e6e12a9c8f47c461937e\"}\r\n[boot] sealed\r\n[boot] proof-cd967d44c32c0e755090ee2868e3f72a3b82af874abd62e47675cafb0b98bdc5\r\nVZ OK\nSTOP\n"
+    },
+    {
+      "raw": "{\"boot\":\"de3a41ebd28b287520705f055c707926a40719ec99bab8c086c27e4f8e34b2b9\",\"cert\":\"dee319cf4a1c10381eb306bb37d768f5d9912d30d09260efe8466cb94259784b\",\"checked_receipts\":2,\"docker\":\"29.1.3\",\"machine\":\"389c974b6391f097d13b28c314ef9fd655379a67d2d584b733fc5a800bf497b8\",\"score\":60,\"systemd\":255,\"transfer\":\"5fd8f57315cafe2beb5290406f3ef14ac2f3f5db102bba07d2dc90999e9a4746\"}",
+      "serial": "[field] program-33f827277641a35a4953cbb467734bcdc2a7fe97b16c4ffa2b11e55476db630a\r\n[boot] pending\r\nWaiting for the offline clock 16\r\n[boot] blocked-reserve\r\n[boot] blocked-closure\r\n[recovery] rehearse c31e5efb2a3730aff20d8de9fd6b53dc45e156c82df2956ef154b3a92ab2a8fa {\"access_review_confirmed\":false,\"archive_sha256\":\"7f0f8b5cbc48a912dee094a4ac3e8502e51c5627cec5dd42a91b0ede5b145dd0\",\"closure_sha256\":\"b37288f27e2200f5ba18743f462b74bff2f94b2b950e9580a4f30873d8a68a4e\",\"counts\":{\"published\":1,\"receipts\":1,\"results\":1},\"cpu\":\"arm64\",\"created_at\":\"2026-10-15T15:59:10.370842Z\",\"edition\":\"standard\",\"machine\":\"cce96416d1d22763960e55a638a022c439bcf0d8c2d660d9e0b3bcdbe7357db9\",\"origin\":\"61fa42fe67ce5efb232cf913153d04199e8d078ed19831fcd04cf5c3238dbdff\",\"phase\":\"rehearse\",\"previous_sha256\":\"44de92da733da2e5631c48fdaa72534ab59d715b45d5aefbf9aa93ec140ddcdf\",\"production_approved\":false,\"release\":\"7b9bba1fb0d4\",\"schema\":\"autograde.emergency.v1\",\"snapshot_id\":\"20261015T155910Z-6b69d9c47f26\",\"source_sha256\":\"17ab7fd268ab59a67399c807f8a53e8c72b5c1ddc1d2e6e12a9c8f47c461937e\"}\r\n[boot] rehearsed\r\n[boot] blocked-review-missing\r\n[boot] blocked-review-mismatch\r\n[recovery] restore 8874fa622e6e758fa20c7ee8144f2f79872d9a5ec5e5f4088472178da7521b4d {\"access_review_confirmed\":true,\"archive_sha256\":\"7f0f8b5cbc48a912dee094a4ac3e8502e51c5627cec5dd42a91b0ede5b145dd0\",\"closure_sha256\":\"b37288f27e2200f5ba18743f462b74bff2f94b2b950e9580a4f30873d8a68a4e\",\"counts\":{\"published\":1,\"receipts\":1,\"results\":1},\"cpu\":\"arm64\",\"created_at\":\"2026-10-15T15:59:10.370842Z\",\"edition\":\"standard\",\"machine\":\"cce96416d1d22763960e55a638a022c439bcf0d8c2d660d9e0b3bcdbe7357db9\",\"origin\":\"61fa42fe67ce5efb232cf913153d04199e8d078ed19831fcd04cf5c3238dbdff\",\"phase\":\"restore\",\"previous_sha256\":\"c31e5efb2a3730aff20d8de9fd6b53dc45e156c82df2956ef154b3a92ab2a8fa\",\"production_approved\":false,\"release\":\"7b9bba1fb0d4\",\"schema\":\"autograde.emergency.v1\",\"snapshot_id\":\"20261015T155910Z-6b69d9c47f26\",\"source_sha256\":\"17ab7fd268ab59a67399c807f8a53e8c72b5c1ddc1d2e6e12a9c8f47c461937e\"}\r\n[boot] restored\r\n[recovery] verify 8874fa622e6e758fa20c7ee8144f2f79872d9a5ec5e5f4088472178da7521b4d {\"access_review_confirmed\":true,\"archive_sha256\":\"7f0f8b5cbc48a912dee094a4ac3e8502e51c5627cec5dd42a91b0ede5b145dd0\",\"closure_sha256\":\"b37288f27e2200f5ba18743f462b74bff2f94b2b950e9580a4f30873d8a68a4e\",\"counts\":{\"published\":1,\"receipts\":1,\"results\":1},\"cpu\":\"arm64\",\"created_at\":\"2026-10-15T15:59:10.370842Z\",\"edition\":\"standard\",\"machine\":\"cce96416d1d22763960e55a638a022c439bcf0d8c2d660d9e0b3bcdbe7357db9\",\"origin\":\"61fa42fe67ce5efb232cf913153d04199e8d078ed19831fcd04cf5c3238dbdff\",\"phase\":\"restore\",\"previous_sha256\":\"c31e5efb2a3730aff20d8de9fd6b53dc45e156c82df2956ef154b3a92ab2a8fa\",\"production_approved\":false,\"release\":\"7b9bba1fb0d4\",\"schema\":\"autograde.emergency.v1\",\"snapshot_id\":\"20261015T155910Z-6b69d9c47f26\",\"source_sha256\":\"17ab7fd268ab59a67399c807f8a53e8c72b5c1ddc1d2e6e12a9c8f47c461937e\"}\r\n[boot] verified\r\n[boot] ready\r\n[lesson] {\"current\":60,\"distinct_marks\":2,\"distinct_pdfs\":2,\"edition\":\"standard\",\"mfa_verified\":true,\"phase\":\"after\",\"prior_best\":100,\"private_column_hidden\":true,\"restored\":true,\"roster_activated\":2,\"second_student_no_submission\":true,\"source_verified\":true,\"submissions\":2,\"trial_downloads\":4,\"trial_kit_sha256\":\"521cc4190955c90338ecc23884ee378d66ea96664aeb6b36e9012cea718c39ec\"}\r\n[boot] graded-60\r\n[boot] stopped\r\n[boot] backed-up\r\n[boot] proof-59cb6056277912c02c6012ed41ae5bc7219e3b8d41df65cbb15f93068e6a01ce\r\nVZ OK\nSTOP\n"
+    }
+  ],
+  "guests": 2,
+  "inputs": [
+    {
+      "Autograde-Install.pyz": "77f5b61f3f67b7ef6ef233e098c5888f796dfa705a40f6fea8c1101810eca148",
+      "Autograde-Portal-standard.zip": "965d7ed935bb3b5a9f96301b6cf826d966ff7a23088bdc4f767cc4c22f95ee0b",
+      "Autograde-Recovery-7b9bba1fb0d4.pyz": "abafa26bb6ad59569989af2fdb03f697d4447d2d03cdb114aac5e6b59566f6c4",
+      "Autograde-Restore-Setup-7b9bba1fb0d4.pyz": "9b788b7808a46b04a736add71741115a9bae06db5dce9d4c5dfc9fe5284c7911",
+      "Autograde-Runtime-arm64.zip": "ec88a5af27e884dd67f7fe8cde2c252799795b03dbea2b4aeb7bb52802d240f5",
+      "Autograde-Transfer.pyz": "a63bb5171e480efa43b78bee57c001e3ebd13b44c9a8bae5413f39093da90b26",
+      "autograde-portal@.service": "4cceb4b8da927eac39ccb9303edf553f7b67ad6eef75d2fd8d48bdd37aa9be8f",
+      "boot_candidate.py": "494e44f859d68076890cd726ab526f1e87420fe693b30ebd55f648dd73a6483d",
+      "controller.py": "7161ae7cd4100d0f754f342465374a7f3a349dea4415da6a2631c8eee69fed44",
+      "demo_python_class.py": "18835ef7853cf4b1586bd123bbcd6bc6f5eeede53be9c0ce0eaf5bffcf072609",
+      "first_class_lesson.py": "8488c7cf709c772224300d3157094ded651e7fc653ccf5c67a0d2ef9a3667bd0",
+      "first_class_publications.py": "f9cd9dcb4c1ceea79f03d53aa14396d45dbbb4704d2e6b38ae3fec80bad0c2f9",
+      "institution_capacity.py": "38bde6b3208eb2cfff32b9974ac68c5fdd7d17576adf7f72969f4dad0a8ab206",
+      "institution_capacity_export.py": "17efb7ba5840ee56488f6fbe15b561dd0209b5d8717f76dcfb10a23aec2c9ac3",
+      "offline_install_guest.py": "30d342a8e779fb64c7dfa874d341afaaf41e0589fb92516663eef185696dfa67",
+      "portal_boot.py": "46ff2dde0eba7651c0dd94ccc214163eaed23a6619a38f95b6b4fa91d5b524ac",
+      "python_class_load.py": "d04f9ddd6a2ced7e20fe0d29c192e45db2371be765f8c087602c3b64821abea2",
+      "seat_publications.py": "1ad6380aa12daef8307792eb473de1ab9c8a5a23ced3250b47398a7f06a30f7a"
+    },
+    {
+      "Autograde-Install.pyz": "77f5b61f3f67b7ef6ef233e098c5888f796dfa705a40f6fea8c1101810eca148",
+      "Autograde-Portal-standard.zip": "965d7ed935bb3b5a9f96301b6cf826d966ff7a23088bdc4f767cc4c22f95ee0b",
+      "Autograde-Recovery-7b9bba1fb0d4.pyz": "abafa26bb6ad59569989af2fdb03f697d4447d2d03cdb114aac5e6b59566f6c4",
+      "Autograde-Restore-Setup-7b9bba1fb0d4.pyz": "9b788b7808a46b04a736add71741115a9bae06db5dce9d4c5dfc9fe5284c7911",
+      "Autograde-Runtime-arm64.zip": "ec88a5af27e884dd67f7fe8cde2c252799795b03dbea2b4aeb7bb52802d240f5",
+      "Autograde-Transfer.pyz": "a63bb5171e480efa43b78bee57c001e3ebd13b44c9a8bae5413f39093da90b26",
+      "autograde-portal@.service": "4cceb4b8da927eac39ccb9303edf553f7b67ad6eef75d2fd8d48bdd37aa9be8f",
+      "boot_candidate.py": "494e44f859d68076890cd726ab526f1e87420fe693b30ebd55f648dd73a6483d",
+      "controller.py": "33f827277641a35a4953cbb467734bcdc2a7fe97b16c4ffa2b11e55476db630a",
+      "demo_python_class.py": "18835ef7853cf4b1586bd123bbcd6bc6f5eeede53be9c0ce0eaf5bffcf072609",
+      "first_class_lesson.py": "8488c7cf709c772224300d3157094ded651e7fc653ccf5c67a0d2ef9a3667bd0",
+      "first_class_publications.py": "f9cd9dcb4c1ceea79f03d53aa14396d45dbbb4704d2e6b38ae3fec80bad0c2f9",
+      "institution_capacity.py": "38bde6b3208eb2cfff32b9974ac68c5fdd7d17576adf7f72969f4dad0a8ab206",
+      "institution_capacity_export.py": "17efb7ba5840ee56488f6fbe15b561dd0209b5d8717f76dcfb10a23aec2c9ac3",
+      "offline_install_guest.py": "30d342a8e779fb64c7dfa874d341afaaf41e0589fb92516663eef185696dfa67",
+      "portal_boot.py": "46ff2dde0eba7651c0dd94ccc214163eaed23a6619a38f95b6b4fa91d5b524ac",
+      "python_class_load.py": "d04f9ddd6a2ced7e20fe0d29c192e45db2371be765f8c087602c3b64821abea2",
+      "seat_publications.py": "1ad6380aa12daef8307792eb473de1ab9c8a5a23ced3250b47398a7f06a30f7a"
+    }
+  ],
+  "interfaces": [
+    "lo"
+  ],
+  "os_builder": {
+    "ag-init": "44424ec1b267fadf2bbdbcee6bdb2435370a04fdaea9319aaf593d38bd04b9f3",
+    "ag-trial": "0a5fb2d3a9e42d8cd0cd06a68ffdbc8cdd3e26ad2ec801c47867e457e7433e1a",
+    "assemble": "cb8277c3f3517d330ff38ac6b1039aa486d60e4b0e0005514b630fca424e223a",
+    "boot.swift": "a2d0569b814ea59db115b7fd3da31e7eaf3244e9538458cf35a9afadf97f439a",
+    "classroom-test.service": "78a20ae44798cc67f00e9f175a18d286800c96ecba7fee26c9a704ef6c0431f2",
+    "prepare.sh": "ac2cbfff8ea33fd9c894d89241804ab40e3275aa2e97b95a3486bd08089cf532",
+    "verify-guest.py": "1d37e193ada6aabed664a4a33c9eaba7b367e02e7ac69d552007f560da90a76d"
+  },
+  "passed": true,
+  "pending_start_refused": true,
+  "physical_server_verified": false,
+  "previous_best": 100,
+  "production_approved": false,
+  "release": "7b9bba1fb0d4",
+  "reports": {
+    "rehearse": "c31e5efb2a3730aff20d8de9fd6b53dc45e156c82df2956ef154b3a92ab2a8fa",
+    "reserve": "44de92da733da2e5631c48fdaa72534ab59d715b45d5aefbf9aa93ec140ddcdf",
+    "restore": "8874fa622e6e758fa20c7ee8144f2f79872d9a5ec5e5f4088472178da7521b4d",
+    "source": "17ab7fd268ab59a67399c807f8a53e8c72b5c1ddc1d2e6e12a9c8f47c461937e",
+    "verify": "8874fa622e6e758fa20c7ee8144f2f79872d9a5ec5e5f4088472178da7521b4d"
+  },
+  "simulated_access_review": true,
+  "source_data_transferred": false,
+  "source_manifest": "cf18385c5ce44bcab5fa95ddc47e4b73a5fdbf1963cede54ac028ccddea15e62",
+  "steps": [
+    [
+      "installing",
+      "installed",
+      "guarded",
+      "first-ready",
+      "graded-100",
+      "stopped",
+      "blocked-service",
+      "blocked-archive",
+      "checked-source",
+      "sealed"
+    ],
+    [
+      "pending",
+      "blocked-reserve",
+      "blocked-closure",
+      "rehearsed",
+      "blocked-review-missing",
+      "blocked-review-mismatch",
+      "restored",
+      "verified",
+      "ready",
+      "graded-60",
+      "stopped",
+      "backed-up"
+    ]
+  ],
+  "synthetic": true,
+  "system": "Ubuntu 24.04 ARM64",
+  "systemd": 255,
+  "temporary_file_bytes": 30614019195,
+  "verified_receipts": 2
+}

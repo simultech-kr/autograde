@@ -123,7 +123,8 @@ def test_repack_checks_unchanged_bytes_index_and_bootstrap_mode(monkeypatch, tmp
     monkeypatch.setattr(sign.setup.compat, "audit_payload", lambda *args: {private: "11.0"})
     monkeypatch.setattr(sign.setup.runtime, "verify", lambda index: None)
 
-    def manifest(archive, root):
+    def manifest(archive, root, profile):
+        assert profile is sign.setup
         index = sign.install.inventory(archive, sha256(archive.read("index.json")).hexdigest())
         sign.install.transfer(archive, index, root)
         return index, {private: "11.0"}

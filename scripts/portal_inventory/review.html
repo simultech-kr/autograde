@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-@@STYLE@@'; script-src 'sha256-@@SCRIPT@@'; base-uri 'none'; form-action 'none'">
+<title>Autograde · 포털 구성요소와 고지 검토</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--page:#f4f7fb;--paper:#fff;--ink:#152843;--muted:#425671;--line:#cbd7e7;--link:#174da3;--warn:#704005;--tint:#fff4df;--accent:#ab6100}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header div,main{width:min(100% - 32px,976px);margin:auto}
+header div,nav{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}
+header div{gap:8px;padding:16px 0}
+header b{display:grid;place-items:center;background:#2454af;color:white;width:34px;height:34px;border-radius:5px}
+header strong{font-size:19px}
+header span{margin-left:auto;font-size:14px}
+main{padding-bottom:40px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(25px,4vw,34px);line-height:1.3;margin:32px 0 8px}
+h2{font-size:21px;margin:20px 0 8px}
+h3{font-size:18px}
+p,header span,dt,.group{color:var(--muted)}
+aside{padding:12px 16px;background:var(--tint);color:var(--warn);border-inline-start:4px solid var(--accent);margin:16px 0}
+nav{border-bottom:1px solid var(--line);padding-bottom:8px}
+a,summary{color:var(--link);text-underline-offset:4px;min-height:44px;padding:9px 0}
+a{display:inline-block;max-width:100%}
+summary{cursor:pointer;font-weight:600}
+summary:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.controls{display:grid;grid-template-columns:2fr 1fr 1.3fr auto;gap:12px;align-items:end}
+label{min-width:0;font-size:14px;font-weight:600}
+input,select,button{width:100%;min-height:44px;border:1px solid var(--muted);background:var(--paper);color:var(--ink);padding:8px;border-radius:5px;font:16px system-ui,sans-serif;margin-top:4px}
+button{cursor:pointer;color:var(--link);font-weight:600;padding-inline:14px}
+button:hover{background:var(--page)}
+#status{margin:14px 0 8px;font-weight:600}
+article{padding:14px 18px 4px;border:1px solid var(--line);background:var(--paper);border-radius:8px;margin-bottom:12px}
+.group,dt{font-size:14px}
+.summary{display:grid;grid-template-columns:1.1fr 1fr;gap:8px 22px}
+.summary>*{min-width:0}
+dl{display:grid;grid-template-columns:7em 1fr;gap:4px 12px}
+ul{padding:8px 12px 8px 32px;margin:10px 0 0;color:var(--warn);background:var(--tint)}
+details{margin-top:6px}
+details dl{padding-bottom:10px}
+details a{margin-right:16px}
+code{font-size:14px;user-select:all;word-break:break-all}
+@media(max-width:760px){.controls{grid-template-columns:1fr 1fr}.summary{grid-template-columns:1fr}dl{grid-template-columns:5.5em 1fr}}
+@media(max-width:480px){.controls{grid-template-columns:1fr;gap:6px}article{padding-inline:12px}dl{grid-template-columns:1fr;gap:0}dt{margin-top:4px}nav{gap:0 14px}}
+@media(prefers-color-scheme:dark){:root{--page:#101927;--paper:#19283d;--ink:#f1f6ff;--muted:#c4d2e6;--line:#435570;--link:#a9ceff;--warn:#ffe3b2;--tint:#372a19;--accent:#ffc069}}
+</style>
+</head>
+<body>
+<header><div><b aria-hidden="true">A</b><strong>Autograde</strong><span id="release"></span></div></header>
+<main>
+<h1>포털 구성요소와 고지 검토</h1>
+<p>R10.49.48 운영자 ZIP에 기록된 의존성 버전과 검증값을 R10.49.32에서 검토한 고지 자료 및 대상별 패키지 목록과 대조했습니다.</p>
+<aside><strong>검토 진행 중</strong> · 실제 설치 장비, Ubuntu ARM64, Windows WSL과 별도 채점 이미지는 확인 범위에서 제외했습니다. 라이선스 검토와 실서비스 승인은 아직 남아 있습니다.</aside>
+<p>npm 잠금 경로 98개 중 두 기준 환경에서 선택되지 않은 29개는 의존성 고정 기록에만 표시합니다.</p>
+<nav aria-label="검토 자료">
+<a href="README.md">검토 방법</a>
+<a href="issues.csv">확인할 항목 CSV</a>
+<a href="software.cdx.json">CycloneDX 구성 목록</a>
+<a href="report.json">전체 기록 JSON</a>
+<a href="locks.json">의존성 고정 기록</a>
+<a href="SHA256SUMS">파일 검증값</a>
+</nav>
+<noscript>검색하려면 자바스크립트를 켜세요. 위의 CSV와 전체 기록은 바로 열 수 있습니다.</noscript>
+<h2>구성요소 찾기</h2>
+<p id="counts"></p>
+<div class="controls">
+<label>검색<input id="search" type="search" placeholder="이름, 버전, 라이선스, 사유" autocomplete="off"></label>
+<label>표시 범위<select id="scope"><option value="issues">확인 필요</option><option value="notice">고지문 미확인</option><option value="version">버전 미확인</option><option value="all">전체 항목</option></select></label>
+<label>기준 환경<select id="target"><option value="">모든 환경</option></select></label>
+<button type="button" id="reset">초기화</button>
+</div>
+<p id="status" role="status" aria-atomic="true"></p>
+<section id="results" aria-label="검색 결과"></section>
+</main>
+<script>
+"use strict";
+const report=@@DATA@@;
+const byId=id=>document.getElementById(id);
+const search=byId("search"),scope=byId("scope"),target=byId("target");
+const counts=report.counts;
+byId("release").textContent="기관 평가판 · "+report.release;
+byId("counts").textContent="전체 "+counts.rows+"건 · 확인 필요 "+counts.issues+"건 · 버전 미확인 "+counts.missing_version+"건 · 고지문 미확인 "+counts.missing_text+"건 · 원문 파일 "+counts.originals+"개";
+function add(parent,tag,text){
+  const node=document.createElement(tag);
+  if(text!=null) node.textContent=text;
+  parent.append(node);
+  return node;
+}
+function targetName(key){
+  const [edition,platform]=key.split("/");
+  const name={standard:"표준판",google:"Google 연동판"}[edition];
+  const host={"macos-arm64":"macOS ARM64","ubuntu-amd64":"Ubuntu AMD64"}[platform];
+  return name&&host?name+" · "+host:key;
+}
+for(const key of [...new Set(report.components.flatMap(row=>row.targets))].sort()){
+  add(target,"option",targetName(key)).value=key;
+}
+function field(list,title,value){
+  add(list,"dt",title);
+  return add(list,"dd",value);
+}
+function card(parent,row){
+  const article=add(parent,"article");
+  const summary=add(article,"div");
+  summary.className="summary";
+  const info=add(summary,"div");
+  add(info,"div",report.labels[row.group]||row.group).className="group";
+  add(info,"h3",row.name);
+  add(info,"p","버전 "+(row.version||"미확인"));
+  const fields=add(summary,"dl");
+  field(fields,"라이선스",row.declared||"미확인");
+  field(fields,"기준 환경",row.targets.length===4?"두 판 모두 · macOS ARM64, Ubuntu AMD64":row.targets.map(targetName).join(", ")||"미확인");
+  if(row.issues.length){
+    const list=add(article,"ul");
+    for(const issue of row.issues) add(list,"li",issue);
+  }
+  const more=add(article,"details");
+  add(more,"summary","대조 근거와 고지문 ("+row.notices.length+"개)");
+  const evidence=add(more,"dl");
+  field(evidence,"출처",row.origin||"미확인");
+  add(field(evidence,"SHA-256"),"code",row.evidence||"미확인");
+  if(row.note) field(evidence,"참고",row.note);
+  const links=field(evidence,"고지문",row.notices.length?"":"원문 미확인");
+  row.notices.forEach((path,index)=>{
+    if(/^notices\/[0-9a-f]{64}\.txt$/i.test(path)){
+      const link=add(links,"a","원문 "+(index+1)+" 열기");
+      link.href=path;
+      link.setAttribute("aria-label",row.name+" 고지문 "+(index+1)+" 열기");
+    }
+  });
+}
+function render(){
+  const query=search.value.trim().toLowerCase();
+  const rows=report.components.filter(row=>{
+    if(scope.value==="issues"&&!row.issues.length) return false;
+    if(scope.value==="notice"&&row.notices.length) return false;
+    if(scope.value==="version"&&row.version) return false;
+    if(target.value&&!row.targets.includes(target.value)) return false;
+    return [row.name,row.origin,row.version,row.declared,row.note,row.evidence,report.labels[row.group],
+            ...row.issues,...row.targets,...row.targets.map(targetName)].join(" ").toLowerCase().includes(query);
+  });
+  const fragment=document.createDocumentFragment();
+  for(const row of rows) card(fragment,row);
+  byId("results").replaceChildren(fragment);
+  byId("status").textContent=rows.length?"검색 결과 "+rows.length+"건":"일치하는 항목이 없습니다. 표시 범위나 검색어를 바꿔 보세요.";
+}
+search.addEventListener("input",render);
+for(const control of [scope,target]) control.addEventListener("change",render);
+byId("reset").addEventListener("click",()=>{
+  search.value="";
+  scope.value="issues";
+  target.value="";
+  render();
+  search.focus();
+});
+render();
+</script>
+</body>
+</html>

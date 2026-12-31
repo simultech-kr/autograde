@@ -42,10 +42,10 @@ def test_restored_python_class_accepts_resubmission_then_blocks_pre_archive_copy
     # The reference is the stopped installation, not a standalone closure record.
     # The synthetic class uses SQLite accounts and has no legacy CSV to discard.
     assert report == {
-        "assignments": 1, "submission_receipts": 3, "material_objects": 1,
+        "assignments": 1, "submission_receipts": 3, "material_objects": 1, "assignment_history_compared": True,
         "external_digest_checked": True, "closure_history_compared": True, "reference_closures": 0,
         "closure_history_source": "installation", "seat_history_compared": True,
-        "identity_history_compared": True, "legacy_roster_omitted": False,
+        "identity_history_compared": True, "submission_history_compared": True, "legacy_roster_omitted": False,
     }
     output = capsys.readouterr().out
     assert "파기 이력 대조 통과" in output

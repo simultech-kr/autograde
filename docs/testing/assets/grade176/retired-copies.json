@@ -1,0 +1,371 @@
+{
+  "all_originals_verified": true,
+  "duplicate_trees": [
+    {
+      "allocated_file_bytes": 4096,
+      "entries": 3,
+      "file_bytes": 102,
+      "folder": "build/autograde-extension-QmePrr/previous-out",
+      "retained": "build/autograde-extension-uZNGwj/previous-out",
+      "tree_sha256": "48b9e97fe7ef4476f4ab62ceeadf072c42fc2993815e8d784486c4fe0cc6f0e3"
+    },
+    {
+      "allocated_file_bytes": 3997696,
+      "entries": 294,
+      "file_bytes": 3379997,
+      "folder": "build/autograde-extension-0zNN8m/previous-out",
+      "retained": "build/autograde-extension-OXlh39/previous-out",
+      "tree_sha256": "7ddc88da1bbd3943ee7db45f7c5ef3ddf85603db70754e84d9e10f8f5a9f3b55"
+    },
+    {
+      "allocated_file_bytes": 398929920,
+      "entries": 13685,
+      "file_bytes": 364068981,
+      "folder": "build/python-professor-check/coach33/previous/.live/Autograde-Institution-Python/source/web/node_modules",
+      "retained": "build/python-professor-check/class37/previous/.live/Autograde-Institution-Python/source/web/node_modules",
+      "tree_sha256": "9108855016517bb0224b8849b0ddd4874ce2088e9f699620ce5f96eb54201211"
+    },
+    {
+      "allocated_file_bytes": 398929920,
+      "entries": 13685,
+      "file_bytes": 364068981,
+      "folder": "build/python-professor-check/release34/previous/.live/Autograde-Institution-Python/source/web/node_modules",
+      "retained": "build/python-professor-check/class37/previous/.live/Autograde-Institution-Python/source/web/node_modules",
+      "tree_sha256": "9108855016517bb0224b8849b0ddd4874ce2088e9f699620ce5f96eb54201211"
+    },
+    {
+      "allocated_file_bytes": 398929920,
+      "entries": 13685,
+      "file_bytes": 364068981,
+      "folder": "build/python-professor-check/review36/previous/.live/Autograde-Institution-Python/source/web/node_modules",
+      "retained": "build/python-professor-check/class37/previous/.live/Autograde-Institution-Python/source/web/node_modules",
+      "tree_sha256": "9108855016517bb0224b8849b0ddd4874ce2088e9f699620ce5f96eb54201211"
+    },
+    {
+      "allocated_file_bytes": 398929920,
+      "entries": 13685,
+      "file_bytes": 364068981,
+      "folder": "build/python-professor-check/ship35/previous/.live/Autograde-Institution-Python/source/web/node_modules",
+      "retained": "build/python-professor-check/class37/previous/.live/Autograde-Institution-Python/source/web/node_modules",
+      "tree_sha256": "9108855016517bb0224b8849b0ddd4874ce2088e9f699620ce5f96eb54201211"
+    },
+    {
+      "allocated_file_bytes": 179486720,
+      "entries": 925,
+      "file_bytes": 177540370,
+      "folder": "build/python-professor-check/coach33/previous/.live/python-packages",
+      "retained": "build/python-professor-check/class37/previous/.live/python-packages",
+      "tree_sha256": "2cacc199785ea3025f20d0ee22840592f7c7ea5b26f5c8d51f2054e67db9ea86"
+    },
+    {
+      "allocated_file_bytes": 179486720,
+      "entries": 925,
+      "file_bytes": 177540370,
+      "folder": "build/python-professor-check/release34/previous/.live/python-packages",
+      "retained": "build/python-professor-check/class37/previous/.live/python-packages",
+      "tree_sha256": "2cacc199785ea3025f20d0ee22840592f7c7ea5b26f5c8d51f2054e67db9ea86"
+    },
+    {
+      "allocated_file_bytes": 179486720,
+      "entries": 925,
+      "file_bytes": 177540370,
+      "folder": "build/python-professor-check/review36/previous/.live/python-packages",
+      "retained": "build/python-professor-check/class37/previous/.live/python-packages",
+      "tree_sha256": "2cacc199785ea3025f20d0ee22840592f7c7ea5b26f5c8d51f2054e67db9ea86"
+    },
+    {
+      "allocated_file_bytes": 179486720,
+      "entries": 925,
+      "file_bytes": 177540370,
+      "folder": "build/python-professor-check/ship35/previous/.live/python-packages",
+      "retained": "build/python-professor-check/class37/previous/.live/python-packages",
+      "tree_sha256": "2cacc199785ea3025f20d0ee22840592f7c7ea5b26f5c8d51f2054e67db9ea86"
+    },
+    {
+      "allocated_file_bytes": 408678400,
+      "entries": 13723,
+      "file_bytes": 373691584,
+      "folder": "build/python-professor-check/term-field-check/web-practice/node_modules",
+      "retained": "build/python-professor-check/ready-lesson/web/node_modules",
+      "tree_sha256": "af9ac3f67ac489579f85b5670043db2f94039d28139e9f93bc809fbb6217612d"
+    }
+  ],
+  "expanded_apps": [
+    {
+      "bytes": 1959494955,
+      "status": "removed",
+      "trial": "mac-classroom-0.5.23",
+      "zip_sha256": "2ccb27be3e8b94f77511422c5510faade83f391b5dc9917687e91a8ce61c0998"
+    },
+    {
+      "bytes": 1977779440,
+      "status": "removed",
+      "trial": "local-practice-0.5.25",
+      "zip_sha256": "415988eac3f708f979b323537f68917be09e0bf951871312130afec7c3976b3a"
+    }
+  ],
+  "handout_folders": [
+    {
+      "archive": "Autograde-Python-Bicycle.zip",
+      "bytes": 37518254,
+      "copy": "Autograde-Python-Bicycle",
+      "files": 6,
+      "sha256": "794c24271666ac0ba58a257f61a2c8085752ebafc2733eeaef76ea47b759fd26",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Demo.zip",
+      "bytes": 69493432,
+      "copy": "Autograde-Python-Demo",
+      "files": 51,
+      "sha256": "25d92c88f76d3d0f28a83dc750eecd2f9dfd19ee48fae5e033516967b182d23a",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Maintenance-R10.49.39.zip",
+      "bytes": 20316863,
+      "copy": "Autograde-Python-Maintenance-R10.49.39",
+      "files": 6,
+      "sha256": "4edc202605fb94cc6cea2669ed186c91356778f4b6b3dd454abda1e8bfbefff3",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-R10.49.20.zip",
+      "bytes": 50783908,
+      "copy": "Autograde-Python-R10.49.20",
+      "files": 44,
+      "sha256": "2a1be02f15859aec3ed282a8eadcdc0506d349454af851c791f6798c5707d710",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Setup-R10.49.41.zip",
+      "bytes": 20857461,
+      "copy": "Autograde-Python-Setup-R10.49.41",
+      "files": 11,
+      "sha256": "1eabfec5b0dde08b0589fb272d1966b3d3a64e8707af240d6837fe09616b71ac",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Setup-R10.49.42.zip",
+      "bytes": 20870383,
+      "copy": "Autograde-Python-Setup-R10.49.42",
+      "files": 12,
+      "sha256": "c2558fe388d81292f84313ddaa13aef6a3e3a7630532143f177415aa1ef45d02",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Setup-R10.49.44.zip",
+      "bytes": 21146745,
+      "copy": "Autograde-Python-Setup-R10.49.44",
+      "files": 12,
+      "sha256": "6980f82c12539871d1139d290cd7daabacc087a57a9190a58306317e55d8a7dc",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Setup-R10.49.45.zip",
+      "bytes": 21206587,
+      "copy": "Autograde-Python-Setup-R10.49.45",
+      "files": 15,
+      "sha256": "95e808fb8a8f614522083663e511dd24a0838a7edf2ceae966771a04b5f1901b",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Setup-R10.49.46.zip",
+      "bytes": 21211511,
+      "copy": "Autograde-Python-Setup-R10.49.46",
+      "files": 15,
+      "sha256": "96d9f1452e0caeb653e962e4b0eec23762c69e2dc8e7ae7f29b79be753202a49",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Teaching-R10.49.20.zip",
+      "bytes": 32640165,
+      "copy": "Autograde-Python-Teaching-R10.49.20",
+      "files": 10,
+      "sha256": "b318765c394a363dc5ee1916d74ada69011d45c7e77a55e7f853881a58df9f6e",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Update-R10.49.46.zip",
+      "bytes": 20741674,
+      "copy": "Autograde-Python-Update-R10.49.46",
+      "files": 12,
+      "sha256": "fff68ba17f12cb91e7cd06648c288f364db5ed63d628f57bd33bbaa9311f2157",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Visit-R10.49.29.zip",
+      "bytes": 56459026,
+      "copy": "Autograde-Python-Visit-R10.49.29",
+      "files": 23,
+      "sha256": "a0c1a7e18766f5aa3e3be9d44a1686f5ef7611a398ee5ee2712fc59cab89a2e9",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Visit-R10.49.29.1.zip",
+      "bytes": 56467907,
+      "copy": "Autograde-Python-Visit-R10.49.29.1",
+      "files": 23,
+      "sha256": "9d453fe64cc12976516fbdd955d663fc371568694ccf49c4dc6d4446e652b732",
+      "status": "removed"
+    }
+  ],
+  "logical_file_bytes": 15797279865,
+  "observed_free_after": 399983255552,
+  "observed_free_before": 392981340160,
+  "rehearsal_roundtrips": [
+    "portal-1033",
+    "mac-0.5.31",
+    "linux-0.5.34",
+    "rehearsal-r3",
+    "mac-proof-93"
+  ],
+  "removed": 42,
+  "schema": "autograde-superseded-copies-v1",
+  "trial_archives": [
+    {
+      "bytes": 55476235,
+      "copy": "r1032-institution-checks/rebuilt/Autograde-Portal-R10.33-macos-arm64.zip",
+      "key": "portal-1033",
+      "receipt": ".retired-trial-portal-1033.json",
+      "sha256": "cc15b314086370f34267ebfa50a853c2a4ef560660d411e4f518d6f3c67abb7c",
+      "source": "python-class-r1033/Autograde-Portal-R10.33-macos-arm64.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 55605006,
+      "copy": "installation-r148/rebuild/Autograde-Portal-R10.35-macos-arm64.zip",
+      "key": "portal-1035",
+      "receipt": ".retired-trial-portal-1035.json",
+      "sha256": "d5e3c6c3349a628a2d0da3c7b8c94bf3b9fdb946d3ed1fce5bcdf675bd5a2724",
+      "source": "python-portal-faculty/Autograde-Portal-R10.35-macos-arm64.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 682766407,
+      "copy": "0.5.31/evaluation/0.5.31/Autograde-IDE-0.5.31-macOS-arm64.zip",
+      "key": "mac-0.5.31",
+      "receipt": ".retired-trial-mac-0.5.31.json",
+      "sha256": "3155c43b03e8661d7cda88dfebc87a2712ed0f8584069ad42a65adfd7701b151",
+      "source": "0.5.31/Autograde-IDE-0.5.31-macOS-arm64.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 621525767,
+      "copy": "0.5.31/evaluation/linux-0.5.31/Autograde-IDE-0.5.31-linux-x64.tar.gz",
+      "key": "linux-0.5.31",
+      "receipt": ".retired-trial-linux-0.5.31.json",
+      "sha256": "bb97a058002a647765f59cf62417b46ff577e44f0ee747cdaa80eb806b761c84",
+      "source": "linux-0.5.31/Autograde-IDE-0.5.31-linux-x64.tar.gz",
+      "status": "removed"
+    },
+    {
+      "bytes": 682768032,
+      "copy": "0.5.32/evaluation/0.5.32/Autograde-IDE-0.5.32-macOS-arm64.zip",
+      "key": "mac-0.5.32",
+      "receipt": ".retired-trial-mac-0.5.32.json",
+      "sha256": "3d9a94b37c6f0fffff2bfbf4acd5a0063071602c2751a8c52bff9e85e7797ebd",
+      "source": "0.5.32/Autograde-IDE-0.5.32-macOS-arm64.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 621526103,
+      "copy": "0.5.32/evaluation/linux-0.5.32/Autograde-IDE-0.5.32-linux-x64.tar.gz",
+      "key": "linux-0.5.32",
+      "receipt": ".retired-trial-linux-0.5.32.json",
+      "sha256": "b161fcca960c5eb7bd971f7cc8df0c65780e63fd35e34b87afbdbf0d5f4b2111",
+      "source": "linux-0.5.32/Autograde-IDE-0.5.32-linux-x64.tar.gz",
+      "status": "removed"
+    },
+    {
+      "bytes": 623495277,
+      "copy": "0.5.34/evaluation/0.5.34/Autograde-IDE-0.5.34-macOS-arm64.zip",
+      "key": "mac-0.5.34",
+      "receipt": ".retired-trial-mac-0.5.34.json",
+      "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+      "source": "0.5.34/Autograde IDE.app.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 550774978,
+      "copy": "0.5.34/evaluation/linux-0.5.34/Autograde-IDE-0.5.34-linux-x64.tar.gz",
+      "key": "linux-0.5.34",
+      "receipt": ".retired-trial-linux-0.5.34.json",
+      "sha256": "2925a9f34b694569d91d830ca6c6a6bb418f3c86aa375586ec93df586ad2258a",
+      "source": "0.5.34/linux-0.5.34/Autograde-IDE-0.5.34-linux-x64.tar.gz",
+      "status": "removed"
+    },
+    {
+      "bytes": 623495277,
+      "copy": "rehearsal-r3/0.5.34/Autograde IDE.app.zip",
+      "key": "rehearsal-r3",
+      "receipt": ".retired-trial-rehearsal-r3.json",
+      "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+      "source": "0.5.34/Autograde IDE.app.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 623495277,
+      "copy": "rehearsal-r4/0.5.34/Autograde IDE.app.zip",
+      "key": "rehearsal-r4",
+      "receipt": ".retired-trial-rehearsal-r4.json",
+      "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+      "source": "0.5.34/Autograde IDE.app.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 623495277,
+      "copy": "rehearsal-r7/0.5.34/Autograde IDE.app.zip",
+      "key": "rehearsal-r7",
+      "receipt": ".retired-trial-rehearsal-r7.json",
+      "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+      "source": "0.5.34/Autograde IDE.app.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 623495277,
+      "copy": "rehearsal-r8.6/0.5.34/Autograde IDE.app.zip",
+      "key": "rehearsal-r8.6",
+      "receipt": ".retired-trial-rehearsal-r8.6.json",
+      "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+      "source": "0.5.34/Autograde IDE.app.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 623495277,
+      "copy": "teaching-r91/0.5.34/Autograde IDE.app.zip",
+      "key": "teaching-r91",
+      "receipt": ".retired-trial-teaching-r91.json",
+      "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+      "source": "0.5.34/Autograde IDE.app.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 623495277,
+      "copy": "teaching-r92/0.5.34/Autograde IDE.app.zip",
+      "key": "teaching-r92",
+      "receipt": ".retired-trial-teaching-r92.json",
+      "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+      "source": "0.5.34/Autograde IDE.app.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 615936500,
+      "copy": "teaching-r93/0.5.34/Autograde IDE.app.zip",
+      "key": "teaching-r93",
+      "receipt": ".retired-trial-teaching-r93.json",
+      "sha256": "56ecd9c76a2c8d15bf1ba856c8bd41fb84a412e4fa35558c4739671c92341054",
+      "source": "mac-proof-93/Autograde IDE.app.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 615936500,
+      "copy": "mac-proof-93/0.5.34/Autograde IDE.app.zip",
+      "key": "mac-proof-93",
+      "receipt": ".retired-trial-mac-proof-93.json",
+      "sha256": "56ecd9c76a2c8d15bf1ba856c8bd41fb84a412e4fa35558c4739671c92341054",
+      "source": "mac-proof-93/Autograde IDE.app.zip",
+      "status": "removed"
+    }
+  ]
+}

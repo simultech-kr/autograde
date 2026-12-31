@@ -1,0 +1,35 @@
+{
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "files": {
+    "Autograde-Check-ubuntu-amd64.pyz": "81eb32c8520ed3ccbf8a565c6f07d290ef0dec62c8fe86f94afebe92ead0b1a9",
+    "Autograde-Check-ubuntu-arm64.pyz": "eb9284716e8251c1196a54094ea4084afcfa5cb4431ddefb8df96de6bb05c052",
+    "Autograde-Portal-google.zip": "285d56598852ed42044f7e3f44eecae08fed4c2fb241ef2385d492c8638bfb02",
+    "Autograde-Portal-standard.zip": "4b3ec0e6cf3aa4a34f8faaa216f11e53e1b0837419215363e7c3002aed200e66"
+  },
+  "guide_sha256": "541330989e83ea13e3f4544b9a067a0a8bc3e24bd765aadfed6d2fb6f4e5aada",
+  "images": {
+    "guide-1366.png": "b228bc2bf6273003fcfee42cadc24cbc56ed2c2965458282dea67bcb35d297b0",
+    "guide-390.png": "e9548f424574dff4adbcc76e8e478fc91cf04374c1a65baaf0ad651a95145e9d"
+  },
+  "javascript_enabled": false,
+  "keyboard_navigation": true,
+  "passed": true,
+  "print_checks": 8,
+  "production_approved": false,
+  "release": "d833beb51633",
+  "screen_checks": 96,
+  "selection_combinations": 8,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    640,
+    768,
+    1024,
+    1366
+  ]
+}

@@ -11,4 +11,5 @@ test('PowerShell resolves packaged WSL launcher versions before a nearby checkou
     const output = execFileSync(powershell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File',
       path.join(here, 'windows/LauncherVersionChecks.ps1')], {encoding: 'utf8'});
     assert.match(output, /WSL launcher version checks passed \(19 assertions\)/);
+    assert.match(output, /WSL launcher institution checks passed/);
   });

@@ -1,0 +1,14 @@
+{
+  "browser": "159.0.8154.113",
+  "layouts": 20,
+  "offline": true,
+  "passed": true,
+  "start_sha256": "c703d34c5c7d9fb54e59504ec62c3f04fc82db489a332e8f0d3da8080af84059",
+  "widths": [
+    320,
+    390,
+    768,
+    1120,
+    1440
+  ]
+}

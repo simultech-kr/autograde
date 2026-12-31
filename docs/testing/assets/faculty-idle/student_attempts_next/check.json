@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "scores": [
+    6,
+    10,
+    6
+  ],
+  "previous_best": 10,
+  "reopened_poll_seconds": 1,
+  "feedback_order": [
+    3,
+    2,
+    1
+  ],
+  "score_only": true,
+  "widths": [
+    1280,
+    375
+  ]
+}

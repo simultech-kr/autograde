@@ -1,0 +1,22 @@
+{
+  "chrome": "159.0.8154.113",
+  "client_storage_empty": true,
+  "combined_filters": true,
+  "external_requests": 0,
+  "institution_orders": 0,
+  "layouts": 16,
+  "linked_versions": 3,
+  "old_draft_advice": true,
+  "pagination": true,
+  "passed": true,
+  "production_approved": false,
+  "releases": [
+    "3405e7cc80d5",
+    "3d1ca87cd4ba",
+    "81c570880dc0"
+  ],
+  "scoped_counts": true,
+  "screenshot_sha256": "43e23bb84d826e081b3aa25bebcb8e3c11fbf3ab1f86fb2f06d4406b201321a0",
+  "synthetic_orders": 26,
+  "temporary_removed": true
+}

@@ -1,0 +1,27 @@
+{
+  "passed": 544,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_assisted_guest_diagnostics.py": "df7b0cd8d94e8cc1b941a73aac192b6daf3e7708c8ac83f21a3a2ca63b33e85a",
+    "tests/unit/test_assisted_ubuntu.py": "d52b9572cbdf667b0e94a28696b2d8d87162f1a3311bbc200323a773561e0daa",
+    "tests/unit/test_grade_storage.py": "2b8dd37baa0d73e886fc3fa651b27f121b5c068c151a815024c993cdbda128d8",
+    "tests/unit/test_gradebook_guest.py": "f1c213607b5e8101642c9ae9a086289120684b20328e4b9d367408baa1b7b336",
+    "tests/unit/test_gradebook_ubuntu.py": "b68f196021decbe2f5e446b68ef3e7514d0d34b9d9f9f375ec3915268c41cd00",
+    "tests/unit/test_history_delivery.py": "e415202985f9efe36728e12ff1531e4b6d1d29a2c9451564946f3884b403fdf6",
+    "tests/unit/test_history_desk.py": "0ea83f9d27bf77b6af66e368d6f23b99486dcc2dcc6a12c86113b06e75387137",
+    "tests/unit/test_history_release.py": "780d6e7fb47aec0cdcc0e8dc54120c5c927ee46ef36793c38e5023f76e37a572",
+    "tests/unit/test_history_site.py": "1db4fd82ee76fb9701752bdfb439a7b109ee7122e30bb336aee97c827c3b24db",
+    "tests/unit/test_history_ubuntu.py": "d927fbfbc0232856fbfb19c992b0e46990cc9f2180c35b8523445ef296aec747",
+    "tests/unit/test_operations_history_update.py": "a02ba959c41cf29598d90e25f19299b3640db1d00a0acfb0835fdf945198b819",
+    "tests/unit/test_operations_release.py": "0f0c692230bfdec51091812a6278841b3aa0097fef4a1d9cf46507b431ac5297",
+    "tests/unit/test_qa_storage.py": "c714342cdf2979e4ec150f30826ad7dfdf6df32f19726d974cfdeddee3c02be3",
+    "tests/unit/test_readiness_diagnostics.py": "50e9709b38f1910d99b77f2781a541b6b59b599ac16cebd367945365ea152a03",
+    "tests/unit/test_readiness_ubuntu.py": "ad25691875ff8fcab9fabc9a8a90e65e5226e904d28f397c1ffda22f9ebe68b0",
+    "tests/unit/test_stable_run.py": "3dd643c7284771112e31eb46759594f3f6a79d1540baea5a6d640e8c0f5a4a57",
+    "tests/unit/test_ubuntu_connection_update.py": "7e5eb317f77c2c518ef05e1fd6b8bc9e65890fbf946191f380df6902a5c660b7",
+    "tests/unit/test_verified_builds.py": "39d04e6986a8256bae5b439b86742777e52376871179048403664618dd095c7d",
+    "tests/unit/test_verified_portal_copies.py": "2902b9584baaed869bb67768da8711fdabbf8e0d7033a30cd14a153567d44a35"
+  }
+}

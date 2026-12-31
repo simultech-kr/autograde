@@ -1,0 +1,93 @@
+{
+  "archive_only_compared_assignment_history": false,
+  "bad_digest_rejected": true,
+  "checks": {
+    "assignment_history_compared": true,
+    "assignments": 3,
+    "closure_history_compared": true,
+    "closure_history_source": "installation",
+    "external_digest_checked": true,
+    "identity_history_compared": true,
+    "legacy_roster_omitted": false,
+    "material_objects": 0,
+    "reference_closures": 0,
+    "seat_history_compared": true,
+    "submission_history_compared": true,
+    "submission_receipts": 2
+  },
+  "clean_stops": 2,
+  "closure_only_requires_review": true,
+  "docker": true,
+  "edition": "standard",
+  "elapsed_seconds": 80.8,
+  "external_google_account_tested": false,
+  "google_imports_checked": false,
+  "grader": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "loopback": true,
+  "manifest_sha256": "99cf93b8cd44e3440a16e9f6003ad66a146298304124de303ae25131921adfc5",
+  "mfa_login_after_restore": true,
+  "missing_and_invalid_review_rejected": true,
+  "modified": true,
+  "ok": true,
+  "platform": "darwin",
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best_after_recovery": 100,
+  "production_approved": false,
+  "release": "portal-trial-1134fe3d9aa6",
+  "release_id": "classroom-f6c9af0f4eef8860",
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "same_path_fresh_install": true,
+  "second_restore_rejected": true,
+  "sha256": "1134fe3d9aa662795943a47bfca6edfbe95e9067460bc92c3c32b66a0ac14217",
+  "synthetic": true,
+  "wheel_sha256": "d61ff7a7a47c1663e0aa7ad5d4d93143e072b23860e7acbf3daa790cdb981861"
+}

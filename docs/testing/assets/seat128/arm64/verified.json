@@ -1,0 +1,9 @@
+{
+  "base_disks_removed": true,
+  "passed": true,
+  "production_approved": false,
+  "receipt_sha256": "67357f18a8e0c0e6bd8439b270231138f6dc9061494101eab1d44a4f25300226",
+  "release": "43753621c90a",
+  "synthetic": true,
+  "temporary_file_bytes": 34841205780
+}

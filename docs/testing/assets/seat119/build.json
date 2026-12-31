@@ -1,0 +1,12 @@
+{
+  "artifacts": {
+    "google": "2d017d0771a0266a42f29032577e4ad4103e81061bb61c1c79dbe16b58fac337",
+    "standard": "0c7ec93d7a23614c9e7f42eff0655939b06ae579b1b8acb2daf31268b8a967cc"
+  },
+  "inputs_sha256": "b39746ed56c41e1edcd09da43dcb2d0a304b007d675d34c0daf662cbad348585",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "source_commit": "08ca712571a036d0ac16b06d9bd3724ca4dbce2a",
+  "temporary_file_bytes": 32015942
+}

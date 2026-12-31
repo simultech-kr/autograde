@@ -1,0 +1,12 @@
+{
+  "classroom_manifest": "bcc55a7072bbe29ac8a5dd570bdc00ff1e4a04f9379b2d81e69e311b1ae2ce35",
+  "delivery_manifest": "782cde951d0ea55686c7ea7c6ed38358cde2ca61652edbe4007bdd4982416ab1",
+  "handover": "3102d0a2edd4606260f8cda3e6de4fb54850f6ff7ad69f25d30c51590a121cbd",
+  "intake_sha256": "78585269390fead1eedfb9d0991b1ee2598e33fc7554917f06216d794445d39a",
+  "operations": "06f7b32cce789a95bbd1651b842c15c6b9de1149031097407afcff8b6c10468f",
+  "orders_created": 0,
+  "preflight": "53d95b22ed195e3e8a66f908b93912c092dac7c41e9bb7f6fd25d735154730a8",
+  "production_approved": false,
+  "readiness": "8a44d50ffbfc97482ebe51a78efff977228985c4de5ee4ef3474e8b6b8d033c3",
+  "release": "2dd0e0b5835f"
+}

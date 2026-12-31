@@ -1,0 +1,15 @@
+{
+  "guest_started_by_unit_tests": false,
+  "modules": [
+    "fresh_x86_profile",
+    "fresh_amd64",
+    "receipt_amd64",
+    "fresh_arm64",
+    "x86_fixtures"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 38023985,
+  "tests": 103
+}

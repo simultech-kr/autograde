@@ -1,0 +1,12 @@
+{
+  "candidate_sha256": "e166be4968b0e5ac1377971f05908e39e38b4ab4f6e3e0bc3ac913788a2dc3f5",
+  "inputs_sha256": "b82024b9188113be9c1f9472ccfe07b7bc660851b0afb48b416c42b7979f7a7b",
+  "installers": {
+    "google": "b20b5f394b123c66c0ed69305ce8edd9f2415985c0f27e3b22eb3d8d16157609",
+    "standard": "2fde7db2753eba86f8e73b9b03e2fd3ba4291a14ada8b5ca8e5cf2256f33123e"
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "source_commit": "9a549d05e727befb1888c6d068a7750d61efe7d8"
+}

@@ -1,0 +1,17 @@
+{
+  "identical_builds": 2,
+  "outputs": {
+    "Autograde-Portal-google.zip": "ae08b7d55207986255f41b52b99a8f57080d76cfde58c21c2f49d81cf23a7cd1",
+    "Autograde-Portal-standard.zip": "2b8a6d959165c07b1c8ab9201f91dcc325890f9ebc2a2fa265a91b4bd13c8a2b",
+    "START.html": "3980f9ae7cb089964ff0ba2f5aed97e28c41a6a54ff8ef154510284618102eae",
+    "release.json": "9c946deca27903c5a3622fab594e492ad7f8022fa70976640498ed05fd8b82eb"
+  },
+  "production_approved": false,
+  "release": "575f6dc0dd68705fce65161f9aefc9c8f3161a41",
+  "source": {
+    "inputs.json": "0fc5ec43432afc4c97b37b6251fd40858048ce400c123b398140ef6d8f438b62",
+    "server.bundle": "3b287a085a13b3ec830f832da3d2a51d87ed077ff6f66f0e18db6fc19c612b5d",
+    "source.json": "4a3df18dd0ed828839c3b616b5982d0ddd7aabc0759bf95f25de37cf373a750c"
+  },
+  "verified": true
+}

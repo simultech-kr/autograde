@@ -1,0 +1,47 @@
+{
+  "added": [
+    "src/autograde/instructor_account_history.py"
+  ],
+  "changed": [
+    "scripts/deploy/deploy.py",
+    "src/autograde/instructor_account_web.py",
+    "src/autograde/instructor_navigation.py",
+    "src/autograde/instructor_sessions.py",
+    "src/autograde/operations_portal.py",
+    "src/autograde/platform_http.py"
+  ],
+  "checkout_checked": true,
+  "local_documents": [
+    "README.md",
+    "web/README.md"
+  ],
+  "prior_release": "R10.49.54",
+  "production_approved": false,
+  "release": "R10.49.55",
+  "results": {
+    "google": {
+      "identical_archive": true,
+      "previous_sha256": "48d657ee944063c94b3ae0b94b79dbe9cad3c83c9c72d30b38892f27b32c9556",
+      "server_sha256": "b68986840bcd561111d700bb2e0734a35d037d1574bbf6b1225118921e0c265e",
+      "source_files": 434,
+      "verified_local_links": 36,
+      "wheel_sha256": "85384c7356c166057a22510a68eaa289e5a020784a188868fd610fe15571e7dd"
+    },
+    "standard": {
+      "identical_archive": true,
+      "previous_sha256": "dcb68cf6a04ab177af70b7649921e740ed7e07855e53b67e406c04fbf0e223c9",
+      "server_sha256": "e642de1a92ba669431bd4fa556ac0fe7256bf9f2238fab655743e92491eed6fb",
+      "source_files": 434,
+      "verified_local_links": 33,
+      "wheel_sha256": "85384c7356c166057a22510a68eaa289e5a020784a188868fd610fe15571e7dd"
+    }
+  },
+  "reused_lab": true,
+  "reused_metadata": false,
+  "unchanged_wheel": false,
+  "updated_guides": [
+    "START-HERE.md",
+    "source/docs/operations/instructor-personal-auth.md"
+  ],
+  "verified_checkout_files": 431
+}

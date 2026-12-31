@@ -1,0 +1,98 @@
+{
+  "commits": {
+    "R10.49.41": "f926081448a00f0cbda8e269d08d395d3d5870e4",
+    "R10.49.42": "762da9f8e4fc905f94c7d3b5e1f068d3fd496489",
+    "R10.49.43": "d636b448a5c1dd5e577e3cef0f905370b5b05377",
+    "R10.49.44": "75481c712df20cd7190760e8632219058eab9404"
+  },
+  "sha256": "6d8e68b56bc1086fd339d8d32b6363f23624b1ca349980911ca0b0772c67fa62",
+  "synthetic": true,
+  "production_approved": false,
+  "archive_bytes": 2431234,
+  "refs_only": [
+    "main",
+    "R10.49.41",
+    "R10.49.42",
+    "R10.49.43",
+    "R10.49.44"
+  ],
+  "remotes": [],
+  "clean": true,
+  "sources": {
+    "R10.49.41": {
+      "count": 458,
+      "tree": "d6621d037e3d390797a80ccb644cdedeefdecc73",
+      "parents": []
+    },
+    "R10.49.42": {
+      "count": 458,
+      "tree": "4eeb2d4181f1799065dcd4670b2700547bce8c5a",
+      "parents": [
+        "f926081448a00f0cbda8e269d08d395d3d5870e4"
+      ]
+    },
+    "R10.49.43": {
+      "count": 458,
+      "tree": "567627b66ee3b8357557122860a37b66acf17e41",
+      "parents": [
+        "762da9f8e4fc905f94c7d3b5e1f068d3fd496489"
+      ],
+      "changes": [
+        "src/autograde/instructor_import_browser.py",
+        "src/autograde/instructor_term_import.py",
+        "src/autograde/instructor_term_import_browser.py",
+        "src/autograde/instructor_web.py",
+        "src/autograde/python_term_archive.py",
+        "src/autograde/python_term_import.py"
+      ],
+      "archives": {
+        "standard": {
+          "archive_sha256": "9974ee2fc3bd65bd54972d3a6e2d6b1fc75f90d974c2d085c2cc96018c3767b0",
+          "matched": 422,
+          "mismatches": 0
+        },
+        "google": {
+          "archive_sha256": "933ddca433d46e0d9e68a29c39dc9c2595f034c8e6c14ad772b0329249cc16b5",
+          "matched": 422,
+          "mismatches": 0
+        }
+      }
+    },
+    "R10.49.44": {
+      "count": 461,
+      "tree": "3f0eec26623f4a34b70fb864f1586490d022fc52",
+      "parents": [
+        "d636b448a5c1dd5e577e3cef0f905370b5b05377"
+      ],
+      "changes": [
+        "examples/python-workshop/build_kit.py",
+        "pyproject.toml",
+        "scripts/deploy/deploy.py",
+        "src/autograde/instructor_score_picker.py",
+        "src/autograde/instructor_term_import.py",
+        "src/autograde/instructor_term_import_browser.py",
+        "src/autograde/instructor_upload.py",
+        "src/autograde/instructor_web.py",
+        "src/autograde/python_score_catalog.py",
+        "src/autograde/python_term_import.py",
+        "src/autograde/workshops/python_score_catalog.json"
+      ],
+      "archives": {
+        "standard": {
+          "archive_sha256": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b",
+          "matched": 425,
+          "mismatches": 0
+        },
+        "google": {
+          "archive_sha256": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+          "matched": 425,
+          "mismatches": 0
+        }
+      }
+    }
+  },
+  "scripts": {
+    "quiz_source_history.py": "38c31073a5fda9c5b4782d859e7649cfb6df12eef5ab1233800b50265225bdc9",
+    "python_trial_history.py": "858e0655510c5385e5c72da3729525e694312c3ee1552048ebc7c61fc09b461f"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "edition": "standard",
+  "fresh_attempt_passed": true,
+  "fresh_attempt_record": "standard.json",
+  "installer_sha256": "23843d5a51d6d2d2da0275287da89a7b17ffbac95cf64fa5bc3893ce18d13623",
+  "no_report_template": true,
+  "original_attempt_passed": false,
+  "problem": "missing_optional_report_field",
+  "production_approved": false,
+  "receipt_count": 1,
+  "regular_file_bytes": 685525670,
+  "release": "e27cbae6b282",
+  "removed_files": true,
+  "retained_empty_directories": 4,
+  "retry_count": 1,
+  "score": 100,
+  "separate_offline_comparison": true,
+  "stage": "backup_comparison",
+  "synthetic": true,
+  "tool_sha256": "838424720bca3d424a784843428c0dda10c83a4a04ab2ba76b925935fb7e3c12"
+}

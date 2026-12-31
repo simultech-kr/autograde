@@ -1,0 +1,23 @@
+{
+  "capacity_bytes": null,
+  "case_tmpfs": true,
+  "container_metadata_observed": 445,
+  "data_device": "253:0",
+  "data_fs": "ext4",
+  "disk_device": "253:0",
+  "docker_root_bytes": 212406272,
+  "docker_version": "29.1.3",
+  "image_config_and_layer_bytes": 45093782,
+  "image_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "image_verified": true,
+  "index": 1,
+  "name": "01-disk",
+  "request_read_only_on_disk": true,
+  "root_read_only_overlay": true,
+  "service_database_on_disk": true,
+  "snapshots": 4,
+  "snapshotter": "overlayfs",
+  "tmpfs_free_bytes": null,
+  "vda_write_ms": 457629,
+  "vda_written_bytes": 2826043392
+}

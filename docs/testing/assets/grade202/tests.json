@@ -1,0 +1,17 @@
+{
+  "passed": 290,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_history_site.py": "1db4fd82ee76fb9701752bdfb439a7b109ee7122e30bb336aee97c827c3b24db",
+    "tests/unit/test_inspection_cli.py": "21dc64f94c6bde48b514732f35a9f63b4d42ef112fd251ceb8a0891697e1f36c",
+    "tests/unit/test_inspection_desk.py": "58c17fdb2fd35ea37db44f7edd4e66d70ba8acde2c564375a8fb67559842d8c6",
+    "tests/unit/test_inspection_routes.py": "bea8d92a6b633340a840c853f26a6f8e763117d220e022894ab00d1d34c17b89",
+    "tests/unit/test_installed_pack.py": "466482585e0895ae6b0559f948062c9b9353bc683b121f97d15fbc39c4cdd9f3",
+    "tests/unit/test_offline_order.py": "37285fc6dc580d45a23953ea3f2a82d69782570e301001deb6fc0defc6f25a6a",
+    "tests/unit/test_opening_desk.py": "1a3ca1f4f401ba900a494d9575ddb47c365b3243d3847e0ea42c3a574a7809e5",
+    "tests/unit/test_opening_readiness.py": "e83a903a8b928d333c52093efc54614216544a4a3666c73785e9d6f05e886a4a",
+    "tests/unit/test_portal_health_engine.py": "b515af2cfc6dd2ce9fe384119036a659f363cbbab57f83a432381992beb1edbf"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "actions_on_original_files": 0,
+  "cases": 6,
+  "eligible_bytes": 346049705,
+  "fixture_tests_passed": 33,
+  "source_sha256": {
+    "scripts/maintenance/teaching_kit_copies.py": "0907afa53ec78ea54ebfbcee558f1c936844cbc7ec437e7c0a1ac526682b4f89",
+    "tests/unit/test_teaching_kit_copies.py": "6fee7d5e1b027086563d4b79a9403eba836a61c69ff874ca230b19089455ec00"
+  }
+}

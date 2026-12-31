@@ -12,10 +12,33 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import expect, sync_playwright
 
 WIDTHS = (1366, 768, 375, 320)
+DASHBOARD = "R10.49.13"
+SEAT = "R10.49.14"
+BATCH = "R10.49.15"
+FOLLOWUP = "R10.49.16"
+GUIDED = "R10.49.17"
+MAINTENANCE = "R10.49.18"
+LEARNER = "R10.49.20"
+INPUT_CHECKS = (GUIDED, MAINTENANCE, LEARNER)
+SEAT_CHECKS = (SEAT, BATCH, FOLLOWUP, *INPUT_CHECKS)
+GUIDANCE = (DASHBOARD, *SEAT_CHECKS)
+WITH_NOTICES = ("R10.49.10", "R10.49.11", *GUIDANCE)
+VERSIONS = ("R10.49.7", "R10.49.9", *WITH_NOTICES)
+DECIMAL = tuple(v for v in VERSIONS if v not in ("R10.49.7", LEARNER))
 
 
-def run(teacher, pictures, station_report=None, renewed=None):
+def run(teacher, pictures, station_report=None, renewed=None, release="R10.46"):
     teacher = teacher.resolve(strict=True)
+    additional = {
+        DASHBOARD: ("installation", "feedback"),
+        SEAT: ("installation", "feedback", "tabs"),
+        BATCH: ("installation", "batch", "feedback", "tabs"),
+        FOLLOWUP: ("installation", "batch", "feedback", "followup", "tabs"),
+        GUIDED: ("installation", "batch", "compare", "feedback", "version", "followup", "tabs"),
+        MAINTENANCE: ("installation", "batch", "compare", "feedback", "version", "followup", "tabs"),
+        LEARNER: ("installation", "copycheck", "batch", "compare", "feedback", "version", "followup", "tabs"),
+    }.get(release, ())
+    task_count = 6 + len(additional)
     pictures.mkdir(parents=True, exist_ok=False)
     issues = []
     with TemporaryDirectory() as temp, sync_playwright() as p, p.chromium.launch(channel="chrome") as browser:
@@ -49,7 +72,17 @@ def run(teacher, pictures, station_report=None, renewed=None):
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (name, width)
                 assert page.evaluate("!document.querySelector('iframe') && !localStorage.length && !sessionStorage.length")
                 if width in (1366, 320):
-                    page.screenshot(path=pictures / f"{name}-{width}.png", full_page=True)
+                    # A tiled full-page capture can repeat the first viewport
+                    # on Chrome. Capture the whole document in one frame.
+                    # The setup panel's clamped 5vh margin can grow on resize.
+                    for _ in range(4):
+                        height = page.evaluate("document.documentElement.scrollHeight")
+                        if height <= page.viewport_size["height"]:
+                            break
+                        assert height <= 8192
+                        page.set_viewport_size({"width": width, "height": height})
+                    assert page.evaluate("document.documentElement.scrollHeight <= innerHeight")
+                    page.screenshot(path=pictures / f"{name}-{width}.png")
             page.set_viewport_size({"width": 1366, "height": 840})
             assert not page.context.cookies()
 
@@ -65,7 +98,11 @@ def run(teacher, pictures, station_report=None, renewed=None):
         expect(room.locator("#setup")).to_be_visible()
         bound = room.locator("#request").count() == 1
         if bound:
-            expect(room.locator("footer")).to_contain_text("R10.46")
+            expect(room.locator("footer")).to_contain_text(release)
+        if release in VERSIONS:
+            assert bound
+            expect(room.locator("#network")).to_contain_text(f"Autograde-Field-{release}.zip")
+            expect(room.locator("#setup")).to_contain_text("자전거 요금 예제 3개")
         if renewed:
             assert station_report and bound
         downloads = []
@@ -92,6 +129,12 @@ def run(teacher, pictures, station_report=None, renewed=None):
         desk = save(room, "#download", "desk.html")
         assert b"@@ROOM@@" not in desk.read_bytes()
         seat = open_local(desk)
+        if release in WITH_NOTICES:
+            for current in (room, seat):
+                current.locator("#notices > summary").click()
+                expect(current.locator("#notices pre")).to_have_count(14)
+                current.locator("#notices > summary").click()
+            assert room.locator("#notices pre").all_text_contents() == seat.locator("#notices pre").all_text_contents()
         seat.locator("#seat").fill("31")
         seat.locator("#run").click()
         expect(seat.locator("#seat-error")).to_contain_text("30")
@@ -161,6 +204,15 @@ def run(teacher, pictures, station_report=None, renewed=None):
         expect(room.locator("#failed")).to_have_text("0")
         expect(room.locator("#passed")).to_have_text("26")
         room.locator("#task-view").click()
+        if release == LEARNER:
+            controls = room.locator("#questions select").evaluate_all("(rows)=>rows.map(row=>row.id)")
+            assert controls == ["installation", "publish", "login", "copycheck", "submit", "batch",
+                                "compare", "feedback", "version", "followup", "tabs", "turnover",
+                                "reconcile", "restore"], controls
+            assert room.evaluate("""() => {
+              const ids = Array.from(document.querySelectorAll("[id]"), el => el.id);
+              return new Set(ids).size === ids.length;
+            }""")
         room.locator("#login").select_option("helped")
         room.locator("#publish").select_option("solo")
         room.locator("#restore").select_option("blocked")
@@ -168,13 +220,19 @@ def run(teacher, pictures, station_report=None, renewed=None):
         snapshot(room, "observations")
         room.emulate_media(media="print")
         expect(room.locator("#map button:visible")).to_have_count(30)
-        expect(room.locator("#questions select:visible")).to_have_count(6)
+        expect(room.locator("#questions select:visible")).to_have_count(task_count)
         expect(room.locator("#network")).to_be_visible()
         expect(room.locator("#pending")).to_contain_text("2번 좌석")
         room.emulate_media(media="screen")
         record = save(room, "#save", "record.json")
         state = json.loads(record.read_bytes())
-        assert state["schema"] == ("autograde.field.v3" if bound else "autograde.field.v2")
+        schema = {"R10.49.7": "autograde.field.v4", "R10.49.9": "autograde.field.v5",
+                  "R10.49.10": "autograde.field.v6", "R10.49.11": "autograde.field.v7",
+                  DASHBOARD: "autograde.field.v8", SEAT: "autograde.field.v9",
+                  BATCH: "autograde.field.v10", FOLLOWUP: "autograde.field.v11",
+                  GUIDED: "autograde.field.v12", MAINTENANCE: "autograde.field.v13",
+                  LEARNER: "autograde.field.v14"}.get(release, "autograde.field.v3")
+        assert state["schema"] == (schema if bound else "autograde.field.v2")
         assert len(state["reports"]) == 27 and not state["production_approved"]
         assert state["reports"][2] == json.loads(retry.read_bytes())
         room.locator("#proof").set_input_files(good)
@@ -184,6 +242,20 @@ def run(teacher, pictures, station_report=None, renewed=None):
         room.context.close()
 
         restored = open_local(teacher)
+        if release in GUIDANCE:
+            for key in additional:
+                missing = dict(state["observations"])
+                assert missing.pop(key) == "unseen"
+                restored.locator("#record").set_input_files(blob(key, dict(state, observations=missing)))
+                expect(restored.locator("#error")).to_contain_text("열 수 없습니다")
+                expect(restored.locator("#live")).to_be_hidden()
+            previous = {DASHBOARD: "autograde.field.v7", SEAT: "autograde.field.v8",
+                        BATCH: "autograde.field.v9", FOLLOWUP: "autograde.field.v10",
+                        GUIDED: "autograde.field.v11", MAINTENANCE: "autograde.field.v12",
+                        LEARNER: "autograde.field.v13"}[release]
+            restored.locator("#record").set_input_files(blob("old", dict(state, schema=previous)))
+            expect(restored.locator("#error")).to_contain_text("열 수 없습니다")
+            expect(restored.locator("#live")).to_be_hidden()
         restored.locator("#record").set_input_files(blob("forged",dict(state,production_approved=True)))
         expect(restored.locator("#error")).to_contain_text("열 수 없습니다")
         restored.locator("#record").set_input_files(record)
@@ -209,6 +281,8 @@ def run(teacher, pictures, station_report=None, renewed=None):
         locked = open_local(teacher, advance)
         locked.locator("#record").set_input_files(record)
         expect(locked.locator("#expired")).to_be_visible()
+        if release == LEARNER:
+            expect(locked.locator("#copycheck")).to_be_disabled()
         for key in ("download","import","login","import-network"):
             expect(locked.locator("#"+key)).to_be_disabled()
         locked.context.close()
@@ -225,7 +299,7 @@ def run(teacher, pictures, station_report=None, renewed=None):
         reports = [blob(str(i),dict(result,seat=i,room=batch["id"],checked=batch["created"])) for i in range(1,121)]
         feed(full, reports, "새 결과 120건")
         expect(full.locator("#passed")).to_have_text("120")
-        expect(full.locator("#manual-count")).to_have_text("독립 수행 0/6")
+        expect(full.locator("#manual-count")).to_have_text(f"독립 수행 0/{task_count}")
         bulk = save(full, "#save", "bulk.json")
         assert len(json.loads(bulk.read_bytes())["reports"]) == 120
         expect(full.locator("#decision")).to_contain_text("학교망 점검 결과가 없습니다")
@@ -257,7 +331,7 @@ def run(teacher, pictures, station_report=None, renewed=None):
         if bound:
             room_id = original.get("room", "1234567890abcdef")
             assert re.fullmatch("[0-9a-f]{16}", room_id)
-            warning.update(schema="autograde.station.v2", portal_release="R10.46", room=room_id)
+            warning.update(schema="autograde.station.v2", portal_release=release, room=room_id)
         if station_report:
             assert original == dict(warning, checked_at=original["checked_at"])
             warning = original
@@ -278,6 +352,7 @@ def run(teacher, pictures, station_report=None, renewed=None):
         if bound:
             assert group["id"] == room_id
             instructions = save(linked, "#request", "request.txt").read_text(encoding="utf-8-sig")
+            assert release in instructions
             linked.locator("#instructions summary").click()
             for key in ("browser", "routes"):
                 cmd = linked.locator("#" + key + "-command").inner_text()
@@ -295,29 +370,109 @@ def run(teacher, pictures, station_report=None, renewed=None):
         expect(linked.locator("#login")).to_have_value("unseen")
         snapshot(linked,"network")
         linked.locator("#task-view").click()
+        if release == "R10.49.7":
+            expect(linked.locator("#tasks")).to_contain_text("최신 100점과 이전 최고 70점")
+            expect(linked.locator("#tasks")).to_contain_text("최신 70점과 최고 100점")
+        if release in DECIMAL:
+            expect(linked.locator("#tasks")).to_contain_text("Decimal 문제의 정답 100점과 예시 오답 30점")
+            expect(linked.locator("#tasks")).to_contain_text("30 → 100 → 30점")
+            expect(linked.locator("#tasks")).to_contain_text("최신 30점과 최고 100점")
+        if release == LEARNER:
+            tasks = linked.locator("#tasks")
+            for key, checks in (
+                ("publish", ("Instructor.zip", "캠퍼스 자전거", "정답 100점", "검증용 오답 0점", "공개 예제 3개")),
+                ("copycheck", ("30분 이하는 0원", "500원", "최대 3,000원", "나머지를 버리세요",
+                               "Ctrl+S", "파일 확인했어요", "취소", "다시 저장", "main.py", "0건")),
+                ("submit", ("접수번호", "60점")),
+                ("version", ("버전 2", "최신 점수 100점", "이전 최고 60점")),
+                ("followup", ("60 → 100 → 60점", "이전 최고 100점")),
+                ("reconcile", ("최신 60점과 최고 100점", "CSV")),
+            ):
+                for phrase in checks:
+                    expect(linked.locator(f"#{key}-help")).to_contain_text(phrase)
+            for stale in ("Decimal", "정밀도", "30점", "0.33", "0.67"):
+                expect(tasks).not_to_contain_text(stale)
+            linked.locator("#copycheck").select_option("blocked")
+            expect(linked.locator("#priority")).to_have_attribute("data-kind", "urgent")
+            linked.locator("#next").click()
+            expect(linked.locator("#copycheck")).to_be_focused()
+            linked.locator("#copycheck").select_option("solo")
+        if release in GUIDANCE:
+            expect(linked.locator("#feedback-help")).to_contain_text("피드백 확인 대기")
+            expect(linked.locator("#installation-help")).to_contain_text("작업자 4개")
+            expect(linked.locator("#installation-help")).to_contain_text(release)
+            expect(linked.locator("#turnover-help")).to_contain_text("탭만 닫으면")
+        if release == MAINTENANCE:
+            for expected in ("R10.49.18-standard", "R10.49.18-google", "이전 판의 ZIP"):
+                expect(linked.locator("#installation-help")).to_contain_text(expected)
+        if release in (BATCH, FOLLOWUP, *INPUT_CHECKS):
+            for step in ("공통 피드백 작성", "A·B만 선택", "미리보기", "2명에게 공개", "C에게는 보이지"):
+                expect(linked.locator("#batch-help")).to_contain_text(step)
+            expect(linked.locator("#feedback-help")).to_contain_text("B만 남는지")
+            linked.locator("#batch").select_option("blocked")
+            expect(linked.locator("#priority")).to_have_attribute("data-kind", "urgent")
+            linked.locator("#next").click()
+            expect(linked.locator("#batch")).to_be_focused()
+        if release in INPUT_CHECKS:
+            pair = ("40분", "41분", "40, 41", "모두 500") if release == LEARNER else ("0.33", "0.67")
+            feedback = (("500과 1000", "60 → 100점") if release == LEARNER
+                        else ("0.6666666666666666666666666667",))
+            for key, checks in (
+                ("compare", ("버전 1", "교수자 피드백 보기", "입력 비교", *pair, "공식 제출은 1건")),
+                ("feedback", ("확인했어요", *feedback, "제출 전 확인하기")),
+                ("version", ("복습하러 가기", "버전 1의 피드백이 보이면 실패", "공식 제출 이력", "공식 제출 2건")),
+            ):
+                for step in checks:
+                    expect(linked.locator(f"#{key}-help")).to_contain_text(step)
+        if release in (FOLLOWUP, *INPUT_CHECKS):
+            omitted = "C는 없어야" if release == LEARNER else "C는 목록에 없는지"
+            for step in ("피드백 이후 변화", "재제출 대기", "코드 비교", omitted):
+                expect(linked.locator("#feedback-help")).to_contain_text(step)
+            waiting = "B만 남는지" if release == LEARNER else "B만 남아야"
+            for step in ("확인 응답 없음", waiting, "점검 필요", "#1과 #3", "점수 유지"):
+                expect(linked.locator("#followup-help")).to_contain_text(step)
+            linked.locator("#batch").select_option("solo")
+            linked.locator("#followup").select_option("blocked")
+            expect(linked.locator("#priority")).to_have_attribute("data-kind", "urgent")
+            linked.locator("#next").click()
+            expect(linked.locator("#followup")).to_be_focused()
+        if release in SEAT_CHECKS:
+            for step in ("다른 탭의 미제출 답안 경고", "계속 작업하기", "다른 탭의 작업도 지우고 로그아웃", "자동 제출"):
+                expect(linked.locator("#tabs-help")).to_contain_text(step)
+            expect(linked.locator("#turnover-help")).to_contain_text("정리 완료")
+            expect(linked.locator("#turnover-help")).to_contain_text("학생 B")
+            linked.locator("#tabs").select_option("blocked")
+            expect(linked.locator("#decision")).to_contain_text("두 탭의 로그아웃")
+            expect(linked.locator("#priority")).to_have_attribute("data-kind", "urgent")
+            linked.locator("#next").click()
+            expect(linked.locator("#tabs")).to_be_focused()
         for control in linked.locator("#questions select").all():
             control.select_option("blocked")
-        expect(linked.locator("#manual-count")).to_have_text("실패 6건")
+        expect(linked.locator("#manual-count")).to_have_text(f"실패 {task_count}건")
         expect(linked.locator("#decision")).to_contain_text("좌석 교대")
         expect(linked.locator("#priority")).to_have_attribute("data-kind","urgent")
         linked.emulate_media(media="print")
         expect(linked.locator("#network-title")).to_be_visible()
         expect(linked.locator("#network-title")).to_have_text("인증서 경고")
-        expect(linked.locator("#questions select:visible")).to_have_count(6)
+        expect(linked.locator("#questions select:visible")).to_have_count(task_count)
         linked.emulate_media(media="screen")
         proof = save(linked, "#save", "proof.json")
         proof_data = json.loads(proof.read_bytes())
         assert proof_data["network"] == warning
+        if release == LEARNER:
+            assert proof_data["observations"]["copycheck"] == "blocked"
         linked.context.close()
 
         linked = open_local(teacher,at_run)
         linked.locator("#record").set_input_files(proof)
         expect(linked.locator("#network-count")).to_have_text("인증서 경고")
+        if release == LEARNER:
+            expect(linked.locator("#copycheck")).to_have_value("blocked")
         linked.locator("#next").click()
         expect(linked.locator("#turnover")).to_be_focused()
         for control in linked.locator("#questions select").all():
             control.select_option("solo")
-        expect(linked.locator("#manual-count")).to_have_text("독립 수행 6/6")
+        expect(linked.locator("#manual-count")).to_have_text(f"독립 수행 {task_count}/{task_count}")
         expect(linked.locator("#priority")).to_have_attribute("data-kind","hold")
         linked.locator("#network-view").click()
         def apply(report, text):
@@ -327,6 +482,25 @@ def run(teacher, pictures, station_report=None, renewed=None):
         if bound:
             apply(dict(warning, room=state["room"]["id"]), "다른 회차")
             apply(dict(warning, portal_release="R10.34"), "가져오지 못했습니다")
+            if release in VERSIONS:
+                apply(dict(warning, portal_release="R10.46"), "가져오지 못했습니다")
+            if release in DECIMAL or release == LEARNER:
+                apply(dict(warning, portal_release="R10.49.7"), "가져오지 못했습니다")
+            if release in GUIDANCE:
+                apply(dict(warning, portal_release="R10.49.11"), "가져오지 못했습니다")
+            if release in SEAT_CHECKS:
+                apply(dict(warning, portal_release=DASHBOARD), "가져오지 못했습니다")
+            if release in (BATCH, FOLLOWUP, *INPUT_CHECKS):
+                apply(dict(warning, portal_release=SEAT), "가져오지 못했습니다")
+            if release in (FOLLOWUP, *INPUT_CHECKS):
+                apply(dict(warning, portal_release=BATCH), "가져오지 못했습니다")
+            if release in INPUT_CHECKS:
+                apply(dict(warning, portal_release=FOLLOWUP), "가져오지 못했습니다")
+            if release in (MAINTENANCE, LEARNER):
+                apply(dict(warning, portal_release=GUIDED), "가져오지 못했습니다")
+            if release == LEARNER:
+                for prior in (MAINTENANCE, "R10.49.19"):
+                    apply(dict(warning, portal_release=prior), "가져오지 못했습니다")
             apply(dict(warning, schema="autograde.station.v1"), "가져오지 못했습니다")
             expect(linked.locator("#network-count")).to_have_text("인증서 경고")
             mismatch = open_local(teacher, at_run)
@@ -359,6 +533,17 @@ def run(teacher, pictures, station_report=None, renewed=None):
         apply(dict(warning, ok=True, checked_at=later(3), checks=dict(base_checks, python_browser="ok")), "반영")
         expect(linked.locator("#priority")).to_have_attribute("data-kind","ok")
         linked.locator("#task-view").click()
+        if release in GUIDANCE:
+            expect(linked.locator("#reason")).to_contain_text("실습실 연결 1건")
+            for key in additional:
+                linked.locator("#" + key).select_option("unseen")
+                expect(linked.locator("#priority")).to_have_attribute("data-kind", "guide")
+                linked.locator("#next").click()
+                expect(linked.locator("#" + key)).to_be_focused()
+                linked.locator("#" + key).select_option("blocked")
+                expect(linked.locator("#priority")).to_have_attribute("data-kind", "urgent")
+                linked.locator("#" + key).select_option("solo")
+                expect(linked.locator("#priority")).to_have_attribute("data-kind", "ok")
         linked.locator("#publish").select_option("helped")
         expect(linked.locator("#priority")).to_have_attribute("data-kind","hold")
         expect(linked.locator("#manual-count")).to_have_text("도움 후 수행 1건")
@@ -405,13 +590,16 @@ def run(teacher, pictures, station_report=None, renewed=None):
                            "unknown_fields","wrong_room","save_check","restore","expiry",
                            "tamper","observations","print","bulk_import","legacy","persistent_conflict",
                            "certificate_warning","routes_only","network_conflict","turnover",
-                           "all_blocked","browser_probe","guided_action","private_fields","instructor_probe"])
+                           "all_blocked","browser_probe","guided_action","private_fields","instructor_probe"]
+                    + (["copycheck_observation", "bicycle_worksheet", "previous_best_prompt"]
+                       if release == LEARNER else []))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("teacher", type=Path)
     parser.add_argument("pictures", type=Path)
+    parser.add_argument("--release", choices=("R10.46", *VERSIONS), default="R10.46")
     parser.add_argument("--station-report", type=Path, help="Station output from the synthetic TLS rehearsal")
     parser.add_argument("--renewed", type=Path, help="Station output after the test certificate rotation")
     print(json.dumps(run(**vars(parser.parse_args()))))

@@ -1,0 +1,49 @@
+{
+  "entries": [
+    {
+      "empty_directories": 4,
+      "files_left": 0,
+      "label": "first-standard",
+      "logical_bytes": 1235828125
+    },
+    {
+      "empty_directories": 4,
+      "files_left": 0,
+      "label": "google",
+      "logical_bytes": 1250718689
+    },
+    {
+      "empty_directories": 4,
+      "files_left": 0,
+      "label": "standard",
+      "logical_bytes": 1235996171
+    },
+    {
+      "empty_directories": 4,
+      "files_left": 0,
+      "label": "superseded-counter-check",
+      "logical_bytes": 1235455292
+    },
+    {
+      "empty_directories": 0,
+      "files_left": 0,
+      "label": "reference.pyz",
+      "logical_bytes": 164088
+    },
+    {
+      "empty_directories": 0,
+      "files_left": 0,
+      "label": "work.pyz",
+      "logical_bytes": 164823
+    },
+    {
+      "empty_directories": 0,
+      "files_left": 0,
+      "label": "seats.pyz",
+      "logical_bytes": 165068
+    }
+  ],
+  "logical_bytes": 4958492256,
+  "production_approved": false,
+  "synthetic": true
+}

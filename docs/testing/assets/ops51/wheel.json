@@ -1,0 +1,77 @@
+{
+  "editions": {
+    "google": {
+      "coverage": [
+        "missing",
+        "current",
+        "closure_changed",
+        "current",
+        "restored",
+        "current"
+      ],
+      "google": true,
+      "offline_bundle_sha256": "0499cd2cfc02a2400d42e6fdd865e03d9470fe13f054a819c91651b7f657856a",
+      "qa_cases_passed": 52,
+      "server_lock_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+      "sources_match": true,
+      "tests": [
+        "test_backup_health.py",
+        "test_backup_tree_completeness.py"
+      ],
+      "verified_pip": true
+    },
+    "standard": {
+      "coverage": [
+        "missing",
+        "current",
+        "closure_changed",
+        "current",
+        "restored",
+        "current"
+      ],
+      "google": false,
+      "offline_bundle_sha256": "2583a79d99739eb6b4734ae0a42b1f465174ccda5e3986822ce67eaced1bf792",
+      "qa_cases_passed": 52,
+      "server_lock_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+      "sources_match": true,
+      "tests": [
+        "test_backup_health.py",
+        "test_backup_tree_completeness.py"
+      ],
+      "verified_pip": true
+    }
+  },
+  "identical_servers": true,
+  "modules_checked": 246,
+  "offline": true,
+  "package_files_checked": 275,
+  "platform": "macos-arm64",
+  "production_approved": false,
+  "python": "3.12.7",
+  "revision": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "schema": "autograde.internal.wheel-backup-qa.v1",
+  "selected_input_count": 429,
+  "setuptools": "84.2.1",
+  "source_sha256": {
+    "autograde/backup_health.py": "0283b44fc7bb4e6e6134a0bb02f1dcaab018fac012f98f171f9c841763032776",
+    "autograde/deployment_backup.py": "a4c9dba526451c0724b9e2564d3caec2f4cb57b372d7fa4dd510434bc9962640",
+    "autograde/operations.py": "1f121d019b617c3ff9a4033a16d549e6f2810b7fbae5ffd8effd8c25600bfae5",
+    "autograde/operations_cli.py": "6816be10b69c14ed72a686a0bcc4b15025e25baee8b2003653c7f821f6053d59",
+    "autograde/operations_grading_engine.py": "1b8ce6299bb29b2368081b71f94ed0bf112b2d51652a179d1bbe0b70650cfb2a",
+    "autograde/operations_portal.py": "24ffcdcac682d96de5fe1359151724b8428b6792f853014fd146ee72662b284d",
+    "autograde/operations_portal_view.py": "a184e1653cedcc84fbe1f0fdde00cbd95207cdbae31fdcb0d8f2e519723ec40b",
+    "autograde/operations_probe.py": "02c2d360210f06f54f15ed3fbaff2dc262ae1ea1d16da19e685f3cc20dc09585",
+    "autograde/operations_public.py": "6d74174da2cd29bfcf9e22c169482c431f38cca660d748598e6cf3fd4780626f",
+    "autograde/operations_python.py": "e5eb6671ac79c50339ac19d1fb753702104f15bcefd14402d340480242cd3b7c",
+    "autograde/operations_readiness.py": "49f04919475fed9f1612ebdbbec18959d77b9476661b8f44e66a7c0d45dcf234",
+    "autograde/operations_readiness_browser.py": "ab54619258aeb24fa8da76393dd98b22181e74ac5bb431d0653bc7ac55d2d2cb",
+    "autograde/operations_readiness_view.py": "fc8389fdf929afffc884dc7a0bd38dee61df8a3c848ecd3fcaaf95814792eb73",
+    "autograde/operations_seats_browser.py": "502a2213bf4bdb8af820addf23a20afc431919a689ddeb6185c94c858cf6cd95",
+    "autograde/operations_seats_view.py": "007f3ec1061d0f34fa6eb568dbd5023acfa78e88c758890779b4fcb66a3bfba8",
+    "autograde/operations_web.py": "386af62ffa42b695acc6a273762794c7a003a0f834447c8228ccb8fdddf32f83"
+  },
+  "uv": "0.10.9",
+  "wheel_bytes": 1511997,
+  "wheel_sha256": "480b64f74dad7cbc4b101b959079c94294b6306a565c3f2b4d34d6c327996dfe",
+  "working_copy_modified": true
+}

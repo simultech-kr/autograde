@@ -1,0 +1,10 @@
+{
+  "serial": [
+    "[boot] cold-1\r\n[boot] installing\r\n[boot] installed\r\n[boot] guarded\r\n[boot] first-ready\r\n[boot] graded-60\r\n[boot] proof-58cc0297c1299c65fcb047f517af6b65e610fed4cb8ad3a6335a997397958d94\r\nVZ OK\nSTOP\n",
+    "[boot] cold-2\r\n[boot] clock-wait\r\n[boot] ready-before-login\r\n[boot] graded-100\r\n[boot] recovered\r\n[boot] drained\r\n[boot] proxy-preserved\r\n[boot] manual\r\n[boot] proof-8ed8223f1e7b4e37fca96b9b0521bbcf367d1463cd5c6a1e8e41b6ebc0d28707\r\nVZ OK\nSTOP\n"
+  ],
+  "records": [
+    "{\"boot\":\"90987413-d36c-4da2-b324-1310fd11a636\",\"clock_lag_seconds\":0,\"docker\":\"29.1.3\",\"online_users\":null,\"phase\":1,\"pid1\":\"systemd\",\"score\":60,\"systemd\":255}",
+    "{\"boot\":\"dcab0f26-0468-4354-af8a-2e54656c919d\",\"clock_lag_seconds\":63,\"docker\":\"29.1.3\",\"online_users\":0,\"phase\":2,\"pid1\":\"systemd\",\"score\":100,\"systemd\":255}"
+  ]
+}

@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import { MetricCard, StatusBadge, type StatusTone } from "../../components/InstructorUI";
 import type { Assignment, ResultRow, Summary } from "../../lib/contracts/instructor";
-import { assignmentDownloadsURL, submissionDownloadURL } from "./downloads";
-import { assignmentLabels, assignmentTitle } from "./assignmentLabels";
-import { formatTime } from "./query";
+import { assignmentDownloadsURL, submissionClassroomURL, submissionDownloadURL } from "./downloads";
+import { assignmentLabel, assignmentLabels, assignmentTitle } from "./assignmentLabels";
+import { formatTime, reviewSuffix, type ResultsQuery } from "./query";
 import styles from "./dashboard.module.css";
 
 export function SummaryCards({ summary }: { summary: Summary }) {
@@ -69,6 +70,8 @@ const failedStates = new Set(["rejected", "infra_failed", "assessment_failed", "
 export function resultPresentation(row: ResultRow): { tone: StatusTone; label: string; scored: boolean; note: string } {
   if (!row.submission_id) return { tone: "neutral", label: "미제출", scored: false, note: "제출 없음" };
   if (pendingStates.has(row.state)) return { tone: "info", label: row.status_label, scored: false, note: "점수 미확정" };
+  if (row.interrupted && row.state === "infra_failed")
+    return { tone: "warning", label: "채점 중단", scored: false, note: "점수 미확정 · 접수 확인" };
   if (failedStates.has(row.state)) return { tone: "error", label: row.status_label, scored: false, note: "오류 · 이력 확인" };
   if (completedStates.has(row.state) && row.score !== null && row.max_score !== null) {
     const partial = row.score < row.max_score;
@@ -110,20 +113,34 @@ export function AssignmentDownloadsLink({ courseKey, assignment }: { courseKey: 
   return (
     <a className={styles.assignmentDownloadsLink} href={url} data-testid="assignment-downloads">
       등록 파일·제출물 다운로드
-      <span className="sr-only">: {assignmentTitle(assignment)}</span>
+      <span className="sr-only">: {assignmentLabel(assignment).label}</span>
+    </a>
+  );
+}
+
+function GuidanceLink({ row, title, detail }: { row: ResultRow; title: string; detail: string }) {
+  const guidance = row.instructor_guidance;
+  if (!guidance && !row.can_write_guidance) return null;
+  const acknowledged = guidance?.acknowledged_at;
+  return (
+    <a className={styles.guidanceLink} href={detail + "#submission-guidance"} data-testid="submission-guidance">
+      <span>{!guidance ? "피드백 작성" : acknowledged ? "피드백 · 학생 확인" : "피드백 확인 대기"}</span>
+      {acknowledged && <time dateTime={acknowledged}>{formatTime(acknowledged)}</time>}
+      <span className="sr-only"> · {row.student_key}, {title}, 현재 표시된 제출{guidance && ", 피드백 열기"}</span>
     </a>
   );
 }
 
 // A course is omitted in the synthetic preview so sample receipts stay inert.
-export function ResultsTable({ rows, courseKey = "", assignments = rows, caseIndex, studentResultsHref }: {
+export function ResultsTable({ rows, courseKey = "", assignments = rows, caseIndex, studentResultsHref, query, empty, snapshotAt }: {
   rows: ResultRow[]; courseKey?: string; assignments?: Pick<Assignment, "assignment_id" | "title">[];
-  caseIndex?: number | null; studentResultsHref?: string | null;
+  caseIndex?: number | null; studentResultsHref?: string | null; query?: ResultsQuery; empty?: ReactNode; snapshotAt?: string;
 }) {
   const labels = assignmentLabels(assignments);
   const caseAnchor = caseIndex != null && Number.isInteger(caseIndex) && caseIndex >= 1 && caseIndex <= 50
     ? `#review-case-${caseIndex}` : "";
   if (!rows.length) {
+    if (empty !== undefined) return empty;
     return (
       <div className={styles.empty}>
         <h3>표시할 결과가 없습니다</h3>
@@ -132,17 +149,23 @@ export function ResultsTable({ rows, courseKey = "", assignments = rows, caseInd
     );
   }
 
+  // Grading progress can advance before a teacher replaces the rows they are reading.
+  // Keep scores, submission links and their labels together, even on narrow cards.
+  const statusLabel = snapshotAt ? "조회 당시 제출" : "최신 제출";
+  const scoreLabel = snapshotAt ? "조회 당시 점수" : "최신 제출 점수";
   return (
-    <table className={styles.table} role="table">
+    <table className={styles.table} data-snapshot-at={snapshotAt} role="table">
       <caption className={styles.tableCaption}>
-        1행 = 학생 1명 × 과제 1개 · 최신 제출 기준 · 시각은 한국 표준시(KST)
+        {snapshotAt
+          ? <span className={styles.snapshotNote}><time dateTime={snapshotAt}>{formatTime(snapshotAt)} KST</time> 조회본 · 점수와 제출 ZIP은 이 시점 기준입니다.</span>
+          : "1행 = 학생 1명 × 과제 1개 · 최신 제출 기준 · 시각은 한국 표준시(KST)"}
       </caption>
       <thead role="rowgroup">
         <tr role="row">
           <th scope="col" role="columnheader">학생</th>
           <th scope="col" role="columnheader">실습 과제</th>
-          <th scope="col" role="columnheader">최신 제출</th>
-          <th scope="col" role="columnheader">최신 제출 점수</th>
+          <th scope="col" role="columnheader">{statusLabel}</th>
+          <th scope="col" role="columnheader">{scoreLabel}</th>
           <th scope="col" role="columnheader">이전 최고점<span className={styles.secondaryLine}>현재 제출 제외 · 공개된 결과</span></th>
           <th scope="col" role="columnheader">검토</th>
         </tr>
@@ -154,11 +177,24 @@ export function ResultsTable({ rows, courseKey = "", assignments = rows, caseInd
           // Use the displayed receipt, including when a newer result is waiting
           // to be applied. Never resolve a student's mutable "latest" receipt.
           const downloadURL = submissionDownloadURL(courseKey, row.submission_id);
+          const localDetail = downloadURL && row.detail_url === `/courses/${courseKey}/instructor/submissions/${row.submission_id}`
+            ? row.detail_url : null;
+          const detail = localDetail ? localDetail + reviewSuffix(query, row.assignment_id) : query ? null : row.detail_url;
+          const guidanceEligible = localDetail && row.assignment_ready && row.state === "published" && presentation.scored;
+          const classroomURL = row.assignment_ready && row.state !== "unsubmitted"
+            ? submissionClassroomURL(courseKey, row.assignment_id, row.submission_id) : null;
           return (
           <tr key={row.row_key} role="row" data-testid="result-row" data-row-key={row.row_key}>
             <th scope="row" role="rowheader" data-label="학생">
               <strong>{row.student_name || row.student_key}</strong>
               {row.student_name && <span className={styles.secondaryLine}>{row.student_key}</span>}
+              {classroomURL && (
+                <a className={styles.studentResultsLink} href={classroomURL} target="_blank" rel="noopener noreferrer"
+                  data-testid="submission-classroom">
+                  실습 교실에서 확인<span aria-hidden="true"> ↗</span>
+                  <span className="sr-only"> · {row.student_key}, {title}, 새 탭에서 열기</span>
+                </a>
+              )}
               {studentResultsHref && row.semester_student_id !== undefined && (
                 <a className={styles.studentResultsLink} href={`${studentResultsHref}&student=${row.semester_student_id}`}
                   data-testid="student-all-assignments">
@@ -178,16 +214,17 @@ export function ResultsTable({ rows, courseKey = "", assignments = rows, caseInd
                 </dl>
               </details>
             </td>
-            <td role="cell" data-label="최신 제출">
+            <td role="cell" data-label={statusLabel}>
               <StatusBadge tone={presentation.tone}>
                 {presentation.label}
               </StatusBadge>
               {row.received_at && <time className={styles.secondaryLine} dateTime={row.received_at}>{formatTime(row.received_at)}</time>}
               <span className={styles.secondaryLine}>누적 제출 {row.submission_count.toLocaleString("ko-KR")}회</span>
             </td>
-            <td role="cell" data-label="최신 제출 점수" data-testid="current-score" className={styles.score}>
+            <td role="cell" data-label={scoreLabel} data-testid="current-score" className={styles.score}>
               <Score value={presentation.scored ? row.score : null} max={presentation.scored ? row.max_score : null} />
-              <span className={styles.secondaryLine}>{presentation.note}</span>
+              <span className={styles.secondaryLine}>{snapshotAt
+                ? <span className={styles.snapshotNote}>조회 당시 기록</span> : presentation.note}</span>
             </td>
             <td role="cell" data-label="이전 최고점 (현재 제출 제외)" data-testid="previous-best" className={styles.previousBest}>
               {row.previous_best ? (
@@ -198,21 +235,22 @@ export function ResultsTable({ rows, courseKey = "", assignments = rows, caseInd
               ) : <span className={styles.muted}>공개된 이전 점수 없음</span>}
             </td>
             <td role="cell" data-label="검토">
-              {row.detail_url || downloadURL ? (
+              {detail || downloadURL ? (
                 <div className={styles.reviewActions}>
-                  {row.detail_url && (
-                    <a className={styles.detailLink} href={caseAnchor ? row.detail_url.split("#", 1)[0] + caseAnchor : row.detail_url}>
-                      이력·코드 확인
+                  {detail && (
+                    <a className={styles.detailLink} href={caseAnchor ? detail.split("#", 1)[0] + caseAnchor : detail}>
+                      {row.interrupted && localDetail && !caseAnchor ? "답안·복구 확인" : "이력·코드 확인"}
                       <span className="sr-only">: {row.student_key}, {title}</span>
                       <span aria-hidden="true"> ↗</span>
                     </a>
                   )}
                   {downloadURL && (
-                    <a className={styles.detailLink} href={downloadURL} download data-testid="submission-download">
-                      제출 ZIP 받기
+                    <a className={styles.detailLink} href={downloadURL} data-testid="submission-download">
+                      {snapshotAt ? "조회본 ZIP 받기" : "제출 ZIP 받기"}
                       <span className="sr-only">: {row.student_key}, {title}, 현재 표시된 제출</span>
                     </a>
                   )}
+                  {guidanceEligible && detail && <GuidanceLink row={row} title={title} detail={detail} />}
                 </div>
               ) : <span className={styles.muted}>—</span>}
             </td>

@@ -1,0 +1,21 @@
+{
+  "completed_editions": [
+    "standard",
+    "google"
+  ],
+  "disposable_guest_bytes": 15306745309,
+  "disposable_guest_files": 6,
+  "final_board": "109a1614ac610e77dfb2678fafe0e7c5b5e3b92d2cfe07655e05030828979912",
+  "obsolete_screens": 2,
+  "old_previews": 3,
+  "old_pytest_tree": true,
+  "passed": true,
+  "prior_attempt_succeeded": false,
+  "prior_diagnostics_retained": true,
+  "production_approved": false,
+  "reconstructed_input": true,
+  "release": "f199b2ad85c3",
+  "scratch_removed": true,
+  "synthetic": true,
+  "verified_regression": 450
+}

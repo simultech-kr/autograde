@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-QUcwLoZaeJKaX3beQGRc1hemhSBwuUkOcyhbk5fa4qc='; form-action 'none'; base-uri 'none'">
+<title>Autograde R10.49.50 기관 평가 안내</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7fb;--paper:#fff;--ink:#132640;--sub:#405672;--rule:#cbd7e6;--blue:#1c51a8;--on:#fff;--tint:#e9f1ff;--note:#fff2d7;--warn:#704000;--focus:#ae4b00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-block-end:1px solid var(--rule)}
+header div,main{width:min(100% - 2rem,68rem);margin:auto}
+header div{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .8rem;padding:.8rem 0}
+header strong{font-size:1.2rem;letter-spacing:-.035em}
+header b{display:grid;place-items:center;width:2rem;height:2rem;background:var(--blue);color:var(--on);border-radius:.3rem}
+header span{font-size:.9rem;color:var(--sub)}
+header a{margin-left:auto;font-size:.9rem}
+main{padding:1.6rem 0 2rem}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.4;letter-spacing:-.035em}
+h1{font-size:clamp(1.55rem,4vw,2rem)}
+h2{font-size:1.24rem}
+h3{font-size:1.15rem}
+p{color:var(--sub);margin-top:.4rem}
+aside{margin:1rem 0 1.45rem;background:var(--note);color:var(--warn);border-left:4px solid var(--warn);padding:.75rem 1rem}
+aside strong{margin-right:.5rem}
+nav{display:grid;gap:1.25rem}
+section{min-width:0}
+ol{margin:.75rem 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+li{display:flex;flex-direction:column;padding:1.1rem;min-width:0;border:1px solid var(--rule);background:var(--paper);border-radius:.5rem}
+li>strong{font-size:.87rem;color:var(--blue);margin-bottom:.4rem}
+li p{margin-bottom:1rem}
+li small{display:block;margin-top:auto;border-top:1px solid var(--rule);padding:.7rem 0;color:var(--sub);font-size:.9rem}
+code{font:600 .91rem ui-monospace,monospace;color:var(--ink);margin-left:.25rem}
+a{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.5rem .8rem;color:var(--blue);border-radius:.35rem;text-decoration:none;font-weight:650;border:1px solid var(--blue);text-align:center}
+a:hover{background:var(--tint);text-decoration:underline;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.primary a{background:var(--blue);color:var(--on)}
+.review ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+.review li{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) auto;gap:.3rem 1rem}
+.review p{margin:0}
+.review small{padding:.5rem 0 0;border:0}
+.review a{grid-area:1/2/4/3;align-self:center;font-size:.92rem}
+footer{border-top:1px solid var(--rule);margin-top:1.4rem;padding-top:.5rem;font-size:.91rem}
+footer strong{color:var(--ink)}
+@media(max-width:60rem){.review li{display:flex;align-items:stretch;gap:.5rem}.review a{align-self:stretch}.review small{padding-bottom:.25rem}}
+@media(max-width:51rem){ol,.review ol{grid-template-columns:1fr}li{padding:1rem}nav{gap:1rem}li p{margin-bottom:.6rem}}
+@media(max-width:34rem){header div{gap:.5rem}header span{margin-left:auto;font-size:.8rem}header a{width:100%}main{padding-top:1rem}aside strong{display:block;margin-bottom:.25rem}}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1b2d;--paper:#172941;--ink:#f2f6ff;--sub:#c4d3e6;--rule:#48607a;--blue:#a6cbff;--on:#112846;--note:#3c2e15;--warn:#ffe2a3;--tint:#253e60;--focus:#ffc575}}
+@media(forced-colors:active){a:focus-visible{outline:3px solid Highlight}a,.primary a{border-color:LinkText;color:LinkText}}
+@page{size:A4;margin:12mm}
+@media print{
+  *{background:#fff!important;color:#111!important}
+  body{font-size:10pt}header div,main{width:100%}main{padding:.45rem 0 0}
+  aside{margin:.4rem 0 .8rem}h1{font-size:18pt}h2,h3{font-size:12pt}
+  nav{gap:.65rem}ol,.review ol{grid-template-columns:1fr;gap:.3rem;margin-top:.3rem}
+  li,.review li{display:grid;grid-template-columns:minmax(0,1fr) 12rem;gap:0 .5rem;padding:.45rem .7rem;break-inside:avoid}
+  li>strong,li p,.review p{margin:0}li small,.review small{padding:0;border:0}
+  li a,.review a{grid-area:1/2/5/3;align-self:center;font-size:9pt;min-height:0}
+  footer{margin-top:.65rem;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<header><div>
+<b aria-hidden="true">A</b><strong>Autograde</strong><span>기관 평가판 · R10.49.50</span>
+<a href="@@SUMS@@">파일 지문 목록 · SHA-256</a>
+</div></header>
+<main>
+<h1>기관 평가 안내</h1>
+<p>별도 경로로 받은 지문과 대조한 뒤 각 ZIP을 새 폴더에 푸세요. 이 화면은 오프라인에서 동작합니다.</p>
+<aside><strong>운영자 전용 · 실제 운영 미승인</strong>설치·갱신과 실습실 점검 ZIP에는 정답과 비공개 채점 자료가 있습니다. 학생에게는 포털 링크만 전달하세요.</aside>
+<nav aria-label="기관 평가 작업 메뉴">
+<section class="primary" aria-labelledby="setup">
+<h2 id="setup">설치와 실습실 점검</h2>
+<ol>
+<li>
+<strong>01　전산 담당자</strong>
+<h3>발행자와 파일 확인</h3>
+<p>설치·갱신 ZIP을 열기 전에 발행자를 확인하세요. 검증에 필요한 서명과 공개키, 공개키 지문은 따로 받아야 합니다.</p>
+<small>압축 해제 후 <code>VERIFY.html</code></small>
+<a download href="@@VERIFY@@">검증 도구 ZIP<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+</li>
+<li>
+<strong>02　서버 운영자</strong>
+<h3>새 설치 또는 기존 수업 갱신</h3>
+<p>빈 시험 서버에는 새로 설치하세요. 수정하지 않은 R10.49.49는 백업과 복원 연습 후 같은 판으로만 갱신하세요.</p>
+<small>압축 해제 후 <code>index.html</code></small>
+<a download href="@@OPERATOR@@">설치·갱신 ZIP<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+</li>
+<li>
+<strong>03　전산 담당자와 교수자</strong>
+<h3>모의 수업과 좌석 교대</h3>
+<p>Ubuntu 24.04에서 20명의 제출과 재제출을 측정하세요. 별도 시험 분반에서 두 좌석을 바꿔 메뉴와 점수, 이전 자료 접근 차단을 확인하세요.</p>
+<small>압축 해제 후 <code>START.html</code></small>
+<a download href="@@FIELD@@">실습실 점검 ZIP<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+</li>
+</ol>
+<p><strong>Git으로 관리하는 서버</strong>에는 설치·갱신 ZIP을 사용하지 마세요. 기존 배포 절차로 별도 시험하세요.</p>
+</section>
+<section class="review" aria-labelledby="review">
+<h2 id="review">배포 전 검토와 고지</h2>
+<ol start="4">
+<li>
+<h3>04　구성요소와 고지문</h3>
+<p>설치판과 CPU별 구성요소, 라이선스와 확인할 항목을 찾습니다.</p>
+<small>압축 해제 후 <code>START.html</code></small>
+<a download href="@@INVENTORY@@">구성 목록 ZIP<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+</li>
+<li>
+<h3>05　검토 자료와 인계</h3>
+<p>원문과 근거를 대조하고 추가로 요청할 자료와 담당자를 정합니다.</p>
+<small>압축 해제 후 <code>START.html</code></small>
+<a download href="@@EVIDENCE@@">검토 자료 ZIP<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+</li>
+</ol>
+</section>
+</nav>
+<footer>
+<p><strong>사용 전 확인</strong>　이 묶음에는 발행자 서명과 공개키가 없습니다. 함께 받은 파일 지문만으로는 발행자를 확인할 수 없습니다. 확인이 끝나기 전에는 프로그램을 실행하지 마세요.</p>
+<p>모의 수업 결과는 해당 시험 조건에 한정됩니다. 현장 점검과 재배포 조건 검토를 마친 뒤 기관의 운영 승인을 별도로 받으세요.</p>
+</footer>
+</main>
+</body>
+</html>

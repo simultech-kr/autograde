@@ -1,6 +1,28 @@
 """Draft-only in-memory saves; included in the instructor CSP-hashed script."""
 
 SCRIPT = r"""
+  document.querySelectorAll('[data-publication-choice]').forEach(panel => {
+    const form = panel.closest('form');
+    const button = form.querySelector('button[type=submit]');
+    const original = button.textContent;
+    const consent = panel.querySelector('[data-browser-consent]');
+    const approval = form.querySelector('input[name=confirm]');
+    const ide = panel.querySelector('input[value=ide]');
+    function updateChoice() {
+      approval.checked = false;
+      const browser = !ide.checked;
+      consent.hidden = !browser;
+      consent.querySelectorAll('input').forEach(input => {
+        input.checked = false;
+        input.disabled = !browser;
+        input.required = browser;
+      });
+      button.textContent = browser ? panel.dataset.browserButton : original;
+    }
+    panel.querySelectorAll('input[type=radio]').forEach(input => input.addEventListener('change', updateChoice));
+    window.addEventListener('pageshow', updateChoice);
+    updateChoice();
+  });
   function termTime(input) {
     const day = new Date(input.valueAsNumber).getUTCDay();
     input.nextElementSibling.textContent = Number.isFinite(day) ?
@@ -243,6 +265,134 @@ SCRIPT = r"""
     settings.addEventListener('autograde:language-saved', refresh);
     refresh();
   }
+  // Before a draft has a revision, its course-scoped creation key is the
+  // receipt. Reconcile a lost response with a read, never a background POST.
+  document.querySelectorAll('form[data-form-kind="tariff"]').forEach(form => {
+    const preview = form.querySelector('#tariff-preview');
+    const fields = ['free_minutes','block_minutes','block_fee','fee_limit'].map(name => form.elements.namedItem(name));
+    const limit = fields[3];
+    function update() {
+      fields.forEach(el => el.setCustomValidity(''));
+      preview.hidden = false;
+      preview.classList.remove('warning');
+      const invalid = fields.find(el => !el.validity.valid || !/^[1-9][0-9]{0,5}$/.test(el.value));
+      if (invalid) {
+        preview.classList.add('warning');
+        preview.textContent = invalid.labels[0].textContent + '에 ' + invalid.min + '~' + invalid.max + ' 사이의 정수를 입력하세요.';
+        invalid.setCustomValidity(preview.textContent);
+        return;
+      }
+      const [free, unit, price, cap] = fields.map(el => el.valueAsNumber);
+      if (cap < 4 * price || cap > 12 * price) {
+        preview.classList.add('warning');
+        preview.textContent = '최대 요금은 ' + (4*price).toLocaleString('ko-KR') + '~' + (12*price).toLocaleString('ko-KR') + '원으로 설정하세요.';
+        limit.setCustomValidity(preview.textContent);
+        return;
+      }
+      preview.textContent = '공개 예제　' + [[free, 0], [free + 2*unit, price*2], [free+1, price]]
+        .map(([minutes, fee]) => minutes + '분 → ' + fee.toLocaleString('ko-KR') + '원').join('　·　');
+    }
+    form.addEventListener('input', update);
+    window.addEventListener('pageshow', update);
+    update();
+  });
+  document.querySelectorAll('#assignment-author form[data-dirty-guard], form[data-form-kind="tariff"]').forEach(creation => {
+    const action = creation.getAttribute('action');
+    const course = /^\/courses\/([a-z0-9_-]{1,96})\/instructor\/drafts$/.exec(action)?.[1];
+    const key = creation.elements.namedItem('creation_key').value;
+    const submit = creation.querySelector('button[type=submit]');
+    const message = creation.querySelector('[data-creation-message]');
+    const recover = creation.querySelector('[data-creation-recover]');
+    const open = creation.querySelector('[data-created-draft]');
+    let sent;
+    async function request(rechecking) {
+      if (!course || draftSavePending || !open.hidden) return;
+      if (rechecking ? recover.hidden : !recover.hidden) return;
+      const options = {credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+        headers: {'Accept': 'application/json'}};
+      let url = action;
+      if (rechecking) {
+        url += '/creation-status?' + new URLSearchParams({creation_key: key});
+      } else {
+        sent = fingerprint(creation);
+        options.method = 'POST';
+        options.body = new URLSearchParams(new FormData(creation));
+        options.body.set('inline_create', 'yes');
+      }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), rechecking ? 15000 : 30000);
+      draftSavePending = submit.disabled = recover.disabled = true;
+      message.textContent = rechecking ? '첫 저장 기록을 확인하고 있습니다. 입력은 다시 보내지 않습니다.' :
+        '비공개 초안을 저장하고 있습니다. 저장한 뒤 코드와 테스트를 작성할 수 있습니다.';
+      try {
+        const response = await fetch(url, {...options, signal: controller.signal});
+        if (!rechecking && response.status === 413) {
+          message.textContent = '입력이 너무 커서 전송하지 못했습니다. 입력은 유지됩니다. 문제 설명이 2만 자 이내라면 관리자에게 초안 전송 한도(256 KiB)를 확인해 주세요.';
+          return;
+        }
+        if ([401,403].includes(response.status)) {
+          message.textContent = '로그인 또는 수업 권한을 확인하세요. 입력은 유지했습니다. 이 탭을 두고 새 탭에서 로그인과 초안 목록을 확인하세요.';
+          return;
+        }
+        if (response.status === 404) {
+          message.textContent = '등록할 수업이나 초안을 찾지 못했습니다. 입력은 유지했습니다. 새 탭에서 수업과 초안 목록을 확인하세요.';
+          return;
+        }
+        if (!response.headers.get('Content-Type')?.toLowerCase().includes('application/json')) throw Error();
+        const receipt = await response.json();
+        if (!rechecking && response.status === 400 && receipt?.error?.code === 'draft_input') {
+          message.textContent = '저장되지 않았습니다. ' + receipt.error.message + ' 입력은 유지했습니다.';
+          return;
+        }
+        if (!response.ok || receipt?.ok !== true || receipt.course_key !== course || receipt.creation_key !== key)
+          throw Error();
+        if (rechecking && receipt.draft_id === null) {
+          recover.hidden = true;
+          message.textContent = '저장 기록이 없습니다. 입력을 확인하고 다시 저장하세요. 자동으로 전송하지 않았습니다.';
+          return;
+        }
+        if (typeof receipt.draft_id !== 'string' || !/^draft_[A-Za-z0-9_-]{1,120}$/.test(receipt.draft_id)) throw Error();
+        const target = new URL(action + '/' + receipt.draft_id, location.origin);
+        for (const field of ['q', 'visibility', 'page']) {
+          const input = creation.elements.namedItem(field);
+          if (input) target.searchParams.set(field, input.value);
+        }
+        recover.hidden = true;
+        open.href = target.href;
+        open.hidden = false;
+        if (sent !== fingerprint(creation)) {
+          message.textContent = '첫 요청의 초안이 저장됐습니다. 전송 후 수정한 내용은 아직 이 탭에만 있습니다. 저장된 초안을 새 탭에서 열어 수정 사항을 반영하세요.';
+          return;
+        }
+        message.textContent = rechecking
+          ? '이 요청의 저장 기록이 있습니다. 현재 탭의 입력을 보존했습니다. 새 탭에서 저장된 초안과 비교하세요.'
+          : '비공개 초안 저장을 확인했습니다. 저장된 초안에서 계속 작성하세요.';
+        if (!rechecking) {
+          baselines.set(creation, sent);
+          creation.removeAttribute('data-recovered');
+          showStatus(creation, '서버 저장 완료');
+          if (guarded.some(other => other !== creation && dirty(other))) {
+            message.textContent = '초안을 저장했습니다. 다른 영역에 저장하지 않은 입력이 있어 이 화면을 유지합니다. 저장된 초안은 새 탭에서 확인하세요.';
+            return;
+          }
+          location.assign(target.href);
+        }
+      } catch (_) {
+        recover.hidden = false;
+        message.textContent = '첫 저장 결과를 확인하지 못했습니다. 입력은 유지했습니다. 연결과 로그인을 확인한 뒤 저장 상태를 다시 확인하세요.';
+      } finally {
+        clearTimeout(timeout);
+        draftSavePending = recover.disabled = false;
+        submit.disabled = !recover.hidden || !open.hidden;
+      }
+    }
+    creation.addEventListener('submit', event => {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      request(false);
+    });
+    recover.addEventListener('click', () => request(true));
+  });
   const inlineForms = guarded.filter(form => form.hasAttribute('data-inline-draft-save'));
   if (inlineForms.length) {
     const overview = document.querySelector('[data-draft-save-overview]');
@@ -263,6 +413,7 @@ SCRIPT = r"""
         if (el.type === 'checkbox') el.checked = values[el.name] === true;
         else el.value = String(values[el.name] ?? '');
       });
+      if (form.querySelector('[data-draft-schedule]')) form.dispatchEvent(new Event('autograde:server-values'));
       const editor = form.querySelector('[data-case-editor]');
       if (editor) editor.dispatchEvent(new Event('autograde:server-values'));
     };
@@ -406,6 +557,22 @@ SCRIPT = r"""
       document.querySelectorAll('[data-zip-validation]').forEach(el => { el.hidden = receipt.language === 'python'; });
       document.querySelectorAll('[data-registered-starter]').forEach(el => { el.hidden = !receipt.uploads.starter; });
       document.querySelectorAll('[data-starter-needed]').forEach(el => { el.hidden = !!receipt.uploads.starter; });
+      const replacing = !!receipt.uploads.starter;
+      document.querySelectorAll('[data-starter-replacement]').forEach(el => { el.hidden = !replacing; });
+      document.querySelectorAll('[data-starter-registration]').forEach(panel => {
+        const approval = panel.querySelector('input[type=checkbox]');
+        const expected = replacing ? 'replace' : 'yes';
+        if (approval.value !== expected) approval.checked = false;
+        approval.value = expected;
+        panel.querySelector('span').hidden = !replacing;
+        const button = panel.querySelector('button');
+        button.textContent = replacing ? button.dataset.replace : button.dataset.register;
+        button.classList.toggle('danger', replacing);
+      });
+      document.querySelectorAll('[data-draft-deadline-warning]').forEach(el => {
+        el.hidden = !receipt.deadline_warning;
+        el.textContent = receipt.deadline_warning || '';
+      });
       document.querySelectorAll('[data-registered-grading]').forEach(el => { el.hidden = !receipt.has_grading_zip; });
       setText('[data-draft-revision]', String(receipt.revision));
       setText('[data-draft-updated]', receipt.updated_at);
@@ -422,16 +589,38 @@ SCRIPT = r"""
         panel.querySelector('details').hidden = !preview?.text;
         panel.querySelector('pre').textContent = preview?.text || '';
       });
+      const review = receipt.case_review;
+      document.querySelectorAll('[data-saved-case-review]').forEach(el => {
+        el.hidden = !review;
+        el.classList.toggle('warning', !!(review?.blocker || review?.notes?.length));
+        el.querySelector('[data-case-saved-summary]').textContent = review?.summary || '';
+        const warning = el.querySelector('[data-case-blocker]');
+        warning.textContent = review?.blocker || '';
+        warning.hidden = !review?.blocker;
+        const duplicates = el.querySelector('[data-case-duplicates]');
+        duplicates.hidden = !(review?.notes?.length || review?.blocker);
+        duplicates.querySelector('[data-review-description]').hidden = !review?.description_mismatch;
+        duplicates.querySelector('p').replaceChildren();
+        for (const note of review?.notes || []) {
+          duplicates.querySelector('p').append(note,document.createElement('br'));
+        }
+      });
       document.querySelectorAll('[data-grading-receipt]').forEach(el => el.classList.toggle('warning', !receipt.has_grading_zip));
       document.querySelectorAll('[data-recheck]').forEach(el => { el.hidden = false; });
       document.querySelectorAll('#missing-validation-materials').forEach(el => { el.hidden = true; });
       const next = receipt.can_check ? '검증을 시작할 수 있습니다.' :
+        review?.description_mismatch ? '문제 설명과 채점 기준이 다릅니다. 설명 또는 채점 기준을 수정하고 저장하세요.' :
+        review?.blocker ? '채점 기준을 수정하고 저장하세요.' :
         '검증 전에 등록할 자료 · ' + (receipt.missing_materials || []).join(', ');
       setText('[data-draft-check-status]', '저장 버전 ' + receipt.revision + ' · ' + next);
       document.querySelectorAll('form').forEach(form => {
         const action = form.getAttribute('action');
         if (action === receipt.path + '/checks') {
-          form.querySelectorAll('button[type=submit],button:not([type])').forEach(button => { button.disabled = !receipt.can_check; });
+          form.querySelectorAll('button[type=submit],button:not([type])').forEach(button => {
+            button.disabled = !receipt.can_check;
+            if (review?.blocker) button.setAttribute('aria-describedby','case-review-blocker');
+            else button.removeAttribute('aria-describedby');
+          });
         }
       });
       // Any edit invalidates the previous check. Never retain an old publish

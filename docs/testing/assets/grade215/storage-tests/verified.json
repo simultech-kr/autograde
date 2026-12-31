@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "legacy_setup_copies",
+    "setup_payloads"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "skipped": 0,
+  "tests": 67
+}

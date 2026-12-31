@@ -1,0 +1,26 @@
+{
+  "build": true,
+  "course_cases": 44,
+  "course_checker_sha256": "26cd0ec6476f2d05bb9f562505799b4a1fffcb8d6bc5a210ccdf1bd9a2b3ae06",
+  "course_receipt_sha256": "f77c0c0f1321f0ee63eca4cc3828ae6f6f79b711e4b6aaaa6036082dc185c35d",
+  "passed": true,
+  "portal_sha256": "0220088b1afee623615ff43306bb999ff4766b799c347127b6e2a06087c2e0d2",
+  "production_approved": false,
+  "scope_sha256": "ac5ce5c71ff49f7033b18bf4c7a191b40f95b115ebd0805240fb36afa54d0d3a",
+  "screens": [
+    "catalog_controls",
+    "portal_admin_navigation",
+    "portal_menu_fit",
+    "portal_menu_loading",
+    "portal_navigation",
+    "portal_navigation_archived",
+    "student_attempts_next",
+    "student_handoff",
+    "student_navigation_return",
+    "student_records"
+  ],
+  "source_unchanged_during_browser_checks": true,
+  "typecheck": true,
+  "web_passed": 601,
+  "web_sha256": "9756bcb45adb18f47781a98adab0602bc1a3f8a0b5db8e4bd8291dcd0e9293ff"
+}

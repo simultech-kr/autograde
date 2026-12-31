@@ -1,0 +1,39 @@
+{
+  "checks": [
+    "private-dialog-restore",
+    "receipt-after-switch",
+    "offline-retry",
+    "rapid-switch",
+    "next-logout-clears-four-tabs",
+    "next-user-stays-out",
+    "stale-guest-form",
+    "no-channel-account-replaced",
+    "same-account-new-login",
+    "logout-connection-failure",
+    "stale-retry-no-post",
+    "proxy-denial-retry",
+    "malformed-probe-no-post",
+    "lost-reply-one-delivery",
+    "active-tab-expiry",
+    "native-logout-no-script",
+    "draft-warn-cancel",
+    "draft-preserved",
+    "confirmed-logout-once",
+    "python-logout-clears-next",
+    "history-back",
+    "history-forward"
+  ],
+  "chrome": "159.0.8154.113",
+  "images": {
+    "screens-ytpymdim/draft.png": "00090634955e4dcdb285e1e79efb4305c44aad2ba6e836cf8b070af13e660967",
+    "screens-ytpymdim/ended.png": "a1ebc46df16ad40b7810b0c72d90709b77e467bb316fec2e990c3dfb22d65923",
+    "screens-ytpymdim/offline.png": "86815e8264266a0726f725dfec0f5cbc773be91cd977b4973cbf644e1ac63fd4"
+  },
+  "installation_files": 474,
+  "passed": true,
+  "production_approved": false,
+  "scratch_bytes": 116469044,
+  "scratch_removed": true,
+  "source": "394f7d904547345693650fd7d05d97efec7e6a7ed9a4c9591d5904db045a17aa",
+  "synthetic": true
+}

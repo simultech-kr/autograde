@@ -1,0 +1,25 @@
+{
+  "charts": 4,
+  "checked_timing_cells": 20,
+  "chrome_offline": true,
+  "external_requests": 0,
+  "guest_browser_tested": false,
+  "horizontal_overflow": false,
+  "report_sha256": "7ef47d33c0d859c902413e4f7121367bfd468eb123302948427bbb53a1c25897",
+  "scope": "offline-report",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    512,
+    513,
+    768,
+    992,
+    993,
+    1024,
+    1366
+  ]
+}

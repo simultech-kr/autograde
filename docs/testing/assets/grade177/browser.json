@@ -1,0 +1,25 @@
+{
+  "chrome": "159.0.8154.113",
+  "counts": [
+    20,
+    40,
+    60
+  ],
+  "external_requests": 0,
+  "offline": true,
+  "passed": true,
+  "print_hides_issues": true,
+  "production_approved": false,
+  "rejected": 19,
+  "stale_read_ignored": true,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 4,
+  "widths": [
+    360,
+    1366
+  ]
+}

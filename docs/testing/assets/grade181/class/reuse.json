@@ -1,0 +1,12 @@
+{
+  "google": {
+    "reused": true,
+    "summary_sha256": "7ae1dc2f61c8fa63a9f04a8d3cd41a53cb244125395798607a00690dc913fc4f",
+    "unchanged": true
+  },
+  "standard": {
+    "reused": true,
+    "summary_sha256": "d27d6843e6a290bc982a450a97e40a06cddd38d1f7196140d997fecbad4ea3f9",
+    "unchanged": true
+  }
+}

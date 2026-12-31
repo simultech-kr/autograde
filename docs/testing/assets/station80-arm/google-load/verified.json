@@ -1,0 +1,17 @@
+{
+  "action": "capacity",
+  "edition": "google",
+  "external_google_account_tested": false,
+  "passed": true,
+  "physical_hardware_verified": false,
+  "production_approved": false,
+  "program_sha256": "820656c07a72f8ccf15beee07c43fa3c6361298a81d1a20867899439f73efea2",
+  "release": "R10.49.62",
+  "sha256": {
+    "RESULT.html": "4ebb8f26a2a075feebc4e89e41a2bb386d81b0ca3980cbaaaa0d82e2ebe2f5f2",
+    "receipt.json": "1a73fe36d70e3acd2033ff594b525a4cf1e9ac0c3c3d1479cbc647feda2e36ba"
+  },
+  "signed": false,
+  "synthetic": true,
+  "target": "ubuntu-arm64"
+}

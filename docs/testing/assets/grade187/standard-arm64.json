@@ -1,0 +1,118 @@
+{
+  "bundle_sha256": "051c5b48d37edc87b8baa68b67bbf137c53efbf9a39075808a5eb3bdb43d202e",
+  "catalog_sha256": "aec7d8654af5fc36fcad4dbc9cee9ec167cff05874a1782d92b9d262c7bea39e",
+  "delivery_signature_checked": false,
+  "edition": "standard",
+  "files": {
+    "bom": {
+      "bytes": 273765,
+      "name": "standard-ubuntu-arm64.cdx.json",
+      "sha256": "1995cfdabca647cd255676fdbf2a638f2abe4f587a5bafafc892ff8fb2f27fbb"
+    },
+    "installer": {
+      "bytes": 10718626,
+      "name": "Autograde-Portal-standard.zip",
+      "sha256": "5a3ce111cb99e74ccfa1afbced6cf5b826e083f8a06e999ee7bee057486d4c4c"
+    },
+    "report": {
+      "bytes": 575949,
+      "name": "standard-ubuntu-arm64.txt",
+      "sha256": "7a460c0e81350f3b0167762c2083fa4040db1968bb04923a2659782bb2f5c499"
+    }
+  },
+  "files_match": true,
+  "full_sbom": false,
+  "installed_environment_checked": false,
+  "inventory_sha256": "b4f2019be3bb0c7efe4b8bfdf6340829b60ebf0e3acd0578a10dd400bbe261d2",
+  "license_review_complete": false,
+  "marker_evidence": {
+    "full_sbom": false,
+    "installed_environment_checked": false,
+    "inventory_sha256": "b4f2019be3bb0c7efe4b8bfdf6340829b60ebf0e3acd0578a10dd400bbe261d2",
+    "license_review_complete": false,
+    "markers": {
+      "client-only": {
+        "alias_files": {
+          "package/dist/build/create-compiler-aliases.js": "e23179f25cd5f9c3caea5279f7c455eed47678b7b6694f86eb4c5b874f11fccb",
+          "package/dist/esm/build/create-compiler-aliases.js": "ac3da634ac1a7cfe1a7918a65107563fffe45c9f69d71b8e3d9f0a8d7bb18a02"
+        },
+        "archive": "https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz",
+        "declared": "MIT",
+        "embedded_path": "package/dist/compiled/client-only",
+        "files": {
+          "error.js": "7d211552731db17e1ff8635eea0970ef57ecc91b04b95536b9fa5abbfafaec26",
+          "index.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "package.json": "4d6342705767832f299b9a59c28e4275bcf02db19472732f93f67d979441df8f"
+        },
+        "integrity": "sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==",
+        "notice_files": [],
+        "release_notice_confirmed": false,
+        "review_required": true,
+        "sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+        "standalone": true,
+        "version": "0.0.1"
+      },
+      "server-only": {
+        "alias_files": {
+          "package/dist/build/create-compiler-aliases.js": "e23179f25cd5f9c3caea5279f7c455eed47678b7b6694f86eb4c5b874f11fccb",
+          "package/dist/esm/build/create-compiler-aliases.js": "ac3da634ac1a7cfe1a7918a65107563fffe45c9f69d71b8e3d9f0a8d7bb18a02"
+        },
+        "archive": "https://registry.npmjs.org/server-only/-/server-only-0.0.1.tgz",
+        "declared": "MIT",
+        "embedded_path": "package/dist/compiled/server-only",
+        "files": {
+          "empty.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "index.js": "2c4720b71eb03e5f75a83d43e6fd83c0446aa172a58a4d6ffbd74ecad72ba7b5",
+          "package.json": "e4b0cc01e2e0349c51c694fa97d8a642eb8322521ca1444b20bd1842594b4339"
+        },
+        "integrity": "sha512-qepMx2JxAa5jjfzxG79yPPq+8BuFToHd1hm7kI+Z4zAq1ftQiP7HcxMhDDItrbtwVeLg/cY2JnKnrcFkmiswNA==",
+        "notice_files": [],
+        "release_notice_confirmed": false,
+        "review_required": true,
+        "sha256": "1e4047892103e8f81503c99fb88ad47394b8438088c999e683ae2e6987145271",
+        "standalone": false,
+        "version": "0.0.1"
+      }
+    },
+    "next_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+    "production_approved": false,
+    "profiles": [
+      "google-macos-arm64",
+      "google-ubuntu-amd64",
+      "google-ubuntu-arm64",
+      "standard-macos-arm64",
+      "standard-ubuntu-amd64",
+      "standard-ubuntu-arm64"
+    ],
+    "redistribution_approved": false,
+    "release": "e0d6c0c18db4",
+    "review_required": true,
+    "static_only": true,
+    "styled_jsx_sha256": "42484b6c98ce658ee672927a3f7b9ac8920dfff3e406c01fbd62e2a8761bb7f9",
+    "upstream_commit": "ff19e7ad304fe10c05b67b0e1eb26cd32de00c18",
+    "upstream_files": {
+      "pnpm-lock.yaml": "05cc8f7c547055719bc6fe8e9041937c835f7892e1ad10553085460998d3d37b",
+      "server-only.tgz": "1e4047892103e8f81503c99fb88ad47394b8438088c999e683ae2e6987145271",
+      "taskfile.js": "a73a421fb9576579853da4325825656cb49022749155427b0cb52ab618e61c2b"
+    }
+  },
+  "missing_direct_notice": {
+    "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db": "saxes",
+    "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845": "@img/sharp-libvips-linux-arm64",
+    "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0": "@next/env",
+    "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19": "client-only",
+    "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f": "@next/swc-linux-arm64-gnu"
+  },
+  "notice_review_sha256": "1208c82cd054a04733e9ee512be07ba0b28350079c64247229a5ea49e38fed38",
+  "notice_sources_unconfirmed": [
+    "client-only",
+    "server-only"
+  ],
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "e0d6c0c18db4",
+  "request_sent": false,
+  "schema": "autograde.portal-file-match.v1",
+  "source_commit": "e0d6c0c18db4c14b065286a0d9cf7e67683846bb",
+  "target": "ubuntu-arm64"
+}

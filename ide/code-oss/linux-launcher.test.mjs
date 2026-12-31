@@ -116,7 +116,7 @@ test('spawn uses bundled executable, local GUI and disposable caches without inh
   assert.equal(spec.options.env.NODE_ENV, 'production');
   assert.equal(spec.options.env.VSCODE_PORTABLE, layout.runtime);
   assert.equal(Object.keys(spec.options.env).some(key => /^VSCODE_(DEV|APPDATA)/i.test(key)), false);
-  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter']) {
+  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter', '--use-inmemory-secretstorage']) {
     assert.ok(spec.args.includes(flag), flag);
   }
   for (const folder of ['user-data', 'extensions', 'shared-data']) {
@@ -129,10 +129,10 @@ test('spawn uses bundled executable, local GUI and disposable caches without inh
   assert.equal(spec.options.env.AUTOGRADE_LEARNING_LIFETIME, 'shared');
   assert.equal(spec.options.env.AUTOGRADE_LINUX_DESKTOP, 'x11');
   assert.equal(linuxLaunchSpec(bundle, layout, { ...environment, gui: 'wayland' }, sandbox, env).options.env.AUTOGRADE_LINUX_DESKTOP, 'wayland');
-  assert.equal(spec.options.env.XDG_CONFIG_HOME, path.join(layout.root, 'config'));
-  assert.equal(spec.options.env.XDG_CACHE_HOME, path.join(layout.root, 'cache'));
-  assert.equal(spec.options.env.HOME, path.join(layout.root, 'home'));
-  assert.equal(spec.options.env.HISTFILE, path.join(layout.root, 'home/.shell_history'));
+  assert.equal(spec.options.env.XDG_CONFIG_HOME, path.join(layout.root, 'config', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
+  assert.equal(spec.options.env.XDG_CACHE_HOME, path.join(layout.root, 'cache', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
+  assert.equal(spec.options.env.HOME, path.join(layout.root, 'home', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
+  assert.equal(spec.options.env.HISTFILE, path.join(spec.options.env.HOME, '.shell_history'));
   assert.equal(spec.options.env.BASH_ENV, undefined); assert.equal(spec.options.env.SSH_AUTH_SOCK, undefined);
   assert.equal(spec.options.env.XDG_RUNTIME_DIR, '/run/user/1000');
   assert.equal(spec.options.env.NODE_OPTIONS, undefined);
@@ -173,6 +173,34 @@ test('second Linux desktop launcher cannot bypass a live Linux session lease', a
   await assert.rejects(runLinuxSession(bundle, f.options), /active/);
   assert.equal(roots(f.base).length, 1); await first;
   assert.deepEqual(roots(f.base), []);
+});
+
+test('both Linux students receive the institution defaults without inheriting student changes', async t => {
+  const f = fixture(t);
+  const original = fs.readFileSync(path.join(f.install, 'autograde/runtime-settings.json'), 'utf8');
+  const load = endpoints => loadLinuxBundle(f.install, { platform: 'linux', statfs: linuxDisk, endpoints });
+  assert.throws(() => load(() => { throw new Error('PRIVATE'); }),
+    e => e.code === 'institution_settings_invalid' && !e.message.includes('PRIVATE'));
+  const endpoints = defaults => ({ ...defaults, 'autograde.serviceBaseUrl': 'https://api.school.example',
+    'autograde.studentPortalBaseUrl': 'https://portal.school.example' });
+  for (let seat = 1; seat <= 2; seat++) {
+    const bundle = load(endpoints);
+    let verified = false;
+    await runLinuxSession(bundle, { ...f.options, inherited: { AUTOGRADE_DISCOVERY_PROFILE_PATH: '/tmp/ignored.json' },
+      report(event) {
+        if (event.event !== 'ide-started') return;
+        const file = path.join(roots(f.base)[0], 'r/user-data/User/settings.json');
+        const settings = JSON.parse(fs.readFileSync(file));
+        assert.equal(settings['autograde.serviceBaseUrl'], 'https://api.school.example');
+        assert.equal(settings['autograde.studentPortalBaseUrl'], 'https://portal.school.example');
+        assert.equal(settings['files.hotExit'], 'off');
+        write(file, { 'autograde.serviceBaseUrl': 'https://temporary.example' });
+        verified = true;
+      } });
+    assert.equal(verified, true);
+    assert.deepEqual(roots(f.base), []);
+  }
+  assert.equal(fs.readFileSync(path.join(f.install, 'autograde/runtime-settings.json'), 'utf8'), original);
 });
 
 test('spawn failure and IDE crash still complete owned-session cleanup', async t => {
@@ -250,7 +278,7 @@ test('Wayland requires private runtime ownership and X11 authority survives disp
   const layout = sharedSessionLayout(f.base, 'seat');
   const spec = linuxLaunchSpec(f.load(), layout, environment, sandbox, { HOME: originalHome, DISPLAY: ':0', GITHUB_TOKEN: 'private', PYTHONSTARTUP: '/bad', GIT_CONFIG_GLOBAL: '/bad' });
   assert.equal(spec.options.env.XAUTHORITY, path.join(originalHome, '.Xauthority'));
-  assert.equal(spec.options.env.HOME, path.join(layout.root, 'home'));
+  assert.equal(spec.options.env.HOME, path.join(layout.root, 'home', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
   assert.equal(spec.options.env.GITHUB_TOKEN, undefined); assert.equal(spec.options.env.PYTHONSTARTUP, undefined);
   assert.equal(spec.options.env.GIT_CONFIG_GLOBAL, undefined);
 });

@@ -1,0 +1,310 @@
+{
+  "synthetic_only": true,
+  "production_approved": false,
+  "target": "Mac 1.7 and fresh institutional installations",
+  "tests": [
+    "625 passed in 153.75s (0:02:33)",
+    "67 passed in 37.84s",
+    "2 passed in 0.18s"
+  ],
+  "student_portal_tests": 314,
+  "navigation_tests": 9,
+  "browser_synthetic_standard_wheel": {
+    "browser": "159.0.8154.113",
+    "synthetic": true,
+    "active_students": 2,
+    "late_submission": 409,
+    "published": 303,
+    "publication": 3,
+    "public_columns": 4,
+    "hidden_columns": 1,
+    "before": 6,
+    "after": 9,
+    "zero_and_blank_preserved": true
+  },
+  "workbook_synthetic_standard_wheel": {
+    "browser": "159.0.8154.113",
+    "synthetic": true,
+    "before": 6,
+    "after": 9,
+    "active_students": 2,
+    "late_roster_change": 409,
+    "published": 303,
+    "visible_columns": [
+      "총점"
+    ]
+  },
+  "screenshots_sha256": {
+    "action-1366.png": "1b31c4654ba9f8e0bda36c813616a3e75eeafd40f5e340cc9f1e510e7662962f",
+    "action-375.png": "23607bc83815bdca9681337a8e24a3bff6f4a1c9178bd4d25c0e8f553b131a6f",
+    "review-1366.png": "f242d9b1e998051143a43e6cb64ceeefd55be80862c62ab7c1f6c934e24e48db",
+    "review-375.png": "d351ae29a3552f2b8f044eb9b1dc993fef86716de4cce437671e0fa68f1fa6c2",
+    "student-a.png": "8c4928ec9813e7257911c0498498d1d444b027ba430ed572c8f529d74e55668e",
+    "student-b.png": "8bf2d667667a7cef132a3a8e946e4eb5da054748ab67818602c23de594a6e2c4",
+    "teacher.png": "7caed94ce62d3e2909de0d65c787ac9eb7972d27e11b694d515b36b30510c5c1"
+  },
+  "mac": {
+    "name": "Autograde-Python-Mac-Preview.zip",
+    "sha256": "edcc0f43a5db15935958a727ac79bbde3c7dd3ab47adfb71812e93c9a09d288c",
+    "size_bytes": 165655428,
+    "version": "1.7.0",
+    "build_number": "8",
+    "application_files": 7821,
+    "prepared_files_bytes": 414917852,
+    "changed_after_trial": false,
+    "signature": "ad-hoc",
+    "notarized": false,
+    "production_approved": false,
+    "classroom_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "CLEAN",
+      "PASSED"
+    ],
+    "architecture": "arm64",
+    "minimum_macos": "15.0"
+  },
+  "mac_lifecycle": {
+    "cancelled_at_author": true,
+    "command_pipe_eof_cleanup": true,
+    "duplicate_refused": true,
+    "early_eof_rejected": true,
+    "elapsed_seconds": 49.58,
+    "finish_cleanup": true,
+    "isolated_from_injected_environment": true,
+    "resource_change_rejected": true,
+    "sha256": "edcc0f43a5db15935958a727ac79bbde3c7dd3ab47adfb71812e93c9a09d288c",
+    "tested_synthetic": true,
+    "two_chrome_desks_ready": true
+  },
+  "mac_lifecycle_note": "The shared temporary directory assertion failed during another Playwright run. The unchanged archive passed twice when run separately.",
+  "mac_local_https_lesson": {
+    "synthetic": true,
+    "loopback_https": true,
+    "stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "GRADEBOOK",
+      "TWO_STUDENT_VIEWS",
+      "CLEAN"
+    ],
+    "submissions": [
+      60,
+      100
+    ],
+    "previous_best": 60,
+    "student_a": [
+      87,
+      8,
+      100,
+      100
+    ],
+    "student_b": [
+      0,
+      10,
+      null,
+      null
+    ],
+    "teacher_notes_visible": false
+  },
+  "institution": {
+    "candidate": "R10.49.38",
+    "editions": {
+      "google": {
+        "google_client_available": true,
+        "manifest_sha256": "693af1d3d9916ba1f7aa6d1e482434dcb1e4934c1d9a13561e75fb3ca3f60df3",
+        "modified": true,
+        "production_approved": false,
+        "requirements_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+        "schema": "autograde.python-installation.v1",
+        "sha256": "738e9b4c1be1a10bdfa66395988d34dc5278823c114b8bd96dd87b9e7bc2ea36",
+        "source_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+        "source_files": 423,
+        "trial": true,
+        "wheel_sha256": "231e1e87719dc18de33778eca31c21cf0ad1029c315b2050fc8145445c768a96"
+      },
+      "standard": {
+        "manifest_sha256": "d38c3dacf4de699618b6fa112bb459ac81c27d935161c4ae20f1190f250cf6c5",
+        "modified": true,
+        "production_approved": false,
+        "requirements_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+        "schema": "autograde.python-installation.v1",
+        "sha256": "7a59266df7b382fcc8ab3f2aaa212283d19287d41134e0ea68e1e4f7061f2980",
+        "source_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+        "source_files": 423,
+        "trial": true,
+        "wheel_sha256": "231e1e87719dc18de33778eca31c21cf0ad1029c315b2050fc8145445c768a96"
+      }
+    },
+    "new_install_only": true
+  },
+  "input_comparison": {
+    "candidate": "R10.49.38",
+    "editions": {
+      "google": {
+        "backend_files": 267,
+        "sha256": "738e9b4c1be1a10bdfa66395988d34dc5278823c114b8bd96dd87b9e7bc2ea36",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "231e1e87719dc18de33778eca31c21cf0ad1029c315b2050fc8145445c768a96"
+      },
+      "standard": {
+        "backend_files": 267,
+        "sha256": "7a59266df7b382fcc8ab3f2aaa212283d19287d41134e0ea68e1e4f7061f2980",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "231e1e87719dc18de33778eca31c21cf0ad1029c315b2050fc8145445c768a96"
+      }
+    },
+    "input_comparison_only": true
+  },
+  "restore": {
+    "candidate": "R10.49.38",
+    "cli": "autograde.operations_cli",
+    "editions": {
+      "google": {
+        "archive_sha256": "738e9b4c1be1a10bdfa66395988d34dc5278823c114b8bd96dd87b9e7bc2ea36",
+        "fresh_rehearsal": true,
+        "fresh_restore": true,
+        "guard_sha256": "cdaffec6d472043246212b1d742593fb3cb2717a4119e5ca21f8ff785a0fc726",
+        "preserved_copy_unchanged": true,
+        "private_notes_preserved": true,
+        "restored_exam_scores": [
+          87,
+          0
+        ],
+        "stale": {
+          "rehearse-restore": "student_publication_mismatch",
+          "restore": "student_publication_mismatch"
+        },
+        "student_views_verified": 2,
+        "wheel_sha256": "231e1e87719dc18de33778eca31c21cf0ad1029c315b2050fc8145445c768a96",
+        "zero_distinct_from_blank": true
+      },
+      "standard": {
+        "archive_sha256": "7a59266df7b382fcc8ab3f2aaa212283d19287d41134e0ea68e1e4f7061f2980",
+        "fresh_rehearsal": true,
+        "fresh_restore": true,
+        "guard_sha256": "cdaffec6d472043246212b1d742593fb3cb2717a4119e5ca21f8ff785a0fc726",
+        "preserved_copy_unchanged": true,
+        "private_notes_preserved": true,
+        "restored_exam_scores": [
+          87,
+          0
+        ],
+        "stale": {
+          "rehearse-restore": "student_publication_mismatch",
+          "restore": "student_publication_mismatch"
+        },
+        "student_views_verified": 2,
+        "wheel_sha256": "231e1e87719dc18de33778eca31c21cf0ad1029c315b2050fc8145445c768a96",
+        "zero_distinct_from_blank": true
+      }
+    },
+    "synthetic": true
+  },
+  "delivery_review": {
+    "files": 361,
+    "manifest_sha256": "2dcbf0c7f5f7598434299dab459647ab6605265c1d3e300973959f2d24080d9b",
+    "production_approved": false,
+    "zip_sha256": "202d43f3a8131b2a99062cddbf00d957a748daf0ce42d3da42ce3b046664ceed",
+    "identical_review_builds": 3,
+    "file_counts": {
+      "google": 437,
+      "mac-app": 7821,
+      "standard": 436
+    },
+    "match": {
+      "matched": true,
+      "review_files": 360,
+      "app_files": 7821,
+      "server_editions": 2,
+      "production_approved": false
+    },
+    "partial_inventory": true,
+    "components": 628,
+    "license_review_complete": false,
+    "schema_check": "CycloneDX 1.6 with jsonschema 4.25.1",
+    "offline": {
+      "chrome": "159.0.8154.113",
+      "views": [
+        {
+          "width": 1366,
+          "scheme": "light",
+          "external_requests": 0,
+          "exceptions": 0
+        },
+        {
+          "width": 320,
+          "scheme": "dark",
+          "external_requests": 0,
+          "exceptions": 0
+        },
+        {
+          "width": 375,
+          "scheme": "light",
+          "external_requests": 0,
+          "exceptions": 0
+        },
+        {
+          "width": 768,
+          "scheme": "dark",
+          "external_requests": 0,
+          "exceptions": 0
+        }
+      ]
+    }
+  },
+  "exclusions": [
+    "real student data",
+    "school network",
+    "independent device acceptance",
+    "live Google account",
+    "upgrade from R10.49.37",
+    "notarization",
+    "commercial distribution approval"
+  ],
+  "mac_repeat_elapsed_seconds": 50.94,
+  "score_guide": {
+    "offline_chrome_widths": [
+      320,
+      375,
+      768,
+      1366
+    ],
+    "verified_import_students": 2,
+    "sha256": {
+      "Autograde-Python-Score-Demo-1.7.html": "40a8bc6b3052b3abb880d2adff279552dcf3c0d44e9933cfb542588493234622",
+      "Autograde-Python-990001-990002.xlsx": "8312a64246af5be4e39832a86d14825cd79354b2527b045562e74337ab7a1c29"
+    }
+  },
+  "test_count": 1017
+}

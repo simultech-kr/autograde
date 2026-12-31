@@ -160,6 +160,7 @@ try {
         : process.platform==="darwin" && !vscode.env.remoteName && ["Autograde IDE","Autograde IDE Dev"].includes(vscode.env.appName);
       if (!supported) throw new Error("Packaged extension does not support sharing on this host.");
       const view=new ScreenShareView(student,()=>scope,supported);
+      view.setPolicy?.(scope, "enabled");
       context.subscriptions.push(view,vscode.commands.registerCommand("autograde.stopScreenShare",()=>view.stop()));
     };`);
   const ext = JSON.parse(fs.readFileSync(path.join(shipped,'package.json')));

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Autograde | Python 수업을 위한 실습과 평가</title>
+<style>
+@page {size:A4;margin:0}
+*{box-sizing:border-box}
+html{background:#e8eef5;color:#152942;word-break:keep-all;font:15px/1.52 Arial,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif;letter-spacing:-.025em}
+body{margin:0}
+main{width:210mm;min-height:297mm;background:white;margin:auto;padding:13mm 15mm 10mm;position:relative}
+strong,h1,h2,h3,p,figure,ol,li{margin:0;padding:0}
+header,footer,.lab,.numbers,li{display:flex;justify-content:space-between;align-items:center}
+header{padding-bottom:13px;border-bottom:2px solid #1351bd;color:#1450b2;font-weight:700;font-size:14px}
+.brand{font:800 24px/1 Arial,sans-serif;letter-spacing:-1.1px}
+h1{font-size:36px;letter-spacing:-.06em;line-height:1.22;margin:26px 0 10px}
+.lead{font-size:17px;color:#394f6d}
+h2{font-size:21px;letter-spacing:-.035em;margin-top:20px;margin-bottom:8px}
+.lab{padding:15px 22px;background:#f0f5fc;align-items:stretch;gap:24px}
+.lab div{flex:1}
+.lab div:last-child{border-left:1px solid #bbcde4;padding-left:23px}
+.lab b,li span{font-size:14px;color:#1556b8}
+.lab strong{font-size:24px;display:block;line-height:1.4;margin:3px 0}
+.lab div:last-child strong{color:#046b55}
+.lab p,li p,section>p{color:#304963}
+li{gap:18px;align-items:baseline;padding:9px 0;border-bottom:1px solid #dae2ec}
+li:first-child{border-top:1px solid #dae2ec}
+li span{font-weight:800;font-variant-numeric:tabular-nums}
+li strong{width:127px;font-size:16px}
+li p{flex:1}
+.numbers{margin-top:13px;border-top:2px solid #193652;align-items:stretch;padding:12px 0 10px}
+.numbers div{width:33.33%;padding-left:22px;border-left:1px solid #ccd8e6}
+.numbers div:first-child{border:none;padding-left:0}
+.numbers strong{display:block;font-size:28px;color:#134eb0;letter-spacing:-.04em;line-height:1.36}
+.numbers span{font-weight:600;font-size:14px}
+.note{font-size:13px;color:#4e6075;line-height:1.52}
+.closing{padding:14px 19px;border-left:4px solid #0a8270;background:#eff7f5;margin-top:17px}
+.closing strong{color:#075c4f;font-size:16px}
+.closing p{margin-top:3px}
+footer{margin-top:16px;border-top:1px solid #d7e0eb;padding-top:10px;font-size:12px;color:#50617a}
+@media screen and (max-width:810px) {
+main{width:100%;min-height:0;padding:22px}
+h1{font-size:29px}
+header,footer,.lab,.numbers,li{flex-wrap:wrap;gap:10px}
+li p,.lab div{flex-basis:100%}
+.lab div:last-child,.numbers div{border:0;padding:0}
+.numbers div{width:auto}
+}
+@media print{html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:white}}
+</style></head>
+<body><main>
+<header><span class="brand">Autograde</span><span>Python 실습 수업 · 교수자 안내</span></header>
+<h1>오답의 원인을 찾는 Python 실습</h1>
+<p class="lead">학생은 예제를 실행하고 피드백을 보며 코드를 고칩니다. 교수자는 첫 풀이와 재제출을 비교해 어떤 개념을 다시 설명할지 결정할 수 있습니다.</p>
+<section>
+<h2>수업 예시　자전거를 26분 빌리면 얼마일까요?</h2>
+<figure class="lab">
+<div><b>첫 풀이 · 60점</b><strong>예상 700원, 출력 0원</strong><p>25분까지 무료이고 이후 15분마다 700원입니다. 무료 시간을 1분 넘겼지만 코드가 0원을 출력했습니다.</p></div>
+<div><b>수정한 풀이 · 100점</b><strong>이전 최고점보다 40점 상승</strong><p>학생은 초과한 1분도 요금에 포함되도록 계산식을 고칩니다. 25분과 26분을 입력해 출력값을 비교합니다.</p></div>
+</figure>
+</section>
+<section><h2>교수자의 수업 운영 순서</h2>
+<ol>
+<li><span>01</span><strong>과제 준비</strong><p>@@preparation@@</p></li>
+<li><span>02</span><strong>실습 중 지도</strong><p>학생은 브라우저에서 연습하고 공식 제출을 선택합니다. 교수자는 제출 여부와 항목별 결과를 보고 학생별 코드 변경을 확인합니다.</p></li>
+<li><span>03</span><strong>점수 공개</strong><p>최신 점수와 최고점 중 수업에 맞는 기준을 고릅니다. 시험·출석 점수와 함께 미리 확인하고 각 학생에게 본인 성적을 공개합니다.</p></li>
+</ol>
+</section>
+<section><h2>20명이 동시에 제출했을 때</h2>
+<p>접수번호가 발급되면 답안이 저장된 상태입니다. 학생은 다시 제출할 필요 없이 점수를 기다립니다.</p>
+<figure class="numbers">
+<div><span>점수를 확인한 제출</span><strong>@@total@@건 중 @@checked@@건</strong></div>
+<div><span>접수 확인까지 최장</span><strong>@@receipt@@초</strong></div>
+<div><span>점수 조회까지 최장</span><strong>@@visible@@초</strong></div>
+</figure>
+<p class="note">표준판 모의 수업 @@samples@@회 · 매회 20명이 첫 제출과 재제출 수행 · Ubuntu 24.04 ARM64 가상 머신, 8 vCPU, 8 GiB, 작업자 4개. 두 시간 모두 제출 요청부터 측정했습니다. 교내망과 화면 표시 시간은 제외했으며 장비와 과제에 따라 달라집니다.</p>
+</section>
+<section class="closing"><strong>첫 시범 수업은 한 분반, 한 문제부터</strong>
+<p>시연 자료에서 26분을 직접 시험해 보세요. 학생에게는 수업 포털의 과제만 안내하세요.</p></section>
+<footer><span>Autograde　|　Python 3.12 · 기관 평가판 @@version@@</span><span>합성 데이터 기반 시연 자료</span></footer>
+</main></body></html>

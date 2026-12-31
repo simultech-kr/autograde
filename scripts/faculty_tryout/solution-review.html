@@ -1,0 +1,32 @@
+<p class="sub">시연용 계정의 수령 링크에서 브라우저 실습을 엽니다. 여기에서 코드를 복사해 붙여 넣고, 포털에서 제출하세요. 파일로 제출할 때는 회차가 표시된 .py 파일을 선택하세요. 포털에서 main.py로 처리합니다.</p>
+<div class="attempts" role="group" aria-label="시연용 답안 선택">
+  <button aria-pressed="true">1차 · 처음 코드</button>
+  <button aria-pressed="false" aria-haspopup="dialog">2차 · 수정 코드 (정답)</button>
+  <button aria-pressed="false">3차 · 다시 비교</button>
+</div>
+<div class="try"><div>
+  <div id="cover" hidden>
+    <h3>2차 정답을 가렸습니다</h3>
+    <p>이 창을 벗어나면 정답이 자동으로 가려집니다. 이미 복사하거나 저장한 내용은 그대로 남습니다.</p>
+    <button id="again" aria-haspopup="dialog">정답 다시 확인</button>
+  </div>
+  <div id="private" hidden>
+    <b>교수자 정답 · 공유 전 가리세요</b>
+    <button id="hide">정답 가리기</button>
+  </div>
+  <pre id="code" tabindex="0" hidden></pre>
+  <div class="actions" id="exports" hidden>
+    <button id="copy">코드 복사</button>
+    <button id="save">1차 .py 받기</button>
+  </div>
+  <p id="message" role="status"></p>
+</div>
+
+<dialog id="approval" aria-labelledby="subject" aria-describedby="notice">
+  <h3 id="subject"></h3>
+  <p id="notice"></p>
+  <div class="actions">
+    <button id="cancel" autofocus>취소</button>
+    <button id="approve" class="btn emph"></button>
+  </div>
+</dialog>

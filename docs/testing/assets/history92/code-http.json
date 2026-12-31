@@ -1,0 +1,21 @@
+{
+  "client": {
+    "first": 101,
+    "latest": 102,
+    "node": "v26.13.0",
+    "original_preserved": true,
+    "other_student_source": 404,
+    "restored": 1,
+    "seat_changed": 409,
+    "source_sha256": "92b3377b8a2f12546edffecfb1c7bb3c8ebf735a79a6a1dc052341a163f6ecad",
+    "submission_changed": 409
+  },
+  "gui": false,
+  "inputs_sha256": "2ff229783fdd3ff17e6ba060a8fa6d163030012fe9b099ecd725406c650e893f",
+  "loopback": true,
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 4963261
+}

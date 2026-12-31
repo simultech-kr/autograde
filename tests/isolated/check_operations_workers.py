@@ -36,11 +36,13 @@ def render(live, configured, healthy):
         workers=dict(registered=2, healthy=healthy), alerts=["workers_unavailable"] if healthy < 2 else [],
         backup=dict(status="verified", last_success_at=now.isoformat(), age_seconds=0),
         storage=dict(free_bytes=40 * 1024**3),
-        grading=dict(queued=0, running=1, received_24h=120, failed_24h=0, graded_unpublished_24h=0,
+        grading=dict(queued=0, running=1, oldest_running_seconds=12, received_24h=120, failed_24h=0, graded_unpublished_24h=0,
                      receipt_to_graded_24h=dict(samples=119, mean_seconds=15, p95_seconds=32,
                                                limit=500, unavailable=0)))
     if configured is not None:
         report["submission_pool"] = dict(configured=configured, live=live)
+    if configured == 8:
+        report["grading_slots"] = dict(limit=4, in_use=4, waiting=3)
     check = operations_readiness.ClassroomReadiness(
         public_api_url="https://api.example", public_web_url="https://portal.example",
         now=lambda: now, grading_runtime="docker",
@@ -78,12 +80,22 @@ def check_page(page, label, theme, width, shots):
     expect(services).to_be_visible()
     expect(pool).to_have_text(f"{live} / {configured}" if configured else "미확인")
     expect(services).to_have_text(f"{healthy} / 2")
+    slots = cells.filter(has=page.locator("dt", has_text="동시 채점 (사용 중 / 상한)")).locator("dd")
+    waiting = cells.filter(has=page.locator("dt", has_text="동시 채점 실행 대기")).locator("dd")
+    if configured == 8:
+        expect(slots).to_have_text("4 / 4")
+        expect(waiting).to_have_text("3건")
+    else:
+        expect(slots).to_have_count(0)
+        expect(waiting).to_have_count(0)
     summary = worker.locator("[data-readiness-summary]")
     expect(summary).to_be_visible()
     expect(summary).to_have_text(f"제출물 채점 작업자 {live} / {configured}개 가동" if configured else "정상 서비스 2 / 2")
     worker.locator("summary").press("Enter")
     details = worker.locator("[data-readiness-details]")
     expect(details).to_be_visible()
+    if configured == 8:
+        expect(details).to_contain_text("동시 채점 상한 4건 · 사용 중 4건 · 실행 대기 3건")
     if configured:
         expect(details).to_contain_text(f"정상 서비스 {healthy} / 2")
         expect(details).to_contain_text("과제 검증 서비스")

@@ -3,7 +3,7 @@ from importlib.resources import files
 
 import pytest
 
-from autograde.web_theme import THEME_CSS
+from autograde.web_theme import DESIGN_TOKENS, NAVIGATION_CSS, THEME_CSS
 from autograde.platform_portal import CoursePortal
 from autograde.instructor_responsive import RESPONSIVE_CSS
 from autograde.student_portal_view import STYLE as STUDENT_STYLE
@@ -36,7 +36,9 @@ def test_semantic_text_pairs_have_readable_contrast(mode):
 
 def test_python_pages_read_the_canonical_token_resource():
     tokens = files('autograde').joinpath('web_tokens.css').read_text(encoding='utf-8')
-    assert THEME_CSS.startswith(tokens)
+    assert tokens == DESIGN_TOKENS + '/* instructor-navigation */' + NAVIGATION_CSS
+    assert THEME_CSS.startswith(DESIGN_TOKENS)
+    assert 'header.ag-faculty' in NAVIGATION_CSS and 'header.ag-faculty' not in THEME_CSS
     assert len(re.findall(r':root\s*\{', THEME_CSS)) == 2
     defined = set(re.findall(r'(--[\w-]+)\s*:', THEME_CSS))
     referenced = set(re.findall(r'var\((--[\w-]+)', THEME_CSS))
@@ -114,4 +116,4 @@ def test_student_claim_and_mobile_results_use_flat_details():
     # The table's mobile label/value relationship and short-height sticky
     # fallback are unchanged by the visual flattening.
     assert '.result-table.cell-label{display:block' in responsive
-    assert '@media(max-height:450px){.claim-action{position:static}}' in student
+    assert '@media(max-width:640px),(max-height:640px){.claim-action{position:static}}' in student

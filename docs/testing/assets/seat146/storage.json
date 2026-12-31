@@ -1,0 +1,19 @@
+{
+  "logical_bytes_retired": 8891972711,
+  "distribution_zip_bytes": 565150587,
+  "previous_zip_bytes": 615970637,
+  "stages": {
+    "standard": 1237902663,
+    "google": 1252090711,
+    "shared": 2215326128,
+    "build": 2266146178,
+    "superseded": 1920507031
+  },
+  "final_held_empty_directories": {
+    "standard": 7,
+    "google": 7,
+    "shared": 0
+  },
+  "shared_extractions": 1,
+  "deployment_approved": false
+}

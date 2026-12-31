@@ -1,0 +1,14 @@
+{
+  "bytes": 685634570,
+  "compared": 44,
+  "empty_wal_only": true,
+  "production_approved": false,
+  "receipts": 2,
+  "regular_files": 16345,
+  "replacement_passed": true,
+  "results": 2,
+  "retained_empty_directories": 4,
+  "synthetic": true,
+  "trial_students": 2,
+  "unchanged": true
+}

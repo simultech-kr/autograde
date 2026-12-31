@@ -1,0 +1,58 @@
+{
+  "base_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "chrome": "159.0.8154.113",
+  "next": "16.4.6",
+  "node": "v26.13.0",
+  "passed": true,
+  "python": "3.12.7",
+  "python_collected": 22549,
+  "python_passed": 816,
+  "schema": "autograde.portal-checkout.v1",
+  "screens": [
+    "catalog_controls",
+    "portal_admin_navigation",
+    "portal_menu_fit",
+    "portal_menu_loading",
+    "portal_navigation",
+    "portal_navigation_archived",
+    "student_attempts_next",
+    "student_navigation_return"
+  ],
+  "source_files": 5802,
+  "source_sha256": "ab8af6bf7ce59bf42f49c59a592de4277a54edbfec11a780da2ed792071373db",
+  "steps": [
+    {
+      "name": "source",
+      "passed": true,
+      "seconds": 2.59
+    },
+    {
+      "name": "dependencies",
+      "passed": true,
+      "seconds": 7.08
+    },
+    {
+      "name": "collection",
+      "passed": true,
+      "seconds": 22.54
+    },
+    {
+      "name": "server",
+      "passed": true,
+      "seconds": 177.68
+    },
+    {
+      "name": "web",
+      "passed": true,
+      "seconds": 59.38
+    },
+    {
+      "name": "browser",
+      "passed": true,
+      "seconds": 55.64
+    }
+  ],
+  "uv": "0.10.9",
+  "web_passed": 542,
+  "worktree_changes": true
+}

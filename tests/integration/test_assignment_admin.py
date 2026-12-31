@@ -29,6 +29,34 @@ def archive(files):
     return output.getvalue()
 
 
+@pytest.mark.parametrize(("old", "description", "expected"), [
+    ("# 원제\n\n본문", None, "# 새 제목\n\n본문"),
+    ("# 원제\r\n# 원제", None, "# 새 제목\r\n# 원제"),
+    ("# 원제", None, "# 새 제목"),
+    ("# 원제\n본문", "# 원제\n새 본문", "# 새 제목\n새 본문"),
+    ("# 원제\n본문", "# 별도 제목\n본문", "# 별도 제목\n본문"),
+    ("# 원제 예시\n본문", None, "# 원제 예시\n본문"),
+    ("# 별도 제목", "# 원제\n직접 작성", "# 원제\n직접 작성"),
+    ("본문\n# 원제", None, "본문\n# 원제"),
+])
+def test_rename_draft_keeps_only_matching_first_heading_in_sync(admin, old, description, expected):
+    draft = admin.create_draft("come2201", mode="direct", title="원제", description=old)
+    fields = {} if description is None else {"description": description}
+    saved = admin.update_draft("come2201", draft["draft_id"], 1, title="새 제목", **fields)
+    assert saved["description"] == expected and saved["revision"] == 2
+    with zipfile.ZipFile(admin.draft_starter_template("come2201", draft["draft_id"])["path"]) as starter:
+        assert starter.read("README.md").decode() == expected + "\n"
+
+
+def test_rename_draft_never_truncates_its_description(admin):
+    text = "# A\n" + "x" * 19996
+    draft = admin.create_draft("come2201", title="A", description=text)
+    with pytest.raises(ValueError, match="20,000"):
+        admin.update_draft("come2201", draft["draft_id"], 1, title="상세한 새 제목")
+    current = admin.get_draft("come2201", draft["draft_id"])
+    assert (current["description"], current["title"], current["revision"]) == (text, "A", 1)
+
+
 def test_downloadable_starter_is_reproducible_and_can_be_saved(admin):
     draft = admin.create_draft(
         "come2201", mode="direct", language="cpp", platform="windows",

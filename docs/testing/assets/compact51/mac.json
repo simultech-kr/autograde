@@ -1,0 +1,60 @@
+{
+  "google": {
+    "checked_components": 89,
+    "checked_files": 14178,
+    "differences": [],
+    "edition": "google",
+    "generated_next_assets_checked": false,
+    "installed": true,
+    "offline_environment_checked": true,
+    "ok": true,
+    "pip_check": true,
+    "plan_read_only": true,
+    "production_approved": false,
+    "redistribution_approved": false,
+    "release": "R10.49.51",
+    "repeat_install": true,
+    "server_sha256": "1f867e35a921748cce50711fde2bfc4b01bcfb61ca26a0dfd4adca3eaca4f77a",
+    "server_wheel_checked": true,
+    "services_started": false,
+    "synthetic": true,
+    "tamper_detected": true,
+    "tamper_exit": 1,
+    "target": "macos-arm64",
+    "unexpected": {
+      "npm": 0,
+      "python": 0,
+      "source": 0
+    },
+    "zip_sha256": "7b1e0abeb602687d1b5cd8930fdf5a8875c16f4ea79cb4285896775a0a2fd934"
+  },
+  "standard": {
+    "checked_components": 81,
+    "checked_files": 13810,
+    "differences": [],
+    "edition": "standard",
+    "generated_next_assets_checked": false,
+    "installed": true,
+    "offline_environment_checked": true,
+    "ok": true,
+    "pip_check": true,
+    "plan_read_only": true,
+    "production_approved": false,
+    "redistribution_approved": false,
+    "release": "R10.49.51",
+    "repeat_install": true,
+    "server_sha256": "19520e23c40310a04198b1dd7efcbaf02baaf3059bf1eac5ed1539b1e8cb1176",
+    "server_wheel_checked": true,
+    "services_started": false,
+    "synthetic": true,
+    "tamper_detected": true,
+    "tamper_exit": 1,
+    "target": "macos-arm64",
+    "unexpected": {
+      "npm": 0,
+      "python": 0,
+      "source": 0
+    },
+    "zip_sha256": "ee943c7212a66714e7156f215a8110ead8c7425c5fbaafa1aadf7ff4c6fec45d"
+  }
+}

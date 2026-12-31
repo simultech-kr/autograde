@@ -8,10 +8,19 @@ export class StudentApiError extends Error {
   }
 }
 const officialSubmission = /^\/student\/api\/course\/[a-z0-9][a-z0-9_-]{0,95}\/assignments\/[A-Za-z0-9_-]{1,256}\/submissions$/;
+const practiceDraft = /^\/student\/api\/course\/[a-z0-9][a-z0-9_-]{0,95}\/assignments\/[A-Za-z0-9_-]{1,256}\/practice-draft$/;
 const report = /^\/student\/api\/course\/[a-z0-9][a-z0-9_-]{0,95}\/assignments\/[A-Za-z0-9_-]{1,256}\/report$/;
+const acknowledgeGuidance = /^\/student\/api\/course\/[a-z0-9][a-z0-9_-]{0,95}\/submissions\/bsub_[A-Za-z0-9_-]{1,251}\/guidance\/acknowledge$/;
+const ideConnection = /^\/student\/api\/course\/[a-z0-9][a-z0-9_-]{0,95}\/ide-connection$/;
+const postOnly = (path: string) => officialSubmission.test(path) || practiceDraft.test(path) ||
+  report.test(path) || acknowledgeGuidance.test(path) || ideConnection.test(path);
+// Only the canonical order produced by recordsPath. No identity, return URL,
+// shadow query keys or credentials are accepted on paged reads.
+const recordsRead = /^\/student\/api\/course\/[a-z0-9][a-z0-9_-]{0,95}\/records\?kind=(?:assignments|history(?:&assignment=[A-Za-z0-9_-]{1,256})?)&page=(?:1(?:&version=[a-f0-9]{64})?|(?:[2-9]|[1-9]\d{1,8})&version=[a-f0-9]{64})$/;
 export function allowedStudentPath(path: string): boolean {
-  if (officialSubmission.test(path) || report.test(path) || path === "/student/api/privacy/dismiss") return true;
-  if (/^\/student\/api\/(bootstrap|home|register|login|logout|enroll|withdraw|password|reset|activate|privacy)$/.test(path)) return true;
+  if (recordsRead.test(path)) return true;
+  if (postOnly(path) || path === "/student/api/privacy/dismiss") return true;
+  if (/^\/student\/api\/(bootstrap|home|register|login|renew-google|logout|enroll|withdraw|password|reset|activate|privacy)$/.test(path)) return true;
   const match = /^\/student\/api\/course\/([a-z0-9][a-z0-9_-]{0,95})(\/(?:claims|privacy|materials\/search|(?:submissions|assignments)\/[A-Za-z0-9_-]{1,256}))?$/.exec(path);
   return Boolean(match && courseKey(match[1]));
 }
@@ -20,6 +29,8 @@ export function allowedStudentPath(path: string): boolean {
 const repeatableRead = /^\/student\/api\/(?:bootstrap|home|privacy|course\/[^/]+(?:\/(?:privacy|(?:assignments|submissions)\/[^/]+))?)$/;
 const transientCodes = new Set(["temporarily_unavailable", "rate_limited", "busy", "service_unavailable", "request_failed"]);
 const requestBudget = 20_000;
+// Never let a malformed proxy header disable a class for the entire session.
+const maximumCooldown = 120_000;
 
 // Only a failed, repeatable read may resume polling. Never reconnect a write,
 // a denied account, a removed assignment or an unrecognised response.
@@ -30,15 +41,16 @@ export function courseReadRetryAt(error: unknown): number | null {
   return null;
 }
 
-function retryDelay(response: Response, attempt: number): number {
+function retryDelay(response: Response, attempt: number, minimum = 500, maximum = maximumCooldown): number {
   const value = response.headers.get("Retry-After")?.trim();
-  if (value && /^\d+$/.test(value)) return Number(value) * 1000;
-  if (value && value.endsWith(" GMT")) {
+  let requested = 0;
+  if (value && /^\d+$/.test(value)) requested = Number(value) * 1000;
+  else if (value && value.endsWith(" GMT")) {
     const until = Date.parse(value);
-    if (Number.isFinite(until)) return Math.max(0, until - Date.now());
+    if (Number.isFinite(until)) requested = until - Date.now();
   }
-  // Spread cold classroom starts when Nginx sends a bare 429.
-  return 500 * 2 ** attempt + Math.floor(Math.random() * 500);
+  // Even a shared Retry-After should not wake all the seats at once.
+  return Math.min(maximum, Math.max(requested, minimum * 2 ** attempt) + Math.floor(Math.random() * 500));
 }
 
 function pause(ms: number, signal: AbortSignal): Promise<void> {
@@ -50,15 +62,21 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+function unreadableResponse(status: number): never {
+  // A proxy timeout or a truncated overload response is not an identity
+  // mismatch. Do not turn it into a contract failure that wipes local drafts.
+  if (status === 408 || status === 429 || status >= 500)
+    throw new StudentApiError(status, "temporarily_unavailable", "서버 응답이 지연되고 있습니다. 잠시 후 다시 시도하세요.");
+  throw new StudentContractError();
+}
+
 async function readResponse(response: Response): Promise<unknown> {
   if (!response.headers.get("Content-Type")?.toLowerCase().includes("application/json")) {
     void response.body?.cancel().catch(() => {});
-    if (response.status >= 500 || response.status === 429)
-      throw new StudentApiError(response.status, "temporarily_unavailable", "서버 응답이 지연되고 있습니다. 잠시 후 다시 시도하세요.");
-    throw new StudentContractError();
+    unreadableResponse(response.status);
   }
-  const text = await response.text(); if (text.length > 2 * 1024 * 1024) throw new StudentContractError();
-  let payload: unknown; try { payload = JSON.parse(text); } catch { throw new StudentContractError(); }
+  const text = await response.text(); if (text.length > 2 * 1024 * 1024) unreadableResponse(response.status);
+  let payload: unknown; try { payload = JSON.parse(text); } catch { unreadableResponse(response.status); }
   if (!response.ok) {
     const value = payload as { error?: { code?: unknown; message?: unknown } };
     const code = typeof value?.error?.code === "string" && /^[a-z0-9_]{1,80}$/.test(value.error.code) ? value.error.code : "request_failed";
@@ -69,8 +87,9 @@ async function readResponse(response: Response): Promise<unknown> {
 }
 
 export async function studentRequest(path: string, fields?: Record<string, string>, signal?: AbortSignal, fetcher: typeof fetch = fetch): Promise<unknown> {
-  if (!allowedStudentPath(path) || ((officialSubmission.test(path) || report.test(path)) && !fields)) throw new StudentContractError();
-  const canRetry = fields === undefined && repeatableRead.test(path);
+  if (!allowedStudentPath(path) || (postOnly(path) && !fields)) throw new StudentContractError();
+  if (fields !== undefined && recordsRead.test(path)) throw new StudentContractError();
+  const canRetry = fields === undefined && (repeatableRead.test(path) || recordsRead.test(path));
   const deadline = Date.now() + requestBudget;
   const timeout = new AbortController(), timer = setTimeout(() => timeout.abort(), requestBudget);
   const abort = () => timeout.abort(signal?.reason); signal?.addEventListener("abort", abort, { once: true });
@@ -99,19 +118,39 @@ export async function studentRequest(path: string, fields?: Record<string, strin
       }
       try {
         const payload = await readResponse(response);
-        if (officialSubmission.test(path) && response.status !== (fields?.action === "lookup" ? 200 : 202))
+        if ((practiceDraft.test(path) || ideConnection.test(path)) && response.status !== 200) throw new StudentContractError();
+        if (officialSubmission.test(path) && response.status !== (fields?.action === "lookup" || fields?.action === "restore" ? 200 : 202))
           throw new StudentContractError();
         timeout.signal.throwIfAborted();
         return payload;
       } catch (error) {
-        if (!canRetry || ![429, 503].includes(response.status) ||
-            !(error instanceof StudentApiError) || !transientCodes.has(error.code)) throw error;
+        if (!(error instanceof StudentApiError)) throw error;
+        // A password is a single attempt. Keep the cooldown in the login form,
+        // never replay the POST. Older servers report authentication capacity
+        // as 503 invalid_request. Only an account limit can last 15 minutes.
+        if (fields && path === "/student/api/login" && [429, 503].includes(error.status) &&
+            (transientCodes.has(error.code) || (error.status === 503 &&
+              ["student_auth_busy", "storage_busy", "invalid_request"].includes(error.code)))) {
+          const maximum = error.status === 429 && error.code === "rate_limited" ? 900_000 : maximumCooldown;
+          throw new StudentApiError(error.status, error.code, error.message, Date.now() + retryDelay(response, attempt, 2000, maximum));
+        }
+        // Draft writes are conditional. Surface an explicit rate limit to the
+        // editor, which owns consent, version and focus. Never replay a POST here.
+        if (practiceDraft.test(path) && response.status === 429 && transientCodes.has(error.code)) {
+          throw new StudentApiError(error.status, error.code, error.message, Date.now() + retryDelay(response, attempt, 2000));
+        }
+        const retry = canRetry && [429, 503].includes(response.status) && transientCodes.has(error.code);
+        // For a write, pass the cooldown to the manual receipt lookup only.
+        // A submission quota is a definite rejection, not an ambiguous receipt.
+        const pending = officialSubmission.test(path) && fields?.action !== "restore" &&
+          (response.status === 408 || response.status >= 500 ||
+            (response.status === 429 && error.code !== "submission_limit_exceeded"));
+        if (!retry && !pending && !(canRetry && courseReadRetryAt(error) !== null && response.headers.has("Retry-After"))) throw error;
         const delay = retryDelay(response, attempt);
-        if (attempt >= 2 || delay >= deadline - Date.now()) {
+        if (!retry || attempt >= 2 || delay >= deadline - Date.now()) {
           // A new GET from the polling loop must respect the same Retry-After
           // even when it falls outside this request's remaining retry budget.
-          throw new StudentApiError(error.status, error.code, error.message,
-            Number.isFinite(delay) ? Date.now() + delay : undefined);
+          throw new StudentApiError(error.status, error.code, error.message, Date.now() + delay);
         }
         await pause(delay, timeout.signal);
       }

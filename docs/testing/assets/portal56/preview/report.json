@@ -1,0 +1,31 @@
+{
+  "archive_sha256": "febfc9913383ce37255a75b98027a3afff23b3b04fabe530bc4a3892eb7f3f74",
+  "chrome": "159.0.8154.113",
+  "errors": 0,
+  "handouts": 12,
+  "keyboard": true,
+  "menu_shifts": 0,
+  "offline": true,
+  "production_approved": false,
+  "release": "R10.49.56",
+  "screens": 32,
+  "steps": 9,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    640,
+    641,
+    768,
+    810,
+    811,
+    1000,
+    1001,
+    1100,
+    1366
+  ]
+}

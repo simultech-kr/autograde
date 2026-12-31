@@ -1,0 +1,20 @@
+{
+  "loopback": true,
+  "passed": 355,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_build_macos_seat.py": "14aa5baaba099c4afebdfbb1920241fd6f51007a71df173384378dc5a18cc08e",
+    "tests/unit/test_build_receipt_vsix.py": "2d3368c3b7dff624c207ec1f031ca00e17e41d559207f0c15416c01c2f37d267",
+    "tests/unit/test_build_vscode_candidate.py": "f6bd864387cc11b339679ca407a3a054f3819f09e314e388b276a8add0115fbb",
+    "tests/unit/test_check_macos_progress.py": "d4f04c26667a561f52b7204c920149efbfac78bec9755394d07d69934a5a1769",
+    "tests/unit/test_finish_macos_seat.py": "a1b3f0de43c817401018e577f1bc1b76af2a8f7d85cef8e14aa68f37e8255ebb",
+    "tests/unit/test_ide_receipt_preview.py": "4be57dcefdd651e8bbd590177739263ce3dc84c3a11f85ea7108fb5d60fb834c",
+    "tests/unit/test_package_macos_seat.py": "c3368927e2fa7e8ee0d3dc67a231084dc10bd726b0d4c30fee9221376c50d177",
+    "tests/unit/test_python_vscode_receipts.py": "2e90d33c74b9853eb508c52d82619779085c3296c0f97a7327051207d9b97e69",
+    "tests/unit/test_qa_run.py": "01fcf2861a8f5f25c83a30d2d5b5644cf117e56aa964d8f78d4f14764eaa25bc",
+    "tests/unit/test_stable_retry.py": "c0a0d49cf74cc91130b80a8416089b44d491610dd4c978dc95d9de49f9b94d15",
+    "tests/unit/test_stable_run.py": "3dd643c7284771112e31eb46759594f3f6a79d1540baea5a6d640e8c0f5a4a57"
+  }
+}

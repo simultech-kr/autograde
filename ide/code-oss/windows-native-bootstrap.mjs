@@ -1,4 +1,5 @@
 import { createSeatReporter } from './seat-reporter.mjs';
+import { loadInstitutionDefaults, verifyPackagedExtension } from './institution-endpoint.mjs';
 // Started only by the native Windows supervisor, already inside its job object.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,9 +24,10 @@ export function loadWindowsPackage(root, host = process) {
       manifest.lifecycle !== 'shared' || manifest.policy !== 'standard' || manifest.nodeVersion !== host.versions.node ||
       !/^\d+\.\d+\.\d+$/.test(manifest.extensionVersion ?? '') || !/^[a-f0-9]{40}$/.test(manifest.upstreamCommit ?? '') ||
       !Array.isArray(manifest.approvedBuiltins) || !manifest.approvedBuiltins.includes('autograde')) throw new Error('Windows package/runtime mismatch');
+  verifyPackagedExtension(packagePath(root, manifest.editorRoot + '/extensions/autograde/package.json'), manifest.extensionVersion);
   return { manifest, root, editor: packagePath(root, manifest.editorRoot, true),
     executable: packagePath(root, manifest.executable), node: packagePath(root, manifest.node),
-    defaults: JSON.parse(fs.readFileSync(packagePath(root, 'autograde/runtime-settings.json'), 'utf8')) };
+    defaults: loadInstitutionDefaults(packagePath(root, 'autograde/runtime-settings.json'), manifest.institutionProfileSha256) };
 }
 
 export function prepareWindowsSession(bundle, sessionRoot, launcherPid, { parentPid = process.ppid, toolchain = process.env.AUTOGRADE_NATIVE_TOOLCHAIN } = {}) {
@@ -103,7 +105,7 @@ export function windowsLaunchSpec(bundle, layout, inherited = process.env) {
     VSCODE_PORTABLE: layout.runtime, VSCODE_CLI: '1', NODE_ENV: 'production' });
   return { executable: bundle.executable, args: [bundle.editor, '--user-data-dir', path.join(layout.runtime, 'user-data'),
     '--extensions-dir', path.join(layout.runtime, 'extensions'), '--shared-data-dir', path.join(layout.runtime, 'shared-data'),
-    '--new-window', '--disable-updates', '--disable-telemetry', '--disable-crash-reporter',
+    '--new-window', '--disable-updates', '--disable-telemetry', '--disable-crash-reporter', '--use-inmemory-secretstorage',
       '--disable-extension=GitHub.copilot', '--disable-extension=GitHub.copilot-chat',
     '--disable-extension=vscode.vscode-api-tests', layout.workspace], options: { cwd: bundle.editor, env, shell: false, windowsHide: true, stdio: 'ignore' } };
 }

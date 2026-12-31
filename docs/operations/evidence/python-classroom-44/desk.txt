@@ -1,0 +1,8 @@
+R10.49.44 direct 320 dark OK
+R10.49.44 direct 320 light OK
+R10.49.44 direct 1280 dark OK
+R10.49.44 direct 1280 light OK
+R10.49.44 extracted 320 dark OK
+R10.49.44 extracted 320 light OK
+R10.49.44 extracted 1280 dark OK
+R10.49.44 extracted 1280 light OK

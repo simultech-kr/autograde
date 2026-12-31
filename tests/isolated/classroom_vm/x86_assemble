@@ -1,0 +1,43 @@
+set -euo pipefail
+umask 077
+cd /home/ubuntu
+mkdir -m700 machine
+cd machine
+mkdir root
+tar -xf - -C root
+mkdir -p root/{opt/node,etc/docker}
+tar --strip-components=1 -xf /node.tgz -C root/opt/node
+chown -R 0:0 root/opt
+chmod -R u+rwX,go+rX,go-w root/opt
+echo '{"features":{"containerd-snapshotter":true}}' >root/etc/docker/daemon.json
+install -m755 /ag-init root/usr/sbin/ag-init
+install -m755 /ag-trial root/opt/ag-trial
+test -x root/usr/bin/python3.12 && test -x root/opt/node/bin/node
+sed -i 's/^docker:x:\([[:digit:]]*\):$/docker:x:\1:ubuntu/' root/etc/group
+grep -q '^docker:x:[0-9]*:ubuntu$' root/etc/group
+printf '127.0.0.1 localhost autograde-qa\n::1 localhost ip6-localhost\n' >root/etc/hosts
+: >root/etc/resolv.conf
+printf 'autograde-qa\n' >root/etc/hostname
+rm -f root/.dockerenv
+mkdir -p root/home/ubuntu
+chown -R 1000:1000 root/home/ubuntu
+cp root/boot/initrd.img-*-generic initrd
+cp root/boot/vmlinuz-*-generic linux
+truncate -s 12G system.raw
+mke2fs -t ext4 -m 1 -L trial -F -q -d root system.raw
+date +%s >report.raw
+truncate -s 4M report.raw
+cp /input.tar input.tar
+chown 1000:1000 . system.raw initrd linux report.raw input.tar
+chmod 400 initrd linux input.tar
+rm -rf root
+echo '[TCG] disk prepared'
+qemu-system-x86_64 --version
+exec setpriv --reuid=1000 --regid=1000 --clear-groups --no-new-privs --bounding-set=-all \
+    qemu-system-x86_64 -nodefaults -no-user-config -no-reboot -accel tcg,thread=multi,tb-size=512 \
+    -machine pc -cpu max -smp 4 -m 4864 -display none -serial stdio -nic none \
+    -kernel linux -initrd initrd -append 'console=ttyS0 root=/dev/vda rw init=/usr/sbin/ag-init quiet panic=1' \
+    -drive if=virtio,index=0,format=raw,file=system.raw \
+    -drive if=virtio,index=1,format=raw,file=report.raw \
+    -drive if=virtio,index=2,format=raw,readonly=on,file=input.tar \
+    -device virtio-rng-pci

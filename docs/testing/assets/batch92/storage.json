@@ -1,0 +1,12 @@
+{
+  "all_server_temporary_file_bytes": 1153440390,
+  "max_approved_batch_bytes": 202358150,
+  "observed_volume_free_difference": null,
+  "prior_single_run_temporary_file_bytes": 1153361650,
+  "probe_temporary_file_bytes": 403852,
+  "production_approved": false,
+  "server_summary_sha256": "5b6d144978f737cfff4aaea20b0ba5799890ada00532f3c29811dcf0a81e82b5",
+  "synthetic": true,
+  "test_browser_temporary_file_bytes": 2364163,
+  "total_logical_bytes": 1156208405
+}

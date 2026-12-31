@@ -1,0 +1,26 @@
+{
+  "modules": [
+    "attachment_delivery",
+    "attachment_records",
+    "attachment_log",
+    "platform_http",
+    "platform_asgi",
+    "asgi_server",
+    "platform_events",
+    "platform_binary_response",
+    "http_admission",
+    "operations",
+    "operations_support",
+    "operations_seats_browser",
+    "operations_queue",
+    "operations_interruptions",
+    "classroom_wait_metrics",
+    "current_portal",
+    "practice_build"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 465
+}

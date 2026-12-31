@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "lifecycle82_vm"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 224235908,
+  "tests": 38
+}

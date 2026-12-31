@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "preflight": "missing_commands",
+      "socket_bytes": 99,
+      "unicode": false,
+      "unpacked": false
+    },
+    {
+      "preflight": "missing_commands",
+      "socket_bytes": 99,
+      "unicode": true,
+      "unpacked": false
+    },
+    {
+      "preflight": "missing_commands",
+      "socket_bytes": 100,
+      "unicode": false,
+      "unpacked": false
+    },
+    {
+      "preflight": "missing_commands",
+      "socket_bytes": 100,
+      "unicode": true,
+      "unpacked": false
+    },
+    {
+      "preflight": "socket_limit",
+      "socket_bytes": 101,
+      "unicode": false,
+      "unpacked": false
+    },
+    {
+      "preflight": "socket_limit",
+      "socket_bytes": 101,
+      "unicode": true,
+      "unpacked": false
+    },
+    {
+      "preflight": "socket_limit",
+      "socket_bytes": 115,
+      "unicode": false,
+      "unpacked": false
+    },
+    {
+      "preflight": "socket_limit",
+      "socket_bytes": 115,
+      "unicode": true,
+      "unpacked": false
+    }
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 0
+}

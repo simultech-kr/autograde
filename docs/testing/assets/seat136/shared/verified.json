@@ -1,0 +1,11 @@
+{
+  "candidate_sha256": "f32142dd16f5adda85e3ce437fedf7d8bb0d3752b1331ef3a7a95e7844e743b8",
+  "extractions": 1,
+  "mac_cdhash": "6c84a145fb114600fb319ce1d8af403efdc51bdc322580bf27c29daf247a9679",
+  "mac_sha256": "49a917e77c37e6f472d1b1a026b38f3033ee193527491e3e334fb43e250effdf",
+  "passed": true,
+  "production_approved": false,
+  "source_commit": "119301c96a60c831bffd5b1a61e0fc41cb975c35",
+  "synthetic": true,
+  "temporary_bytes": 2438672101
+}

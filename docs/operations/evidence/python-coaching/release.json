@@ -1,0 +1,129 @@
+{
+  "release": "R10.49.32",
+  "prior": "R10.49.31",
+  "trial": true,
+  "production_approved": false,
+  "signed": false,
+  "license_review_complete": false,
+  "external_google_called": false,
+  "host": "Apple Silicon macOS, local HTTPS, Linux Docker grader, Chrome and synthetic users",
+  "role_checks": "temporary test signer, offline Chrome and CLI",
+  "role_archives": [
+    {
+      "audience": "instructor",
+      "name": "Autograde-Python-Professor-R10.49.32.zip",
+      "release": "R10.49.32",
+      "sha256": "09545a978a9bb962ebba77901342f5a437ed362105bf952af9cb01b839ddfffe",
+      "size": 44345654
+    },
+    {
+      "audience": "student",
+      "name": "Autograde-Python-Lab.zip",
+      "release": "R10.49.32",
+      "sha256": "3507f796a75099c0afe2b162adb2717b18b3baf6c32bd09c39e11d1fe7bab2cc",
+      "size": 6822587
+    },
+    {
+      "audience": "institution",
+      "name": "Autograde-Python-Update-R10.49.32.zip",
+      "release": "R10.49.32",
+      "sha256": "68c14dd6eb7600a9269922c3b268c359da1bb585ed5505e3a643c338c2474c00",
+      "size": 20021715
+    }
+  ],
+  "selected_test_cases": 248,
+  "offline_start": {
+    "widths": [
+      1366,
+      812,
+      768,
+      375,
+      320
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "teacher_download": true,
+    "student_download": true
+  },
+  "classroom_manifest_sha256": "65dfef9435e50dd72abf0f05bedbda0e2b7f7d3b86330270e9576fde358264a9",
+  "verifier_sha256": "b67b2f38e72d0820ba529fe533db2354d8322f87d1292c11f8d6ffb4adfa2c12",
+  "comparator_sha256": "6702906f24f18bb098224a71cc49da1e9c8e6fe1dc2320cd66ba01dc91ff654c",
+  "review_targets_sha256": "6f7ac1b594c5e2c7b030ebf62e571abd5b55a7d3b5a2f70bb477294667f023ce",
+  "editions": {
+    "standard": {
+      "prior_sha256": "fc5d40a22b95918383ccdfe94641c8d80806c3f77d9f9146ac29210149a12766",
+      "target_sha256": "40285f928d02b6c24572b6e6d729290734903171d36cf5c8759a3e4a9326a2ab",
+      "schema": [
+        28,
+        28
+      ],
+      "repeated_upgrade": "up-to-date",
+      "backup_mismatch_refused": true,
+      "failure_rehearsals": [
+        "exit between renames",
+        "missing CSS during Next.js probe"
+      ],
+      "previous_runtime_recovered": true,
+      "preserved": [
+        "roster",
+        "browser permissions",
+        "assignment",
+        "grading material",
+        "submission history",
+        "private feedback",
+        "acknowledgements"
+      ],
+      "mismatch_case_3_after_upgrade_correction_restore": [
+        1,
+        0,
+        0
+      ],
+      "matched_files": {
+        ".venv/lib/python3.12/site-packages": 831,
+        "source": 417,
+        "source/web/node_modules": 12533
+      },
+      "comparison_after_upgrade_and_restore_sha256": "797f3d35f3f459bf79be4bcf1c39414a1fc1a4846b0890d0a62455cc536524e1",
+      "pending_review": 32
+    },
+    "google": {
+      "prior_sha256": "942daa70257600d288cc742d84aa04450efe8d15f2ea71cc0d9ebfe483db238f",
+      "target_sha256": "563e7ab99547f68d9a57d9320a06da6ade25074a849f60af1298ac585d29d5da",
+      "schema": [
+        28,
+        28
+      ],
+      "repeated_upgrade": "up-to-date",
+      "backup_mismatch_refused": true,
+      "failure_rehearsals": [
+        "exit between renames",
+        "missing CSS during Next.js probe"
+      ],
+      "previous_runtime_recovered": true,
+      "preserved": [
+        "roster",
+        "browser permissions",
+        "assignment",
+        "grading material",
+        "submission history",
+        "private feedback",
+        "acknowledgements"
+      ],
+      "mismatch_case_3_after_upgrade_correction_restore": [
+        1,
+        0,
+        0
+      ],
+      "matched_files": {
+        ".venv/lib/python3.12/site-packages": 1199,
+        "source": 417,
+        "source/web/node_modules": 12533
+      },
+      "comparison_after_upgrade_and_restore_sha256": "de0de343522df15c4c8907b4429a96aacd77c07c6af9365810e8fd5a68e7bd25",
+      "pending_review": 32
+    }
+  },
+  "start_sha256": "4702102e816111d83fae988992678977a814a5f7457cfce4ff9ecb901833abf2"
+}

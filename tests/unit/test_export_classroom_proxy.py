@@ -66,15 +66,56 @@ def test_standalone_export_exact_pair_and_no_other_changes(site):
         assert path.read_text() == expected["config/" + path.name]
     conf = (site.output / "nginx.conf").read_text()
     assert f'include "{site.root}/config/nginx-next.locations.conf";' in conf
+    for route in ("register", "enroll", "activate", "logout"):
+        assert f"location = /student/api/{route} " in conf
+        assert f"limit_req zone=portal_{route} " in conf
     assert "zone=portal_course:" in conf and "zone=portal_api_reads:" in conf
+    assert "zone=portal_drafts:2m rate=32r/s;" in conf and 'location @practice_draft_busy {' in conf
     assert "location ~ ^/courses/[a-z0-9_-]+/claims$" in conf
-    assert conf.count("allow 192.168.0.0/24;") == 2 and conf.count("deny all;") == 2
+    # Both virtual hosts must keep their own network ACL. Method restrictions
+    # in individual locations also contain "deny all" but are independent.
+    hosts = conf.split("server {\n")[1:]
+    assert len(hosts) == 2
+    for host in hosts:
+        assert host.count("    allow 192.168.0.0/24;\n    deny all;\n") == 1
     after = _snapshot(site.output.parent)
     assert {k: v for k, v in after.items() if k.parent != site.output} == before
 
 
-def test_reviewed_previous_manifest_cannot_authorize_changed_portal_bytes(site):
-    site.manifest.write_text(json.dumps(proxy.PREVIOUS_PINS))
+def test_issued_shared_ip_proxy_keeps_its_original_signup_policy(site):
+    previous = ROOT / "scripts/classroom_releases/r10.49.42" / proxy.PORTAL
+    site.manifest.write_text(json.dumps(proxy.R48_PINS))
+    shutil.copyfile(previous, site.source / proxy.PORTAL)
+    before = _snapshot(site.root)
+    proxy.export(site.source, site.profile, site.output)
+    conf = (site.output / "nginx.conf").read_text()
+    assert "portal_drafts" in conf and "portal_enroll" in conf
+    assert "portal_register" not in conf and "portal_activate" not in conf
+    assert _snapshot(site.root) == before
+
+
+def test_issued_gradebook_proxy_can_be_compared_without_upgrading_the_site(site):
+    previous = ROOT / "scripts/classroom_releases/r10.49.37" / proxy.PORTAL
+    site.manifest.write_text(json.dumps(proxy.R41_PINS))
+    shutil.copyfile(previous, site.source / proxy.PORTAL)
+    before = _snapshot(site.root)
+    proxy.export(site.source, site.profile, site.output)
+    conf = (site.output / "nginx.conf").read_text()
+    assert "portal_drafts" not in conf and "portal_course_reads" in conf
+    assert _snapshot(site.root) == before
+
+
+@pytest.mark.parametrize("legacy", [proxy.PREVIOUS_PINS, proxy.R89_PINS])
+def test_rejects_mixed_reviewed_generations_before_rendering(site, legacy):
+    site.manifest.write_text(json.dumps({**proxy.PINS, proxy.PORTAL: legacy[proxy.PORTAL]}))
+    with pytest.raises(ValueError, match="reviewed set"):
+        proxy.export(site.source, site.profile, site.output)
+    assert not site.output.exists()
+
+
+@pytest.mark.parametrize("legacy", [proxy.PREVIOUS_PINS, proxy.R89_PINS, proxy.R28_PINS, proxy.R41_PINS, proxy.R48_PINS])
+def test_reviewed_previous_manifest_cannot_authorize_changed_portal_bytes(site, legacy):
+    site.manifest.write_text(json.dumps(legacy))
     with pytest.raises(ValueError, match="Unexpected renderer or template"):
         proxy.export(site.source, site.profile, site.output)
     assert not site.output.exists()

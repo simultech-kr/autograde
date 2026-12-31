@@ -1,0 +1,49 @@
+<body>
+<header><a href="START.html">← 시연 홈</a><span>교수자 화면 기록　·　기관 서버 R10.49.3 표준판</span></header>
+<main>
+<section class="primary">
+<div>
+<small>공개 전 점검　/　두 정수의 합</small>
+<h1>정답을 써도 만점을<br>못 받는다면?</h1>
+<p>한 학생의 코드가 두 정수의 합을 정확히 출력합니다. 그런데 아래 두 테스트를 모두 통과할 수 없습니다. 어느 항목을 고쳐야 할까요?</p>
+</div>
+<figure>
+<figcaption>교수자가 작성한 채점 기준</figcaption>
+<table>
+<thead><tr><th scope="col">케이스</th><th scope="col">입력</th><th scope="col">예상 출력</th><th scope="col">배점</th></tr></thead>
+<tbody>
+<tr><th scope="row">1 · 공개</th><td><code>2 3</code></td><td><code>5</code></td><td>60점</td></tr>
+<tr><th scope="row">2 · 비공개</th><td><code>2 3</code></td><td><code>-9</code></td><td>40점</td></tr>
+</tbody>
+</table>
+<p>모의 과제 · 공개 전 초안</p>
+</figure>
+</section>
+<details>
+<summary>오류 찾기와 수정 결과 보기</summary>
+<section>
+<small>01　저장 후 다시 열었을 때</small>
+<h2>두 번째 테스트에 첫 번째 입력을 그대로 복사했습니다.</h2>
+<p>입력은 같은데 기대하는 답이 5와 -9로 다릅니다. 교수자는 편집 중 케이스 번호를 눌러 해당 칸으로 이동할 수 있습니다. 이 상태에서 저장하면 초안은 남고 검증과 공개는 보류됩니다.</p>
+<img src="@@saved-review@@" width="934" alt="테스트 2개에 서로 다른 입력은 1개입니다. 케이스 1번과 2번의 입력과 예상 출력을 확인하라는 저장 후 안내입니다.">
+<details>
+<summary>좁은 화면의 편집 안내 보기</summary>
+<img src="@@editor-375@@" width="309" alt="어두운 테마에서 같은 입력의 케이스 1, 2로 이동할 수 있습니다.">
+</details>
+</section>
+<section>
+<small>02　입력을 고친 뒤 소수 배점으로 검증</small>
+<h2>두 번째 입력을 <code>-10 1</code>로 고치면 합은 <code>-9</code>입니다.</h2>
+<p>소수점으로도 정확히 부분 점수를 줄 수 있는지 확인하려고 배점을 0.1점과 0.2점으로 바꿨습니다. 오답 기대 점수는 0.1점입니다. 저장한 뒤 서버에서 정답과 오답이 의도대로 채점되는지 검증하고 공개했습니다.</p>
+<img src="@@corrected-review@@" width="934" alt="테스트 2개에 서로 다른 입력도 2개입니다. 공개 0.1점과 비공개 0.2점으로 저장했습니다.">
+</section>
+<section>
+<small>03　공개 후 모의 학생의 제출 결과</small>
+<h2>수정 전 0.1점 → 수정 후 0.3점</h2>
+<p>첫 제출은 <code>abs(x + y)</code>로 음수의 부호를 없앴습니다. 두 번째는 <code>x + y</code>로 바꿔 두 테스트를 통과했습니다. 비공개 테스트의 입력은 학생 결과에 표시되지 않았습니다.</p>
+</section>
+</details>
+<p class="note">이 화면은 합성 과제의 실제 시험 기록입니다. 여기서 과제를 저장하거나 학생에게 공개하지 않습니다.</p>
+</main>
+<footer><a href="START.html">← 시연 홈</a><a href="classroom-20.html">모의 학생 20명의 제출 결과 →</a></footer>
+</body></html>

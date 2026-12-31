@@ -158,6 +158,13 @@ class RubricStore:
         with self._connect() as db:
             return self._read(db, course, rubric_id, version)
 
+    def latest_version(self, course, rubric_id):
+        """A version suggestion only. Register still enforces immutable versions."""
+        with self._connect(read_only=True) as db:
+            row = db.execute('SELECT MAX(version) FROM rubric_versions WHERE course_key=? AND rubric_id=?',
+                             (course, rubric_id)).fetchone()
+            return self._read(db, course, rubric_id, row[0]) if row[0] else None
+
     def check_available(self):
         """Check the catalog marker/table without assuming a particular course."""
         with self._connect(read_only=True) as db:

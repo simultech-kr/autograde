@@ -1,0 +1,11 @@
+#approval{width:min(92%,28rem);max-height:90dvh;padding:1.45rem;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink)}
+#approval h3{margin:0 0 .65rem;font-size:1.18rem}
+#approval::backdrop{background:rgb(3 23 32 / 65%)}
+#approval .actions{margin-top:1.2rem;justify-content:flex-end}
+#private,#cover{background:var(--canvas);border-radius:8px;padding:1rem;margin-bottom:.6rem}
+#private{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .85rem}
+#again,#instructor,#message:not(:empty){margin-top:.6rem}
+#message:empty{display:none}
+#cover p{color:var(--sub);font-size:.93rem}
+#privacy{margin-top:.9rem;padding:.8rem 1rem;background:var(--mint);border-radius:.55rem;font-size:.95rem}
+@media print{#p2 pre,#private,#approval{display:none!important}}

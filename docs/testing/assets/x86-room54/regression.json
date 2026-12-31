@@ -1,0 +1,18 @@
+{
+  "cases": 2423,
+  "cases_sha256": "4ad4210c670bca50fbfa55f53ad8a3a7a54671b96f79a168bcf498d080c7371d",
+  "failed": 0,
+  "production_approved": false,
+  "pytest": "8.4.2",
+  "python": "3.12.7",
+  "shards": [
+    404,
+    404,
+    404,
+    404,
+    404,
+    403
+  ],
+  "tests": 45,
+  "warnings": 0
+}

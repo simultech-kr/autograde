@@ -68,7 +68,7 @@ def test_only_one_pinned_wheel_is_staged(kit, folders, monkeypatch):
     assert lock.read_text().splitlines() == [f"setuptools==84.2.1 --hash=sha256:{pin}"]
 
 
-@pytest.mark.parametrize("fault", ["uv", "generator", "export", None])
+@pytest.mark.parametrize("fault", ["uv", "generator", "export", "missing-google", None, "google"])
 def test_build_and_export_do_not_inherit_credentials_or_caches(kit, folders, monkeypatch, fault):
     tools, scratch = folders
     source = scratch / "build"
@@ -94,6 +94,9 @@ def test_build_and_export_do_not_inherit_credentials_or_caches(kit, folders, mon
         assert cmd[cmd.index("--python") + 1] == sys.executable
         if cmd[1] == "export":
             assert "--locked" in cmd
+            assert ("google" in cmd) == (fault in {"google", "missing-google"})
+            if fault == "google":
+                return b"uvicorn==1 --hash=sha256:abc\ngoogle-auth==2 --hash=sha256:abc\nrequests==2 --hash=sha256:abc"
             return b"bad" if fault == "export" else b"uvicorn==1 --hash=sha256:abc"
         assert cmd[1] == "build" and "--require-hashes" in cmd and "--no-index" in cmd
         for flag in ("--find-links", "--build-constraints"):
@@ -107,13 +110,16 @@ def test_build_and_export_do_not_inherit_credentials_or_caches(kit, folders, mon
 
     monkeypatch.setattr(subprocess, "check_output", run)
     monkeypatch.setattr(subprocess, "run", run)
-    if fault:
+    if fault == "missing-google":
+        with pytest.raises(ValueError, match="Google runtime dependencies"):
+            kit.build_artifacts(source, scratch, tools, with_google=True)
+    elif fault and fault != "google":
         errors = dict(uv="reviewed uv", generator="wheel generator", export="locked server dependencies")
         with pytest.raises(ValueError, match=errors[fault]):
             kit.build_artifacts(source, scratch, tools)
         expected = dict(uv=1, generator=2, export=3)
         assert len(calls) == expected[fault]
     else:
-        wheel, exported = kit.build_artifacts(source, scratch, tools)
+        wheel, exported = kit.build_artifacts(source, scratch, tools, with_google=fault == 'google')
         assert wheel.name == "server.whl" and exported.startswith(b"uvicorn==")
         assert calls == ["--version", "build", "export"]

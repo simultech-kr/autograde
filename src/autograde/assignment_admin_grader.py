@@ -48,9 +48,59 @@ _PYTHON_SYNTAX_HINTS = {
 }
 
 
+def _output_kind(char, column):
+    """Return a fixed label only. Never quote a submitted character."""
+    if not char:
+        return "출력 끝"
+    if char == "\n":
+        return "빈 줄" if column == 1 else "줄바꿈"
+    if char == " ":
+        return "공백"
+    if char == "\t":
+        return "탭"
+    if char == "\r":
+        return "캐리지 리턴(CR)"
+    if "\udc80" <= char <= "\udcff":
+        return "잘못된 UTF-8 바이트"
+    if char.isspace():
+        return "특수 공백"
+    if char.isdecimal():
+        return "숫자"
+    if char.isupper():
+        return "대문자"
+    if char.islower():
+        return "소문자"
+    if char.isalpha():
+        return "글자"
+    return "기호" if char.isprintable() else "제어 문자"
+
+
 def _python_output_hint(actual, expected):
-    """Describe the first public mismatch without exposing actual output."""
+    """Position in the normalized public output, not a line of student source."""
     actual, expected = (value.replace(b"\r\n", b"\n") for value in (actual, expected))
+    # Count Unicode characters, not UTF-8 bytes. An invalid byte must not
+    # compare equal to a valid U+FFFD or make the whole grading job fail.
+    left, right = (value.decode("utf-8", "surrogateescape") for value in (actual, expected))
+    offset = next((i for i, (a, b) in enumerate(zip(left, right)) if a != b), min(len(left), len(right)))
+    line = left.count("\n", 0, offset) + 1
+    column = offset - left.rfind("\n", 0, offset)
+    observed = _output_kind(left[offset:offset + 1], column)
+    wanted = _output_kind(right[offset:offset + 1], column)
+    if observed == wanted:
+        difference = f"서로 다른 {wanted}"
+    elif offset == len(left):
+        difference = f"예상 {wanted} / 실제 출력 끝(누락)"
+    elif offset == len(right):
+        difference = f"예상 출력 끝 / 실제 {observed} 추가"
+    else:
+        difference = f"예상 {wanted} / 실제 {observed}"
+    summary = f"첫 차이 {line}행 {column}열 · {difference}."
+    if len(left) > 400:
+        summary += f" 실제 출력 {len(left):,}자 중 첫 차이만 표시합니다."
+    return summary + "\n" + _python_output_advice(actual, expected)
+
+
+def _python_output_advice(actual, expected):
     if not actual:
         return "출력이 없습니다. 계산한 값을 print()에 전달했는지, 출력문까지 실행되는지 확인하세요."
     if actual.rstrip(b"\n") == expected.rstrip(b"\n"):
@@ -69,6 +119,35 @@ def _python_output_hint(actual, expected):
                 return f"출력 {index}번째 줄의 예상 값 앞에 문구가 있습니다. input()과 print()에 안내 문구가 있는지 확인하세요."
             return f"출력 {index}번째 줄부터 다릅니다. 공개 예시와 값, 대소문자, 출력 순서를 비교하세요."
     return "출력 줄 수가 다릅니다. 반복 횟수와 불필요한 print()가 있는지 확인하세요."
+
+
+def _case_feedback(reason, test, detailed):
+    """Keep the public input and expected output available even for a long objective."""
+    public = ""
+    if test.get("public") is True:
+        # The actual stdout and private titles never enter the public examples.
+        source, expected = test["input"], test["output"]
+        if detailed and max(len(source), len(expected)) > 400:
+            # Put the notice first: the 64 KiB receipt budget may shorten even
+            # the 400-character examples when a course has many cases.
+            reason += (f"\n공개 예시 일부 생략 · 입력 {len(source):,}자 / 예상 출력 {len(expected):,}자"
+                       "(각 최대 400자).")
+        public = "\n공개 테스트: " + test.get("title", "테스트")[:100]
+        for label, text in (("입력", source), ("예상 출력", expected)):
+            public += f"\n{label}: " + text[:400]
+            if detailed and len(text) > 400:
+                public += "..."
+    # Evaluation is student-visible for both private and public tests.
+    objective = test.get("evaluation")
+    if isinstance(objective, str) and objective.strip():
+        reason += "\n평가 요소: "
+        content = objective.strip()[:2048]
+        if detailed and public:
+            room = 2048 - len(reason) - len(public)
+            if len(content) > room:
+                content = content[:room - 3] + "..."
+        reason += content
+    return reason + public
 
 
 def criterion(title, maximum, status, feedback, hint=None):
@@ -363,19 +442,20 @@ def evaluate(source, configuration, work, *, runner=None, compiler=None, total_s
                 # An authored hint is explicitly student-public, independently
                 # of the test's input/expected-output disclosure policy.
                 item["hint"] = (item["hint"] + "\n" + test["hint"].strip())[:2048]
-            if isinstance(test.get("evaluation"), str) and test["evaluation"].strip():
-                # Public evaluation criteria explain the case even when it
-                # passes or cannot run; they never imply an executed check.
-                item["feedback"] += "\n평가 요소: " + test["evaluation"].strip()[:2048]
-            if test.get("public"):
-                # Only explicitly public instructor inputs/expected outputs are
-                # exposed, never actual student stdout or private case titles.
-                item["feedback"] += ("\n공개 테스트: " + test.get("title", "테스트")[:100]
-                    + "\n입력: " + test["input"][:400]
-                    + "\n예상 출력: " + test["output"][:400])
+            item["feedback"] = _case_feedback(item["feedback"], test, detailed)
             rubric[f"case_{index}"] = item
-    return {"score": sum(item.get("score", 0) for item in rubric.values()), "max_score": maximum,
-            "rubric": rubric, "diagnostics": diagnostics}
+    result = {"score": sum(item.get("score", 0) for item in rubric.values()), "max_score": maximum,
+              "rubric": rubric, "diagnostics": diagnostics}
+    # The receipt sanitizer shares 64 KiB between all verdicts. Even a short
+    # example can lose its last lines. Put the notice ahead of the objective
+    # without changing the grading data or guessing how much will fit.
+    if (detailed and configuration["mode"] == "direct"
+            and len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode()) > 64 * 1024):
+        for index, test in enumerate(configuration["tests"], 1):
+            if test.get("public") is True and max(len(test["input"]), len(test["output"])) <= 400:
+                item = rubric[f"case_{index}"]
+                item["feedback"] = "공개 예시 일부가 생략될 수 있습니다.\n" + item["feedback"]
+    return result
 
 
 def main():

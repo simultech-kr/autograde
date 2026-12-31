@@ -1,0 +1,113 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.63",
+  "result": {
+    "account_mfa": [
+      "admin",
+      "instructor"
+    ],
+    "edition": "google",
+    "external_google_account_tested": false,
+    "ide_files_preserved": {
+      "published_vsix": 1,
+      "verified_after_both_switches": true,
+      "versions": 2
+    },
+    "private_material_and_history_verified": true,
+    "receipt_lookup": {
+      "confirmed": 3,
+      "distinct_ide_uploads": 2,
+      "history_unchanged": true,
+      "missing_key_empty": true,
+      "older_and_latest_distinguished": true,
+      "rollback_original_ids_preserved": true,
+      "unsupported_before_and_after": true
+    },
+    "student_latest_and_previous_best": [
+      [
+        100,
+        60
+      ],
+      [
+        60,
+        100
+      ]
+    ],
+    "submission_sources_verified": 3,
+    "switch_observations": [
+      {
+        "data_verified": false,
+        "edition": "google",
+        "exit_code": 0,
+        "may_start": false,
+        "phase": "before",
+        "recorded_version": "R10.49.62",
+        "source_version": null,
+        "status": "installed",
+        "target_version": null
+      },
+      {
+        "data_verified": false,
+        "edition": "google",
+        "exit_code": 0,
+        "may_start": false,
+        "phase": "updated",
+        "recorded_version": "R10.49.63",
+        "source_version": null,
+        "status": "installed",
+        "target_version": null
+      },
+      {
+        "data_verified": false,
+        "edition": "google",
+        "exit_code": 0,
+        "may_start": false,
+        "phase": "rolled-back",
+        "recorded_version": "R10.49.62",
+        "source_version": null,
+        "status": "installed",
+        "target_version": null
+      },
+      {
+        "data_verified": false,
+        "edition": "google",
+        "exit_code": 1,
+        "may_start": false,
+        "phase": "interrupted",
+        "recorded_version": null,
+        "source_version": "R10.49.62",
+        "status": "pending",
+        "target_version": "R10.49.63"
+      },
+      {
+        "data_verified": false,
+        "edition": "google",
+        "exit_code": 0,
+        "may_start": false,
+        "phase": "recovered",
+        "recorded_version": "R10.49.62",
+        "source_version": null,
+        "status": "installed",
+        "target_version": null
+      }
+    ],
+    "switch_recovery": {
+      "backup_histories_compared": true,
+      "databases_and_config_unchanged": true,
+      "interrupted_after_source_move": true,
+      "learning_checkpoints": 2,
+      "no_pending_on_recheck": true,
+      "official_recovery": true,
+      "prior_runtime_restored": true,
+      "published_extensions": 1,
+      "submission_receipts": 3
+    },
+    "synthetic": true,
+    "update_sha256": "bbe3d1ae72665f3075378a4da707b1ef2d6402d4c3630ef173d222e04bfb1513",
+    "wrong_sha_rejected": true
+  },
+  "scratch_removed": true,
+  "temporary_file_bytes": 1656118073,
+  "verifier_sha256": "8b1c8dfc04a6a5055178a68b4da3316e8973f74bd09da1f3090fdb64429d899a"
+}

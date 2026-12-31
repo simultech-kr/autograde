@@ -1,0 +1,276 @@
+{
+  "copies": [
+    {
+      "bytes": 10310417,
+      "copy": "build/portal48/final/build-one/result/Autograde-Portal-google.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/portal-classroom/zip-check.json",
+      "evidence_sha256": "47b295b0acb48b3669c1a7fed00a09a2b465cd668ff1b7b486a8fe198fd46425",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-google.zip",
+      "retained_sha256": "fb9896bb4bba0cb1f0e1eee823c28f140d91e8547bcbd3fc62b55fdc9db51baa",
+      "sha256": "fb9896bb4bba0cb1f0e1eee823c28f140d91e8547bcbd3fc62b55fdc9db51baa"
+    },
+    {
+      "bytes": 10305965,
+      "copy": "build/portal48/final/build-one/google.tar.gz",
+      "entry": "google.tar.gz",
+      "evidence": "docs/testing/assets/portal-classroom/ubuntu-update-google.json",
+      "evidence_sha256": "1ccacf9b624b2edfe6386a97c5ce5443cce99367117c1f99cc88bfef951add56",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-google.zip",
+      "retained_sha256": "fb9896bb4bba0cb1f0e1eee823c28f140d91e8547bcbd3fc62b55fdc9db51baa",
+      "sha256": "e098544f463f53faeb90993f61cc5854d65f5001686bf635674881fcb8c55429"
+    },
+    {
+      "bytes": 10310417,
+      "copy": "build/portal48/final/build-two/result/Autograde-Portal-google.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/portal-classroom/zip-check.json",
+      "evidence_sha256": "47b295b0acb48b3669c1a7fed00a09a2b465cd668ff1b7b486a8fe198fd46425",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-google.zip",
+      "retained_sha256": "fb9896bb4bba0cb1f0e1eee823c28f140d91e8547bcbd3fc62b55fdc9db51baa",
+      "sha256": "fb9896bb4bba0cb1f0e1eee823c28f140d91e8547bcbd3fc62b55fdc9db51baa"
+    },
+    {
+      "bytes": 10305965,
+      "copy": "build/portal48/final/build-two/google.tar.gz",
+      "entry": "google.tar.gz",
+      "evidence": "docs/testing/assets/portal-classroom/ubuntu-update-google.json",
+      "evidence_sha256": "1ccacf9b624b2edfe6386a97c5ce5443cce99367117c1f99cc88bfef951add56",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-google.zip",
+      "retained_sha256": "fb9896bb4bba0cb1f0e1eee823c28f140d91e8547bcbd3fc62b55fdc9db51baa",
+      "sha256": "e098544f463f53faeb90993f61cc5854d65f5001686bf635674881fcb8c55429"
+    },
+    {
+      "bytes": 10305965,
+      "copy": "build/portal48/final/update/server/google.tar.gz",
+      "entry": "google.tar.gz",
+      "evidence": "docs/testing/assets/portal-classroom/ubuntu-update-google.json",
+      "evidence_sha256": "1ccacf9b624b2edfe6386a97c5ce5443cce99367117c1f99cc88bfef951add56",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-google.zip",
+      "retained_sha256": "fb9896bb4bba0cb1f0e1eee823c28f140d91e8547bcbd3fc62b55fdc9db51baa",
+      "sha256": "e098544f463f53faeb90993f61cc5854d65f5001686bf635674881fcb8c55429"
+    },
+    {
+      "bytes": 10296885,
+      "copy": "build/portal48/final/build-one/result/Autograde-Portal-standard.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/portal-classroom/zip-check.json",
+      "evidence_sha256": "47b295b0acb48b3669c1a7fed00a09a2b465cd668ff1b7b486a8fe198fd46425",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-standard.zip",
+      "retained_sha256": "19008657441a5b078cc30b40b029fb4a70b933d511db3ddba79d7d582b3a6ba7",
+      "sha256": "19008657441a5b078cc30b40b029fb4a70b933d511db3ddba79d7d582b3a6ba7"
+    },
+    {
+      "bytes": 10292427,
+      "copy": "build/portal48/final/build-one/standard.tar.gz",
+      "entry": "standard.tar.gz",
+      "evidence": "docs/testing/assets/portal-classroom/ubuntu-update-standard.json",
+      "evidence_sha256": "3b0bea6dc5d39fc8557b44074404bb8386b7a0f6d66edc481d2dc49803e3c38d",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-standard.zip",
+      "retained_sha256": "19008657441a5b078cc30b40b029fb4a70b933d511db3ddba79d7d582b3a6ba7",
+      "sha256": "38ee9d0f4db1630770e36e826a67dd218b5f21c2fca438e3ae47a115cb82f917"
+    },
+    {
+      "bytes": 10296885,
+      "copy": "build/portal48/final/build-two/result/Autograde-Portal-standard.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/portal-classroom/zip-check.json",
+      "evidence_sha256": "47b295b0acb48b3669c1a7fed00a09a2b465cd668ff1b7b486a8fe198fd46425",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-standard.zip",
+      "retained_sha256": "19008657441a5b078cc30b40b029fb4a70b933d511db3ddba79d7d582b3a6ba7",
+      "sha256": "19008657441a5b078cc30b40b029fb4a70b933d511db3ddba79d7d582b3a6ba7"
+    },
+    {
+      "bytes": 10292427,
+      "copy": "build/portal48/final/build-two/standard.tar.gz",
+      "entry": "standard.tar.gz",
+      "evidence": "docs/testing/assets/portal-classroom/ubuntu-update-standard.json",
+      "evidence_sha256": "3b0bea6dc5d39fc8557b44074404bb8386b7a0f6d66edc481d2dc49803e3c38d",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-standard.zip",
+      "retained_sha256": "19008657441a5b078cc30b40b029fb4a70b933d511db3ddba79d7d582b3a6ba7",
+      "sha256": "38ee9d0f4db1630770e36e826a67dd218b5f21c2fca438e3ae47a115cb82f917"
+    },
+    {
+      "bytes": 10292427,
+      "copy": "build/portal48/final/update/server/standard.tar.gz",
+      "entry": "standard.tar.gz",
+      "evidence": "docs/testing/assets/portal-classroom/ubuntu-update-standard.json",
+      "evidence_sha256": "3b0bea6dc5d39fc8557b44074404bb8386b7a0f6d66edc481d2dc49803e3c38d",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-standard.zip",
+      "retained_sha256": "19008657441a5b078cc30b40b029fb4a70b933d511db3ddba79d7d582b3a6ba7",
+      "sha256": "38ee9d0f4db1630770e36e826a67dd218b5f21c2fca438e3ae47a115cb82f917"
+    },
+    {
+      "bytes": 20804290,
+      "copy": "build/portal48/final/Autograde-Portal-Update-R10.49.48.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/portal-classroom/operator-sha256.txt",
+      "evidence_sha256": "0e863b5ad4a141bf7ca794c7c4024bda63a5c65c7f1995b13d4fb7e3e885d405",
+      "retained": "Autograde-Portal-R10.49.48/Autograde-Portal-Update-R10.49.48.zip",
+      "retained_sha256": "fffd5eec413c197c116e801975b29e736ca76a34ad72673ce5e409de0e6650a6",
+      "sha256": "fffd5eec413c197c116e801975b29e736ca76a34ad72673ce5e409de0e6650a6"
+    },
+    {
+      "bytes": 10312182,
+      "copy": "build/portal49/build-one/install/Autograde-Portal-google.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/portal49/install-qa.json",
+      "evidence_sha256": "32defefd261ec12e49e89b528c028f3c2b0034d73c40a63a5209b4b2899adecb",
+      "retained": "Autograde-Portal-R10.49.49/Autograde-Portal-google.zip",
+      "retained_sha256": "6e101a667f9a7dbe8a84dda5e1ccba6ae92ce1b8f03a5bf49861c3535ed1bff5",
+      "sha256": "6e101a667f9a7dbe8a84dda5e1ccba6ae92ce1b8f03a5bf49861c3535ed1bff5"
+    },
+    {
+      "bytes": 10307730,
+      "copy": "build/portal49/build-one/google.tar.gz",
+      "entry": "google.tar.gz",
+      "evidence": "docs/testing/assets/portal49/ubuntu-up-google.json",
+      "evidence_sha256": "d890081c00b388c5f434d0ef5ee49c446a4025cce29df54559e661e9a4ece2ff",
+      "retained": "Autograde-Portal-R10.49.49/Autograde-Portal-google.zip",
+      "retained_sha256": "6e101a667f9a7dbe8a84dda5e1ccba6ae92ce1b8f03a5bf49861c3535ed1bff5",
+      "sha256": "1176450fa97478027b6344aa23299ab1362ff84422e33e4838183fa079fa7517"
+    },
+    {
+      "bytes": 10307730,
+      "copy": "build/portal49/update/server/google.tar.gz",
+      "entry": "google.tar.gz",
+      "evidence": "docs/testing/assets/portal49/ubuntu-up-google.json",
+      "evidence_sha256": "d890081c00b388c5f434d0ef5ee49c446a4025cce29df54559e661e9a4ece2ff",
+      "retained": "Autograde-Portal-R10.49.49/Autograde-Portal-google.zip",
+      "retained_sha256": "6e101a667f9a7dbe8a84dda5e1ccba6ae92ce1b8f03a5bf49861c3535ed1bff5",
+      "sha256": "1176450fa97478027b6344aa23299ab1362ff84422e33e4838183fa079fa7517"
+    },
+    {
+      "bytes": 10298332,
+      "copy": "build/portal49/build-one/install/Autograde-Portal-standard.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/portal49/install-qa.json",
+      "evidence_sha256": "32defefd261ec12e49e89b528c028f3c2b0034d73c40a63a5209b4b2899adecb",
+      "retained": "Autograde-Portal-R10.49.49/Autograde-Portal-standard.zip",
+      "retained_sha256": "d2128384a1d05a52dd9ff0a252fc07626637a2d5f825f8490fdcaac5a45315b1",
+      "sha256": "d2128384a1d05a52dd9ff0a252fc07626637a2d5f825f8490fdcaac5a45315b1"
+    },
+    {
+      "bytes": 10293874,
+      "copy": "build/portal49/build-one/standard.tar.gz",
+      "entry": "standard.tar.gz",
+      "evidence": "docs/testing/assets/portal49/ubuntu-up-standard.json",
+      "evidence_sha256": "d0a62b71ae897dbe2a7419a1c3cdd1a56d87290ac37abaffc9baad632e7f8851",
+      "retained": "Autograde-Portal-R10.49.49/Autograde-Portal-standard.zip",
+      "retained_sha256": "d2128384a1d05a52dd9ff0a252fc07626637a2d5f825f8490fdcaac5a45315b1",
+      "sha256": "a65dbb2788468fb78811b375bf00e1186d216efe6194dc683e0cce5418e42237"
+    },
+    {
+      "bytes": 10293874,
+      "copy": "build/portal49/update/server/standard.tar.gz",
+      "entry": "standard.tar.gz",
+      "evidence": "docs/testing/assets/portal49/ubuntu-up-standard.json",
+      "evidence_sha256": "d0a62b71ae897dbe2a7419a1c3cdd1a56d87290ac37abaffc9baad632e7f8851",
+      "retained": "Autograde-Portal-R10.49.49/Autograde-Portal-standard.zip",
+      "retained_sha256": "d2128384a1d05a52dd9ff0a252fc07626637a2d5f825f8490fdcaac5a45315b1",
+      "sha256": "a65dbb2788468fb78811b375bf00e1186d216efe6194dc683e0cce5418e42237"
+    },
+    {
+      "bytes": 812544,
+      "copy": "build/receipt55/candidate01/Autograde-Notices-R10.49.55.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/receipt55/check.json",
+      "evidence_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05",
+      "retained": "Autograde-Receipt-R10.49.55/Autograde-Notices-R10.49.55.zip",
+      "retained_sha256": "57a70e52276c54d1a640cbdfd0eed806bbb426f671c620191dd09145b7175008",
+      "sha256": "57a70e52276c54d1a640cbdfd0eed806bbb426f671c620191dd09145b7175008"
+    },
+    {
+      "bytes": 5300077,
+      "copy": "build/receipt55/candidate01/Autograde-Rebuild.pyz",
+      "entry": null,
+      "evidence": "docs/testing/assets/receipt55/check.json",
+      "evidence_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05",
+      "retained": "Autograde-Receipt-R10.49.55/Autograde-Rebuild.pyz",
+      "retained_sha256": "65b47689b992b8b131cd1e9df785883fde3de0318e3c55c13c6ed45404c3316f",
+      "sha256": "65b47689b992b8b131cd1e9df785883fde3de0318e3c55c13c6ed45404c3316f"
+    },
+    {
+      "bytes": 6321831,
+      "copy": "build/receipt55/candidate01/Autograde-Receipt-R10.49.55.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/receipt55/check.json",
+      "evidence_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05",
+      "retained": "Autograde-Receipt-R10.49.55/Autograde-Receipt-R10.49.55.zip",
+      "retained_sha256": "7aea13f256d262540d402f3585d64de83d7399ae8f853bc7895936e7d27887e7",
+      "sha256": "7aea13f256d262540d402f3585d64de83d7399ae8f853bc7895936e7d27887e7"
+    },
+    {
+      "bytes": 59198,
+      "copy": "build/receipt55/candidate01/Autograde-Receive.pyz",
+      "entry": null,
+      "evidence": "docs/testing/assets/receipt55/check.json",
+      "evidence_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05",
+      "retained": "Autograde-Receipt-R10.49.55/Autograde-Receive.pyz",
+      "retained_sha256": "793cd471c9c6bad77f5fd4bf3a16a1625aa68f75da30c4e600888f5f3c188763",
+      "sha256": "793cd471c9c6bad77f5fd4bf3a16a1625aa68f75da30c4e600888f5f3c188763"
+    },
+    {
+      "bytes": 66348,
+      "copy": "build/receipt55/candidate01/Autograde-Server-Operations-R10.49.55.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/receipt55/check.json",
+      "evidence_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05",
+      "retained": "Autograde-Receipt-R10.49.55/Autograde-Server-Operations-R10.49.55.zip",
+      "retained_sha256": "e15d8c8197f4be7037d471f169b8c60101c19240f7f9055771a1bb98aaa53e44",
+      "sha256": "e15d8c8197f4be7037d471f169b8c60101c19240f7f9055771a1bb98aaa53e44"
+    },
+    {
+      "bytes": 5698,
+      "copy": "build/receipt55/candidate01/README.md",
+      "entry": null,
+      "evidence": "docs/testing/assets/receipt55/check.json",
+      "evidence_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05",
+      "retained": "Autograde-Receipt-R10.49.55/README.md",
+      "retained_sha256": "7b208fa60d0f23a7ceb4016f19fd39e50dedd722188d335b4184b31faec4143b",
+      "sha256": "7b208fa60d0f23a7ceb4016f19fd39e50dedd722188d335b4184b31faec4143b"
+    },
+    {
+      "bytes": 733,
+      "copy": "build/receipt55/candidate01/SHA256SUMS",
+      "entry": null,
+      "evidence": "docs/testing/assets/receipt55/check.json",
+      "evidence_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05",
+      "retained": "Autograde-Receipt-R10.49.55/SHA256SUMS",
+      "retained_sha256": "6587277f2cffcf38652cf50867a1fcd0e5ee296e81b3f573c6362ee5d8868f7e",
+      "sha256": "6587277f2cffcf38652cf50867a1fcd0e5ee296e81b3f573c6362ee5d8868f7e"
+    },
+    {
+      "bytes": 56569,
+      "copy": "build/receipt55/candidate01/VERIFY.html",
+      "entry": null,
+      "evidence": "docs/testing/assets/receipt55/check.json",
+      "evidence_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05",
+      "retained": "Autograde-Receipt-R10.49.55/VERIFY.html",
+      "retained_sha256": "f5d2c05c69963437907ab536d24f700e3702a3e814d73defb05d0ab202679d20",
+      "sha256": "f5d2c05c69963437907ab536d24f700e3702a3e814d73defb05d0ab202679d20"
+    },
+    {
+      "bytes": 10903,
+      "copy": "build/receipt55/candidate01/manifests/classroom/delivery.json",
+      "entry": null,
+      "evidence": "docs/testing/assets/receipt55/check.json",
+      "evidence_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05",
+      "retained": "Autograde-Receipt-R10.49.55/manifests/classroom/delivery.json",
+      "retained_sha256": "ab7cd962c4c49dd283e65d9e06c150cef2fcbd98d887e22970d64a74a4fef099",
+      "sha256": "ab7cd962c4c49dd283e65d9e06c150cef2fcbd98d887e22970d64a74a4fef099"
+    },
+    {
+      "bytes": 8641,
+      "copy": "build/receipt55/candidate01/manifests/server/delivery.json",
+      "entry": null,
+      "evidence": "docs/testing/assets/receipt55/check.json",
+      "evidence_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05",
+      "retained": "Autograde-Receipt-R10.49.55/manifests/server/delivery.json",
+      "retained_sha256": "701138d54830ae4d29732d863beefdc8303427cad3b10ce24a5ee0257eca2f9a",
+      "sha256": "701138d54830ae4d29732d863beefdc8303427cad3b10ce24a5ee0257eca2f9a"
+    }
+  ],
+  "files": 27,
+  "logical_bytes": 198270334
+}

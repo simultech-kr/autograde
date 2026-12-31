@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-z/9FjLbkWYExx5vXwjdIWznCSK/6aYyrRuf7W8oZjiE='">
+<title>제출 중 연결이 끊겼을 때 · Autograde VS Code 학생 안내</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #fff;
+  --ink: #14283c;
+  --copy: #364c61;
+  --accent: #174eae;
+  --wash: #edf4ff;
+  --rule: #cddae6;
+  --alert: #8e400f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #101a27;
+    --ink: #f1f6ff;
+    --copy: #c5d4e9;
+    --accent: #9ec9ff;
+    --wash: #1b304a;
+    --rule: #3c536c;
+    --alert: #ffbe8e;
+  }
+}
+* { box-sizing: border-box }
+body {
+  max-width: 60rem;
+  margin: auto;
+  padding: 0 clamp(1rem, 4vw, 2.75rem) 3rem;
+  background: var(--paper);
+  color: var(--copy);
+  font: 1rem/1.62 -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+header, nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between }
+header { border-bottom: 1px solid var(--rule); padding: 1rem 0; gap: .4rem; font-size: .91rem }
+header b { display: flex; align-items: center; gap: .45rem; color: var(--accent); font-size: 1.16rem }
+h1, h2, p, dl, dd { margin: 0 }
+h1, h2 { text-wrap: balance; line-height: 1.35; letter-spacing: -.035em }
+h1, h2, strong, dt { color: var(--ink) }
+h1 { margin: 1.8rem 0 1rem; font-size: clamp(1.65rem, 4vw, 2.25rem) }
+h2 { font-size: 1.35rem; padding-bottom: .55rem; border-bottom: 2px solid var(--ink) }
+.start { padding: 1.05rem 1.25rem; background: var(--wash); border-left: .3rem solid var(--accent) }
+.start p:first-child { font-size: 1.12rem; margin-bottom: .35rem }
+.start strong, nav a { color: var(--accent) }
+.deadline { margin-top: 1rem; color: var(--alert) }
+.deadline strong { color: inherit }
+nav { justify-content: start; gap: 0 1.75rem; margin-top: .75rem }
+nav a { display: flex; align-items: center; min-height: 44px; text-underline-offset: .3rem; font-weight: 600 }
+nav a:hover { text-decoration-thickness: .16rem }
+:focus-visible { outline: .2rem solid var(--accent); outline-offset: .15rem }
+section { margin-top: 1.8rem; scroll-margin-top: 1rem }
+dl > div { display: grid; grid-template-columns: 13rem 1fr; gap: 1.25rem; padding: .82rem 0 }
+dl > div + div { border-top: 1px solid var(--rule) }
+dt { font-weight: 700 }
+section p { margin-top: .65rem }
+#retry dt { color: var(--accent) }
+@media screen and (max-width: 42rem) {
+  header { padding: .75rem 0 }
+  h1 { margin-top: 1.3rem }
+  .start { padding: .8rem 1rem }
+  nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem }
+  section { margin-top: 1.4rem }
+  dl > div { grid-template-columns: 1fr; gap: .2rem }
+}
+@page { size: A4; margin: 14mm 16mm }
+@media print {
+  :root {
+    color-scheme: light;
+    --ink: black;
+    --copy: #222;
+    --accent: #142f50;
+    --paper: white;
+    --wash: white;
+    --rule: #aaa;
+    --alert: black;
+  }
+  body { font-size: 10.5pt; line-height: 1.45; padding: 0 }
+  header { font-size: 10pt; padding: 0 0 5pt }
+  header b { font-size: 11.5pt }
+  h1 { font-size: 18pt; margin: 10pt 0 7pt }
+  h2 { font-size: 13pt; padding-bottom: 3pt; border-width: 1pt }
+  .start { padding: 3pt 8pt }
+  .start p:first-child { font-size: 11pt; margin-bottom: 3pt }
+  .deadline, section p { margin-top: 5pt }
+  nav { display: none }
+  section { margin-top: 11pt }
+  dl > div { grid-template-columns: 117pt 1fr; gap: 9pt; padding: 5pt 0; break-inside: avoid }
+}
+</style>
+</head>
+<body>
+<header>
+  <b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path d="M4 2h16v20l-4-2-4 2-4-2-4 2zM8 7h8M8 13l3 3 5-6"/>
+  </svg>Autograde</b>
+  <span>VS Code 확장 0.5.43 · 학생용 파일 제출 안내</span>
+</header>
+<main>
+  <h1>제출 중 연결이 끊겼다면 접수부터 확인하세요</h1>
+  <div class="start">
+    <p>같은 VS Code 창을 열어 두세요. 학습 홈에 <strong>접수 확인 필요</strong>가 뜨면 <strong>접수 여부 확인</strong>을 누르세요.</p>
+    <p>시간이 초과돼도 서버가 이미 받았을 수 있습니다. 조회는 기록만 읽고 답안을 다시 보내지 않습니다.</p>
+    <p><strong>답안 전송 중</strong>이면 기다리세요. 전송은 한 번에 최대 90초가 걸리며 자동 재시도를 포함해 최대 세 번 시도합니다.</p>
+  </div>
+  <p class="deadline"><strong>마감이 임박했다면</strong> 교수자에게 과제명과 전송을 시도한 시각을 바로 알리세요. 접수번호가 보이면 함께 알려 주세요.</p>
+  <nav aria-label="상황별 안내">
+    <a href="#lookup">조회 결과</a>
+    <a href="#retry">다시 보낼 때</a>
+    <a href="#grade">채점과 점수</a>
+    <a href="#session">창 종료와 공용 PC</a>
+  </nav>
+
+  <section id="lookup" aria-labelledby="lookup-heading">
+    <h2 id="lookup-heading">조회 결과에 따라 이렇게 하세요</h2>
+    <dl>
+      <div>
+        <dt>접수 확인 완료</dt>
+        <dd>접수번호와 접수 시각을 확인하세요. 같은 답안을 다시 보낼 필요가 없습니다. 이후에 수정한 내용은 별도로 제출해야 반영됩니다.</dd>
+      </div>
+      <div>
+        <dt>아직 접수번호가 없음</dt>
+        <dd>서버가 처리 중일 수 있습니다. 잠시 후 <strong>접수 여부 확인</strong>을 다시 누르세요.</dd>
+      </div>
+      <div>
+        <dt>접수 기록을 확인할 수 없음</dt>
+        <dd>점검이 끝나거나 연결이 복구되면 이 창에서 <strong>서버 연결 확인</strong> 후 다시 조회하세요. 조회에 실패해도 미접수로 단정할 수 없습니다.</dd>
+      </div>
+      <div>
+        <dt>이전 서버의 동일 파일 기록</dt>
+        <dd><strong>이 기록의 결과 보기</strong>로 번호와 시각을 확인하세요. 다른 창에서 보낸 파일일 수 있어 이번 전송의 접수 여부는 아직 알 수 없습니다.</dd>
+      </div>
+      <div>
+        <dt>기록이 없거나 답안과 다름</dt>
+        <dd>학습 홈의 <strong>과제·자료·제출 도구</strong>를 펼쳐 <strong>제출 이력 · 코드 복원</strong>을 확인하세요. 기록이 불분명하거나 답안이 다르면 다시 보내지 말고 교수자에게 문의하세요.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="retry" aria-labelledby="retry-heading">
+    <h2 id="retry-heading">다시 보내야 할 때</h2>
+    <p>같은 창에서 <strong>다시 제출 검토</strong>를 누르면 먼저 직전 전송을 조회합니다. 접수가 확인되면 그 결과만 열립니다. 확인창이 뜨면 과제와 파일을 살펴보세요.</p>
+    <dl>
+      <div>
+        <dt>같은 요청으로 다시 보내기</dt>
+        <dd>파일이 그대로이고 이미 접수됐다면 원래 번호를 받습니다. 처음 접수된다면 <strong>다시 보낸 시각</strong>을 기준으로 마감 규칙이 적용됩니다.</dd>
+      </div>
+      <div>
+        <dt>변경한 답안 새로 제출</dt>
+        <dd>수정본을 별도로 보냅니다. 제출 횟수가 늘 수 있습니다. 보내지 않으려면 취소하세요.</dd>
+      </div>
+      <div>
+        <dt>기존 접수 확인</dt>
+        <dd>같은 답안이 이미 접수됐다는 안내가 뜨면 이 버튼으로 결과만 보세요. <strong>같은 답안 새로 제출</strong>을 선택하면 별도 접수번호가 생깁니다.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="grade" aria-labelledby="grade-heading">
+    <h2 id="grade-heading">접수 후 채점과 점수 확인</h2>
+    <p>채점 중이거나 공개를 기다릴 때는 다시 제출하지 마세요. 자동 확인이 10분 뒤 멈춰도 접수는 유지됩니다. 결과 탭에서 <strong>결과 다시 확인</strong>을 누르세요. <strong>채점 중단 · 접수 유지</strong>가 뜨면 교수자에게 접수번호를 알려 주세요.</p>
+    <p>결과 탭에는 선택한 접수번호의 결과가 뜹니다. 최신 답안은 학습 홈의 <strong>이번 제출 결과 확인</strong>으로 보세요. 홈에 <strong>이번 제출 점수</strong>가 60점, <strong>이전 제출 중 최고점</strong>이 100점으로 뜨면 최신 답안은 60점입니다.</p>
+  </section>
+
+  <section id="session" aria-labelledby="session-heading">
+    <h2 id="session-heading">창을 닫았거나 공용 PC를 쓴다면</h2>
+    <p>창을 다시 열거나 로그아웃하거나 서버를 바꾸면 직전 전송을 추적할 수 없습니다. 새 수령 코드로 같은 과제에 연결한 뒤 <strong>제출 이력 · 코드 복원</strong>부터 확인하세요.</p>
+    <p>수령 코드는 공유하지 마세요. 자리를 뜨기 전 확장과 학생 포털에서 각각 로그아웃하세요. 일반 VS Code에서는 로그아웃해도 과제 파일이 남으므로 학교 안내에 따라 정리하세요.</p>
+  </section>
+</main>
+</body>
+</html>

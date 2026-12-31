@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "tests/unit/test_login_update_check.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 344774,
+  "tests": 8
+}

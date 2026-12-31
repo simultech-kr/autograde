@@ -1,0 +1,77 @@
+{
+  "synthetic": true,
+  "classroom_sha256": "dfa735a2b2178c9e69942e9fc84d859e9737fdabf0290b77c8caa450c33acdb6",
+  "installation_used": false,
+  "editions": {
+    "standard": {
+      "handoff_sha256": "9aa1acbcf3ca4b5457742c905621a9c787509dbddaf3d2288ecb77fca805f706",
+      "input_sha256": "ca800c658d3bf2f3f13267afdf651d3c3edbe8b664d734b4217b21a9fb52849d",
+      "counts": {
+        "assignments": 3,
+        "submission_receipts": 2,
+        "material_objects": 1
+      },
+      "layouts": [
+        {
+          "width": 1366,
+          "theme": "light",
+          "a4_pages": 1,
+          "checks": 5,
+          "cleared_on_reopen": true,
+          "external_requests": 0,
+          "links": 0,
+          "cookies": 0,
+          "persisted_entries": 0
+        },
+        {
+          "width": 320,
+          "theme": "dark",
+          "a4_pages": 1,
+          "checks": 5,
+          "cleared_on_reopen": true,
+          "external_requests": 0,
+          "links": 0,
+          "cookies": 0,
+          "persisted_entries": 0
+        }
+      ]
+    },
+    "google": {
+      "handoff_sha256": "1cccee1798a49eb66cff9250c05850295e2abaacafb736723e941404c53aecc8",
+      "input_sha256": "f00f7a08e8ff89dfb460a3b244fdaa135d3ae6bec76f0f0caba601ba694e93d2",
+      "counts": {
+        "assignments": 3,
+        "submission_receipts": 2,
+        "material_objects": 1
+      },
+      "layouts": [
+        {
+          "width": 1366,
+          "theme": "light",
+          "a4_pages": 1,
+          "checks": 5,
+          "cleared_on_reopen": true,
+          "external_requests": 0,
+          "links": 0,
+          "cookies": 0,
+          "persisted_entries": 0
+        },
+        {
+          "width": 320,
+          "theme": "dark",
+          "a4_pages": 1,
+          "checks": 5,
+          "cleared_on_reopen": true,
+          "external_requests": 0,
+          "links": 0,
+          "cookies": 0,
+          "persisted_entries": 0
+        }
+      ]
+    }
+  },
+  "transition": "portal-r10.49.48-r10.49.49",
+  "template_sha256": "5139d5bd189a053a9de2391021f3404a7e3b08e796bf67634351f7c95f31db3c",
+  "chrome": "159.0.8154.113",
+  "ok": true
+}

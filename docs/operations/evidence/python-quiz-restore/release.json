@@ -1,0 +1,21 @@
+{
+  "version": "R10.49.45",
+  "new_install_only": true,
+  "trial": true,
+  "production_approved": false,
+  "external_google_account_tested": false,
+  "synthetic": true,
+  "sha256": {
+    "Autograde-Python-Setup-R10.49.45.zip": "95e808fb8a8f614522083663e511dd24a0838a7edf2ceae966771a04b5f1901b",
+    "Autograde-Python-Setup-R10.49.45/START.html": "e13615d0156f3151212e96c9c22561288a86d7c881949f0ad766715078158df2",
+    "Autograde-Python-Setup-R10.49.45/CHECK.html": "b22320b5f76ca687220e8206e1f6c2c2965d744f7e10e5d2c0e2e205beeb0632",
+    "Autograde-Python-Setup-R10.49.45/BACKUP.html": "ac762369196b62654cd3202e7312b6e965803c6637111e0ee95da2a472a2d1c1",
+    "Autograde-Python-Setup-R10.49.45/server/standard.tar.gz": "3a64475ca3c05cd4691d3e3de18148876fb291dd645451418ef089ca07aa38b5",
+    "Autograde-Python-Setup-R10.49.45/server/google.tar.gz": "eea637540b3958464d54f6b6af6bfa761c3d3fd8f689c7b36901ca442b44ea8a"
+  },
+  "regression": [
+    "349 passed in 74.54s (0:01:14)",
+    "12 passed in 2.65s",
+    "85 passed in 76.45s (0:01:16)"
+  ]
+}

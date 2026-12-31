@@ -1,0 +1,18 @@
+{
+  "backup_comparisons": 6,
+  "external_provider": false,
+  "fresh_installations": 2,
+  "lab_zip_sha256": "5daf83b358c7c14b05834276a4d1c214d7fc09093c9dcee6fc05ca2fa5b482ae",
+  "local_seat_runs": 8,
+  "mismatched_tools_refused": 4,
+  "physical_seats": false,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "removed_logical_bytes": 4014568492,
+  "retained_empty_directories": 16,
+  "source_tests": 284,
+  "upgrade_temporary_bytes": 2499420675,
+  "upgraded_installations": 2,
+  "verified": true
+}

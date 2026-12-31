@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import plistlib
 import pwd
 import re
 import stat
@@ -18,7 +19,9 @@ MANIFEST = "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6"
 REPO = "autograde-kit-python-312-" + MANIFEST[:16]
 TAG = REPO + ":offline"
 PIN = REPO + "@sha256:" + MANIFEST
-INSTALL = "AutogradeTrial-1048-1"
+VERSION = "10.49.2"
+BUILD = "1049.2"
+INSTALL = "AutogradeTrial-" + BUILD.replace(".", "-")
 
 
 def require(condition, reason):
@@ -143,8 +146,11 @@ def check(args):
             and (target / ".local/venv/bin/python").is_file()
             and all(re.search(r"(?<!\d)" + value, last.stdout) for value in ("100점", "0점", "5개")),
             "Expected a complete installation and both scores across five cases.")
+    info = plistlib.loads((target / "Autograde Python.app/Contents/Info.plist").read_bytes())
+    require(info["CFBundleShortVersionString"] == VERSION and info["CFBundleVersion"] == BUILD,
+            "Expected the current classroom version and build.")
     require(engine() == identity and inventory(True) == image, "The engine or the single approved image changed.")
-    report = dict(passed=True, synthetic=True, local=True, production_approved=False, release="R10.48.1",
+    report = dict(passed=True, synthetic=True, local=True, production_approved=False, release="R" + VERSION,
                   installer_sha256=args.sha256, manifest_sha256=MANIFEST, linux_arm64_containerd=True,
                   empty_engine=True, missing_image_refused=True, unshared_tmp_refused=True,
                   rolled_back_attempts=2, shared_tmp_installed=True, reused_image=True,

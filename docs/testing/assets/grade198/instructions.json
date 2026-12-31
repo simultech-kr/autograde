@@ -1,0 +1,16 @@
+{
+  "doc_sha256": "2fd5d75e35eea78b8582cef15db7c4ed73d525ef0c91c4a61c43d312c931cb36",
+  "flow": [
+    "verify",
+    "issue",
+    "wrong_tool_pin",
+    "check_only",
+    "prepare",
+    "refuse_overwrite"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "snippets": 3,
+  "substitution": "ubuntu-arm64 to macos-arm64 in issue only",
+  "temporary_removed": true
+}

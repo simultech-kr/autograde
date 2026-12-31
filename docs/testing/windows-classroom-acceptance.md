@@ -1,30 +1,65 @@
 # Windows 실습실 인수 시험
 
-Windows x64 네이티브 앱과 WSL2/WSLg 앱은 **각각** 시험한다. Windows에서 만든 네이티브 배포본과 별도로 Linux에서 만든 WSLg 배포본을 사용한다. 아래 절차의 Windows·WSLg 실물 실행은 아직 미확인이다. 합성 API에서 Windows·WSLg·Mac 좌석 OS와 미인증 요청의 403 응답, 종료 후 자격 파일 삭제를 검사했다. 같은 시험 도구로 최종 Mac 0.5.24 후보와 실제 교수자 브라우저를 연결했을 때, 학생의 미리보기 중 교수자 영상은 비어 있었다. 승인 후 단일 영상 트랙에서 3프레임을 디코딩했고 편집 후 2,560개 표본 중 171개가 달라졌다. 양쪽 모두 TURN 릴레이를 사용했고, 학생의 중지를 서버가 접수한 뒤 교수자 영상이 사라졌다.
+설치본에 맞춰 [0.5.41](../operations/windows-seat-0541.md) 또는 [0.5.40](../operations/windows-seat-0540.md)의 절차와 [교대 시험](windows-turnover-94.md)을 따르세요. 아래 0.5.38용 도구와 결과는 섞지 마세요.
+
+**기관 전산 담당자용 · 점검 도구 R10.49.62 · 확장 0.5.38**
+
+Windows 네이티브와 WSL2는 각각 시험합니다. Windows에는 네이티브 IDE와 WSL 실행기가 들어 있습니다. WSL2에서 수업할 때는 해당 배포판 안에 Linux용 실습 패키지도 설치하세요. [기관용 IDE 빌드](../operations/institution-ide-builds.md) · [WSL2 설치](../operations/autograde-windows-wsl-app.md)
 
 ## Python 수업 준비와 좌석 교대
 
-화면 공유를 사용하지 않는 수업도 다음 순서로 시험한다. 편집기·확장 버전과 승인된 배포본
-해시를 먼저 기록한다. 압축을 풀고 일반 학생 권한으로 시험한다. Windows와 WSL2를 모두
-공급할 때는 각각 같은 시험을 수행한다.
+**준비물**은 학교가 확인한 IDE 설치본, 시험 분반, 서로 다른 두 모의 계정 A와 B, 재제출 가능한 과제입니다. 실제 학생 정보나 성적이 있는 분반은 사용하지 마세요. PC마다 학생과 같은 일반 사용자 계정으로 시험합니다. 담당자 PC의 웹 브라우저 외에 결과를 수합할 서버는 필요하지 않습니다.
 
 ### 담당자 통합 점검
 
-실습용 일반 계정에서 **설치된 IDE와 같은 버전의 점검 ZIP**을 사용한다. 학생 PC에는 Git 저장소, 별도 Node.js나 Python이 필요 없다. 이 ZIP은 점검 도구만 제공한다. 승인된 IDE 설치본은 별도로 준비한다. 기관 인증서를 사용하는 경우 해당 Windows 또는 WSL 계정의 신뢰 저장소를 확인한다.
+1. 담당자 PC에서 이번 판의 `RESULTS.html`을 여세요. **실습 환경**과 **좌석 수**를 선택하고 기관이 승인한 학생 포털과 채점 API의 HTTPS 주소를 경로 없이 입력합니다. 두 주소는 도메인 또는 포트가 달라야 합니다. 회차 코드 여섯 글자를 기록한 뒤 **점검 시작**을 누릅니다. Windows 네이티브와 WSL2는 회차를 따로 만드세요.
+2. 학생 PC의 새 IDE 설치 폴더에서 `windows-check`를 엽니다. **Windows**는 `Start-Windows.cmd`를 두 번 클릭합니다. **WSL2**는 실습용 배포판에서 `bash ./Start-WSL.sh`를 실행합니다. 폴더가 없거나 점검 도구 버전이 R10.49.62가 아니면 아래 독립 점검판을 사용하세요.
+3. 화면에 표시한 학생 포털·채점 API 주소가 학교에서 승인한 주소와 모두 같을 때만 `Y`로 확인합니다. **설치 상태만** 확인할 때는 회차 입력에서 Enter를 누릅니다. **교대 시험**은 회차 코드와 1~120 사이의 점검용 좌석 번호를 넣으세요. 회차 코드는 담당자가 점검 기록을 모으는 용도입니다. 학번·암호·과제 수령 코드를 이 창에 입력하지 마세요.
+4. 사전 점검에 통과하면 [첫 수업 시험 분반](../operations/classroom-62.md#4-첫-수업)에서 A로 수령하고, 60점 → 100점 → 60점 순으로 제출합니다. 학생 화면에서 마지막 접수 번호, 최신 **60점**과 이전 최고 **100점**, 서버 저장 성공을 확인합니다. **공용 실습 종료**와 웹 로그아웃을 마치고 다운로드·내보내기 사본과 클립보드를 점검합니다. 교수자는 별도 장비에서 같은 접수 번호와 두 점수를 대조합니다. 하나라도 확인할 수 없으면 `N`을 선택하고 인계를 중지하세요.
+5. A 종료 후 네 항목이 모두 정상일 때만 같은 PC에서 IDE와 학생 웹을 다시 엽니다. 이전 로그인이 유지되거나 과제·자료가 보이면 B로 로그인하지 말고 좌석 배정을 보류하세요. 문제가 없으면 B로 로그인해 처음 배포한 파일과 B의 자료만 보이는지 확인하고 종료합니다.
+6. B 종료 후 마지막 자동 검사가 끝나면 결과 파일 저장 여부를 선택합니다. 저장한 `Autograde-회차-환경-번호-시각.json`은 현재 사용자 홈 폴더에 있습니다. Windows는 `%USERPROFILE%`, WSL2는 `$HOME`입니다. 승인된 방법으로 담당자에게 전달하고 공용 PC에 남은 사본을 정리하세요.
 
-확장 0.5.34의 점검 파일명은 두 판 모두 `Autograde-Windows-Check-0.5.34.zip`이다. **R8.4**부터는 WSL2에서 실습이 정상 복구된 뒤 남은 기록과 실제 미정리 작업을 구분한다. 점검 도구만 새 폴더에 풀면 된다. 설치된 IDE와 실습 데이터는 그대로 유지한다. 배포 담당자에게 별도 경로로 받은 64자리 검사값을 입력한다. ZIP과 함께 받은 `.zip.sha256`만으로 배포자를 확인할 수 없다.
+**다음 시작 시 정리 정책**을 적용했다면 A와 B가 각각 종료한 후 서버 저장을 확인하고, 담당자가 공식 IDE를 다시 열어 로그인하지 않은 채 종료한 뒤 점검에 응답합니다. 새 실행기는 다음 시작 때 직전 자료를 정리하고, 작업 내용이 없는 빈 세션은 종료 즉시 정리합니다. 파일이 한 개라도 있거나 학번 폴더만 있어도 보존 대상으로 판단합니다. `session_pending`이 계속되면 인계를 중지하세요. 수동으로 증거 파일이나 폴더를 지우면 복구가 차단될 수 있습니다.
 
-| 점검 도구 | ZIP의 SHA-256 |
+### 결과 수합과 판단
+
+[회차 설정 화면](assets/station80/windows-setup.png) · [점검 결과 예시](assets/station80/windows-results.png) · [작은 화면](assets/station80/windows-mobile.png)
+
+**기관 주소 불일치**가 표시되면 담당자 PC에 입력한 주소와 설치본에 표시된 주소를 먼저 대조하세요. 기존 정상 기록보다 늦거나 점검 시간이 겹치는 불일치 기록은 화면과 인쇄본 모두 **조치 필요**입니다. 입력값을 잘못 설정했다면 **회차 설정**으로 돌아가 원본들을 다시 가져오세요. IDE가 다른 서버를 사용했다면 올바른 기관 설정으로 두 기록의 종료 시각 이후에 다시 점검하세요. 이전 점검판의 `v1` 기록은 구판으로만 열 수 있습니다.
+
+**결과 파일 가져오기**로 여러 JSON을 선택합니다. 좌석별 점검 시작부터 8시간 이내에 가져오세요. 한 번에 240개까지 확인합니다. 다른 환경·회차·버전, 범위를 벗어난 좌석, 잘못된 형식은 제외됩니다. 필터를 바꿔도 펼친 좌석은 유지됩니다. 확인을 마치면 **전체 인쇄**를 사용하세요. PDF에 로컬 경로가 표시되지 않도록 머리글과 바닥글을 끄세요.
+
+| 표시 | 담당자 조치 |
 | --- | --- |
-| R8.4 | `6507f3e669a342cbc8b1950e8b8aad77ac473245f0d3149c89237f473723dd42` |
-| R8.3 기록용 | `cea64482a51b0c20c8f959957967684191e8a120e6d103a64d4c83e50ae9909c` |
+| 교대 확인 | 자동 검사 3회와 학생 제출·교수자 대조·좌석 교대 확인 3건이 모두 정상입니다. 시험한 환경에 한해 기록합니다. |
+| 미점검 | 해당 회차·좌석의 파일을 추가합니다. 설치 점검만 한 경우 두 학생을 이용한 교대 시험이 필요합니다. |
+| 조치 필요 | 해당 행을 열어 중단 단계와 안내를 확인하세요. 오류를 해결한 뒤 같은 좌석 번호로 다시 점검합니다. 두 기록의 시간이 겹치면 뒤에 가져온 파일만으로 통과시키지 않습니다. 종료 시각이 늦은 기록까지 끝난 후 새로 시험하세요. |
+
+결과 파일은 회차, 좌석 번호, 플랫폼, 버전, 점검 시각, 상태 코드, 주소 지문과 담당자 응답을 담습니다. 주소 지문은 회차, 정규화한 포털 주소, 채점 API 주소를 줄바꿈으로 이어 SHA-256으로 계산합니다. 화면에는 앞 12자만 표시하며 비교에는 64자 전체를 씁니다. 학생 계정·코드·점수·접수 번호, PC 이름, SID, 주소 원문과 로컬 경로는 담지 않습니다. 지문으로 주소의 기밀성이나 기록의 진위를 보장하지 않습니다. 회차와 번호를 실제 학생 명단과 연결하지 마세요. 결과 화면은 외부로 전송하지 않으며 다시 열 때 같은 회차·주소와 원본 JSON이 필요합니다.
+
+### 독립 점검판과 기존 명령
+
+**R10.49.62**에서는 [점검 ZIP과 결과 화면](assets/station80/windows.json)을 두 번 만들어 모든 파일이 같은지 확인했습니다. Mac의 Node.js 26.13.0에서 [점검판 51건](assets/station80/windows-tests.json)과 공용 세션·WSL 실행기 63건을 포함한 [Node 시험 114건](assets/station80/tests.json)이 통과했습니다. [자동 회귀시험 절차](ubuntu-station-62.md#회귀시험과-자동-정리)에서 같은 구성을 재현할 수 있습니다.
+
+[오프라인 Chrome 검사](assets/station80/windows-browser.json)에서는 Windows 형식 6석과 WSL2 형식 120석의 합성 기록으로 주소 불일치, 교수자 미확인, 구판 기록 거부, 키보드 이동, 밝고 어두운 화면, 전체 인쇄를 확인했습니다. 좌석 수는 파일 수합 시험 규모입니다. 실제 Windows·WSLg 설치와 네트워크 및 교대 시험은 별도입니다.
+
+`Autograde-Windows-Check-0.5.38.zip`은 이미 승인한 0.5.38 IDE를 점검하는 도구입니다. 별도 ZIP은 기존 실행기를 갱신하지 않습니다. 정리·종료 코드 수정은 새로 빌드한 실행기가 필요합니다. 실제 설치본과 점검판의 지문을 별도 경로에서 확인하고 새 폴더에 모두 풀어 사용하세요. 학교 정책이 시작 스크립트를 제한하면 실행 정책을 변경하지 말고 아래 명령을 사용합니다.
+
+| 점검판 | 확장 버전 | ZIP의 SHA-256 |
+| --- | --- | --- |
+| R10.49.62 | 0.5.38 | `e1bbe33050140e852d5e7ac3288fd5a2093f0c4e8d6911d58ff12e55c04ddc3b` |
+| R8.5 기록용 | 0.5.38 | `b0bbef54139c0c76e6a34defda5be32050158fac76286e816d667eb6ea200f6f` |
+| R8.4 기록용 | 0.5.34 | `6507f3e669a342cbc8b1950e8b8aad77ac473245f0d3149c89237f473723dd42` |
+| R8.3 기록용 | 0.5.34 | `cea64482a51b0c20c8f959957967684191e8a120e6d103a64d4c83e50ae9909c` |
+
+독립 점검판의 Windows 시작 창에서는 승인된 IDE 설치 폴더를 선택합니다. WSL2에서는 해당 Linux 설치 폴더의 절대 경로를 입력합니다. 수동 명령으로 교대 안내를 실행하려면 아래의 `--portal-url ... --api-url ...` 인수 전체를 `--guide` 하나로 바꿉니다. `--json`은 서버 주소를 명시한 단일 검사 결과만 출력하며 회차 수합용 파일을 대신하지 않습니다.
 
 학생이 사용할 환경에서 점검 ZIP이 있는 폴더를 열고 아래 명령을 실행한다. 두 환경을 모두 사용한다면 각각 수행한다. IDE 설치 경로에는 `runtime`이 있는 폴더를 지정한다. HTTPS 주소에는 도메인과 포트만 입력한다.
 
 **Windows 네이티브 · PowerShell**
 
 ```powershell
-$zip = 'Autograde-Windows-Check-0.5.34.zip'
+$zip = 'Autograde-Windows-Check-0.5.38.zip'
 $expected = (Read-Host '별도로 받은 점검 ZIP의 SHA-256').Trim()
 if ($expected -notmatch '^[0-9A-Fa-f]{64}$' -or
     (Get-FileHash -LiteralPath $zip -Algorithm SHA256 -ErrorAction Stop).Hash -ne $expected) {
@@ -52,7 +87,7 @@ $LASTEXITCODE
 (
   set -euo pipefail
   umask 077
-  zip=Autograde-Windows-Check-0.5.34.zip
+  zip=Autograde-Windows-Check-0.5.38.zip
   read -r -p '별도로 받은 점검 ZIP의 SHA-256 > ' expected
   [[ $expected =~ ^[0-9a-fA-F]{64}$ ]] || { echo '검사값을 확인하세요.'; exit 1; }
   printf '%s  %s\n' "$expected" "$zip" | sha256sum -c -
@@ -89,59 +124,39 @@ JSON의 `platform`은 `windows-native` 또는 `wsl2`다. `checks` 안의 각 항
 기관 주소와 포트가 올바른데도 불일치하면 기관 설정을 반영한 배포본으로 교체한다.
 로그인이나 리디렉션 없이 지정한 공개 상태 경로만 확인한다.
 이 점검은 기기 보고기를 시작하거나, IDE 설정과 정책을 변경하거나, 실습을 열거나, 남은 파일을 정리하지 않는다.
-Windows의 실제 NTFS 소유권·ACL, 바로가기와 IDE 창 실행, 접속 후 학생이 선택한 서버, 실제 제출 및
-좌석 교대는 아래 인수 시험에서 별도로 확인한다. 내장 Node 자체가 시작되지 않으면 점검 결과를 만들 수 없다.
+Windows 네이티브는 Windows PowerShell에서 현재 사용자 SID, 로컬 고정 NTFS, 세션·내보내기 폴더의 소유자와 ACL도 조회한다.
+`seat_profile`은 조회 자체가 불가능한 경우다. `seat_storage`는 경로와 권한 또는 소유 표식에 문제가 있는 경우다.
+바로가기와 IDE 창 실행, 학생이 접속 후 선택한 서버, 실제 제출과 좌석 교대는 담당자가 확인한다. 내장 Node 자체가 시작되지 않으면 점검 결과를 만들 수 없다.
 이때는 패키지의 경로·아키텍처와 WSL의 Linux 시스템 라이브러리부터 확인한다.
 
 ### WSL2가 비정상 종료된 뒤 좌석을 점검할 때
 
 1. 기존 실습이 끝났는지 확인한다. **공용 실습 종료**를 사용하지 못한 경우 담당자 입회하에 공식 실행기로 다시 열어 복구를 마친다. 다른 학생에게 좌석을 넘기기 전에 다시 정상 종료하고 점검한다.
-2. R8.4 점검 결과에 **이전 복구 기록만 남아 있습니다**가 표시되면 공용 좌석 항목이 정상이다. 실행기가 복구 작업 간 충돌을 막기 위해 남긴 표시 파일을 확인한 것이다. 이 기록은 직접 지우지 않는다.
+2. R8.4 이후 점검 결과에 **이전 복구 기록만 남아 있습니다**가 표시되면 공용 좌석 항목이 정상이다. 실행기가 복구 작업 간 충돌을 막기 위해 남긴 표시 파일을 확인한 것이다. 이 기록은 직접 지우지 않는다.
 3. `session_pending`이면 활성 잠금, 실습 폴더, 정리 대기 항목 또는 알 수 없는 파일이 남아 있다. `seat_storage`이면 권한·소유권 문제 또는 손상된 복구 기록을 점검한다. 둘 다 좌석 배정을 보류한다. 원본 기록, 계정 정보, 작업 경로를 지원 요청에 첨부하지 않는다.
 
 점검기는 `/tmp/ag-wsl-lab-<uid>` 아래에서 실행기가 남긴 소유자 전용 일반 파일의 이름·형식과 연결 관계를 확인한다. 오래된 형식의 첫 기록과 최대 64단계의 연속 복구 기록을 지원한다. 링크, 추가 필드, 세션 식별자 불일치, 순환 기록은 정상으로 처리하지 않는다. 학생 작업 폴더를 열거나 복구·삭제를 수행하지 않는다. Windows 네이티브의 다음 시작 시 정리 정책은 이전과 동일하다.
 
 ### 배포 담당자가 점검 ZIP을 다시 만들 때
 
-검토한 저장소의 최상위에서 Node.js 26.13.0과 Bash로 실행한다. `node --test`의 배포본 관련 시험에 필요한 확장은 미리 빌드한다. 출력 폴더는 새 경로로 정한다. 빌더는 지정한 진단 모듈과 비교 파일만 모으고 내장 Python 자료의 검사값과 의존성을 확인한다.
+개발 저장소의 최상위에서 Node.js 26.13.0, Python 3.12와 빌드한 확장으로 진행합니다. 결과 화면 자동 시험에는 Chrome과 Python Playwright가 필요합니다. 출력 경로는 새 폴더를 사용합니다.
 
 ```bash
 set -euo pipefail
 node --test scripts/ide/check-windows-classroom.test.mjs scripts/ide/package-windows-classroom-check.test.mjs \
-  ide/code-oss/shared-session.test.mjs ide/code-oss/wsl-launcher.test.mjs
-dir=build/windows-check-r8.4-0.5.34
-node scripts/ide/package-windows-classroom-check.mjs --output "$dir/windows-check"
-cd "$dir"
-node windows-check/Check.mjs --verify-only --json
+  scripts/ide/windows-field-guide.test.mjs ide/code-oss/shared-session.test.mjs ide/code-oss/wsl-launcher.test.mjs
+dir="$(mktemp -d "$PWD/build/windows-field-62.XXXXXXXX")/Autograde-Windows-Field-R10.49.62"
+python3.12 -IB scripts/ide/package-windows-field.py --output "$dir"
+python3.12 -IB tests/isolated/check_windows_field_results.py "$dir/RESULTS.html"
 ```
 
-위 출력 폴더에서 Python 3.12 표준 라이브러리로 파일 순서와 날짜를 고정해 ZIP을 만든다. 점검 도구 전용 폴더에는 다른 자료를 추가하지 않는다.
+빌더는 임시 폴더에서 점검판을 생성하고 배포 ZIP을 다시 풀어 내장 모듈을 검사합니다. 출력은 ZIP, 담당자용 `RESULTS.html`, `README.md`, `SHA256SUMS`입니다. 기존 경로는 덮어쓰지 않습니다. [현재 배포 지문](assets/station80/windows.json)과 [브라우저 시험](assets/station80/windows-browser.json)을 대조합니다. Ubuntu판도 함께 제공할 때는 [개발 환경의 통합 검사](ubuntu-station-62.md#개발-환경에서-재현하기)를 사용하세요.
 
-```bash
-python3.12 -IB - <<'PY'
-from pathlib import Path
-from hashlib import sha256
-import stat, zipfile
+### 이전 점검판 기록
 
-folder = Path("windows-check")
-target = Path("Autograde-Windows-Check-0.5.34.zip")
-assert folder.resolve() == Path.cwd() / folder and not folder.is_symlink()
-entries = sorted(folder.rglob("*"), key=lambda p: p.as_posix())
-assert not any(p.is_symlink() or p.resolve() != p.absolute() for p in entries)
-files = [p for p in entries if not p.is_dir()]
-assert len(files) == 16 and all(p.is_file() and p.stat().st_nlink == 1 for p in files)
-with zipfile.ZipFile(target, "x") as out:
-    for p in files:
-        item = zipfile.ZipInfo(p.as_posix())
-        item.create_system = 3
-        item.external_attr = (stat.S_IFREG | 0o600) << 16
-        out.writestr(item, p.read_bytes())
-with open(target.name + ".sha256", "x", encoding="ascii", newline="\n") as f:
-    f.write(sha256(target.read_bytes()).hexdigest() + "  " + target.name + "\n")
-PY
-```
+R8.5에서 점검판을 두 번 만들어 파일 단위로 동일함을 확인했습니다. 오프라인 Chrome으로 Windows 형식 6석과 WSL2 형식 120석의 합성 기록을 시험했습니다. 320~1366px 화면에서 키보드 탐색, 잘못된 파일과 중복·만료·충돌 처리, 인쇄를 확인했습니다. Win64 교차 컴파일과 모의 시험을 완료했습니다. 학교 Windows의 실제 NTFS 권한, 프로세스 종료와 WSLg 동작은 해당 장비에서 별도 검증합니다.
 
-생성한 ZIP을 새 폴더에 풀어 `windows-check` 안에서 `sha256sum -c SHA256SUMS`를 실행한다. macOS에서는 `shasum -a 256 -c SHA256SUMS`를 사용한다. 15개 파일이 일치하고 `node Check.mjs --verify-only --json` 결과에 `"code":"kit_verified"`가 있는지 확인한다. ZIP과 `.zip.sha256`을 제공하고 검사값은 별도 경로로 알린다. R8.3과 R8.4 각각 macOS에서 독립 빌드 두 번의 결과가 일치했고 새 폴더에서 두 검사에 통과했다. R8.4에서는 공용 세션 모듈을 임시 폴더에서 실행해 중단된 세션의 복구 전후와 정상 종료 후 판정을 확인했다. Windows와 WSL2의 실물 좌석 검증은 별도로 진행한다.
+[자동 시험 범위와 결과](assets/windows-field/verification.json)를 확인하세요. macOS에서 366건 중 363건을 통과했습니다. 생략된 3건 중 C와 C++ 컴파일·실행은 별도 Ubuntu 22.04 x86-64 컨테이너에서 통과했습니다. Windows PowerShell 빠른 빌드 호출은 Windows에서 확인해야 합니다. 빌드 시 실행하는 확장과 실행기 시험 목록은 회귀 시험과 일부 겹쳐 총계에 합산하지 않았습니다.
 
 ### 배포본만 따로 확인할 때
 
@@ -190,10 +205,21 @@ WSL2에서 실행할 Linux 패키지는 별도로 검사한다. 출시 후보를
 
 ### 교내 서버와 실좌석 인수
 
+네이티브 설치 폴더에서 일반 사용자로 다음 명령을 실행해 새 실행기의 모의 검사를 확인합니다.
+이 검사는 현재 학생의 폴더와 별도로 임시 폴더를 사용합니다. 시작 실패 후 재실행, 잠긴 파일과 잘못된 소유 증거, 종료 시 정리, 다음 실행 시 정리와 내보낸 자료 보존을 다룹니다.
+검사 실패 시 담당자에게 단계와 오류 코드만 전달하고 실제 학생 권한을 부여하지 마세요.
+
+```powershell
+& '.\Autograde Native Checks.exe'
+if ($LASTEXITCODE -ne 0) { throw 'Windows 실행기 검사 실패' }
+```
+
+Windows에 MSVC를 설치해 C/C++도 가르칠 경우 위 EXE에 `--require-msvc`를 추가해 컴파일·연결·실행까지 확인합니다.
+
 1. 시험용 분반에 [자전거 요금 예제](../operations/python-class-demo.md)를 등록한다. 합성 학생 A와 B를 사용한다. 학생에게는 학생용 파일만 배포한다.
 2. A가 학생 웹에서 수령 코드를 받고 바탕 화면 바로가기에서 IDE를 연다. 수업 서버와 과제명을 확인하고 파일을 받는다. `main.py`에 교수자용 시험 답안 `partial.py` 내용을 복사하고 저장한다. **이 컴퓨터에서 연습 실행 → 공개 예제 3**에서 입력 `31`, 예상 출력 `500`을 확인한다. 실행 버튼을 누르면 실제 출력은 `0`이고 **예제 불일치**가 표시돼야 한다. 연습으로 공식 제출 이력이 생기면 실패다.
 3. **공식 제출 · 서버 채점**을 눌러 접수증과 60점을 확인한다. 나머지 구간 처리를 추가하고 저장한 뒤 같은 예제를 다시 실행한다. **예제 일치**와 출력 `500`이 표시돼도 공식 점수는 60점이어야 한다. 재제출 후 새 접수증, 이번 점수 100점, 이전 최고점 60점을 확인한다.
-4. **공용 실습 종료** 후 B가 새로 시작한다. 해당 좌석의 종료 시 또는 다음 시작 시 정리 정책에 따라 B에게 A의 코드·로그인·자료가 보이지 않아야 한다. B가 같은 과제를 받았을 때 처음 배포한 파일인지 확인한다.
+4. 60점 답안을 다시 제출한다. 학생·교수자 양쪽에서 세 번째 접수 번호가 일치하고 최신 60점과 이전 최고 100점이 보이는지 확인한다. **공용 실습 종료** 후 B가 새로 시작한다. 해당 좌석의 종료 시 또는 다음 시작 시 정리 정책에 따라 B에게 A의 코드·로그인·자료가 보이지 않아야 한다. B가 같은 과제를 받았을 때 처음 배포한 파일인지 확인한다.
 5. B가 종료하고 A가 새 코드로 다시 접속해 A의 기존 제출 내역·점수와 코드 복원을 확인한다. 기록에는 OS, 버전, 시험 결과와 실패 단계만 남긴다.
 
 ### 0.5.34 검증 범위

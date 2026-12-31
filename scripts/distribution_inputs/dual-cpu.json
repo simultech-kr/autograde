@@ -1,0 +1,52 @@
+{
+  "assignments_sha256": {
+    "addition": "c08e43d6ecd4c525babe566ec7cf2ae82466c3cacf053222b631ecc22808c3fc",
+    "bicycle": "7579278a36842ea40aedae89e73289e5810011271616f4d12c98fb2e6374af90"
+  },
+  "host_cpu": "arm64",
+  "index": "0f5b26b9518d002b6173fd61daad821fa340635ebfec5bba471013f9ca114579",
+  "official_submissions": false,
+  "procedure_sha256": "6de4cc3be1cda3a4f198f8709552a04a4f2a4acfc9d08b661daf23a444f5c999",
+  "production_approved": false,
+  "results": {
+    "amd64": {
+      "manifest": "4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+      "native_cpu": false,
+      "probe": "ok",
+      "runs": 25,
+      "scores": {
+        "addition": [
+          70,
+          100
+        ],
+        "bicycle": [
+          60,
+          120,
+          60
+        ]
+      }
+    },
+    "arm64": {
+      "manifest": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "native_cpu": true,
+      "probe": "ok",
+      "runs": 25,
+      "scores": {
+        "addition": [
+          70,
+          100
+        ],
+        "bicycle": [
+          60,
+          120,
+          60
+        ]
+      }
+    }
+  },
+  "schema": "autograde.exercise-images.v1",
+  "seat_handoff_tested": false,
+  "simulated_scores": true,
+  "workshop": "R10.49.28.2",
+  "workshop_sha256": "b20e9076e03e0ee5a868505a979b8548352be77122c386389b74f3786c70a837"
+}

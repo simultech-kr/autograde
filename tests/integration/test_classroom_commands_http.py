@@ -2,6 +2,7 @@
 import base64
 import http.client
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -191,22 +192,74 @@ def test_control_lifecycle_changes_instructor_stream_without_page_reload(api, tm
         connection.close()
 
 
-@pytest.mark.parametrize('approve', [True, False])
-def test_compiled_ide_client_uses_actual_server_contract(api, tmp_path, approve):
+@pytest.fixture(scope='module')
+def ide_client(tmp_path_factory):
+    """A previous checkout's ignored out/ must not satisfy a wire protocol test."""
     root = Path(__file__).resolve().parents[2]
-    bundled = root / '.cache/node-v24.18.0-darwin-arm64/bin/node'
-    node = str(bundled) if bundled.is_file() else shutil.which('node')
-    if not node or not (root / 'extensions/vscode/out/classroomCommands.js').exists():
-        pytest.skip('Compile the VS Code extension and install Node to run client interoperability')
+    node = shutil.which('node')
+    ext = root / 'extensions/vscode'
+    compiler = ext / 'node_modules/typescript/bin/tsc'
+    if not node or not compiler.is_file():
+        pytest.skip('Install Node and the VS Code extension dependencies for HTTP interoperability')
+    out = tmp_path_factory.mktemp('classroom-client')
+    subprocess.run([node, compiler, '-p', '.', '--outDir', out], cwd=ext, check=True, timeout=120)
+    return root, node, out, dict(os.environ, NODE_PATH=str(ext / 'node_modules'))
+
+
+@pytest.mark.parametrize('approve', [True, False])
+def test_compiled_ide_client_uses_actual_server_contract(api, tmp_path, approve, ide_client):
+    root, node, out, env = ide_client
     _, token, _, session, csrf = setup(api, tmp_path)
     status, result = post(api[0][0], CREATE, creation(csrf), session=session)
     assert status == 201
     command = result['command']['command_id']
     host, port = api[0][1].server_address[:2]
-    completed = subprocess.run([node, str(root / 'tests/classroom_commands_client_http.cjs')],
+    completed = subprocess.run([node, str(root / 'tests/classroom_commands_client_http.cjs'), str(out)], env=env,
         input=json.dumps({'url': f'http://{host}:{port}', 'token': token, 'command_id': command, 'approve': approve}),
         text=True, capture_output=True, timeout=15, cwd=root)
     assert completed.returncode == 0, completed.stderr
     assert json.loads(completed.stdout) == {'confirmed': 1, 'executed': int(approve)}
     detail = snapshot(api, session, '/students/20260001')['student']
     assert detail['commands'][0]['status'] == ('completed' if approve else 'declined')
+
+
+def test_results_feedback_uses_latest_receipt_and_retry_is_idempotent(api, tmp_path):
+    # scenario freezes the service clock, so both submissions share a timestamp.
+    _, token, first, second, _, _ = scenario(api[0], tmp_path)
+    assert report(api, token, 'workspace_opened', 1)[0] == 200
+    status, headers, data = read(api, '/instructor/api/v1/classroom/bootstrap')
+    assert status == 200
+    session = cookie(headers)
+    older = submit_http(api, token, first, 'coaching-before-001')
+    payload = dict(creation(data['csrf']), expected_submission_id=older)
+    status, original = post(api[0][0], CREATE, payload, session=session)
+    assert status == 201, original
+    assert older not in json.dumps(original)
+    latest = submit_http(api, token, second, 'coaching-after-002')
+    assert older != latest
+
+    status, duplicate = post(api[0][0], CREATE, payload, session=session)
+    assert status == 200 and duplicate['duplicate']
+    assert duplicate['command']['command_id'] == original['command']['command_id']
+    changed = dict(payload, request_key='coaching-second-002')
+    for expected in (older, 'bsub_foreign'):
+        status, refused = post(api[0][0], CREATE, dict(changed, expected_submission_id=expected), session=session)
+        assert status == 409 and refused['error']['code'] == 'classroom_submission_changed', refused
+        assert latest not in json.dumps(refused)
+    status, received = poll(api, token)
+    assert status == 200 and len(received['commands']) == 1
+    assert older not in json.dumps(received)
+    assert post(api[0][0], CREATE, dict(payload, expected_submission_id=latest), session=session)[0] == 409
+    assert post(api[0][0], CREATE, dict(changed, expected_submission_id=latest), session=session)[0] == 201
+
+
+def test_results_feedback_requires_valid_scoped_receipt(api, tmp_path):
+    _, token, _, session, csrf = setup(api, tmp_path)
+    payload = creation(csrf)
+    for expected in (None, 1, '', 'bsub_', 'bsub_../file', 'bsub_' + 'a' * 124):
+        assert post(api[0][0], CREATE, dict(payload, expected_submission_id=expected), session=session)[0] == 400
+    payload['expected_submission_id'] = 'bsub_nothing_submitted'
+    assert post(api[0][0], CREATE, payload, session=session)[0] == 409
+    del payload['assignment_id']
+    assert post(api[0][0], CREATE, payload, session=session)[0] == 400
+    assert poll(api, token)[1]['commands'] == []

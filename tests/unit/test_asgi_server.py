@@ -20,6 +20,7 @@ REAL_APP = platform_asgi.PlatformASGI
 
 ORIGIN = "https://campus.example:20010"
 LOOPBACK = ("127.0.0.1", 0)
+SUBMIT = "/student/api/course/cs_a/assignments/Week-04/submissions"
 
 
 async def ok(scope, receive, send):
@@ -157,6 +158,35 @@ def test_no_forwarding_websocket_or_sensitive_logs_even_with_trace(caplog, capsy
     assert "private-" not in logs
 
 
+def test_pre_dispatch_login_busy_counts_only_password_posts():
+    release = threading.Event()
+    active = threading.Event()
+
+    async def slow(scope, receive, send):
+        active.set()
+        await asyncio.to_thread(release.wait, 5)
+        await ok(scope, receive, send)
+
+    slow.portal_request = ok
+    with running(slow, max_concurrent_requests=1, max_pending_requests=0) as server:
+        with contextlib.closing(http.client.HTTPConnection(*server.server_address, timeout=5)) as first:
+            first.request("GET", "/first")
+            try:
+                assert active.wait(2)
+                for verb, path in (("GET", "/student/api/login"), ("POST", "/student/api/logout"),
+                                   ("POST", "/student/api/login")):
+                    with contextlib.closing(http.client.HTTPConnection(*server.server_address, timeout=2)) as conn:
+                        conn.request(verb, path)
+                        assert conn.getresponse().status == 503
+                load = server.http_activity.snapshot()
+                assert load["rejected"] == 3
+                assert load["student_login_requests"] == dict(
+                    succeeded=0, rejected=0, limited=0, auth_busy=0, service_busy=1, failed=0)
+            finally:
+                release.set()
+            assert first.getresponse().status == 200
+
+
 def test_pending_fifo_overload_timeout_and_recovery(monkeypatch):
     release = threading.Event()
     started = []
@@ -193,6 +223,95 @@ def test_pending_fifo_overload_timeout_and_recovery(monkeypatch):
         assert query(server)[0] == 200
 
 
+def test_extended_admission_is_only_for_the_exact_web_receipt_route():
+    web = SimpleNamespace(portal_request=ok)
+    scope = dict(method="POST", path=SUBMIT, raw_path=SUBMIT.encode(), query_string=b"")
+    assert asgi_server._submission_request(web, scope)
+    assert not asgi_server._submission_request(object(), scope)
+    for change in (dict(method="GET"), dict(query_string=b"x"), dict(raw_path=b"/%73" + SUBMIT.encode()[2:])):
+        assert not asgi_server._submission_request(web, {**scope, **change})
+    for path in (SUBMIT + "/", SUBMIT.replace("cs_a", "CS"), SUBMIT.replace("Week-04", "X" * 257),
+                 SUBMIT.replace("submissions", "practice-draft"), "/v1/submissions"):
+        assert not asgi_server._submission_request(web, dict(scope, path=path, raw_path=path.encode()))
+
+
+def test_web_receipt_waits_through_short_burst_without_expanding_the_queue(monkeypatch):
+    release = threading.Event()
+    calls = []
+
+    async def portal(scope, receive, send):
+        calls.append(scope["path"])
+        await asyncio.to_thread(release.wait, 3)
+        await ok(scope, receive, send)
+
+    portal.portal_request = ok
+    monkeypatch.setattr(asgi_server.http, "_PENDING_TIMEOUT_SECONDS", .25)
+    monkeypatch.setattr(asgi_server, "_SUBMISSION_PENDING_SECONDS", 1.5)
+    with running(portal, max_concurrent_requests=2, max_pending_requests=2) as server:
+        with contextlib.ExitStack() as stack:
+            def start(method, path):
+                client = stack.enter_context(contextlib.closing(http.client.HTTPConnection(*server.server_address, timeout=3)))
+                client.request(method, path)
+                return client
+
+            try:
+                holders = [start("GET", "/hold") for _ in range(2)]
+                until(lambda: len(calls) == 2)
+                receipt = start("POST", SUBMIT)
+                until(lambda: server._requests == 3)
+                ordinary = start("GET", "/ordinary")
+                until(lambda: server._requests == 4)
+                overflow = start("POST", SUBMIT).getresponse()
+                assert overflow.status == 503 and overflow.headers["Retry-After"] == "1"
+                assert ordinary.getresponse().status == 503
+                assert server._requests == 3 and calls == ["/hold"] * 2
+            finally:
+                release.set()
+            assert all(client.getresponse().status == 200 for client in holders)
+            assert receipt.getresponse().read() == b"receipt"
+            assert calls == ["/hold", "/hold", SUBMIT]
+            assert server.http_activity.snapshot()["submission_requests"] == dict(waited=1, expired=0, full=1, busy=0)
+
+
+@pytest.mark.parametrize("pending", [0, 1])
+def test_receipt_queue_expiry_is_distinct_from_application_busy(monkeypatch, pending):
+    release = threading.Event()
+    calls = []
+
+    async def portal(scope, receive, send):
+        calls.append(scope["path"])
+        if scope["path"] == "/hold":
+            await asyncio.to_thread(release.wait, 3)
+            await ok(scope, receive, send)
+        else:
+            await asgi_server._unavailable(send)
+
+    portal.portal_request = ok
+    monkeypatch.setattr(asgi_server, "_SUBMISSION_PENDING_SECONDS", .1)
+    with running(portal, max_concurrent_requests=1, max_pending_requests=pending) as server:
+        with contextlib.closing(http.client.HTTPConnection(*server.server_address, timeout=3)) as first:
+            try:
+                first.request("GET", "/hold")
+                until(lambda: calls == ["/hold"])
+                assert "submission_requests" not in server.http_activity.snapshot()
+                with contextlib.closing(http.client.HTTPConnection(*server.server_address, timeout=2)) as client:
+                    client.request("POST", SUBMIT)
+                    response = client.getresponse()
+                    assert response.status == 503 and response.headers["Retry-After"] == "1"
+                assert calls == ["/hold"]
+            finally:
+                release.set()
+            assert first.getresponse().status == 200
+        until(lambda: server._requests == 0)
+        prior = server.http_activity.snapshot()["submission_requests"]
+        with contextlib.closing(http.client.HTTPConnection(*server.server_address, timeout=2)) as client:
+            client.request("POST", SUBMIT)
+            assert client.getresponse().status == 503
+        assert prior == dict(waited=pending, expired=pending, full=1-pending, busy=0)
+        assert server.http_activity.snapshot()["submission_requests"] == dict(prior, busy=1)
+        assert server.http_activity.snapshot()["rejected"] == 1
+
+
 def test_idle_headers_expire_and_do_not_consume_a_handler():
     with running(request_timeout_seconds=.3, max_concurrent_requests=1) as server:
         with socket.create_connection(server.server_address, timeout=2) as idle:
@@ -216,7 +335,8 @@ def test_pre_header_socket_cap_is_independent_from_dispatch():
         assert query(server)[0] == 200
 
 
-def test_abandoned_waiter_cannot_submit_after_slot_opens():
+@pytest.mark.parametrize("path", ["/submit", SUBMIT])
+def test_abandoned_waiter_cannot_submit_after_slot_opens(path):
     release = threading.Event()
     calls = []
 
@@ -225,13 +345,14 @@ def test_abandoned_waiter_cannot_submit_after_slot_opens():
         await asyncio.to_thread(release.wait, 3)
         await ok(scope, receive, send)
 
+    record.portal_request = ok
     with running(record, max_concurrent_requests=1, max_pending_requests=1) as server:
         with contextlib.closing(http.client.HTTPConnection(*server.server_address, timeout=3)) as active:
             active.request("GET", "/first")
             until(lambda: calls == ["/first"])
             try:
                 with socket.create_connection(server.server_address, timeout=2) as waiting:
-                    waiting.sendall(b"POST /submit HTTP/1.1\r\nHost: local\r\nContent-Length: 0\r\n\r\n")
+                    waiting.sendall(f"POST {path} HTTP/1.1\r\nHost: local\r\nContent-Length: 0\r\n\r\n".encode())
                     until(lambda: server._requests == 2)
                 until(lambda: len(server._runner.server_state.connections) == 1)
             finally:
@@ -433,7 +554,9 @@ def test_sync_broker_wait_ends_when_server_drains_real_worker(monkeypatch):
     monkeypatch.setattr(platform_asgi, "PlatformASGI", REAL_APP)
     monkeypatch.setattr(asgi_server, "_DRAIN_SECONDS", .15)
     ended = threading.Event()
-    with tempfile.TemporaryDirectory(prefix="ag-rpc-") as directory, socket.socket(socket.AF_UNIX) as broker:
+    # Installer checks give each wheel a nested TMPDIR. Keep this private
+    # fixture short enough for the macOS and Linux sockaddr_un path limits.
+    with tempfile.TemporaryDirectory(prefix="ag-rpc-", dir=Path("/tmp").resolve()) as directory, socket.socket(socket.AF_UNIX) as broker:
         path = Path(directory) / "s"
         broker.bind(str(path))
         path.chmod(0o600)

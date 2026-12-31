@@ -1,0 +1,52 @@
+R10.49.61 · 검증된 묶음 0개 · 검토 필요 43 / 43건
+standard/macos-arm64 · 미완료 33 / 33건
+standard/ubuntu-amd64 · 미완료 33 / 33건
+standard/ubuntu-arm64 · 미완료 34 / 34건
+google/macos-arm64 · 미완료 34 / 34건
+google/ubuntu-amd64 · 미완료 34 / 34건
+google/ubuntu-arm64 · 미완료 35 / 35건
+update · 미완료 8 / 8건
+component-0093 · @next/font · 자료 미접수
+component-0043 · client-only · 자료 미접수
+component-0114 · client-only · 자료 미접수
+component-0261 · school-autograde · 자료 미접수
+component-0201 · server-only · 자료 미접수
+component-0221 · unistore · 자료 미접수
+component-0001 · BLAKE2 · 참조 구현 · 자료 미접수
+component-0006 · HACL* · 자료 미접수
+component-0007 · KaRaMeL · HACL* 지원 헤더 · 자료 미접수
+component-0008 · LLVM compiler-rt · 자료 미접수
+component-0010 · Stackframe · 자료 미접수
+component-0106 · babel-packages · 자료 미접수
+component-0012 · musl · 자료 미접수
+component-0220 · undici/lib/web/fetch · 자료 미접수
+component-0087 · @edge-runtime/cookies · 자료 미접수
+component-0088 · @edge-runtime/ponyfill · 자료 미접수
+component-0089 · @edge-runtime/primitives · 자료 미접수
+component-0027 · @img/sharp-libvips-darwin-arm64 · 자료 미접수
+component-0028 · @img/sharp-libvips-linux-x64 · 자료 미접수
+component-0031 · @next/env · 자료 미접수
+component-0032 · @next/swc-darwin-arm64 · 자료 미접수
+component-0033 · @next/swc-linux-x64-gnu · 자료 미접수
+component-0235 · cffi · 자료 미접수
+component-0236 · cffi · 자료 미접수
+component-0119 · constants-browserify · 자료 미접수
+component-0239 · cryptography · 자료 미접수
+component-0240 · cryptography · 자료 미접수
+component-0125 · css.escape · 자료 미접수
+component-0126 · data-uri-to-buffer · 자료 미접수
+component-0138 · http-proxy-agent · 자료 미접수
+component-0140 · https-proxy-agent · 자료 미접수
+component-0178 · punycode · 자료 미접수
+component-0252 · pyasn1-modules · 자료 미접수
+component-0064 · saxes · 자료 미접수
+component-0198 · semver · 자료 미접수
+component-0202 · setimmediate · 자료 미접수
+component-0209 · string-hash · 자료 미접수
+component-0219 · undici/lib/milo · 자료 미접수
+file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845 · @img/sharp-libvips-linux-arm64 · 자료 미접수
+file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d · @img/sharp-linux-arm64 · 자료 미접수
+file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f · @next/swc-linux-arm64-gnu · 자료 미접수
+file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890 · cffi · 자료 미접수
+file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04 · cryptography · 자료 미접수
+회신 기록만 확인합니다. 재배포·출시 승인은 별도 절차가 필요합니다.

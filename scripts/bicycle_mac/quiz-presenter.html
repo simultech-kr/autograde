@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>퀴즈 점수 분석 · 교수자 시연 안내 · Autograde Python</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page:#f4f6fa; --paper:#fff; --ink:#152641; --muted:#4a607b; --line:#d8e0ec;
+  --brand:#1954bb; --light:#edf3ff; --on:#fff; --green:#086452; --mint:#def6ef;
+  --warn:#814314; --notice:#fff2df;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page:#0e1623; --paper:#172334; --ink:#f0f4fb; --muted:#b5c6db; --line:#344660;
+    --brand:#a4c8ff; --light:#243d60; --on:#092247; --green:#91e7c7; --mint:#123f39;
+    --warn:#ffcd96; --notice:#48311f;
+  }
+}
+* {box-sizing:border-box}
+body,h1,h2,p,ol {margin:0}
+body {
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  word-break:keep-all; overflow-wrap:anywhere; background:var(--page); color:var(--ink)
+}
+main,.bar {max-width:1080px; padding-inline:28px; margin:auto}
+header {background:var(--paper); border-bottom:1px solid var(--line)}
+.bar,.row {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
+.bar {padding-block:14px; font-size:18px}
+.logo {display:grid; place-items:center; width:34px; height:34px; border-radius:8px;
+  font-size:21px; font-weight:700; background:var(--brand); color:var(--on)}
+.tag {margin-left:auto; font-size:14px; font-weight:650; color:var(--warn); background:var(--notice);
+  border-radius:6px; padding:3px 9px}
+main {padding-block:32px 64px}
+.kicker {font-size:14px; font-weight:700; color:var(--brand)}
+h1,h2 {letter-spacing:-.04em; line-height:1.35}
+h1 {font-size:clamp(26px,4vw,36px); margin:4px 0 8px}
+h2 {font-size:22px; margin-bottom:14px}
+.muted,.help {color:var(--muted)}
+.help {font-size:14px; margin-top:10px}
+.layout {display:grid; grid-template-columns:204px minmax(0,1fr); gap:32px; margin-top:24px}
+nav {align-self:start; position:sticky; top:24px; display:grid; gap:4px}
+a {color:var(--brand); font-size:15px; font-weight:650; text-underline-offset:4px}
+nav a {display:flex; align-items:center; gap:10px; min-height:46px; padding:8px 12px;
+  border-radius:7px; text-decoration:none; color:var(--ink)}
+nav a span {font-size:13px; font-variant-numeric:tabular-nums; color:var(--brand)}
+nav a:hover,nav a:focus-visible,nav a[aria-current] {background:var(--light); color:var(--brand)}
+section {padding:24px 26px; margin-bottom:18px; scroll-margin-top:18px;
+  background:var(--paper); border:1px solid var(--line); border-radius:12px}
+.time {font-size:14px; font-weight:600; color:var(--muted); margin-left:auto}
+section .kicker {display:flex; align-items:center; margin-bottom:4px}
+ol {padding-left:1.4em}
+li {padding-left:4px}
+li + li,p + p {margin-top:9px}
+li::marker {color:var(--brand); font-weight:700}
+.warning {font-weight:680; color:var(--warn)}
+details {margin-top:16px; padding-top:10px; border-top:1px solid var(--line)}
+summary {cursor:pointer; color:var(--brand); font-weight:650; min-height:44px; padding-block:9px}
+code {font: .93em/1.5 Menlo,Consolas,monospace; background:var(--light); padding:2px 4px}
+button {font:inherit; font-weight:650; font-size:15px; border-radius:7px; min-height:44px; padding:8px 15px;
+  color:var(--on); background:var(--brand); border:1px solid var(--brand); cursor:pointer}
+button:hover {filter:brightness(1.1)}
+button[aria-disabled="true"] {cursor:wait}
+button[aria-expanded="true"] {color:var(--brand); background:var(--light)}
+:focus-visible {outline:3px solid var(--brand); outline-offset:3px}
+.snippet {border:1px solid var(--line); border-radius:8px; margin:15px 0; background:var(--page)}
+.snippet .row {justify-content:space-between; padding:10px 14px; border-bottom:1px solid var(--line)}
+textarea {display:block; resize:vertical; width:100%; min-height:6em; border-radius:6px; border:0;
+  font:15px/1.65 Menlo,Consolas,monospace; background:transparent; color:var(--ink); padding:12px 16px}
+.status {display:block; color:var(--green); font-size:15px; font-weight:600; padding:0 14px 12px}
+.status:empty {padding:0}
+.status.manual {color:var(--warn)}
+.example {margin-block:14px; padding:12px 16px; background:var(--light); border-radius:8px}
+.scores {display:flex; gap:12px; flex-wrap:wrap; align-items:center; font-weight:680; font-variant-numeric:tabular-nums}
+.scores span {display:inline-block; background:var(--paper); border-radius:5px; padding:2px 10px}
+.scores span:nth-child(2) {background:var(--notice); color:var(--warn)}
+.scores span:last-child {color:var(--green); background:var(--mint); border-bottom:2px solid}
+.example .scores + p {margin-top:7px}
+#toggle {margin-top:12px}
+#answer + p {margin-top:14px}
+.outcome {margin:15px 0 0; padding:12px 14px; color:var(--green); background:var(--mint); border-radius:7px}
+footer {margin-top:20px}
+@media (max-width:840px) {
+  .layout {display:block; margin-top:18px}
+  nav {position:static; grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:16px}
+  nav a {background:var(--paper); padding:6px 9px; gap:6px}
+}
+@media (max-width:520px) {
+  .bar,main {padding-inline:12px}
+  main {padding-block:22px 36px}
+  section {padding:18px 14px}
+  h2 {font-size:20px}
+  .bar {font-size:16px; gap:7px}
+  .tag {font-size:13px}
+  .snippet .row {padding:8px}
+  textarea {padding:9px 6px; font-size:13px}
+  .scores {gap:6px}
+  .scores span {padding:2px 7px}
+}
+</style>
+</head>
+<body id="top">
+<header><div class="bar"><span class="logo" aria-hidden="true">A</span><strong>Autograde Python</strong>
+  <span class="tag">교수자 전용</span></div></header>
+<main>
+  <p class="kicker">Mac 1.12 · 오프라인 시연 안내</p>
+  <h1>퀴즈 점수 분석 · 5분 시연</h1>
+  <p class="muted">학생 A가 놓친 조건을 찾아 60점에서 100점으로 개선하는 과정을 보여 줍니다.</p>
+  <div class="layout">
+    <nav aria-label="시연 순서">
+      <a href="#publish"><span>01</span>과제 공개</a>
+      <a href="#first"><span>02</span>첫 제출</a>
+      <a href="#revise"><span>03</span>수정·재제출</a>
+      <a href="#review"><span>04</span>결과·종료</a>
+    </nav>
+    <div>
+      <section id="publish" aria-labelledby="publish-title">
+        <p class="kicker">01 · 교수자 <span class="time">2분</span></p>
+        <h2 id="publish-title">70점 이상 최장 연속 통과만 공개하기</h2>
+        <ol>
+          <li>Chrome과 Docker Desktop을 켭니다. Mac 앱의 <strong>수업 묶음 → 묶음 등록 시작</strong>을 누르고
+            <strong>수업 전환 → 교수자 화면 열기</strong>를 선택합니다. 전환 창은 열어 두세요.</li>
+          <li><strong>예제에서 만들기</strong>에서 <strong>최장 연속 통과</strong>만 선택하고 통과 기준을 <strong>70점</strong>으로 바꿉니다.
+            <strong>문제와 예제 3개</strong>를 펼친 뒤 <strong>과제 목록 확인</strong>을 누릅니다.</li>
+          <li><strong>1개 선택 · 합계 100점</strong>과 분반을 확인하고 <strong>비공개 초안 만들기</strong>를 누릅니다.
+            변경하려면 저장 전에 <strong>조건 수정</strong>을 선택하세요.</li>
+          <li><span class="warning">정답을 열기 전에 학생 대상 화면 공유를 멈추세요.</span>
+            <strong>초안 열기</strong>에서 문제와 채점 코드를 확인하고 실행에 동의합니다.
+            <strong>현재 저장 버전 검증 시작</strong>을 눌러 정답 100점과 예시 오답 60점을 확인한 뒤 <strong>학생 화면 미리보기</strong>를 엽니다.</li>
+          <li><strong>학생 공개 → 브라우저 + IDE</strong>를 선택합니다. 연습 ZIP 제공, 웹 공식 제출 성적 반영, 분반 공개를 각각 확인하고
+            <strong>과제와 브라우저 실습 함께 공개</strong>를 누릅니다.</li>
+        </ol>
+        <details><summary>시연 준비와 화면 복귀 방법</summary>
+          <p>모의 계정만 사용하세요. 이 안내와 정답·비공개 테스트가 든 교수자용 ZIP은 학생에게 배포하지 마세요.</p>
+          <p><strong>묶음 점검</strong>은 별도 분반에서 기본 세 문제를 검사합니다. 직접 바꾼 조건은 해당 초안에서 검증하세요.</p>
+          <p>전환 창이 가려지면 앱에서 <strong>수업 전환 창 보기</strong>를 누릅니다. 학생이 실습을 열 수 없다면
+            과제의 <strong>브라우저 실습 설정</strong>에서 두 항목이 모두 켜져 있는지 확인하세요.</p>
+        </details>
+      </section>
+      <section id="first" aria-labelledby="first-title">
+        <p class="kicker">02 · 학생 A <span class="time">1분</span></p>
+        <h2 id="first-title">통과 횟수를 세면 몇 점일까요?</h2>
+        <p>수업 전환 창의 <strong>공개 과제</strong>에서 <strong>70점 이상 최장 연속 통과</strong>를 고르고
+          <strong>학생 A로 열기 → 브라우저에서 실습</strong>을 누릅니다.</p>
+        <p><code>main.py</code>의 <code>longest_streak(scores)</code> 안에서
+          <strong>줄 맨 앞의 공백까지 포함해 <code>return -1</code> 한 줄 전체</strong>를 아래 코드로 교체하세요.
+          복사한 코드에 첫 줄의 공백 4개가 들어 있습니다. 함수 선언과 입력·출력은 그대로 둡니다.</p>
+        <p class="help" id="clipboard">복사하면 시스템 클립보드의 내용이 바뀌며 수업 종료 후에도 남을 수 있습니다.</p>
+        <div class="snippet">
+          <div class="row"><label for="attempt">첫 제출 · 함수 본문</label>
+            <button type="button" data-copy="attempt" aria-describedby="clipboard">첫 코드 복사</button></div>
+          <textarea id="attempt" rows="5" wrap="off" readonly spellcheck="false">    total = 0
+    for score in scores:
+        if score &gt;= THRESHOLD:
+            total += 1
+    return total</textarea>
+          <span class="status" role="status"></span>
+        </div>
+        <p><strong>예제 실행</strong>에서 2개가 통과합니다. 세 번째 예제를 함께 확인하세요.</p>
+        <div class="example">
+          <div class="scores" aria-label="세 번째 예제의 점수"><span>71 72</span><span>69</span><span>70 70 75</span></div>
+          <p>5번 통과했지만 69점에서 기록이 끊깁니다. 앞은 2회, 뒤는 3회이므로 기대 출력은 <strong>3</strong>입니다.</p>
+        </div>
+        <p>연습에는 공식 점수가 없습니다. <strong>제출 전 확인하기</strong>에서 분반과 답안을 확인하고 제출 확인란을 선택한 뒤
+          <strong>이 코드로 공식 제출</strong>을 한 번 누릅니다.</p>
+        <p class="outcome"><strong>내 점수 · 60점</strong>에서 <strong>평가 항목·수정 힌트 보기</strong>를 눌러 두 항목을 살펴보세요.</p>
+      </section>
+      <section id="revise" aria-labelledby="revise-title">
+        <p class="kicker">03 · 학생 A <span class="time">1분</span></p>
+        <h2 id="revise-title">현재 기록과 최장 기록을 구분하기</h2>
+        <p><strong>과제로 돌아가기 → 작성한 코드 이어서 실습</strong>을 누릅니다.
+          미통과 시 현재 횟수만 0으로 바꾸고 최장 횟수는 유지합니다.</p>
+        <p class="warning">학생 대상 화면 공유를 멈춘 뒤 수정 코드를 여세요.</p>
+        <button type="button" id="toggle" aria-controls="answer" aria-expanded="false">수정 코드 보기</button>
+        <div id="answer" hidden></div>
+        <template id="solution">
+          <p class="help">첫 코드의 5줄 모두를 들여쓰기까지 포함해 바꿉니다. 시스템 클립보드에는 수업 종료 후에도 코드가 남을 수 있습니다.</p>
+          <div class="snippet">
+            <div class="row"><label for="revision">재제출 · 함수 본문</label>
+              <button type="button" data-copy="revision" aria-describedby="clipboard">수정 코드 복사</button></div>
+            <textarea id="revision" rows="9" wrap="off" readonly spellcheck="false">    run = 0
+    best = 0
+    for score in scores:
+        if score &lt; THRESHOLD:
+            run = 0
+        else:
+            run += 1
+            best = max(best, run)
+    return best</textarea>
+            <span class="status" role="status"></span>
+          </div>
+          <p class="help">Esc 키를 누르면 수정 코드를 가립니다. 클립보드에 복사한 내용은 유지됩니다.</p>
+        </template>
+        <p>예제 3개가 모두 통과하면 <strong>제출 전 확인하기</strong>에서 답안을 확인하고 다시 공식 제출합니다.</p>
+        <p class="outcome"><strong>최신 점수 100점</strong> · 이전 최고점 60점 · 직전 대비 +40점</p>
+      </section>
+      <section id="review" aria-labelledby="review-title">
+        <p class="kicker">04 · 교수자 <span class="time">1분</span></p>
+        <h2 id="review-title">제출 여부와 코드 비교 후 종료하기</h2>
+        <ol>
+          <li>수업 전환에서 <strong>학생 B로 열기</strong>를 누릅니다. 같은 과제가 <strong>미제출</strong>인지 확인합니다.</li>
+          <li><strong>학기 정산</strong>에서 학생 A의 <strong>과제별 점수·제출본 → 접수 이력 → 직전 제출과 코드 비교</strong>를 엽니다.
+            점수가 40점 오른 이유를 코드에서 확인하세요.</li>
+          <li>수업 전환 창에서 <strong>수업 종료 → 종료하고 삭제</strong>를 선택합니다.
+            앱에서는 <strong>수업 종료 → 종료 및 정리</strong>를 사용합니다.</li>
+        </ol>
+        <p class="help">전환 창을 닫거나 30분이 지나도 임시 분반, 초안, 학생 코드와 점수가 삭제됩니다.
+          직접 저장한 파일, 클립보드, 오프라인 실습 탭과 이 안내 창은 따로 정리하세요.</p>
+      </section>
+      <footer><a href="#top">맨 위로 돌아가기 ↑</a></footer>
+    </div>
+  </div>
+</main>
+<script>
+const toggle = document.getElementById("toggle");
+const answer = document.getElementById("answer");
+function showAnswer(open) {
+  answer.replaceChildren();
+  answer.hidden = !open;
+  if (open) answer.append(document.getElementById("solution").content.cloneNode(true));
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.textContent = open ? "수정 코드 가리기" : "수정 코드 보기";
+}
+toggle.addEventListener("click", () => showAnswer(answer.hidden));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !answer.hidden) {
+    showAnswer(false);
+    toggle.focus();
+  }
+});
+window.addEventListener("pagehide", () => showAnswer(false));
+document.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-copy]");
+  if (!button || button.hasAttribute("aria-disabled")) return;
+  const field = document.getElementById(button.dataset.copy);
+  const status = button.closest(".snippet").querySelector(".status");
+  button.setAttribute("aria-disabled", "true");
+  status.classList.remove("manual");
+  status.textContent = "복사 중…";
+  try {
+    await navigator.clipboard.writeText(field.value);
+    status.textContent = "복사했습니다. 실습 창에 붙여넣으세요.";
+  } catch {
+    if (!field.isConnected) return;
+    field.focus();
+    field.select();
+    status.classList.add("manual");
+    status.textContent = "코드를 선택했습니다. ⌘C 또는 Ctrl+C로 직접 복사하세요.";
+  } finally {
+    button.removeAttribute("aria-disabled");
+  }
+});
+function highlight() {
+  const steps = document.querySelectorAll("nav a");
+  let current = steps[0];
+  for (const step of steps) {
+    if (document.querySelector(step.hash).getBoundingClientRect().top < innerHeight * 0.3) current = step;
+  }
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 1) current = steps[steps.length - 1];
+  for (const step of steps) {
+    if (step === current) step.setAttribute("aria-current", "step");
+    else step.removeAttribute("aria-current");
+  }
+}
+highlight();
+window.addEventListener("scroll", highlight, {passive:true});
+window.addEventListener("resize", highlight);
+</script>
+</body>
+</html>

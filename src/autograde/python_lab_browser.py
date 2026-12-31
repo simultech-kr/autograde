@@ -1,8 +1,8 @@
 """Turn one published Python exercise into an offline, student-only attachment.
 
 The host supplies a fixed, reviewed four-lesson browser lab. Course downloads
-replace its JSON lesson array, append five notices and update two IDE-only
-messages. The original notices, runtime, worker, bridge and styles are unchanged.
+replace its JSON lesson array, append five notices and add course submission guidance
+and in-memory save protection. The original notices, runtime, worker, bridge and styles are unchanged.
 """
 from __future__ import annotations
 
@@ -122,10 +122,10 @@ def availability(admin, store, key, assignment):
     return availability_details(admin, store, key, assignment)[0]
 
 
-def availability_details(admin, store, key, assignment) -> tuple[str, int | None]:
+def availability_details(admin, store, key, assignment, *, upcoming=False) -> tuple[str, int | None]:
     """Inspect the public bundle once for ZIP availability and normalized starter bytes."""
     from .instructor_assignment_downloads import AssignmentDownloadUnavailable
-    from .python_lab_export import public_lesson
+    from .python_lab_export import _lesson, public_lesson
 
     try:
         _template(admin)
@@ -134,7 +134,8 @@ def availability_details(admin, store, key, assignment) -> tuple[str, int | None
             return "unavailable", None
         return "disabled", None
     try:
-        lesson = public_lesson(admin, store, key, assignment)
+        lesson = (_lesson(admin, store, key, assignment, upcoming=True) if upcoming
+                  else public_lesson(admin, store, key, assignment))
     except PlatformNotFound:
         return "disabled", None
     except AssignmentDownloadUnavailable:
@@ -142,7 +143,184 @@ def availability_details(admin, store, key, assignment) -> tuple[str, int | None
     return "available", len(lesson["starter"].encode("utf-8"))
 
 
+# Keep this patch shared by the installed course, the multi-lesson classroom
+# and the instructor's offline ZIP export. Do not persist drafts on shared PCs.
+_DRAFT_SAFEGUARDS = (
+    ('window.addEventListener("pagehide",reset);', r'''// Native maxlength silently clips a long paste. Reject the whole edit first.
+function guardInsertion(event) {
+  const box = event.target;
+  if (!(box instanceof HTMLTextAreaElement) || box.maxLength < 0 || box.readOnly || !event.cancelable) return;
+  const text = (event.clipboardData ?? event.dataTransfer)?.getData("text/plain") ?? event.data;
+  if (!text) return;
+  const remaining = box.maxLength - box.value.length + box.selectionEnd - box.selectionStart;
+  if (text.replace(/\r\n?/g,"\n").length <= remaining) return;
+  event.preventDefault();
+  const notice = box === source ? $("status") : $("body").querySelector('[role="status"]');
+  notice.textContent = "24,000자를 넘어 입력하지 않았습니다. 기존 내용은 그대로입니다. 길이를 줄여 다시 시도하세요.";
+  notice.scrollIntoView({block:"nearest"});
+}
+document.addEventListener("paste",guardInsertion);
+document.addEventListener("beforeinput",guardInsertion);
+window.addEventListener("beforeunload", event => {
+  // Check inactive tabs as well. A download request alone does not prove a save.
+  if (!drafts?.some((draft,i) => hasUnsavedCode(draft, data.lessons[i]) ||
+                                draft.input !== data.lessons[i].cases[0].input)) return;
+  event.preventDefault();
+  event.returnValue = true;
+});
+window.addEventListener("pagehide",reset);'''),
+    ('()=>{modal.close();changeCode(entry.code);}', '''()=>{
+        if (state.code !== lesson.starter && !state.history.some(item => item.code === state.code)) {
+          confirm("실행 기록을 가져올까요?","아직 실행하지 않은 편집 내용이 사라집니다. 필요한 경우 먼저 main.py를 저장하세요.",
+            "기록으로 바꾸기",()=>changeCode(entry.code));
+        } else {modal.close();changeCode(entry.code);}
+      }'''),
+    ('PC에 저장한 파일은 남습니다.', '필요한 코드는 취소 후 과제별로 먼저 저장하세요. PC에 저장한 파일은 남습니다.'),
+)
+
+
+# The verified public shell sends one array to a fresh worker. Split calls at
+# the UI boundary so imports, decimal context and module globals cannot carry
+# into a later case. executeOne owns the stop button and timeout until dispose.
+_INDEPENDENT_EXAMPLES = (
+    "function execute(inputs,callback) {",
+    """function execute(inputs,callback) {
+  const rows = [];
+  const next = () => executeOne([inputs[rows.length]], (results,error) => {
+    if (!results) return callback(null,error);
+    rows.push(results[0]);
+    if (rows.length === inputs.length) return callback(rows);
+    $("status").textContent = "예제 실행 중 · " + rows.length + " / " + inputs.length + " 완료";
+    next();
+  });
+  next();
+}
+function executeOne(inputs,callback) {""",
+)
+
+# Keep one reviewed download handler for server ZIPs, the faculty studio and
+# the portable handout. These edits run only on the authenticated outer script.
+# Match the entire old handler so an upstream change cannot leave two listeners.
+_LEARNER_SAVE = r'''// Included inside the assigned offline lab's existing application closure.
+// Editing, downloading, checking a copy and officially submitting are distinct.
+const saveBar = element("div", "", "toolbar");
+const saveNote = element("small");
+saveNote.id = "saveNote";
+saveNote.setAttribute("role", "status");
+const saveKey = navigator.platform.includes("Mac") ? "⌘ + S" : "Ctrl + S";
+const acknowledge = button("파일 확인했어요", () => {
+  if (active || state.requested !== source.value || state.code !== source.value) return;
+  state.confirmedCopy = state.code;
+  delete state.requested;
+  refreshSave();
+  source.focus();
+}, "solid");
+acknowledge.id = "ackDownload";
+acknowledge.style.whiteSpace = "nowrap";
+saveBar.append(saveNote, acknowledge);
+source.closest(".code").before(saveBar);
+$("export").title = "main.py 저장 · " + saveKey;
+$("export").setAttribute("aria-keyshortcuts", "Control+S Meta+S");
+$("export").setAttribute("aria-haspopup", "dialog");
+source.setAttribute("aria-describedby", "shortcut saveNote");
+
+function hasUnsavedCode(draft, item) {
+  return draft.code !== item.starter && draft.code !== draft.importedCode && draft.code !== draft.confirmedCopy;
+}
+
+function refreshSave() {
+  if (state.requested !== state.code) delete state.requested;
+  const pending = state.requested === state.code;
+  const checked = state.confirmedCopy === state.code;
+  const imported = state.importedCode === state.code;
+  const dirty = hasUnsavedCode(state, lesson);
+  acknowledge.hidden = !pending;
+  const note = pending ? "main.py를 받았는지 확인하세요. 취소했다면 다시 저장하세요." :
+    checked ? "main.py 확인 · 공식 제출은 수업 안내를 따르세요." :
+    imported ? "파일에서 불러왔습니다. 수정한 코드는 다시 저장하세요." :
+    dirty ? "이 탭에만 있는 변경사항 · " + saveKey + "로 main.py 저장" :
+    "시작 코드 · " + saveKey + "로 main.py 저장";
+  if (saveNote.textContent !== note) tone(saveNote, pending || dirty ? "warn" : "", note);
+}
+
+const pendingURLs = new Set();
+function revokeDownload(url) {
+  if (pendingURLs.delete(url)) URL.revokeObjectURL(url);
+}
+function releaseDownloads() {
+  pendingURLs.forEach(revokeDownload);
+}
+
+function requestDownload() {
+  if (active || source.readOnly || source.value !== state.code) return;
+  const link = document.createElement("a");
+  let url;
+  try {
+    url = URL.createObjectURL(new Blob([source.value], {type:"text/plain;charset=utf-8"}));
+    pendingURLs.add(url);
+    link.href = url;
+    link.download = "main.py";
+    link.click();
+    // The browser does not report whether a download was completed or cancelled.
+    state.requested = state.code;
+    refreshSave();
+    saveNote.scrollIntoView({block:"nearest"});
+  } catch {
+    delete state.requested;
+    refreshSave();
+    tone(saveNote, "warn", "파일을 받을 수 없습니다. 브라우저의 다운로드 설정을 확인하고 다시 저장하세요.");
+  } finally {
+    if (url) setTimeout(() => revokeDownload(url), 1000);
+  }
+}
+
+$("export").onclick = () => confirm("main.py 저장",
+  "공용 PC에서는 다음 사용자가 저장한 코드를 볼 수 있습니다. 개인 저장 장치를 선택하고, 다운로드 폴더에 남은 복사본을 확인하세요. 파일을 받아도 과제가 제출되지는 않습니다.",
+  "파일 저장", requestDownload);
+
+document.addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.altKey || event.shiftKey ||
+      !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
+  event.preventDefault();
+  if (event.isComposing || event.repeat || modal.open) return;
+  if (active || source.readOnly) {
+    tone(saveNote, "warn", "실행이 끝나거나 실행을 중지한 뒤 저장하세요.");
+    return;
+  }
+  $("export").click();
+});
+'''
+_STOCK_DOWNLOAD = r'''$("export").onclick = () => confirm("main.py 저장",
+  "공용 PC에서는 다음 사용자가 저장한 코드를 볼 수 있습니다. 개인 저장 장치를 선택하고, 다운로드 폴더에 남은 복사본을 확인하세요.",
+  "파일 저장",()=>{
+    const file = new Blob([source.value],{type:"text/plain;charset=utf-8"});
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "main.py";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  });
+'''
+
+
+def _save_changes(save: str = _LEARNER_SAVE) -> tuple[tuple[str, str], ...]:
+    if not save.strip() or "</script" in save.lower() or "\r" in save:
+        raise ValueError("학생 실습 저장 코드를 확인하세요.")
+    guide = 'element("h3","4. 저장한 코드 이어서 풀기"),'
+    return (
+        (_STOCK_DOWNLOAD, save.rstrip() + "\n"),
+        ("function render() {", "function render() {\n  refreshSave();"),
+        ("function busy(value) {", "function busy(value) {\n  acknowledge.disabled = value;\n  if (!value) refreshSave();"),
+        ("function reset() {", "function reset() {\n  releaseDownloads();"),
+        ("draft.beforeImport = original;", "draft.beforeImport = original;\n      draft.importedCode = preview.textContent;"),
+        (guide, guide + 'paragraph("저장 버튼 또는 "+saveKey+"로 main.py를 받으세요. 다운로드한 파일을 확인한 뒤 ‘파일 확인했어요’를 누르세요. 창을 닫을 때 브라우저가 항상 경고하지는 않습니다."),'),
+    )
+
+
 _COURSE_GUIDANCE = (
+    _INDEPENDENT_EXAMPLES,
+    *_DRAFT_SAFEGUARDS,
+    *_save_changes(),
     ("공개 연습 예제를 모두 통과했습니다. main.py를 저장한 뒤 수업 IDE에서 공식 제출하세요.",
      "공개 예제를 모두 통과했습니다. 아직 제출되지 않았습니다. main.py를 저장하고 학생 포털에서 제출 방법을 확인하세요."),
     ("이 연습은 서버에 제출되지 않습니다. 공식 제출과 성적 확인은 수업 IDE에서 진행하세요.",
@@ -154,12 +332,28 @@ _COURSE_GUIDANCE = (
 )
 
 
+# A large inline runtime separates the visible editor from the initial reset.
+# A paste during streaming must never be accepted and then silently discarded.
+_EDITOR_PENDING = (
+    ('<textarea id="source" ', '<textarea id="source" disabled placeholder="시작 코드를 준비하고 있습니다…" '),
+    ('<button class="solid" id="run">', '<button class="solid" id="run" disabled>'),
+)
+_EDITOR_READY = (
+    '\nreset();\n})();',
+    '\nreset();\nsource.removeAttribute("placeholder");\nsource.disabled = false;\n$("run").disabled = false;\n})();',
+)
+
+
 def _course_guide(head: bytes, script: bytes) -> tuple[bytes, bytes]:
     """Edit only static UI bytes from the verified template, never lesson text."""
     pin = b"sha256-" + b64encode(hashlib.sha256(script).digest())
     if head.count(pin) != 1:
         raise LabUnavailable()
-    for old, new in _COURSE_GUIDANCE:
+    for old, new in _EDITOR_PENDING:
+        if head.count(old.encode()) != 1:
+            raise LabUnavailable()
+        head = head.replace(old.encode(), new.encode())
+    for old, new in (*_COURSE_GUIDANCE, _EDITOR_READY):
         if script.count(old.encode()) != 1:
             raise LabUnavailable()
         script = script.replace(old.encode(), new.encode())
@@ -234,19 +428,19 @@ def _class_zip(page, lesson):
         return _CLASS_ZIPS[fingerprint][1]
 
 
-def attachment(admin, store, key, assignment, reauthorize, *, classroom=False):
+def attachment(admin, store, key, assignment, reauthorize, *, classroom=False, student_id=None):
     from .platform_service import PlatformAPIError, PlatformBinaryResponse
     from .python_lab_export import public_lesson
 
     if not classroom and not _SLOTS.acquire(blocking=False):
         raise PlatformAPIError(503, "lab_busy", "연습 ZIP을 준비하는 중입니다. 잠시 후 다시 시도하세요.")
     try:
-        lesson = public_lesson(admin, store, key, assignment)
+        lesson = public_lesson(admin, store, key, assignment, student_id)
         page = _template(admin)
         payload = _class_zip(page, lesson) if classroom else _render_zip(page, lesson, course=True)
         # A concurrent hide, deadline, edit or session expiry must take effect
         # even while the ZIP is being compressed.
-        if lesson != public_lesson(admin, store, key, assignment):
+        if lesson != public_lesson(admin, store, key, assignment, student_id):
             raise PlatformConflict("과제 내용이 바뀌었습니다. 새로고침 후 연습 ZIP을 다시 받으세요.")
         reauthorize()
     finally:

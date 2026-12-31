@@ -1,0 +1,129 @@
+{
+  "bytes": 10025,
+  "compiler": "@vercel/ncc@0.38.4",
+  "declaration": "MIT",
+  "direct_notice": false,
+  "dist_sha256": "c3100f65b6072118fb1bc458c8cdcb9c5dc9d7c6f07128a91e7baa61423ec2c4",
+  "driver_sha256": "81bb27a07ed37b30ec746afa5700fd2689822883725260869809c1011a035b9a",
+  "exact_rebuild": true,
+  "inputs": {
+    "dotenv-16.3.1.tgz": {
+      "integrity": "sha512-IPzF4w4/Rd94bA9imS68tZBaYyBWSCE47V1RGuMrB94iyTOIEwRmVL2x/4An+6mETpLrKJ5hQkB8W4kFAadeIQ==",
+      "sha256": "2e4101233953ae94349e08a26df333a033972e8ba0abf5a80f4e441de188ca8b",
+      "size": 21340,
+      "url": "https://registry.npmjs.org/dotenv/-/dotenv-16.3.1.tgz"
+    },
+    "dotenv-expand-10.0.0.tgz": {
+      "integrity": "sha512-GopVGCpVS1UKH75VKHGuQFqS1Gusej0z4FyQkPdwjil2gNIv+LNsqBlboOzpJFZKVT95GkCyWJbBSdFEFUWI2A==",
+      "sha256": "1c48302f5cb3c45cb97b7186479ed56cbf765461464064157289fcbadaef1938",
+      "size": 5619,
+      "url": "https://registry.npmjs.org/dotenv-expand/-/dotenv-expand-10.0.0.tgz"
+    },
+    "index.ts": {
+      "sha256": "b219a7b5608b45f7636b1b8d0054ea5792c09ee2b9ef280a72dede651adfee51",
+      "size": 5165,
+      "url": "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/packages/next-env/index.ts"
+    },
+    "ncc-0.38.4.tgz": {
+      "integrity": "sha512-8LwjnlP39s08C08J5NstzriPvW1SP8Zfpp1BvC2sI35kPeZnHfxVkCwu4/+Wodgnd60UtT1n8K8zw+Mp7J9JmQ==",
+      "sha256": "288fd3538e04a96df50fea256e849ada51c9dfcf4541a6f637c4b6eb5facb845",
+      "size": 3663474,
+      "url": "https://registry.npmjs.org/@vercel/ncc/-/ncc-0.38.4.tgz"
+    },
+    "package.json": {
+      "sha256": "8b8323fa2707c55e4feecea93d9c6ed3db84a606c6476a2e7abcd33ad34979f2",
+      "size": 976,
+      "url": "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/packages/next-env/package.json"
+    },
+    "root-tsconfig.json": {
+      "sha256": "9d33fad04ab54a7eac9e5ea5ee46c98b8f123a4b2ecbf48dcbc1253769d1608e",
+      "size": 1408,
+      "url": "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/tsconfig.json"
+    },
+    "tsconfig.json": {
+      "sha256": "ccfb05c701093a46f0839325c45295d1af3d2cda3e251e0e7534d7cec01925e1",
+      "size": 285,
+      "url": "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/packages/next-env/tsconfig.json"
+    },
+    "typescript-6.0.2.tgz": {
+      "integrity": "sha512-bGdAIrZ0wiGDo5l8c++HWtbaNCWTS4UTv7RaTH/ThVIgjkveJt83m74bBHMJkuCbslY8ixgLBVZJIOiQlQTjfQ==",
+      "sha256": "0ae5c188a2f5db22df72fe5e74dcbc122afb52031a86dbac33e78a86db39c65e",
+      "size": 4515770,
+      "url": "https://registry.npmjs.org/typescript/-/typescript-6.0.2.tgz"
+    }
+  },
+  "inventory_sha256": "cad6cc74c0e26b636e1518a59d40ff2b471a9086613d8d86e4c85afc663c7834",
+  "libraries": [
+    {
+      "declaration": "BSD-2-Clause",
+      "main_sha256": "d46d349081b6197f8f16c64e9beb779dc5437097eda899bbc904cae06af758e5",
+      "name": "dotenv",
+      "scope": "@next/env 16.4.6의 배포용 JavaScript를 재현한 입력입니다. 원문은 이 라이브러리의 npm 패키지에서 가져왔습니다.",
+      "sources": [
+        {
+          "integrity": "sha512-IPzF4w4/Rd94bA9imS68tZBaYyBWSCE47V1RGuMrB94iyTOIEwRmVL2x/4An+6mETpLrKJ5hQkB8W4kFAadeIQ==",
+          "notices": [
+            {
+              "kind": "license",
+              "path": "package/LICENSE",
+              "sha256": "74b629b24865e1e83c5277ee84590b7937644d6fd959d0c7bdce758676cd2ced"
+            }
+          ],
+          "sha256": "2e4101233953ae94349e08a26df333a033972e8ba0abf5a80f4e441de188ca8b",
+          "size": 21340,
+          "url": "https://registry.npmjs.org/dotenv/-/dotenv-16.3.1.tgz"
+        }
+      ],
+      "version": "16.3.1"
+    },
+    {
+      "declaration": "BSD-2-Clause",
+      "main_sha256": "e1636d3f044ae0cb128166f93dcb9451b293ab03797de49e9ddb6bfb2f461d98",
+      "name": "dotenv-expand",
+      "scope": "@next/env 16.4.6의 배포용 JavaScript를 재현한 입력입니다. 원문은 이 라이브러리의 npm 패키지에서 가져왔습니다.",
+      "sources": [
+        {
+          "integrity": "sha512-GopVGCpVS1UKH75VKHGuQFqS1Gusej0z4FyQkPdwjil2gNIv+LNsqBlboOzpJFZKVT95GkCyWJbBSdFEFUWI2A==",
+          "notices": [
+            {
+              "kind": "license",
+              "path": "package/LICENSE",
+              "sha256": "3726b9470c3a6b54e1ebcc1d802d37089b5a5fc97273b52b2cee578a4421ec45"
+            }
+          ],
+          "sha256": "1c48302f5cb3c45cb97b7186479ed56cbf765461464064157289fcbadaef1938",
+          "size": 5619,
+          "url": "https://registry.npmjs.org/dotenv-expand/-/dotenv-expand-10.0.0.tgz"
+        }
+      ],
+      "version": "10.0.0"
+    }
+  ],
+  "license_review_complete": false,
+  "lock": {
+    "sha256": "0088a7882b8dbf35ecc9b828ead837bba4ac1d1f23f31adfed119515840f4924",
+    "size": 1347248,
+    "url": "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/pnpm-lock.yaml"
+  },
+  "name": "@next/env",
+  "node_major": 26,
+  "path": "package/dist/index.js",
+  "production_approved": false,
+  "profiles": [
+    "google-macos-arm64",
+    "google-ubuntu-amd64",
+    "google-ubuntu-arm64",
+    "standard-macos-arm64",
+    "standard-ubuntu-amd64",
+    "standard-ubuntu-arm64"
+  ],
+  "rebuilt_sha256": "c3100f65b6072118fb1bc458c8cdcb9c5dc9d7c6f07128a91e7baa61423ec2c4",
+  "redistribution_approved": false,
+  "release": "3d1ca87cd4ba",
+  "schema": "autograde.next-env-rebuild.v1",
+  "scope": "배포용 JavaScript만 재현했습니다. 타입 선언과 전체 패키지 빌드는 포함하지 않습니다.",
+  "sha256": "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0",
+  "transpile_only": true,
+  "typescript": "6.0.2",
+  "version": "16.4.6"
+}

@@ -1,0 +1,18 @@
+{
+  "docs/operations/switch-check-63.md": "18268369056e82597a6e1a60c6af16b5ffcaf62b7de4fa91250681b3b0a5e910",
+  "scripts/build_switch_check.py": "4e48319df9cd1e37119de11139a8922bc9e1901a6e435b7d19b7a9a6d9ead438",
+  "scripts/check_portal_switch.py": "8b1c8dfc04a6a5055178a68b4da3316e8973f74bd09da1f3090fdb64429d899a",
+  "scripts/portal_browser_smoke.py": "5139711eec87e74c04a97f5c2ee04409ba330ff323b931c9e968232f7b45ead0",
+  "src/autograde/instructor_results_query.py": "1525b6050883d3cafbe7f43a18e31e2d7614f774863da614abb25773f7e69d37",
+  "tests/integration/test_instructor_web_api.py": "aa5fc9144c3e816a9775030d74ed0d0b48fcfa9c5df97ce558a23d4add693c66",
+  "tests/isolated/check_portal_admin_navigation.py": "92f6f3465268569c2c612227e000f7783f4541ba6039978e7e50c1efbddb1f0e",
+  "tests/isolated/check_portal_switch_trial.py": "1e02487d1adf5da1a3411e7dd19a1d6dd9c7a2ab29688955d0fcb033a15eb9ef",
+  "tests/isolated/check_switch_files.py": "d5565f491d735b12b337bdd7aedb0934942e901504cc6413fcce0203866a17de",
+  "tests/isolated/classroom_vm/first_class.py": "0ef9a806220c81d5addfa512c04eba024b9d5caed0f675076b4658de7262452e",
+  "tests/isolated/classroom_vm/receipt_amd64.py": "457732ae2ef16f0f2fd759c6b9e6aa26c843230b12ddb1333b4183a76652ed05",
+  "tests/unit/test_build_switch_check.py": "c6796ab30ad57e4437bd22cdad3fcef6ff9a5325dd02aeae664a36eb0577f5c4",
+  "tests/unit/test_ide_rehearsal.py": "846c0dc2f45e7ba4ecc5ab8416c1015da8678c0b6cf9caa68ddbd3b9efb56435",
+  "tests/unit/test_portal_browser_smoke.py": "c1879577219e102188bd6b89f704aa5e8b13ba74b13cd6fdf93cbf9ff6f2377e",
+  "tests/unit/test_portal_switch_status.py": "d52fe2ed7d4fa958adfb0622da26324120ac49296f14777a2ec03c0710415972",
+  "tests/unit/test_receipt_amd64.py": "7dbaf4924bff8380b94c4d849bc900842b3b0974dbbafdcdb9940a64d7649d63"
+}

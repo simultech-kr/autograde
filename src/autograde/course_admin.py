@@ -15,7 +15,7 @@ import re
 import secrets
 import sqlite3
 import time
-from contextlib import nullcontext
+from contextlib import ExitStack, nullcontext
 from copy import copy
 from typing import Any
 
@@ -96,6 +96,20 @@ def _course(db, course_key, *, writable=False):
     return dict(row)
 
 
+def _course_scope(course_keys):
+    """Parameterize a single section directly, or a grant set in one SQLite variable."""
+    if course_keys is None:
+        return "", {}
+    if isinstance(course_keys, str):
+        raise TypeError("course_keys must be a collection of course keys")
+    keys = sorted(set(course_keys))
+    if not keys:
+        return None, {}
+    if len(keys) == 1:
+        return " = :key", {"key": keys[0]}
+    return " IN (SELECT value FROM json_each(:keys))", {"keys": json.dumps(keys)}
+
+
 class CourseAdminService:
     def __init__(self, state: PlatformStateStore, *, before_activate=None,
                  file_planner=None, before_delete=None, after_delete=None, remote_cleanup_required=False,
@@ -114,8 +128,12 @@ class CourseAdminService:
         # Existing installations may already have passed the course schema
         # migration. Install new course tables before the per-table guards.
         from .lab_reports import initialize as initialize_reports
+        from .assignment_admin import initialize_guidance_groups
+        from .python_practice_store import initialize as initialize_practice
         with state._write() as db:
             initialize_reports(db)
+            initialize_guidance_groups(db)
+            initialize_practice(db)
         from .course_deletion import initialize as initialize_deletion
         initialize_deletion(state)
         from .course_privacy_archive import initialize as initialize_privacy
@@ -142,17 +160,21 @@ class CourseAdminService:
         from .course_deletion import history
         return history(self)
 
-    def list_courses(self, *, active_only=False):
+    def list_courses(self, *, active_only=False, course_keys=None):
+        scope, params = _course_scope(course_keys)
+        if scope is None:
+            return []
+        where = "course_key" + scope if scope else "1"
         with self.state._connection() as db:
             return [dict(row) for row in db.execute(
-                'SELECT * FROM admin_courses' + (" WHERE status='active'" if active_only else '') +
-                ' ORDER BY code,year,semester,section,course_key')]
+                'SELECT * FROM admin_courses WHERE ' + where + (" AND status='active'" if active_only else '') +
+                ' ORDER BY code,year,semester,section,course_key', params)]
 
     def get_course(self, course_key):
         with self.state._connection() as db:
             return _course(db, course_key)
 
-    def management_overview(self):
+    def management_overview(self, *, course_keys=None):
         """Credential-free summaries of current active, published requirements.
 
         Read one SQLite snapshot without building a student x assignment matrix.
@@ -160,33 +182,50 @@ class CourseAdminService:
         Hidden releases remain reviewable in submission history, but do not count
         toward current requirements or their completion totals.
         """
+        scope, params = _course_scope(course_keys)
+        if scope is None:
+            return []
+        # Filter before grouping enrollments or ranking receipts. A single section
+        # can use the course enrollment index and each student's submission index.
+        where = "course_key" + scope if scope else "1"
+        enrollment = "e.course_key" + scope if scope else "1"
+        releases = ("FROM bundle_assignment_releases WHERE active=1 AND ready=1 "
+                    "AND (opens_at IS NULL OR opens_at<=:now) AND " + where)
+        # A learner may have a long history in other courses. In a single-section
+        # view, seek by both student and assignment. Avoid a cross-course product
+        # of grants and assignments when displaying the whole instructor portal.
+        receipt_filter = f"AND r.assignment_id IN (SELECT assignment_id {releases})" if 'key' in params else ""
         with self.state._connection() as db:
             db.execute('BEGIN')
             courses = [dict(row) for row in db.execute(
-                'SELECT * FROM admin_courses ORDER BY code,year DESC,semester,section,course_key')]
+                'SELECT * FROM admin_courses WHERE ' + where +
+                ' ORDER BY code,year DESC,semester,section,course_key', params)]
+            if not courses:
+                return []
             students = {row['course_key']: dict(row) for row in db.execute(
                 'SELECT e.course_key,COUNT(*) enrolled_students,'
                 'SUM(CASE WHEN e.active=1 AND s.active=1 THEN 1 ELSE 0 END) active_students '
-                'FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id GROUP BY e.course_key')}
-            as_of = utc_iso()
+                'FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id WHERE ' + enrollment +
+                ' GROUP BY e.course_key', params)}
+            params['now'] = utc_iso()
             assignments = {row['course_key']: row['count'] for row in db.execute(
-                'SELECT course_key,COUNT(*) count FROM bundle_assignment_releases WHERE active=1 AND ready=1 '
-                'AND (opens_at IS NULL OR opens_at<=?) GROUP BY course_key', (as_of,))}
-            latest = db.execute('''
+                f'SELECT course_key,COUNT(*) count {releases} GROUP BY course_key', params)}
+            latest = db.execute(f'''
                 WITH ranked AS (
                   SELECT a.course_key,r.state,r.submission_id,
                     ROW_NUMBER() OVER (PARTITION BY r.student_id,r.assignment_id
                       ORDER BY r.received_at DESC,r.rowid DESC) position
                   FROM bundle_submission_requests r
                   JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id AND a.active=1 AND a.ready=1
-                    AND (a.opens_at IS NULL OR a.opens_at<=?)
+                    AND (a.opens_at IS NULL OR a.opens_at<=:now)
                   JOIN platform_enrollments e ON e.student_id=r.student_id AND e.course_key=a.course_key AND e.active=1
                   JOIN platform_students s ON s.id=r.student_id AND s.active=1
+                  WHERE {enrollment} {receipt_filter}
                 )
                 SELECT r.course_key,r.state,g.score,g.max_score,g.published_at
                 FROM ranked r LEFT JOIN bundle_submission_results g ON g.submission_id=r.submission_id
                 WHERE r.position=1
-            ''', (as_of,)).fetchall()
+            ''', params)
             totals = {}
             for row in latest:
                 counts = totals.setdefault(row['course_key'], dict(submitted=0, completed=0, needs_work=0, waiting=0, errors=0, unknown=0))
@@ -286,19 +325,30 @@ class CourseAdminService:
                 raise PlatformConflict('this course offering already exists') from exc
             return _course(db, course_key)
 
-    def set_status(self, course_key, status, *, expected_state=None, reauthorize=None):
+    def set_status(self, course_key, status, *, expected_state=None, reauthorize=None, opening_guard=None):
         if status not in ('preparation', 'active', 'archived'):
             raise ValueError('unsupported course status')
         if status == 'archived':
             from .course_privacy_archive import archive
             return archive(self, course_key, expected_state=expected_state, reauthorize=reauthorize)
+        closed_reason = '개인정보 파기가 완료된 수업은 다시 활성화할 수 없습니다. 새 수업을 만드세요.'
         if self.archive_status(course_key) is not None:
-            raise PlatformConflict('개인정보 파기가 완료된 수업은 다시 활성화할 수 없습니다. 새 수업을 만드세요.')
+            raise PlatformConflict(closed_reason)
         if status == 'active' and self.before_activate:
             self.get_course(course_key)
             self.before_activate(course_key)
-        with self.state._write() as db:
+        # A web review holds the identity guard through the course commit. Check
+        # after runtime setup, inside the same transaction that opens the course.
+        with ExitStack() as guards, self.state._write() as db:
             old = _course(db, course_key)
+            if opening_guard is not None:
+                if status != 'active':
+                    raise ValueError('수업 시작 전용 확인 절차입니다.')
+                guards.enter_context(opening_guard(db, old))
+            # Closure may have committed during runtime setup. Report a course
+            # conflict before the irreversible-archive trigger aborts the update.
+            if db.execute('SELECT 1 FROM admin_course_privacy_archives WHERE course_key=?', (course_key,)).fetchone():
+                raise PlatformConflict(closed_reason)
             if old['status'] == status:
                 return old
             if status == 'preparation' and old['status'] != 'preparation':

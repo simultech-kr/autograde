@@ -1,6 +1,7 @@
 """Operations pages with real personal sessions and the HTTP security boundary."""
 from types import SimpleNamespace
 import json
+import os
 import sqlite3
 import uuid
 
@@ -8,6 +9,7 @@ import pytest
 
 from autograde.instructor_sessions import COOKIE, totp
 from autograde.operations import OperationsService
+from autograde.platform_auth import new_public_id
 from test_course_portal import request, csrf
 from test_instructor_browser_auth import browser_http, PASSWORD
 from test_instructor_web import setup, WEB
@@ -130,6 +132,74 @@ def test_corrupt_seat_report_keeps_screen_diagnostics_and_policy_form_available(
     assert request(server, endpoint, method='POST', cookie=session, origin=WEB,
                    data={'csrf': csrf(html), 'cleanup_mode': 'next_start'})[0] == 303
     assert web.operations.seats.policy(secret, 'private-seat-01')['cleanup_mode'] == 'next_start'
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='descriptor-relative checks require POSIX')
+def test_admin_manually_checks_workspace_totals_without_scanning_on_refresh(operations_http, monkeypatch):
+    from autograde import operations
+    server, web, _, session, _ = operations_http
+    root = web.operations.paths.workspaces
+    names = [new_public_id(prefix) for prefix in ('bsub', 'bretry', 'validation')]
+    for name in names:
+        folder = root / name / 'submission'
+        folder.parent.mkdir(mode=0o700)
+        folder.mkdir(mode=0o700)
+        (folder / 'private-filename').write_bytes(b'private-code')
+    before = sorted(item.relative_to(root) for item in root.rglob('*'))
+    original = operations._inspect_workspace_copies
+    calls = []
+
+    def counted(path):
+        calls.append(path)
+        return original(path)
+
+    monkeypatch.setattr(operations, '_inspect_workspace_copies', counted)
+    path = '/instructor/operations'
+    endpoint = path + '/workspace-check'
+    status, _, page = request(server, path, cookie=session)
+    assert status == 200 and '채점 작업 사본 점검' in page.decode() and '점검 전' in page.decode()
+    assert endpoint.encode() in page and not calls
+    fields = {'csrf': csrf(page)}
+    for _ in range(2):
+        status, headers, _ = request(server, endpoint, method='POST', origin=WEB, cookie=session, data=fields)
+        assert status == 303 and headers['Location'] == path + '#operations-workspaces'
+        status, headers, page = request(server, path, cookie=session)
+        assert status == 200 and headers['Cache-Control'] == 'no-store'
+        panel = page.decode().split('id="operations-workspaces"')[1].split('</section>')[0]
+        assert '점검 완료' in panel and '3개' in panel and '36 B' in panel and '<time datetime=' in panel
+        assert '처리 중이거나 실패한 작업과 이전 사본' in panel and '삭제하지 않습니다' in panel
+        for suffix in ('/seats/status', '/readiness/status', '/diagnostics.json'):
+            status, _, payload = request(server, path + suffix, cookie=session)
+            assert status == 200
+            for secret in (*names, 'private-filename', 'private-code', str(root)):
+                assert secret.encode() not in page + payload
+            if suffix == '/diagnostics.json':
+                check = json.loads(payload)['workspace_check']
+                assert set(check) == {'folders', 'logical_bytes', 'status', 'checked_at'}
+                assert check['folders'] == 3 and check['logical_bytes'] == 36 and check['checked_at']
+    assert calls == [web.operations.paths.root]
+    assert sorted(item.relative_to(root) for item in root.rglob('*')) == before
+
+
+def test_workspace_inspection_requires_personal_admin_csrf_origin_and_fixed_target(operations_http, monkeypatch):
+    server, web, identities, session, _ = operations_http
+    path = '/instructor/operations'
+    endpoint = path + '/workspace-check'
+    calls = []
+    monkeypatch.setattr(web.operations, 'check_workspace_copies', lambda: calls.append(1))
+    fields = {'csrf': csrf(request(server, path, cookie=session)[2])}
+    assert request(server, endpoint, cookie=session)[0] == 405
+    assert request(server, endpoint, method='POST', origin=WEB, data=fields)[0] == 401
+    for origin in (None, 'https://invalid.example'):
+        assert request(server, endpoint, method='POST', cookie=session, origin=origin, data=fields)[0] == 403
+    for invalid, status in [({'csrf':'wrong'}, 403), ({**fields, 'path':'/'}, 400), ({**fields, 'delete':'yes'}, 400)]:
+        assert request(server, endpoint, method='POST', cookie=session, origin=WEB, data=invalid)[0] == status
+    assert request(server, endpoint + '?path=/', method='POST', cookie=session, origin=WEB, data=fields)[0] == 400
+    for username in ('teacher', 'reader'):
+        token, _ = identities.browser.login(username, PASSWORD)
+        assert request(server, endpoint, method='POST', cookie=f'{COOKIE}={token}', origin=WEB,
+                       data={'csrf': identities.browser.session(token)['csrf']})[0] == 403
+    assert not calls
 
 
 def test_admin_policy_change_persists_and_records_authenticated_actor(operations_http):

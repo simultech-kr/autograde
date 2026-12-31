@@ -1,0 +1,25 @@
+{
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "images": {
+    "report-1366.png": "d01dac7aa98f3de356841296c071bdc17da7074b06f5243cb7273f3bb9d03695",
+    "report-390.png": "1aae5401266395322340d00113cba6f497bc294de0cfa79e079941f507134f72"
+  },
+  "javascript_enabled": false,
+  "passed": true,
+  "print_sections_visible": true,
+  "production_approved": false,
+  "report_sha256": "8d9c99554919e0cdde90cb76e9737a6c8551db6c5e7686e179367b3b4d64e69e",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    640,
+    768,
+    1024,
+    1366
+  ]
+}

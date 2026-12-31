@@ -1,0 +1,25 @@
+{
+  "active_lock_sha256": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+  "lock_sha256": "71779db463ae40b638c96cde10c745a30a5d67de026dfd61057bcea40345d268",
+  "logical_bytes": 367457059,
+  "next": "16.4.1",
+  "node": "26.13.0",
+  "removed": [
+    {
+      "copy": "build/node26-web-check-9lhphjv4/web/.next",
+      "internal_links": 0,
+      "logical_bytes": 3313333,
+      "regular_files": 111
+    },
+    {
+      "copy": "build/node26-web-check-9lhphjv4/web/node_modules",
+      "internal_links": 8,
+      "logical_bytes": 364143726,
+      "regular_files": 12520
+    }
+  ],
+  "retained_git_revision": "a405966f6e01e544370363abb91684c25f00c6a5",
+  "retained_sources": 66,
+  "retained_startup_log": "df15f057268eb7f5953582dd1047c7f99bdb7b1723d86e78928415396c814cd5",
+  "tracked_files_removed": 0
+}

@@ -1,0 +1,1870 @@
+{
+  "cases": {
+    "added": [],
+    "after": 43,
+    "before": 43,
+    "changed": {
+      "component-0261": [
+        "basis",
+        "first_party",
+        "sha256"
+      ]
+    },
+    "removed": [],
+    "unchanged": 42
+  },
+  "decisions_carried_over": 0,
+  "index_sha256": "d9e9f404b84e17740fd24784b3a5ad1539a03c5f0d050f3911967c51c27075fe",
+  "inventory": {
+    "attachments": {
+      "added": [],
+      "after": 782,
+      "before": 782,
+      "changed": {
+        "arm-node/sharp/comparison.json": {
+          "after": "31b7a04e0f713b1e072cfed27e983ad4c753117b79f366261279a2f3a65e3fc1",
+          "before": "36f487a63ad5310853b34187623878f0b578495222cca6a2eec304c5e2c799e1"
+        },
+        "arm-node/swc/comparison.json": {
+          "after": "082186307ffc7d83a9193d2341f3bbd55b53edf144ce2ca2a25ea89d01949ad9",
+          "before": "5aa860dd36085e0daff7328e3eea295c9fd71ba212cc333ed9780429ab94c7b3"
+        },
+        "arm-node/vips/comparison.json": {
+          "after": "39bc24516f1c6dd2e62dc473f3c6bf22c8082a4fa464823ab5bcbf2778dc489d",
+          "before": "09c5413d84c7a006f8ffc7c18ba5ba5cf8a7f88c2dca452800f4504336ebb4f8"
+        },
+        "arm-wheels/cffi.json": {
+          "after": "44b41117074716903b15d0c403ac3b29d3bc8691348c33e65b1d8938f819c665",
+          "before": "c34ff4a4e0927911b5de581e10745ffcff0484bcc7e13251fe15a81995c1e985"
+        },
+        "arm-wheels/cryptography.json": {
+          "after": "8848ad7f637886ea3e4e429e73802265200a4632f81ed945266ca80a39fc8cf5",
+          "before": "fc8209ddfc7dd3ad1ede02d26ad181dcf832669c5424b8cb71008ca5f58c6849"
+        },
+        "first-party/changes.json": {
+          "after": "eb71af7ac7a99e99ab0c24a1915d92f1692f36a57a826b45fae400d48cde6cc4",
+          "before": "c9b23550929a34df98d6a94fd7f47990d2b42bb38e8303d348c736909e8ec886"
+        },
+        "npm-origins/component-0043.json": {
+          "after": "c06a0bc7d88d2cbc7e7c28ccbf624c8f46834ff52109c478af1b64cf6dd376c6",
+          "before": "8dd6c9507934c3f1d2c5c953c2d22dfa8c7dc557c2d4073a930f5b7b3e02a1cf"
+        },
+        "npm-origins/component-0093.json": {
+          "after": "d88ae1aad4b77effa097ea4c4e8c1d923f9fd02d80bb41e9ed27011f5f834e94",
+          "before": "84a240b9436cd53c54ee24b69e001c50277dc16e66c6f6c517ae1f1974b7903c"
+        },
+        "npm-origins/component-0114.json": {
+          "after": "f65320fb489c7d3ed3d9a981138d86736b46546804f11d2b06eaf93cd35d44d3",
+          "before": "ac27312c1a5d8f26f476a553326136f5338d89a50e9f3a69df174b2898cf6906"
+        },
+        "npm-origins/component-0201.json": {
+          "after": "2f191001e97037f3d598a4482f7902a62d8a95e07e6b0ddbad70d690f4353d55",
+          "before": "2a35c72df84c367a5a0158df4e4f398a61c01d169df390b9fc3e153a18ba933d"
+        },
+        "npm-origins/component-0221.json": {
+          "after": "1b76bacb1168068967459ae190bcabec6310e3c1bb81eb10acfd470c77c6b898",
+          "before": "3cac974c952fcbf34d7b7aac24ae11bad3bf2e8c253cd65f674262d6dc6ec0a8"
+        },
+        "npm-origins/inputs.json": {
+          "after": "cb7ccb9d0627ab2a1f3a9f79c55e36ecd27a6a433024d3f2c12404139ff4bf52",
+          "before": "3c7536890136f7a67d8a1cceb68f50a1265e6e0b26acb0532c29fa8c0aa1630e"
+        },
+        "review/README.md": {
+          "after": "a9c3240c8d2402672b91c75986ec7dbdda583a0f79c18ab0e43d17503892da38",
+          "before": "5044d1b69619ce91da1615a926bb3cd1c5a47208c7d006301998ef78d2f600d8"
+        },
+        "review/cases/component-0001.json": {
+          "after": "794ae6043963d695adf3f6807e9dd5a9b6e6b9649e27ee11504afa0068edad6a",
+          "before": "ec5ad6310f4d193d3c73327e814b701ddc4e7d2fe7babc35ae5ef4e71d74a1d8"
+        },
+        "review/cases/component-0006.json": {
+          "after": "701c86da281e36a135265b526ee837bab052542b368103eb0816bbd76289b561",
+          "before": "4a5956b7cfca8a9d5bc021fe5a6263ee719cee02fe8b689d8a3ab71137a81d7e"
+        },
+        "review/cases/component-0007.json": {
+          "after": "e4b173fed68731feba10a72e4a97efcb8027cac4217a2ec105f7f8b1f60b0859",
+          "before": "26723d1570f9dd79cf4d3ebc3a3b117f42eb2c65504241aee1fc21614435bf1a"
+        },
+        "review/cases/component-0008.json": {
+          "after": "18272d2372252ac965cdb2b9c9553ec3398316f473f8b6311364c2b62068e91f",
+          "before": "cf84ea35d419ca0b1ece1da94d4adcdb61066a8033202ba7bcfc1ca133b06491"
+        },
+        "review/cases/component-0010.json": {
+          "after": "9123da2320d01ecd6f7a50f2ad6d4cb641f95078c9d1c4df8c7e7f156ac189a1",
+          "before": "aa2bf63e4f0e65e25b82c2977e04ecc6e104c0f2813397187e8810e72d3a151e"
+        },
+        "review/cases/component-0012.json": {
+          "after": "7b7db0ab30fe4c8735c8b36bb60099aa1afa84d8511e11d61d0a3c4a9d7098de",
+          "before": "7e107e5974e4c1098bc11b3d9dff9e43e7b59c01300e61a12878ba444613d7b1"
+        },
+        "review/cases/component-0027.json": {
+          "after": "35ec04d4175ff4297365e1867a9d2842289ca1d75f02415a2aace301ecca2768",
+          "before": "8aa455ff128d056e50b28568b6bccf612bf67c112e759f9bff660ec85472fe6e"
+        },
+        "review/cases/component-0028.json": {
+          "after": "b95b2000628bbf90c68090eca44433bfeb79917a43dab1156765d08bcf2fa8e3",
+          "before": "8a4fcef809fe070cc3d34455489f6e29c6897b0a34c0807bb2776d6a8bec56cf"
+        },
+        "review/cases/component-0031.json": {
+          "after": "bb1e5942fc088a982380a73193aa7d541df5b42079ceb7470f530f8e0be813fc",
+          "before": "882159cc7d3a8cc3b56111b53047bfe09f5eb37f28276d6af4a39555887806a2"
+        },
+        "review/cases/component-0032.json": {
+          "after": "c036e1b0d19245fb1556059e0b33369e5a4b9f3bce6cc7ef7eee2a325d520cc6",
+          "before": "57e23aed248a40c14dfa844f756e6fd05398d4fe965c25afd150b15daba5cb3b"
+        },
+        "review/cases/component-0033.json": {
+          "after": "da418091e8268bb4641edd962ec43fe49e7609131b61a0ead616eb2d0238f344",
+          "before": "d5c8759556b54d25a0221841c22db84fbd93147f3a33acc69d49329564964f2b"
+        },
+        "review/cases/component-0043.json": {
+          "after": "b40133fe05cb162fad5770d462f3ffef749173349c5b711dc31052368b9e136e",
+          "before": "f17e968f44a9c16ea8e8ac5c782230d5970236a5b97a60d766fcdb9d3d16cf9e"
+        },
+        "review/cases/component-0064.json": {
+          "after": "d4f525aaec35f30b0a139e885ff4a5d5147ca5da6553eca81e87e20acea5526b",
+          "before": "e2c7989714c1fc05227c8cec914231378900013eaf11d7d7767f2a3f6c8096ff"
+        },
+        "review/cases/component-0087.json": {
+          "after": "33fdbbe1693190057be3e770853e6231a44b4822a4a95a533a86bf1310d5d404",
+          "before": "9bec4508d81e4c94085d6ec407906947bb2bb26986a5a4d5754ac7c8417a72c6"
+        },
+        "review/cases/component-0088.json": {
+          "after": "bbdec9d3ccb2f285b605c38574fe65611b1f1c9598af146e7f5d537a0d433342",
+          "before": "731d050fc43972efdc6a59e88edcb68497cad8d7595f0054a80aef929bc0eb7a"
+        },
+        "review/cases/component-0089.json": {
+          "after": "9f9a1c9507d1f0ca1c42beb5df38e6088d214530c135dccd55aac126deb18214",
+          "before": "bd727825ab040c001e16274e001345156c50e0a2f9a5f84b7777787792bebb30"
+        },
+        "review/cases/component-0093.json": {
+          "after": "4e008989bdee1fb442bf1e1fb607e838280a47a1350529426f23861a8b497eb9",
+          "before": "d1a90b9cb321b397b4c8c5937cbcf0bf7cee1c407dc204ed918867ab9fd63999"
+        },
+        "review/cases/component-0106.json": {
+          "after": "8601c6aeae67d6475f791b8cf484cd33c0f1f8d720f2877fddf08e7088e1b73c",
+          "before": "89b6c8c86cb21114d0234a86b326008f2a68bba8362339d9b3e363f85e9927be"
+        },
+        "review/cases/component-0114.json": {
+          "after": "5ee6833ad5e3a75677152e9443d6f126da99d00e4873a6e45cc459eca64a1c7a",
+          "before": "7b82a94510e51552ab435edf32a34ed0b44014f39e4a93dcfce7d66b69e8e3ef"
+        },
+        "review/cases/component-0119.json": {
+          "after": "a6194aacc382cd7fc2af3011bc4d331b7ba6f502eaf6ea9e185b1b5c03c25cb1",
+          "before": "e2b3d1b08d20459ac3df17495aa3d9a706446e68b0b911afc0ccf3b9da1b14c2"
+        },
+        "review/cases/component-0125.json": {
+          "after": "4b9e986fd11d59718768d6a730f6b0a4a3e682295b9b74561e0c5e41c682b7f2",
+          "before": "e57dea8ccc472918d0820e798ae7074ef62bc9a91a1f95796e5b9c3105a44f76"
+        },
+        "review/cases/component-0126.json": {
+          "after": "7049672bde03f58927bf04c67e388b8cd45c016bd7202bdde73d55697ec3d869",
+          "before": "b4f9371f3537d77db20381a17c6677f329ad172b3a923fe96c6b8c671d9543f6"
+        },
+        "review/cases/component-0138.json": {
+          "after": "77211f7e7406186820a0e9eb5d5f473cc5e473dc116bf4a1ebc1971451a79ef0",
+          "before": "e9c85e8b7da0eee02efff9218ce743934c9747d03623b483a9306c5ec1328f3f"
+        },
+        "review/cases/component-0140.json": {
+          "after": "e815670c7909c3b6303577a410a34ef0cc7750171c1eb76d01b7c7f9a9710d63",
+          "before": "75be7178c5baad05fba40f9fce9dbd59bee52467ca01985009a06d8ffb36c24a"
+        },
+        "review/cases/component-0178.json": {
+          "after": "5840155d18260eb399884a86bad46d7d155e9fc2f5ebe2dca20a4456a14ee920",
+          "before": "ab40f0f0e4f3f17f5630e772ceb186b31c1a43b43da4cfcb8ac8e5ce08d546f4"
+        },
+        "review/cases/component-0198.json": {
+          "after": "c1341c4cf1e798dea9c54b0913dc887355db352a57ee79b74274d8e6ec9d2efe",
+          "before": "0c2266141ab95cda5ec206fc298318141fa3f73a12c33e8e8d22b1812e9bfcd5"
+        },
+        "review/cases/component-0201.json": {
+          "after": "cdda49346c43c550dd5f50b85e438fd699a4597e824a7273211f0441c34bccab",
+          "before": "5aad648e79e1b4c157f6192038b3e1ac4b44d9ec2da7b615124a2aae474c0a8e"
+        },
+        "review/cases/component-0202.json": {
+          "after": "92d197b2ab8be0fdabebd253d75a3d3a972ba2481d5eb9e84ec177d9bd000a90",
+          "before": "cefa32578faaf8383e23a48ebbe532ba20539d5d7072f3caae4495dc9c515b69"
+        },
+        "review/cases/component-0209.json": {
+          "after": "21f795f422c21343db05c847bbd4e33c1497fa8e2ce3ddede2613dac3ed2038b",
+          "before": "26d89d373c105c8054e0db3bd8f56e03e53f1b65e112ebbb846ac20d10300789"
+        },
+        "review/cases/component-0219.json": {
+          "after": "c4b138c805e1592ee6e6549fe20e81ebdfedb47c1674fd9763b321224d6eeb92",
+          "before": "0df093517c5643fdbc8b07a105e450d5556f7f8f8d5d211ed575e433412ff18a"
+        },
+        "review/cases/component-0220.json": {
+          "after": "c04c278369d4f72a64c1e9dfab96c41f98da865908c4da4d0bb4a1ef03500772",
+          "before": "7e5114242f27096bbd785c9a30defe386464c13abf3a3ca8226a99c1bc80da15"
+        },
+        "review/cases/component-0221.json": {
+          "after": "c488fa9e22b2c229b957b9b78cb54932c7e692ed59206c73df209a186f6f468f",
+          "before": "8df2d33ab6df9157db54e9e0956a0e75c9e73011b3343bb07be48f3521b45592"
+        },
+        "review/cases/component-0235.json": {
+          "after": "2d2469e50b1f897b63febea4a5d9610792dc59826f5eeaa5d959844613cf59fb",
+          "before": "cf226ef919ddbf346f8cbbc52ac7fea86cee6414577968c36d2770714bdc2f1e"
+        },
+        "review/cases/component-0236.json": {
+          "after": "17ddcdfe462f78ede204bb7a1337cccf4ecf6a1d65107b9d2fc5c9c3050f7084",
+          "before": "1ac0d675d19c4fc39f6c133c29c6dfd2743a77773d3abc0bb226f5793d2ddc4c"
+        },
+        "review/cases/component-0239.json": {
+          "after": "8986b19039787a2de11de8a1391f29a2639151c0cd08afbda7678b5117b771bd",
+          "before": "b0a3e965281b7d9381f1ddc31b74e89a27a148a2c8fc4d797911b60d98a160c7"
+        },
+        "review/cases/component-0240.json": {
+          "after": "a70b97a30da51ad67c45ccc00579ff371e3ab09edc4ff82e55b33c954e8cf1c9",
+          "before": "9a253a24bf405c37b46ba60a37023a5362ad61edc9bda544a846e29ab15aebd5"
+        },
+        "review/cases/component-0252.json": {
+          "after": "3e1e2618b37448e6949e44949cde64abf84410f7a24f7929c520e4d089ce5982",
+          "before": "0ad27c0b4c568d3bf89166e648032e3bd3c72bdb99d48c5c8912f15fa6f00dee"
+        },
+        "review/cases/component-0261.json": {
+          "after": "3bcfe0ac73786a8d53785b81512516a3bbb951071467cd08c0ffc08996df17ac",
+          "before": "0bf2c3f3124e35324d7d40decd2423572385ae50c0e752a860c5b333b87e5634"
+        },
+        "review/cases/file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d.json": {
+          "after": "5c217f90bdcb8fb0e482878214e0f9fe4d1d92030451c10b7c5eea166cad7a7e",
+          "before": "a855d1425e2463cee243f68cbf9f448105f648c6ec9e86b3400876052efaf224"
+        },
+        "review/cases/file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845.json": {
+          "after": "6c1f29985898f9b4b9f28efdf266bf441465ae1e2c81067bbc8e7366de2eaa7d",
+          "before": "de3fb9c5a5ef9eec226f984653515b18132f69c572235445fe203bb041a64b5c"
+        },
+        "review/cases/file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890.json": {
+          "after": "30939b07ef63f4c740af673d27cd1ed47b483f787b3c1e8aeb116234f2272ab1",
+          "before": "8f119a0902d0f167512f879ccb946693daf5a70cae9a092d117cbd1bfef22149"
+        },
+        "review/cases/file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04.json": {
+          "after": "3b25e9894e3af7aecf07ff76a1a21d631b1f853f476b8c776b5f6e843e18048b",
+          "before": "fb900afbff383152fea2da93d8c45bc4996e343ff8129835e61b9eed08128ad3"
+        },
+        "review/cases/file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f.json": {
+          "after": "e265a122e78bd09cc9b0df01229fb2756f79313eef9b99a1330d12a7f52cee55",
+          "before": "f3664e98b31051b0848cf39a747b0359156dd0cddc8e64921878832b05f3619c"
+        },
+        "review/current/google/macos-arm64/NOTICES.txt": {
+          "after": "9c112167681c09c72912a4e629f4cf4d2f9ea3c912955aa6a64101ae86637f3f",
+          "before": "64bbdad129e7f1ab3a7f3bb85b8cf8c1bf2405046faf5de59b19391ec9a80809"
+        },
+        "review/current/google/macos-arm64/review.json": {
+          "after": "f40ce20768028a5c6fd1ea3f40cab592d40854a0353bce792e5912d3a855aac5",
+          "before": "e1e163e2e6e7f3b401f463ae7d5e7d58df55c5779670852cffb9a5440bd29e1e"
+        },
+        "review/current/google/ubuntu-amd64/NOTICES.txt": {
+          "after": "33f7ff05ae60173e9e7a9dada27522fcdc066ac8bd45e4104d008b722b180437",
+          "before": "09f891227601e38b4ec44bc4b88e6321d1ff030fbdbd26ce649c6341872d2605"
+        },
+        "review/current/google/ubuntu-amd64/review.json": {
+          "after": "62c8164fd9dbf867bb96812fb997c8f4337440b06f50f1fe2c9b173bc8a7c49d",
+          "before": "874d7007285db391cf62bd204d36e99f5a09c780c2a85dfc58900774bbd6a23f"
+        },
+        "review/current/google/ubuntu-arm64/NOTICES.txt": {
+          "after": "1a775120d45ef607ced6344add6adf4c97346d1bd39c3029c23731f14c609f28",
+          "before": "a7c0aae039e31017a350aa1c0e69ec71860b349abfee20e97d1967068bb03fd7"
+        },
+        "review/current/google/ubuntu-arm64/review.json": {
+          "after": "87e1e3d267232772ba230a3d337b87b42d61ef1bf56ebaa7c1cc145f47535434",
+          "before": "a607d62addc6b2440b51b3d7f988f4ef2627e46f694faa1b3daf3123a0f88aca"
+        },
+        "review/current/standard/macos-arm64/NOTICES.txt": {
+          "after": "f645b1ef93d30ef1d07a7dac74ad0df7e21f7850110b8c74f5ab37efc2c186f2",
+          "before": "7becbee5bc786a24e2d23a019186d1316c9b37e5844b6c8e8baedd15d1424b7d"
+        },
+        "review/current/standard/macos-arm64/review.json": {
+          "after": "2c9e20f5b2542fec4892dd524a0ab9cf3064ac7d0359c5b55668ec1e30b36a0b",
+          "before": "debd5e0eead7c860a80149c810787709daa1f4388af5d60fb2be37c4551916e9"
+        },
+        "review/current/standard/ubuntu-amd64/NOTICES.txt": {
+          "after": "f17ab04f5635c3f77224e7f8a373138e55a07f817fc7d5c8b497accb10859b40",
+          "before": "38b2a2a7da1bba0e5c3077ab6df7b4738e87ff6ee868a8ff4c8f0cbad2eda463"
+        },
+        "review/current/standard/ubuntu-amd64/review.json": {
+          "after": "9125c41d370a68d11fe3b8e80a9f5a12fc99d494c7b5a310256c4323aa410ad4",
+          "before": "3aaf13e488abb1fc9724d1353189d3dbe24936fd85d5fbe2efacbfc6f535d648"
+        },
+        "review/current/standard/ubuntu-arm64/NOTICES.txt": {
+          "after": "c0cb785ecf840765c4058cfe154859852874c03b3af09134ea0c1ed16ea384e4",
+          "before": "2ffab78b9ffcd57627a72f8da8315b6747b731320d9dad38e6e1407f9e84e68e"
+        },
+        "review/current/standard/ubuntu-arm64/review.json": {
+          "after": "4bab93aa430983c53ff2954e7c26ea905964811373925a7d81a9ca8a2c93eab4",
+          "before": "da737b172eff9326d8f7f53bb36cd661660aea43ec3048241a766de258abd871"
+        },
+        "review/index.json": {
+          "after": "89abc2b519486567596ebfc6eed56c6e02e32eb0ddc8011dfa61fc5625e3f3c6",
+          "before": "f7cae0c08120a3bdb2a6c179b70bfaede79e2245f31a5243ed97428052fc28af"
+        },
+        "review/sbom/google-macos-arm64.cdx.json": {
+          "after": "9865b8065e12de59773fb68a78ef99b2d7dfe5d46f1418f6af28a4d4d2229ae7",
+          "before": "8bff62a8a3ab679e7577754c6de57c646c17144dc34202def5d1145131291bee"
+        },
+        "review/sbom/google-ubuntu-amd64.cdx.json": {
+          "after": "f556bca1464c1dc3f85c89f78de79edcf1d7293f5e1e1e6f95a5e76d2b7079ee",
+          "before": "02609f8309f9d8fbd1d79a2aa531a030a7c84719f9b078a2267f877b5b464fa4"
+        },
+        "review/sbom/google-ubuntu-arm64.cdx.json": {
+          "after": "75bf8e9fd3e0a29117250b34ca47c02a71a42df2e40a448ca7f6da2542bba3a5",
+          "before": "13de43bc8eff497139a3f42fc9298e896b0745c5c32d25d4dc073f33253a886f"
+        },
+        "review/sbom/standard-macos-arm64.cdx.json": {
+          "after": "902ecf27cb7abbe2f66803fe03a64e7fe883c9687d8c4cb42d3dcdfa76f00719",
+          "before": "4003e5c37ee832ad671d9e419f5ee25d0cfb4ca124761998b864d8ad021d6749"
+        },
+        "review/sbom/standard-ubuntu-amd64.cdx.json": {
+          "after": "44d3b422ebd321cd2eea56f942bb515f6de82a6c93e7c1fa6cc7a1d75ffb573f",
+          "before": "7a8b7b91c45cbb9d73ec73d2f675bb0376dd0ff1edf074a16d01fa1c54cf2f2b"
+        },
+        "review/sbom/standard-ubuntu-arm64.cdx.json": {
+          "after": "3bf8dbe525858d6b7be76867fb31ae3372701b922f2718046639d02f0d8626c2",
+          "before": "b3e801a42836a9cde00a3978ecbf6e41c554549f2e8dd439ab5fab9d3868145d"
+        },
+        "review/sbom/update.cdx.json": {
+          "after": "cedbccadfc7caea0af583af13446a27f843326bc4753c4b6bae102ef24fb273a",
+          "before": "a497cf7504841bdef136a93f639a870287230d816988a3f44c5c9fd5399e5681"
+        },
+        "worklist/component-0001.txt": {
+          "after": "ab00958d7d2ae28b2bf49846d91ea882be567c2717a08dbe630e0d23a8fd9f9f",
+          "before": "0bcaa993ccdd1f65530fca61c80a33c0a1bfbd952ae4084f0c27753a80c5f2e0"
+        },
+        "worklist/component-0006.txt": {
+          "after": "52315007c24a533d57e2c616a5190e4ea29c184328c7f54b52187414e41e19c5",
+          "before": "5ddcd6c0b93b7acaae1b7e2c844b453964fe2db347ac197aef212baa2bceeede"
+        },
+        "worklist/component-0007.txt": {
+          "after": "4faf61518abfd7195119844fdcf25f2018bd34789cabe240377b3e82f6a1e1ad",
+          "before": "002d60e434cd4427f24961a25d1fe0d264712a65371554466f68252a8def3fef"
+        },
+        "worklist/component-0008.txt": {
+          "after": "174cb75163239ab76fcb17a25d16f485cb859105b83733af4b91376645c0b709",
+          "before": "8fecb8d1848567e3cb86cd9d0d89a343eda1f82cf2a32dea8371bf221e1518cc"
+        },
+        "worklist/component-0010.txt": {
+          "after": "5beff2d669332d17a0b0c7d2e116bae1f7ccd818a2276f0ea9ae53911870051e",
+          "before": "f6a69fcda17012a186a5ff2d73795da8a1f28faf0e773541ca06ba43b93cc7ea"
+        },
+        "worklist/component-0012.txt": {
+          "after": "c4f7c263283d9e46716e397579dadd2ceac30eada3947268e6e57a429c613308",
+          "before": "68765a2687bd037763f998e0430514d3c19dace066d877dcef0f364e1243edc5"
+        },
+        "worklist/component-0027.txt": {
+          "after": "54f7731fd85ecb97a588cf7db3fa4160024066f42ee907c9ec36432be01d8d78",
+          "before": "70669081da64bc828ce7379e2e84a83cd4e48ed547f7cc5702fba00653c99ada"
+        },
+        "worklist/component-0028.txt": {
+          "after": "2bfb60740eb651d92437d81a1724f2d55d63dae0c166fbf7116cf32712ea4f2f",
+          "before": "db065a32bd9ec1de82db577c6d1f3b7b0d9720f1662d0b5964935dc6388ff0b0"
+        },
+        "worklist/component-0031.txt": {
+          "after": "e2f1c36bbe004d1bcedeecfc92129ec8661bfc45d1fc762924c2b7e472da0946",
+          "before": "4b955de876984ad4241926475f29387e998f2af08212eee361e71b7a1c864ef0"
+        },
+        "worklist/component-0032.txt": {
+          "after": "c917462cc05f62ff65a2e8ec02d18619e0485e0f0ade90663802674aacaa8d24",
+          "before": "4da7dae96fcae2107985870504d4f78b268279964d0878d66fa84070561830c3"
+        },
+        "worklist/component-0033.txt": {
+          "after": "037b104f4dd26683b4144943cb44abeb576bd9de99e2f9f58eb13efb68dc0de1",
+          "before": "8fa9b083f024220b9327e29fd5b021994dbcdf21898023642f78ddc04a6c8c26"
+        },
+        "worklist/component-0043.txt": {
+          "after": "bfc243d5d5d9f248417f5d8fbf5c36ffd9033728608b76620f4e283202691a1d",
+          "before": "f397f5c9f8ee4605869c7671a53ebda6e9b4e211d7fb955b4efbd83dfbbb3d80"
+        },
+        "worklist/component-0064.txt": {
+          "after": "32b894ac6f8dcb69f582630467ec28a48c6c214c3f813882ae69e4abd864bdea",
+          "before": "048df0be09f9f93d8ba48bc8bbd57f12bd49d1dfd940cb20dd97d31257ae0515"
+        },
+        "worklist/component-0087.txt": {
+          "after": "93acaeae32664052329b74dbba0d0060459a84d350941698d0e8a93a15ca3621",
+          "before": "286daecd12fc34ba1bac7169b16fcaee4f36ac71e6f0a77a00d200797506a197"
+        },
+        "worklist/component-0088.txt": {
+          "after": "d69575f1a43b9b84035bf85eecb34351bc5a9be187da93ef35c23c3db8ee43c0",
+          "before": "c84800a979eba279b8124cb2c9e010043a62ef70dcc00694a61136f66e0f82ed"
+        },
+        "worklist/component-0089.txt": {
+          "after": "f5588665226409e3e4aaa086b134f2c47f3ef4a04b613610a353d37e5f28f298",
+          "before": "3a061c8cbbd83561ed18014f91891c5dd992e48db9dc8adfe4d8b56fe7fc0e26"
+        },
+        "worklist/component-0093.txt": {
+          "after": "a40ed490018f7e8ab49f4c5cf0db544bacee594014e6779785b07b9e7f92fbe4",
+          "before": "e394655a76feb0a94997cf37ed48ac8ca65af692f2b6fb300947e1bac9120118"
+        },
+        "worklist/component-0106.txt": {
+          "after": "cb69557775a4227fdfb430b863a0b88bfd58ec4eacd8f2c6ae3366eb96da9e46",
+          "before": "1c9660536bc3e9bcba437685f113e8e0cf5dce08c59f9da6060539f4da2f3b5d"
+        },
+        "worklist/component-0114.txt": {
+          "after": "c1189ccb35e4cad40b0465e16d2790793041a1f5f3cf1e83c7f7c80f92b811e4",
+          "before": "d2be7942e96ae86ce3fa79a8c10662e354fa03d93e114cfd06587e423647526f"
+        },
+        "worklist/component-0119.txt": {
+          "after": "8cb09806d7d005cd6697cbd9887da179c01728035a5596f7776919a9368f4065",
+          "before": "621e816e526f6e77262c99d6a9d3d7445e40167f881e7316714a9a06e48641c0"
+        },
+        "worklist/component-0125.txt": {
+          "after": "dbfa1c3780377904f6bb7b5a804e215e0e4aeaef0f00b441be34e78f40971dd2",
+          "before": "d700aa46a529ace540ba376eb229727d098ecb171eb3678eeb10d3383f35f5f1"
+        },
+        "worklist/component-0126.txt": {
+          "after": "fb4c5456c8ef335b6d5f87e1f7db036e22c85d35c83a610238a49208b6a36bdf",
+          "before": "5893e020ba50530fc9d2b18e80873a1fd4909cd2486d0f767d45174a28e79ac8"
+        },
+        "worklist/component-0138.txt": {
+          "after": "1b54cdc3ec815e5c16642b8d84da44881873d4c3a3c6d85066d7a00d25fe2bd2",
+          "before": "59f72ddb0f0759e13f8f808bc4de23546de647433314ebe9576d35d6eb254107"
+        },
+        "worklist/component-0140.txt": {
+          "after": "7ca6b7055e428f145b7a16b8c793e6c82eb0db7123a703d95146b4d781463829",
+          "before": "c4a4ff4da72ea72e5b0be38d9b308606866dd06f94ff085bf0413bb76dd75cbb"
+        },
+        "worklist/component-0178.txt": {
+          "after": "b317f1146d3cf8f248d8a102f1f0f7ae95f39b0f07bb882ea59df8d2cb0c66af",
+          "before": "84c0374d5c6ad596fbb6a01dbcc96c41d05ea422f700cadda4ce5eaeea74a4df"
+        },
+        "worklist/component-0198.txt": {
+          "after": "c2caf436206dece573cabad45414db4db0c1d40e1c853e264b4bcef73c81e366",
+          "before": "a51e990b0563a61973339ba2b3c3b69a1468363aa8f001a2498e0cfdfe80d5bb"
+        },
+        "worklist/component-0201.txt": {
+          "after": "2939e696cff72bc0530cfc0917c2afa8ab6cd0e99084811b022aa25c9ae2ac59",
+          "before": "93c9f3322dd119438595bc408ab74ebb8fd52573e3b9683be93fe7879d6801f3"
+        },
+        "worklist/component-0202.txt": {
+          "after": "b1a1c95d3c5db7c51e7a8571ba02759cf671c5e38944f31f0c39d949f32089ed",
+          "before": "0d3a4869d6e439fff7e2fe88dd95712ac0f51fcb917c9696904368401b142d12"
+        },
+        "worklist/component-0209.txt": {
+          "after": "c7c3cb95cfd2f3e603d652a8713606400e1a46f82ada924c19edd9fdff04c1e9",
+          "before": "df25e55ad153016614ef223fb982e1e4c00f8971a64c3f994199a400974f3115"
+        },
+        "worklist/component-0219.txt": {
+          "after": "28460fbb1a2e9301deef5210cd673aff06ed056163e2914481689185b307347b",
+          "before": "8119c5f0a37b739e4c2cdc8bfd46efd1f3f1fe64858758dd496aaa8221191bd8"
+        },
+        "worklist/component-0220.txt": {
+          "after": "5f208b4923dc7aa37dd237360261ac8c50339eeab2d8bc08608cfff8baa8449e",
+          "before": "5f20fdb02dfe4ffde76bedcd576e0b17124324f6394f15fddba883467b22e51a"
+        },
+        "worklist/component-0221.txt": {
+          "after": "8efbbe77f12c04e6f7f71ceae80a8cd7c2e714792013665bfe8f58cabcbad5b6",
+          "before": "4c37849d05c5730c61a1610e44acf16f64117e172caf66e69b6b66504f865f08"
+        },
+        "worklist/component-0235.txt": {
+          "after": "529870cf47ec52471579b629081dad13b1e71409a436baf849f69bff53917c43",
+          "before": "7c97fe04225d610a89659e57ee1f8d11a66fd1d1099d2e94b2648b54dcf6761f"
+        },
+        "worklist/component-0236.txt": {
+          "after": "35c248f0c5c4aaa67477d085cbcbb770a626b966b0efde778d00435b2d0b54e4",
+          "before": "5eebb7a238aa1e1eb7ca5b03375b44629d3043482c1095bfcecdd82b7959a201"
+        },
+        "worklist/component-0239.txt": {
+          "after": "d60d76b285dd935510c6b09009dd639b7fcfc6f7e37db6ad34fb223f43e5ad68",
+          "before": "d88032048a3c5afde789106a2820d57d2faed4036b5f06683e70bdb5933e94c7"
+        },
+        "worklist/component-0240.txt": {
+          "after": "0edd3393325486c08463d635030c50e99a793648b2b93f89b62f6107614373d0",
+          "before": "a022d1f1d68770f6dcf6bedbc8e5008fe46a23fc38f203a378a664863e8655f3"
+        },
+        "worklist/component-0252.txt": {
+          "after": "03335580b5651a862a94dcd3b4e7c7461f236748c05cbbbf60f60640987a37b1",
+          "before": "6be8a14a375810dd0c98e5dc07008186af0224b50ffbd9f323a72e027d1bd004"
+        },
+        "worklist/component-0261.txt": {
+          "after": "bfcbd3414449977c9c569a67099b7562eee34d58dc54dcbbce8c95ed29c1ea3e",
+          "before": "2121fae4d043ae73ebd6f62a4b09499736948b7956b05b9d339502428d52b349"
+        },
+        "worklist/file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d.txt": {
+          "after": "86aafa2abc2ed8f960ad14332680718affdcd2fffbd3ff7cdfb31102c14df420",
+          "before": "f157d329806c8ee8aca5c1d234dd6f4c361ddaa955e1bb7b805a403cc36e73f3"
+        },
+        "worklist/file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845.txt": {
+          "after": "db203327cb044d7fe3158f4d593b8bc37202132b25553dc5610cc1fa8b04825a",
+          "before": "46e532396a410d195b51836f72f2e9dd5144caa9fc591d02070d1833b5ebb362"
+        },
+        "worklist/file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890.txt": {
+          "after": "ff6dd3e8a4b61c2a2afb26a9dab36e9a315737de0d0d383e85faf299eb39819f",
+          "before": "27c191148c43a2cb9fa9ba8321fc71ec9ecd37de8229fadd8d8ade18f72d6fd6"
+        },
+        "worklist/file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04.txt": {
+          "after": "62e84c51f5def673e42077cc51c6a2ca3ba6345f5811353390353652a8d7907e",
+          "before": "e7d0bb3a74585dae24fe6b9516959bad51ba0c4dac9e63d4505c5214fe849b84"
+        },
+        "worklist/file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f.txt": {
+          "after": "b3ddcdd66b26f5ab47be40a0f415288f0747d15afdbe0ad06e1bdbba750951f9",
+          "before": "e98665481c65d95bcf41b83e1ca2a09de5746c19397677a44ca9b50c0ea317db"
+        }
+      },
+      "removed": [],
+      "unchanged": 663
+    },
+    "deliveries": {
+      "added": [],
+      "after": 7,
+      "before": 7,
+      "changed": {
+        "google/macos-arm64": [
+          "bom_sha256",
+          "file",
+          "sha256"
+        ],
+        "google/ubuntu-amd64": [
+          "bom_sha256",
+          "file",
+          "sha256"
+        ],
+        "google/ubuntu-arm64": [
+          "bom_sha256",
+          "file",
+          "sha256"
+        ],
+        "standard/macos-arm64": [
+          "bom_sha256",
+          "file",
+          "sha256"
+        ],
+        "standard/ubuntu-amd64": [
+          "bom_sha256",
+          "file",
+          "sha256"
+        ],
+        "standard/ubuntu-arm64": [
+          "bom_sha256",
+          "file",
+          "sha256"
+        ],
+        "update": [
+          "bom_sha256",
+          "file",
+          "sha256"
+        ]
+      },
+      "files": [
+        {
+          "file": "Autograde-Server-R10.49.60-standard-macos-arm64.zip",
+          "key": "standard/macos-arm64",
+          "pending": [
+            "component-0001",
+            "component-0006",
+            "component-0007",
+            "component-0008",
+            "component-0010",
+            "component-0012",
+            "component-0027",
+            "component-0031",
+            "component-0032",
+            "component-0043",
+            "component-0064",
+            "component-0087",
+            "component-0088",
+            "component-0089",
+            "component-0093",
+            "component-0106",
+            "component-0114",
+            "component-0119",
+            "component-0125",
+            "component-0126",
+            "component-0138",
+            "component-0140",
+            "component-0178",
+            "component-0198",
+            "component-0201",
+            "component-0202",
+            "component-0209",
+            "component-0219",
+            "component-0220",
+            "component-0221",
+            "component-0235",
+            "component-0239",
+            "component-0261"
+          ],
+          "previous_sha256": "9d4e45c51544f03cd46c242c1938e2079a98c59fef015a9e0e4f29cb101ba9bb",
+          "sha256": "ab6616dc56333019c0186f71615ace4d3e0e26769537483730f74d3bb85d3952",
+          "total": 33
+        },
+        {
+          "file": "Autograde-Server-R10.49.60-standard-ubuntu-amd64.zip",
+          "key": "standard/ubuntu-amd64",
+          "pending": [
+            "component-0001",
+            "component-0006",
+            "component-0007",
+            "component-0008",
+            "component-0010",
+            "component-0012",
+            "component-0028",
+            "component-0031",
+            "component-0033",
+            "component-0043",
+            "component-0064",
+            "component-0087",
+            "component-0088",
+            "component-0089",
+            "component-0093",
+            "component-0106",
+            "component-0114",
+            "component-0119",
+            "component-0125",
+            "component-0126",
+            "component-0138",
+            "component-0140",
+            "component-0178",
+            "component-0198",
+            "component-0201",
+            "component-0202",
+            "component-0209",
+            "component-0219",
+            "component-0220",
+            "component-0221",
+            "component-0236",
+            "component-0240",
+            "component-0261"
+          ],
+          "previous_sha256": "8905e47eb9f53d09f9aa22a3de7382ff02e8c0aab7a530d447558377f325dc63",
+          "sha256": "bfa7403fdbb16b65e40d8d271fd0276771bc32dd762347fbe99f3b253ab47a6f",
+          "total": 33
+        },
+        {
+          "file": "Autograde-Server-R10.49.60-standard-ubuntu-arm64.zip",
+          "key": "standard/ubuntu-arm64",
+          "pending": [
+            "component-0001",
+            "component-0006",
+            "component-0007",
+            "component-0008",
+            "component-0010",
+            "component-0012",
+            "component-0031",
+            "component-0043",
+            "component-0064",
+            "component-0087",
+            "component-0088",
+            "component-0089",
+            "component-0093",
+            "component-0106",
+            "component-0114",
+            "component-0119",
+            "component-0125",
+            "component-0126",
+            "component-0138",
+            "component-0140",
+            "component-0178",
+            "component-0198",
+            "component-0201",
+            "component-0202",
+            "component-0209",
+            "component-0219",
+            "component-0220",
+            "component-0221",
+            "component-0261",
+            "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+            "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+            "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+            "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+            "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f"
+          ],
+          "previous_sha256": "ef63ee97c7e5ed7b0b4d4bd56b0a5b6fa2acc065f3660917e0262aaea93f4bcf",
+          "sha256": "d030fa7a51235a6aecdbb34268064b0ee5250280d70325d07efed6c216b5b72b",
+          "total": 34
+        },
+        {
+          "file": "Autograde-Server-R10.49.60-google-macos-arm64.zip",
+          "key": "google/macos-arm64",
+          "pending": [
+            "component-0001",
+            "component-0006",
+            "component-0007",
+            "component-0008",
+            "component-0010",
+            "component-0012",
+            "component-0027",
+            "component-0031",
+            "component-0032",
+            "component-0043",
+            "component-0064",
+            "component-0087",
+            "component-0088",
+            "component-0089",
+            "component-0093",
+            "component-0106",
+            "component-0114",
+            "component-0119",
+            "component-0125",
+            "component-0126",
+            "component-0138",
+            "component-0140",
+            "component-0178",
+            "component-0198",
+            "component-0201",
+            "component-0202",
+            "component-0209",
+            "component-0219",
+            "component-0220",
+            "component-0221",
+            "component-0235",
+            "component-0239",
+            "component-0252",
+            "component-0261"
+          ],
+          "previous_sha256": "04f56fe1076a710ac5b7e4c8034c697790fe44f50bc970da841e9576b90ef49d",
+          "sha256": "f9385dd70b5deecf7ae5c42561819ea1201ebd64b8594b3d0528ea3a6f86d976",
+          "total": 34
+        },
+        {
+          "file": "Autograde-Server-R10.49.60-google-ubuntu-amd64.zip",
+          "key": "google/ubuntu-amd64",
+          "pending": [
+            "component-0001",
+            "component-0006",
+            "component-0007",
+            "component-0008",
+            "component-0010",
+            "component-0012",
+            "component-0028",
+            "component-0031",
+            "component-0033",
+            "component-0043",
+            "component-0064",
+            "component-0087",
+            "component-0088",
+            "component-0089",
+            "component-0093",
+            "component-0106",
+            "component-0114",
+            "component-0119",
+            "component-0125",
+            "component-0126",
+            "component-0138",
+            "component-0140",
+            "component-0178",
+            "component-0198",
+            "component-0201",
+            "component-0202",
+            "component-0209",
+            "component-0219",
+            "component-0220",
+            "component-0221",
+            "component-0236",
+            "component-0240",
+            "component-0252",
+            "component-0261"
+          ],
+          "previous_sha256": "b51b35069a5479115fe6eddc0bbdea656d8ab040977ac61931113cfd268c890f",
+          "sha256": "8b79efca65a9dbb402e6091a5800938453422d168b8a53c5d359a5a91cf20799",
+          "total": 34
+        },
+        {
+          "file": "Autograde-Server-R10.49.60-google-ubuntu-arm64.zip",
+          "key": "google/ubuntu-arm64",
+          "pending": [
+            "component-0001",
+            "component-0006",
+            "component-0007",
+            "component-0008",
+            "component-0010",
+            "component-0012",
+            "component-0031",
+            "component-0043",
+            "component-0064",
+            "component-0087",
+            "component-0088",
+            "component-0089",
+            "component-0093",
+            "component-0106",
+            "component-0114",
+            "component-0119",
+            "component-0125",
+            "component-0126",
+            "component-0138",
+            "component-0140",
+            "component-0178",
+            "component-0198",
+            "component-0201",
+            "component-0202",
+            "component-0209",
+            "component-0219",
+            "component-0220",
+            "component-0221",
+            "component-0252",
+            "component-0261",
+            "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+            "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+            "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+            "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+            "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f"
+          ],
+          "previous_sha256": "eb591efed4db7efe93da4bbffe46c25c391d45f3711e1b3cc58a057b34ee1700",
+          "sha256": "7e1ce20523a35a9589de27725dda78eedbab7707792a6acd3bf8f084a333c685",
+          "total": 35
+        },
+        {
+          "file": "Autograde-Portal-Update-R10.49.60.zip",
+          "key": "update",
+          "pending": [
+            "component-0001",
+            "component-0006",
+            "component-0007",
+            "component-0008",
+            "component-0010",
+            "component-0012",
+            "component-0198",
+            "component-0261"
+          ],
+          "previous_sha256": "1906973d9d35bced71dfbf859345d580a54af76e4c291ff7a1efb172745ce928",
+          "sha256": "34fd06415a341aac91cb51d6b3feaf09428ad81cee478a0f1b09cd84d6ae1d01",
+          "total": 8
+        }
+      ],
+      "removed": [],
+      "unchanged": 0
+    },
+    "packages": {
+      "added": [],
+      "after": 96,
+      "before": 96,
+      "changed": {},
+      "removed": [],
+      "unchanged": 96
+    }
+  },
+  "items": [
+    {
+      "archive_sha256": "f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf",
+      "before_sha256": "f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf",
+      "changed": true,
+      "evidence_changes": [
+        "delivery_notices"
+      ],
+      "id": "component-0235",
+      "question": "설치 Mac의 현재 참조 버전을 별도 확인하고 공급자에게 추가 정적 코드 포함 범위를 확인하세요.",
+      "scope": "package",
+      "sha256": "f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "google/macos-arm64"
+      ],
+      "team": "Python 배포 담당",
+      "title": "cffi",
+      "update": false,
+      "worklist": "worklist/component-0235.txt"
+    },
+    {
+      "archive_sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+      "before_sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+      "changed": true,
+      "evidence_changes": [
+        "delivery_notices"
+      ],
+      "id": "component-0236",
+      "question": "실제 버전과 변경 파일, 함께 제공할 고지는 공급자의 빌드 기록과 대조하세요.",
+      "scope": "package",
+      "sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+      "state": "missing",
+      "targets": [
+        "standard/ubuntu-amd64",
+        "google/ubuntu-amd64"
+      ],
+      "team": "Python 배포 담당",
+      "title": "cffi",
+      "update": false,
+      "worklist": "worklist/component-0236.txt"
+    },
+    {
+      "archive_sha256": "fa8f5efb344d6908a1ce62f4a24e2e5780f825d6f53f5f50ec5ffacac72936cb",
+      "before_sha256": "fa8f5efb344d6908a1ce62f4a24e2e5780f825d6f53f5f50ec5ffacac72936cb",
+      "changed": true,
+      "evidence_changes": [
+        "delivery_notices"
+      ],
+      "id": "component-0239",
+      "question": "실제 구성별 포함·제외와 빌드 변경, 추가 고지는 공급자의 링크 기록으로 확인하세요.",
+      "scope": "package",
+      "sha256": "fa8f5efb344d6908a1ce62f4a24e2e5780f825d6f53f5f50ec5ffacac72936cb",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "google/macos-arm64"
+      ],
+      "team": "Python 배포 담당",
+      "title": "cryptography",
+      "update": false,
+      "worklist": "worklist/component-0239.txt"
+    },
+    {
+      "archive_sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "before_sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "changed": true,
+      "evidence_changes": [
+        "delivery_notices"
+      ],
+      "id": "component-0240",
+      "question": "실제 구성별 포함·제외와 빌드 변경, 추가 고지는 공급자의 링크 기록으로 확인하세요.",
+      "scope": "package",
+      "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "state": "missing",
+      "targets": [
+        "standard/ubuntu-amd64",
+        "google/ubuntu-amd64"
+      ],
+      "team": "Python 배포 담당",
+      "title": "cryptography",
+      "update": false,
+      "worklist": "worklist/component-0240.txt"
+    },
+    {
+      "archive_sha256": "29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a",
+      "before_sha256": "29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a",
+      "changed": true,
+      "evidence_changes": [
+        "delivery_notices"
+      ],
+      "id": "component-0252",
+      "question": "고지 분류와 실제 납품물에서 이용자가 확인할 위치는 배포 담당자가 최종 확인하세요.",
+      "scope": "package",
+      "sha256": "29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a",
+      "state": "missing",
+      "targets": [
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "Python 배포 담당",
+      "title": "pyasn1-modules",
+      "update": false,
+      "worklist": "worklist/component-0252.txt"
+    },
+    {
+      "archive_sha256": null,
+      "before_sha256": "3c0a4143479118ec35dbb226e14fb9a69a18d465d78f3c5b5a19e8a12395aab6",
+      "changed": true,
+      "evidence_changes": [],
+      "id": "component-0261",
+      "question": "제품 책임자가 권리 주체와 기관의 설치·복제·갱신 범위를 확정하고 계약 문서와 대조하세요.",
+      "scope": "server",
+      "sha256": "57915cf5efa078cac098c0528c05c4bbea4bc438a245ed57eb8e1a823575fa36",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "제품 책임자",
+      "title": "school-autograde",
+      "update": true,
+      "worklist": "worklist/component-0261.txt"
+    },
+    {
+      "archive_sha256": "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+      "before_sha256": "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+      "changed": true,
+      "evidence_changes": [
+        "delivery_notices"
+      ],
+      "id": "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+      "question": "실제 버전과 변경 파일, 함께 제공할 고지는 공급자의 빌드 기록과 대조하세요.",
+      "scope": "package",
+      "sha256": "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+      "state": "missing",
+      "targets": [
+        "standard/ubuntu-arm64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "Python 배포 담당",
+      "title": "cffi",
+      "update": false,
+      "worklist": "worklist/file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890.txt"
+    },
+    {
+      "archive_sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "before_sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "changed": true,
+      "evidence_changes": [
+        "delivery_notices"
+      ],
+      "id": "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "question": "실제 구성별 포함·제외와 빌드 변경, 추가 고지는 공급자의 링크 기록으로 확인하세요.",
+      "scope": "package",
+      "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "state": "missing",
+      "targets": [
+        "standard/ubuntu-arm64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "Python 배포 담당",
+      "title": "cryptography",
+      "update": false,
+      "worklist": "worklist/file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04.txt"
+    },
+    {
+      "archive_sha256": null,
+      "before_sha256": "61c528dbcae262013d1408cd24e7f9e6ab224c34752049f65c2b8eff033d3d2c",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0001",
+      "question": "객체 목록에서 구분되지 않는 구현 선택과 추가 패치는 빌드 담당자의 컴파일 기록으로 확인하세요.",
+      "scope": "server",
+      "sha256": "61c528dbcae262013d1408cd24e7f9e6ab224c34752049f65c2b8eff033d3d2c",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "브라우저 실습 담당",
+      "title": "BLAKE2 · 참조 구현",
+      "update": true,
+      "worklist": "worklist/component-0001.txt"
+    },
+    {
+      "archive_sha256": null,
+      "before_sha256": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0006",
+      "question": "다른 지문 1건과 별도 라이브러리의 실제 링크 내역을 확인하세요.",
+      "scope": "server",
+      "sha256": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "브라우저 실습 담당",
+      "title": "HACL*",
+      "update": true,
+      "worklist": "worklist/component-0006.txt"
+    },
+    {
+      "archive_sha256": null,
+      "before_sha256": "f2b3ad16a2033c21396032ff826d30b820979c1cec89bd36029edd74f1ad3779",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0007",
+      "question": "개별 헤더의 실제 포함 여부와 독립 KaRaMeL 커밋은 공급자에게 확인하세요.",
+      "scope": "server",
+      "sha256": "f2b3ad16a2033c21396032ff826d30b820979c1cec89bd36029edd74f1ad3779",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "브라우저 실습 담당",
+      "title": "KaRaMeL · HACL* 지원 헤더",
+      "update": true,
+      "worklist": "worklist/component-0007.txt"
+    },
+    {
+      "archive_sha256": null,
+      "before_sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0008",
+      "question": "컴파일러 리비전과 내장 라이브러리를 구분해 최종 링크한 객체의 기록을 확인하세요.",
+      "scope": "server",
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "브라우저 실습 담당",
+      "title": "LLVM compiler-rt",
+      "update": true,
+      "worklist": "worklist/component-0008.txt"
+    },
+    {
+      "archive_sha256": null,
+      "before_sha256": "899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0010",
+      "question": "TypeScript 이식본의 독립 버전 표기와 최종 빌드 기록을 확인하세요.",
+      "scope": "server",
+      "sha256": "899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "브라우저 실습 담당",
+      "title": "Stackframe",
+      "update": true,
+      "worklist": "worklist/component-0010.txt"
+    },
+    {
+      "archive_sha256": null,
+      "before_sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0012",
+      "question": "소스 트리 차이가 실제 링크 결과에 반영됐는지 최종 libc 링크 목록으로 확인하세요.",
+      "scope": "server",
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "브라우저 실습 담당",
+      "title": "musl",
+      "update": true,
+      "worklist": "worklist/component-0012.txt"
+    },
+    {
+      "archive_sha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f",
+      "before_sha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0027",
+      "question": "공급자의 실제 빌드 기록, 정적 링크 목록, 대응 소스와 고지 제공 범위를 확인하세요.",
+      "scope": "package",
+      "sha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "google/macos-arm64"
+      ],
+      "team": "웹 패키지 담당",
+      "title": "@img/sharp-libvips-darwin-arm64",
+      "update": false,
+      "worklist": "worklist/component-0027.txt"
+    },
+    {
+      "archive_sha256": "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109",
+      "before_sha256": "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0028",
+      "question": "공급자의 실제 빌드 기록, 정적 링크 목록, 대응 소스와 고지 제공 범위를 확인하세요.",
+      "scope": "package",
+      "sha256": "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109",
+      "state": "missing",
+      "targets": [
+        "standard/ubuntu-amd64",
+        "google/ubuntu-amd64"
+      ],
+      "team": "웹 패키지 담당",
+      "title": "@img/sharp-libvips-linux-x64",
+      "update": false,
+      "worklist": "worklist/component-0028.txt"
+    },
+    {
+      "archive_sha256": "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0",
+      "before_sha256": "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0031",
+      "question": "@next/env 빌드에 포함된 코드에 이 고지가 적용되는지 확인하세요.",
+      "scope": "package",
+      "sha256": "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 패키지 담당",
+      "title": "@next/env",
+      "update": false,
+      "worklist": "worklist/component-0031.txt"
+    },
+    {
+      "archive_sha256": "c8433695d1c2580d44caf1e99ff07b8b7c3928f810ebdcd9b2b0f38152a11e30",
+      "before_sha256": "c8433695d1c2580d44caf1e99ff07b8b7c3928f810ebdcd9b2b0f38152a11e30",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0032",
+      "question": "실제 링크 범위, 배포 절차와 두 소스맵의 정확한 고지 원문을 공급자와 확인하세요. 경로만으로 링크 여부를 판정할 수 없습니다.",
+      "scope": "package",
+      "sha256": "c8433695d1c2580d44caf1e99ff07b8b7c3928f810ebdcd9b2b0f38152a11e30",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "google/macos-arm64"
+      ],
+      "team": "웹 패키지 담당",
+      "title": "@next/swc-darwin-arm64",
+      "update": false,
+      "worklist": "worklist/component-0032.txt"
+    },
+    {
+      "archive_sha256": "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d",
+      "before_sha256": "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0033",
+      "question": "실제 링크 범위, 배포 절차와 두 소스맵의 정확한 고지 원문을 공급자와 확인하세요. 경로만으로 링크 여부를 판정할 수 없습니다.",
+      "scope": "package",
+      "sha256": "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d",
+      "state": "missing",
+      "targets": [
+        "standard/ubuntu-amd64",
+        "google/ubuntu-amd64"
+      ],
+      "team": "웹 패키지 담당",
+      "title": "@next/swc-linux-x64-gnu",
+      "update": false,
+      "worklist": "worklist/component-0033.txt"
+    },
+    {
+      "archive_sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+      "before_sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0043",
+      "question": "이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.",
+      "scope": "package",
+      "sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 패키지 담당",
+      "title": "client-only",
+      "update": false,
+      "worklist": "worklist/component-0043.txt"
+    },
+    {
+      "archive_sha256": "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db",
+      "before_sha256": "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0064",
+      "question": "개발 도구를 포함한 전달본에 저작자 목록과 고지문을 함께 제공할지 확인하세요.",
+      "scope": "package",
+      "sha256": "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 패키지 담당",
+      "title": "saxes",
+      "update": false,
+      "worklist": "worklist/component-0064.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "84dec8086a6d6a1176ff52a54dbc4542aeca7241214a0cf7d5af2870ee422db2",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0087",
+      "question": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "scope": "container",
+      "sha256": "84dec8086a6d6a1176ff52a54dbc4542aeca7241214a0cf7d5af2870ee422db2",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "@edge-runtime/cookies",
+      "update": false,
+      "worklist": "worklist/component-0087.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "04d31884423b345e3abddc712adc85e10347ccf057630b23a930f1ba9af56708",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0088",
+      "question": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "scope": "container",
+      "sha256": "04d31884423b345e3abddc712adc85e10347ccf057630b23a930f1ba9af56708",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "@edge-runtime/ponyfill",
+      "update": false,
+      "worklist": "worklist/component-0088.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "ee5dfbcb78d0c753908a0643fc23d7486cf4478872789bca8722a88f71d5c213",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0089",
+      "question": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "scope": "container",
+      "sha256": "ee5dfbcb78d0c753908a0643fc23d7486cf4478872789bca8722a88f71d5c213",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "@edge-runtime/primitives",
+      "update": false,
+      "worklist": "worklist/component-0089.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "c99740a4da3ab17fdbfed0b601e2e8084a7a9463f62a13e5a7ed106648976586",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0093",
+      "question": "fontkit 2.0.2와 dfa 1.2.0의 고지 원문, brotli와 @swc/helpers의 적용 범위를 확인하세요.",
+      "scope": "container",
+      "sha256": "c99740a4da3ab17fdbfed0b601e2e8084a7a9463f62a13e5a7ed106648976586",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "@next/font",
+      "update": false,
+      "worklist": "worklist/component-0093.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "828b12b4e497121b9a04735e1defeeb93dfde3c7531ce7b89b568ed520c86b4e",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0106",
+      "question": "개별 입력에만 버전이 있습니다. 번들의 제작 근거와 외부 참조 14개, 고지 적용 범위를 검토하세요.",
+      "scope": "container",
+      "sha256": "828b12b4e497121b9a04735e1defeeb93dfde3c7531ce7b89b568ed520c86b4e",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "babel-packages",
+      "update": false,
+      "worklist": "worklist/component-0106.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "4d6342705767832f299b9a59c28e4275bcf02db19472732f93f67d979441df8f",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0114",
+      "question": "이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.",
+      "scope": "container",
+      "sha256": "4d6342705767832f299b9a59c28e4275bcf02db19472732f93f67d979441df8f",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "client-only",
+      "update": false,
+      "worklist": "worklist/component-0114.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "57ff101ce1ee4f9ff1cd717424bfc9ba13db28c0ed99e7ce06ff8e4f080a56f2",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0119",
+      "question": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "scope": "container",
+      "sha256": "57ff101ce1ee4f9ff1cd717424bfc9ba13db28c0ed99e7ce06ff8e4f080a56f2",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "constants-browserify",
+      "update": false,
+      "worklist": "worklist/component-0119.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "e3c39d2d316b2ab8279f5da3de0b4eea09a7965303bec13234bf52104698f23f",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0125",
+      "question": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "scope": "container",
+      "sha256": "e3c39d2d316b2ab8279f5da3de0b4eea09a7965303bec13234bf52104698f23f",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "css.escape",
+      "update": false,
+      "worklist": "worklist/component-0125.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "7884ade4aa4ccd6fa4c15a37591172fccc6b543e3cc6c1a0fef7888f39d1b39e",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0126",
+      "question": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "scope": "container",
+      "sha256": "7884ade4aa4ccd6fa4c15a37591172fccc6b543e3cc6c1a0fef7888f39d1b39e",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "data-uri-to-buffer",
+      "update": false,
+      "worklist": "worklist/component-0126.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "00884de8effb02adaab8ea8fce8d0ac9240dee19df517eb87dc35cdf5ba8ed79",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0138",
+      "question": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "scope": "container",
+      "sha256": "00884de8effb02adaab8ea8fce8d0ac9240dee19df517eb87dc35cdf5ba8ed79",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "http-proxy-agent",
+      "update": false,
+      "worklist": "worklist/component-0138.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "144ceffc497b5f331153c9d291f682f5264595c7b8711baa1d93de5f53897c4e",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0140",
+      "question": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "scope": "container",
+      "sha256": "144ceffc497b5f331153c9d291f682f5264595c7b8711baa1d93de5f53897c4e",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "https-proxy-agent",
+      "update": false,
+      "worklist": "worklist/component-0140.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "4d69f3d2928226148fd39c2b9724d60c560ca13f01729937964ea3bfb4e2e19b",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0178",
+      "question": "두 버전 표기의 차이와 2.1.1 원문의 적용 범위를 확인하세요.",
+      "scope": "container",
+      "sha256": "4d69f3d2928226148fd39c2b9724d60c560ca13f01729937964ea3bfb4e2e19b",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "punycode",
+      "update": false,
+      "worklist": "worklist/component-0178.txt"
+    },
+    {
+      "archive_sha256": null,
+      "before_sha256": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0198",
+      "question": "교체 범위를 확인하고 실제 배포 시점에 적용한 내역을 보관하세요.",
+      "scope": "server",
+      "sha256": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "semver",
+      "update": true,
+      "worklist": "worklist/component-0198.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "e4b0cc01e2e0349c51c694fa97d8a642eb8322521ca1444b20bd1842594b4339",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0201",
+      "question": "이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.",
+      "scope": "container",
+      "sha256": "e4b0cc01e2e0349c51c694fa97d8a642eb8322521ca1444b20bd1842594b4339",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "server-only",
+      "update": false,
+      "worklist": "worklist/component-0201.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "07c28ab21f75001cd3c5f0e49a2171bc5c55536b55296b4fc9425810a01bea8a",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0202",
+      "question": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "scope": "container",
+      "sha256": "07c28ab21f75001cd3c5f0e49a2171bc5c55536b55296b4fc9425810a01bea8a",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "setimmediate",
+      "update": false,
+      "worklist": "worklist/component-0202.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "afb2563fe191f4e7eecc9e6bf1131f07da3f855e6e51b2d517206ae737b343b0",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0209",
+      "question": "배포본의 선언과 공식 참조문이 이 내장 코드에 적용되는지 확인하세요.",
+      "scope": "container",
+      "sha256": "afb2563fe191f4e7eecc9e6bf1131f07da3f855e6e51b2d517206ae737b343b0",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "string-hash",
+      "update": false,
+      "worklist": "worklist/component-0209.txt"
+    },
+    {
+      "archive_sha256": "9819815615cee4bb63cdab40ae6cc46b5956970c001ba6b27670338de42c1979",
+      "before_sha256": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0219",
+      "question": "제공할 고지의 적용 범위와 설치 후 열람 위치를 확인하세요.",
+      "scope": "container",
+      "sha256": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "undici/lib/milo",
+      "update": false,
+      "worklist": "worklist/component-0219.txt"
+    },
+    {
+      "archive_sha256": "9819815615cee4bb63cdab40ae6cc46b5956970c001ba6b27670338de42c1979",
+      "before_sha256": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0220",
+      "question": "undici-fetch 1.0.0-rc.4는 비교용입니다. 내장 코드의 변경 이력과 고지 범위를 확인하세요.",
+      "scope": "container",
+      "sha256": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "undici/lib/web/fetch",
+      "update": false,
+      "worklist": "worklist/component-0220.txt"
+    },
+    {
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "before_sha256": "e87b50fb2eb256e59fa61d95ff0fb4e93529edcbc261eafca05d8b78abd8d612",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "component-0221",
+      "question": "3.4.1에 적용할 원문을 요청하세요. 과거 고지는 이력을 대조할 때만 사용하세요.",
+      "scope": "container",
+      "sha256": "e87b50fb2eb256e59fa61d95ff0fb4e93529edcbc261eafca05d8b78abd8d612",
+      "state": "missing",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 내장 코드 담당",
+      "title": "unistore",
+      "update": false,
+      "worklist": "worklist/component-0221.txt"
+    },
+    {
+      "archive_sha256": "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+      "before_sha256": "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+      "question": "기관 서버에서 최종 로드 경로와 시스템 라이브러리 제공 범위를 확인하세요.",
+      "scope": "package",
+      "sha256": "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+      "state": "missing",
+      "targets": [
+        "standard/ubuntu-arm64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 패키지 담당",
+      "title": "@img/sharp-linux-arm64",
+      "update": false,
+      "worklist": "worklist/file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d.txt"
+    },
+    {
+      "archive_sha256": "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+      "before_sha256": "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+      "question": "공급자의 실제 빌드 기록, 정적 링크 목록, 대응 소스와 고지 제공 범위를 확인하세요.",
+      "scope": "package",
+      "sha256": "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+      "state": "missing",
+      "targets": [
+        "standard/ubuntu-arm64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 패키지 담당",
+      "title": "@img/sharp-libvips-linux-arm64",
+      "update": false,
+      "worklist": "worklist/file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845.txt"
+    },
+    {
+      "archive_sha256": "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+      "before_sha256": "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+      "changed": false,
+      "evidence_changes": [],
+      "id": "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+      "question": "실제 링크 범위, 배포 절차와 두 소스맵의 정확한 고지 원문을 공급자와 확인하세요. 경로만으로 링크 여부를 판정할 수 없습니다.",
+      "scope": "package",
+      "sha256": "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+      "state": "missing",
+      "targets": [
+        "standard/ubuntu-arm64",
+        "google/ubuntu-arm64"
+      ],
+      "team": "웹 패키지 담당",
+      "title": "@next/swc-linux-arm64-gnu",
+      "update": false,
+      "worklist": "worklist/file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f.txt"
+    }
+  ],
+  "license_review_complete": false,
+  "pending": [
+    "component-0001",
+    "component-0006",
+    "component-0007",
+    "component-0008",
+    "component-0010",
+    "component-0012",
+    "component-0027",
+    "component-0028",
+    "component-0031",
+    "component-0032",
+    "component-0033",
+    "component-0043",
+    "component-0064",
+    "component-0087",
+    "component-0088",
+    "component-0089",
+    "component-0093",
+    "component-0106",
+    "component-0114",
+    "component-0119",
+    "component-0125",
+    "component-0126",
+    "component-0138",
+    "component-0140",
+    "component-0178",
+    "component-0198",
+    "component-0201",
+    "component-0202",
+    "component-0209",
+    "component-0219",
+    "component-0220",
+    "component-0221",
+    "component-0235",
+    "component-0236",
+    "component-0239",
+    "component-0240",
+    "component-0252",
+    "component-0261",
+    "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+    "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+    "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+    "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+    "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f"
+  ],
+  "previous": "R10.49.59",
+  "previous_index_sha256": "cf99a7a63454aa786dc43bcd60501b048ce05804dbc57178ff8489594b84df97",
+  "production_approved": false,
+  "profile": "all",
+  "redistribution_approved": false,
+  "release": "R10.49.60",
+  "schema": "autograde.review-handoff.v1",
+  "technical": {
+    "added": [],
+    "after": 43,
+    "before": 43,
+    "changed": {
+      "component-0235": [
+        "evidence"
+      ],
+      "component-0236": [
+        "evidence"
+      ],
+      "component-0239": [
+        "evidence"
+      ],
+      "component-0240": [
+        "evidence"
+      ],
+      "component-0252": [
+        "evidence"
+      ],
+      "component-0261": [
+        "summary"
+      ],
+      "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890": [
+        "evidence"
+      ],
+      "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04": [
+        "evidence"
+      ]
+    },
+    "removed": [],
+    "unchanged": 35
+  },
+  "verified_batches": 0
+}

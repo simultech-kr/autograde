@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "results": [
+    {
+      "image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+      "passed": [
+        "missing or wrong-architecture libatomic stops before transfer or extraction",
+        "a broken bundled Node cannot leave behind a completed installation",
+        "verifies a mirrored archive, checks the workbench before creating the shortcut and rechecks offline",
+        "standalone installer obtains its pinned workbench checker from the same mirror",
+        "verified local Python kit installs without a mirror and never removes the original archive",
+        "local archive and companion diagnostics are verified before installation with no fallback download",
+        "a corrupt download leaves no installed release or shortcut and preserves the prior directory",
+        "an unrelated nonempty target is retained intact and never executed",
+        "an incomplete package is cleaned up after checksum verification without publishing a partial release",
+        "a different downloaded checker is rejected and never executed",
+        "workbench failure reports a failed installation check and keeps the previous shortcut until a successful retry",
+        "an HTTP mirror is rejected before a download begins",
+        "classroom attention preserves the installed IDE and rechecks without GUI or a second download",
+        "Python class installation and a later all-language recheck forward their own practice selection",
+        "an older installation can obtain the new checker without reinstalling or using an unverified copy"
+      ],
+      "test": "install-ubuntu-ide.test.mjs"
+    },
+    {
+      "image": "sha256:e9cc0b8eea0641196ba565067450ff83e4cf6ae2de6fb099220efd40f048b712",
+      "passed": [
+        "compiles, runs and cleans the fixed example with the real Linux c toolchain",
+        "compiles, runs and cleans the fixed example with the real Linux cpp toolchain"
+      ],
+      "test": "check-ubuntu-classroom-compiler.test.mjs"
+    }
+  ],
+  "scratch_removed": true,
+  "temporary_file_bytes": 570
+}

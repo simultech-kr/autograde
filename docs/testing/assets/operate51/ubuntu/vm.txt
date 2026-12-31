@@ -1,0 +1,27 @@
+Setup tool SHA-256 bfddaf1cf48656dddb4622051632d7e401b3177caad039b74cd4c33b9166259f
+standard compact ZIP SHA-256 3e835bfcc43b17d9ee86cb21631581f9e7ac886deb94f26466b89eb9b782c0a9
+google compact ZIP SHA-256 35b22d1441619ec89c239f3a409eea7097bf8b0f2f45dff34fa91153b3c9019b
+Operations tool SHA-256 d2885de738e8730b1f02ffc3da02779ac124cda597532b856258c0c8fbd9b7a9
+Field kit SHA-256 63de301b78e5e848bcb7f7572302a3e9486339fed56b929073eba26cb1c2ceb4
+Linux 6.8.0-163-generic aarch64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+v26.15.1
+Python 3.12.3
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Linux 6.8.0-163-generic aarch64
+Python 25개와 npm 68개 오프라인 설치 및 모듈 점검 통과 · 현재 서버에 한정
+START standard
+Fresh installation · MFA, new course, registration, scoped Next.js enable/disable/re-enable
+Fresh installation · course claim, 60 -> 100, previous 60, export verified
+Administrator readiness: {'next': 'ok', 'external': 'warning', 'portal': 'ok', 'workers': 'ok', 'backup': 'ok', 'validation': 'ok', 'exports': 'ok'}
+Recovered installation · MFA, gradebook, 3 verified sources, 60 -> 100 -> 60, previous 100, logout
+2dfdb557b0d4cbdc339d4e46d1ed7ff74bbf4568763acb5724d693d0ba13c9c6  standard.json
+START google
+Fresh installation · MFA, new course, registration, scoped Next.js enable/disable/re-enable
+Fresh installation · course claim, 60 -> 100, previous 60, export verified
+Administrator readiness: {'next': 'ok', 'external': 'warning', 'portal': 'ok', 'workers': 'ok', 'backup': 'ok', 'validation': 'ok', 'exports': 'ok'}
+Recovered installation · MFA, gradebook, 3 verified sources, 60 -> 100 -> 60, previous 100, logout
+0ac923345ae8e45144a4cc89dfb7048d35cff5729216563e796aafcbad609d84  google.json
+FINISHED
+[VM] trial result 0
+STOP

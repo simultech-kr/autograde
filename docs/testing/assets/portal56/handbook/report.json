@@ -1,0 +1,46 @@
+{
+  "chrome": "159.0.8154.113",
+  "export_checks": 24,
+  "external_requests": 0,
+  "invalid_addresses_rejected": 30,
+  "invitation_handouts": {
+    "operator-google": {
+      "one_page": true,
+      "sha256": "a794b80ef9367f547137716ea5d3e452d4faecd95c2883809c66946c1f5a3546"
+    },
+    "operator-portal": {
+      "one_page": true,
+      "sha256": "509a98afd524f1dc679b6b53f9f0deb6a4cf489ac824df8952972fb842f9f483"
+    },
+    "student-google": {
+      "one_page": true,
+      "sha256": "eb6f57bd6c840e628748ff404ad52c15d1b1f5e25cb21a15c5615af69afa2026"
+    },
+    "student-portal": {
+      "one_page": true,
+      "sha256": "7d183264ea729793315a56a3c9730fd93e9751cce10fe509876f35a5f79d2185"
+    },
+    "teacher-google": {
+      "one_page": true,
+      "sha256": "d9d0d8a2a969f64abd54a1ab5fe337199455bbeffdadf869c310448aa09de5dd"
+    },
+    "teacher-portal": {
+      "one_page": true,
+      "sha256": "a3c82da2fe496d81922acf6eb7d81b30c1eb2bd5bccbec3ef8d970cdf6f72b76"
+    }
+  },
+  "passed": true,
+  "release": "R10.49.56",
+  "sha256": "72e20a1bc0d01c3d445cf13355f017bc8f54cebee649bcee85d683ad05e7e249",
+  "views": 96,
+  "widths": [
+    320,
+    375,
+    640,
+    760,
+    761,
+    768,
+    1101,
+    1366
+  ]
+}

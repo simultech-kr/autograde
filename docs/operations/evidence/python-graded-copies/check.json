@@ -1,0 +1,428 @@
+{
+  "date": "2026-12-26",
+  "candidate": "R10.49.36",
+  "production_approved": false,
+  "new_install_only": true,
+  "environment": {
+    "macOS": "27.2.1 arm64",
+    "python": "3.12.7",
+    "node": "26.13.0",
+    "nginx": "1.31.10",
+    "docker": "28.5.2",
+    "stack": "Extracted standard archive, production Next.js build, Nginx HTTPS, ASGI, SQLite, Docker"
+  },
+  "method": "One fresh synthetic section per run on loopback. One Chrome and 39 scripted enrollments. Forty independent HTTPS clients sign in, download, submit in two synchronized waves and restore. Four workers. Each fifth client replays its own request once per wave. Unique source per receipt. CSV and ZIP files verified for both policies.",
+  "latency": "Seconds, nearest rank p95 per wave. Receipt and visibility start before sending each answer. Publication is measured from server receipt. Visibility includes polling.",
+  "recovery": "After confirming the work root was empty and the admin measurement agreed, the synthetic portal was stopped, backed up, checked by digest and receipt history and restored to the same absolute path with the old root held separately. Each simulated student logged back in, checked both scores and submission digests, and downloaded a byte-identical latest answer. A stale and a cross-student restore were refused both before and after backup. No production database or real users involved.",
+  "classroom": {
+    "admin_check": {
+      "folders": 0,
+      "logical_bytes": 0,
+      "teacher_denied": true
+    },
+    "after_restore": {
+      "history_checked": 40,
+      "other_student_denied": 1,
+      "receipts": 80,
+      "restore_seconds": {
+        "max": 0.289,
+        "p95": 0.28
+      },
+      "stale_denied": 1,
+      "verified_latest": 40
+    },
+    "cleanup": true,
+    "entries_before_teardown": 0,
+    "exports": [
+      "latest",
+      "best"
+    ],
+    "first": {
+      "publication_seconds": {
+        "max": 21.326,
+        "p95": 21.232
+      },
+      "receipt_seconds": {
+        "max": 1.049,
+        "p95": 0.855
+      },
+      "visibility_seconds": {
+        "max": 25.082,
+        "p95": 24.896
+      }
+    },
+    "improved": 20,
+    "login": {
+      "max": 4.455,
+      "p95": 4.2
+    },
+    "practice": {
+      "max": 0.873,
+      "p95": 0.872
+    },
+    "recovery": {
+      "other_student_denied": 1,
+      "restore_seconds": {
+        "max": 0.331,
+        "p95": 0.324
+      },
+      "stale_denied": 1,
+      "verified_latest": 40
+    },
+    "regressed": 20,
+    "replays": 16,
+    "resubmit": {
+      "publication_seconds": {
+        "max": 21.548,
+        "p95": 21.432
+      },
+      "receipt_seconds": {
+        "max": 0.706,
+        "p95": 0.623
+      },
+      "visibility_seconds": {
+        "max": 25.105,
+        "p95": 24.59
+      }
+    },
+    "retries": {
+      "first": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "login": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "logout": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "practice": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "recovery": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "resubmit": {
+        "web_429": 0,
+        "web_busy": 0
+      }
+    },
+    "scratch_before_teardown": {
+      "bretry_": {
+        "files": 0,
+        "folders": 0,
+        "logical_bytes": 0
+      },
+      "bsub_": {
+        "files": 0,
+        "folders": 0,
+        "logical_bytes": 0
+      },
+      "validation_": {
+        "files": 0,
+        "folders": 0,
+        "logical_bytes": 0
+      }
+    },
+    "students": 40,
+    "submitted": 80,
+    "synthetic": true,
+    "teacher_retries": 0,
+    "workers": 4
+  },
+  "small_class": {
+    "admin_check": {
+      "folders": 0,
+      "logical_bytes": 0,
+      "teacher_denied": true
+    },
+    "after_restore": {
+      "history_checked": 20,
+      "other_student_denied": 1,
+      "receipts": 40,
+      "restore_seconds": {
+        "max": 0.166,
+        "p95": 0.164
+      },
+      "stale_denied": 1,
+      "verified_latest": 20
+    },
+    "cleanup": true,
+    "entries_before_teardown": 0,
+    "exports": [
+      "latest",
+      "best"
+    ],
+    "first": {
+      "publication_seconds": {
+        "max": 11.079,
+        "p95": 11.043
+      },
+      "receipt_seconds": {
+        "max": 0.473,
+        "p95": 0.41
+      },
+      "visibility_seconds": {
+        "max": 12.501,
+        "p95": 12.431
+      }
+    },
+    "improved": 10,
+    "login": {
+      "max": 1.943,
+      "p95": 1.816
+    },
+    "practice": {
+      "max": 0.709,
+      "p95": 0.707
+    },
+    "recovery": {
+      "other_student_denied": 1,
+      "restore_seconds": {
+        "max": 0.147,
+        "p95": 0.144
+      },
+      "stale_denied": 1,
+      "verified_latest": 20
+    },
+    "regressed": 10,
+    "replays": 8,
+    "resubmit": {
+      "publication_seconds": {
+        "max": 11.013,
+        "p95": 10.876
+      },
+      "receipt_seconds": {
+        "max": 0.287,
+        "p95": 0.279
+      },
+      "visibility_seconds": {
+        "max": 12.479,
+        "p95": 12.468
+      }
+    },
+    "retries": {
+      "first": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "login": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "logout": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "practice": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "recovery": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "resubmit": {
+        "web_429": 0,
+        "web_busy": 0
+      }
+    },
+    "scratch_before_teardown": {
+      "bretry_": {
+        "files": 0,
+        "folders": 0,
+        "logical_bytes": 0
+      },
+      "bsub_": {
+        "files": 0,
+        "folders": 0,
+        "logical_bytes": 0
+      },
+      "validation_": {
+        "files": 0,
+        "folders": 0,
+        "logical_bytes": 0
+      }
+    },
+    "students": 20,
+    "submitted": 40,
+    "synthetic": true,
+    "teacher_retries": 0,
+    "workers": 4
+  },
+  "baseline": {
+    "candidate": "R10.49.35",
+    "standard_sha256": "12f2be9ab3bf1c73bab688c0d2dd525b95132989f02284f48f11989b2d41578d",
+    "students": 40,
+    "submitted": 80,
+    "scratch_before_teardown": {
+      "bretry_": {
+        "files": 0,
+        "folders": 0,
+        "logical_bytes": 0
+      },
+      "bsub_": {
+        "files": 480,
+        "folders": 80,
+        "logical_bytes": 304920
+      },
+      "validation_": {
+        "files": 12,
+        "folders": 2,
+        "logical_bytes": 7595
+      }
+    }
+  },
+  "packaging": {
+    "candidate": "R10.49.36",
+    "editions": {
+      "google": {
+        "backend_files": 265,
+        "sha256": "7a22c9cc2fa82b675193226d376016119d4cb93ddac70496a270c1cb707ec7ed",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "8c54df4398ce3fe5d652cc3368f15726351258a8cbe4e62e9d398757dc86918c"
+      },
+      "standard": {
+        "backend_files": 265,
+        "sha256": "66ca31be089478b4b0a36db47f71b83ae8431fcd62f36918d2d779edc5a39ebf",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "8c54df4398ce3fe5d652cc3368f15726351258a8cbe4e62e9d398757dc86918c"
+      }
+    },
+    "input_comparison_only": true
+  },
+  "mac_version": "1.5.0",
+  "mac_preview": {
+    "name": "Autograde-Python-Mac-Preview.zip",
+    "sha256": "d96b8e77259e9eed4d7c7c78defc7eafc03f89ae4766d83280e145ee93e3e499",
+    "size_bytes": 165639235,
+    "application_files": 7820,
+    "prepared_files_bytes": 414863538,
+    "changed_after_trial": false,
+    "signature": "ad-hoc",
+    "notarized": false,
+    "production_approved": false,
+    "classroom_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "CLEAN",
+      "PASSED"
+    ],
+    "architecture": "arm64",
+    "minimum_macos": "15.0"
+  },
+  "verification": {
+    "python_selected": 1480,
+    "offline_install": [
+      "standard",
+      "google"
+    ],
+    "interruption_cases": 4,
+    "interruption_detail": "Separate Docker and browser tests covered restart before grading, two process kills at different stages and a grading budget failure. Success copies were removed and interrupted copies retained for the established course closure path."
+  },
+  "limitations": [
+    "Local Mac, independent HTTPS sessions, no real campus or Google authentication.",
+    "Counts are logical sizes before shutdown. They do not measure physical disk or compressed backup size.",
+    "Old, interrupted, unsupported and changed copies are not automatically reclaimed. This is not a course privacy purge.",
+    "No Developer ID or notarization, physical-machine evaluation and redistribution review pending."
+  ],
+  "mac_lifecycle": {
+    "cancelled_at_author": true,
+    "command_pipe_eof_cleanup": true,
+    "duplicate_refused": true,
+    "early_eof_rejected": true,
+    "elapsed_seconds": 49.54,
+    "finish_cleanup": true,
+    "isolated_from_injected_environment": true,
+    "resource_change_rejected": true,
+    "sha256": "d96b8e77259e9eed4d7c7c78defc7eafc03f89ae4766d83280e145ee93e3e499",
+    "tested_synthetic": true,
+    "two_chrome_desks_ready": true
+  },
+  "mac_offline": {
+    "custom": {
+      "40": 500,
+      "41": 1000
+    },
+    "errors": [],
+    "external_requests": 0,
+    "fee_31": [
+      0,
+      500
+    ],
+    "guide_images": 10,
+    "guide_sha256": "4e9b8402dd0cdad41499c97072e7d085d88f02de07c12bbc26cd2b094b41afa9",
+    "guide_widths": [
+      1280,
+      320
+    ],
+    "offline_chrome": "159.0.8154.113",
+    "practice_matches_student_html": true,
+    "public_passes": [
+      2,
+      3
+    ],
+    "reset_checked": true,
+    "student_sha256": "6eaa5c454defae8c582da82529eb9f43625192f09165076be58cc386228147a3"
+  },
+  "transfer_recovery": {
+    "instructor_zip_sha256": "205486705c67c7e634c612bf2000cbf8c392e2932ef1cc2bc995eade57b51077",
+    "enrolled": 20,
+    "submitting": 1,
+    "accepted_scores": [
+      60,
+      100
+    ],
+    "real_grade": true,
+    "synthetic_student": true,
+    "intercepted_browser_responses": [
+      "accepted 202 replaced by truncated 503",
+      "first lookup HTML 429",
+      "GET truncated 503",
+      "GET HTML 408"
+    ],
+    "source_posts": 2
+  },
+  "presentation": {
+    "sha256": "46670299b3facd8bf23b2438bff7c7e55ac2cedc517156d50103baee9e7edd05",
+    "captures": "R10.49.34",
+    "load": "R10.49.36",
+    "widths": [
+      320,
+      375,
+      768,
+      1366
+    ],
+    "offline": true,
+    "external_requests": 0,
+    "sections": 6
+  }
+}

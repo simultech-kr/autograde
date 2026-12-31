@@ -1,20 +1,9 @@
 import {useRef} from "react";
-import {courseMeta, type Course} from "./model";
+import {courseMeta, enrollmentGuide, type Course} from "./model";
 import s from "./student.module.css";
 
 const maxCourses = 20; // StudentRegistration.request_courses accepts 1–20 courses per request.
 const canRequest = (course: Course) => course.status === "available" && !course.enrolled;
-
-function courseStatus(course: Course, verified: boolean) {
-  if (course.enrolled) return {label: "수강 중", hint: "과제·자료와 공식 제출 현황을 확인하세요."};
-  if (course.status === "suspended") return {label: "수강 상태 확인 필요", hint: "수강이 중지되었습니다. 교수자에게 수강 상태 확인을 요청하세요."};
-  if (course.status === "pending") {
-    return verified
-      ? {label: "명단 확인 대기", hint: "교수자 명단에 학번이 있는지 확인을 요청하세요. 명단이 반영되면 자동 연결됩니다."}
-      : {label: "계정 활성화 대기", hint: "교수자에게 본인 확인을 받고 활성화 코드를 입력하세요."};
-  }
-  return {label: "신청 가능", hint: "수업을 선택해 신청하세요. 활성화된 계정과 교수자 명단을 함께 확인합니다."};
-}
 
 type CatalogProps = {
   courses: Course[]; verified: boolean; busy: boolean;
@@ -48,7 +37,7 @@ export function StudentCourseCatalog({courses, verified, busy, search, onSearch,
       <p role="status" className={s.muted}>전체 {courses.length}개 중 {visible.length}개 표시</p>
       <div className={s.catalog}>{visible.map(course => {
         const checked = selectedKeys.has(course.course_key);
-        const {label, hint} = courseStatus(course, verified);
+        const {label, hint} = enrollmentGuide(course, verified);
         return <label key={course.course_key} className={s.catalogRow}>
           <input type="checkbox" checked={checked || course.enrolled || course.status === "pending"}
             disabled={busy || !canRequest(course) || !checked && selected.length >= maxCourses}

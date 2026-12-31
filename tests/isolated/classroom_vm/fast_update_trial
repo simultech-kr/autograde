@@ -1,0 +1,101 @@
+#!/bin/bash
+# This fixture runs as the disposable Ubuntu user inside the network-free VM only.
+set -euo pipefail
+umask 077
+export LANG=C.UTF-8 TERM=dumb PYTHONUNBUFFERED=1
+cd "$HOME"
+[[ "$(id -u)" == 1000 && -b /dev/vdb && -b /dev/vdc && "$(uname -m)" == aarch64 ]]
+[[ "$(ls /sys/class/net)" == lo && -z "$(docker image ls -q)" ]]
+date -u
+node --version
+python3.12 --version
+docker --version
+uname -smr
+# BEGIN COMPACT SETUP
+if [[ -f Autograde-Setup.pyz ]]; then
+    # Only the grader and the *test* interpreter use the .46 field bundle.
+    # Keep that cache out of the application environment entirely.
+    unzip -q arm64.zip -d field
+    python3.12 -ISB field/prepare.pyz --edition google --bundle "$HOME/deps.zip" \
+        --cache "$HOME/qa-cache" --install-grader > /dev/null
+    python3.12 -IB -m venv checks
+    checks/bin/python -IB -m pip install -q --no-index --no-deps --disable-pip-version-check qa-cache/wheels/*.whl
+    unzip -p kits/Autograde-Compact-standard-ubuntu-arm64.zip server.tar.gz |
+        tar -xzf - --strip-components=2 Autograde-Institution-Python/source/src
+    exercise=tests/isolated/check_setup_first_class.py
+    checks/bin/python -IB "$exercise" --help >/dev/null
+    operations=()
+    if [[ -f Autograde-Operate.pyz || -f operations.sha256 ]]; then
+        test -s Autograde-Operate.pyz && test -s operations.sha256 || exit 1
+        operations=(--operations "$HOME/Autograde-Operate.pyz" --operations-sha256 "$(<operations.sha256)")
+    fi
+    # This index comes from the host's pinned source tree, not the supplied kits.
+    indices=(docs/testing/assets/compact*/SHA256SUMS)
+    [[ ${#indices[@]} == 1 && -s "${indices[0]}" ]]
+    [[ "${indices[0]}" =~ ^docs/testing/assets/compact(51|52|53|54)/SHA256SUMS$ ]]
+    release=${BASH_REMATCH[1]}
+    if [[ "$release" != 51 ]]; then
+        test -s Autograde-Operate.pyz
+        operations+=(--release "$release")
+    fi
+    offset=1
+    for edition in standard google; do
+        echo "START $edition"
+        checks/bin/python -IB "$exercise" --kits "$HOME/kits" --edition "$edition" \
+            --tool "$HOME/Autograde-Setup.pyz" --sha256 "$(<setup.sha256)" "${operations[@]}" --output "$HOME/$edition.json"
+        test -z "$(docker ps -aq)"
+        test -z "$(find /tmp \( -name 'ag-setup-*' -o -name 'ag-first-*' \) -print -quit)"
+        test "$(stat -c %s "$edition.json")" -lt 64000
+        sha256sum "$edition.json"
+        dd if="$edition.json" of=/dev/vdb seek="$offset" bs=1M conv=notrunc
+        offset=2
+        sync
+        date -u
+    done
+    echo FINISHED
+    exit 0
+fi
+# END COMPACT SETUP
+if [[ -d portal ]]; then
+    kit=portal
+    exercise=check_quiz_installation_restore
+else
+    if [[ -f portal-update.sha256 ]]; then
+        sha256sum -c portal-update.sha256
+    fi
+    unzip -q update.zip -d maintenance
+    (cd maintenance && sha256sum -c SHA256SUMS)
+    sha256sum -c portal-pair.sha256
+    kit=maintenance/server
+    exercise=check_fast_classroom_upgrade
+fi
+unzip -q arm64.zip -d field
+python3.12 -ISB field/prepare.pyz --edition google --bundle "$HOME/deps.zip" \
+  --cache "$HOME/offline" --install-grader > /dev/null
+python3.12 -IB -m venv checks
+checks/bin/python -IB -m pip install -q --no-index --no-deps --disable-pip-version-check offline/wheels/*.whl
+tar -xzf "$kit/standard.tar.gz" --strip-components=2 Autograde-Institution-Python/source/src
+checks/bin/python -IB "tests/isolated/$exercise.py" --help >/dev/null
+offset=1
+for edition in standard google; do
+    echo "START $edition"
+    if [[ -d portal ]]; then
+        args=(--server "$HOME/portal" --candidate-sha256 "$(<"$edition.sha256")")
+    elif [[ -f portal-update.sha256 ]]; then
+        args=(--before "$HOME/field/server" --after "$HOME/maintenance/server"
+              --maintenance "$HOME/maintenance" --guided --portal)
+    else
+        args=(--before "$HOME/before" --after "$HOME/field/server" --maintenance "$HOME/maintenance" --guided)
+    fi
+    checks/bin/python -IB "tests/isolated/$exercise.py" "${args[@]}" \
+      --offline "$HOME/offline" --edition "$edition" > "$edition.json"
+    test -z "$(docker ps -aq)"
+    test -z "$(find /tmp \( -name 'ag-setup-*' -o -name 'ag-replace-*' \) -print -quit)"
+    test "$(stat -c %s "$edition.json")" -lt 64000
+    sha256sum "$edition.json"
+    dd if="$edition.json" of=/dev/vdb seek="$offset" bs=1M conv=notrunc
+    offset=2
+    sync
+    date -u
+done
+echo FINISHED

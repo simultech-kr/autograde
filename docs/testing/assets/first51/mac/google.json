@@ -1,0 +1,95 @@
+{
+  "admin_readiness_checked": true,
+  "backup_rehearsed": true,
+  "build_change_refused": true,
+  "check_root_absent": true,
+  "checked_components": 89,
+  "checked_files": 14178,
+  "clean_stops": 2,
+  "csv_zip_verified": true,
+  "docker": true,
+  "edition": "google",
+  "elapsed_seconds": 86.0,
+  "external_google_account_tested": false,
+  "google_local_check": true,
+  "inspected": true,
+  "installed": true,
+  "kit_sha256": "7b1e0abeb602687d1b5cd8930fdf5a8875c16f4ea79cb4285896775a0a2fd934",
+  "loopback": true,
+  "mfa_login": true,
+  "navigation": {
+    "catalog_served": true,
+    "grade_filters_retained": true,
+    "next_pages_verified": 2,
+    "readiness_restricted": true,
+    "same_course_menu": true,
+    "source_parent_verified": true,
+    "student_return_served": true,
+    "task_count": 15
+  },
+  "ok": true,
+  "page_sha256": "d5d7bb1eca39e6bcd7052b3fb0a190803656c78cf21a2d9ae613c8d5f64ad22c",
+  "platform": "darwin",
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best": 100,
+  "production_approved": false,
+  "reinstall_refused": true,
+  "release": "R10.49.51",
+  "restored": false,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "server_sha256": "1f867e35a921748cce50711fde2bfc4b01bcfb61ca26a0dfd4adca3eaca4f77a",
+  "synthetic": true,
+  "target": "macos-arm64",
+  "tool_sha256": "bfddaf1cf48656dddb4622051632d7e401b3177caad039b74cd4c33b9166259f",
+  "web_build_verified": true,
+  "wheel_sha256": "480b64f74dad7cbc4b101b959079c94294b6306a565c3f2b4d34d6c327996dfe"
+}

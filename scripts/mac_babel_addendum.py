@@ -1,4 +1,4 @@
-"""Match the pinned Mac 10.48 full Next.js distributions to the Babel input inventory, offline."""
+"""Match the pinned Mac 10.48 and 10.49 full Next.js distributions to the Babel input inventory, offline."""
 from __future__ import annotations
 
 import argparse
@@ -24,7 +24,7 @@ else:
         sys.path.pop(0)
 
 
-RELEASES = ("10.48.0", "10.48.1")
+RELEASES = ("10.48.0", "10.48.1", "10.49.0", "10.49.2")
 BOM = "babel-inputs.cdx.json"
 EVIDENCE = "evidence.json"
 BUILTINS = {"assert", "fs", "module", "os", "path", "util", "worker_threads"}
@@ -42,7 +42,7 @@ TARGETS = {
 
 def require(condition):
     if not condition:
-        raise ValueError("Mac 10.48.0 또는 10.48.1 전체 설치본과 Babel 입력 기록을 확인하세요.")
+        raise ValueError(f"Mac {', '.join(RELEASES)} 전체 설치본과 Babel 입력 기록을 확인하세요.")
 
 
 def _external(root, catalog, trace):

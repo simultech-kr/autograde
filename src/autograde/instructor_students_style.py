@@ -3,6 +3,12 @@
 STYLE = """
 .roster-intro{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 24px}
 .roster-intro p{margin:0;max-width:60ch}.roster-primary-actions{margin:0;gap:8px}
+.roster-preparation h3,.registration-layout .registration-next h3{margin:0 0 12px}
+.roster-preparation .roster-primary-actions{margin-top:16px}
+.roster-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));list-style:none;gap:8px;padding:12px 24px 24px;margin:0}
+.roster-keys li{padding:8px 12px;background:var(--surface-raised);border:1px solid var(--border);border-radius:var(--radius-sm);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.registration-next ol{padding-inline-start:1.4rem;line-height:1.7}
+.registration-next li+li{margin-top:10px}
 .roster-metrics{margin:0 0 24px}.roster-metrics dd span{font-size:.875rem;color:var(--muted);font-weight:400;margin-left:6px}
 .roster-metrics small{display:block;font-size:.8125rem;line-height:1.6;font-weight:400;color:var(--muted);margin:8px 0 0}.roster-metrics [data-tone=warning] dd{color:var(--warning)}
 .roster-list-panel{padding:0!important;overflow:hidden}.roster-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 24px 0}
@@ -26,6 +32,18 @@ STYLE = """
 .registration-top{margin-bottom:24px}.registration-top>p{color:var(--muted);max-width:80ch}.registration-top .ui-toolbar{margin:16px 0 0}.registration-steps{display:flex;gap:24px;flex-wrap:wrap;margin:20px 0 0;padding:0;list-style:none;color:var(--muted);font-size:.875rem}.registration-steps strong{color:var(--text);margin-right:6px}
 .registration-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}.registration-layout .ui-panel{margin:0}.registration-panel-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.registration-panel-heading h3{margin:0;font-size:1.0625rem}
 .responsive-instructor .shell main .registration-layout .ui-panel{margin:0}
+[data-verification-queue] .verification-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+[data-verification-queue] h3,[data-verification-queue] p:last-child{margin:0}
+[data-verification-queue] .verification-head a{margin-left:auto;font-size:.875rem}
+[data-verification-queue] .verification-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+[data-verification-queue] .ui-action{white-space:nowrap;max-width:100%;box-sizing:border-box}
+@media(max-width:640px){[data-verification-queue] .ui-action{flex:1 0 auto}}
+[data-code-receipt] details{background:var(--soft);padding:14px;margin:16px 0}
+[data-code-receipt] summary{cursor:pointer;font-weight:650;line-height:1.6}
+[data-code-receipt] input{font-family:monospace;box-sizing:border-box;width:100%;min-width:0}
+[data-code-receipt] .ui-muted{display:block;font-size:.875rem;margin-top:8px}
+[data-code-receipt] .ui-toolbar{display:flex;gap:8px;flex-wrap:wrap}
+@media print{[data-code-receipt] details{display:none!important}}
 .registration-layout label.registration-confirm{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .registration-layout form p{font-size:.8125rem;color:var(--muted);line-height:1.65}.registration-layout label{font-size:.875rem;font-weight:500}.registration-layout details summary{font-size:.875rem}.registration-layout form button{width:100%;margin-top:20px}.registration-format{font-size:.8125rem;color:var(--muted);margin:12px 0}
 .registration-request-list{margin-top:24px}.registration-request-list .result-table td,.registration-request-list .result-table th{padding:12px 16px}.registration-request-list .result-table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

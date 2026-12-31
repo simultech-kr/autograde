@@ -1,4 +1,4 @@
-"""Offline compatibility check for reversible institution updates.
+"""Offline compatibility check for reviewed institution updates.
 
 The caller verifies the two source manifests and the stopped installation.
 Here we compare what *pip actually installs*, without importing either release,
@@ -46,6 +46,36 @@ _R1030_DECLARATIONS = '1b5733c8be4cd52441b259e6d15a3af000897603dc8aa32c8c7aaf550
 # in one snapshot. No changes to writers or migrations. This is not approval
 # of a new full-server upgrade pair.
 _REVIEW_DECLARATIONS = 'eede64d1b6f52d2842f360a919d1afb034bb0249e0a4517aa8008d5d0ec9d6cb'
+# Both R10.49.2 and R10.49.3 understand the optional Google installation
+# setting. Neither the flag nor the institution ID is added during a switch.
+_R1049_DECLARATIONS = '12c44707598be887268882e74a82816eb003fe0c23634f3b4be80dd0305bd895'
+# Keep the two dependency sets separate, even with both plugins turned off.
+# Each row is (edition, source manifest without this verifier). The manifest
+# covers the wheel, Python dependencies, Nginx, installer and all web sources.
+_CASE_RELEASES = {
+    '5472bce1fa4d922e92f535554b5cbd3ea34c69810ea172dfe629ba9c85adb775':
+        ('standard', '504e423e77a081e0c6d468c8070354c8d50a645a3a1cfd151cefb166265e0941'),
+    'd1f087329c937c2ff6cba6a020840cca08d17d29529c40254f58b50f3a0c301d':
+        ('standard', 'b57f7515718254457170343b01c0edcfaf993196dbf1152f8c0e416457d04ff1'),
+    '37e29175b31392f4151e00dfe8d3b361b422f58d96944e0e352e3b1d9190f1ae':
+        ('google', '2e8b4c265b8265506c4cc5c96ce692d9da8bfd5270dcfc4f6d077454802f519e'),
+    '424777a7d49fa6cb6455b3fd2faf905385b62ab95c5867be674e2e3b6b35b718':
+        ('google', '38d5ab6bcaaf5237f6d137293936dd06c7abc1d1f82c94ee4733a7806fe73334'),
+}
+_CASE_REVIEW = 'autograde/assignment_case_review.py'
+_CASE_TRANSITION = 'python-case-review-r10.49.2-r10.49.3'
+# The switcher runs outside both archived releases. Pin the complete source
+# manifest (including each embedded switcher), not only the server wheel.
+_LESSON_RELEASES = {
+    'a242ce7237b72d28665216c18c85dbecb538e4fb2a3ca2a3ab7ea5f8f03cd3d1':
+        ('standard', 6, 'd32668f78bd1d13058cfda37251fce1d42a329dffc5d6f952737ecfe255e3a61'),
+    '2e0fd3737e7420a1fe84a79b0f01e3f2eebbd013e79d95b1d905bc16a829a71b':
+        ('standard', 7, '4cb62403e17c689206947c7c4df94bf80db3019a5056a06884a90f38bf87d0d7'),
+    'd3d57e23fd3110af8231d16c1f5ecc926204e989a057d88601dc31b0c970a633':
+        ('google', 6, '4936b0c9200f61b89969a29dff35e8fa2acee7794bdebbe7dcda7fb605b15cb4'),
+    'eaedc7681e26850451ef0c592dc863a917bb9f83d39b4ebb44a580301eddf237':
+        ('google', 7, '9c6c0f385884f161eb42ee416c22b019eea55b3e0884234d7cb95355d49b1894'),
+}
 # Exact, reversible instructor preview transition. Job details gain an
 # optional, sanitized "preview" member that R5 ignores. No schema changes.
 # Fingerprints cover the full server payload, locked dependencies and config.
@@ -285,6 +315,8 @@ _R1047_UI = {
     **_R1046_UI,
     'StudentPortal.tsx': 'fdb0d65a5472d6e0d85d10a05b6f0f4bf62845074c9c2d1a9a5fb55ebe7fccc0',
 }
+# Facts about the reviewed installation pairs above, not the development
+# checkout. Schema 28 adds private, individually acknowledged feedback.
 _FORMATS = {
     'contract': 'autograde.institution.storage.v1',
     'platform_schema': 27, 'collector_schema': 6, 'instructor_schema': 1, 'rubric_schema': 1,
@@ -374,13 +406,523 @@ def _inspect(path):
     return files
 
 
-def check_compatibility(current_source: Path, candidate_source: Path) -> dict:
+def _case_edition(root, payload):
+    """Require the actual reviewed portal and deployment files on both sides."""
+    edition, expected = _CASE_RELEASES[_fingerprint(payload)]
+    try:
+        root = root.resolve(strict=True)
+        manifest = json.loads(_file(root, '.autograde-source-manifest.json').read_bytes())
+        verifier = 'scripts/deploy/upgrade_compatibility.py'
+        # The enclosing archive pins this file. The previous release used
+        # an older verifier. Never import its code or use it to make the plan.
+        verifier_hash = manifest.pop(verifier)
+        if (_fingerprint(manifest) == expected
+                and _sha(_file(root, verifier).read_bytes()) == verifier_hash
+                and all(_sha(_file(root, name).read_bytes()) == pin for name, pin in manifest.items())):
+            return edition
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, RuntimeError):
+        pass
+    raise ValueError('R10.49 설치본의 서버·웹·배포 파일이 일치하지 않습니다. 검증한 원본을 사용하세요.')
+
+
+def _lesson_release(root, payload):
+    edition, version, expected = _LESSON_RELEASES[_fingerprint(payload)]
+    try:
+        root = root.resolve(strict=True)
+        manifest = json.loads(_file(root, '.autograde-source-manifest.json').read_bytes())
+        if (_fingerprint(manifest) == expected
+                and all(_sha(_file(root, name).read_bytes()) == pin for name, pin in manifest.items())):
+            return edition, version
+    except (OSError, ValueError, TypeError, AttributeError, RuntimeError):
+        pass
+    raise ValueError('R10.49 설치본의 서버·웹·배포 파일이 일치하지 않습니다. 검증한 원본을 사용하세요.')
+
+
+# R10.49.11 → R10.49.12 is the first additive schema change. Bind the
+# reviewed server + dependencies and the entire browser + installer together.
+# The v28 verifier is checked against the running tool separately to avoid
+# embedding its own digest. These are not general approvals for v27/v28.
+_GUIDANCE_RELEASES = {
+    'd0081cf9d3cb60322dce61924aca5e8f9a1be374c775bd1911803b5a7dc31abe':
+        ('standard', 27, '1f57449834e9da6903662d90a8a1fc8705f845ea4bffa1f4c6d4dfd9ac43235d'),
+    '4ea6d88fad266a86d828dcffeeb5ee5df023172ce4bed700aecd5d619920aeb4':
+        ('google', 27, '08ff678a1c0b31f36ace206259ad70721b69923fbe9d74aba9b5b96793f5b777'),
+    'e41fdc36d1f27412afd94530ec992f6f03e88ca9e202e89442b5372f5cefd8bc':
+        ('standard', 28, '34679727a3e02a694735dab47e8e013b9fd8e89f645c43a21eeb92b960852c7c'),
+    '9975b1e49a37d3c2ed7567adf5d6711a354c822567f9d5a6f086a88e2059199b':
+        ('google', 28, '0a8109f9bf0cd540dda87e3bbca8e282f7ed1ac1f41a6150c74fef689058aa04'),
+}
+_GUIDANCE_SCHEMA = 'autograde/submission_guidance_schema.py'
+_GUIDANCE_TRANSITION = 'submission-guidance-r10.49.11-r10.49.12'
+_GUIDANCE_NOTICE = ('스키마 28은 이전 프로그램으로 되돌릴 수 없습니다. 수업을 중지하고 최신 백업과 '
+                    'SHA-256을 별도로 보존하세요. 갱신 중 사본으로 검증하고 최초 시작 때 원본에 적용합니다.')
+
+# R10.49.13 keeps storage at 28. Bind its complete manifest except this
+# verifier, which is checked separately against each release's original.
+_R104912_VERIFIER = 'f755649ccbdf76885169bfff8a7f1ef431e88bcd1188d65961e4f5c4b89970d2'
+_DASHBOARD_TRANSITION = 'dashboard-r10.49.12-r10.49.13'
+_DASHBOARD_RELEASES = {
+    '4b346ffe3a8cf22cab4611c377d351706dd187f64d3a9b7b6a82e28e0f9ab245':
+        ('standard', '1f3b9e25908f07d40f67bc4a1a651dbdd53f77a8c61bb248ec4ca1e4ecda29a8'),
+    'db6eb008618c8dfb9f45079d9010ba26ddf729b25b2905485f73ad5ab3aa63a1':
+        ('google', '337d897bee8d788f964159f05e1e2d63a5ffc7509f255e1f1d959e8f9d2f381e'),
+}
+
+# .13 and .14 have identical server payloads. Every .14 pin belongs to a
+# specific .13 server and edition. Never infer the web release or a no-op
+# from the wheel, database schema or package version alone.
+_R104913_VERIFIER = 'bd79752747fed72d050b9259ba10d9d35dc527c4bf68c4a27f845d822b0cebd2'
+_SEAT_TRANSITION = 'seat-r10.49.13-r10.49.14'
+_SEAT_RELEASES = {
+    '4b346ffe3a8cf22cab4611c377d351706dd187f64d3a9b7b6a82e28e0f9ab245':
+        '1d319a9191b06310a99ddea740abd448684ac779e51266987aabcdbcd9df77b8',
+    'db6eb008618c8dfb9f45079d9010ba26ddf729b25b2905485f73ad5ab3aa63a1':
+        'f58c6aa4b63cdc232fd22b1ab60e633038e4e23f76964761360d0db71427c461',
+}
+
+
+_R104914_VERIFIER = '5364df16d0eb38cad076ea6c0d5940e83cd71380d63c71fa9a4810d24a5dec05'
+_BATCH_TRANSITION = 'batch-r10.49.14-r10.49.15'
+# The batch writer uses the existing per-receipt table in schema 28.
+# Pin each server and its matching UI, including capability and filter routes.
+_BATCH_RELEASES = {
+    '09c2610cfa20f27f9d7ae342ab6ca565a9390ee3dfd0c784eae731c7b74f9c40':
+        ('standard', '4178a01e67376847e9d080e3ff24f3e7624defef84c34a844b1e79113ef46597'),
+    '475b0091593a121618328c27da52c3af930dbf2861959cab1b4592af6b145c43':
+        ('google', '393135e121240e534f4ddb510b53d74aa5af92ebd5b77a8da513082c13b8651c'),
+}
+
+
+_R104915_VERIFIER = '450ba07cd5e1c203fc44625f7422be3c31ffa258039a03950ce75c3dae055095'
+_FOLLOWUP_TRANSITION = 'followup-r10.49.15-r10.49.16'
+# The follow-up compares released attempts and notes already in schema 28.
+# Its deployment includes both the read-only query and the portal entry points.
+_FOLLOWUP_RELEASES = {
+    'ccc03744309dd7595b7fd4c829701fa4982dd4b5db99a6350f54e33f60fe5b57':
+        ('standard', '1c5fb2a585c6e0ac7cc7d0252ee9538e844ab3d3c49001a174f7f2d1c75805f2'),
+    '9dc37ee4d7a1b878991737e8d4e4e52247568e173187469ebf4b17f663616d46':
+        ('google', '88bdcd78622a8004c2177d006f3159d99991473a9a2127b259be822a69efe14b'),
+}
+
+
+# The .17 student editor uses the existing .16 receipt and practice APIs.
+# Bind each edition's unchanged server to its own browser and upgrade tool.
+_R104916_VERIFIER = 'bf53850295d4fadd798b2012224f0ccf719090a28e4d79aa31e3520cc4df8dcd'
+_GUIDED_TRANSITION = 'guided-r10.49.16-r10.49.17'
+_GUIDED_RELEASES = {
+    'ccc03744309dd7595b7fd4c829701fa4982dd4b5db99a6350f54e33f60fe5b57':
+        '0ae89f3c6e79b7bfd1a1d22631595d82c83ac219aed1cc9ff9561e8ab85f8890',
+    '9dc37ee4d7a1b878991737e8d4e4e52247568e173187469ebf4b17f663616d46':
+        '35349be4c1c301603fca255ddc0827d79c2ff62ae8da9e7c52e59d90b54e93e9',
+}
+
+
+_R104917_VERIFIER = 'fe3fe204165801fc87ae02ac552eee5527f9be94bb9b15bb6dc5ebe16647509e'
+_MAINTENANCE_TRANSITION = 'maintenance-r10.49.17-r10.49.18'
+# Pair the server payload with its complete edition-specific manifest. As for
+# earlier releases the verifier is checked separately to avoid a self hash.
+_MAINTENANCE_RELEASES = {
+    '20acfa5911ab94da687aad2164854117a29fc3e10cb6775db200c820b2ba68f3':
+        ('standard', 'db882f898ad1a4c0055c8c60dfe61b2d585a9ebecb473ccb589c0081c7425965'),
+    '9c44d4882a6853e5ef2339125c904bc4ef6ecee0ad983242749160999068a85f':
+        ('google', 'bf2d4e4a631bc177f5e57fa295965de1e6ddf89be8a900fd0dd0e107b3670068'),
+}
+
+
+# R10.49.19 ships a private web dependency and a more specific grader
+# startup diagnostic. Both editions keep the same schema and receipt format.
+_R104918_VERIFIER = '4d353580ecbc4287f335de671e6e200933c4c130de97f337ff1682f31b69c681'
+_WEB_VENDOR_TRANSITION = 'web-vendor-r10.49.18-r10.49.19'
+_WEB_VENDOR_RELEASES = {
+    '96e85782af2bd41f5d38b79ed0496162a4aa0063862ef2c44df913c8f6d04c6f':
+        ('standard', 'e4ec727715b9ad6aaf8bcdf1a51f4c86e488d14bbfe71fedc299562facf220e7'),
+    '010bd69d502106f970ab7ee9f59fd6368213faa87b97acd3be5d31d8de67d7f9':
+        ('google', 'a1ee8c9b9a3e90fc042190380ff059680c398a06d6ebbf4424587951cd581c9c'),
+}
+
+
+# R10.49.20 changes the student practice ZIP generator, not the database.
+# Bind the prior verifier to its own release even after the new pins are added.
+_R104919_VERIFIER = '750a693ad56070e45f402bc6c9b7800098a354b756062d55d3a1590163904036'
+_LEARNER_TRANSITION = 'learner-save-r10.49.19-r10.49.20'
+_LEARNER_RELEASES = {
+    '2a8c6b3ecb1ae34bbcc87013dee6351f8044dc73ae293d222ae4bef9dad2775b':
+        ('standard', '74933ea19a0e294918f4e2db446948798f63b8c252a283d031e3b3d527be5e78'),
+    'e2faf88362aa15abb0a61dee9f77a034af167f626e77e751a750c883412aa77f':
+        ('google', '249d4647940f64e5dca2a7a8358fc2e9915b51ba591cb2a5dd3f4aa2a8098b21'),
+}
+
+
+# R10.49.21 keeps the stored schema intact. The .20 verifier is pinned
+# separately so the .19 -> .20 pair remains verifiable by this installer.
+_R104920_VERIFIER = 'e985a7a407fe38cd33ce14ba2709c96c9f40e16b5f65009b6aa642cf7e0adb75'
+_OPENING_TRANSITION = 'first-course-r10.49.20-r10.49.21'
+_OPENING_RELEASES = {
+    'e390925757cd0b15b6b39cc602e7e0959b4066e2c037a72ac9f152d313c14efd':
+        ('standard', 'cff0f278013af83e097ca953964d9f7fa18ff58be76d6b58693e254a05463e6e'),
+    'd170cb04f9ac96256c2ff41a4641ab05df0c22099d21952b97a3c337c34f6bd4':
+        ('google', '88749951c746dc75045cb232ef6f8fb5cc446bffe93e6d3881085a0c1c5d7601'),
+}
+
+
+# Course readiness reads existing roster and assignment state in schema 28.
+# Keep the original .21 verifier valid for both adjacent transitions.
+_R104921_VERIFIER = '2b0ab8c743a1f586fb95844a319a905838d9b64b45bb5daf7d0c2b79fcb85ef2'
+_READINESS_TRANSITION = 'course-readiness-r10.49.21-r10.49.22'
+_READINESS_RELEASES = {
+    '80fd8fcd93eefab3e8d69db8579acb384177ea6747d5c8badf85916fa2e179ca':
+        ('standard', '763e27c52f122793ca68ab261c3adeb3dd64e90638ab180129ac623dc125e519'),
+    'd8e54b3787b8d427c3f23704e57a597c4195e9efa71a9affc91b9ac90427db79':
+        ('google', '8e99c5019e4f9573b4aac4e3c250fd3fbbc7ce9f14f8d09c36133f3359e4d67c'),
+}
+
+
+# The handout checks change the application, not stored academic records.
+# Retain the .22 verifier for both adjacent upgrades.
+_R104922_VERIFIER = 'c2be276a254be9fa4a4148427fffbe74371e4af75e2d7c1003056ea3c109bc25'
+_DELIVERY_TRANSITION = 'student-delivery-r10.49.22-r10.49.23'
+_DELIVERY_RELEASES = {
+    '229d7cf5e51e1e940c4a96e83c29ff27a3321e70c987e57893b2a378d6656704':
+        ('standard', 'd2883b3f2efb0bf4a088ee6a913d6cfb1e161188c4abfa518918fc4c104c56ac'),
+    '1b47e3825ae1b9809c5cbfe95818c1bf062ea21bc3c1624e4c5a648ec023a161':
+        ('google', '2ea75693a1809d3db21d90aa96972a13262518506d0c0000a947d343a8c379a7'),
+}
+
+
+# Cohort follow-up uses the existing schema 28. Keep the .23 verifier
+# pinned for both its incoming and outgoing transitions.
+_R104923_VERIFIER = 'eef902a3bd880255afcae11248cf6b1ec265ebd6a21762b5333f0ff7d02d7c50'
+_COHORT_TRANSITION = 'feedback-cohort-r10.49.23-r10.49.24'
+_COHORT_RELEASES = {
+    '46a68081bd24f1a68e7de41956086c2c7d08b044af248387eeb9b2c57975ec6d':
+        ('standard', '1389bc403bf7a465a8903b41a99ce84d8838b1fc2bdecf7e14b4763ac95e6fce'),
+    '91b385de07b8bd19f97cc7d273250e044c09382cd8b00b4f071e256347907f71':
+        ('google', 'ca36ba04896aab83814d7fd6120c289c2e70e0c4c2e991a8167a8d4aa7d9ee9e'),
+}
+
+
+# The bulk studio uses the same v28 storage as the cohort release.
+_R104924_VERIFIER = 'a1d0abc9de73a877daf02539397cb9522b1d7e18866e1f04d6ff0fb23c051d8c'
+_BULK_TRANSITION = 'bulk-studio-r10.49.24-r10.49.25'
+_BULK_RELEASES = {
+    '2d3b590519450f18735f40b776819b41fcf1c11ffdb68ee7e0d3b1acd7cda8f5':
+        ('standard', '3c5e6fb7c75a5fc3425060eaef3372a9aa1e72c782023cf7be6cca4ca80e2c27'),
+    '620c1a155fa34f10ea61381bd62bb6c2cbb33084b21446704b2e5a1609a40e92':
+        ('google', '7e85e261552d64a7e297edefede4d347a85a5945292ae0d62bd185c9f24dd7a2'),
+}
+
+# These three archives shipped with the .25 verifier. The offline maintenance
+# kit checks the frozen binaries; it never modifies a candidate to recognize it.
+_R104925_VERIFIER = '5b45aac55b998daec8bd7a0a411e2879e0c3ca2c278b7cca74bfcdfc1532605e'
+_HANDOFF_RELEASES = {
+    'd65761a4390908a75fe747c72df1c14a5c49fc77286f8ab6e6ef96e951a4ee0c':
+        ('standard', '15499a6b8611bd59b3d7a1e2c7803937225ec77c92fdaf8c8701aeb9917a9d2f'),
+    '5cc3984490b8094a230260dea59c0d0402078608e679d1206ddd87f70440efb7':
+        ('google', '21844440049fbe54e987b87612e3932194b9cc7e2da1e51efde0a9a82ba0a5e2'),
+}
+_POINTS_RELEASES = {
+    'c58a94967922068891fe6f5c6c91694a26d3319b516d99a0eb4801b00de594bd':
+        ('standard', '1b832144bf436e5bda84c37df8243bf393a2767cfb63b645932bbe48e0a36baa'),
+    '2ac2ab3222d9d9c84bab480e89665cd9447d496fbc06d3b26f0c973305555ccd':
+        ('google', '3f6be368554f4fe811f7a17742a94444d7c63c65852e35145d3100e9bbed981b'),
+}
+_POINTS_FROM_BULK = 'points-r10.49.25-r10.49.27'
+_POINTS_FROM_HANDOFF = 'points-r10.49.26-r10.49.27'
+
+# .28 changes the submission UI only. It shares .27's server fingerprint,
+# but has a distinct reviewed source manifest and must use this verifier.
+_RECEIPT_TRANSITION = 'receipt-recovery-r10.49.27-r10.49.28'
+_R104928_VERIFIER = 'aa1840f6cd96a70edb96eaf3e1856c94449af514a2a6148937e3f66251c46884'
+_R104929_VERIFIER = '562d72241cd6e2eff18c0826589b0678f6af720a0a266ea1ee76b4445c3dd246'
+_FEEDBACK_TRANSITION = 'feedback-r10.49.29-r10.49.30'
+_FEEDBACK_RELEASES = {
+    '1d24f6cd5fa4735796789388fda3dc7d7ea2a1e55400e82bab9bde32fbae4fa9': (
+        'standard', 'a606aa297ba0d2e33ea3363861947b7e355985250f5f0367082007f7bc2ce5f9'),
+    '74e42c7c2e241ed96a4237269c40c117a05ed25d33389e9d8b880c120cb9bc91': (
+        'google', 'cdf25a061c9a3f901d75589e5b5ddfbdc4987efa1c714e015941c7f5273368d4'),
+}
+_PORTAL_TRANSITION = 'portal-r10.49.28-r10.49.29'
+# The full source manifest (excluding this verifier) and the payload installed
+# by pip must BOTH match. The portal and draft fixes do not change schema 28.
+_PORTAL_RELEASES = {
+    '18e29dc638bb252c1d0aaa70339b5e77fb707e4e40a973952d85e622187d85f7': (
+        'standard', 'cc8a6c1800bfaddbd0c5c7b96b2c871af2cc23c0e58d5b778e65608a39490ea6'),
+    'c61dcd49001bd8e6e65a33b027e41c2ed5e6f5f9fb8e2a8bae690c7404748c2d': (
+        'google', 'e36b1d61411d7fbce8fb98c8b57bce2a7416e98f15a52ec666a217d964e63f37'),
+}
+_RECEIPT_RELEASES = {
+    'c58a94967922068891fe6f5c6c91694a26d3319b516d99a0eb4801b00de594bd':
+        'b29774bd9b2c1646bf9a53e19c46bb35c4d61e6b11688fc3df65b9bd1fcb50fa',
+    '2ac2ab3222d9d9c84bab480e89665cd9447d496fbc06d3b26f0c973305555ccd':
+        'f98ac903d0479904b210a57ad5b1e9c2a60697a76c12880103fcb222cb64fa22',
+}
+
+
+def _guidance_edition(source, payload, *, dashboard=False):
+    try:
+        digest = _fingerprint(payload)
+        if digest in _FEEDBACK_RELEASES:
+            edition, pin = _FEEDBACK_RELEASES[digest]
+            version = 28
+        elif digest in _PORTAL_RELEASES:
+            edition, pin = _PORTAL_RELEASES[digest]
+            version = 28
+        elif digest in _POINTS_RELEASES:
+            edition, pin = _POINTS_RELEASES[digest]
+            version = 28
+        elif digest in _HANDOFF_RELEASES:
+            edition, pin = _HANDOFF_RELEASES[digest]
+            version = 28
+        elif digest in _BULK_RELEASES:
+            edition, pin = _BULK_RELEASES[digest]
+            version = 28
+        elif digest in _COHORT_RELEASES:
+            edition, pin = _COHORT_RELEASES[digest]
+            version = 28
+        elif digest in _DELIVERY_RELEASES:
+            edition, pin = _DELIVERY_RELEASES[digest]
+            version = 28
+        elif digest in _READINESS_RELEASES:
+            edition, pin = _READINESS_RELEASES[digest]
+            version = 28
+        elif digest in _OPENING_RELEASES:
+            edition, pin = _OPENING_RELEASES[digest]
+            version = 28
+        elif digest in _LEARNER_RELEASES:
+            edition, pin = _LEARNER_RELEASES[digest]
+            version = 28
+        elif digest in _WEB_VENDOR_RELEASES:
+            edition, pin = _WEB_VENDOR_RELEASES[digest]
+            version = 28
+        elif digest in _MAINTENANCE_RELEASES:
+            edition, pin = _MAINTENANCE_RELEASES[digest]
+            version = 28
+        elif digest in _FOLLOWUP_RELEASES:
+            edition, pin = _FOLLOWUP_RELEASES[digest]
+            version = 28
+        elif digest in _BATCH_RELEASES:
+            edition, pin = _BATCH_RELEASES[digest]
+            version = 28
+        elif dashboard and digest in _DASHBOARD_RELEASES:
+            edition, pin = _DASHBOARD_RELEASES[digest]
+            version = 28
+        else:
+            edition, version, pin = _GUIDANCE_RELEASES[digest]
+        root = source.resolve(strict=True)
+        files = json.loads(_file(root, '.autograde-source-manifest.json').read_bytes())
+        manifest = _fingerprint(files)
+        seat = guided = receipt = False
+        if version == 28:
+            verifier = 'scripts/deploy/upgrade_compatibility.py'
+            claimed = files.pop(verifier)
+            expected = (_R104912_VERIFIER if dashboard and digest in _GUIDANCE_RELEASES
+                        else _sha(Path(__file__).resolve(strict=True).read_bytes()))
+            if digest in _PORTAL_RELEASES:
+                expected = _R104929_VERIFIER
+            if digest in _BATCH_RELEASES:
+                expected = _R104915_VERIFIER
+            if digest in _MAINTENANCE_RELEASES:
+                expected = _R104918_VERIFIER
+            if digest in _WEB_VENDOR_RELEASES:
+                expected = _R104919_VERIFIER
+            if digest in _LEARNER_RELEASES:
+                expected = _R104920_VERIFIER
+            if digest in _OPENING_RELEASES:
+                expected = _R104921_VERIFIER
+            if digest in _READINESS_RELEASES:
+                expected = _R104922_VERIFIER
+            if digest in _DELIVERY_RELEASES:
+                expected = _R104923_VERIFIER
+            if digest in _COHORT_RELEASES:
+                expected = _R104924_VERIFIER
+            if digest in _POINTS_RELEASES and _fingerprint(files) == _RECEIPT_RELEASES.get(digest):
+                receipt = True
+                expected = _R104928_VERIFIER
+                pin = _RECEIPT_RELEASES[digest]
+            elif digest in _BULK_RELEASES or digest in _HANDOFF_RELEASES or digest in _POINTS_RELEASES:
+                expected = _R104925_VERIFIER
+            if digest in _FOLLOWUP_RELEASES:
+                guided = _fingerprint(files) == _GUIDED_RELEASES.get(digest)
+                if guided:
+                    pin = _GUIDED_RELEASES[digest]
+                    expected = _R104917_VERIFIER
+                else:
+                    expected = _R104916_VERIFIER
+            if dashboard and digest in _SEAT_RELEASES:
+                seat = _fingerprint(files) == _SEAT_RELEASES[digest]
+                if seat:
+                    pin = _SEAT_RELEASES[digest]
+                    expected = _R104914_VERIFIER
+                else:
+                    expected = _R104913_VERIFIER
+            if claimed != expected or _sha(_file(root, verifier).read_bytes()) != expected:
+                raise ValueError
+        if (_fingerprint(files) == pin and (_GUIDANCE_SCHEMA in payload) == (version == 28)
+                and all(_sha(_file(root, name).read_bytes()) == value for name, value in files.items())):
+            return edition, version, seat, guided, receipt, manifest
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, RuntimeError):
+        pass
+    if dashboard:
+        raise ValueError('스키마 28 전환에는 검증한 R10.49.12~R10.49.30 설치본의 원본 파일이 필요합니다.')
+    raise ValueError('스키마 28 전환에는 검증한 R10.49.11과 R10.49.12 설치본의 원본 파일이 필요합니다.')
+
+
+def _guidance_compatibility(source, old, target, new, operation):
+    start, end = _fingerprint(old), _fingerprint(new)
+    feedback = start in _FEEDBACK_RELEASES or end in _FEEDBACK_RELEASES
+    portal = start in _PORTAL_RELEASES or end in _PORTAL_RELEASES
+    points = any(key in _HANDOFF_RELEASES or key in _POINTS_RELEASES for key in (start, end))
+    bulk = start in _BULK_RELEASES or end in _BULK_RELEASES
+    cohort = start in _COHORT_RELEASES or end in _COHORT_RELEASES
+    delivery = start in _DELIVERY_RELEASES or end in _DELIVERY_RELEASES
+    readiness = start in _READINESS_RELEASES or end in _READINESS_RELEASES
+    opening = start in _OPENING_RELEASES or end in _OPENING_RELEASES
+    learner = start in _LEARNER_RELEASES or end in _LEARNER_RELEASES
+    vendor = start in _WEB_VENDOR_RELEASES or end in _WEB_VENDOR_RELEASES
+    maintenance = start in _MAINTENANCE_RELEASES or end in _MAINTENANCE_RELEASES
+    followup = start in _FOLLOWUP_RELEASES or end in _FOLLOWUP_RELEASES
+    batch = start in _BATCH_RELEASES or end in _BATCH_RELEASES
+    later_step = feedback or portal or points or bulk or cohort or delivery or readiness or opening or learner or vendor or maintenance or followup or batch
+    dashboard = later_step or start in _DASHBOARD_RELEASES or end in _DASHBOARD_RELEASES
+    before, prior, was_seat, was_guided, was_receipt, current_pin = _guidance_edition(source, old, dashboard=dashboard)
+    edition, version, seat, guided, receipt, target_pin = _guidance_edition(target, new, dashboard=dashboard)
+    if before != edition:
+        raise ValueError('표준판과 Google 선택판 사이에는 전환할 수 없습니다. 기존과 같은 판을 선택하세요.')
+    if later_step:
+        if feedback:
+            allowed = end in _FEEDBACK_RELEASES and (start in _PORTAL_RELEASES or start == end)
+            transition = _FEEDBACK_TRANSITION
+            path = 'R10.49.29에서 같은 판의 R10.49.30'
+        elif portal:
+            # .27 and .28 have the same wheel. Only .28 passed the previous
+            # portal upgrade, so comparing the server digest is insufficient.
+            allowed = end in _PORTAL_RELEASES and (was_receipt or start == end)
+            transition = _PORTAL_TRANSITION
+            path = 'R10.49.28에서 같은 판의 R10.49.29'
+        elif receipt or was_receipt:
+            allowed = receipt and start == end
+            transition = _RECEIPT_TRANSITION
+            path = 'R10.49.27에서 같은 판의 R10.49.28'
+        elif points:
+            allowed = end in _POINTS_RELEASES and (start == end or start in _BULK_RELEASES or start in _HANDOFF_RELEASES)
+            transition = _POINTS_FROM_BULK if start in _BULK_RELEASES else _POINTS_FROM_HANDOFF
+            path = 'R10.49.25 또는 R10.49.26에서 같은 판의 R10.49.27'
+        elif bulk:
+            allowed = end in _BULK_RELEASES and (start == end or start in _COHORT_RELEASES)
+            transition = _BULK_TRANSITION
+            path = 'R10.49.24에서 같은 판의 R10.49.25'
+        elif cohort:
+            allowed = end in _COHORT_RELEASES and (start == end or start in _DELIVERY_RELEASES)
+            transition = _COHORT_TRANSITION
+            path = 'R10.49.23에서 같은 판의 R10.49.24'
+        elif delivery:
+            allowed = end in _DELIVERY_RELEASES and (start == end or start in _READINESS_RELEASES)
+            transition = _DELIVERY_TRANSITION
+            path = 'R10.49.22에서 같은 판의 R10.49.23'
+        elif readiness:
+            allowed = end in _READINESS_RELEASES and (start == end or start in _OPENING_RELEASES)
+            transition = _READINESS_TRANSITION
+            path = 'R10.49.21에서 같은 판의 R10.49.22'
+        elif opening:
+            allowed = end in _OPENING_RELEASES and (start == end or start in _LEARNER_RELEASES)
+            transition = _OPENING_TRANSITION
+            path = 'R10.49.20에서 같은 판의 R10.49.21'
+        elif learner:
+            allowed = end in _LEARNER_RELEASES and (start == end or start in _WEB_VENDOR_RELEASES)
+            transition = _LEARNER_TRANSITION
+            path = 'R10.49.19에서 같은 판의 R10.49.20'
+        elif vendor:
+            allowed = end in _WEB_VENDOR_RELEASES and (start == end or start in _MAINTENANCE_RELEASES)
+            transition = _WEB_VENDOR_TRANSITION
+            path = 'R10.49.18에서 같은 판의 R10.49.19'
+        elif maintenance:
+            allowed = end in _MAINTENANCE_RELEASES and (start == end or was_guided)
+            transition = _MAINTENANCE_TRANSITION
+            path = 'R10.49.17에서 같은 판의 R10.49.18'
+        elif guided or was_guided:
+            allowed = guided and start == end
+            transition = _GUIDED_TRANSITION
+            path = 'R10.49.16에서 같은 판의 R10.49.17'
+        elif followup:
+            allowed = end in _FOLLOWUP_RELEASES and (start == end or start in _BATCH_RELEASES)
+            transition = _FOLLOWUP_TRANSITION
+            path = 'R10.49.15에서 같은 판의 R10.49.16'
+        else:
+            allowed = end in _BATCH_RELEASES and (start == end or was_seat)
+            transition = _BATCH_TRANSITION
+            path = 'R10.49.14에서 같은 판의 R10.49.15'
+        if operation not in ('upgrade', 'upgrade-plan') or prior != 28 or version != 28 or not allowed:
+            raise ValueError(f'이전 버전 복귀 불가 · {path}로만 전환할 수 있습니다.')
+        result = dict(_FORMATS, platform_schema=28, source_platform_schema=28, edition=edition,
+                      migration_required=False, rollback_supported=False, storage_sha256=start)
+        if current_pin != target_pin:
+            result.update(reviewed_transition=transition, target_sha256=end,
+                          source_manifest_sha256=current_pin, target_manifest_sha256=target_pin)
+        return result
+    if was_seat or seat:
+        if (operation not in ('upgrade', 'upgrade-plan') or not seat or start != end
+                or prior != 28 or version != 28 or start not in _DASHBOARD_RELEASES):
+            raise ValueError('이전 버전 복귀 불가 · R10.49.13에서 같은 판의 R10.49.14로만 전환할 수 있습니다.')
+        result = dict(_FORMATS, platform_schema=28, source_platform_schema=28, edition=edition,
+                      migration_required=False, rollback_supported=False, storage_sha256=start)
+        if not was_seat:
+            result.update(reviewed_transition=_SEAT_TRANSITION, target_sha256=end,
+                          source_manifest_sha256=current_pin, target_manifest_sha256=target_pin)
+        return result
+    if dashboard:
+        if prior != 28:
+            raise ValueError('먼저 같은 판의 R10.49.12 갱신 도구로 전환하고 최초 기동과 스키마 28 이전을 확인하세요.')
+        if (operation not in ('upgrade', 'upgrade-plan') or end not in _DASHBOARD_RELEASES
+                or (start != end and start in _DASHBOARD_RELEASES)):
+            raise ValueError('이전 버전 복귀 불가 · R10.49.12에서 같은 판의 R10.49.13으로만 전환할 수 있습니다.')
+        result = dict(_FORMATS, platform_schema=28, source_platform_schema=28, edition=edition,
+                      migration_required=False, rollback_supported=False, storage_sha256=start)
+        if start != end:
+            result.update(reviewed_transition=_DASHBOARD_TRANSITION, target_sha256=end)
+        return result
+    if operation not in ('upgrade', 'upgrade-plan') or version != 28 or (prior == 28 and new != old):
+        raise ValueError('이전 버전 복귀 불가 · ' + _GUIDANCE_NOTICE)
+    result = dict(_FORMATS, platform_schema=28, source_platform_schema=prior, edition=edition,
+                  migration_required=prior == 27, rollback_supported=False, storage_sha256=_fingerprint(old))
+    if prior == 27:
+        result.update(reviewed_transition=_GUIDANCE_TRANSITION, target_sha256=_fingerprint(new),
+                      migration_time='first-start', migration_notice=_GUIDANCE_NOTICE)
+    return result
+
+
+def check_compatibility(current_source: Path, candidate_source: Path, operation='upgrade') -> dict:
     """Return release format evidence, not a claim about actual school DB contents."""
     try:
         old, new = _inspect(current_source), _inspect(candidate_source)
     except (OSError, RuntimeError, zipfile.BadZipFile, EOFError, zlib.error):
         raise ValueError('두 설치본과 서버 wheel의 무결성을 확인하세요.') from None
+    if _GUIDANCE_SCHEMA in old or _GUIDANCE_SCHEMA in new:
+        return _guidance_compatibility(current_source, old, candidate_source, new, operation)
     fingerprints = frozenset((_fingerprint(old), _fingerprint(new)))
+    case_edition = None
+    lesson = None
+    if fingerprints & _LESSON_RELEASES.keys():
+        if not fingerprints.issubset(_LESSON_RELEASES):
+            raise ValueError('R10.49.7 갱신은 같은 판의 R10.49.6 원본에서만 지원합니다. '
+                             'R10.49.3은 예약 과제 공개 정책이 달라 직접 전환할 수 없습니다.')
+        case_edition, prior = _lesson_release(current_source, old)
+        edition, target = _lesson_release(candidate_source, new)
+        if edition != case_edition:
+            raise ValueError('표준판과 Google 선택판 사이에는 전환할 수 없습니다. 기존과 같은 판을 선택하세요.')
+        if old != new:
+            if {prior, target} != {6, 7}:
+                raise ValueError('검증되지 않은 R10.49 버전 조합입니다.')
+            if target < prior and operation not in ('rollback-plan', 'rollback'):
+                raise ValueError('이전 버전 복귀는 보관한 설치본으로 rollback-plan 및 rollback을 사용하세요.')
+            if target > prior and operation not in ('upgrade-plan', 'upgrade'):
+                raise ValueError('새 버전은 원본 설치본으로 upgrade-plan 및 upgrade를 사용하세요.')
+            lesson = 'python-live-room-r10.49.6-r10.49.7'
+    elif fingerprints & _CASE_RELEASES.keys():
+        if not fingerprints.issubset(_CASE_RELEASES):
+            raise ValueError('R10.49.2와 R10.49.3의 같은 판끼리만 갱신·복귀를 시험할 수 있습니다.')
+        case_edition = _case_edition(current_source, old)
+        if case_edition != _case_edition(candidate_source, new):
+            raise ValueError('표준판과 Google 선택판 사이에는 전환할 수 없습니다. 기존과 같은 판을 선택하세요.')
     transition = {_PREVIEW_PAIR: 'python-preview-r5-r8.1',
                   _PUBLIC_CHECK_PAIR: 'public-tls-r8.2-r8.3',
                   _RESTORE_REVIEW_PAIR: 'restore-review-r8.3-r8.4',
@@ -421,6 +963,12 @@ def check_compatibility(current_source: Path, candidate_source: Path) -> dict:
                   _GUIDANCE_PAIR: 'practice-guidance-r10.45-r10.46',
                   _GRADE_CONTINUITY_PAIR: 'grade-continuity-r10.46-r10.47',
                   _GRADING_BUDGET_PAIR: 'grading-budget-r10.47-r10.48'}.get(fingerprints)
+    if lesson:
+        transition = lesson
+    elif case_edition and old != new:
+        if (_CASE_REVIEW in old) == (_CASE_REVIEW in new):
+            raise ValueError('Python 출제 점검 도구가 포함된 버전을 확인하세요.')
+        transition = _CASE_TRANSITION
     if fingerprints in (_DRAFT_PAIR, _DRAIN_PAIR, _STUDIO_PAIR, _SEMESTER_CHECK_PAIR,
                         _RECEIPT_RECOVERY_PAIR, _RESUME_PRACTICE_PAIR, _CAFE_PAIR, _TRANSFER_PAIR, _SCHEDULE_PAIR,
                         _GUIDANCE_PAIR, _GRADE_CONTINUITY_PAIR, _GRADING_BUDGET_PAIR):
@@ -480,11 +1028,18 @@ def check_compatibility(current_source: Path, candidate_source: Path) -> dict:
         declarations = {key: payload.get(key) for key in _DECLARATIONS}
         if _fingerprint(declarations) not in (_R4_DECLARATIONS, _R84_DECLARATIONS, _R89_DECLARATIONS,
                                              _R95_DECLARATIONS, _R1023_DECLARATIONS, _R1027_DECLARATIONS,
-                                             _R1030_DECLARATIONS, _REVIEW_DECLARATIONS):
+                                             _R1030_DECLARATIONS, _REVIEW_DECLARATIONS, _R1049_DECLARATIONS):
             raise ValueError('검증된 기관 설치본의 저장 형식 선언과 일치하지 않습니다.')
     evidence = {**_FORMATS, 'migration_required': False, 'storage_sha256': _fingerprint(old)}
     if old != new:
         evidence.update(reviewed_transition=transition, target_sha256=_fingerprint(new))
+    if case_edition:
+        evidence['edition'] = case_edition
+        if transition == _CASE_TRANSITION and _CASE_REVIEW not in new:
+            evidence['semester_rollback_notice'] = (
+                'R10.49.2에서는 입력 충돌·소수 배점 검증과 학기 정산 배점 차이 안내가 제한됩니다. '
+                '기존 제출과 점수는 유지됩니다. 복귀 후 새 과제 공개와 성적 정산 전에 '
+                '중복 입력, 오답 기대 점수와 제출 당시 만점을 직접 대조하세요.')
     if fingerprints in (_CLASSROOM_PROXY_PAIR, _CLASSROOM_START_PAIR, _WEB_CLASS_PAIR, _SEMESTER_CHECK_PAIR, _TRANSFER_PAIR):
         evidence.update(proxy_policy='manual-review-required')
     if fingerprints == _SCHEDULE_PAIR and _fingerprint(new) == _R1043_SERVER:

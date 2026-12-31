@@ -1,0 +1,43 @@
+{
+  "a4_pages": {
+    "blocked": 1,
+    "course": 1,
+    "graded": 1,
+    "published": 1,
+    "site": 2
+  },
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "horizontal_overflow": false,
+  "installations": 0,
+  "keyboard_navigation": true,
+  "layouts": 80,
+  "minimum_contrast": 5.88,
+  "offline": true,
+  "passed": true,
+  "print_layout": true,
+  "production_approved": false,
+  "report_sha256": {
+    "blocked": "bbbbb07508e0446711b6864412bc36b2a1e9e3d0875603aa6c4aaf1135c99c77",
+    "course": "8a155e0645addfe3edc7be9f1e3acb906ac4a3160408fa80aebca295466d9262",
+    "graded": "f16afaf8c601428582f449c8ddea43fa6921dcd690675af34cfeccccd35e8b3c",
+    "published": "b92fb313a65e5c88c2a11682143d8a8ef787add6943e183f8626f80de87edfd9",
+    "site": "22526f941081be1ffb721c2556a8e8ef38dee1e7462d3a6fd43007d2d7099339"
+  },
+  "synthetic": true,
+  "temporary_removed": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    360,
+    390,
+    512,
+    600,
+    800,
+    1024,
+    1366
+  ]
+}

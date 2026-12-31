@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-@style@'; base-uri 'none'; form-action 'none'">
+<title>Autograde · Python 수업 시연</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f8fa;--paper:#fff;--text:#132434;--hint:#4d6172;--border:#d3dfe6;--green:#006754;--bar:#d0e3ea;--wash:#e9f4ef;--accent:#106a5f}
+@media(prefers-color-scheme:dark){:root{--bg:#0c171d;--paper:#13232f;--text:#eff8ff;--hint:#bbccd6;--border:#394d5b;--green:#84e8c6;--bar:#435e71;--wash:#1d3936;--accent:#70ddbf}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1060px;margin:auto;padding:0 30px 3rem}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid var(--border)}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.04em}
+.brand b{display:inline-block;text-align:center;color:var(--paper);background:var(--green);width:34px;border-radius:9px;margin-right:10px}
+small,p,summary{color:var(--hint)}small{font-size:14px}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,4.8vw,48px);line-height:1.24;letter-spacing:-.055em;margin:36px 0 12px}
+h2{font-size:clamp(21px,2.3vw,25px);line-height:1.36;letter-spacing:-.035em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:28px 0 16px}
+article,details{background:var(--paper);border:1px solid var(--border);border-radius:16px}
+article{padding:26px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.kicker{color:var(--green);font-weight:700;letter-spacing:.03em;font-size:14px}
+.example{display:flex;flex-direction:column;justify-content:center;gap:8px;align-self:stretch;min-height:132px;padding:18px;background:var(--bg);border-radius:10px;margin-top:auto}
+.example .row{font-variant-numeric:tabular-nums;font-size:15px}
+article+article .row{display:grid;grid-template-columns:auto 1fr 6.2em}article+article .row>:last-child{text-align:right}.track{height:9px;border-radius:2px;background:var(--border);flex:1;min-width:18px}
+.track:before{content:"";display:block;width:60%;height:100%;background:var(--hint);border-radius:2px}
+.best .track:before{width:100%;background:var(--accent)}
+.best,.example strong{color:var(--green)}
+a{color:var(--green);font-weight:650;display:inline-block;padding:10px 0;text-underline-offset:4px}
+.go{width:100%;text-align:center;background:var(--green);color:var(--paper);padding:13px 8px;text-decoration:none;border-radius:9px}
+article+article .go{background:var(--wash);color:var(--green)}
+a:hover{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:4px}
+summary{padding:15px 20px;cursor:pointer;font-weight:650;color:var(--text)}
+details+details{margin-top:10px}details div{padding:0 20px 12px}details p+p{margin-top:10px}code{font-size:.94em;white-space:normal;color:var(--text)}noscript p{margin-top:1em;font-weight:650;color:var(--text)}
+footer{padding-top:18px}
+@media(max-width:720px){main{padding:0 16px 30px}header{padding:15px 0}.grid{grid-template-columns:1fr}article{padding:18px}header small{font-size:13px;text-align:right}.brand{font-size:18px}.brand b{width:29px;margin-right:7px}.example{padding:14px}.row{gap:8px}h1{margin-top:26px}}
+</style>
+<main>
+<header><span class="brand"><b aria-hidden="true">A</b>Autograde</span><small>Python 기초 수업 · @audience@</small></header>
+<h1>한 줄을 고치면 점수가 어떻게 바뀔까요?</h1>
+<p>자전거 대여료 문제로 학생의 오답 수정과 교수자의 성적 확인을 차례로 살펴보세요. 압축을 모두 풀고 Chrome에서 실행하세요. @tabs@</p>
+<noscript><p>이 브라우저에서 JavaScript 실행이 꺼져 있습니다. 아래 ‘코드와 점수를 글로 비교하기’에서 같은 예제를 확인하세요.</p></noscript>
+<div class="grid">
+<article>
+<span class="kicker">01　학생 실습 · 약 3분</span>
+<h2>31분을 빌렸는데 왜 0원일까요?</h2>
+<p>처음 30분은 무료입니다. 이후 10분 단위로 올림해 구간마다 500원씩 받습니다. 코드를 고치고 공개 예제 3개를 실행해 보세요.</p>
+<div class="example" aria-label="수정 전 실행 결과">
+<div class="row"><span>30분 대여</span><span>0원</span></div>
+<div class="row"><b>31분 대여</b><strong>0원 → 500원이 정답</strong></div>
+<div class="row"><span>50분 대여</span><span>1,000원</span></div>
+</div>
+<a class="go" target="_blank" rel="noopener" href="practice.html">Python 실습 열기 ↗</a>
+</article>
+<article>
+<span class="kicker">02　교수자 정산 · 약 2분</span>
+<h2>어느 제출본을 성적에 반영할까요?</h2>
+<p>모의 학생이 세 번 제출했습니다. 최신 제출과 공개 최고점을 번갈아 선택해 점수와 코드가 어떻게 달라지는지 확인하세요.</p>
+<div class="example" aria-label="모의 학생의 제출 이력">
+<div class="row"><span>1차</span><span class="track"></span><span>60점</span></div>
+<div class="row best"><b>2차</b><span class="track"></span><b>100점 · 최고</b></div>
+<div class="row"><span>3차</span><span class="track"></span><span>60점 · 최신</span></div>
+</div>
+<a class="go" target="_blank" rel="noopener" href="scores.html">점수와 제출본 비교하기 ↗</a>
+</article>
+</div>
+@studio@<details><summary>코드와 점수를 글로 비교하기</summary><div>
+<p>31분에서 무료 30분을 빼면 1분입니다. <code>extra_minutes // 10</code>은 몫만 계산해 0이 됩니다. 이때 <code>(extra_minutes + 9) // 10</code>으로 바꾸면 1구간인 500원이 됩니다.</p>
+<p>실습의 <b>코드 실습 → 예제 실행</b>에서 이 줄을 수정하면 통과한 예제가 2개에서 3개로 늘어납니다. 점수 기록에 나온 버전 2는 나머지가 있을 때 1구간을 더하는 방법으로 같은 문제를 풀었습니다.</p>
+<p>성적을 최신 제출로 정산하면 3차 60점, 공개 최고점으로 정산하면 2차 100점입니다. 학생이 다음 시간에 이어서 수정하는 답안은 어느 쪽이든 가장 최근의 3차 제출본입니다.</p>
+</div></details>
+<details><summary>화면이 열리지 않거나 실행이 멈출 때</summary><div>
+<p><b>파일을 찾을 수 없음</b>이 보이면 ZIP 전체를 새 폴더에 푸세요. START.html, practice.html, scores.html을 같은 폴더에 두고 START.html을 다시 여세요.</p>
+<p>JavaScript가 꺼져 있거나 실습 화면이 비어 있으면 Chrome에서 파일을 직접 열어 보세요. 학교 보안 설정은 그대로 두고, 실행이 어려울 때는 위의 <b>코드와 점수를 글로 비교하기</b>로 진행하세요.</p>
+</div></details>
+<footer><small>인터넷 없이 사용할 수 있습니다. 코드는 브라우저에서 실행되며 새로고침하면 사라집니다. 성적과 이력은 모의 수업에서 미리 채점한 기록입니다. 실제 학생 정보는 입력하지 마세요.</small></footer>
+</main>
+</html>

@@ -1,0 +1,81 @@
+{
+  "after_free_bytes": 414371627008,
+  "before_free_bytes": 413525655552,
+  "files": [
+    {
+      "bytes": 114864618,
+      "copy": "build/python-professor-check/roll17/release/Autograde-Python-Institution-R10.49.17.zip",
+      "delivery": "Autograde-Python-Classroom-R10.49.17/operations/Autograde-Python-Institution-R10.49.17.zip",
+      "files_verified": 24,
+      "sha256": "99da77a19a9dd241ef174596b011587aec7e2e6cc939ca5ab0e9e20d22f6d62b",
+      "status": "removed"
+    },
+    {
+      "bytes": 114634249,
+      "copy": "build/python-professor-check/ready-lesson/Autograde-Python-Institution-R10.49.10.zip",
+      "delivery": "Autograde-Python-R10.49.10/operations/Autograde-Python-Institution-R10.49.10.zip",
+      "files_verified": 37,
+      "sha256": "53d49d48e144152ac10e82009f1185119951eaf1ef35dfb3d5a3b22b594c6fef",
+      "status": "removed"
+    },
+    {
+      "bytes": 114634249,
+      "copy": "build/python-professor-check/ready-lesson/inputs/Autograde-Python-Institution-R10.49.10.zip",
+      "delivery": "Autograde-Python-R10.49.10/operations/Autograde-Python-Institution-R10.49.10.zip",
+      "files_verified": 37,
+      "sha256": "53d49d48e144152ac10e82009f1185119951eaf1ef35dfb3d5a3b22b594c6fef",
+      "status": "removed"
+    },
+    {
+      "bytes": 114639202,
+      "copy": "build/python-professor-check/outage/delivery/Autograde-Python-Institution-R10.49.11.zip",
+      "delivery": "Autograde-Python-R10.49.11/operations/Autograde-Python-Institution-R10.49.11.zip",
+      "files_verified": 38,
+      "sha256": "72b8c04a1135c7e122524ac5a122ee4ea4cd3c5ff995943a43e38158450d6ea7",
+      "status": "removed"
+    },
+    {
+      "bytes": 116018267,
+      "copy": "build/python-professor-check/roll19/setup/Autograde-Python-Setup-R10.49.19.zip",
+      "delivery": "Autograde-Python-R10.49.19/operations/Autograde-Python-Setup-R10.49.19.zip",
+      "files_verified": 26,
+      "sha256": "4deab7cd2d53f471616a2652fea6b0f3c20e7b05889a404cbc3b666270c57763",
+      "status": "removed"
+    },
+    {
+      "bytes": 114627544,
+      "copy": "build/python-professor-check/term-field-check/Autograde-Python-Institution-R10.49.9.zip",
+      "delivery": "Autograde-Python-R10.49.9/operations/Autograde-Python-Institution-R10.49.9.zip",
+      "files_verified": 32,
+      "sha256": "93d243954398bb6efc8c25dc903555f86953d76b84287d9dd5d97ea926acc367",
+      "status": "removed"
+    },
+    {
+      "bytes": 114627544,
+      "copy": "build/python-professor-check/term-field-check/recheck/Autograde-Python-Institution-R10.49.9.zip",
+      "delivery": "Autograde-Python-R10.49.9/operations/Autograde-Python-Institution-R10.49.9.zip",
+      "files_verified": 32,
+      "sha256": "93d243954398bb6efc8c25dc903555f86953d76b84287d9dd5d97ea926acc367",
+      "status": "removed"
+    },
+    {
+      "bytes": 175231878,
+      "copy": "build/python-professor-check/live492.MYHpvP/Autograde-Python-Classroom-Setup-10.49.2-arm64.zip",
+      "delivery": "python-classroom-mac-1049-2/Autograde-Python-Classroom-Setup-10.49.2-arm64.zip",
+      "files_verified": 27,
+      "sha256": "dc4af797609e215212506bd5cde57762015ab9ebbc460322c2c45a6da7eb4452",
+      "status": "removed"
+    },
+    {
+      "bytes": 208099642,
+      "copy": "build/python-professor-check/package.NQ3HNT/mac/Autograde-Python-Setup-10.49.0-arm64.zip",
+      "delivery": "python-professor-delivery/mac/Autograde-Python-Setup-10.49.0-arm64.zip",
+      "files_verified": 16,
+      "sha256": "25393d30ccac014f2ddaf12b1800949f6e803bf24d3535bca02b1aed04c62da7",
+      "status": "removed"
+    }
+  ],
+  "intermediate_bytes": 1187377193,
+  "production_approved": false,
+  "synthetic": true
+}

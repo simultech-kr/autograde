@@ -1,0 +1,49 @@
+{
+  "bytes": 1123268,
+  "distinct_packages_without_direct_notice": 9,
+  "full_sbom": false,
+  "installed_environment_checked": false,
+  "license_review_complete": false,
+  "production_approved": false,
+  "profiles": {
+    "google-macos-arm64": {
+      "bom_sha256": "27a68dcaeb9da80be95a71d793d1943595357ef6976baf48cc9865474ec5f94b",
+      "report_sha256": "131c2c8a1f2c58ca4b73efaf5877bac3c74ad5ec6e280e9baa468b868165a943",
+      "text_count": 184
+    },
+    "google-ubuntu-amd64": {
+      "bom_sha256": "44e81ca0a66a141fa3476e05c656bf87be137b91a2db9b162542a2c780cc3233",
+      "report_sha256": "d921db26593f59bdc0c20a35ec6fcb99199b31a2f8f76cb576b960edde230d87",
+      "text_count": 184
+    },
+    "google-ubuntu-arm64": {
+      "bom_sha256": "035d819940fc5335f30d01c3900387d19c2b6d81dae6c9314342c28223ce9ff9",
+      "report_sha256": "aa5cd7ae1c97bee0baee5a1c251ec8afb6d9102b1d38f6d754d1bfba1dacc223",
+      "text_count": 180
+    },
+    "standard-macos-arm64": {
+      "bom_sha256": "96315764c76f7a562a5184b77d4a88737017a904e4593955dd21cf74506c5dc4",
+      "report_sha256": "610d80a8345952d9ffbdd4ec949c45b012efc28bfc7b0dadad2e8667ea429cc3",
+      "text_count": 177
+    },
+    "standard-ubuntu-amd64": {
+      "bom_sha256": "71abd40ea5af31fc6dc162d6aca721b9d6b8154d8b34fd5fc125486a0113b41f",
+      "report_sha256": "702200c2440205b3c83e51ee25c74146312c846f9f9d8633830046160be99ca1",
+      "text_count": 177
+    },
+    "standard-ubuntu-arm64": {
+      "bom_sha256": "13b48aee1a9a8aa9f6a68da79ebe9dea5f08207824a40fb3ef2947bab9b5900d",
+      "report_sha256": "b20745ba096b4764b1d84fbde3a604af306550041b46cc57658384e52eb4f36d",
+      "text_count": 173
+    }
+  },
+  "redistribution_approved": false,
+  "release": "3d1ca87cd4ba",
+  "reviewed_inputs_sha256": "21c30a85000ed3b314fd633a4da737122834d5056dac142bd5282c086441b5c8",
+  "sha256": "c1e9a207122ee2cde11600964933f45ee056280c8d9a9c0e468c81303cecab6d",
+  "unique_texts": 186,
+  "verified": true,
+  "without_supplement": [
+    "client-only"
+  ]
+}

@@ -65,8 +65,10 @@ def classroom_tls(isolated_image, isolated_runtime, request, faculty):
         pytest.skip("Requires --classroom-nginx and a production build of web/")
     transport = request.config.getoption("--classroom-http-server")
     workers = request.config.getoption("--classroom-workers")
+    rubric_language = getattr(request, "param", None)
     proxy = ClassroomHTTPS(isolated_image, nginx, request.config.getoption("--classroom-next"),
-                           http_server=transport, worker_count=workers)
+                           http_server=transport, worker_count=workers, rubrics=rubric_language is not None,
+                           languages=("c", "cpp") if rubric_language in ("c", "cpp") else ("python",))
     demo = runpy.run_path(str(ROOT / "scripts/demo_python_class.py"))
     identities, owner, teacher = faculty
     if transport == "uvicorn-asgi":

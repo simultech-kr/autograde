@@ -1,0 +1,19 @@
+{
+  "cases": [
+    "wrong-release",
+    "changed-zip",
+    "symlink-zip",
+    "silent-install",
+    "missing-output",
+    "existing-result",
+    "macos-incompatible",
+    "run-on-macos",
+    "report-not-found"
+  ],
+  "kit_sha256": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 10530357,
+  "tests": 9
+}

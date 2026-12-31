@@ -1,0 +1,15 @@
+{
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "images": {
+    "intake-1366.png": "01f16204fbf65b4f7c05373af3155d798d08ba6a6f98b303d66f58799aae0273",
+    "intake-390.png": "b8b3e0cce76b5720bee297efb3f3cb855bad3de479a96b69f96ba4333424c3ab"
+  },
+  "javascript": false,
+  "keyboard": true,
+  "layouts": 64,
+  "passed": true,
+  "print_selection": true,
+  "production_approved": false,
+  "sha256sums": "7cb1de9606099bc9b86343baf8fc42642197a0ecebe91878e92d3e59238f8cfb"
+}

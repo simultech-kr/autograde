@@ -1,0 +1,18 @@
+{
+  "modules": [
+    "deadlines_release",
+    "deadlines_guide",
+    "deadlines_update",
+    "deadlines_recovery",
+    "upgrade_schema",
+    "deadline_lifecycle",
+    "portal_student_deadlines",
+    "operations_history_update"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 191,
+  "updater_sha256": "913257b525d742f64c3808f584e9bd81b3338cc5c0ca8d20bc6cffbdbd7bb6e6"
+}

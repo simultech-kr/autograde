@@ -46,6 +46,57 @@ def details(sessions, sid, *, course=COURSE, expected=200):
     return pages, payload
 
 
+def test_same_title_context_stays_with_public_attempts_across_limits_and_visibility_changes(portal, tmp_path):
+    from autograde.assignment_choice import due_label
+    from autograde.student_portal_data import submission_overview
+
+    web, api, services, _, _ = portal
+    state = services[COURSE].state
+    first = make_result(portal, tmp_path)
+    token = connect(api, claim(web, COURSE))[1]['access_token']
+    pending = submit(portal, tmp_path, number=2, token=token)
+    target = 'asn_' + COURSE
+    source = state.get_bundle_assignment(target)
+    fields = ('course_key', 'starter_path', 'starter_digest', 'starter_size_bytes', 'assessment_path',
+              'assessment_digest', 'runner_image', 'rubric_version', 'max_score', 'opens_at', 'due_at')
+    state.register_bundle_assignment_release(assignment_id='other_lab', assignment_key='other_lab',
+        title=source.title, release_id='v1', result_policy='immediate', ready=True,
+        **{field: getattr(source, field) for field in fields})
+    expected = f'과제 01 · {due_label(source.due_at)}'
+    label = f'과제 01 · {source.title} · {due_label(source.due_at)}'
+    credential = state.get_student_password_credential(student_key=KEY, course_key=COURSE)
+    limited = submission_overview(state, credential, limit=1)
+    assert limited['assignments'][0]['assignment_id'] == 'other_lab'
+    assert limited['latest'][0]['title_context'] == limited['history'][0]['title_context'] == expected
+    focused = submission_overview(state, credential, assignment_id=target)
+    assert focused['assignments'][0]['title_context'] == expected
+    assert focused['latest'][0]['submission_id'] == pending
+    assert focused['latest'][0]['score'] is None and focused['latest'][0]['previous_best_id'] == first
+    assert [row['title_context'] for row in focused['history']] == [expected, expected]
+    sessions = readers(web)
+    browser, classic = sessions
+    assert own(browser)['overview']['latest'][0]['title_context'] == expected
+    home = check(classic(f'/courses/{COURSE}/portal'), 200, 'text/html')
+    assert label in home and f'과제 02 · {source.title}' in home
+    results = check(classic(f'/courses/{COURSE}/results'), 200, 'text/html')
+    assert results.count(f'<h3>{label}</h3>') == 4  # summary, latest, two attempts
+    pages, _ = details(sessions, first)
+    assert all(label in page and 'other_lab' not in page for page in pages)
+
+    # Archived and scheduled siblings must not even change the visible result's label.
+    with state._write() as db:
+        db.execute("UPDATE bundle_assignment_releases SET active=0, ready=0 WHERE assignment_id='other_lab'")
+    state.register_bundle_assignment_release(assignment_id='future_lab', assignment_key='future_lab',
+        title=source.title, release_id='v1', result_policy='immediate', ready=True,
+        opens_at=datetime.now(timezone.utc) + timedelta(hours=1),
+        **{field: getattr(source, field) for field in fields if field != 'opens_at'})
+    overview = own(browser)['overview']
+    for group in ('assignments', 'latest', 'history'):
+        assert all('title_context' not in row for row in overview[group])
+    pages, _ = details(sessions, first)
+    assert all('과제 01 · ' not in page and '과제 구분' not in page for page in pages)
+
+
 def test_history_links_match_each_attempt_even_while_the_resubmission_is_pending(portal, tmp_path):
     web, api, _, _, _ = portal
     first = make_result(portal, tmp_path)
@@ -104,6 +155,26 @@ def test_score_only_never_reads_or_releases_rubric_even_when_storage_is_broken(p
         assert public['result']['rubric'] == {} and public['result']['diagnostics'] == []
 
 
+@pytest.mark.parametrize('policy', ('manual', 'after_deadline', 'immediate', 'score_only'))
+def test_publication_wait_discloses_only_a_current_hold(portal, tmp_path, monkeypatch, policy):
+    import autograde.student_portal_data as projection
+
+    sid = make_result(portal, tmp_path, policy=policy, published=False)
+    sessions = readers(portal[0])
+    details(sessions, sid, expected=404)
+    initial = own(sessions[0])['overview']
+    for row in (initial['latest'][0], initial['history'][0]):
+        assert row['submission_id'] == sid and row['state'] == 'graded'
+        assert row.get('publication_wait') == (policy if policy in ('manual', 'after_deadline') else None)
+        assert row['score'] is row['max_score'] is row['published_at'] is row['feedback_policy'] is None
+    if policy == 'after_deadline':
+        state = portal[2][COURSE].state
+        due = state.get_bundle_assignment('asn_workbench_after_deadline').due_at
+        monkeypatch.setattr(projection, 'utc_iso', lambda: due)
+        after = own(sessions[0])['overview']['latest'][0]
+        assert 'publication_wait' not in after and after['score'] is None
+
+
 def test_explicit_publication_and_html_escaping(portal, tmp_path):
     sid = make_result(portal, tmp_path, policy='manual', published=False)
     state = portal[2][COURSE].state
@@ -114,6 +185,7 @@ def test_explicit_publication_and_html_escaping(portal, tmp_path):
                    (json.dumps({'output': {'title': 'Output', 'feedback': '<b>comment</b> & spaces'}}), sid))
     state.publish_bundle_result(sid)
     pages, payload = details(sessions, sid)
+    assert 'publication_wait' not in own(sessions[0])['overview']['history'][0]
     assert payload['result']['result']['rubric']['output']['feedback'] == '<b>comment</b> & spaces'
     for page in pages:
         assert '<b>comment</b>' not in page and '&lt;b&gt;comment&lt;/b&gt; &amp; spaces' in page

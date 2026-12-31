@@ -173,10 +173,19 @@ def test_no_setup_offer_or_dangling_link_outside_active_window(publish, settings
     for path in (DETAIL, BASE + "/drafts/" + draft):
         response = web.request("GET", path, {}, cookies)
         assert response.status == 200
+        assert 'data-testid="browser-setup"' not in response.body
+        assert 'data-testid="browser-reservation"' not in response.body
+        if settings.get("opens_at"):
+            # A missing lab blocks scheduling, but a teacher can prepare the IDE announcement.
+            assert "수령 시작 2099-01-01 09:00 KST" in handoff(response.body)
+            if path == DETAIL:
+                assert "실습실 설치 여부" in response.body and 'href="#offline-practice"' in setup(response.body)
+            else:
+                assert 'data-testid="browser-setup-link"' in response.body
+            continue
         assert 'id="browser-setup"' not in response.body
         assert 'data-handoff-setup' not in response.body
         assert 'data-testid="browser-setup-link"' not in response.body
-        assert 'data-testid="browser-setup"' not in response.body
 
 
 @pytest.mark.parametrize("extra", ["", "x"])
@@ -216,3 +225,46 @@ def test_large_starter_warns_without_revoking_any_delivery_option(publish, monke
         assert "준비 완료" not in setup(ready)
     else:
         assert "준비 완료 · 2/2" in setup(ready)
+
+
+def test_catalog_shows_current_student_options_and_preserves_list_context(published, monkeypatch):
+    admin, store = published
+    web, session, cookies = site(admin, store)
+    params = {"q": "수업", "visibility": "open"}
+    url = DETAIL + "?q=%EC%88%98%EC%97%85&visibility=open&page=1#browser-setup"
+
+    def catalog(label, *, read_only=False):
+        # No per-row starter ZIP load, teacher source read, or nested POST form.
+        with monkeypatch.context() as context:
+            context.setattr(python_lab_browser, "availability_details",
+                            lambda *_: pytest.fail("Catalog must not load assignment bundles"))
+            if read_only:
+                web.principal = SimpleNamespace(read_only=True)
+                _, page = web._assignment_list(web.courses.get_course(COURSE), params, session)
+                web.principal = None
+            else:
+                response = web.request("GET", BASE + "/assignments", params, cookies)
+                assert response.status == 200
+                page = response.body
+        link, = re.findall(r'<a [^>]*data-testid="catalog-browser-setup".*?</a>', page)
+        assert f'href="{url}"' in unescape(link)
+        assert f"<strong>{label}</strong>" in link
+        assert ("실습 상태 확인" if read_only else "실습 설정") in link
+        assert 'data-testid="browser-setup"' not in page
+        assert all(private not in page for private in ["hidden-answer", "PRIVATE SOLUTION", "SECRET"])
+
+    catalog("IDE 제출만 가능")
+    permission(published)
+    catalog("연습 ZIP · 제출은 IDE만")
+    before = web.request("GET", DETAIL, params, cookies).body
+    inputs = fields(before)
+    assert web.request("POST", TARGET, inputs, cookies, ORIGIN).status == 303
+    catalog("브라우저 실습·제출 · IDE")
+    catalog("브라우저 실습·제출 · IDE", read_only=True)
+    (admin.paths.root / "python-lab" / python_lab_browser.PAGE).unlink()
+    catalog("웹 파일 제출 · IDE")
+    revision, _, _ = python_web_policy.status(admin, COURSE, RELEASE)
+    python_web_policy.change(admin, COURSE, RELEASE, dict(revision=revision, state="off"))
+    catalog("IDE 제출만 가능")
+    admin.hide_release(COURSE, RELEASE)
+    assert 'data-testid="catalog-browser-setup"' not in web.request("GET", BASE + "/assignments", {}, cookies).body

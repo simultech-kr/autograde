@@ -1,0 +1,11 @@
+{
+  "modules": [
+    "interruptions_records",
+    "rehearsal_records"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 72
+}

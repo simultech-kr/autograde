@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'sha256-@@STYLE@@'; script-src 'sha256-@@SCRIPT@@'">
+<title>수업 준비 점검 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fa;--paper:#fff;--ink:#17253b;--muted:#50627a;--line:#d5dde8;--brand:#174ec5;--on:#fff;--band:#e8efff;--bad:#962621;--warn:#835306;--good:#09684f;--badbg:#ffefec;--warnbg:#fff4d6;--goodbg:#e4f6ee}
+@media(prefers-color-scheme:dark){:root{--bg:#101722;--paper:#192536;--ink:#f3f6fb;--muted:#bfcee0;--line:#3e526b;--brand:#a8cbff;--on:#0d2447;--band:#203a60;--bad:#ffb5ad;--warn:#ffce7e;--good:#83e5c4;--badbg:#472724;--warnbg:#41351e;--goodbg:#173e33}}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,footer,.bar{max-width:1080px;width:92%;margin:auto}header{background:var(--paper);border-bottom:1px solid var(--line)}
+.bar,.actions,.line,summary,.head{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.bar{min-height:68px;font-size:.91rem;color:var(--muted)}.bar strong{font-size:1.12rem;color:var(--brand);letter-spacing:-.03em}.bar strong:before{content:"";display:inline-block;width:14px;height:14px;background:currentColor;margin-right:9px;border-radius:3px}
+h1,h2,p,h3{margin:0}h1{font-size:clamp(1.8rem,4vw,2.4rem);letter-spacing:-.04em;margin:32px 0 3px}h2{font-size:1.24rem;letter-spacing:-.02em}
+p,small,footer{color:var(--muted)}small{font-size:.9rem}button,.file{min-height:44px;cursor:pointer;padding:9px 15px;font:inherit;font-weight:650;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:7px}
+.file{background:var(--brand);color:var(--on);border-color:var(--brand);position:relative;overflow:hidden}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--brand);vertical-align:middle;margin-right:7px}label{cursor:pointer}
+button:hover,summary:hover,.file:hover{box-shadow:inset 0 -3px 0 var(--brand)}.file:hover{box-shadow:inset 0 -3px 0 var(--on)}
+:focus-visible,.file:focus-within{outline:3px solid var(--brand);outline-offset:4px}
+.actions{justify-content:flex-start;margin:17px 0 9px;gap:9px}.actions button{color:var(--brand)}
+.panel,details{margin:18px 0;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.head{padding:22px 24px}.head p{margin-top:5px}.head h2{font-size:1.35rem}.head>div{flex:1 1 280px}
+summary{padding:14px 22px;cursor:pointer;font-weight:650;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:"펼치기";font-size:.88rem;color:var(--brand)}details[open]>summary:after{content:"접기"}
+.guide{padding:2px 22px 22px}.guide p{margin:.55em 0}pre{font-size:.89rem;line-height:1.6;background:var(--bg);border:1px solid var(--line);padding:14px;white-space:pre-wrap;word-break:break-all;border-radius:8px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{padding:14px 18px;border:1px solid var(--line);background:var(--paper);border-radius:10px}
+.stat b,.stat span{display:block}.stat span{font-size:1.35rem;margin-top:4px;font-weight:700}
+.stat small{font-size:.87rem}.ok{color:var(--good)}.warning,.skipped{color:var(--warn)}.error{color:var(--bad)}
+mark{border-radius:5px;font-size:.89rem;font-weight:700;padding:4px 9px;white-space:nowrap;color:var(--brand);background:var(--band)}
+mark.ok{background:var(--goodbg)}mark.error{background:var(--badbg)}mark.skipped,mark.warning{background:var(--warnbg)}
+#todo{border-left:4px solid var(--brand);padding:17px 23px}#todo h2{font-size:1.08rem}#todo ul{padding:0 0 0 1.3em;margin:6px 0 0}li+li{margin-top:8px}
+#filters{display:flex;flex-wrap:wrap;gap:7px;padding:14px 22px 16px}#filters button{padding:6px 13px;font-size:.95rem}#filters [aria-pressed=true]{background:var(--band);border-color:var(--brand);color:var(--brand)}
+#checks section{padding:12px 22px 16px;border-top:1px solid var(--line)}#checks h3{font-size:1rem;margin-bottom:8px}
+.line{font-size:.96rem;justify-content:flex-start;border-top:1px solid var(--line);padding:12px 0}.line mark{flex-shrink:0}.line span{flex:1 1 280px}.line p{flex:1 1 360px;font-size:.9rem}
+#alert{border-left:4px solid currentColor;background:var(--badbg);padding:12px;margin-top:14px}
+[hidden]{display:none!important}.flag{color:var(--brand);font-weight:700}
+footer{padding:13px 0 38px;font-size:.9rem}.guide h3{font-size:1rem}a{color:var(--brand)}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bar{gap:2px;padding:10px 0}summary,.head,#checks section,#filters{padding:14px}.line{gap:8px}.line span{flex-basis:60%}.line p{flex-basis:100%}.stat{padding:12px}.head h2{font-size:1.15rem}.head>div{flex-basis:100%}.actions{gap:8px}.file{width:100%;text-align:center}.actions button{flex-grow:1}.guide{padding:0 14px 14px}#todo{padding:14px}}
+@media print{body{background:#fff;color:#000}.actions,summary,details,#filters,.head button,#alert{display:none}.panel{overflow:visible}h3,.line{break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="bar"><strong>Autograde</strong><span>기관 평가판 · R10.49.24</span></div></header>
+<main>
+<h1>수업 준비 점검</h1>
+<p>설치한 서버의 포털과 로그인, 채점 경로를 확인합니다. 결과 파일은 이 창에서만 읽습니다.</p>
+<noscript>결과 해석에는 JavaScript가 필요합니다. 서버에서 점검 명령을 실행하면 터미널에서도 결과를 확인할 수 있습니다.</noscript>
+<div class="actions">
+<label class="file">점검 결과 열기<input id="open" type="file" accept=".json,application/json" aria-label="점검 결과 열기"></label>
+<button id="preview">오류 예시 보기</button><button id="clear" hidden>닫고 지우기</button>
+</div>
+<small>설치 계정으로 생성한 <b>수업 준비 점검 JSON</b>을 선택하세요. 설치 대조·부하 시험 결과는 별도 자료입니다.</small>
+<div id="alert" role="alert" class="error" hidden></div>
+<details id="how" open><summary>서버에서 결과 파일 만들기</summary>
+<div class="guide">
+<p>Mac 또는 Ubuntu의 기관 설치 서버에서 진행합니다. 먼저 해당 판의 설치 파일 대조를 마치고 수업 서비스를 시작하세요. 점검 ZIP은 설치 폴더 밖에 풀고 그 폴더에서 일반 설치 계정으로 아래 명령을 실행합니다.</p>
+<label><input id="grade" type="checkbox">Python 실채점 포함</label>
+<p id="advice">기본 점검은 내부 서버와 HTTPS 경로, 로그인 화면, 인증서를 확인합니다. 수업 전에는 Python 실채점도 권장합니다.</p>
+<pre id="command"></pre>
+<div class="line"><button id="copy">명령 복사</button><span id="copied" role="status"></span></div>
+<p>설치 경로를 입력할 때 <b>deployment.json</b>이 있는 폴더의 실제 절대 경로를 넣으세요. 저장된 JSON을 위에서 열면 됩니다. 파일 이름은 실행할 때마다 달라지고, 기존 결과는 덮어쓰지 않습니다.</p>
+<p>점검은 서버 설정이나 수업 자료를 수정하지 않습니다. 서버에서 확인한 접속 경로와 학생 좌석에서 본 결과는 다를 수 있습니다.</p>
+</div></details>
+<div id="report" hidden>
+<section class="panel head" aria-labelledby="status">
+<div><small class="flag" id="origin"></small><h2 id="status" aria-live="polite" tabindex="-1"></h2><p id="caption"></p><p id="age" class="warning"></p></div>
+<button id="print">결과 인쇄</button></section>
+<div class="grid" id="stats"></div>
+<section class="panel" id="todo"><h2>다음 조치</h2><ul id="steps"></ul></section>
+<div class="panel"><div id="filters" role="group" aria-label="점검 항목 필터"></div><div id="checks"></div></div>
+</div>
+<details><summary>별도 시험 장비에서 동시 제출 검증하기</summary><div class="guide">
+<p><b>수업을 운영하는 서버에서는 실행하지 마세요.</b> 설치 ZIP의 표준판 또는 Google 선택판과 격리 채점 이미지가 준비된 시험 장비에서만 실행합니다. 동시 설치·갱신 시험이 감지되면 시작 전에 중단합니다.</p>
+<p>인증서와 포털을 임시로 만든 뒤, 모의 학생 20명이 두 차례 제출하는 과정을 검사합니다. 서버 점검 JSON과 결과 형식이 다릅니다. 자세한 실행 방법과 실패 시 조치는 이 폴더의 <a href="README.md">전산 담당자 안내</a>에서 확인하세요.</p>
+</div></details>
+</main>
+<footer>서버에서 점검한 시점의 기록입니다. 학생 좌석 로그인과 실제 과제 수령을 별도로 확인하세요. 점검 통과만으로 운영이 승인되지는 않습니다.</footer>
+<script>
+"use strict";
+const cfg=@@CONFIG@@;
+const $=id=>document.getElementById(id);
+const node=(name,text,style="")=>{const n=document.createElement(name);n.textContent=text;n.className=style;return n};
+const labels={ok:"통과",error:"오류",warning:"주의",skipped:"생략"};
+const areas=Object.keys(cfg.groups);
+const all=areas.flatMap(a=>Object.keys(cfg.groups[a]).map(k=>[a,k]));
+const assert=valid=>{if(!valid)throw Error("invalid")};
+const exact=(o,keys)=>o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
+const bad=r=>r.state==="error"||r.state==="warning";
+function validate(doc){
+ assert(exact(doc,["schema","checked_at","production_approved","python_requested","ok","checks"]));
+ assert(doc.schema===cfg.schema&&doc.production_approved===false&&typeof doc.python_requested==="boolean");
+ const dt=new Date(doc.checked_at);
+ assert(typeof doc.checked_at==="string"&&dt.toISOString()===doc.checked_at.replace(/Z$/,".000Z")&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(doc.checked_at));
+ assert(Array.isArray(doc.checks)&&doc.checks.length===all.length);
+ doc.checks.forEach((r,i)=>{
+  const [a,k]=all[i],base=cfg.groups[a][k];
+  assert(exact(r,["area","key","code","state","label","action"])&&r.area===a&&r.key===k);
+  assert(typeof r.code==="string"&&Object.hasOwn(cfg.actions,r.code)&&r.action===cfg.actions[r.code]);
+  const state=r.code==="ok"?"ok":r.code==="not_requested"?"skipped":r.code==="certificate_warning"?"warning":"error";
+  assert(state===r.state&&(state==="skipped")===(a==="python"&&!doc.python_requested));
+  if(state==="warning")assert(k==="certificate");
+  assert(typeof r.label==="string"&&r.label.startsWith(base));
+  const tail=r.label.slice(base.length);
+  if(a==="python"&&state==="ok")assert(tail===cfg.grade);
+  else if(tail)assert(state==="error"&&((["instructor_portal","student_portal"].includes(k)&&/^ · (CSS|JS)( HTTP [1-5]\d\d)?$/.test(tail))||(a==="public"&&k!=="certificate"&&/^ · HTTP [1-5]\d\d$/.test(tail))));
+ });
+ assert(doc.ok===!doc.checks.some(bad));
+ return doc;
+}
+let generation=0,current=null,filter="all";
+function reset(){
+ generation++;current=null;$("report").hidden=true;$("alert").hidden=true;$("clear").hidden=true;$("how").open=true;
+ for(const id of ["stats","checks","steps","filters","status","caption","origin","age","alert","copied"])$(id).replaceChildren();
+ $("open").value="";
+}
+function draw(){
+ const rows=current.checks;
+ $("filters").replaceChildren();$("checks").replaceChildren();
+ const trouble=rows.filter(bad).length;
+ const options={all:"전체 "+rows.length,...(trouble?{issues:"확인 필요 "+trouble}:{}),...cfg.areas};
+ for(const [key,label] of Object.entries(options)){
+  const b=node("button",label);
+  b.setAttribute("aria-pressed",String(filter===key));b.dataset.filter=key;
+  b.onclick=()=>{filter=key;draw();document.querySelector('[aria-pressed="true"]').focus()};
+  $("filters").append(b);
+ }
+ for(const a of areas){
+  const group=rows.filter(r=>r.area===a&&(filter==="all"||filter===a||(filter==="issues"&&bad(r))));
+  if(!group.length)continue;
+  const section=node("section","");section.append(node("h3",cfg.areas[a]));
+  for(const r of group){
+   const line=node("div","","line");line.append(node("mark",labels[r.state],r.state),node("span",r.label));
+   if(r.action)line.append(node("p",r.action));
+   section.append(line);
+  }
+  $("checks").append(section);
+ }
+}
+function show(doc,preview=false){
+ current=validate(doc);
+ const rows=current.checks, issues=rows.filter(bad), skipped=rows.some(r=>r.state==="skipped");
+ const t=new Date(doc.checked_at);
+ let heading=issues.length?"확인할 항목 "+issues.length+"개":skipped?"기본 점검 통과 · 채점 생략":"22개 항목 통과";
+ const suspended=["server_stopped","server_changed","control_unavailable"].includes(rows[0].code);
+ if(suspended)heading="점검 보류 · 서버 상태 확인";
+ $("origin").textContent=preview?"연습용 예시 · 실제 점검 결과가 아닙니다":t.toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false})+" KST 점검 기록";
+ $("status").textContent=heading;
+ $("caption").textContent=suspended?rows[0].action:issues.length?
+  issues.slice(0,2).map(r=>cfg.areas[r.area]+" · "+r.label).join(" / ")+(issues.length>2?" 외 "+(issues.length-2)+"개":""):
+  skipped?"화면과 접속 경로만 점검했습니다.":"모범 답안 100점과 오답 0점을 확인했습니다.";
+ if(!preview&&(Date.now()-t>3600000||t-Date.now()>300000))$("age").textContent="현재 시각과 차이가 있습니다. 수업 전에 새 파일로 점검하세요.";
+ for(const a of areas){
+  const group=rows.filter(r=>r.area===a), failed=group.filter(bad), pass=group.filter(r=>r.state==="ok").length;
+  const card=node("div","","stat"),status=group.every(r=>r.state==="skipped")?"skipped":failed.some(r=>r.state==="error")?"error":failed.length?"warning":"ok";
+  card.append(node("b",cfg.areas[a]),node("span",suspended?"보류":status==="skipped"?"생략":pass+" / "+group.length,status),node("small",a==="python"?"Python 실채점":failed.length?"확인 필요 "+failed.length+"개":"확인 완료"));
+  $("stats").append(card);
+ }
+ const actions=suspended?["해당 설치본의 기동을 확인한 뒤 새 점검 파일을 만드세요."]: [...new Set(issues.map(r=>r.action))].slice(0,3);
+ if(!issues.length)actions.push(skipped?cfg.actions.not_requested:"시험 학생으로 수강 분반과 본인 과제를 열고, 제출 후 점수가 표시되는지 확인하세요.");
+ if(!suspended)actions.push(issues.length?"조치 후 새로 점검하여 같은 오류가 사라졌는지 확인하세요.":"학생 좌석에서 포털과 IDE가 모두 연결되는지 확인하세요.");
+ for(const a of actions)$("steps").append(node("li",a));
+ filter=issues.length?"issues":"all";draw();$("report").hidden=false;$("clear").hidden=false;$("how").open=false;$("status").focus();
+}
+$("open").onchange=async()=>{
+ const file=$("open").files[0];if(!file)return;
+ reset();const id=generation;
+ try{
+  assert(file.size>0&&file.size<=65536);
+  const source=(await file.text()).trim();if(id!==generation)return;
+  const doc=JSON.parse(source);
+  assert(JSON.stringify(doc)===source);
+  show(doc);
+ }catch{
+  if(id!==generation)return;
+  reset();$("alert").textContent="결과를 읽지 못했습니다. R10.49.24 수업 준비 점검 도구로 만든 원본 JSON을 다시 선택하세요.";$("alert").hidden=false;
+ }
+};
+$("preview").onclick=()=>{reset();show(cfg.preview,true)};
+$("clear").onclick=()=>{reset();$("open").focus()};
+$("print").onclick=()=>window.print();
+let previousFilter=null;
+window.addEventListener("beforeprint",()=>{if(current&&previousFilter===null){previousFilter=filter;filter="all";draw()}});
+window.addEventListener("afterprint",()=>{if(current&&previousFilter!==null){filter=previousFilter;draw()}previousFilter=null});
+function command(){
+ const grade=$("grade").checked;
+ $("advice").textContent=grade?"격리 채점기에서 모범 답안과 오답을 각각 5개 테스트로 검사합니다. 작업자에 여유가 있을 때 실행하세요.":"기본 점검은 내부 서버와 HTTPS 경로, 로그인 화면, 인증서를 확인합니다. 수업 전에는 Python 실채점도 권장합니다.";
+ $("command").textContent='(\n  printf "설치 폴더  "\n  IFS= read -r root &&\n  python3.12 -ISB check_classroom_readiness.py --root "$root"'+(grade?" --python-check":"")+' --report "$(pwd -P)/class-$(date +%Y%m%d-%H%M%S).json"\n)';
+ $("copied").textContent="";
+}
+$("grade").onchange=command;command();
+$("copy").onclick=async()=>{
+ try{await navigator.clipboard.writeText($("command").textContent);$("copied").textContent="명령을 복사했습니다."}
+ catch{const r=document.createRange();r.selectNodeContents($("command"));const s=window.getSelection();s.removeAllRanges();s.addRange(r);$("copied").textContent="선택된 명령을 복사하세요."}
+};
+</script></body></html>

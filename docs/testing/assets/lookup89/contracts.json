@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "tests/unit/test_lookup_verifier.py",
+    "tests/unit/test_admin_verifier.py",
+    "tests/unit/test_lookup_handoff.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 28231400,
+  "tests": 53
+}

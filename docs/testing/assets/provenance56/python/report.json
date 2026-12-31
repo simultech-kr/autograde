@@ -1,0 +1,864 @@
+{
+  "cases": [
+    {
+      "checks": [
+        "Mach-O의 라이브러리 순서와 심벌 참조가 일치합니다.",
+        "연결 시 기록한 dylib 버전은 40.0, 호환 버전은 1.0입니다. 별도 dylib 파일은 없습니다.",
+        "소스 배포본과 wheel에서 모듈·고지·메타데이터 26개가 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "delivery_notices": {
+          "google/macos-arm64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-google-macos-arm64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "409fd2566b37648d00e262bb0218c75c03c97f0f785b414716c75f091b475832"
+            },
+            "file": "Autograde-Server-R10.49.56-google-macos-arm64.zip",
+            "notice_first_line": {
+              "cffi-2.1.1.dist-info/licenses/LICENSE": 4157
+            },
+            "notices_sha256": "44dcd06fc24d61ae329cee2a3c1454ca0fd28f2d050ca40b52d21e92c6cc7aaf",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-google-macos-arm64.zip/NOTICES.txt"
+            ],
+            "sha256": "091c97ec27043a55a8eb0dbeb8a9b1f0fca9a6bf6b0232cd5fe6ae8707de25b8"
+          },
+          "standard/macos-arm64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-standard-macos-arm64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "206aeaf862af4ca8aa6c52a8ea11f91ede806d2d7d17f3bca06df070f7b4af2c"
+            },
+            "file": "Autograde-Server-R10.49.56-standard-macos-arm64.zip",
+            "notice_first_line": {
+              "cffi-2.1.1.dist-info/licenses/LICENSE": 3890
+            },
+            "notices_sha256": "7e7e1a94567515b689e10814183cf2493782fb2d959bfa4e8b82904484c6669d",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-standard-macos-arm64.zip/NOTICES.txt"
+            ],
+            "sha256": "bb66a2c5b6e08c4ca1a316b1b5e97589914296ee1cff792868d8deaa270d79d0"
+          }
+        },
+        "license_files": {
+          "LICENSE": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63"
+        },
+        "matched_files": 26,
+        "native": {
+          "direct": [
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libffi.dylib"
+          ],
+          "libffi_imports": [
+            "ffi_call",
+            "ffi_closure_alloc",
+            "ffi_closure_free",
+            "ffi_prep_cif",
+            "ffi_prep_cif_var",
+            "ffi_prep_closure_loc",
+            "ffi_type_double",
+            "ffi_type_float",
+            "ffi_type_pointer",
+            "ffi_type_sint16",
+            "ffi_type_sint32",
+            "ffi_type_sint64",
+            "ffi_type_sint8",
+            "ffi_type_uint16",
+            "ffi_type_uint32",
+            "ffi_type_uint64",
+            "ffi_type_uint8",
+            "ffi_type_void"
+          ],
+          "linked_compatibility": "1.0",
+          "linked_current": "40.0",
+          "linked_dylib": "/usr/lib/libffi.dylib",
+          "member": "_cffi_backend.cpython-312-darwin.so",
+          "sha256": "90177c34e639a067ee1f5a2028320b3af2940d47dfaf9583727b59abf0b3263f",
+          "upstream_libffi_version": null
+        },
+        "record_sha256": "bd3e69c84e8a60c2b5390c1aef67a7ae124a98e782ca1c51ca7d1a665fe8464f",
+        "record_verified_files": 30,
+        "sha256": "f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf",
+        "source": "cffi-2.1.1.tar.gz",
+        "source_matches_sha256": "6d11d4a4dc17d455e001f6d13c33540fc57f0ad0735e281898b1487e8738f2bf",
+        "targets": [
+          "google/macos-arm64",
+          "standard/macos-arm64"
+        ],
+        "wheel": "wheels/cffi-2.1.1-cp312-cp312-macosx_11_0_arm64.whl"
+      },
+      "id": "component-0235",
+      "remaining": "설치 Mac의 현재 참조 버전을 별도 확인하고 공급자에게 추가 정적 코드 포함 범위를 확인하세요.",
+      "sources": [
+        {
+          "name": "cffi-2.1.1.tar.gz",
+          "sha256": "dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be",
+          "url": "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz"
+        }
+      ],
+      "summary": "Mac 모듈의 libffi 참조 18개가 시스템 라이브러리로 연결됩니다."
+    },
+    {
+      "checks": [
+        "직접 참조 목록에는 libffi가 없으며 빌드 정의의 별칭을 내부에서 확인했습니다.",
+        "ELF의 STT_FILE 표기와 libffi 3.4.6 원본의 파일 이름을 대조했습니다. 파일명만으로 버전은 확정하지 않습니다.",
+        "소스 배포본과 wheel에서 모듈·고지·메타데이터 26개가 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "delivery_notices": {
+          "google/ubuntu-amd64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-google-ubuntu-amd64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "d1dce6e8ba760660701fa13b0cd9256ac122c1a388fc145b17096adb176b670b"
+            },
+            "file": "Autograde-Server-R10.49.56-google-ubuntu-amd64.zip",
+            "notice_first_line": {
+              "cffi-2.1.1.dist-info/licenses/LICENSE": 4157
+            },
+            "notices_sha256": "b93d3a12f0f3a8bde40e34aaa511608b3c7e4500398b38e0d3f306f47d2ab88b",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-google-ubuntu-amd64.zip/NOTICES.txt"
+            ],
+            "sha256": "21da464c55ab76d3eab214c1bb7f27d0ea79bc236d52885270e12f103e7d3239"
+          },
+          "standard/ubuntu-amd64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-standard-ubuntu-amd64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "be06af744bfc4541e830c3e8845278c43a8ae3371411c543d78a5d0fb8f79252"
+            },
+            "file": "Autograde-Server-R10.49.56-standard-ubuntu-amd64.zip",
+            "notice_first_line": {
+              "cffi-2.1.1.dist-info/licenses/LICENSE": 3890
+            },
+            "notices_sha256": "006d6681ea9024d3444bd70454c9a3c7001c66fa51949dfe5be4722eef329f90",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-standard-ubuntu-amd64.zip/NOTICES.txt"
+            ],
+            "sha256": "3f57c91d860532dcb76fccdda7768dbbc8931052788991ad5188ae07d4723d3e"
+          }
+        },
+        "license_files": {
+          "LICENSE": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63"
+        },
+        "matched_files": 26,
+        "native": {
+          "definitions": [
+            "cffistatic_ffi_call",
+            "ffi_closure_alloc",
+            "ffi_closure_free",
+            "ffi_prep_cif",
+            "ffi_prep_cif_var",
+            "ffi_prep_closure_loc"
+          ],
+          "direct": [
+            "ld-linux-x86-64.so.2",
+            "libc.so.6",
+            "libpthread.so.0"
+          ],
+          "libffi_comparison": "3.4.6",
+          "member": "_cffi_backend.cpython-312-x86_64-linux-gnu.so",
+          "sha256": "9bc1d08072255a5ec2db10fc75df1dd9e73097a75cd9150cfe875ebd6712f17c",
+          "stt_file_basename_matches": {
+            "src/closures.c": "d1ec65cff10dfaaf35726842d5ec17f12d46b21cd4b917202da4cf7ce9bf24b4",
+            "src/prep_cif.c": "6a902ea43fa441c480e7a352d78b2ed929e6c6d00e6c936a87cbc1cca838108c",
+            "src/tramp.c": "49fed5b711f5cbf3495772654a6fe8e48c65f2671b2b9362fbce0ffa76502011",
+            "src/types.c": "4ac9032fce88023c9f1c4dffe4017e260dc4f75eab778df59ad7d233c735fe4f",
+            "src/x86/ffi64.c": "125d9a406408c187fd8890b66c3a019b313899017d9b065f38eaccbe96913c17",
+            "src/x86/ffiw64.c": "2c31bfeaf808f694433edb0c6c1a45901c1cc48bac784aeb6f4fbd6ca05f33ca"
+          },
+          "upstream_libffi_version": null
+        },
+        "record_sha256": "44cf643c2a33f5797bb22a8b4fb5ce9024e7d7ae8281324ea948ec5fb21d8b03",
+        "record_verified_files": 30,
+        "sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+        "source": "cffi-2.1.1.tar.gz",
+        "source_matches_sha256": "6d11d4a4dc17d455e001f6d13c33540fc57f0ad0735e281898b1487e8738f2bf",
+        "targets": [
+          "google/ubuntu-amd64",
+          "standard/ubuntu-amd64"
+        ],
+        "wheel": "wheels/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+      },
+      "id": "component-0236",
+      "remaining": "실제 버전과 변경 파일, 함께 제공할 고지는 공급자의 빌드 기록과 대조하세요.",
+      "sources": [
+        {
+          "name": "cffi-2.1.1.tar.gz",
+          "sha256": "dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be",
+          "url": "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz"
+        },
+        {
+          "name": "ci.yaml",
+          "sha256": "b1910ddbfc69d2fbe41f1493cb564658d0970522bfeb5e6fe93d3288c802736c",
+          "url": "https://raw.githubusercontent.com/python-cffi/cffi/fd33e7700f0ebafe6f30bd5053f13327221b77a2/.github/workflows/ci.yaml"
+        },
+        {
+          "name": "libffi-3.4.6.tar.gz",
+          "sha256": "9ac790464c1eb2f5ab5809e978a1683e9393131aede72d1b0a0703771d3c6cda",
+          "url": "https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.6"
+        }
+      ],
+      "summary": "Ubuntu x86_64 모듈에서 libffi API 6개 정의와 참조 소스 파일명 6개를 대조했습니다."
+    },
+    {
+      "checks": [
+        "공급자 명세는 no-shared이며 직접 의존성에서 libssl·libcrypto를 찾지 못했습니다.",
+        "Rust 명세와 Cargo.lock 40개 항목을 대조했습니다. 필수로 표기된 19개 이름을 정의된 심벌에서 찾았습니다.",
+        "이름 표시는 형식 참조에도 남을 수 있고 최적화 과정에서 사라질 수 있습니다.",
+        "소스 배포본과 wheel에서 모듈·고지·메타데이터 115개가 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "delivery_notices": {
+          "google/macos-arm64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-google-macos-arm64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "409fd2566b37648d00e262bb0218c75c03c97f0f785b414716c75f091b475832"
+            },
+            "file": "Autograde-Server-R10.49.56-google-macos-arm64.zip",
+            "notice_first_line": {
+              "cryptography-50.0.2.dist-info/licenses/LICENSE": 3212,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE": 6271,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.BSD": 4221
+            },
+            "notices_sha256": "44dcd06fc24d61ae329cee2a3c1454ca0fd28f2d050ca40b52d21e92c6cc7aaf",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-google-macos-arm64.zip/NOTICES.txt"
+            ],
+            "sha256": "091c97ec27043a55a8eb0dbeb8a9b1f0fca9a6bf6b0232cd5fe6ae8707de25b8"
+          },
+          "standard/macos-arm64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-standard-macos-arm64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "206aeaf862af4ca8aa6c52a8ea11f91ede806d2d7d17f3bca06df070f7b4af2c"
+            },
+            "file": "Autograde-Server-R10.49.56-standard-macos-arm64.zip",
+            "notice_first_line": {
+              "cryptography-50.0.2.dist-info/licenses/LICENSE": 2945,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE": 5979,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.BSD": 3954
+            },
+            "notices_sha256": "7e7e1a94567515b689e10814183cf2493782fb2d959bfa4e8b82904484c6669d",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-standard-macos-arm64.zip/NOTICES.txt"
+            ],
+            "sha256": "bb66a2c5b6e08c4ca1a316b1b5e97589914296ee1cff792868d8deaa270d79d0"
+          }
+        },
+        "license_files": {
+          "LICENSE": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb",
+          "LICENSE.APACHE": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+          "LICENSE.BSD": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb"
+        },
+        "matched_files": 115,
+        "native": {
+          "cargo_lock_sha256": "98778208027ce05bfff0db88c290f28355eb20e685f0c728775359fb91a1a4c4",
+          "direct": [
+            "/usr/lib/libSystem.B.dylib",
+            "/usr/lib/libiconv.2.dylib"
+          ],
+          "member": "cryptography/hazmat/bindings/_rust.abi3.so",
+          "no_shared_build_declared": true,
+          "rust_name_evidence": {
+            "excluded": {
+              "marker": [],
+              "no_marker": [
+                "cc",
+                "find-msvc-tools",
+                "pkg-config",
+                "pyo3-build-config",
+                "shlex",
+                "target-lexicon",
+                "vcpkg"
+              ]
+            },
+            "required": {
+              "marker": [
+                "asn1",
+                "base64",
+                "cryptography-cffi",
+                "cryptography-crypto",
+                "cryptography-keepalive",
+                "cryptography-key-parsing",
+                "cryptography-openssl",
+                "cryptography-rust",
+                "cryptography-x509",
+                "cryptography-x509-verification",
+                "itoa",
+                "libc",
+                "once_cell",
+                "openssl",
+                "openssl-sys",
+                "pem",
+                "pyo3",
+                "pyo3-ffi",
+                "self_cell"
+              ],
+              "no_marker": [
+                "asn1_derive",
+                "bitflags",
+                "cfg-if",
+                "foreign-types",
+                "foreign-types-shared",
+                "heck",
+                "openssl-macros",
+                "portable-atomic",
+                "proc-macro2",
+                "pyo3-macros",
+                "pyo3-macros-backend",
+                "quote",
+                "syn",
+                "unicode-ident"
+              ]
+            }
+          },
+          "sbom_sha256": {
+            "cryptography-50.0.2.dist-info/sboms/cryptography-rust.cyclonedx.json": "3e83e46564396b435608932504bdf782a7156b841c3b98c16c98c5c82ce6dc90",
+            "cryptography-50.0.2.dist-info/sboms/sbom.json": "eae61c5ad3197e6c0a30adb3eeab20fa085f1068607667b1137fccf458fe7958"
+          },
+          "sha256": "0aced18998c288668c0eb65cfdc76fd41726370e6d5d9760c0b27143929162d2",
+          "supplier_openssl_version": "4.0.3",
+          "version_api_labels": [
+            "OPENSSL_info",
+            "OpenSSL_version",
+            "OpenSSL_version_num"
+          ]
+        },
+        "record_sha256": "c2469ed5239fdaf220382f0065c23744b361a2f14f637dbf5581958b0a83a7e1",
+        "record_verified_files": 119,
+        "sha256": "fa8f5efb344d6908a1ce62f4a24e2e5780f825d6f53f5f50ec5ffacac72936cb",
+        "source": "cryptography-50.0.2.tar.gz",
+        "source_matches_sha256": "b152b8efa5c1cb128a8c99798d5330686e46a74a245441972aed235cdf7ea804",
+        "targets": [
+          "google/macos-arm64",
+          "standard/macos-arm64"
+        ],
+        "wheel": "wheels/cryptography-50.0.2-cp311-abi3-macosx_11_0_arm64.whl"
+      },
+      "id": "component-0239",
+      "remaining": "실제 구성별 포함·제외와 빌드 변경, 추가 고지는 공급자의 링크 기록으로 확인하세요.",
+      "sources": [
+        {
+          "name": "cryptography-50.0.2.tar.gz",
+          "sha256": "7b46165bb56eb4704e2eaaf86f3c940d19154535d9b0ca7d6d590b04060e00d5",
+          "url": "https://files.pythonhosted.org/packages/9d/af/182eb91b0df3fe75c4d9f26fe70684569566745f6ba7e5c9c73a862c5252/cryptography-50.0.2.tar.gz"
+        }
+      ],
+      "summary": "macos-arm64 모듈 내부에서 OpenSSL 버전 API 3개를 확인했습니다."
+    },
+    {
+      "checks": [
+        "공급자 명세는 no-shared이며 직접 의존성에서 libssl·libcrypto를 찾지 못했습니다.",
+        "Rust 명세와 Cargo.lock 40개 항목을 대조했습니다. 필수로 표기된 18개 이름을 정의된 심벌에서 찾았습니다.",
+        "이름 표시는 형식 참조에도 남을 수 있고 최적화 과정에서 사라질 수 있습니다.",
+        "소스 배포본과 wheel에서 모듈·고지·메타데이터 115개가 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "delivery_notices": {
+          "google/ubuntu-amd64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-google-ubuntu-amd64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "d1dce6e8ba760660701fa13b0cd9256ac122c1a388fc145b17096adb176b670b"
+            },
+            "file": "Autograde-Server-R10.49.56-google-ubuntu-amd64.zip",
+            "notice_first_line": {
+              "cryptography-50.0.2.dist-info/licenses/LICENSE": 3212,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE": 6271,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.BSD": 4221
+            },
+            "notices_sha256": "b93d3a12f0f3a8bde40e34aaa511608b3c7e4500398b38e0d3f306f47d2ab88b",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-google-ubuntu-amd64.zip/NOTICES.txt"
+            ],
+            "sha256": "21da464c55ab76d3eab214c1bb7f27d0ea79bc236d52885270e12f103e7d3239"
+          },
+          "standard/ubuntu-amd64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-standard-ubuntu-amd64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "be06af744bfc4541e830c3e8845278c43a8ae3371411c543d78a5d0fb8f79252"
+            },
+            "file": "Autograde-Server-R10.49.56-standard-ubuntu-amd64.zip",
+            "notice_first_line": {
+              "cryptography-50.0.2.dist-info/licenses/LICENSE": 2945,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE": 5979,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.BSD": 3954
+            },
+            "notices_sha256": "006d6681ea9024d3444bd70454c9a3c7001c66fa51949dfe5be4722eef329f90",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-standard-ubuntu-amd64.zip/NOTICES.txt"
+            ],
+            "sha256": "3f57c91d860532dcb76fccdda7768dbbc8931052788991ad5188ae07d4723d3e"
+          }
+        },
+        "license_files": {
+          "LICENSE": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb",
+          "LICENSE.APACHE": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+          "LICENSE.BSD": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb"
+        },
+        "matched_files": 115,
+        "native": {
+          "cargo_lock_sha256": "98778208027ce05bfff0db88c290f28355eb20e685f0c728775359fb91a1a4c4",
+          "direct": [
+            "ld-linux-x86-64.so.2",
+            "libc.so.6",
+            "libgcc_s.so.1"
+          ],
+          "member": "cryptography/hazmat/bindings/_rust.abi3.so",
+          "no_shared_build_declared": true,
+          "rust_name_evidence": {
+            "excluded": {
+              "marker": [],
+              "no_marker": [
+                "cc",
+                "find-msvc-tools",
+                "pkg-config",
+                "pyo3-build-config",
+                "shlex",
+                "target-lexicon",
+                "vcpkg"
+              ]
+            },
+            "required": {
+              "marker": [
+                "asn1",
+                "base64",
+                "cryptography-cffi",
+                "cryptography-crypto",
+                "cryptography-keepalive",
+                "cryptography-key-parsing",
+                "cryptography-openssl",
+                "cryptography-rust",
+                "cryptography-x509",
+                "cryptography-x509-verification",
+                "itoa",
+                "once_cell",
+                "openssl",
+                "openssl-sys",
+                "pem",
+                "pyo3",
+                "pyo3-ffi",
+                "self_cell"
+              ],
+              "no_marker": [
+                "asn1_derive",
+                "bitflags",
+                "cfg-if",
+                "foreign-types",
+                "foreign-types-shared",
+                "heck",
+                "libc",
+                "openssl-macros",
+                "portable-atomic",
+                "proc-macro2",
+                "pyo3-macros",
+                "pyo3-macros-backend",
+                "quote",
+                "syn",
+                "unicode-ident"
+              ]
+            }
+          },
+          "sbom_sha256": {
+            "cryptography-50.0.2.dist-info/sboms/cryptography-rust.cyclonedx.json": "8fa299053f3da6ff2c5b85ce2b34bfc2870e2ea17c5a8629dea5b8285cd1d654",
+            "cryptography-50.0.2.dist-info/sboms/sbom.json": "90a9c8d03d95672422f4e7c611fb6d35d1a7c5fed98d032d9dc57d8965e239e6"
+          },
+          "sha256": "1e5d23fa66915204b9b67202a46993844d81cda56f6ad52cead2def37617ee29",
+          "supplier_openssl_version": "4.0.3",
+          "version_api_labels": [
+            "OPENSSL_info",
+            "OpenSSL_version",
+            "OpenSSL_version_num"
+          ]
+        },
+        "record_sha256": "eb62a1e31e3c0ed491acc2497e9e8265a810a8112122852e347e3c722757f9fd",
+        "record_verified_files": 119,
+        "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+        "source": "cryptography-50.0.2.tar.gz",
+        "source_matches_sha256": "b152b8efa5c1cb128a8c99798d5330686e46a74a245441972aed235cdf7ea804",
+        "targets": [
+          "google/ubuntu-amd64",
+          "standard/ubuntu-amd64"
+        ],
+        "wheel": "wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl"
+      },
+      "id": "component-0240",
+      "remaining": "실제 구성별 포함·제외와 빌드 변경, 추가 고지는 공급자의 링크 기록으로 확인하세요.",
+      "sources": [
+        {
+          "name": "cryptography-50.0.2.tar.gz",
+          "sha256": "7b46165bb56eb4704e2eaaf86f3c940d19154535d9b0ca7d6d590b04060e00d5",
+          "url": "https://files.pythonhosted.org/packages/9d/af/182eb91b0df3fe75c4d9f26fe70684569566745f6ba7e5c9c73a862c5252/cryptography-50.0.2.tar.gz"
+        }
+      ],
+      "summary": "ubuntu-amd64 모듈 내부에서 OpenSSL 버전 API 3개를 확인했습니다."
+    },
+    {
+      "checks": [
+        "저작권자 머리말과 목록 기호를 별도 처리하고 공백을 통일한 뒤 두 조건과 면책 문구를 대조했습니다.",
+        "Google 연동판 3종에서 서버 전용판과 채점기 포함판, 내부 ZIP의 고지 원문이 일치합니다.",
+        "Python 파일 132개 중 131개의 고지 머리말이 보존됩니다. __init__.py에는 원래 머리말이 없습니다.",
+        "소스 배포본과 wheel에서 모듈·고지·메타데이터 134개가 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "delivery_notices": {
+          "google/macos-arm64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-google-macos-arm64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "409fd2566b37648d00e262bb0218c75c03c97f0f785b414716c75f091b475832"
+            },
+            "file": "Autograde-Server-R10.49.56-google-macos-arm64.zip",
+            "notice_first_line": {
+              "pyasn1_modules-0.4.2.dist-info/licenses/LICENSE.txt": 1736
+            },
+            "notices_sha256": "44dcd06fc24d61ae329cee2a3c1454ca0fd28f2d050ca40b52d21e92c6cc7aaf",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-google-macos-arm64.zip/NOTICES.txt"
+            ],
+            "sha256": "091c97ec27043a55a8eb0dbeb8a9b1f0fca9a6bf6b0232cd5fe6ae8707de25b8"
+          },
+          "google/ubuntu-amd64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-google-ubuntu-amd64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "d1dce6e8ba760660701fa13b0cd9256ac122c1a388fc145b17096adb176b670b"
+            },
+            "file": "Autograde-Server-R10.49.56-google-ubuntu-amd64.zip",
+            "notice_first_line": {
+              "pyasn1_modules-0.4.2.dist-info/licenses/LICENSE.txt": 1736
+            },
+            "notices_sha256": "b93d3a12f0f3a8bde40e34aaa511608b3c7e4500398b38e0d3f306f47d2ab88b",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-google-ubuntu-amd64.zip/NOTICES.txt"
+            ],
+            "sha256": "21da464c55ab76d3eab214c1bb7f27d0ea79bc236d52885270e12f103e7d3239"
+          },
+          "google/ubuntu-arm64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-google-ubuntu-arm64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "f6ff58c9634d54ca796aa6e836fcc4ed10d07c2f89347ddf4cd99effe389f627"
+            },
+            "file": "Autograde-Server-R10.49.56-google-ubuntu-arm64.zip",
+            "notice_first_line": {
+              "pyasn1_modules-0.4.2.dist-info/licenses/LICENSE.txt": 1711
+            },
+            "notices_sha256": "770b75e462ead02be7d59b812ec1f9c5d4dbb22e8443460556d38337bdd416c5",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-google-ubuntu-arm64.zip/NOTICES.txt"
+            ],
+            "sha256": "780b1ff535289b66554df5e7cc4ac6d21b9bac609dc8a755ddc7007d0b524a4d"
+          }
+        },
+        "license_files": {
+          "LICENSE.txt": "2aad5fc00f705c4a1addb83eed10a6a75d286a3779f0cf8519d87e62bc4735fd"
+        },
+        "matched_files": 134,
+        "normalized_body_sha256": "4f61a7bc7704d3ecdd43d1b61e887d81a5e0468581a08a1a3beac62e0156da13",
+        "preserved_module_notice_headers": 131,
+        "record_sha256": "90d2aa76b3ba8bd561f055f9feff9f87ff25d44ad3c16f0c76263699987571fa",
+        "record_verified_files": 137,
+        "sha256": "29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a",
+        "source": "pyasn1_modules-0.4.2.tar.gz",
+        "source_matches_sha256": "6fce569c284046cfd42946644fadd7609c94fb326ddea80c33c62a7c194c65a7",
+        "spdx_comparison": "BSD-2-Clause",
+        "targets": [
+          "google/macos-arm64",
+          "google/ubuntu-amd64",
+          "google/ubuntu-arm64"
+        ],
+        "wheel": "wheels/pyasn1_modules-0.4.2-py3-none-any.whl"
+      },
+      "id": "component-0252",
+      "remaining": "고지 분류와 실제 납품물에서 이용자가 확인할 위치는 배포 담당자가 최종 확인하세요.",
+      "sources": [
+        {
+          "name": "pyasn1_modules-0.4.2.tar.gz",
+          "sha256": "677091de870a80aae844b1ca6134f54652fa2c8c5a52aa396440ac3106e941e6",
+          "url": "https://files.pythonhosted.org/packages/e9/e6/78ebbb10a8c8e4b61a59249394a4a594c1a7af95593dc933a349c8d00964/pyasn1_modules-0.4.2.tar.gz"
+        },
+        {
+          "name": "BSD-2-Clause.txt",
+          "sha256": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+          "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/BSD-2-Clause.txt"
+        }
+      ],
+      "summary": "공개 소스와 wheel 고지 본문이 같고 BSD-2-Clause 기준 본문과 일치합니다."
+    },
+    {
+      "checks": [
+        "직접 참조 목록에는 libffi가 없으며 빌드 정의의 별칭을 내부에서 확인했습니다.",
+        "ELF의 STT_FILE 표기와 libffi 3.4.6 원본의 파일 이름을 대조했습니다. 파일명만으로 버전은 확정하지 않습니다.",
+        "소스 배포본과 wheel에서 모듈·고지·메타데이터 26개가 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "delivery_notices": {
+          "google/ubuntu-arm64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-google-ubuntu-arm64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "f6ff58c9634d54ca796aa6e836fcc4ed10d07c2f89347ddf4cd99effe389f627"
+            },
+            "file": "Autograde-Server-R10.49.56-google-ubuntu-arm64.zip",
+            "notice_first_line": {
+              "cffi-2.1.1.dist-info/licenses/LICENSE": 3454
+            },
+            "notices_sha256": "770b75e462ead02be7d59b812ec1f9c5d4dbb22e8443460556d38337bdd416c5",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-google-ubuntu-arm64.zip/NOTICES.txt"
+            ],
+            "sha256": "780b1ff535289b66554df5e7cc4ac6d21b9bac609dc8a755ddc7007d0b524a4d"
+          },
+          "standard/ubuntu-arm64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-standard-ubuntu-arm64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "a6e82df0f0120e1d78bf57727bad15e096ac6cb8d868bc38792019cbea05a33a"
+            },
+            "file": "Autograde-Server-R10.49.56-standard-ubuntu-arm64.zip",
+            "notice_first_line": {
+              "cffi-2.1.1.dist-info/licenses/LICENSE": 3187
+            },
+            "notices_sha256": "d18262c773b08ab57dd349b72b675f126065624eb5730366164b1ae8820bebd1",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-standard-ubuntu-arm64.zip/NOTICES.txt"
+            ],
+            "sha256": "39887fb060fa65fc860516623fb6e154a0ab688cffdf67778f2a2760c79c3882"
+          }
+        },
+        "license_files": {
+          "LICENSE": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63"
+        },
+        "matched_files": 26,
+        "native": {
+          "definitions": [
+            "cffistatic_ffi_call",
+            "ffi_closure_alloc",
+            "ffi_closure_free",
+            "ffi_prep_cif",
+            "ffi_prep_cif_var",
+            "ffi_prep_closure_loc"
+          ],
+          "direct": [
+            "libc.so.6",
+            "libpthread.so.0"
+          ],
+          "libffi_comparison": "3.4.6",
+          "member": "_cffi_backend.cpython-312-aarch64-linux-gnu.so",
+          "sha256": "23e198f625ece5106ebdf2f90c7219b1fe204bb6d264021aa5a6dd892195e59a",
+          "stt_file_basename_matches": {
+            "src/aarch64/ffi.c": "52183040a7c0315e5904f3db990a95546713b5cd6e9a772fe44819e66078b1e4",
+            "src/closures.c": "d1ec65cff10dfaaf35726842d5ec17f12d46b21cd4b917202da4cf7ce9bf24b4",
+            "src/prep_cif.c": "6a902ea43fa441c480e7a352d78b2ed929e6c6d00e6c936a87cbc1cca838108c",
+            "src/tramp.c": "49fed5b711f5cbf3495772654a6fe8e48c65f2671b2b9362fbce0ffa76502011",
+            "src/types.c": "4ac9032fce88023c9f1c4dffe4017e260dc4f75eab778df59ad7d233c735fe4f"
+          },
+          "upstream_libffi_version": null
+        },
+        "record_sha256": "fd861751dc3ac04ae2c71345f0a2f2de113fafd38769f01d768f19835b320373",
+        "record_verified_files": 30,
+        "sha256": "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+        "source": "cffi-2.1.1.tar.gz",
+        "source_matches_sha256": "6d11d4a4dc17d455e001f6d13c33540fc57f0ad0735e281898b1487e8738f2bf",
+        "targets": [
+          "google/ubuntu-arm64",
+          "standard/ubuntu-arm64"
+        ],
+        "wheel": "wheels/cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+      },
+      "id": "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+      "remaining": "실제 버전과 변경 파일, 함께 제공할 고지는 공급자의 빌드 기록과 대조하세요.",
+      "sources": [
+        {
+          "name": "cffi-2.1.1.tar.gz",
+          "sha256": "dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be",
+          "url": "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz"
+        },
+        {
+          "name": "ci.yaml",
+          "sha256": "b1910ddbfc69d2fbe41f1493cb564658d0970522bfeb5e6fe93d3288c802736c",
+          "url": "https://raw.githubusercontent.com/python-cffi/cffi/fd33e7700f0ebafe6f30bd5053f13327221b77a2/.github/workflows/ci.yaml"
+        },
+        {
+          "name": "libffi-3.4.6.tar.gz",
+          "sha256": "9ac790464c1eb2f5ab5809e978a1683e9393131aede72d1b0a0703771d3c6cda",
+          "url": "https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.6"
+        }
+      ],
+      "summary": "Ubuntu aarch64 모듈에서 libffi API 6개 정의와 참조 소스 파일명 5개를 대조했습니다."
+    },
+    {
+      "checks": [
+        "공급자 명세는 no-shared이며 직접 의존성에서 libssl·libcrypto를 찾지 못했습니다.",
+        "Rust 명세와 Cargo.lock 40개 항목을 대조했습니다. 필수로 표기된 18개 이름을 정의된 심벌에서 찾았습니다.",
+        "이름 표시는 형식 참조에도 남을 수 있고 최적화 과정에서 사라질 수 있습니다.",
+        "소스 배포본과 wheel에서 모듈·고지·메타데이터 115개가 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "delivery_notices": {
+          "google/ubuntu-arm64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-google-ubuntu-arm64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "f6ff58c9634d54ca796aa6e836fcc4ed10d07c2f89347ddf4cd99effe389f627"
+            },
+            "file": "Autograde-Server-R10.49.56-google-ubuntu-arm64.zip",
+            "notice_first_line": {
+              "cryptography-50.0.2.dist-info/licenses/LICENSE": 2509,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE": 5522,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.BSD": 3518
+            },
+            "notices_sha256": "770b75e462ead02be7d59b812ec1f9c5d4dbb22e8443460556d38337bdd416c5",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-google-ubuntu-arm64.zip/NOTICES.txt"
+            ],
+            "sha256": "780b1ff535289b66554df5e7cc4ac6d21b9bac609dc8a755ddc7007d0b524a4d"
+          },
+          "standard/ubuntu-arm64": {
+            "classroom": {
+              "file": "Autograde-Classroom-R10.49.56-standard-ubuntu-arm64.zip",
+              "path": "server/NOTICES.txt",
+              "sha256": "a6e82df0f0120e1d78bf57727bad15e096ac6cb8d868bc38792019cbea05a33a"
+            },
+            "file": "Autograde-Server-R10.49.56-standard-ubuntu-arm64.zip",
+            "notice_first_line": {
+              "cryptography-50.0.2.dist-info/licenses/LICENSE": 2242,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE": 5230,
+              "cryptography-50.0.2.dist-info/licenses/LICENSE.BSD": 3251
+            },
+            "notices_sha256": "d18262c773b08ab57dd349b72b675f126065624eb5730366164b1ae8820bebd1",
+            "paths": [
+              "NOTICES.txt",
+              "Autograde-Compact-standard-ubuntu-arm64.zip/NOTICES.txt"
+            ],
+            "sha256": "39887fb060fa65fc860516623fb6e154a0ab688cffdf67778f2a2760c79c3882"
+          }
+        },
+        "license_files": {
+          "LICENSE": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb",
+          "LICENSE.APACHE": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+          "LICENSE.BSD": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb"
+        },
+        "matched_files": 115,
+        "native": {
+          "cargo_lock_sha256": "98778208027ce05bfff0db88c290f28355eb20e685f0c728775359fb91a1a4c4",
+          "direct": [
+            "libc.so.6",
+            "libgcc_s.so.1"
+          ],
+          "member": "cryptography/hazmat/bindings/_rust.abi3.so",
+          "no_shared_build_declared": true,
+          "rust_name_evidence": {
+            "excluded": {
+              "marker": [],
+              "no_marker": [
+                "cc",
+                "find-msvc-tools",
+                "pkg-config",
+                "pyo3-build-config",
+                "shlex",
+                "target-lexicon",
+                "vcpkg"
+              ]
+            },
+            "required": {
+              "marker": [
+                "asn1",
+                "base64",
+                "cryptography-cffi",
+                "cryptography-crypto",
+                "cryptography-keepalive",
+                "cryptography-key-parsing",
+                "cryptography-openssl",
+                "cryptography-rust",
+                "cryptography-x509",
+                "cryptography-x509-verification",
+                "itoa",
+                "once_cell",
+                "openssl",
+                "openssl-sys",
+                "pem",
+                "pyo3",
+                "pyo3-ffi",
+                "self_cell"
+              ],
+              "no_marker": [
+                "asn1_derive",
+                "bitflags",
+                "cfg-if",
+                "foreign-types",
+                "foreign-types-shared",
+                "heck",
+                "libc",
+                "openssl-macros",
+                "portable-atomic",
+                "proc-macro2",
+                "pyo3-macros",
+                "pyo3-macros-backend",
+                "quote",
+                "syn",
+                "unicode-ident"
+              ]
+            }
+          },
+          "sbom_sha256": {
+            "cryptography-50.0.2.dist-info/sboms/cryptography-rust.cyclonedx.json": "fee819a6ce3cffc8a3f152acf6e0933c9bc719f8ccf76766d799f844f8b22772",
+            "cryptography-50.0.2.dist-info/sboms/sbom.json": "b0bf7d97f711a6abea7658c0e84ad5954226663559cba3ae14321e70adb72184"
+          },
+          "sha256": "b52e6ae53c343ce97478ee10d93a0263576d778de65333c234577298d1e9ef07",
+          "supplier_openssl_version": "4.0.3",
+          "version_api_labels": [
+            "OPENSSL_info",
+            "OpenSSL_version",
+            "OpenSSL_version_num"
+          ]
+        },
+        "record_sha256": "ff197a0eb55957f7ce4ae2c1e0619fc365aab303672d17722703e3e679fe58a3",
+        "record_verified_files": 119,
+        "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+        "source": "cryptography-50.0.2.tar.gz",
+        "source_matches_sha256": "b152b8efa5c1cb128a8c99798d5330686e46a74a245441972aed235cdf7ea804",
+        "targets": [
+          "google/ubuntu-arm64",
+          "standard/ubuntu-arm64"
+        ],
+        "wheel": "wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl"
+      },
+      "id": "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "remaining": "실제 구성별 포함·제외와 빌드 변경, 추가 고지는 공급자의 링크 기록으로 확인하세요.",
+      "sources": [
+        {
+          "name": "cryptography-50.0.2.tar.gz",
+          "sha256": "7b46165bb56eb4704e2eaaf86f3c940d19154535d9b0ca7d6d590b04060e00d5",
+          "url": "https://files.pythonhosted.org/packages/9d/af/182eb91b0df3fe75c4d9f26fe70684569566745f6ba7e5c9c73a862c5252/cryptography-50.0.2.tar.gz"
+        }
+      ],
+      "summary": "ubuntu-arm64 모듈 내부에서 OpenSSL 버전 API 3개를 확인했습니다."
+    }
+  ],
+  "index_sha256": "f73c00db5e9d3050015f9b8b64c4603cb63b3a8f029b69f02c537689d283c588",
+  "license_review_complete": false,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.56"
+}

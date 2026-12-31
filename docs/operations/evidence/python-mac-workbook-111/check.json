@@ -1,0 +1,174 @@
+{
+  "build": {
+    "application_files": 7842,
+    "architecture": "arm64",
+    "build_number": "12",
+    "changed_after_trial": false,
+    "classroom_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "CLEAN",
+      "PASSED"
+    ],
+    "classroom_tour_sha256": "294d6b7735398a1b88e72f5e42358e67bd4442297d44e0ec3624a1d2dccebe01",
+    "faculty_sha256": "1cb5ae6ced2d584e87090f5b7bf0f1af8200042b466bf6f3137a5ac210fa20eb",
+    "minimum_macos": "15.0",
+    "name": "Autograde-Python-Mac-Preview.zip",
+    "notarized": false,
+    "prepared_files_bytes": 463253915,
+    "production_approved": false,
+    "section_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "CHECKCOPY",
+      "CHECKPUBLISH",
+      "CHECKRESTORE",
+      "CHECKRETRY",
+      "CHECKRESULTS",
+      "CLEAN",
+      "PASSED"
+    ],
+    "server": "R10.49.43",
+    "sha256": "4c141a10fe00382f19f51c7b96c6f9ce9ce875bb53a1ef927c7819f35c2f5cfe",
+    "signature": "ad-hoc",
+    "size_bytes": 187800892,
+    "version": "1.11.0",
+    "workbook_sha256": "da9eae00e3848ac32766549f33124277dc299f841d5b18ac5c714badc006352a",
+    "workbook_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "PREVIEW",
+      "CHECKDRAFT",
+      "CHECKGRADE",
+      "CHECKRESULTS",
+      "CLEAN",
+      "PASSED"
+    ]
+  },
+  "offline": {
+    "classroom_scenes": 6,
+    "classroom_tour_sha256": "294d6b7735398a1b88e72f5e42358e67bd4442297d44e0ec3624a1d2dccebe01",
+    "classroom_widths": [
+      1280,
+      375,
+      320
+    ],
+    "custom": {
+      "40": 500,
+      "41": 1000
+    },
+    "errors": [],
+    "external_requests": 0,
+    "fee_31": [
+      0,
+      500
+    ],
+    "guide_images": 10,
+    "guide_sha256": "4e9b8402dd0cdad41499c97072e7d085d88f02de07c12bbc26cd2b094b41afa9",
+    "guide_widths": [
+      1280,
+      320
+    ],
+    "offline_chrome": "159.0.8154.113",
+    "practice_matches_student_html": true,
+    "public_passes": [
+      2,
+      3
+    ],
+    "reset_checked": true,
+    "student_sha256": "6eaa5c454defae8c582da82529eb9f43625192f09165076be58cc386228147a3",
+    "workbook_downloads": {
+      "html": "e228f36ba92db199534712c37877ec4d80ebf75400dc21fa9c0e46b3e491e216",
+      "instructor": "da9eae00e3848ac32766549f33124277dc299f841d5b18ac5c714badc006352a",
+      "starter": "c46d16e50da79bbbb6ea2355f657df8a5cf8c35ff35db9a21f74011c3ab634c7"
+    },
+    "zoom_checked": true
+  },
+  "physical_macs": 1,
+  "production_approved": false,
+  "pytest_passed": 464,
+  "relocated": {
+    "archive_sha256": "4c141a10fe00382f19f51c7b96c6f9ce9ce875bb53a1ef927c7819f35c2f5cfe",
+    "build": "12",
+    "duplicate_refused": true,
+    "elapsed_seconds": 116.47,
+    "finish_cleanup": true,
+    "guide_acknowledged": true,
+    "headless": true,
+    "new_student_only": true,
+    "no_existing_assignments": true,
+    "parent_eof_cleanup": true,
+    "private_cli_home_removed": true,
+    "production_approved": false,
+    "resource_change_rejected": true,
+    "server": "R10.49.43",
+    "stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "CHECKCOPY",
+      "CHECKPUBLISH",
+      "CHECKRESTORE",
+      "CHECKRETRY",
+      "CHECKRESULTS",
+      "CLEAN",
+      "PASSED"
+    ],
+    "synthetic": true,
+    "version": "1.11.0",
+    "workbook_change_rejected": true,
+    "workbook_duplicate_refusals": 4,
+    "workbook_eof_cleanup": true,
+    "workbook_finish_cleanup": true,
+    "workbook_guide_acknowledged": true,
+    "workbook_preview_no_writes": true,
+    "workbook_private_drafts": 3,
+    "workbook_scores": [
+      [
+        60,
+        100
+      ],
+      [
+        60,
+        100
+      ],
+      [
+        60,
+        100
+      ]
+    ],
+    "workbook_sha256": "da9eae00e3848ac32766549f33124277dc299f841d5b18ac5c714badc006352a",
+    "workbook_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "PREVIEW",
+      "CHECKDRAFT",
+      "CHECKGRADE",
+      "CHECKRESULTS",
+      "CLEAN",
+      "PASSED"
+    ]
+  },
+  "ui": {
+    "captured_dispatch": true,
+    "desktop_click": false,
+    "offscreen_actions": [
+      "Lesson.start IDLE VERIFY ENGINE FILES PORTAL BROWSER CHECKCOPY CHECKPUBLISH CHECKRESTORE CHECKRETRY CHECKRESULTS CLEAN PASSED PASSED",
+      "Lesson.start IDLE VERIFY ENGINE FILES PORTAL BROWSER PREVIEW CHECKDRAFT CHECKGRADE CHECKRESULTS CLEAN PASSED PASSED"
+    ],
+    "rendered": "States 168, images 46, max height 636.0"
+  }
+}

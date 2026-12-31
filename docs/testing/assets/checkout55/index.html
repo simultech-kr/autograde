@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Autograde · 포털 검사 결과</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7fc;--paper:#fff;--ink:#12213c;--soft:#4e617d;--rule:#ccd7e6;--blue:#184dac;--good:#086246;--stop:#a13b00;--tint:#e5edff}
+@media(prefers-color-scheme:dark){:root{--bg:#101a28;--paper:#192638;--ink:#edf4ff;--soft:#bbcadf;--rule:#465974;--blue:#a7c7ff;--good:#79e2bf;--stop:#ffb987;--tint:#263f66}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{width:min(1160px,92%);margin-inline:auto}
+header{background:var(--paper);border-bottom:1px solid var(--rule)}
+header div,nav,.title{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;justify-content:space-between}
+header div{min-height:68px;padding-block:8px}
+header b{font-size:19px;letter-spacing:-.03em}
+nav{gap:0 20px}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+nav a,.source{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+main{padding:28px 0 46px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em}
+h2{font-size:22px;margin:28px 0 10px;letter-spacing:-.025em}
+h3{font-size:18px;margin:16px 0 8px}
+p,small,figcaption{color:var(--soft)}
+.state{font-weight:750;color:var(--good)}
+.stop{color:var(--stop)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);background:var(--paper);margin-top:18px}
+.metrics div{padding:15px 20px}
+.metrics div+div{border-inline-start:1px solid var(--rule)}
+.metrics b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+ol{padding:0;margin:0;border-block:1px solid var(--rule);background:var(--paper)}
+li{display:grid;align-items:center;gap:6px 18px;grid-template-columns:minmax(0,1fr) 6em 5em;padding:10px 16px}
+li+li{border-top:1px solid var(--rule)}
+li p{grid-column:1/-1}
+li small,li strong{text-align:right;font-variant-numeric:tabular-nums}
+.notice{padding:16px;background:var(--tint);margin-top:16px;color:var(--ink)}
+.pair{display:grid;grid-template-columns:3.5fr 1fr;gap:16px;align-items:start}
+figure{margin:0;min-width:0}
+figure a,img{width:100%;display:block}
+img{border:1px solid var(--rule)}
+figcaption{padding-top:5px;font-size:14px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:12px 0;font-weight:650}
+summary:focus-visible{outline:3px solid var(--blue)}
+details[open]{padding-bottom:16px}
+footer{margin-top:28px;border-top:1px solid var(--rule);padding-top:12px;color:var(--soft)}
+@media(max-width:680px){
+.metrics{grid-template-columns:1fr}
+.metrics div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px}
+.metrics div+div{border-inline:0;border-top:1px solid var(--rule)}
+.metrics b{font-size:21px}
+.pair{grid-template-columns:1fr}
+.pair figure+figure{max-width:375px}
+li{gap:4px 8px;grid-template-columns:minmax(0,1fr) 4em 3em;padding:10px}
+header div{gap:0}
+nav{gap:0 12px;font-size:15px}
+}
+</style>
+<header><div class="wrap"><b>Autograde · 개발 검증</b><nav aria-label="결과 메뉴"><a href="#steps">검사 과정</a><a href="#screens">화면 비교</a><a href="summary.json">검사 기록</a></nav></div></header>
+<main class="wrap">
+<div class="title"><h1>포털 검사 결과</h1><strong class="state ">전체 단계 통과</strong></div>
+<p>수정 사항을 포함한 사본 · 모의 수업 · 로컬 Chrome</p>
+<div class="metrics">
+<div>Python 핵심 시험<b>705건</b></div>
+<div>웹 단위 시험<b>534건</b></div>
+<div>화면 검사<b>8개 묶음</b></div>
+</div>
+
+<h2 id="steps">검사 과정</h2>
+<ol><li>소스 복사<small>3.2초</small><strong class="state">통과</strong></li><li>설치와 Chrome 준비<small>7.9초</small><strong class="state">통과</strong></li><li>Python 시험 수집<small>25.4초</small><strong class="state">통과</strong></li><li>서버와 채점<small>148.5초</small><strong class="state">통과</strong></li><li>웹 시험과 빌드<small>62.3초</small><strong class="state">통과</strong></li><li>포털 화면<small>56.7초</small><strong class="state">통과</strong></li></ol>
+<h2 id="screens">화면 비교</h2><p>화면을 선택하면 원래 크기로 열립니다.</p><details open><summary>교수자 · 제출·채점 현황</summary><div class="pair"><figure><a href="screens/portal_admin_navigation/admin-1366.png"><img src="screens/portal_admin_navigation/admin-1366.png" alt="교수자 · 제출·채점 현황 / 1366px"></a><figcaption>1366px · 원본 열기</figcaption></figure><figure><a href="screens/portal_admin_navigation/admin-375.png"><img src="screens/portal_admin_navigation/admin-375.png" alt="교수자 · 제출·채점 현황 / 375px"></a><figcaption>375px · 원본 열기</figcaption></figure></div></details><details><summary>교수자 · 과제 관리</summary><div class="pair"><figure><a href="screens/portal_navigation/assignments-1366.png"><img src="screens/portal_navigation/assignments-1366.png" alt="교수자 · 과제 관리 / 1366px"></a><figcaption>1366px · 원본 열기</figcaption></figure><figure><a href="screens/portal_navigation/assignments-375.png"><img src="screens/portal_navigation/assignments-375.png" alt="교수자 · 과제 관리 / 375px"></a><figcaption>375px · 원본 열기</figcaption></figure></div></details><details><summary>학생 · 수업과 과제</summary><div class="pair"><figure><a href="screens/student_navigation_return/home-1280.png"><img src="screens/student_navigation_return/home-1280.png" alt="학생 · 수업과 과제 / 1280px"></a><figcaption>1280px · 원본 열기</figcaption></figure><figure><a href="screens/student_navigation_return/home-375.png"><img src="screens/student_navigation_return/home-375.png" alt="학생 · 수업과 과제 / 375px"></a><figcaption>375px · 원본 열기</figcaption></figure></div></details><details><summary>학생 · 최신 점수와 이전 최고점</summary><div class="pair"><figure><a href="screens/student_navigation_return/assignment-1280.png"><img src="screens/student_navigation_return/assignment-1280.png" alt="학생 · 최신 점수와 이전 최고점 / 1280px"></a><figcaption>1280px · 원본 열기</figcaption></figure><figure><a href="screens/student_navigation_return/assignment-375.png"><img src="screens/student_navigation_return/assignment-375.png" alt="학생 · 최신 점수와 이전 최고점 / 375px"></a><figcaption>375px · 원본 열기</figcaption></figure></div></details><a class="source" href="screens/summary.json">화면별 검사 기록</a>
+<footer><p>Python 3.12.7 · Node.js v26.13.0 · Next.js 16.4.6 · Chrome 159.0.8154.113</p>이 검사는 실제 학교 계정이나 운영 서버를 사용하지 않습니다. 결과 폴더는 개발자용으로 보관하세요.</footer>
+</main>
+</html>

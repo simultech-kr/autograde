@@ -22,6 +22,7 @@ namespace Autograde.Core
         static string Explain(int status, string code)
         {
             if (status == 401) return "인증이 없거나 만료되었습니다. 웹에서 새 수령 코드를 발급받아 로그인하세요";
+            if (status == 409 && code == "history_changed") return "기록이 바뀌었습니다. 제출 기록 조회를 눌러 첫 페이지부터 다시 확인하세요";
             if (code == "assignment_closed") return "제출 기한이 지났습니다. 교수자에게 문의하세요";
             if (status == 403) return "과제 접근이 거부되었습니다. 수강 상태와 수령 코드를 확인하세요";
             if (status == 429) return "요청 한도를 초과했습니다. 잠시 기다린 뒤 다시 시도하세요";
@@ -42,6 +43,7 @@ namespace Autograde.Core
         readonly Dictionary<string, string> pending = new Dictionary<string, string>();
         bool disposed;
         int sessionVersion;
+        object historySession = new object();
         string access, refresh;
         DateTime expires;
         public string BaseUrl { get; }
@@ -301,33 +303,32 @@ namespace Autograde.Core
             // Older servers have no document endpoint. The downloaded README remains usable.
             catch (ServiceError ex) when (ex.Status == 404) { return null; }
         }
-        public async Task<JObject> HistoryAsync(string assignment, CancellationToken cancel)
+        int HistorySessionVersion(object session)
         {
-            var value = Parse(await Authorized("GET", "/v1/assignments/" + Uri.EscapeDataString(assignment) + "/history", null, null, cancel).ConfigureAwait(false));
-            var rows = value["submissions"] as JArray;
-            if (rows == null || rows.Count > 100 || value["has_more"]?.Type != JTokenType.Boolean)
-                throw new InvalidDataException("제출 기록 응답 오류");
-            var ids = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var row in rows)
+            lock (stateLock)
             {
-                var id = Required(row, "submission_id");
-                if (!Regex.IsMatch(id, "^bsub_[A-Za-z0-9_-]+$") || !ids.Add(id) || Required(row, "assignment_id") != assignment ||
-                    !Regex.IsMatch(Required(row, "source_sha256"), "^sha256:[a-f0-9]{64}$") ||
-                    row["source_size_bytes"]?.Type != JTokenType.Integer || (long)row["source_size_bytes"] < 1 || (long)row["source_size_bytes"] > Bundle.MaxArchive ||
-                    !DateTimeOffset.TryParse(Required(row, "received_at"), out _))
-                    throw new InvalidDataException("제출 기록의 과제 또는 파일 정보 불일치");
-                Required(row, "state");
+                if (!HasSession || !ReferenceEquals(session, historySession)) throw new ServiceError(401, "login_required");
+                return sessionVersion;
             }
-            return value;
         }
-        public async Task<byte[]> SourceAsync(JObject submission, CancellationToken cancel)
+        public async Task<SubmissionHistoryPage> HistoryAsync(string assignment, CancellationToken cancel,
+            int page = 1, SubmissionHistoryPage snapshot = null)
         {
-            var id = Required(submission, "submission_id");
-            var digest = Required(submission, "source_sha256");
-            var size = (long?)submission["source_size_bytes"];
-            var bytes = await Authorized("GET", "/v1/submissions/" + Uri.EscapeDataString(id) + "/source", null, null, cancel).ConfigureAwait(false);
-            if (Bundle.Digest(bytes) != digest || bytes.Length != size)
+            object session;
+            lock (stateLock) session = snapshot?.Session ?? historySession;
+            var path = SubmissionHistoryPage.Path(assignment, page, snapshot);
+            var bytes = await Authorized("GET", path, null, null, cancel, HistorySessionVersion(session)).ConfigureAwait(false);
+            var result = new SubmissionHistoryPage(session, assignment, Parse(bytes), page, snapshot);
+            HistorySessionVersion(session);
+            return result;
+        }
+        public async Task<byte[]> SourceAsync(SubmissionVersion submission, CancellationToken cancel)
+        {
+            var bytes = await Authorized("GET", "/v1/submissions/" + Uri.EscapeDataString(submission.Id) + "/source",
+                null, null, cancel, HistorySessionVersion(submission.Session)).ConfigureAwait(false);
+            if (bytes.Length != submission.Size || Bundle.Digest(bytes) != submission.Digest)
                 throw new InvalidDataException("복원 파일 크기 또는 SHA-256 불일치");
+            HistorySessionVersion(submission.Session);
             return bytes;
         }
 
@@ -406,19 +407,23 @@ namespace Autograde.Core
             }
             finally { submitGate.Release(); }
         }
-        public async Task<JObject> ResultAsync(string submission, CancellationToken cancel)
+        public Task<JObject> ResultAsync(string submission, CancellationToken cancel) =>
+            ReadResultAsync(submission, cancel, null);
+        public Task<JObject> HistoricalResultAsync(SubmissionVersion submission, CancellationToken cancel) =>
+            ReadResultAsync(submission.Id, cancel, HistorySessionVersion(submission.Session));
+        async Task<JObject> ReadResultAsync(string submission, CancellationToken cancel, int? expectedSession)
         {
             var path = "/v1/submissions/" + Uri.EscapeDataString(submission);
             try
             {
-                var response = Parse(await Authorized("GET", path + "/result", null, null, cancel).ConfigureAwait(false));
+                var response = Parse(await Authorized("GET", path + "/result", null, null, cancel, expectedSession).ConfigureAwait(false));
                 var result = response["result"] as JObject ?? throw new InvalidDataException("결과 응답 오류");
                 if (Required(result, "submission_id") != submission) throw new InvalidDataException("다른 제출물의 채점 결과입니다.");
                 return result;
             }
             catch (ServiceError ex) when (ex.Status == 404 && ex.Code == "result_not_available")
             {
-                var response = Parse(await Authorized("GET", path, null, null, cancel).ConfigureAwait(false));
+                var response = Parse(await Authorized("GET", path, null, null, cancel, expectedSession).ConfigureAwait(false));
                 var result = response["submission"] as JObject ?? throw new InvalidDataException("제출 상태 응답 오류");
                 if (Required(result, "submission_id") != submission) throw new InvalidDataException("다른 제출물의 상태입니다.");
                 return GradingPoller.ReceiptResult(result);
@@ -443,7 +448,7 @@ namespace Autograde.Core
             }
             finally { Clear(); gate.Release(); }
         }
-        void Clear() { lock (stateLock) { sessionVersion++; access = null; refresh = null; pending.Clear(); } }
+        void Clear() { lock (stateLock) { sessionVersion++; historySession = new object(); access = null; refresh = null; pending.Clear(); } }
         public void Dispose()
         {
             lock (stateLock) { if (disposed) return; disposed = true; Clear(); }

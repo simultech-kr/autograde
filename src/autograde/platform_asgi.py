@@ -184,9 +184,19 @@ class _Exchange(PlatformRequest):
             self.monitor = asyncio.create_task(self._watch_reader())
 
     def _write_event(self, event):
+        timeout = self.server.request_timeout_seconds
+        if hasattr(self, "_attachment_deadline"):
+            timeout = min(timeout, self._attachment_deadline - time.monotonic())
         try:
-            self._wait(self._emit(event), self.server.request_timeout_seconds)
-        except (OSError, RuntimeError):
+            if timeout <= 0:
+                raise TimeoutError
+            self._wait(self._emit(event), timeout)
+        except OSError:
+            self.closed.set()
+            if hasattr(self, "_attachment_size"):
+                raise  # Preserve the reason for the private attachment event.
+            raise ConnectionAbortedError from None
+        except RuntimeError:
             self.closed.set()
             raise ConnectionAbortedError from None
 
@@ -203,6 +213,14 @@ class _Exchange(PlatformRequest):
         # Every write already waits for ASGI send.
         pass
 
+    def _write_attachment_chunk(self, chunk, *, final):
+        # A peer can close as soon as it has read Content-Length bytes.
+        # Finish with those bytes so a later empty send cannot report a
+        # disconnect after the whole attachment has already been written.
+        body = b"" if self.command == "HEAD" or self.status in {204, 304} else chunk
+        self._write_event({"type": "http.response.body", "body": body, "more_body": not final})
+        return len(chunk)
+
     def run(self):
         token = forced_drain.set(self.abandon_waits)
         try:
@@ -214,7 +232,7 @@ class _Exchange(PlatformRequest):
                 self._send_error_result(error)
             else:
                 self._dispatch(self.command)
-            if self.started and not self.closed.is_set():
+            if self.started and not self.closed.is_set() and not hasattr(self, "_attachment_size"):
                 self._write_event({"type": "http.response.body", "body": b"", "more_body": False})
         except ConnectionAbortedError:
             # The peer left, or writing the response timed out. Never send a

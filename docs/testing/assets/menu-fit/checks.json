@@ -1,0 +1,45 @@
+{
+  "archived_peer_checks": "4 screens × 8 widths verified",
+  "authorization_checks": "32 authorization transitions verified",
+  "build": "Next.js 16.4.6 webpack",
+  "catalog_checks": "8 widths, both preview paths verified",
+  "earlier_run_in_Documents": {
+    "detail": "macOS blocked dir_fd traversal of Documents for legacy CLI exports",
+    "failed": 2,
+    "passed": 438
+  },
+  "node": "26.13.0",
+  "portal_frontend_tests": 534,
+  "portal_python_tests": 440,
+  "portal_python_tmp": "system temporary directory",
+  "production_deployed": false,
+  "python": "3.12.7",
+  "role_checks": "9 screens × 8 widths verified",
+  "server_media_changed": false,
+  "source_after": {
+    "src/autograde/instructor_browser.py": "63f8284aa495d268d3e2b0ea9b65a238f760546eb0de160dfe266556df433b39",
+    "src/autograde/web_tokens.css": "ae488f5bf97eca0cd51850d1aa7e807c871a4f3334a14f92d18d6f6cb88ebbb6",
+    "web/src/components/InstructorUI.tsx": "7e19cf61d54832bea6660894765653757e5d68e1d1984c647e688686fb27826c",
+    "web/src/components/PortalLocation.tsx": "ccaf61f9a03dc288d481e9bde48bec4aca5392be55032a7daf3bf3d91e8e9ef3",
+    "web/src/components/portal-location.module.css": "64b5605c35ea645a2ffd076bac3b747f1890a873164e919e41d0f86b648235dd",
+    "web/src/features/student/StudentPortal.tsx": "7c1809395862b074ce95946e6adb262f30c9477ee3be0dba5a8fbdb1d1d0259e"
+  },
+  "source_before": {
+    "src/autograde/instructor_browser.py": "867b1c12849291704e903c830e6bb1ddc69080bf1b0455f85da7afef54c5d5b1",
+    "src/autograde/web_tokens.css": "7b3a81610c19d93f963009b3dd98bed9f5bf4987e0660547e7b704f5ea763a69",
+    "web/src/components/InstructorUI.tsx": "3d07e648736931e20448f5850db9784f63e8a2f68bfe91f16f045c4e636cff57",
+    "web/src/components/PortalLocation.tsx": "9cda2d5d5fe630c32d6d6e25f92fcb5f35e979595e1d6d7a7703c45a717fb718",
+    "web/src/components/portal-location.module.css": "f406e246485407f3af34b3fc6b4733c440d4a4989191d7b2259279210c8baa34",
+    "web/src/features/student/StudentPortal.tsx": "13b8233f1b2670b2b891c9b4ad15ec46b0c12ec455f852bed72d22be939524aa"
+  },
+  "source_only": true,
+  "synthetic": true,
+  "test_files": {
+    "tests/isolated/check_catalog_controls.py": "7533909a06a3ff87b8e02994dad897a5ca41d61308667c6bef4f1ac950252c07",
+    "tests/isolated/check_portal_menu_fit.py": "495a669600ef82a0784d595f17d9e81b4b2daf1a8a31ec0f7c27ae8bc316b59f",
+    "tests/isolated/check_portal_menu_loading.py": "26982e483a6e848e9655671c76040a07ce9ca9b351a7d5af4d5e1666801f0ea9",
+    "tests/isolated/check_portal_navigation.py": "eb4912c2afd334b59eb0b8c190b755c8f535023bafa9af7842af70f7fe5b8836",
+    "web/tests/student-course-login.test.ts": "542cc53cce3df9a9dca3a23ca93b8a148d517ea8e65312616635243eede3f1b2"
+  },
+  "typecheck": true
+}

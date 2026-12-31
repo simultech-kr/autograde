@@ -1,0 +1,25 @@
+{
+  "base_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "base_comparison": {
+    "matched": 224,
+    "missing": 47,
+    "modified": 151
+  },
+  "build": null,
+  "head_comparison": {
+    "all_release_inputs_match": true,
+    "commit": "f926081448a00f0cbda8e269d08d395d3d5870e4",
+    "counts": {
+      "matched": 422,
+      "missing": 0,
+      "modified": 0
+    }
+  },
+  "inventory_sha256": "eb66693aea6d15b4855ff977a8bd039604c6719ef1a40a003f30bf2c917437d3",
+  "ok": true,
+  "production_approved": false,
+  "restored_files_checked": false,
+  "source_files": 422,
+  "trial": true,
+  "version": "R10.49.41"
+}

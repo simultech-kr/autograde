@@ -47,7 +47,7 @@ def test_review_auth_course_boundary_history_and_escaping(portal, tmp_path, admi
     assert status == 200 and b'main.cpp' in raw and bundle.digest.encode() in raw
     if admin_enabled:
         assert raw.count(b'<!doctype html>') == 1 and raw.count(b'<main ') == 1
-        assert 'aria-label="교수자 메뉴"'.encode() in raw
+        assert 'aria-label="수업 메뉴"'.encode() in raw
         assert ('data-parent-link href="' + BASE + '"').encode() in raw
         assert 'aria-current="page">제출 코드 확인'.encode() in raw
     assert b'no-store' in headers['Cache-Control'].encode()
@@ -59,7 +59,7 @@ def test_review_auth_course_boundary_history_and_escaping(portal, tmp_path, admi
     assert request(web, path + '/files/42', authorization=AUTH)[0] == 404
     if admin_enabled:
         _, _, missing = request(web, path + '/files/42', authorization=AUTH)
-        assert 'aria-label="교수자 메뉴"'.encode() in missing
+        assert 'aria-label="수업 메뉴"'.encode() in missing
         assert ('data-parent-link href="' + path + '"').encode() in missing
     assert request(web, BASE + '/bsub_missing', authorization=AUTH)[0] == 404
     status, _, raw = request(web, BASE, authorization=AUTH)
@@ -70,7 +70,7 @@ def test_review_auth_course_boundary_history_and_escaping(portal, tmp_path, admi
         from autograde.instructor_browser import SCRIPT_HASH as SHELL_HASH
         from autograde.instructor_results_browser import SCRIPT_HASH as RESULTS_HASH
         assert raw.count(b'<!doctype html>') == 1 and raw.count(b'<main ') == 1
-        assert 'aria-label="교수자 메뉴"'.encode() in raw
+        assert 'aria-label="수업 메뉴"'.encode() in raw
         assert ('data-parent-link href="' + BASE.removesuffix('/submissions') + '"').encode() in raw
         _, combined_headers, _ = request(web, BASE, authorization=AUTH)
         csp = combined_headers['Content-Security-Policy']
@@ -159,6 +159,6 @@ def test_common_review_shell_preserves_storage_error_status_and_return_route(por
     monkeypatch.setattr(store, 'get', unavailable)
     status, _, raw = request(web, BASE + '/' + sid + '/files/0', authorization=AUTH)
     assert status == 503 and b'/private/do-not-expose' not in raw
-    assert 'aria-label="교수자 메뉴"'.encode() in raw
+    assert 'aria-label="수업 메뉴"'.encode() in raw
     assert ('data-parent-link href="' + BASE + '/' + sid + '"').encode() in raw
     assert raw.count(b'<!doctype html>') == 1

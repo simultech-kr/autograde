@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-YO/kSIZzPB6HHRcLAh054S2oqdBg96AcShEJbGXwOJI='; script-src 'sha256-VtW5W4jHQSK2WiNtDYbQ1TYnDf5k7Yzs19oTpIJC0HY='; base-uri 'none'; form-action 'none'">
+<title>Python 수업 서버 업데이트 · Autograde R10.49.46</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+--page:#f5f7fb;--surface:#fff;--ink:#14253e;--sub:#435970;--edge:#d4ddea;--blue:#174ea9;--pale:#eaf2ff;--green:#07634f;
+--mint:#def5ec;--note:#77400b;--sand:#fff2d8;--solid:#154ea8;--button:#8396ae;--focus:#a23b00}
+@media(prefers-color-scheme:dark){:root{--page:#0e1726;--surface:#152338;--ink:#f2f5fb;--sub:#becde1;--edge:#394a62;
+--blue:#adceff;--pale:#213b5e;--green:#93eed5;--mint:#133c36;--note:#ffdb9e;--sand:#3b2d19;--focus:#ffc96f}}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,pre,fieldset{margin:0}
+body{color:var(--ink);background:var(--page);word-break:keep-all;overflow-wrap:anywhere}
+main,header>div,footer{width:min(1176px,92%);margin:auto}
+main{padding-top:36px}
+header,.card{background:var(--surface);border:1px solid var(--edge)}
+header{border-width:0 0 1px}
+header>div,.row,.tools,.cap,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+header>div,.row,.cap{justify-content:space-between}
+header>div{padding:12px 0;min-height:72px}
+.brand{gap:10px;font-size:19px;font-weight:780;letter-spacing:-.035em}
+.logo,.step{border-radius:8px;text-align:center;background:var(--solid);color:white;display:inline-block;font-weight:750}
+.logo{width:34px;line-height:34px}
+.eyebrow,aside b,.step,.cap,.tag,header a,.small,footer{font-size:14px}
+.eyebrow{font-weight:740;color:var(--blue)}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.32}
+h1{font-size:clamp(28px,3.6vw,40px);margin:6px 0 10px}
+h2{font-size:clamp(22px,2.7vw,27px)}
+h3{font-size:18px;margin:28px 0 6px}
+p+p{margin-top:8px}
+.small,footer,.lead,aside p,.cap{color:var(--sub)}
+.tag{font-weight:700;color:var(--green);background:var(--mint);border-radius:6px;padding:4px 10px}
+a{color:var(--blue);text-underline-offset:4px;font-weight:670}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.jump{position:absolute;top:-200px;padding:12px;background:var(--surface)}
+.jump:focus{top:8px;left:12px}
+header a,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;
+border:1px solid var(--button);font:inherit;font-size:14px;font-weight:680;text-decoration:none;cursor:pointer;padding:8px 14px;
+background:var(--surface);color:var(--blue)}
+header a:hover,button:hover,label:hover{background:var(--pale)}
+.primary,.primary:hover{background:var(--solid);color:white;border-color:var(--solid)}
+.primary:hover{background:#113a7e}
+.layout{display:grid;grid-template-columns:228px minmax(0,1fr);gap:28px;align-items:start;margin-top:28px}
+aside{position:sticky;top:20px}
+nav a{display:flex;align-items:center;gap:10px;padding:13px 10px;text-decoration:none;border-radius:10px;
+color:var(--sub);margin-bottom:6px;min-height:48px}
+nav a:hover,nav a[aria-current]{background:var(--pale);color:var(--blue)}
+nav a span{width:28px;line-height:28px;text-align:center;font-size:14px;border:1px solid var(--button);border-radius:50%}
+nav a[aria-current] span{background:var(--solid);color:#fff;border-color:var(--solid)}
+aside p{border-top:1px solid var(--edge);padding:15px 10px 0;margin-top:17px;font-size:14px}
+.card{padding:clamp(20px,2.8vw,34px);border-radius:14px;scroll-margin:18px}
+.card+.card{margin-top:22px}
+.step{width:32px;line-height:32px;vertical-align:3px;margin-right:12px}
+.card>p:first-of-type{margin-top:10px}
+.warning,.pass{border-radius:9px;padding:13px 16px;margin-top:16px;font-size:15px}
+.warning{color:var(--note);background:var(--sand)}
+.pass{color:var(--green);background:var(--mint)}
+.box{margin:12px 0;border:1px solid var(--edge);border-radius:10px;background:var(--page)}
+.cap{padding:6px 12px 6px 16px;font-weight:650;border-bottom:1px solid var(--edge)}
+.cap span{flex:1}
+.cap button{padding:6px 12px}
+pre,code{font:500 .89em/1.62 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;word-break:break-all;white-space:pre-wrap}
+pre{padding:15px 16px;word-break:normal;overflow-wrap:anywhere;tab-size:2}
+pre code{font:inherit;word-break:inherit}
+details{margin-top:18px;border-block:1px solid var(--edge);padding-bottom:10px}
+details:not([open]){padding-bottom:0}
+summary{cursor:pointer;color:var(--blue);padding:12px 0;min-height:48px;font-weight:680}
+details p{font-size:15px}
+.next{display:flex;justify-content:flex-end;margin-top:23px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+label{display:flex;gap:14px;align-items:start;border-top:1px solid var(--edge);padding:15px 4px;cursor:pointer}
+label span{flex:1;color:var(--sub);font-size:15px}
+label b{display:block;color:var(--ink);font-size:16px}
+input{width:21px;height:21px;margin:3px 0 0;accent-color:var(--solid)}
+#sheet{margin:26px 0;border-top:4px solid var(--solid);padding-top:16px}
+#items{margin-top:16px}
+#progress{font-weight:720;color:var(--blue)}
+#progress[data-done]{color:var(--green)}
+footer{padding:22px 0 44px}
+#notice:not(:empty){position:fixed;z-index:3;right:max(4%,16px);bottom:16px;max-width:min(92%,380px);background:#102b4e;
+color:white;border-radius:9px;padding:12px 16px;font-size:15px;pointer-events:none}
+[hidden]{display:none!important}
+@media(max-width:900px){
+  .layout{display:block;margin-top:18px}aside{position:static;margin-bottom:16px}aside p{display:none}
+  nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  nav a{flex-direction:column;justify-content:flex-start;text-align:center;gap:4px;padding:8px 2px;font-size:14px;margin:0}
+  nav a span{font-size:12px;line-height:24px;width:24px}main{padding-top:24px}
+}
+@media(max-width:540px){
+  .brand{font-size:17px;gap:7px}.logo{width:28px;line-height:28px}header a{font-size:13px;padding:7px 10px}
+  .row{align-items:start;gap:10px}.card{padding:18px 14px}.card+.card{margin-top:16px}
+  .step{width:28px;line-height:28px;margin-right:9px;vertical-align:2px}
+  .cap{padding:6px 8px 6px 12px;font-size:13px;gap:6px}pre{font-size:13px;padding:13px 12px}
+  .actions button{flex:1 0 auto}.warning,.pass{padding:12px}.lead{font-size:15px}
+}
+@media(forced-colors:active){nav a[aria-current],.tag,.pass,.warning,.step{border:2px solid CanvasText}}
+@page{size:A4;margin:14mm}
+@media print{
+  :root{font-size:10pt;line-height:1.4;color-scheme:light;--ink:#000;--sub:#222;--page:#fff;--surface:#fff;
+    --edge:#999;--blue:#162b52;--green:#173f32;--note:#512b01}
+  main,header>div,footer{width:auto;padding:0}
+  p+p,.card>p:first-of-type{margin-top:4pt}#prepare h3{margin-top:8pt}
+  #prepare p,#prepare .warning,#prepare .pass{font-size:9.4pt;line-height:1.35}
+  #prepare .warning,#prepare .pass{margin-top:4pt;padding:4pt}#prepare pre{padding:4pt 6pt;line-height:1.4}
+  header>div{min-height:0}header{margin-bottom:8pt}
+  aside,.jump,.next,.actions,#notice,button,header a,.logo,.screen{display:none!important}
+  .layout{display:block;margin:0}h1{font-size:18pt;margin:3pt 0}h2{font-size:16pt}h3{font-size:12pt;margin:12pt 0 4pt}
+  .card,.card+.card{border:none;padding:0;margin:12pt 0;break-before:page}
+  #prepare{break-before:auto}.step{font-size:13pt;width:auto;vertical-align:0;color:#000;margin-right:8pt}
+  .box,.pass,.warning,label{break-inside:avoid}.box{margin:6pt 0}.cap{padding:3pt 6pt}
+  pre{padding:6pt;font-size:8pt}.warning,.pass{padding:6pt;border:1px solid #777;margin-top:7pt}
+  .small,.warning,.pass,.cap,.tag,.eyebrow,details p,footer{font-size:9pt}
+  details{margin-top:6pt;padding:0}summary{min-height:0;padding:4pt 0}
+  #sheet{break-before:page;border:none;padding:0;margin:0}label{padding:9pt 0}
+  label span,label b{font-size:11pt}input{width:13pt;height:13pt;appearance:auto}
+  body.checklist .intro,body.checklist .card:not(#resume),body.checklist .commands,body.checklist footer{display:none}
+  body.checklist #resume,body.checklist #sheet{break-before:auto}
+}
+</style>
+</head>
+<body>
+<a class="jump" href="#prepare">첫 단계로 이동</a>
+<header><div><div class="brand"><span class="logo" aria-hidden="true">A</span>Autograde</div><a href="#sheet">교수자 점검표</a></div></header>
+<main>
+<div class="intro">
+<div class="row"><span class="eyebrow">기관 설치형 · 전산 담당자용</span><span class="tag">모의 수업 전용</span></div>
+<h1>Python 수업 서버 업데이트</h1>
+<p class="lead">R10.49.45 → R10.49.46 · 기존 과제와 학생 기록을 확인하면서 Python 채점기를 갱신합니다.</p>
+</div>
+<div class="layout">
+<aside>
+<nav aria-label="진행 순서">
+<a href="#prepare"><span>1</span>업데이트 준비</a>
+<a href="#preserve"><span>2</span>보존 확인</a>
+<a href="#resume"><span>3</span>수업 재개</a>
+</nav>
+<p><b>오프라인 안내서</b><br>명령은 한 묶음씩 복사해 같은 Bash 창에서 실행하세요. 오류가 발생하면 다음 단계로 넘어가지 마세요.</p>
+</aside>
+<div>
+<section class="card" id="prepare" aria-labelledby="step1">
+<h2 id="step1"><span class="step">1</span>업데이트 준비</h2>
+<p>표준판은 표준판으로, Google 연동판은 Google 연동판으로만 갱신합니다. 이 안내서는 서버에 접속하지 않습니다.</p>
+<div class="warning"><b>시험 장비에서 모의 계정만 사용하세요.</b> 운영 서버, Git 파일럿, 수정한 설치본에는 적용하지 마세요. 전환을 완료하면 자동으로 이전 판으로 돌아갈 수 없습니다.</div>
+<h3>배포 파일 확인</h3>
+<p><b>이 ZIP에는 정답과 비공개 평가 자료가 있습니다.</b> 학생에게 전달하지 마세요.</p>
+<p>별도 경로로 받은 ZIP의 SHA-256과 대조하고 설치 폴더 밖에 압축을 풉니다. 설치 소유자 계정으로 가상환경을 끄고 압축을 푼 폴더에서 시작하세요.</p>
+<div class="box"><div class="cap"><span>파일 무결성 검사</span></div><pre><code id="verify">umask 077
+if command -v sha256sum &gt;/dev/null; then
+  sha256sum -c SHA256SUMS
+else
+  shasum -a 256 -c SHA256SUMS
+fi</code></pre></div>
+<p class="small">모두 <code>OK</code>일 때만 계속하세요. Python 3.12와 기존 Node.js·npm, 의존성 설치에 필요한 캐시 또는 패키지 접근을 준비합니다.</p>
+<h3>기존 서버와 대상 버전 확인</h3>
+<p>아래 명령을 실행한 뒤 설치 폴더의 절대 경로를 입력하세요. 이후 모든 작업은 같은 Bash 창에서 한 묶음씩 실행합니다.</p>
+<div class="box"><div class="cap"><span>변경 없는 사전 점검</span></div><pre><code id="plan">read -r -p '기존 설치 폴더의 절대 경로  ' root &amp;&amp;
+test -n "$root" &amp;&amp;
+python3.12 -ISB maintain.py --root "$root" upgrade-plan</code></pre></div>
+<div class="pass"><b>계속할 조건</b> · <code>upgrade-available</code>이며 설치판이 R10.49.45, 대상이 R10.49.46인지 확인합니다.</div>
+<p class="small"><code>up-to-date</code>이면 갱신 명령을 다시 실행하지 마세요. 오류가 나거나 판이 다르면 중지하고 동봉한 <code>README.md</code>를 확인하세요.</p>
+<h3>이전 기록을 대조할 기준 준비</h3>
+<p>교수자와 함께 시험 분반에서 과제명, 임시본, 제출 기록, 점수와 공개 항목을 확인합니다. 실습 종료를 안내하고 새 접수를 닫은 뒤 채점 대기와 실행 건수가 모두 0이 될 때까지 기다리세요.</p>
+<div class="warning"><b>수업 보관을 누르지 마세요.</b> 학생 정보를 파기하는 기능입니다. 자동 재시작과 외부 쓰기 작업도 중지하세요.</div>
+<div class="box"><div class="cap"><span>서버 중지와 상태 확인</span></div><pre><code id="stop">test -n "$root" &amp;&amp;
+python3.12 -B "$root/source/scripts/deploy/deploy.py" stop --profile "$root/deployment.json" &amp;&amp;
+python3.12 -B "$root/source/scripts/deploy/deploy.py" status --profile "$root/deployment.json"</code></pre></div>
+<p class="small">실행 상태가 <code>running=false</code>인지 확인한 뒤 다음 단계로 진행하세요.</p>
+<div class="next"><a href="#preserve">보존 확인으로 이동 →</a></div>
+</section>
+<section class="card" id="preserve" aria-labelledby="step2">
+<h2 id="step2"><span class="step">2</span>보존 확인</h2>
+<p>서버가 멈춘 상태에서 과제, 제출, 계정, 좌석, 파기 이력을 대조합니다. 백업 폴더는 담당자만 열 수 있도록 관리하세요.</p>
+<h3>기존 판의 백업과 복원 연습</h3>
+<p>설치 폴더와 갱신 도구 폴더 밖에서 <b>아직 존재하지 않는 새 폴더</b>의 경로를 정하세요. 상위 폴더는 미리 준비하고 다른 사용자의 접근을 제한합니다.</p>
+<div class="box"><div class="cap"><span>백업 준비 · 버전 유지</span></div><pre><code id="backup">test -n "$root" &amp;&amp;
+read -r -p '새 보호 폴더의 절대 경로  ' vault &amp;&amp;
+test -n "$vault" &amp;&amp;
+python3.12 -ISB classroom.py prepare --root "$root" --vault "$vault"</code></pre></div>
+<div class="pass"><b><code>prepared</code>가 나오면</b> 백업 번호와 <code>backup_sha256</code>, <code>closure_sha256</code>, <code>plan_sha256</code>을 보호 폴더와 분리해 기록하세요. 이 시점까지는 R10.49.45입니다.</div>
+<h3>같은 판으로 전환</h3>
+<p>백업 이후 자료, 설정 또는 설치가 달라졌다면 멈추세요. 준비에 쓴 폴더가 그대로인지 확인하고 따로 보관한 <code>plan_sha256</code>을 입력합니다.</p>
+<div class="box"><div class="cap"><span>R10.49.46 적용 · 서버 중지 유지</span></div><pre><code id="apply">test -n "$root" &amp;&amp; test -n "$vault" &amp;&amp;
+read -r -p '준비 시 따로 보관한 plan_sha256  ' pin &amp;&amp;
+test -n "$pin" &amp;&amp;
+python3.12 -ISB classroom.py apply --root "$root" --vault "$vault" --plan-sha256 "$pin"</code></pre></div>
+<div class="warning"><b>전환 후 자동으로 시작하지 않습니다.</b> <code>upgraded</code>가 나오고 보호 폴더 안의 <code>handoff.html</code>에서 이전·이후 기록의 일치가 확인될 때만 제한 기동으로 넘어가세요. 결과가 없거나 다르면 서버를 중지한 채 담당자와 백업을 대조하세요. 교수자에게는 확인서만 전달하고 백업 폴더를 공유하지 마세요.</div>
+<details><summary>도중에 중단되었을 때</summary>
+<p>적용 명령을 반복하거나 기록을 삭제하지 마세요. 동봉한 <code>README.md</code>를 읽고 <b>전환 중단 기록이 남았으며 서버가 완전히 멈춘 경우에만</b> 아래 명령을 실행합니다.</p>
+<div class="box"><div class="cap"><span>중단 기록 처리 후 계획 재확인</span></div><pre><code id="recover">test -n "$root" &amp;&amp;
+python3.12 -ISB maintain.py --root "$root" recover-upgrade &amp;&amp;
+python3.12 -ISB maintain.py --root "$root" upgrade-plan</code></pre></div>
+<p>중단 처리만으로 보존 확인이 끝나지 않습니다. 새 버전과 이력을 다시 확인할 때까지 접수를 열지 마세요.</p>
+</details>
+<div class="next"><a href="#resume">수업 재개로 이동 →</a></div>
+</section>
+<section class="card" id="resume" aria-labelledby="step3">
+<div class="commands">
+<h2 id="step3"><span class="step">3</span>수업 재개</h2>
+<h3>시험 분반에만 접근 허용</h3>
+<p>먼저 전산 담당자가 시험 장비만 접근할 수 있도록 제한합니다. 갱신 도구는 Nginx와 네트워크 설정을 변경하지 않습니다.</p>
+<div class="warning"><b>기동 전 필수 확인</b> · 전환 명령 성공과 <code>handoff.html</code>의 ‘백업 대조 완료’가 모두 필요합니다. 하나라도 확인할 수 없으면 기동하지 마세요.</div>
+<details><summary>Google 클라이언트를 사용하는 경우</summary>
+<p>시험 기동 전에 로컬 설정을 점검합니다. 실제 계정 로그인 확인은 별도입니다.</p>
+<div class="box"><div class="cap"><span>Google 설정 확인</span></div><pre><code id="google">test -n "$root" &amp;&amp;
+python3.12 -B "$root/source/scripts/deploy/deploy.py" check-google --profile "$root/deployment.json"</code></pre></div>
+</details>
+<div class="box"><div class="cap"><span>제한 기동과 연결 점검</span></div><pre><code id="start">test -n "$root" &amp;&amp;
+python3.12 -B "$root/source/scripts/deploy/deploy.py" start --profile "$root/deployment.json" &amp;&amp;
+python3.12 -B "$root/source/scripts/deploy/deploy.py" status --profile "$root/deployment.json" &amp;&amp;
+python3.12 -B "$root/source/scripts/deploy/deploy.py" check --profile "$root/deployment.json"</code></pre></div>
+<p class="small">서버 상태와 포털 연결이 정상이면 교수자가 아래 점검표로 기존 수업을 검증합니다. 학생의 결과와 교수자 화면이 다르면 접수를 열지 마세요.</p>
+</div>
+<div id="sheet">
+<div class="row"><span class="eyebrow">교수자용 · Python 모의 수업 · R10.49.46</span><span id="progress" role="status"></span></div>
+<h2>수업 재개 점검표</h2>
+<p>갱신 전후의 같은 시험 분반과 모의 계정으로 확인하세요. 교수자와 학생은 서로 다른 브라우저 프로필을 사용합니다.</p>
+<div id="items">
+<label><input type="checkbox" autocomplete="off"><span><b>기존 과제와 공개 범위</b>과제명, 마감, 배점과 결과 공개 대상이 이전 설정과 같습니다.</span></label>
+<label><input type="checkbox" autocomplete="off"><span><b>작성 중인 코드</b>모의 학생이 기존 과제를 열면 서버에 저장한 임시본이 그대로 보입니다.</span></label>
+<label><input type="checkbox" autocomplete="off"><span><b>이전 제출 기록</b>학생과 교수자 화면에서 이전 제출 시각, 코드, 이번 점수와 이전 최고점이 일치합니다.</span></label>
+<label><input type="checkbox" autocomplete="off"><span><b>같은 과제에 다시 제출</b>한 번만 제출하고 점수 공개까지 기다립니다. 예를 들어 첫 점수가 60점이고 재제출이 100점이면 이번 점수는 100점, 이전 최고점은 60점입니다.</span></label>
+<label><input type="checkbox" autocomplete="off"><span><b>교수자 성적표와 학생 공개 항목</b>점수와 코드 변경 내용을 대조합니다. 다른 모의 학생에게 해당 학생의 코드와 성적이 보이지 않습니다.</span></label>
+<label><input type="checkbox" autocomplete="off"><span><b>공용 PC 자리 교대</b>로그아웃 후 다른 모의 학생으로 접속해 이전 학생의 임시본이나 로그인 정보가 남지 않는지 확인합니다.</span></label>
+</div>
+<p class="small" id="meaning">점검표는 직접 확인하는 항목입니다. 하나라도 다르면 접수를 중지하고 전산 담당자에게 알리세요.</p>
+<div class="actions" hidden><button class="primary" type="button" id="print">점검표만 인쇄</button><button type="button" id="reset">표시 초기화</button></div>
+<p class="small screen">체크한 내용은 저장하거나 전송하지 않습니다. 초기화는 이 화면의 체크 표시만 지웁니다.</p>
+</div>
+<div class="commands">
+<h3>검증을 마친 뒤 새 버전으로 백업</h3>
+<p>전산 담당자가 다시 접수를 닫고 채점 완료와 외부 쓰기 중지를 확인하세요. 서버를 중지한 뒤 R10.49.45 백업과 분리된 새 보호 폴더를 사용합니다.</p>
+<div class="box"><div class="cap"><span>서버 중지 후 R10.49.46 백업</span></div><pre><code id="finish">test -n "$root" &amp;&amp;
+python3.12 -B "$root/source/scripts/deploy/deploy.py" stop --profile "$root/deployment.json" &amp;&amp;
+read -r -p 'R10.49.46용 새 보호 폴더의 절대 경로  ' newvault &amp;&amp;
+test -n "$newvault" &amp;&amp;
+python3.12 -ISB classroom.py backup --root "$root" --vault "$newvault"</code></pre></div>
+<p class="small"><code>backed-up</code>을 확인하고 파기 이력과 백업의 SHA-256을 별도로 보관하세요. 이 절차가 끝나면 서버는 정지 상태입니다.</p>
+</div>
+<div class="next"><a href="#prepare">처음 단계로 돌아가기 ↑</a></div>
+</section>
+</div>
+</div>
+</main>
+<footer>Autograde · R10.49.46 기관 평가판 · 자세한 복구 절차는 동봉한 README.md에서 확인하세요.</footer>
+<div id="notice" role="status"></div>
+<script>
+"use strict";
+const notice = document.getElementById("notice");
+let timer;
+function tell(message) {
+  clearTimeout(timer);
+  notice.textContent = message;
+  timer = setTimeout(() => { notice.textContent = ""; }, 3600);
+}
+for (const box of document.querySelectorAll(".box")) {
+  const code = box.querySelector("code");
+  const button = document.createElement("button");
+  const caption = box.querySelector(".cap");
+  const name = caption.querySelector("span").textContent;
+  button.type = "button";
+  button.textContent = "명령 복사";
+  button.setAttribute("aria-label", name + " 명령 복사");
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      tell(name + " 명령을 복사했습니다.");
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const select = getSelection();
+      select.removeAllRanges();
+      select.addRange(range);
+      tell("명령을 선택했습니다. 복사 단축키 또는 메뉴를 사용하세요.");
+    }
+  });
+  caption.append(button);
+}
+const items = Array.from(document.querySelectorAll("#items input"));
+const progress = document.getElementById("progress");
+const reset = document.getElementById("reset");
+function update() {
+  const count = items.filter(item => item.checked).length;
+  progress.textContent = count + " / " + items.length + "개 확인";
+  progress.toggleAttribute("data-done", count === items.length);
+  reset.disabled = count === 0;
+}
+function clearSheet() {
+  for (const item of items) item.checked = false;
+  update();
+}
+document.querySelector(".actions").hidden = false;
+document.getElementById("items").addEventListener("change", update);
+reset.addEventListener("click", () => {
+  clearSheet();
+  tell("이 화면의 체크 표시만 지웠습니다.");
+});
+clearSheet();
+window.addEventListener("pageshow", event => { if (event.persisted) clearSheet(); });
+const navigation = Array.from(document.querySelectorAll("nav a"));
+function highlight() {
+  const current = navigation.filter(link => document.querySelector(link.hash).getBoundingClientRect().top <= 72).pop() || navigation[0];
+  for (const link of navigation) {
+    if (link === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+highlight();
+window.addEventListener("scroll", highlight, {passive:true});
+window.addEventListener("resize", highlight);
+let closed = [];
+window.addEventListener("beforeprint", () => {
+  closed = Array.from(document.querySelectorAll("details:not([open])"));
+  closed.forEach(item => { item.open = true; });
+});
+window.addEventListener("afterprint", () => {
+  closed.forEach(item => { item.open = false; });
+  document.body.classList.remove("checklist");
+});
+document.getElementById("print").addEventListener("click", () => {
+  document.body.classList.add("checklist");
+  try { window.print(); } finally { document.body.classList.remove("checklist"); }
+});
+</script>
+</body>
+</html>

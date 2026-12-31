@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Autograde · 과제 선택과 화면 복귀</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#13233e,#f2f6ff);--bg:light-dark(#f6f8fb,#0f1724);--paper:light-dark(white,#172335);--edge:light-dark(#ccd7e6,#415770);--sub:light-dark(#41556d,#bdcce0);--blue:light-dark(#184dac,#a9caff)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,footer{background:var(--paper);border-block:1px solid var(--edge)}main,nav,footer p{width:min(1220px,92%);margin:auto}
+nav,nav div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 20px}nav{padding:12px 0}nav b{font-size:19px}
+nav a,footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}a{color:var(--blue);text-underline-offset:4px}
+h1,h2{line-height:1.35;letter-spacing:-.035em;margin:0}h1{font-size:clamp(1.9rem,4vw,2.7rem);margin-top:40px}h2{font-size:clamp(1.4rem,2.8vw,1.9rem)}
+p{margin:.6em 0;color:var(--sub)}section{border-top:1px solid var(--edge);margin:32px 0;padding-top:28px;scroll-margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-block:18px;align-items:start}
+.wide{grid-template-columns:minmax(0,2.9fr) minmax(0,1fr)}.phones{grid-template-columns:repeat(3,minmax(0,1fr))}
+figure{margin:0;min-width:0;border:1px solid var(--edge);border-radius:8px;background:var(--paper);overflow:hidden}
+figure a{display:block;border-bottom:1px solid var(--edge)}figure img{display:block;width:100%;height:auto}figcaption{padding:14px 16px;color:var(--sub);font-size:.94rem}
+figcaption b{display:block;color:var(--ink);font-size:1rem;margin-bottom:3px}a:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+footer p{padding:18px 0}footer a{margin-right:18px}small{color:var(--sub)}
+@media(max-width:760px){.wide,.grid{grid-template-columns:1fr}.phones figure,.wide figure:nth-child(2){width:min(100%,390px);justify-self:center}nav div{gap:4px 14px}h1{margin-top:26px}}
+@media print{figure{break-inside:avoid}nav div,footer{display:none}}
+</style>
+<link rel="stylesheet" href="portal-review.css">
+</head>
+<body>
+<nav class="review-tabs" aria-label="화면 비교 자료">
+  <strong>Autograde · 화면 검토</strong>
+  <a href="portal-navigation.html">역할별 화면</a>
+  <a href="portal-section-menu.html">분반 전환</a>
+  <a href="portal-task-return.html" aria-current="page">정렬과 복귀</a>
+</nav>
+<header><nav aria-label="비교할 항목"><div><a href="#menu">메뉴</a><a href="#align">정렬</a><a href="#back">과제 복귀</a><a href="#room">실습 교실</a><a href="#student">학생 화면</a></div></nav></header>
+<main>
+<h1>다른 화면에 다녀와도 같은 과제에서 이어서</h1>
+<p>수업을 선택하고, 학생의 제출을 확인하고, 목록으로 돌아가는 과정을 비교합니다. 캡처를 누르면 원본 크기로 볼 수 있습니다.</p>
+<small>2026년 12월 27일 · 로컬 시험 서버 · Chrome · 모든 학생과 제출 자료는 시험용입니다.</small>
+<section id="menu"><h2>01　수업을 바꾸는 곳과 수업 안에서 일하는 곳</h2>
+<p>상단에는 기관과 분반을 오가는 메뉴가 있습니다. 일반 교수자에게는 관리자 전용 항목이 숨겨집니다. 과제를 선택할 때 수업 메뉴 항목은 바뀌지 않습니다.</p>
+<div class="grid wide"><figure><a href="assets/portal-ux50/admin-1366.png"><img alt="기관 관리자 · 1366px 원본 보기" src="assets/portal-ux50/admin-1366.png"></a><figcaption><b>기관 관리자 · 1366px</b>담당 수업, 교과목·분반 관리, 서버·실습실 운영에 바로 접근합니다. 왼쪽에는 수업 업무가 있습니다.</figcaption></figure>
+<figure><a href="assets/portal-ux50/admin-375.png"><img alt="같은 계정 · 375px 원본 보기" src="assets/portal-ux50/admin-375.png"></a><figcaption><b>같은 계정 · 375px</b>상단 메뉴를 유지하고 분반 전환 아래에서 수업 메뉴를 펼칩니다.</figcaption></figure></div></section>
+<section id="align"><h2>02　목록 아래 두 버튼의 시작점과 간격</h2>
+<p>버튼 높이는 44px입니다. 좁은 화면에서는 두 줄로 나누고 8px 간격을 둡니다.</p>
+<div class="grid phones"><figure><a href="assets/portal-ux50/filters-before-375.png"><img alt="변경 전 · 375px 원본 보기" src="assets/portal-ux50/filters-before-375.png"></a><figcaption><b>변경 전 · 375px</b>초기화 버튼이 왼쪽에서 16px 밀렸고 아래 버튼에 닿았습니다.</figcaption></figure>
+<figure><a href="assets/portal-ux50/filters-after-375.png"><img alt="변경 후 · 375px 원본 보기" src="assets/portal-ux50/filters-after-375.png"></a><figcaption><b>변경 후 · 375px</b>두 버튼을 같은 줄에 두고 왼쪽을 목록 조건과 맞췄습니다.</figcaption></figure>
+<figure><a href="assets/portal-ux50/filters-after-320.png"><img alt="변경 후 · 320px 원본 보기" src="assets/portal-ux50/filters-after-320.png"></a><figcaption><b>변경 후 · 320px</b>두 버튼의 폭을 같게 맞추고 간격을 두었습니다.</figcaption></figure></div>
+<figure><a href="assets/portal-ux50/filters-before-1366.png"><img alt="변경 전 · 1366px 원본 보기" src="assets/portal-ux50/filters-before-1366.png"></a><figcaption><b>변경 전 · 1366px</b>오른쪽 버튼이 2px 높았습니다.</figcaption></figure><br>
+<figure><a href="assets/portal-ux50/filters-after-1366.png"><img alt="변경 후 · 1366px 원본 보기" src="assets/portal-ux50/filters-after-1366.png"></a><figcaption><b>변경 후 · 1366px</b>두 버튼의 위쪽을 맞추고 오른쪽 여백을 통일했습니다.</figcaption></figure></section>
+<section id="back"><h2>03　열 수 없는 과제에서도 분반 유지</h2>
+<p>교수자 인증이 유효하면 같은 분반에서 다른 과제를 직접 선택할 수 있습니다. 권한이 만료된 경우에는 학생 정보와 분반 메뉴를 숨깁니다.</p>
+<div class="grid"><figure><a href="assets/portal-ux50/before-error.png"><img alt="변경 전 · 사라진 과제 원본 보기" src="assets/portal-ux50/before-error.png"></a><figcaption><b>변경 전 · 사라진 과제</b>수업 메뉴가 사라지고 인증을 다시 요구했습니다.</figcaption></figure>
+<figure><a href="assets/portal-ux50/recovery-1366.png"><img alt="변경 후 · 과제 다시 선택 원본 보기" src="assets/portal-ux50/recovery-1366.png"></a><figcaption><b>변경 후 · 과제 다시 선택</b>다른 학생 결과를 자동으로 표시하지 않습니다. 수업 개요와 과제 재선택으로 이동할 수 있습니다.</figcaption></figure></div>
+<div class="grid"><figure><a href="assets/portal-ux50/receipt-1366.png"><img alt="선택한 제출 이력 원본 보기" src="assets/portal-ux50/receipt-1366.png"></a><figcaption><b>선택한 제출 이력</b>코드와 피드백을 확인한 뒤 상위 링크로 돌아갑니다.</figcaption></figure>
+<figure><a href="assets/portal-ux50/returned-1366.png"><img alt="제출·채점 현황으로 복귀 원본 보기" src="assets/portal-ux50/returned-1366.png"></a><figcaption><b>제출·채점 현황으로 복귀</b>선택한 과제, 공개 상태와 정렬을 유지합니다. 학번 검색어는 상세 주소에 넘기지 않습니다.</figcaption></figure></div></section>
+<section id="room"><h2>04　채점 현황에서 실습 교실로</h2>
+<p>수업 메뉴로 이동하면 같은 분반의 같은 과제를 확인할 수 있습니다. 학생 카드에서만 학생별 상세와 IDE 작업을 엽니다.</p>
+<div class="grid wide"><figure><a href="assets/portal-ux50/room-1366.png"><img alt="현재 과제의 공식 제출 원본 보기" src="assets/portal-ux50/room-1366.png"></a><figcaption><b>현재 과제의 공식 제출</b>25명 중 1명이 제출했습니다. IDE 접속과 제출 여부를 따로 표시합니다.</figcaption></figure>
+<figure><a href="assets/portal-ux50/room-375.png"><img alt="긴 과제명 확인 원본 보기" src="assets/portal-ux50/room-375.png"></a><figcaption><b>긴 과제명 확인</b>선택란에서 잘리는 문구를 아래에 한 번 더 표시합니다.</figcaption></figure></div>
+<div class="grid wide"><figure><a href="assets/portal-ux50/no-matches-1366.png"><img alt="조건에 맞는 학생이 없을 때 원본 보기" src="assets/portal-ux50/no-matches-1366.png"></a><figcaption><b>조건에 맞는 학생이 없을 때</b>검색·필터 초기화로 현재 명단을 다시 확인합니다.</figcaption></figure>
+<figure><a href="assets/portal-ux50/resubmitted-375.png"><img alt="학생이 다시 제출한 경우 원본 보기" src="assets/portal-ux50/resubmitted-375.png"></a><figcaption><b>학생이 다시 제출한 경우</b>이전 제출로 열었던 팝업은 닫힙니다. 최신 결과로 이동해 다시 확인하세요.</figcaption></figure></div></section>
+<section id="student"><h2>05　학생이 보고 있던 위치로 돌아가기</h2>
+<p>같은 로그인에서 브라우저 뒤로 가기를 사용하세요. 분반을 변경하면 이전 분반의 과제를 따라가지 않습니다.</p>
+<div class="grid phones"><figure><a href="assets/portal-ux50/home-375.png"><img alt="내 수업 원본 보기" src="assets/portal-ux50/home-375.png"></a><figcaption><b>내 수업</b>펼친 목록의 일곱 번째 과제 제목과 실습 버튼으로 돌아옵니다.</figcaption></figure>
+<figure><a href="assets/portal-ux50/assignment-375.png"><img alt="실습 과제 원본 보기" src="assets/portal-ux50/assignment-375.png"></a><figcaption><b>실습 과제</b>결과 공개 필터와 선택한 카드가 유지됩니다. 이번 점수 35점과 이전 최고점 95점이 따로 보입니다.</figcaption></figure>
+<figure><a href="assets/portal-ux50/materials-375.png"><img alt="학습 자료 원본 보기" src="assets/portal-ux50/materials-375.png"></a><figcaption><b>학습 자료</b>같은 분반 자료의 검색 조건과 페이지를 유지합니다.</figcaption></figure></div>
+<p><a href="assets/portal-ux50/materials-switch-375.png">다른 분반으로 이동한 화면 보기</a></p></section>
+</main><footer><p><a href="#menu">처음으로</a><a href="portal-task-return.md">시험 기록</a><a href="../architecture/portal-information-architecture.md">메뉴 구조</a></p></footer>
+</body></html>

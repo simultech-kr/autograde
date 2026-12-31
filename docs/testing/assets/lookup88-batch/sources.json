@@ -1,0 +1,6 @@
+{
+  "scripts/maintenance/lab_regression62.py": "838ed3c1c961fea6b4353be4343b15626896a59fd06e44000b98e41528ff4ae3",
+  "scripts/maintenance/lookup_regression.py": "5d4c9bad5d108e629a215408e16ed970d21549e67e9237f2c0271e3a3abbbe2c",
+  "scripts/maintenance/qa_run.py": "6cb32ec9f53316385b28223c0ed9438a910765591036ba7bb58dc86c1537d978",
+  "tests/unit/test_lookup_regression.py": "1b41d8a8990f8ffe4afd7d28682198697bbe10ec68b709daf566441151b07694"
+}

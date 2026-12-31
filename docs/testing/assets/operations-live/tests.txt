@@ -1,0 +1,27 @@
+포털 동작 재현 · 2026-12-27
+
+저장소 루트, macOS arm64, Python 3.12의 프로젝트 시험 환경과 Playwright, 로컬 Chrome 159.0.8154.113,
+Node.js 26.13.0 및 웹 시험 의존성을 사용한다. 경로는 비어 있는 새 임시 디렉터리다.
+격리 옵션으로 실행하는 화면 시험은 테스트용 루프백 포트와 합성 계정을 직접 만든다.
+
+scratch="$(mktemp -d)"
+python -IB tests/isolated/check_operations_board.py "$scratch/board"
+python -IB tests/isolated/check_student_menu_python.py --output "$scratch/student"
+python -B tests/isolated/check_operations_workers.py "$scratch/workers"
+python -B tests/isolated/check_backup_readiness_ui.py "$scratch/backup"
+python -B tests/isolated/check_portal_readiness_ui.py "$scratch/portal"
+
+운영 34개 배치와 10개 동작, 학생 64개 배치와 마감 표시 10건 통과.
+작업자 24개 화면, 백업·준비 점검 및 포털 선택 기능·불완전 응답 처리 통과.
+
+운영·복구·교수자·설치 구성 회귀 검사 1,143건 통과. 아래 명령은 Bash 또는 Zsh에서 실행한다.
+PYTHONPATH="$PWD:$PWD/src" python -B -m pytest -q --tb=short -p no:cacheprovider tests/unit/test_operations{,_queue,_latency,_cli,_monitor,_readiness,_readiness_browser,_grading_engine,_probe,_portal,_python,_seats_browser,_seats_view}.py tests/unit/test_{grading_recovery,backup_health,closure_history,restore_seats,restore_rehearsal,restore_students,restore_students_publications}.py tests/integration/test_operations*py tests/unit/test_instructor_draft_browser.py tests/integration/test_instructor_{browser,stable_menu,login_tabs,session_activity}.py tests/isolated/test_worker_commit_recovery.py tests/unit/test_python_{teacher_kit,institution_kit}.py
+
+학생 화면 변경 후 별도 Python 회귀 70건, Node 관련 30건 통과.
+포털 공통 검증 당시 Next.js 시험 293건 통과. 서로 겹치는 묶음은 합산하지 않았다.
+Next.js 및 역할별 합성 강좌 검증 명령은 ../../portal-navigation.md를 참고한다.
+
+실제 Docker 채점기와 교수자·학생 Chrome 시험 1건 통과.
+사용한 신뢰된 사전 설치 이미지의 로컬 RepoDigest를 대조한 후 실행한다. 임의 태그나 호스트 실행을 허용하지 않는다.
+IMAGE="docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6"
+PYTHONPATH="$PWD:$PWD/src" python -B -m pytest -q -p no:cacheprovider tests/isolated/test_python_quick_start.py --python-editor-browser chrome --isolated-grading-runtime docker --isolated-grading-image "$IMAGE"

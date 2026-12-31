@@ -1,0 +1,18 @@
+{
+  "guide_sha256": "04a86c10a82b7092a7e28fbc025659bf4fdb6ab9836788432adcaa33d087665b",
+  "includes_ledger": false,
+  "includes_order": false,
+  "intake_sha256": "e9dcc3ef620369c717c2b58baca2f1a332e6459f2cd3f0e72235eb0bdab1a295",
+  "intake_zip_sha256": "905f122e19473e86583f504703d6d04ef37afff5b093b0e67ce356d677283bf6",
+  "lab_sha256": "ad1dc8429ff53a4abc21ac06e8ae1533dd44f70c857de411a5178baacc024acb",
+  "ok": true,
+  "orders_created": 0,
+  "page_sha256": "40e70bf7ec66b54331cd199e8abec4e5224232c5fa0a3094518a6f63eaea59f9",
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "school_zip_sha256": "786669b14b334952e3793ce8a300115fee8607fd0f89319f1a757c076e533346",
+  "seat_sha256": "5e6b8d15e8832b30674b167d5692fd7cfa790d96776177e38181084fb9fa622e",
+  "zip_bytes": 414395,
+  "zip_sha256": "79939e61b567ae30049fe8812fc9b946a7fa98a4b23c30b44b723d8488e63150"
+}

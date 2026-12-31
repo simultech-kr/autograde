@@ -7,10 +7,12 @@ From the repository root with Playwright and Chrome installed:
 
 Uses real synthetic student sessions, claims, submission receipts and publication.
 Only the grader's verdicts are supplied here. No student code is executed.
+Add --second-minute to hold the verdict for over a minute on the server clock.
 """
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import json
 from pathlib import Path
 import socket
@@ -69,7 +71,8 @@ def seed(fixture):
     return receipts
 
 
-def check_browser(browser, upstream, origin, receipts, state, *, width, scheme, first_login, interval):
+def check_browser(browser, upstream, origin, receipts, state, *, width, scheme, first_login, interval,
+                  delayed=None, screenshots=None):
     """Emulate the same-origin front door without sending student cookies to Next."""
     requests, errors = [], []
 
@@ -166,6 +169,30 @@ def check_browser(browser, upstream, origin, receipts, state, *, width, scheme, 
             expect(card.locator("dl dd")).to_have_text(["점수 미확정", "10 / 10점"])
             expect(page.get_by_text(f"{interval}초마다 자동 갱신", exact=False)).to_be_visible()
             expect(page.locator("[data-score-assignment]")).to_have_count(1)
+        if delayed is not None:
+            # Keep a real result tab open across the boundary. Do not alter
+            # SQLite dates, the browser clock, or any student API response.
+            received = datetime.fromisoformat(state.get_bundle_submission(sid).received_at).timestamp()
+            scoped = f"/student/api/course/{pilot.COURSE}/assignments/{assignment}"
+            reads = []
+            def observe(request):
+                if urlsplit(request.url).path == scoped:
+                    reads.append((request.method, time.time() - received))
+            page.on("request", observe)
+            page.wait_for_timeout(max(0, (62 - (time.time() - received)) * 1000))
+            with page.expect_response(lambda response: urlsplit(response.url).path == scoped, timeout=3500):
+                expect(card).to_contain_text("동시에 제출한 답안")
+            expect(card.get_by_role("status")).to_have_text("채점 중")
+            expect(card.locator("dl dd")).to_have_text(["점수 미확정", "10 / 10점"])
+            expect(page.get_by_text("1초마다 자동 갱신", exact=False)).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert reads and all(method == "GET" for method, _ in reads)
+            assert 60 < reads[-1][1] < 120
+            delayed[width] = {"last_running_read_age_seconds": round(reads[-1][1], 3),
+                              "reads_after_60s": sum(age > 60 for _, age in reads)}
+            page.remove_listener("request", observe)
+            if screenshots:
+                page.screenshot(path=screenshots / f"waiting-{width}.png", full_page=True)
         state.record_bundle_graded_result(sid, result_id=f"result_{assignment}_2", score=6, max_score=10,
                                          rubric={"case_4": {"status": "partial", "score": 6, "max_score": 10}})
         state.publish_bundle_result(sid)
@@ -174,6 +201,30 @@ def check_browser(browser, upstream, origin, receipts, state, *, width, scheme, 
         expect(card.locator("dl dd")).to_have_text(["6 / 10점", "10 / 10점"])
         elapsed = round(time.monotonic() - published, 3)
         expect(page.get_by_text("15초마다 자동 갱신", exact=False)).to_be_visible()
+        if delayed is not None:
+            actions = page.get_by_role("group", name="수업 조회", exact=True)
+            expect(actions.get_by_role("button", name="상태 새로고침")).to_be_visible()
+            expect(actions.get_by_role("link", name="이 수업 전체 점수 보기")).to_be_visible()
+            widths = [320, 360, 700, 701, 768, 1024, width]
+            for test_width in widths:
+                page.set_viewport_size({"width": test_width, "height": 850})
+                measurements = actions.evaluate("""group => {
+                    const [link, refresh] = [...group.children].map(node => node.getBoundingClientRect());
+                    const [current, best] = [...document.querySelectorAll("article[data-score-assignment] dl dt")]
+                        .map(node => node.getBoundingClientRect());
+                    return {width: innerWidth, overflow: document.documentElement.scrollWidth - innerWidth,
+                            y: Math.abs(link.top - refresh.top), gap: refresh.left - link.right,
+                            height: Math.min(link.height, refresh.height),
+                            labels: Math.abs(current.top - best.top)};
+                }""")
+                assert measurements["width"] == test_width and measurements["overflow"] == 0, measurements
+                assert measurements["y"] <= 1 and measurements["gap"] >= 6, measurements
+                assert measurements["height"] >= 44, measurements
+                if test_width >= 375:
+                    assert measurements["labels"] <= 1, measurements
+            delayed[width]["aligned_widths"] = widths
+        if screenshots:
+            page.screenshot(path=screenshots / f"score-{width}.png", full_page=True)
         assert requests == [latest, best, first]
         assert not errors, errors
         return elapsed
@@ -183,9 +234,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--next-port", type=int, default=18185)
     parser.add_argument("--legacy-refresh", action="store_true", help="Check the pre-recovery 15-second interval.")
+    parser.add_argument("--second-minute", action="store_true", help="Exercise real polling after 60 seconds.")
+    parser.add_argument("--screenshots", type=Path, help="New directory for synthetic screenshots.")
     args = parser.parse_args()
+    if args.legacy_refresh and args.second_minute:
+        parser.error("Use the current release to verify second-minute polling.")
     if not 1024 <= args.next_port <= 65535:
         parser.error("--next-port must be 1024..65535")
+    if args.screenshots:
+        args.screenshots.mkdir(parents=True, exist_ok=False)
+    delayed = {} if args.second_minute else None
     with sync_playwright() as pw, TemporaryDirectory(prefix="autograde-next-attempts-") as root:
         upstream = pw.request.new_context(base_url=f"http://127.0.0.1:{args.next_port}", timeout=10_000)
         health = upstream.get("/app/healthz", max_redirects=0)
@@ -198,13 +256,17 @@ def main():
         fixture = pilot.PilotFixture(Path(root), starter_files={"main.py": "# Python\n"})
         receipts = seed(fixture)
         elapsed = {}
-        interval = 15 if args.legacy_refresh else 3
-        with pilot.serving(fixture.portal, origin, port), pw.chromium.launch(channel="chrome") as browser:
+        # The reopened fixture is already running on the grader. Queued
+        # receipts use 3 seconds, active jobs 1 second, stable scores 15.
+        interval = 15 if args.legacy_refresh else 1
+        with pilot.serving(fixture.portal, origin, port), pw.chromium.launch(channel="chrome", chromium_sandbox=True) as browser:
             for index, (width, scheme) in enumerate(((1280, "light"), (375, "dark"))):
                 elapsed[width] = check_browser(browser, upstream, origin, receipts, fixture.state,
-                    width=width, scheme=scheme, first_login=index == 0, interval=interval)
+                    width=width, scheme=scheme, first_login=index == 0, interval=interval,
+                    delayed=delayed, screenshots=args.screenshots)
         upstream.dispose()
     print(json.dumps({"ok": True, "scores": [6, 10, 6], "previous_best": 10,
+                      **({"second_minute": delayed} if delayed is not None else {}),
                       "reopened_poll_seconds": interval, "publish_to_score_seconds": elapsed,
                       "feedback_order": [3, 2, 1], "score_only": True, "widths": [1280, 375]}))
 

@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { checkSeatDirectory, checkWindowsClassroom, main } from './check-windows-classroom.mjs';
+import { institutionProfileSha256 } from '../../ide/code-oss/institution-endpoint.mjs';
 import { cleanupSharedSession, prepareSharedSession, sharedSessionLayout }
   from '../../ide/code-oss/shared-session.mjs';
 
@@ -17,6 +18,9 @@ const compiled = { skip: !fs.existsSync(runner) && 'Compile the VS Code extensio
 const addresses = { portal: 'https://private-seat.example:20010', api: 'https://private-seat.example:20000' };
 const service = async (kind, target) => ({ ok: true, code: 'ok', detail: '정상', action: '', kind, target });
 const uid = process.getuid?.() || 1501;
+const sid = 'S-1-5-21-1111';
+const profileProbe = { systemRoot: 'C:\\Windows', run: () => ({status: 0, stdout: sid + '\r\n'}) };
+const nativeSeat = (base, profile = profileProbe) => checkSeatDirectory(base, true, undefined, profile);
 
 function temp(t) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'private-seat-')));
@@ -50,17 +54,20 @@ function fixture(t, native) {
   }));
   write(root, 'editor/app/out/main.js');
   write(root, native ? 'Autograde IDE.exe' : 'bin/autograde-ide');
-  write(root, native ? 'autograde/windows-native-bootstrap.mjs' : 'autograde/wsl-launcher.mjs');
+  for (const name of [native ? 'windows-native-bootstrap.mjs' : 'wsl-launcher.mjs', 'institution-endpoint.mjs']) {
+    write(root, 'autograde/' + name, fs.readFileSync(path.join(checkout, 'ide/code-oss', name)));
+  }
   const extension = 'editor/app/extensions/autograde/';
   write(root, extension + 'package.json', JSON.stringify(pkg));
   write(root, extension + 'resources/local-practice-worker.mjs', fs.readFileSync(path.join(source, 'resources/local-practice-worker.mjs')));
+  write(root, extension + 'resources/local-python/runtime.json', fs.readFileSync(path.join(source, 'resources/local-python/runtime.json')));
   write(root, extension + 'out/localPractice.js', fs.existsSync(runner) ? fs.readFileSync(runner) : '');
   if (fs.existsSync(runner)) write(root, extension + 'out/practiceExamples.js',
     fs.readFileSync(path.join(source, 'out/practiceExamples.js')));
   write(root, 'autograde/check-python.mjs', fs.readFileSync(path.join(checkout, 'ide/code-oss/windows/check-python.mjs')));
   write(root, 'autograde/local-practice-assets.mjs', fs.readFileSync(path.join(source, 'scripts/local-practice-assets.mjs')));
   const host = {
-    platform, arch, versions: process.versions, execPath, env: {LOCALAPPDATA:base},
+    platform, arch, versions: process.versions, execPath, env: {LOCALAPPDATA:base}, profileProbe,
     statfs: () => ({type:0xef53}), sandbox:{sandbox:'user-namespace'},
     wsl:{platform, uid, release:'6.6-microsoft-standard-WSL2', env:{DISPLAY:':0', WSL_DISTRO_NAME:'private-seat'},
       socketExists: file => file === '/tmp/.X11-unix/X0'},
@@ -79,6 +86,64 @@ function fixture(t, native) {
 
 for (const native of [true,false]) {
   const target = native ? 'native' : 'WSL2';
+  test(target + ' blocks mixed institution packages without running Python or probing any origin', compiled, async t => {
+    const f = fixture(t,native), requests = [], profile = {schema:'autograde.ide-institution.v1', institutionId:'classroom',
+      apiUrl:addresses.api, portalUrl:addresses.portal};
+    const pin = institutionProfileSha256(profile);
+    const trusted = {institutionId:profile.institutionId, displayName:profile.institutionId, apiUrl:addresses.api, portalUrl:addresses.portal};
+    const defaults = {'autograde.serviceBaseUrl':addresses.api, 'autograde.studentPortalBaseUrl':addresses.portal,
+      'autograde.discovery.enabled':true, 'autograde.discovery.trustedServers':[trusted]};
+    const run = () => f.run({service:(kind,value) => { requests.push(kind); return service(kind,value); }});
+    const rejected = async () => {
+      const result = await run();
+      assert.equal(result.ok,false);
+      assert.equal(result.checks.seat.code,'package');
+      assert.equal(result.checks.python.code,'not_run');
+      assert.match(result.checks.seat.detail,/기관/);
+      assert.doesNotMatch(JSON.stringify(result),/private-seat|https:|classroom/);
+      assert.deepEqual(requests,[]);
+      assert.equal(f.calls.length,0);
+    };
+    fs.writeFileSync(f.manifestPath,JSON.stringify({...f.manifest, institutionProfileSha256:pin}));
+    await rejected();
+    write(f.root,'autograde/institution-profile.json',JSON.stringify(profile));
+    await rejected();
+    write(f.root,'autograde/runtime-settings.json',JSON.stringify({...defaults, 'autograde.serviceBaseUrl':'https://elsewhere.example'}));
+    await rejected();
+    write(f.root,'autograde/runtime-settings.json',JSON.stringify(defaults));
+    assert.equal((await run()).ok,true);
+    assert.deepEqual(requests,['portal','api','ideApi']);
+    assert.equal(f.calls.length,1);
+  });
+  test(target + ' standalone check rejects stale launcher or validator code before any network attempt', async t => {
+    const f = fixture(t,native), calls = [];
+    const run = () => f.run({service:async () => calls.push('network')});
+    for (const name of [native ? 'windows-native-bootstrap.mjs' : 'wsl-launcher.mjs','institution-endpoint.mjs']) {
+      const file = path.join(f.root,'autograde',name), bytes = fs.readFileSync(file);
+      fs.appendFileSync(file,'\n// stale');
+      assert.equal((await run()).checks.seat.code,'package');
+      fs.writeFileSync(file,bytes);
+    }
+    assert.equal(f.calls.length,0);
+    assert.deepEqual(calls,[]);
+  });
+  test(target + ' refuses missing or modified practice files before launching the probe', compiled, async t => {
+    const f = fixture(t, native);
+    const folder = path.join(f.root, 'editor/app/extensions/autograde');
+    for (const name of ['out/localPractice.js', 'out/practiceExamples.js',
+      'resources/local-practice-worker.mjs', 'resources/local-python/runtime.json']) {
+      const file = path.join(folder, name);
+      const bytes = fs.readFileSync(file);
+      fs.unlinkSync(file);
+      assert.equal((await f.run()).checks.python.code, 'assets', 'missing ' + name);
+      fs.writeFileSync(file, Buffer.concat([bytes, Buffer.from(' ')]));
+      assert.equal((await f.run()).checks.python.code, 'assets', 'changed ' + name);
+      fs.writeFileSync(file, bytes);
+    }
+    assert.equal(f.calls.length, 0);
+    assert.equal((await f.run()).checks.python.code, 'ok');
+    assert.equal(f.calls.length, 1);
+  });
   test(target + ' accepts CRLF copies but refuses mismatched packaged extension identity', compiled, async t => {
     const f = fixture(t, native);
     const file = path.join(f.root, 'autograde/check-python.mjs');
@@ -204,6 +269,50 @@ for (const native of [true,false]) {
   });
 }
 
+test('native checks require the real account even for first launch and never trust marker format alone', t => {
+  const base = temp(t), root = path.join(base, 'AutogradeNative');
+  const calls = [];
+  const profile = { ...profileProbe, run: (...args) => {
+    calls.push(args);
+    return profileProbe.run();
+  }};
+  assert.ok(nativeSeat(base, profile).ok);
+  const [[exe, args, options]] = calls;
+  assert.equal(exe, 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe');
+  assert.deepEqual(args.slice(0, -1), ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command']);
+  assert.match(args.at(-1), /WindowsIdentity.*GetCurrent/);
+  assert.match(args.at(-1), /GetFolderPath.*LocalApplicationData/);
+  assert.match(args.at(-1), /DriveFormat.*NTFS/);
+  assert.match(args.at(-1), /GetAccessRules/);
+  assert.doesNotMatch(args.at(-1), /SetAccessControl|Set-Acl|Remove-Item|device\.json|private-seat/);
+  assert.equal(options.shell, false);
+  assert.ok(options.timeout > 0 && options.maxBuffer <= 1024);
+  assert.equal(options.env.AUTOGRADE_CHECK_PARENT, base);
+  assert.ok(!Object.keys(options.env).some(k => /^(NODE|ELECTRON|PSMODULEPATH|VSCODE)_?/i.test(k)));
+  assert.deepEqual(fs.readdirSync(base), []);
+  const marker = write(root, '.autograde-native-root.json', JSON.stringify({schema:1,sid:'S-1-5-21-2222'}));
+  fs.mkdirSync(path.join(root,'sessions'));
+  const mismatch = nativeSeat(base);
+  assert.equal(mismatch.code, 'seat_storage');
+  assert.doesNotMatch(JSON.stringify(mismatch), /S-1-|private-seat/);
+  assert.equal(JSON.parse(fs.readFileSync(marker)).sid, 'S-1-5-21-2222');
+});
+
+test('native ACL failures, unavailable profile inspection and invalid SID replies fail closed', t => {
+  const base = temp(t);
+  for (const [status, stdout, expected] of [
+    [41, 'private-seat', 'seat_storage'], [null, '', 'seat_profile'], [1, sid, 'seat_profile'],
+    [0, '', 'seat_profile'], [0, sid + '\n' + sid, 'seat_profile'], [0, 'private-seat', 'seat_profile'],
+  ]) {
+    const report = nativeSeat(base, {...profileProbe, run: () => ({status, stdout, stderr:'private-seat'})});
+    assert.equal(report.code, expected);
+    assert.doesNotMatch(JSON.stringify(report), /S-1-|private-seat/);
+  }
+  assert.equal(nativeSeat(base, {...profileProbe, run: () => {throw new Error('private-seat');}}).code, 'seat_profile');
+  assert.equal(nativeSeat(base, {...profileProbe, systemRoot: 'private-seat'}).code, 'seat_profile');
+  assert.deepEqual(fs.readdirSync(base), []);
+});
+
 test('native diagnostics leave exports, pending cleanup, credentials and student files untouched', t => {
   const base = temp(t);
   const root = path.join(base,'AutogradeNative');
@@ -211,16 +320,55 @@ test('native diagnostics leave exports, pending cleanup, credentials and student
   const lease = write(root,'.lease');
   fs.mkdirSync(path.join(root,'sessions'));
   const exported = write(root,'exports/private-seat.zip','private-seat');
-  assert.equal(checkSeatDirectory(base,true).ok,true);
+  assert.equal(nativeSeat(base).ok,true);
   const code = write(root,'sessions/current/workspace/private-seat/main.py','private-seat');
   const proof = write(root,'sessions/.current-owner.json','private-seat');
-  const p = checkSeatDirectory(base,true);
+  const p = nativeSeat(base);
   assert.equal(p.code,'session_pending');
   assert.doesNotMatch(JSON.stringify(p),/private-seat|S-1-/);
   for (const file of [exported,code,proof]) assert.equal(fs.readFileSync(file,'utf8'),'private-seat');
   assert.equal(fs.statSync(lease).size,0);
   fs.writeFileSync(marker,'invalid');
-  assert.equal(checkSeatDirectory(base,true).code,'seat_storage');
+  assert.equal(nativeSeat(base).code,'seat_storage');
+});
+
+test('native cleanup modes give different guidance without authorizing reuse or changing the seat', t => {
+  const base = temp(t), root = path.join(base, 'AutogradeNative');
+  write(root, '.autograde-native-root.json', JSON.stringify({schema:1,sid}));
+  const current = path.join(root, 'sessions', 'current');
+  const sessionId = 'a'.repeat(24);
+  const owner = { schema:1, sid, sessionId, root:current, jobName:'Local\\AutogradeNative-' + sid + '-' + sessionId };
+  const file = write(current, 'workspace/answer.py', 'private-seat');
+  for (const [fields, expected] of [
+    [{cleanupMode:'next_start'}, /다음 시작 시 정리/],
+    [{cleanupMode:'on_exit'}, /종료 시 정리/],
+    [{cleanupMode:'next_start', sid:'S-1-5-21-2222'}, /정리 대기/],
+    [{cleanupMode:'unknown'}, /정리 대기/],
+  ]) {
+    const proof = JSON.stringify({...owner,...fields});
+    const marker = write(root, 'sessions/.current-owner.json', proof);
+    const report = nativeSeat(base);
+    assert.equal(report.code, 'session_pending');
+    assert.match(report.detail, expected);
+    assert.doesNotMatch(JSON.stringify(report), /S-1-|private-seat|[a-f0-9]{24}|answer.py/);
+    assert.equal(fs.readFileSync(marker, 'utf8'), proof);
+    assert.equal(fs.readFileSync(file, 'utf8'), 'private-seat');
+  }
+});
+
+test('a seat used during HTTPS probes is blocked in the final result', compiled, async t => {
+  const f = fixture(t, true), root = path.join(f.base, 'AutogradeNative');
+  const report = await f.run({service: (kind,value) => {
+    if (kind === 'ideApi') {
+      write(root, '.autograde-native-root.json', JSON.stringify({schema:1,sid}));
+      write(root, 'sessions/current/workspace/main.py', 'private-seat');
+    }
+    return service(kind,value);
+  }});
+  assert.equal(report.ok, false);
+  assert.equal(report.checks.seat.code, 'session_pending');
+  assert.ok(report.checks.python.ok && report.checks.api.ok && report.checks.portal.ok);
+  assert.doesNotMatch(JSON.stringify(report), /private-seat|S-1-/);
 });
 
 test('linked session roots cannot masquerade as idle seats', t => {
@@ -228,7 +376,7 @@ test('linked session roots cannot masquerade as idle seats', t => {
   const other = path.join(base,'other');
   fs.mkdirSync(other);
   fs.symlinkSync(other,path.join(base,'AutogradeNative'),process.platform === 'win32' ? 'junction' : 'dir');
-  assert.equal(checkSeatDirectory(base,true).code,'seat_storage');
+  assert.equal(nativeSeat(base).code,'seat_storage');
 });
 
 const posixSeat = { skip: process.platform === 'win32' || !process.getuid?.() };

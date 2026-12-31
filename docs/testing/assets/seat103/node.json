@@ -1,0 +1,44 @@
+{
+  "mac_node": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 103,
+    "skipped": 17,
+    "tests": 120,
+    "todo": 0
+  },
+  "modules": [
+    "ide/code-oss/linux-endpoints.test.mjs",
+    "ide/code-oss/linux-launcher.test.mjs",
+    "ide/code-oss/linux-node-preflight.test.mjs",
+    "ide/code-oss/package-linux.test.mjs",
+    "scripts/ide/check-ubuntu-classroom-cli.test.mjs",
+    "scripts/ide/check-ubuntu-classroom-compiler.test.mjs",
+    "scripts/ide/check-ubuntu-classroom-network.test.mjs",
+    "scripts/ide/check-ubuntu-classroom-python.test.mjs",
+    "scripts/ide/install-ubuntu-ide.test.mjs"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": [
+    "ok 53 - compiles, runs and cleans the fixed example with the real Linux c toolchain",
+    "ok 54 - compiles, runs and cleans the fixed example with the real Linux cpp toolchain",
+    "ok 64 - missing or wrong-architecture libatomic stops before transfer or extraction",
+    "ok 65 - a broken bundled Node cannot leave behind a completed installation",
+    "ok 66 - verifies a mirrored archive, checks the workbench before creating the shortcut and rechecks offline",
+    "ok 67 - standalone installer obtains its pinned workbench checker from the same mirror",
+    "ok 68 - verified local Python kit installs without a mirror and never removes the original archive",
+    "ok 69 - local archive and companion diagnostics are verified before installation with no fallback download",
+    "ok 70 - a corrupt download leaves no installed release or shortcut and preserves the prior directory",
+    "ok 71 - an unrelated nonempty target is retained intact and never executed",
+    "ok 72 - an incomplete package is cleaned up after checksum verification without publishing a partial release",
+    "ok 73 - a different downloaded checker is rejected and never executed",
+    "ok 74 - workbench failure reports a failed installation check and keeps the previous shortcut until a successful retry",
+    "ok 75 - an HTTP mirror is rejected before a download begins",
+    "ok 76 - classroom attention preserves the installed IDE and rechecks without GUI or a second download",
+    "ok 77 - Python class installation and a later all-language recheck forward their own practice selection",
+    "ok 78 - an older installation can obtain the new checker without reinstalling or using an unverified copy"
+  ],
+  "temporary_file_bytes": 26484
+}

@@ -8,8 +8,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import type { ResultRow } from "../src/lib/contracts/instructor.ts";
-import { assignmentDownloadsURL, caseTeachingURL, precheckTeachingURL, submissionDownloadURL } from "../src/features/results/downloads.ts";
-import { assignmentLabels, assignmentTitle } from "../src/features/results/assignmentLabels.ts";
+import { assignmentDownloadsURL, caseBatchGuidanceURL, caseTeachingURL, guidanceFollowupURL, precheckTeachingURL, submissionClassroomURL, submissionDownloadURL } from "../src/features/results/downloads.ts";
+import { assignmentLabel, assignmentLabels, assignmentTitle } from "../src/features/results/assignmentLabels.ts";
+import { defaultQuery, reviewSuffix } from "../src/features/results/query.ts";
 import { sampleBootstrap, sampleResults } from "./fixtures.ts";
 
 // Node's native TypeScript runner does not transform JSX or CSS modules. Load
@@ -17,7 +18,7 @@ import { sampleBootstrap, sampleResults } from "./fixtures.ts";
 // browser globals, generated files, or new test dependency is needed.
 const sourceRoot = fileURLToPath(new URL("../src/", import.meta.url));
 const allowed = ["features/results/ResultsView.tsx", "components/InstructorUI.tsx", "components/PortalLocation.tsx", "lib/courseLabel.ts", "lib/portalTime.ts", "features/results/query.ts", "features/results/downloads.ts", "features/navigation.ts", "features/results/assignmentLabels.ts"]
-  .map(file => resolve(sourceRoot, file));
+  .concat("components/MaintenanceNotice.tsx").map(file => resolve(sourceRoot, file));
 const require = createRequire(import.meta.url);
 const cache = new Map<string, { exports: unknown }>();
 function load(file: string): unknown {
@@ -48,6 +49,37 @@ const row = (patch: Partial<ResultRow> = {}): ResultRow => ({ ...sampleResults.r
 const render = (value: ResultRow) => renderToStaticMarkup(createElement(ResultsTable, { rows: [value] }));
 const renderCourse = (value: ResultRow, courseKey = sampleResults.course_key) =>
   renderToStaticMarkup(createElement(ResultsTable, { rows: [value], courseKey }));
+
+test("review and feedback retain only the same course list filters and displayed receipt", () => {
+  const detail = "/courses/come2201/instructor/submissions/bsub_current";
+  const published = row({ assignment_id: "observer", assignment_ready: true, state: "published",
+    score: 70, max_score: 100, submission_id: "bsub_current", detail_url: detail, can_write_guidance: true });
+  const query = { ...defaultQuery, assignment: "observer", caseFilter: "failed:3", status: "published" as const,
+    sort: "assignment" as const, page: 8 };
+  const renderRow = (student: string, courseKey = "come2201") => renderToStaticMarkup(createElement(ResultsTable, {
+    rows: [published], courseKey, caseIndex: 3, query: { ...query, student },
+  })).replaceAll("&amp;", "&");
+  const target = detail + "?assignment_id=observer&case_filter=failed%3A3&status=published&sort=assignment";
+  for (const student of ["", "private student code"]) {
+    const html = renderRow(student);
+    for (const anchor of ["#review-case-3", "#submission-guidance"]) {
+      assert.ok(html.includes('href="' + target + (student ? "" : "&page=8") + anchor + '"'));
+    }
+    assert.ok(html.includes('href="' + detail + '/download.zip"'));
+    assert.doesNotMatch(html, /student=|private/);
+  }
+  assert.ok(!renderRow("", "other").includes(detail));
+  for (const malformed of [detail + "?student=private", detail + "/guidance", detail + "_another"]) {
+    const html = renderToStaticMarkup(createElement(ResultsTable, {
+      rows: [{ ...published, detail_url: malformed }], courseKey: "come2201", query,
+    }));
+    assert.doesNotMatch(html, /이력·코드 확인|#submission-guidance|student=private/);
+    assert.ok(html.includes('href="' + detail + '/download.zip"'));
+  }
+  assert.equal(reviewSuffix(query, "other-assignment"), "");
+  assert.equal(reviewSuffix({ ...query, assignment: "../ab" }, "../ab"), "");
+  assert.equal(reviewSuffix({ ...defaultQuery, caseFilter: "failed:51", page: 1000001 }, "observer"), "");
+});
 const cell = (html: string, testId: string) => {
   const match = html.match(new RegExp(`data-testid="${testId}"[^>]*>([\\s\\S]*?)</td>`));
   assert.ok(match, `Missing ${testId} cell`);
@@ -203,6 +235,25 @@ test("row context, time semantics, mobile labels and scoped review link stay ava
   assert.match(html, /누적 제출 2회/);
 });
 
+test("classroom follow-up opens a new tab for the exact displayed receipt without student identifiers", () => {
+  const value = row({ submission_id: "bsub_displayed-2", assignment_id: "lab_1", student_key: "PRIVATE" });
+  const url = submissionClassroomURL("come2201", value.assignment_id, value.submission_id);
+  assert.equal(url, "/app/classroom?course_key=come2201&assignment_id=lab_1#submission=bsub_displayed-2");
+  const html = renderCourse(value, "come2201");
+  assert.ok(html.includes('href="' + url.replace("&", "&amp;") + '" target="_blank" rel="noopener noreferrer"'));
+  assert.match(html, /실습 교실에서 확인/);
+  for (const invalid of ["", "x#y", "x?y", "x\ny", "x%26", "x&y", "x/", "..", "x".repeat(129)]) {
+    assert.equal(submissionClassroomURL(invalid, "lab", "bsub_a"), null);
+    assert.equal(submissionClassroomURL("come2201", invalid, "bsub_a"), null);
+    assert.equal(submissionClassroomURL("come2201", "lab", "bsub_" + invalid), null);
+  }
+  for (const entry of [row({ ...value, assignment_ready: false }), row({ ...value, state: "unsubmitted" }),
+    row({ ...value, submission_id: null }), row({ ...value, submission_id: "sub_git" })]) {
+    assert.doesNotMatch(renderCourse(entry), /submission-classroom/);
+  }
+  assert.doesNotMatch(render(value), /submission-classroom/);
+});
+
 test("a case anchor targets only the displayed receipt detail and leaves the ZIP path unchanged", () => {
   const detail = "/courses/come2201/instructor/submissions/bsub_displayed-2";
   const value = row({ submission_id: "bsub_displayed-2", detail_url: detail });
@@ -211,7 +262,8 @@ test("a case anchor targets only the displayed receipt detail and leaves the ZIP
   for (const index of [1, 50]) {
     const html = renderCase(index);
     assert.ok(html.includes(`href="${detail}#review-case-${index}"`));
-    assert.ok(html.includes(`href="${detail}/download.zip" download=""`));
+    assert.ok(html.includes(`href="${detail}/download.zip"`));
+    assert.doesNotMatch(html, /<a[^>]*\sdownload(?:=|\s|>)/);
   }
   for (const index of [null, -1, 0, 2.5, 51, Number.NaN]) {
     assert.ok(renderCase(index).includes(`href="${detail}"`));
@@ -223,7 +275,9 @@ test("submission downloads target the displayed receipt, independently of histor
   for (const state of ["received", "queued", "failed", "published"]) {
     const value = row({ state, submission_id: "bsub_displayed-2", detail_url: "/courses/come2201/instructor/students/SAMPLE-001/submissions?assignment_id=observer" });
     const html = renderCourse(value);
-    assert.match(html, /href="\/courses\/come2201\/instructor\/submissions\/bsub_displayed-2\/download\.zip" download=""/);
+    assert.match(html, /href="\/courses\/come2201\/instructor\/submissions\/bsub_displayed-2\/download\.zip"/);
+    // The server attaches successful ZIPs. A 503 must open the recovery page.
+    assert.doesNotMatch(html, /<a[^>]*\sdownload(?:=|\s|>)/);
     assert.match(html, /제출 ZIP 받기/);
     assert.match(html, /SAMPLE-001, Observer · Decorator 패턴 구현, 현재 표시된 제출/);
     assert.doesNotMatch(html, /sample-submission-1\/download|latest\/download/);
@@ -238,19 +292,41 @@ test("download routes reject cross-course paths, traversal, encoded separators a
   for (const course of ["", "../other", "come2201/instructor/other", "//example.test", "come2201%2fother", "come2201\n", "c".repeat(97)]) {
     assert.equal(submissionDownloadURL(course, "bsub_2"), null);
     assert.equal(assignmentDownloadsURL(course, "basn_1"), null);
+    assert.equal(guidanceFollowupURL(course, "basn_1"), null);
     assert.equal(caseTeachingURL(course, "basn_1", 1), null);
+    assert.equal(caseBatchGuidanceURL(course, "basn_1", "failed:1"), null);
     assert.equal(precheckTeachingURL(course, "basn_1"), null);
     assert.doesNotMatch(renderCourse(row(), course), /data-testid="submission-download"/);
   }
   for (const id of ["", ".", "..", "../other", "x/y", "x\\y", "x%2fother", "x%252fother", "x?next=other", "x#other", "https://example.test", "x\n", "x\r", "x\0", "bsub_A2._~-"]) {
     assert.equal(submissionDownloadURL("come2201", id), null);
     assert.equal(assignmentDownloadsURL("come2201", id), null);
+    assert.equal(guidanceFollowupURL("come2201", id), null);
     assert.equal(caseTeachingURL("come2201", id, 1), null);
+    assert.equal(caseBatchGuidanceURL("come2201", id, "precheck"), null);
     assert.equal(precheckTeachingURL("come2201", id), null);
     assert.doesNotMatch(renderCourse(row({ submission_id: id })), /data-testid="submission-download"/);
   }
   for (const id of ["sample-submission-2", "bsub_"]) assert.equal(submissionDownloadURL("come2201", id), null);
   assert.equal(submissionDownloadURL("course_01-a", "bsub_A2_-"), "/courses/course_01-a/instructor/submissions/bsub_A2_-/download.zip");
+});
+
+test("follow-up links carry just one bounded assignment identifier", () => {
+  assert.equal(guidanceFollowupURL("course_01-a", "basn_C2_-"),
+    "/courses/course_01-a/instructor/submissions/guidance-followup?assignment_id=basn_C2_-");
+  assert.equal(guidanceFollowupURL("come2201", "a".repeat(129)), null);
+  assert.equal(guidanceFollowupURL("come2201", "basn_1&student=other"), null);
+});
+
+test("batch guidance routes encode only a supported unresolved cohort", () => {
+  const path = "/courses/course_01-a/instructor/submissions/guidance-batch?assignment_id=basn_C2_-&case_filter=";
+  assert.equal(caseBatchGuidanceURL("course_01-a", "basn_C2_-", "regressed:50"), path + "regressed%3A50");
+  assert.equal(caseBatchGuidanceURL("course_01-a", "basn_C2_-", "precheck"), path + "precheck");
+  assert.equal(caseBatchGuidanceURL("come2201", "a".repeat(129), "precheck"), null);
+  for (const filter of ["", "resolved:1", "failed:0", "blocked:51", "failed:01", "repeated:1&student=abc", "precheck:1", "other:1",
+    "mismatch:1", "runtime:1", "timeout:1", "overflow:1", "unknown:1"]) {
+    assert.equal(caseBatchGuidanceURL("come2201", "basn_1", filter), null, filter);
+  }
 });
 
 test("teaching routes allow only the selected course, assignment and a bounded test index", () => {
@@ -298,14 +374,44 @@ test("assignment titles replace internal keys and remain available to screen rea
   assert.equal(assignmentTitle({ title: "  " }), "제목 없는 과제");
 });
 
+test("course numbers precede names even for a single visible assignment and identical deadlines", () => {
+  const deadline = "마감 2035-04-03 13:50 KST";
+  const tasks = ["과제 37", "과제 03", "과제 125", "Git 31"].map((prefix, i) => ({
+    assignment_id: "draft_" + i, title: "자료구조", title_context: prefix + " · " + deadline,
+  }));
+  const labels = assignmentLabels(tasks);
+  for (const [index, prefix] of ["과제 37", "과제 03", "과제 125", "Git 31"].entries()) {
+    const item = tasks[index], heading = prefix + " · 자료구조", label = heading + " · " + deadline;
+    assert.deepEqual(assignmentLabel(item), {heading, detail: deadline, label});
+    assert.equal(labels.get(item.assignment_id), label);
+    assert.equal(assignmentLabels([item]).get(item.assignment_id), label);
+  }
+  assert.deepEqual(assignmentLabels([...tasks].reverse()), labels);
+  assert.equal(assignmentLabel({...tasks[0], title_context: "과제 37 · 마감일 미설정"}).label, "과제 37 · 자료구조 · 마감일 미설정");
+});
+
+test("legacy course keys never appear in visible or accessible labels", () => {
+  const tasks = ["draft_internal", "basn_other"].map(assignment_id => ({
+    assignment_id, title: "자료구조", title_context: "마감일 미설정 · 과제 구분 " + assignment_id,
+  }));
+  const labels = assignmentLabels(tasks);
+  assert.equal(new Set(labels.values()).size, 2);
+  for (const item of tasks) {
+    const {label} = assignmentLabel(item);
+    assert.equal(labels.get(item.assignment_id), label);
+    assert.match(label, /^구분 [0-9A-Z]{7} · 자료구조 · 마감일 미설정$/);
+    assert.doesNotMatch(label, /과제 구분|draft_internal|basn_other/);
+  }
+});
+
 test("duplicate titles use distinct human labels stable across result order and pagination", () => {
   const assignments = [
     { assignment_id: "basn_second", title: "Week10Practicum" },
     { assignment_id: "basn_first", title: "Week10Practicum" },
   ];
   const labels = assignmentLabels(assignments);
-  assert.equal(labels.get("basn_first"), "Week10Practicum · 동명 과제 1");
-  assert.equal(labels.get("basn_second"), "Week10Practicum · 동명 과제 2");
+  assert.equal(labels.get("basn_first"), "동명 과제 1 · Week10Practicum");
+  assert.equal(labels.get("basn_second"), "동명 과제 2 · Week10Practicum");
   assert.deepEqual(assignmentLabels([...assignments].reverse()), labels);
   assert.deepEqual(assignmentLabels([...assignments, assignments[0]]), labels);
   // The first assignment has no student row on this page; labels still agree
@@ -313,7 +419,7 @@ test("duplicate titles use distinct human labels stable across result order and 
   const html = renderToStaticMarkup(createElement(ResultsTable, {
     rows: [row({ assignment_id: "basn_second", title: "Week10Practicum" })], assignments,
   }));
-  assert.match(html, /<strong class="assignmentTitle">Week10Practicum · 동명 과제 2<\/strong>/);
+  assert.match(html, /<strong class="assignmentTitle">동명 과제 2 · Week10Practicum<\/strong>/);
   assert.equal(assignmentLabels([{ assignment_id: "empty", title: "" }]).get("empty"), "제목 없는 과제");
 });
 
@@ -349,4 +455,45 @@ test("shared assignment option labels prefer the course's deadline context, incl
   assert.equal(assignmentLabels(items).get("lab2"), "자료구조 · 마감 2035-04-03 13:00 KST");
   const html = renderToStaticMarkup(createElement(ResultsTable, {rows:[row({assignment_id:"lab2",title:"자료구조"})],assignments:items}));
   assert.match(html, /<strong class="assignmentTitle">자료구조 · 마감 2035-04-03 13:00 KST/);
+});
+
+test("review links show the displayed receipt’s feedback status without changing score, case or ZIP links", () => {
+  const detail = "/courses/come2201/instructor/submissions/bsub_displayed-2";
+  const published = row({ state: "published", submission_id: "bsub_displayed-2", detail_url: detail });
+  const pending = { revision: 2, updated_at: "2026-10-10T04:52:00Z", acknowledged_at: null };
+  const acknowledged = { ...pending, acknowledged_at: "2026-10-10T04:55:31Z" };
+  const renderOne = (patch: Partial<ResultRow>) => renderToStaticMarkup(createElement(ResultsTable,
+    { rows: [row({ ...published, ...patch })], courseKey: "come2201", caseIndex: 3 }));
+  const baseline = renderOne({});
+  assert.doesNotMatch(baseline, /submission-guidance|피드백 작성/);
+  const draft = renderOne({ can_write_guidance: true });
+  assert.match(draft, /피드백 작성/);
+  const waiting = renderOne({ can_write_guidance: true, instructor_guidance: pending });
+  assert.match(waiting, /피드백 확인 대기/);
+  assert.doesNotMatch(waiting, /피드백 작성|학생 확인/);
+  const seen = renderOne({ instructor_guidance: acknowledged });
+  assert.match(seen, /피드백 · 학생 확인/);
+  assert.match(seen, /<time dateTime="2026-10-10T04:55:31Z">[^<]*13:55:31<\/time>/i);
+  assert.doesNotMatch(seen, /피드백 확인 대기|피드백 작성/);
+  for (const html of [draft, waiting, seen]) {
+    assert.equal(html.split('href="' + detail + '#submission-guidance"').length, 2);
+    assert.ok(html.includes('href="' + detail + '#review-case-3"'));
+    assert.ok(html.includes('href="' + detail + '/download.zip"'));
+    assert.ok(html.includes(published.student_key + ", " + published.title + ", 현재 표시된 제출"));
+    for (const id of ["current-score", "previous-best"]) assert.equal(cell(html, id), cell(baseline, id));
+  }
+});
+
+test("feedback does not target a previous, unpublished, unavailable, inconsistent or synthetic receipt", () => {
+  const published = row({ state: "published", submission_id: "bsub_current",
+    detail_url: "/courses/come2201/instructor/submissions/bsub_current", can_write_guidance: true,
+    instructor_guidance: { revision: 2, updated_at: "2026-10-10T04:52:00Z", acknowledged_at: null } });
+  for (const patch of [{ assignment_ready: false }, { state: "queued" }, { state: "graded" },
+    { score: null, max_score: null }, { submission_id: null }, { submission_id: "bsub_other" },
+    { detail_url: null }, { detail_url: published.detail_url + "#other" },
+    { submission_id: "bsub_../bad", detail_url: "/courses/come2201/instructor/submissions/bsub_../bad" }]) {
+    assert.doesNotMatch(renderCourse(row({ ...published, ...patch })), /submission-guidance|피드백 확인 대기/);
+  }
+  assert.doesNotMatch(renderCourse(published, "other"), /submission-guidance/);
+  assert.doesNotMatch(render(published), /submission-guidance/);
 });

@@ -1,9 +1,8 @@
 """A projection-only view of one student-facing criterion. No dashboard chrome or scripts."""
 from html import escape
-from importlib.resources import files
+from .web_theme import DESIGN_TOKENS as _TOKENS
 
 
-_TOKENS = files("autograde").joinpath("web_tokens.css").read_text(encoding="utf-8")
 _STYLE = """
 *{box-sizing:border-box}
 body{margin:0;background:var(--surface);color:var(--text);font:1rem/1.55 var(--font-sans);

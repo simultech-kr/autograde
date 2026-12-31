@@ -1,0 +1,57 @@
+{
+  "client-only": {
+    "declared": "MIT",
+    "integrity": "sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==",
+    "listing_sha256": "fee326d2dc8b2f936cd2d4f764b6657c3a3c3debd3e57a7bbc3d57471108ca36",
+    "members": 3,
+    "metadata_sha256": "4d6342705767832f299b9a59c28e4275bcf02db19472732f93f67d979441df8f",
+    "readme_sha256": null,
+    "sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+    "url": "https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz",
+    "version": "0.0.1"
+  },
+  "dfa": {
+    "declared": "MIT",
+    "integrity": "sha512-ED3jP8saaweFTjeGX8HQPjeC1YYyZs98jGNZx6IiBvxW7JG5v492kamAQB3m2wop07CvU/RQmzcKr6bgcC5D/Q==",
+    "listing_sha256": "861bbee208f9f575ea2c4053e97db9ed3f1d27ffb47fb80186a2ed585a7bfe19",
+    "members": 6,
+    "metadata_sha256": "96c0ce3cc17b34aabd58fd442157766d9e244cba735e54ee4fe10d7841f0460c",
+    "readme_sha256": "30bd445925aa53205ff7f9afa6a43e21358fab656e471df6e028431aefc426c7",
+    "sha256": "d781eb3a307ab6aa2d97028f695b17dbeadf6fd27788c333b1fb96d18d2a23ad",
+    "url": "https://registry.npmjs.org/dfa/-/dfa-1.2.0.tgz",
+    "version": "1.2.0"
+  },
+  "fontkit": {
+    "declared": "MIT",
+    "integrity": "sha512-jc4k5Yr8iov8QfS6u8w2CnHWVmbOGtdBtOXMze5Y+QD966Rx6PEVWXSEGwXlsDlKtu1G12cJjcsybnqhSk/+LA==",
+    "listing_sha256": "c7a11a01747ed883e04fc44afec2eea5f68d3d2f1d55dce293d214d93bc96059",
+    "members": 131,
+    "metadata_sha256": "0aa1a2c3303be519198feca9d7ee6922fa111ddf1f43098e12f8fa784c56324e",
+    "readme_sha256": "8a1cf12d8ae7277f047c3000af7677927f2da9243627223ba5715d40df4979d6",
+    "sha256": "f9f926e7399a1a2533fd72614a2b2cdfab07e34a1d849c77a132f03a581b1510",
+    "url": "https://registry.npmjs.org/fontkit/-/fontkit-2.0.2.tgz",
+    "version": "2.0.2"
+  },
+  "server-only": {
+    "declared": "MIT",
+    "integrity": "sha512-qepMx2JxAa5jjfzxG79yPPq+8BuFToHd1hm7kI+Z4zAq1ftQiP7HcxMhDDItrbtwVeLg/cY2JnKnrcFkmiswNA==",
+    "listing_sha256": "f2755e3955030941ca69f51e91a2ca7c55413089bed2573a0417a7014872ea59",
+    "members": 3,
+    "metadata_sha256": "e4b0cc01e2e0349c51c694fa97d8a642eb8322521ca1444b20bd1842594b4339",
+    "readme_sha256": null,
+    "sha256": "1e4047892103e8f81503c99fb88ad47394b8438088c999e683ae2e6987145271",
+    "url": "https://registry.npmjs.org/server-only/-/server-only-0.0.1.tgz",
+    "version": "0.0.1"
+  },
+  "unistore": {
+    "declared": "MIT",
+    "integrity": "sha512-p2Ej8qqrqcD10Ah0ZUKUU/mhRB8pM4q6gzjxq9kZpgxa8dks7oHT8jDP4CqLhoRof3RXOZLKB9EBV1DTzHiJRw==",
+    "listing_sha256": "a62c2d9fe0b2bb3fab97a28e5e7c8181a111190e8063a84f921f4b107e08a397",
+    "members": 35,
+    "metadata_sha256": "a62b22a160328735cf4e4904bfe3e257ead4b5f74c1346af98e8ad013bb5bdbf",
+    "readme_sha256": "9e24224113e53a805fe76ed8084e13697a070061191f627c2053c0ea67f5c364",
+    "sha256": "894e04593ba98d04f8225eb3f3a9505e232853b27a03ad7d84318a2cf2fbee83",
+    "url": "https://registry.npmjs.org/unistore/-/unistore-3.4.1.tgz",
+    "version": "3.4.1"
+  }
+}

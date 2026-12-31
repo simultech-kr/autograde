@@ -1,0 +1,49 @@
+{
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "graded": false,
+  "installed": false,
+  "passed": true,
+  "platform": "Ubuntu 24.04 AMD64 emulated",
+  "portal": {
+    "development_checkout": true,
+    "groups": 11,
+    "synthetic": true
+  },
+  "production_approved": false,
+  "real_google_sign_in": false,
+  "release": "7b9bba1fb0d4",
+  "restored": false,
+  "review_gates": [
+    "hardware",
+    "installation",
+    "restore",
+    "grading",
+    "real_identity",
+    "signed_delivery"
+  ],
+  "storage": {
+    "logical_retired_bytes": 136163103,
+    "measured_free_space_change": false
+  },
+  "tests": {
+    "failed": 0,
+    "files": [
+      "test_first_class_doctor.py",
+      "test_first_class_doctor_guide.py",
+      "test_portal_layout_storage.py",
+      "test_prebuilt_files.py",
+      "test_prebuilt_guide.py",
+      "test_prebuilt_portal.py",
+      "test_prebuilt_review.py",
+      "test_prebuilt_web_http.py",
+      "test_qa_storage.py",
+      "test_stable_retry.py",
+      "test_stable_run.py"
+    ],
+    "passed": 248,
+    "skipped": 0
+  }
+}

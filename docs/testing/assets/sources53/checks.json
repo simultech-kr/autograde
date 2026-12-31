@@ -1,0 +1,41 @@
+{
+  "archive_reproduced": true,
+  "browser": {
+    "tests/isolated/check_portal_sources.py": "2f83346e8279a840537f1507ca0a355c7d1745c541a6e14a168fad2f1e48a0c2"
+  },
+  "failed": 0,
+  "passed": 450,
+  "production_approved": false,
+  "pytest_files": {
+    "tests/unit/test_access_release.py": "ee1745f1e1d5c798f6b3d6f080b9ab79dde675c2bfffdac90b5f6a0302f60964",
+    "tests/unit/test_followup_arm_node.py": "cdbd7436bc362e13c6cde17f4ee7e70187e555b24c0b21e1ef21bd804aaa601f",
+    "tests/unit/test_followup_arm_wheels.py": "cbfd2892e35893496d651776f24d6a108a15a5e11c87ed6e98b247d3337340aa",
+    "tests/unit/test_followup_audit.py": "e6b454c7559b228eb30ee738c9ce70333ffb316b3e1f6890046ff1f503d6d7b9",
+    "tests/unit/test_followup_dossier.py": "4b364159cfe78b31eb73b5b608323f5fca4c9b153be277d6239e5c9c58763164",
+    "tests/unit/test_followup_npm_origins.py": "a8a487aa9f6d61bf0e44a0d6a709a58673724771e1d4a9a2aca54da605d40dec",
+    "tests/unit/test_followup_registry.py": "e65961b0e58f7fbd45e0903d165d2eedb683390d33c43ca4745c570da259abe6",
+    "tests/unit/test_followup_report.py": "7a2a80e6bed87fa04ceab480cebb2494db83d5f412bf06bd533816376f79e686",
+    "tests/unit/test_followup_responses.py": "d20fbe98e0b6f8cdf70f8003a0451105f006247eea193c65ace040f279f8b6d9",
+    "tests/unit/test_portal_components.py": "bb158be6c1a741772ce208e25bcdca36a5741c330bf31032e6fe5d2a5d96e634",
+    "tests/unit/test_portal_intake.py": "b1ffd7e785376ec61b219a5d28033a76e5e4f1c51b5377376a6b5107a176482d",
+    "tests/unit/test_portal_intake_access.py": "5fe11995e9659823adc5d68b53b6473b28b7691ee516d8a4b33b48b42211b016",
+    "tests/unit/test_portal_intake_notices.py": "83c33d617da520a6a73bce845d34f2209e25cc8212a9b2382113ce6b01ba10a4",
+    "tests/unit/test_portal_intake_ubuntu.py": "85fe2aca1d11818f8235b2b8c23d26d642e9d4226a9a98c37278208dbb9d656c"
+  },
+  "python": "3.12.7",
+  "real_supplier_batches": 0,
+  "skipped": 0,
+  "tool_sha256": {
+    "scripts/build_portal_sources.py": "21981f10e79bd3c3232b1cce69a20e01ba4a803b0d30966d146214f270b1dee7",
+    "scripts/portal_followup/README.md": "616b440d5ff9a9be7ad18d7864177c6efb7ad5fe9d61f9474a73a97a962a77f7",
+    "scripts/portal_followup/arm_node.py": "f16defdbf6c5edd694d62f85e504c770be50e567026ac1f6f0eba2119f508210",
+    "scripts/portal_followup/arm_wheels.py": "0b304d9f10406b8897f25314e8215e5ccc4b5327482cc90798930e2ed41b6e75",
+    "scripts/portal_followup/dossier.py": "8845f76f453dbbe0070ad926b04d586e95280f3d4911a8bedc43dd77c45b4231",
+    "scripts/portal_followup/npm_origins.py": "321f46748684c9dc19e9f01fc0707d9f2b419a05c3e989bf9c88e62f4d336d27",
+    "scripts/portal_followup/registry.py": "e6a90ca0a7532cb8dadc731ec928e88f2ebaefc8c9f04bb0ef1b970e7d5ed69c",
+    "scripts/portal_followup/registry53.lock.json": "629398bd2c7abc9a197d13b46618dcab91d8a9459cb8445a83e2e8b463028fba",
+    "scripts/portal_followup/requirements.txt": "06d18225d390f1dd03b2f1af08d857da9e20f2f2f2225ea6c19456299016a2cc",
+    "scripts/portal_followup/responses.py": "36229ce812ab6acfcdca64ff9bf7b32f1989c750921b1206198658986ca008d9",
+    "scripts/portal_followup/sources.html": "0c5ddd631d661f265f606509354714850175e65d8e32b34298193cf0433104cd"
+  }
+}

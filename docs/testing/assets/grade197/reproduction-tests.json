@@ -1,0 +1,12 @@
+{
+  "passed": 74,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_semester_component_continuity.py": "875733450f41134de74ed4c0f801a3b27bbac979ac65b3030edb104875120d3c",
+    "tests/unit/test_semester_component_review.py": "96f0c55bb73a4fbf3c9a37459e750186034c49f3561733f821f577867eccb4fc",
+    "tests/unit/test_semester_notice_board.py": "98e42231fe72820351920449c65c9aee95d931550390d2b4aebfd43b66fc33cc",
+    "tests/unit/test_semester_release_classroom.py": "9db259a6ed76ad55adaa110155f2a67620e6586e8fcfc2716256528cf4cda0d9"
+  }
+}

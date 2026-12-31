@@ -1,0 +1,21 @@
+{
+  "dependencies_sha256": "55488b13de29c1abb1f286c79fc88b45f1d10e28bf2cab26169dcc441f42d0c8",
+  "expected_vsix_sha256": null,
+  "node": "v26.13.0",
+  "passed": true,
+  "production_approved": false,
+  "published": false,
+  "retained": "Autograde-VSCode-0.5.44-c5651425/autograde-vscode-0.5.44-local-preview.vsix",
+  "scratch_removed": true,
+  "signed": false,
+  "source_sha256": "eca19746220c12644acb7ff1bb7f0137145e4e1280dc43a26f6cfae1d2b9c61c",
+  "temporary_file_bytes": 136206340,
+  "test_modules": 68,
+  "tested_js_sha256": "13b86d4011be85d2d0d38f96b4137ade444604e40de62c08ab370d0158c18e9b",
+  "tests": 954,
+  "typescript_sha256": "79d3073e01b5722c24a08f2804e4a0f235e78af5dfb0fbcb99efbff29fa5caaf",
+  "version": "0.5.44",
+  "vsix_bytes": 5377307,
+  "vsix_files": 251,
+  "vsix_sha256": "c56514259355ea0dd574fbd6a39d8bdc8ecf1e12b1ff55bc50770c9691899c38"
+}

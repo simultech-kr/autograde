@@ -1,0 +1,8 @@
+{
+  "all_passed": true,
+  "first_policy_mismatches": 7,
+  "policy_rechecked_cases": 10,
+  "removed_bytes": 135934208,
+  "replaced_tests": 284,
+  "superseded_attempts": 2
+}

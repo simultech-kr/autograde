@@ -1,0 +1,17 @@
+{
+  "free_bytes_at_review": 414775615488,
+  "held_empty_directories": 12,
+  "held_regular_bytes": 0,
+  "logical_bytes_removed": 2210262407,
+  "production_approved": false,
+  "removed": {
+    "final_installation": 725100055,
+    "installation_retry": 725059197,
+    "profile_smoke": 26359843,
+    "unit1": 911704,
+    "unit2": 1542379,
+    "unit3": 2580908,
+    "unit4": 3626647,
+    "vm_handle_retry": 725081674
+  }
+}

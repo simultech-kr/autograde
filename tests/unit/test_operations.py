@@ -2,12 +2,15 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 import json
 import hashlib
+import os
 import sqlite3
+import threading
 import uuid
 
 import pytest
 
 from autograde.operations import OperationsService, SeatRegistry, age_seconds
+from autograde.platform_auth import new_public_id
 from autograde.operations_web import request, _time
 from autograde.platform_service import PlatformAPIError
 from autograde.platform_state import PlatformStateStore, PlatformAccessDenied
@@ -237,9 +240,117 @@ def test_diagnostics_remove_seat_labels_ids_and_credentials(operations):
     assert str(operations.paths.root) not in diagnostics
 
 
+def test_shared_grading_limit_is_live_without_reducing_worker_health(healthy_operations):
+    from autograde.course_runtime import SharedCourseWorker
+
+    ops = healthy_operations
+    ops.cache_seconds = 300
+    worker = SharedCourseWorker(PlatformStateStore(ops.paths.database), {}, worker_count=8)
+    worker.pool_status = lambda: (True, 8, 8)
+    ops.workers.append(worker)
+    worker.grading_slots = None
+    assert 'grading_slots' not in ops.snapshot()
+    counters = dict(limit=4, in_use=4, waiting=3, extra='private-sentinel')
+    ops.workers[0].grading_slots = worker.grading_slots = SimpleNamespace(snapshot=lambda: counters)
+    full = ops.snapshot()
+    assert full['grading_slots'] == dict(limit=4, in_use=4, waiting=3)
+    assert full['workers'] == dict(registered=2, healthy=2)
+    assert full['submission_pool'] == dict(live=8, configured=8)
+    assert full['status'] == 'ok' and full['alerts'] == []
+    assert 'private-sentinel' not in json.dumps(full)
+    card = next(item for item in full['readiness']['checks'] if item['id'] == 'workers')
+    assert card['state'] == 'ok' and '8 / 8개 가동' in card['summary']
+    assert '동시 채점 상한 4건 · 사용 중 4건 · 실행 대기 3건' in card['details']
+    web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=ops)
+    page = request(web, 'GET', '/instructor/operations', {}, {})[1]
+    assert '동시 채점 (사용 중 / 상한)</dt><dd>4 / 4</dd>' in page
+    assert '동시 채점 실행 대기</dt><dd>3건</dd>' in page
+    assert '교수자 과제 검증과 이 화면의 Python 점검' in page
+    counters.update(in_use=1, waiting=0)
+    refreshed = ops.diagnostics()
+    assert refreshed['observed_at'] == full['observed_at']
+    assert refreshed['grading_slots'] == dict(limit=4, in_use=1, waiting=0)
+    assert full['grading_slots']['waiting'] == 3
+    assert 'private-sentinel' not in json.dumps(refreshed)
+
+
+@pytest.mark.parametrize('bad', [
+    {'limit': 0}, {'in_use': 5}, {'in_use': True}, {'waiting': -1},
+    {'waiting': 2**63}, {'waiting': 'private-sentinel'}, None,
+])
+def test_invalid_grading_slot_counters_do_not_affect_diagnostics(healthy_operations, bad):
+    from autograde.course_runtime import SharedCourseWorker
+
+    def snapshot():
+        if bad is None:
+            raise RuntimeError('private-sentinel')
+        return {'limit': 4, 'in_use': 0, 'waiting': 0, **bad}
+
+    worker = SharedCourseWorker(PlatformStateStore(healthy_operations.paths.database), {}, worker_count=8)
+    worker.pool_status = lambda: (True, 8, 8)
+    worker.grading_slots = SimpleNamespace(snapshot=snapshot)
+    healthy_operations.workers.append(worker)
+    report = healthy_operations.diagnostics()
+    assert report['status'] == 'ok' and 'grading_slots' not in report
+    assert 'private-sentinel' not in json.dumps(report)
+
+
 def _listener_totals():
     return dict(active=4, limit=32, waiting=3, wait_limit=32, rejected=1, slow=7,
                 completed=1083, timeouts=2)
+
+
+@pytest.mark.parametrize('transport', ['builtin-pilot', 'uvicorn-asgi'])
+def test_student_login_totals_are_from_the_web_only_and_refresh_outside_cache(healthy_operations, transport):
+    service = healthy_operations
+    service.cache_seconds = 300
+    counts = dict(succeeded=1031, rejected=2, limited=3, auth_busy=4, service_busy=5, failed=6)
+    web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=service)
+    raw = dict(transport=transport, web=dict(_listener_totals(), student_login_requests=counts),
+               api=dict(_listener_totals(), student_login_requests=dict(counts, failed=100)))
+    service.http_overview = lambda: raw
+    path = '/instructor/operations'
+    report = service.diagnostics()
+    assert report['http']['web']['student_login_requests'] == counts
+    assert report['http']['api'] == _listener_totals()
+    assert report['status'] == 'ok'
+    page = request(web, 'GET', path, {}, {})[1]
+    assert '<div data-ops-logins>' in page and 'POST /student/api/login' in page
+    assert '로그인 성공 (200)</dt><dd>1,031건' in page
+    assert 'Nginx에서 거절한 요청' in page and '인증 혼잡' in page and '데이터베이스 잠금' in page
+    counts['auth_busy'] += 1
+    refreshed = json.loads(request(web, 'GET', path + '/status', {}, {}).body)['overview']
+    assert report['http']['web']['student_login_requests']['auth_busy'] == 4
+    assert refreshed['student_login_requests'] == [
+        ['로그인 성공 (200)', '1,031건'], ['요청 거부 (429 외 4xx)', '2건'], ['시도 제한 (429)', '3건'],
+        ['인증 혼잡 (503)', '5건'], ['기타 서버 혼잡 (503)', '5건'], ['그 밖의 응답', '6건']]
+    assert 'submission_requests' not in refreshed
+    del raw['web']['student_login_requests']
+    assert 'student_login_requests' not in json.dumps(service.diagnostics())
+    assert '<div data-ops-logins hidden>' in request(web, 'GET', path, {}, {})[1]
+
+
+@pytest.mark.parametrize('bad', [
+    {'succeeded': True}, {'rejected': -1}, {'limited': 'private-sentinel'}, {'auth_busy': 0.5},
+    {'service_busy': 2**63}, {'failed': None}, {'user': 'private-sentinel'}, None, [], 'missing',
+])
+def test_incomplete_or_unexpected_login_stats_do_not_hide_other_counters(healthy_operations, bad):
+    counts = dict(succeeded=0, rejected=0, limited=0, auth_busy=0, service_busy=0, failed=0)
+    if isinstance(bad, dict):
+        counts.update(bad)
+    elif bad == 'missing':
+        del counts['rejected']
+    else:
+        counts = bad
+    totals = dict(_listener_totals(), submission_requests=dict(waited=2, expired=1, full=0, busy=1))
+    healthy_operations.http_overview = lambda: dict(
+        transport='uvicorn-asgi', web=dict(totals, student_login_requests=counts), api=_listener_totals())
+    report = healthy_operations.diagnostics()
+    assert report['http']['web'] == totals and report['status'] == 'ok'
+    web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=healthy_operations)
+    status = request(web, 'GET', '/instructor/operations/status', {}, {}).body
+    assert 'private-sentinel' not in status and 'student_login_requests' not in status
+    assert 'submission_requests' in json.loads(status)['overview']
 
 
 def test_listener_counters_read_outside_cache_and_limited_to_shareable_values(operations):
@@ -263,10 +374,75 @@ def test_listener_counters_read_outside_cache_and_limited_to_shareable_values(op
     web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=operations)
     page = request(web, 'GET', '/instructor/operations', {}, {})[1]
     assert '내장 파일럿 서버' in page and '대기 허용 안 함' in page
+    assert 'data-ops-http aria-labelledby="operations-http">' in page
     assert 'private-sentinel' not in page
     operations.http_overview = None
     assert set(operations.diagnostics()) == set(baseline)
-    assert 'id="operations-http"' not in request(web, 'GET', '/instructor/operations', {}, {})[1]
+    # A live refresh can restore the panel. Retain only its hidden, empty
+    # container until another valid pair of listener reports arrives.
+    empty = request(web, 'GET', '/instructor/operations', {}, {})[1]
+    assert 'data-ops-http aria-labelledby="operations-http" hidden>' in empty
+    assert 'data-ops-group="listeners" hidden></dl>' in empty
+    assert '내장 파일럿 서버' not in empty and '대기 허용 안 함' not in empty
+    assert 'private-sentinel' not in empty
+
+
+def test_web_submission_requests_update_independently_of_grades_and_hide_when_absent(healthy_operations):
+    service = healthy_operations
+    service.cache_seconds = 300
+    counts = dict(waited=1082, expired=2, full=3, busy=7, user='private-sentinel')
+    totals = {**_listener_totals(), 'submission_requests': counts}
+    raw = dict(transport='uvicorn-asgi', web=totals, api=totals)
+    service.http_overview = lambda: raw
+    web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=service)
+    path = '/instructor/operations'
+    before = service.diagnostics()
+    assert before['http']['web']['submission_requests'] == dict(waited=1082, expired=2, full=3, busy=7)
+    assert before['http']['api'] == _listener_totals()
+    assert before['status'] == 'ok' and 'private-sentinel' not in json.dumps(before)
+    page = request(web, 'GET', path, {}, {})[1]
+    assert '<div data-ops-submissions>' in page and '대기한 요청</dt><dd>1,082건' in page
+    assert '접수번호만 조회' in page and 'Nginx' in page and 'private-sentinel' not in page
+
+    def board():
+        payload = request(web, 'GET', path + '/status', {}, {}).body
+        assert 'private-sentinel' not in payload
+        return json.loads(payload)['overview']
+
+    counts.update(expired=5, busy=9)
+    current = board()
+    assert before['http']['web']['submission_requests']['expired'] == 2
+    assert current['submission_requests'] == [
+        ['대기한 요청', '1,082건'], ['그중 대기 시간 초과', '5건'],
+        ['대기열이 가득 차 거절', '3건'], ['처리 중 503 응답', '9건']]
+    for transport in ('builtin-pilot', 'uvicorn-asgi'):
+        raw['transport'] = transport
+        if transport == 'uvicorn-asgi':
+            totals.pop('submission_requests')
+        refreshed = board()
+        assert 'submission_requests' not in refreshed
+        assert refreshed['metrics'] == current['metrics'] and refreshed['listeners'] == current['listeners']
+        assert '<div data-ops-submissions hidden>' in request(web, 'GET', path, {}, {})[1]
+
+
+@pytest.mark.parametrize('bad', [
+    {'waited': True}, {'expired': 5}, {'expired': -1}, {'busy': 2**63},
+    {'full': 1.5}, {'busy': 'private-sentinel'}, None, [],
+])
+def test_invalid_submission_counts_leave_listener_totals_usable(healthy_operations, bad):
+    totals = _listener_totals()
+    counts = dict(waited=4, expired=0, full=0, busy=0)
+    if isinstance(bad, dict):
+        counts.update(bad)
+    elif bad is None:
+        del counts['full']
+    else:
+        counts = bad
+    healthy_operations.http_overview = lambda: dict(
+        transport='uvicorn-asgi', web={**totals, 'submission_requests': counts}, api=totals)
+    report = healthy_operations.diagnostics()
+    assert report['http'] == dict(transport='uvicorn-asgi', web=totals, api=totals)
+    assert report['status'] == 'ok' and 'private-sentinel' not in json.dumps(report)
 
 
 @pytest.mark.parametrize('bad', [
@@ -300,6 +476,143 @@ def test_admin_view_escapes_labels_and_limits_download_access(operations):
     web.principal.role = 'instructor'
     with pytest.raises(PlatformAccessDenied):
         request(web,'GET','/instructor/operations/diagnostics.json',{}, {})
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='descriptor-relative checks require POSIX')
+def test_empty_workspace_check_is_a_measured_zero_and_expires_only_on_explicit_recheck(operations, monkeypatch):
+    clock = [100.0]
+    from autograde import operations as module
+    monkeypatch.setattr(module, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    assert operations.check_workspace_copies()
+    empty = operations.snapshot()['workspace_check']
+    assert empty['status'] == 'complete' and empty['folders'] == empty['logical_bytes'] == 0
+    folder = operations.paths.workspaces / new_public_id('bretry')
+    folder.mkdir(mode=0o700)
+    (folder / 'private').write_bytes(b'a')
+    clock[0] += module.WORKSPACE_CHECK_COOLDOWN - 1
+    assert not operations.check_workspace_copies()
+    clock[0] += 1
+    assert operations.snapshot(force=True)['workspace_check'] == empty
+    assert operations.check_workspace_copies()
+    measured = operations.snapshot()['workspace_check']
+    assert measured['status'] == 'complete' and measured['folders'] == measured['logical_bytes'] == 1
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='descriptor-relative checks require POSIX')
+def test_workspace_check_only_counts_regular_files_in_published_service_owned_copies(operations, tmp_path, monkeypatch):
+    from autograde import operations as module
+    root = operations.paths.workspaces
+    outside = tmp_path / 'private-file'
+    outside.write_bytes(b'private-content')
+    good = root / new_public_id('bsub')
+    good.mkdir(mode=0o700)
+    (good / 'source.py').write_bytes(b'valid')
+    (good / 'file-link').symlink_to(outside)
+    (good / 'directory-link').symlink_to(tmp_path, target_is_directory=True)
+    os.link(outside, good / 'hard-link')
+    os.mkfifo(good / 'pipe')
+    (root / new_public_id('bretry')).symlink_to(tmp_path, target_is_directory=True)
+    for name in ('wrong-device', 'wrong-owner', 'swapped-directory'):
+        (good / name).mkdir(mode=0o700)
+        (good / name / 'secret').write_bytes(b'not included')
+    for name in ('bsub_short', 'bsub_' + 'a' * 25, '.staging-secret', new_public_id('teacher')):
+        (root / name).mkdir()
+        (root / name / 'secret').write_bytes(b'not included')
+    opened = []
+    real_open, real_stat = os.open, os.stat
+
+    def inspect_open(name, flags, *args, **kwargs):
+        if kwargs.get('dir_fd') is not None:
+            opened.append(name)
+            assert flags & os.O_NOFOLLOW and flags & os.O_DIRECTORY
+            if name == 'swapped-directory':
+                (good / name).rename(tmp_path / 'swapped')
+                (good / name).symlink_to(tmp_path / 'swapped', target_is_directory=True)
+        return real_open(name, flags, *args, **kwargs)
+
+    def inspect_stat(name, *args, **kwargs):
+        info = real_stat(name, *args, **kwargs)
+        if name in ('wrong-owner', 'wrong-device'):
+            return SimpleNamespace(st_dev=info.st_dev + (name == 'wrong-device'),
+                                   st_uid=info.st_uid + (name == 'wrong-owner'))
+        return info
+
+    with monkeypatch.context() as patch:
+        patch.setattr(module.os, 'open', inspect_open)
+        patch.setattr(module.os, 'stat', inspect_stat)
+        assert operations.check_workspace_copies()
+    assert opened == ['workspaces', good.name, 'swapped-directory']
+    check = operations.diagnostics()['workspace_check']
+    assert check['status'] == 'partial' and check['folders'] == 1 and check['logical_bytes'] == 5
+    assert outside.read_bytes() == b'private-content' and (good / 'hard-link').exists()
+    assert (tmp_path / 'swapped' / 'secret').read_bytes() == b'not included'
+    assert 'private' not in json.dumps(check) and str(tmp_path) not in json.dumps(check)
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='descriptor-relative checks require POSIX')
+@pytest.mark.parametrize('limit', ['_WORKSPACE_ENTRIES', '_WORKSPACE_DEPTH', '_WORKSPACE_SECONDS'])
+def test_workspace_check_limits_never_report_an_uninspected_tree_as_empty(operations, monkeypatch, limit):
+    folder = operations.paths.workspaces / new_public_id('validation')
+    folder.mkdir()
+    (folder / 'private').write_bytes(b'not read')
+    monkeypatch.setattr('autograde.operations.' + limit, 0)
+    assert operations.check_workspace_copies()
+    result = operations.snapshot()['workspace_check']
+    assert result['status'] == 'partial' and result['checked_at']
+    assert result['folders'] is None and result['logical_bytes'] is None
+    web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=operations)
+    html = request(web, 'GET', '/instructor/operations', {}, {})[1].split('id="operations-workspaces"')[1].split('</section>')[0]
+    assert '일부 확인' in html and '미확인' in html and '0개' not in html and '0 B' not in html
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='descriptor-relative checks require POSIX')
+def test_workspace_check_refuses_an_externally_linked_workspace_root(operations, tmp_path):
+    root = operations.paths.workspaces
+    outside = tmp_path / 'private-space'
+    outside.mkdir()
+    (outside / new_public_id('bsub')).mkdir()
+    root.rmdir()
+    root.symlink_to(outside, target_is_directory=True)
+    assert operations.check_workspace_copies()
+    check = operations.diagnostics()['workspace_check']
+    assert check['status'] == 'unavailable' and check['folders'] is None and check['logical_bytes'] is None
+    assert 'private-space' not in json.dumps(operations.diagnostics())
+
+
+def test_workspace_check_is_single_flight_bounded_and_never_started_by_a_read(operations, monkeypatch):
+    started, finish = threading.Event(), threading.Event()
+    calls = []
+
+    def inspect(root):
+        calls.append(root)
+        started.set()
+        finish.wait(3)
+        raise OSError('private-workspace-sentinel')
+
+    monkeypatch.setattr('autograde.operations._inspect_workspace_copies', inspect)
+    operations.cache_seconds = 300
+    assert operations.snapshot()['workspace_check']['status'] == 'not_checked'
+    assert operations.diagnostics()['workspace_check']['status'] == 'not_checked' and not calls
+    worker = threading.Thread(target=operations.check_workspace_copies)
+    worker.start()
+    try:
+        assert started.wait(2)
+        assert not operations.check_workspace_copies()
+        assert operations.snapshot(force=True)['workspace_check']['status'] == 'running'
+    finally:
+        finish.set()
+        worker.join(3)
+    assert not worker.is_alive() and not operations.check_workspace_copies()
+    assert calls == [operations.paths.root]
+    result = operations.diagnostics()
+    assert result['workspace_check']['status'] == 'unavailable'
+    assert 'private-workspace-sentinel' not in json.dumps(result)
+    result['workspace_check']['status'] = 'complete'
+    assert operations.diagnostics()['workspace_check']['status'] == 'unavailable'
+    shared = SimpleNamespace(principal=None, operations=operations)
+    assert '/operations/workspace-check' not in request(shared, 'GET', '/instructor/operations', {}, {})[1]
+    with pytest.raises(PlatformAccessDenied):
+        request(shared, 'POST', '/instructor/operations/workspace-check', {'csrf': 'test'}, {})
 
 
 def test_unknown_or_malformed_timestamp_is_not_healthy():

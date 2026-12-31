@@ -1,0 +1,262 @@
+{
+  "build": {
+    "application_files": 7837,
+    "architecture": "arm64",
+    "build_number": "11",
+    "changed_after_trial": false,
+    "classroom_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "CLEAN",
+      "PASSED"
+    ],
+    "classroom_tour_sha256": "294d6b7735398a1b88e72f5e42358e67bd4442297d44e0ec3624a1d2dccebe01",
+    "faculty_sha256": "810790468261c8a02df03d6e2d691465f46e879c625b158c4b261cff0e018459",
+    "minimum_macos": "15.0",
+    "name": "Autograde-Python-Mac-Preview.zip",
+    "notarized": false,
+    "prepared_files_bytes": 443661381,
+    "production_approved": false,
+    "section_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "CHECKCOPY",
+      "CHECKPUBLISH",
+      "CHECKRESTORE",
+      "CHECKRETRY",
+      "CHECKRESULTS",
+      "CLEAN",
+      "PASSED"
+    ],
+    "server": "R10.49.41",
+    "sha256": "26bf0ceb3073612e994f5b749e25f66d098a81e8de07edcdf72b47e59211f7d3",
+    "signature": "ad-hoc",
+    "size_bytes": 180247480,
+    "version": "1.10.0"
+  },
+  "normal_lesson": {
+    "cancelled_at_author": true,
+    "command_pipe_eof_cleanup": true,
+    "duplicate_refused": true,
+    "early_eof_rejected": true,
+    "elapsed_seconds": 49.03,
+    "finish_cleanup": true,
+    "isolated_from_injected_environment": true,
+    "resource_change_rejected": true,
+    "sha256": "26bf0ceb3073612e994f5b749e25f66d098a81e8de07edcdf72b47e59211f7d3",
+    "tested_synthetic": true,
+    "two_chrome_desks_ready": true
+  },
+  "offline": {
+    "classroom_scenes": 6,
+    "classroom_tour_sha256": "294d6b7735398a1b88e72f5e42358e67bd4442297d44e0ec3624a1d2dccebe01",
+    "classroom_widths": [
+      1280,
+      375,
+      320
+    ],
+    "custom": {
+      "40": 500,
+      "41": 1000
+    },
+    "errors": [],
+    "external_requests": 0,
+    "fee_31": [
+      0,
+      500
+    ],
+    "guide_images": 10,
+    "guide_sha256": "4e9b8402dd0cdad41499c97072e7d085d88f02de07c12bbc26cd2b094b41afa9",
+    "guide_widths": [
+      1280,
+      320
+    ],
+    "offline_chrome": "159.0.8154.113",
+    "practice_matches_student_html": true,
+    "public_passes": [
+      2,
+      3
+    ],
+    "reset_checked": true,
+    "student_sha256": "6eaa5c454defae8c582da82529eb9f43625192f09165076be58cc386228147a3",
+    "zoom_checked": true
+  },
+  "production_approved": false,
+  "pytest_passed": 541,
+  "quick_demo": {
+    "chrome": "159.0.8154.113",
+    "delta": 40,
+    "excel_matches": 2,
+    "external_requests": 0,
+    "links_checked": [
+      "practice",
+      "scores",
+      "results"
+    ],
+    "offline": true,
+    "panel_layouts": 12,
+    "practice": [
+      60,
+      100
+    ],
+    "previous_best": 60,
+    "screenshots": [
+      "practice-1366.png",
+      "practice-320.png",
+      "results-1366.png",
+      "results-320.png",
+      "run-100.png",
+      "run-60.png",
+      "scores-1366.png",
+      "scores-320.png"
+    ],
+    "standard_max_seconds": {
+      "final": {
+        "receipt": 1.933,
+        "visible": 28.958
+      },
+      "first": {
+        "receipt": 1.943,
+        "visible": 28.975
+      }
+    },
+    "viewports": [
+      [
+        1366,
+        880,
+        "light"
+      ],
+      [
+        768,
+        1024,
+        "dark"
+      ],
+      [
+        375,
+        812,
+        "light"
+      ],
+      [
+        320,
+        720,
+        "dark"
+      ]
+    ]
+  },
+  "section_lesson": {
+    "archive_sha256": "26bf0ceb3073612e994f5b749e25f66d098a81e8de07edcdf72b47e59211f7d3",
+    "build": "11",
+    "duplicate_refused": true,
+    "elapsed_seconds": 65.54,
+    "finish_cleanup": true,
+    "guide_acknowledged": true,
+    "headless": true,
+    "new_student_only": true,
+    "no_existing_assignments": true,
+    "parent_eof_cleanup": true,
+    "private_cli_home_removed": true,
+    "production_approved": false,
+    "resource_change_rejected": true,
+    "server": "R10.49.41",
+    "stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "CHECKCOPY",
+      "CHECKPUBLISH",
+      "CHECKRESTORE",
+      "CHECKRETRY",
+      "CHECKRESULTS",
+      "CLEAN",
+      "PASSED"
+    ],
+    "synthetic": true,
+    "version": "1.10.0"
+  },
+  "student_gradebook": {
+    "corrected_example_passes": [
+      2,
+      3
+    ],
+    "distinct_submissions": true,
+    "first_correction_checked": true,
+    "logins": [
+      "teacher",
+      "a",
+      "b",
+      "a"
+    ],
+    "loopback_https": true,
+    "no_default_public_fields": true,
+    "official_receipts": [
+      202,
+      202
+    ],
+    "previous_best": 60,
+    "publication_stopped": true,
+    "published_versions": [
+      null,
+      1,
+      1,
+      2,
+      null
+    ],
+    "session_directory_removed": true,
+    "stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "GRADEBOOK",
+      "TWO_STUDENT_VIEWS",
+      "CLEAN"
+    ],
+    "student_a": [
+      87,
+      8,
+      100,
+      100
+    ],
+    "student_b": [
+      0,
+      10,
+      null,
+      null
+    ],
+    "submissions": [
+      60,
+      100
+    ],
+    "synthetic": true,
+    "teacher_notes_visible": false,
+    "workbook_export_total": [
+      100,
+      null
+    ]
+  },
+  "ui": {
+    "automated_controller": true,
+    "initial_harness_note": "The first observer assertion expected one PASSED. The pipe and process exit publish the same state. The repeated test checks both milestones and exactly one completion callback.",
+    "logs": [
+      "States 116, images 24, max height 623.0",
+      "Faculty, guide, student and classroom routes verified. Busy, double click, missing Chrome and open failure handled",
+      "Missing bundle refused before browser dispatch",
+      "Lesson.start IDLE VERIFY ENGINE FILES PORTAL BROWSER CHECKCOPY CHECKPUBLISH CHECKRESTORE CHECKRETRY CHECKRESULTS CLEAN PASSED PASSED"
+    ],
+    "screen_click_automated": false,
+    "states": 116
+  }
+}

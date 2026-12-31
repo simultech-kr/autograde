@@ -1,0 +1,20 @@
+{
+  "cases": [
+    "changed host.json",
+    "changed google/RESULT.html",
+    "changed standard/summary.json",
+    "changed google/verified.json",
+    "wrong edition standard",
+    "changed HTML standard",
+    "mismatched access outcome standard",
+    "wrong edition google",
+    "changed HTML google",
+    "mismatched access outcome google"
+  ],
+  "kit": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 29354,
+  "tests": 10
+}

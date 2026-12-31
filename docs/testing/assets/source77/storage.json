@@ -1,0 +1,29 @@
+{
+  "free_bytes_change_final_staging_only": 27676672,
+  "free_bytes_change_source_probe_and_review_retry": 43106304,
+  "logical_bytes": 1134752540,
+  "logical_files_by_run_bytes": {
+    "early_screens": 366099,
+    "final_check": 41857310,
+    "final_rebuild": 85724496,
+    "kit": 48674219,
+    "preliminary_handout": 26517573,
+    "rechecked": 85724496,
+    "rechecked_screens": 369857,
+    "regression": 41856153,
+    "review-ok": 15294021,
+    "review_retry": 15295318,
+    "run": 41384252,
+    "source_probe": 4802463,
+    "standalone": 54160938,
+    "superseded_evidence": 373308,
+    "verification": 85724496,
+    "web": 586627541
+  },
+  "private_archive_sha256": "4b00d2fa26143d30d11759a1533e426f66b3521dc5770f0a0576e03414a3f585",
+  "production_approved": false,
+  "release": "R10.49.62",
+  "remaining_build_evidence_bytes": 46875,
+  "retry_diagnostics_retained": true,
+  "verified_admin_files": 6
+}

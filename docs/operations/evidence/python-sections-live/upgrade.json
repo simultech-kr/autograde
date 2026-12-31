@@ -1,0 +1,46 @@
+{
+  "kit": "Autograde-Python-Update-R10.49.40.zip",
+  "sha256": "93273a40a7adb26d662462bc8682c7822cc4baccc914fb7f3a0947be7ef915a2",
+  "source": "R10.49.39",
+  "target": "R10.49.40",
+  "environment": {
+    "platform": "Darwin",
+    "architecture": "arm64",
+    "python": "3.12.7",
+    "transport": "local HTTPS",
+    "accounts": "synthetic",
+    "external_google_login": false
+  },
+  "editions": {
+    "standard": {
+      "source_sha256": "ceb3989d38660d1c12292c756984441da538c5e4cd1956d88f1d8dd83526e9c2",
+      "target_sha256": "8efc0e02fbcc7f8d2e6ec9d1af6ab379ec689264e88e726f82e41d36be6ff8a8",
+      "test_seconds": 156.38,
+      "checks": [
+        "Upgrade kit · extracted maintenance programs matched the reviewed release",
+        "HTTPS · three submitted sources, receipt IDs, versions, digests and grade exports matched",
+        "Practice upgrade · process exited between renames · external recovery verified twice",
+        "Practice upgrade · missing CSS at live Next.js probe · previous runtime and record restored",
+        "Offline restore · pre-switch snapshot rejected after grading and publication changed",
+        "Restored HTTPS · all three grade rows, original zero vs blank, private notes and merged scores",
+        "Restored HTTPS · four original submissions, individual note and two batch acknowledgements intact",
+        "transfer-r10.49.39-r10.49.40 · standard · unchanged DB · repeat no-op · MFA · 60 → 100 · confirmed feedback · backup"
+      ]
+    },
+    "google": {
+      "source_sha256": "32603aa7cefae8275073ec8536ec934a440b3205563a7e2ca192518c539e4bba",
+      "target_sha256": "4ad6b8227f8d76885852866edc0f2bdce85e190f781d2b0e92c8ce8c0b1e636b",
+      "test_seconds": 153.49,
+      "checks": [
+        "Upgrade kit · extracted maintenance programs matched the reviewed release",
+        "HTTPS · three submitted sources, receipt IDs, versions, digests and grade exports matched",
+        "Practice upgrade · process exited between renames · external recovery verified twice",
+        "Practice upgrade · missing CSS at live Next.js probe · previous runtime and record restored",
+        "Offline restore · pre-switch snapshot rejected after grading and publication changed",
+        "Restored HTTPS · all three grade rows, original zero vs blank, private notes and merged scores",
+        "Restored HTTPS · four original submissions, individual note and two batch acknowledgements intact",
+        "transfer-r10.49.39-r10.49.40 · google · unchanged DB · repeat no-op · MFA · 60 → 100 · confirmed feedback · backup"
+      ]
+    }
+  }
+}

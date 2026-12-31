@@ -29,39 +29,54 @@ WHEELS = {
     "pycparser": "py3-none-any", "pyjevsim": "py3-none-any",
     "python-multipart": "py3-none-any",
 }
+# uv split the same pycparser version at 3.14. Both lock layouts still
+# select one identical wheel for our CPython 3.12 build.
+_PYCPARSER_BRANCHES = (
+    ["python_full_version >= '3.11'"],
+    ["python_full_version >= '3.14'", "python_full_version >= '3.11' and python_full_version < '3.14'"],
+)
 
 
-def wheel_files(root):
+def mac_wheel_lock():
+    """Select the same reviewed CPython 3.12 wheel set for assembly and inventory."""
     try:
         import tomllib
     except ImportError as exc:
         raise ValueError("오프라인 키트 빌드에는 Python 3.12를 사용하세요.") from exc
-    packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
+    packages = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))["package"]
     result = {}
     for name, suffix in WHEELS.items():
-        matches = []
+        candidates = []
         for package in packages:
             if package["name"] != name:
                 continue
-            # Only the reviewed CPython 3.12 branch of this lock is shipped.
-            # Stop on a new resolver split until the offline target is reviewed.
             markers = package.get("resolution-markers", [])
-            if markers == ["python_full_version < '3.11'"]:
+            if name == "pycparser" and markers == ["python_full_version < '3.11'"]:
                 continue
-            if markers and markers != ["python_full_version >= '3.11'"]:
+            if markers != [] and (name != "pycparser" or markers not in _PYCPARSER_BRANCHES):
                 raise ValueError(f"uv.lock의 Python 3.12 환경 조건을 확인하세요. {name}")
-            filename = f"{name.replace('-', '_')}-{package['version']}-{suffix}.whl"
-            for item in package["wheels"]:
-                if Path(urlsplit(item["url"]).path).name == filename:
-                    matches.append((filename, item))
+            candidates.append(package)
+        if len(candidates) != 1:
+            raise ValueError(f"uv.lock에서 Python 3.12용 {name} 버전을 확인하세요.")
+        package, = candidates
+        filename = f"{name.replace('-', '_')}-{package['version']}-{suffix}.whl"
+        matches = [item for item in package["wheels"]
+                   if Path(urlsplit(item["url"]).path).name == filename and item["url"].endswith("/" + filename)]
         if len(matches) != 1:
             raise ValueError(f"uv.lock에서 macOS용 {name} 패키지를 확인하세요.")
-        filename, item = matches[0]
+        item, = matches
+        result[filename] = item["size"], item["hash"]
+    return result
+
+
+def wheel_files(root):
+    result = {}
+    for filename, (size, digest) in mac_wheel_lock().items():
         path = root / filename
-        if path.is_symlink() or not path.is_file() or path.stat().st_size != item["size"]:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size != size:
             raise ValueError(f"원본 wheel을 확인하세요. {filename}")
         data = path.read_bytes()
-        if "sha256:" + hashlib.sha256(data).hexdigest() != item["hash"]:
+        if "sha256:" + hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"uv.lock과 SHA-256이 다릅니다. {filename}")
         result["offline/" + filename] = data
     return result

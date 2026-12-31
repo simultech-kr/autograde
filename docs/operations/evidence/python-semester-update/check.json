@@ -1,0 +1,321 @@
+{
+  "release": "R10.49.37",
+  "zip_sha256": "c8ba05fd745dbc5755fc2599083a07a94e8fbb807908052e1ab700af86eb1025",
+  "files": {
+    "README.md": "9c5654642fbd03f4a0d55d0be5394a69602ac6cc4554c5c7b7a738ba2df792a4",
+    "maintain.py": "2dfaff259757f5beb34abe9e8323c5fd1535edb3567e298b22598b2b831a3d96",
+    "proxy/config/nginx-autograde-next.locations.conf.example": "f5571cd9b457499dd9bdd3d73187a194f84739f49a2c20d7e639c20ae6b6975a",
+    "proxy/config/nginx-autograde-portal.conf.example": "0b2036d95e8108be417e206f122a88ce38204f481ff80b477d66ede756ed140c",
+    "proxy/deployment_config.py": "801a0b58fb92c2d85f08e2d42a59c4d3d180d07e0dc45ef8e89237b10e0c15ab",
+    "proxy-review.py": "f32340a91ae893123a170fea5a5fa972163185d3324098aed27da0c0b3b2ed14",
+    "restore-checked.py": "6f2c1f6c24c3463dcc8c21c8f9fecc33c47de7ddbc29db2a42900ce4fb3da68c",
+    "scripts/deploy/upgrade_compatibility.py": "f4b1298ec568fc084ca83e695bd240cfa6ead55a241f522762d9200b46e13938",
+    "scripts/deploy/upgrade_release.py": "e8b2399efac6e614e692da3c41203463ffa121f893ec2fd8a54b55e29be0afeb",
+    "scripts/deploy/upgrade_tree.py": "fbfade14b6e9f3f66e7f693a5c6312cb2984bfe18c6f7f871d96d00e1294eec0",
+    "scripts/deploy/upgrade_web.py": "f9ef5021eb4ca2027f7e00065fc4350d85e1065248f0a943b06cb4e4f4682e00",
+    "scripts/restore_students.py": "cdaffec6d472043246212b1d742593fb3cb2717a4119e5ca21f8ff785a0fc726",
+    "server/google.tar.gz": "4467c4bfaa496bfadb0a7807e5fc04bc0751131f573bafc4a9f983c06e51475d",
+    "server/standard.tar.gz": "90d2eaee62b5d16bfa2c718f9be7925098ce629c8b743e6ef0668ab7f16e5052"
+  },
+  "repeat_build_identical": true,
+  "previous_36_zip_reproduced": "7df10316f299b90c5d85e0950a82e0f43fa33a5ed927af7d6e6e7e01a1fe3411",
+  "synthetic_only": true,
+  "production_approved": false,
+  "local_environment": "Apple Silicon, Python 3.12, Node.js 26, Chrome, Nginx, Docker Linux ARM64",
+  "regressions": {
+    "batch_guidance": 502,
+    "upgrade_contracts": 395,
+    "restore_backup": 199,
+    "distribution_proxy_gradebook_semester": 275
+  },
+  "operator_matrix": {
+    "cases": [
+      {
+        "backup_required": false,
+        "destination": 37,
+        "edition": "standard",
+        "proxy_policy": null,
+        "rejected": 0,
+        "source": 37,
+        "status": "up-to-date",
+        "transition": null
+      },
+      {
+        "backup_required": true,
+        "destination": 37,
+        "edition": "standard",
+        "proxy_policy": "manual-review-required",
+        "rejected": 11,
+        "source": 32,
+        "status": "upgrade-available",
+        "transition": "semester-r10.49.32-r10.49.37"
+      },
+      {
+        "backup_required": true,
+        "destination": 37,
+        "edition": "standard",
+        "proxy_policy": "manual-review-required",
+        "rejected": 11,
+        "source": 33,
+        "status": "upgrade-available",
+        "transition": "semester-r10.49.33-r10.49.37"
+      },
+      {
+        "backup_required": true,
+        "destination": 37,
+        "edition": "standard",
+        "proxy_policy": "manual-review-required",
+        "rejected": 11,
+        "source": 34,
+        "status": "upgrade-available",
+        "transition": "semester-r10.49.34-r10.49.37"
+      },
+      {
+        "backup_required": true,
+        "destination": 37,
+        "edition": "standard",
+        "proxy_policy": "manual-review-required",
+        "rejected": 11,
+        "source": 35,
+        "status": "upgrade-available",
+        "transition": "semester-r10.49.35-r10.49.37"
+      },
+      {
+        "backup_required": true,
+        "destination": 37,
+        "edition": "standard",
+        "proxy_policy": "manual-review-required",
+        "rejected": 11,
+        "source": 36,
+        "status": "upgrade-available",
+        "transition": "semester-r10.49.36-r10.49.37"
+      },
+      {
+        "backup_required": false,
+        "destination": 37,
+        "edition": "google",
+        "proxy_policy": null,
+        "rejected": 0,
+        "source": 37,
+        "status": "up-to-date",
+        "transition": null
+      },
+      {
+        "backup_required": true,
+        "destination": 37,
+        "edition": "google",
+        "proxy_policy": "manual-review-required",
+        "rejected": 11,
+        "source": 32,
+        "status": "upgrade-available",
+        "transition": "semester-r10.49.32-r10.49.37"
+      },
+      {
+        "backup_required": true,
+        "destination": 37,
+        "edition": "google",
+        "proxy_policy": "manual-review-required",
+        "rejected": 11,
+        "source": 33,
+        "status": "upgrade-available",
+        "transition": "semester-r10.49.33-r10.49.37"
+      },
+      {
+        "backup_required": true,
+        "destination": 37,
+        "edition": "google",
+        "proxy_policy": "manual-review-required",
+        "rejected": 11,
+        "source": 34,
+        "status": "upgrade-available",
+        "transition": "semester-r10.49.34-r10.49.37"
+      },
+      {
+        "backup_required": true,
+        "destination": 37,
+        "edition": "google",
+        "proxy_policy": "manual-review-required",
+        "rejected": 11,
+        "source": 35,
+        "status": "upgrade-available",
+        "transition": "semester-r10.49.35-r10.49.37"
+      },
+      {
+        "backup_required": true,
+        "destination": 37,
+        "edition": "google",
+        "proxy_policy": "manual-review-required",
+        "rejected": 11,
+        "source": 36,
+        "status": "upgrade-available",
+        "transition": "semester-r10.49.36-r10.49.37"
+      }
+    ],
+    "rejected": 110,
+    "transition": 10,
+    "unchanged": 2,
+    "web_builds": 3
+  },
+  "full_upgrade_trials": [
+    {
+      "edition": "standard",
+      "source": 32,
+      "target": 37,
+      "restore_tool": "operations_cli",
+      "from_final_zip": false,
+      "power_interruption": true,
+      "missing_css_rollback": true,
+      "prestart_sqlite_unchanged": true,
+      "repeat_noop": true,
+      "verified_https_views": [
+        "instructor",
+        "student"
+      ],
+      "mfa": true,
+      "gradebook_public_columns": [
+        "중간고사",
+        "출석"
+      ],
+      "retained_private_notes": 3,
+      "zero_and_blank_separate": true,
+      "assignment_totals_after_switch": [
+        100,
+        100,
+        60
+      ],
+      "assignment_totals_after_retry_and_restore": [
+        100,
+        100,
+        100
+      ],
+      "seconds": 156.84
+    },
+    {
+      "edition": "standard",
+      "source": 36,
+      "target": 37,
+      "restore_tool": "operations_cli",
+      "from_final_zip": false,
+      "power_interruption": true,
+      "missing_css_rollback": true,
+      "prestart_sqlite_unchanged": true,
+      "repeat_noop": true,
+      "verified_https_views": [
+        "instructor",
+        "student"
+      ],
+      "mfa": true,
+      "gradebook_public_columns": [
+        "중간고사",
+        "출석"
+      ],
+      "retained_private_notes": 3,
+      "zero_and_blank_separate": true,
+      "assignment_totals_after_switch": [
+        100,
+        100,
+        60
+      ],
+      "assignment_totals_after_retry_and_restore": [
+        100,
+        100,
+        100
+      ],
+      "seconds": 179.62
+    },
+    {
+      "edition": "google",
+      "source": 35,
+      "target": 37,
+      "restore_tool": "restore-checked.py",
+      "from_final_zip": false,
+      "power_interruption": true,
+      "missing_css_rollback": true,
+      "prestart_sqlite_unchanged": true,
+      "repeat_noop": true,
+      "verified_https_views": [
+        "instructor",
+        "student"
+      ],
+      "mfa": true,
+      "gradebook_public_columns": [
+        "중간고사",
+        "출석"
+      ],
+      "retained_private_notes": 3,
+      "zero_and_blank_separate": true,
+      "assignment_totals_after_switch": [
+        100,
+        100,
+        60
+      ],
+      "assignment_totals_after_retry_and_restore": [
+        100,
+        100,
+        100
+      ],
+      "seconds": 224.67
+    },
+    {
+      "edition": "standard",
+      "source": 36,
+      "target": 37,
+      "restore_tool": "restore-checked.py",
+      "from_final_zip": true,
+      "power_interruption": true,
+      "missing_css_rollback": true,
+      "prestart_sqlite_unchanged": true,
+      "repeat_noop": true,
+      "verified_https_views": [
+        "instructor",
+        "student"
+      ],
+      "mfa": true,
+      "gradebook_public_columns": [
+        "중간고사",
+        "출석"
+      ],
+      "retained_private_notes": 3,
+      "zero_and_blank_separate": true,
+      "assignment_totals_after_switch": [
+        100,
+        100,
+        60
+      ],
+      "assignment_totals_after_retry_and_restore": [
+        100,
+        100,
+        100
+      ],
+      "seconds": 352.23
+    }
+  ],
+  "proxy": {
+    "synthetic": true,
+    "initial_route": "fallback",
+    "candidate_route": "semester",
+    "previous_best": 6,
+    "settled_best": 9,
+    "stale": 409,
+    "unauthenticated": 401,
+    "student": 401,
+    "csv_route_preserved": true,
+    "tls_verified": true
+  },
+  "guarded_restore": {
+    "command": "restore-checked.py",
+    "requires_current_preserved_copy": true,
+    "initial_publication_preceded_by_backup": "student_publication_mismatch",
+    "current_backup_restored_score": 87,
+    "embedded_37_server_includes_guard": false
+  },
+  "exclusions": [
+    "live Google sign-in or Classroom",
+    "in-place pilot conversion",
+    "production data",
+    "physical lab acceptance",
+    "manual recovery without a current reference",
+    "complete upgrade rollback",
+    "production distribution approval"
+  ]
+}

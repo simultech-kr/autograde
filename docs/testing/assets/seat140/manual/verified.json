@@ -1,0 +1,13 @@
+{
+  "anchors_checked": 48,
+  "archive_sha256": "94fdcaa2c2fed8b5f7f09b0c13ab3dea0cea078a846c29bd645275ac37b92a28",
+  "external_requests": 0,
+  "local_pages": 5,
+  "manual_sha256": "0da93715faa4558902941d02d7dc144c4db26713d42c817600a4ee43d56328bc",
+  "manual_views": 10,
+  "members": 13,
+  "passed": true,
+  "production_approved": false,
+  "release": "f199b2ad85c3",
+  "shell_blocks": 31
+}

@@ -1,0 +1,45 @@
+{
+  "chrome": "159.0.8154.113",
+  "controls_by_condition": {
+    "standard-4": 12,
+    "standard-8": 12,
+    "google-4": 13,
+    "google-8": 13
+  },
+  "widths": [
+    1366,
+    1024,
+    865,
+    864,
+    768,
+    561,
+    560,
+    480,
+    375,
+    320
+  ],
+  "offline": true,
+  "external_requests": 0,
+  "script_errors": 0,
+  "same_questions_as_issued_desk": true,
+  "keyboard_navigation": true,
+  "load_reconfirmation": true,
+  "rejects": [
+    "developer-samples",
+    "retimed-example",
+    "other-run",
+    "changed-content",
+    "old-form",
+    "duplicates",
+    "other-version",
+    "over-30-seconds",
+    "future",
+    "failed",
+    "saved-before-completion",
+    "stale-read"
+  ],
+  "synthetic_ui_test": true,
+  "field_approved": false,
+  "production_approved": false,
+  "visit_sha256": "a4752b4432813bf7a56c1bf700d1a21df19143dbfe1a146ba4e12541b87ee5c2"
+}

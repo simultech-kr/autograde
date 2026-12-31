@@ -1,0 +1,28 @@
+[
+  {
+    "bytes": 196494008,
+    "case": "10.41.2",
+    "checked": 6,
+    "copy": "build/python-class-demo/python-trial-install-r1041-2/Autograde-Python-Trial-10.41.2-arm64.pyz",
+    "existing_refused": true,
+    "restored_in_private_folder": true,
+    "retained": "build/python-class-demo/python-trial-setup-r1041-2/Autograde-Python-Setup-10.41.2-arm64.zip",
+    "retained_sha256": "f007358fe59a749f0059f89a388d281d30a69362cb420b9740c1ae72e428fdf3",
+    "sha256": "8649cc140df2a1422170ab5a5f4564486c9d2c16ee5a86865148449cd981e3e7",
+    "status": "eligible",
+    "temporary_removed": true
+  },
+  {
+    "bytes": 196501112,
+    "case": "10.41.3",
+    "checked": 8,
+    "copy": "build/python-class-demo/python-trial-review-r1041-3/Autograde-Python-Trial-10.41.3-arm64.pyz",
+    "existing_refused": true,
+    "restored_in_private_folder": true,
+    "retained": "build/python-class-demo/python-trial-review-r1041-3/Autograde-Python-Setup-10.41.3-arm64.zip",
+    "retained_sha256": "ab337004cd43679ab3e292434f16ee0687157acde1f720b114a557314738f105",
+    "sha256": "123cb906f4438cd59743f9d9d3da7c4b6bf757145924f0465759400b125cdbb0",
+    "status": "eligible",
+    "temporary_removed": true
+  }
+]

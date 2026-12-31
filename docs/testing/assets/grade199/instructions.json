@@ -1,0 +1,12 @@
+{
+  "commands": [
+    "prepare",
+    "check"
+  ],
+  "doc_sha256": "8e9bed70033387b9d4ccfdfa12fbcba8a11a644e7ae58a00bb1e13940b9ccdfe",
+  "html_sha256": "420fa8255e3723b66803045e457d955f771f4589e990b190889a4b2ea577b819",
+  "passed": true,
+  "production_approved": false,
+  "synthetic_signer": true,
+  "temporary_removed": true
+}

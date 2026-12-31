@@ -1,10 +1,19 @@
-"""Review a Mac course archive before creating private drafts in this course."""
+"""Review a Python lesson selection or a ZIP before creating private drafts."""
 
 SCRIPT = r"""
   document.querySelectorAll('form[data-term-import]').forEach(form => {
     const find = selector => form.querySelector(selector);
     const file = find('[name=file]');
+    const catalog = find('[name=catalog]');
+    const panel = find('[data-catalog-panel]');
+    const choices = [...form.querySelectorAll('[data-include]')].map(box => ({
+      kind:box.dataset.include, box, value:find('[data-value=' + box.dataset.include + ']'),
+      info:box.closest('.score-row').querySelector('[data-score-info]')
+    }));
+    const spec = () => choices.filter(r => r.box.checked).map(r => r.kind + '-' + r.value.value).join(',');
+    const usingCatalog = () => catalog && !catalog.disabled;
     const preview = find('[data-term-preview]');
+    const hint = find('[data-term-hint]');
     const status = find('[data-term-status]');
     const summary = find('[data-term-summary]');
     const controls = find('[data-term-controls]');
@@ -14,6 +23,7 @@ SCRIPT = r"""
     const digest = find('[name=review_sha256]');
     const selection = find('[name=selection]');
     const submit = find('[type=submit]');
+    const zipSubmitText = submit.textContent;
     const reminder = document.createElement('p');
     reminder.className = 'hint';
     submit.before(reminder);
@@ -22,9 +32,9 @@ SCRIPT = r"""
       status.classList.toggle('warning', warning);
     };
     let request, reviewed;
-    const current = () => file.files.length === 1 ? file.files[0] : null;
+    const current = () => usingCatalog() ? spec() : file.files.length === 1 ? file.files[0] : null;
     const refresh = () => {
-      preview.disabled = !!request || !current() || !file.validity.valid;
+      preview.disabled = !!request || !current() || (!usingCatalog() && !file.validity.valid);
       summary.setAttribute('aria-busy', String(!!request));
     };
     const reset = () => {
@@ -37,11 +47,14 @@ SCRIPT = r"""
       due.required = confirmed.checked = false;
       controls.hidden = controls.disabled = deadline.hidden = due.disabled = submit.disabled = true;
       summary.hidden = true;
+      if (usingCatalog()) panel.hidden = false;
+      preview.hidden = false;
+      if (hint) hint.hidden = false;
       summary.replaceChildren();
       const archive = current();
       let problem = '';
-      if (archive && (!/\.zip$/i.test(archive.name) || !archive.size || archive.size > 64 * 1024 * 1024)) {
-        problem = '내용이 있는 64 MiB 이하의 교수자용 학기 ZIP 한 개를 선택하세요.';
+      if (!usingCatalog() && archive && (!/\.zip$/i.test(archive.name) || !archive.size || archive.size > 64 * 1024 * 1024)) {
+        problem = '내용이 있는 64 MiB 이하의 교수자용 ZIP 한 개를 선택하세요.';
       }
       file.setCustomValidity(problem);
       announce(problem, !!problem);
@@ -52,14 +65,76 @@ SCRIPT = r"""
       if (text) node.textContent = text;
       return node;
     };
+    function syncCatalog() {
+      const stale = !!reviewed || !!request;
+      for (const {box, value, info} of choices) {
+        value.disabled = info.hidden = !box.checked;
+        if (!box.checked || info.dataset.showing === value.value) continue;
+        const sample = JSON.parse(value.selectedOptions[0].dataset.sample);
+        info.querySelector('[data-task]').textContent = sample.task;
+        info.querySelector('[data-title]').textContent = sample.title;
+        const examples = info.querySelector('.score-example');
+        examples.querySelectorAll('[data-example]').forEach(node => node.remove());
+        for (const [input, output] of sample.rows) {
+          const pair = element('div');
+          pair.dataset.example = '';
+          pair.append(element('code', input), element('code', output));
+          examples.append(pair);
+        }
+        info.dataset.showing = value.value;
+      }
+      catalog.value = spec();
+      const count = choices.filter(r => r.box.checked).length;
+      find('[data-catalog-count]').textContent = count ? count + '문제 선택 · 문제당 100점' : '한 문제 이상 선택하세요.';
+      reset();
+      if (stale) announce('문제나 조건이 바뀌었습니다. 과제 목록을 다시 확인하세요.');
+    }
+
+    function sources() {
+      const fromExamples = find('[data-source-catalog]');
+      const fromZip = find('[data-source-zip]');
+      const zip = find('[data-zip-panel]');
+      const note = document.querySelector('[data-zip-note]');
+      const show = active => {
+        zip.hidden = file.disabled = active;
+        file.required = panel.hidden = catalog.disabled = !active;
+        submit.textContent = active ? '비공개 초안 만들기' : zipSubmitText;
+        if (note) note.hidden = active;
+        fromExamples.setAttribute('aria-pressed', String(active));
+        fromZip.setAttribute('aria-pressed', String(!active));
+        if (active) syncCatalog(); else reset();
+      };
+      const switchTo = active => {
+        if (active === usingCatalog()) return;
+        const url = new URL(location.href);
+        url.hash = active ? 'examples' : '';
+        history.pushState(history.state, '', url);
+        show(active);
+      };
+      fromExamples.addEventListener('click', () => switchTo(true));
+      fromZip.addEventListener('click', () => switchTo(false));
+      panel.addEventListener('change', syncCatalog);
+      window.addEventListener('hashchange', () => show(location.hash === '#examples'));
+      window.addEventListener('pageshow', event => { if (event.persisted) show(location.hash === '#examples'); });
+      if (panel.hasAttribute('data-restore-catalog') && location.hash !== '#examples') {
+        history.replaceState(history.state, '', '#examples');
+      }
+      show(location.hash === '#examples');
+      fromExamples.parentElement.hidden = false;
+    }
+    const validWorkbook = item => [item.practice_count, item.public_count].every(Number.isSafeInteger) &&
+      0 <= item.practice_count && item.practice_count <= item.public_count && item.public_count <= item.test_count &&
+      Number.isFinite(item.negative_score) && item.negative_score >= 0 && item.negative_score < item.max_score;
     const valid = data => data && typeof data.sha256 === 'string' && /^[0-9a-f]{64}$/.test(data.sha256) &&
       Number.isSafeInteger(data.available) && data.available >= 0 &&
       Array.isArray(data.items) && data.items.length > 0 && data.items.length <= 100 &&
+      (data.workbook === undefined || (data.workbook === true && data.items.length <= 3)) &&
       data.items.every((item, index) => item && item.index === index && typeof item.title === 'string' &&
         (item.lesson === null || typeof item.lesson === 'string') && typeof item.blocked === 'string' &&
         Number.isSafeInteger(item.test_count) && item.test_count >= 0 &&
         Number.isFinite(item.max_score) && item.max_score >= 0 &&
-        [item.complete, item.template, item.scheduled, item.requires_deadline].every(v => typeof v === 'boolean'));
+        [item.complete, item.template, item.scheduled, item.requires_deadline].every(v => typeof v === 'boolean') &&
+        (!data.workbook || validWorkbook(item)));
 
 
     // The first week is an input to the preview, never an implicit override
@@ -122,7 +197,7 @@ SCRIPT = r"""
       function buildRow({item}, i) {
         const row = element('section');
         row.dataset.weekRow = String(item.index);
-        const title = element('h4', (i + 1) + '. ' + (item.title || '제목 없는 과제'));
+        const title = element('h4', (reviewed.workbook ? '' : (i + 1) + '. ') + (item.title || '제목 없는 과제'));
         title.id = 'term-title-' + i;
         row.setAttribute('aria-labelledby', title.id);
         const pair = element('div');
@@ -190,7 +265,7 @@ SCRIPT = r"""
         if (!active) return true;
         button.textContent = plan ? '개별 조정 지우고 다시 배치' : '일정 미리보기';
         const [a, b] = dates(0);
-        const problem = unavailable ? '위에서 가져올 과제를 확인하세요.' :
+        const problem = unavailable ? '위에서 선택한 과제를 확인하세요.' :
           !start.value || !end.value ? '첫 주 일정을 입력하고 미리보기를 누르세요.' :
           !allowed(a) ? '수령 시작은 현재 시각 이후로 지정하세요.' :
           b <= a ? '제출 마감은 수령 시작보다 늦어야 합니다.' :
@@ -231,14 +306,16 @@ SCRIPT = r"""
       const visible = rows.filter(({row}) => !row.hidden);
       const eligible = visible.some(({box}) => !box.disabled);
       all.disabled = none.disabled = !eligible;
-      all.textContent = query ? '검색 결과 선택' : '선택 가능한 과제 전체 선택';
+      all.textContent = query ? '검색 결과 선택' : reviewed.workbook ? '전체 선택' : '선택 가능한 과제 전체 선택';
       none.textContent = query ? '검색 결과 선택 해제' : '선택 해제';
       const chosen = rows.filter(({box, item}) => !item.blocked && box.checked);
       const total = chosen.length;
       const outside = chosen.filter(({row}) => row.hidden).length;
       matches.textContent = query ? (visible.length ? '검색 결과 ' + visible.length + '개' : '검색 결과가 없습니다.') : '';
       selection.value = chosen.map(({item}) => item.index).join(',');
-      count.textContent = total + '개 선택 · 남은 초안 자리 ' + available + '개';
+      const score = reviewed.workbook ? ' · 합계 ' + chosen.reduce((n, {item}) => n + item.max_score, 0) + '점' : '';
+      const capacity = reviewed.workbook && available >= rows.length ? '' : ' · 남은 초안 자리 ' + available + '개';
+      count.textContent = total + '개 선택' + score + capacity;
       due.required = !weekly.enabled() && chosen.some(({item}) => item.requires_deadline);
       deadline.hidden = due.disabled = !due.required;
       if (!due.required) due.value = '';
@@ -246,9 +323,11 @@ SCRIPT = r"""
         (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(due.value) || !(Date.parse(due.value + '+09:00') > Date.now()));
       due.setCustomValidity(invalid ? '한국 시간 기준으로 현재보다 늦은 마감을 입력하세요.' : '');
       let issue = '';
-      if (!available) issue = '새 초안을 만들 자리가 없습니다. 기존 초안을 정리한 뒤 ZIP을 다시 확인하세요.';
-      else if (!rows.some(({item}) => !item.blocked)) issue = '가져올 수 있는 과제가 없습니다. 아래 사유를 확인하세요.';
-      else if (!total) issue = '가져올 과제를 한 개 이상 선택하세요.';
+      if (!available) issue = '새 초안을 만들 자리가 없습니다. 기존 초안을 정리한 뒤 목록을 다시 확인하세요.';
+      else if (!rows.some(({item}) => !item.blocked)) issue = usingCatalog() ?
+        '새로 만들 수 있는 문제가 없습니다. 아래 사유를 확인하거나 조건을 수정하세요.' :
+        '가져올 수 있는 과제가 없습니다. 아래 사유를 확인하세요.';
+      else if (!total) issue = usingCatalog() ? '초안으로 만들 문제를 한 개 이상 선택하세요.' : '가져올 과제를 한 개 이상 선택하세요.';
       else if (total > available) issue = '초안 자리가 부족합니다. 과제 ' + (total - available) + '개를 선택 해제하세요.';
       message.textContent = issue || (invalid ? due.validationMessage :
         due.required ? '마감 후 결과를 공개하는 과제에 새 제출 마감을 지정하세요. 한국 시간 기준입니다.' : '');
@@ -297,8 +376,12 @@ SCRIPT = r"""
         box.dataset.termItem = String(item.index);
         box.disabled = !!item.blocked || !data.available;
         box.checked = !box.disabled && item.complete;
-        const title = element('span', (item.index + 1) + '. ' + (item.title || '제목 없는 과제'));
+        const title = element('span', (data.workbook ? '' : (item.index + 1) + '. ') + (item.title || '제목 없는 과제'));
         const info = [item.template ? 'Hello World · 고정 채점' : '테스트 ' + item.test_count + '개', item.max_score + '점'];
+        if (data.workbook) {
+          info.push('예시 오답 예상 ' + item.negative_score + '점', '공개 ' + item.public_count + '개',
+            '비공개 ' + (item.test_count - item.public_count) + '개', '제출 전 연습 ' + item.practice_count + '개');
+        }
         if (item.lesson && /^\d\d-/.test(item.lesson)) info.unshift(item.lesson.slice(0,2) + '회 실습');
         if (item.scheduled) info.push('기존 일정 제외');
         if (item.requires_deadline) info.push('새 마감 필요');
@@ -333,36 +416,68 @@ SCRIPT = r"""
       search.addEventListener('input', changed);
       clear.addEventListener('click', () => { search.value = ''; changed(); search.focus(); });
       list.addEventListener('change', changed);
-      summary.replaceChildren(element('p', '기존 일정은 가져오지 않습니다. 선택한 과제는 비공개 초안으로만 저장하며 채점하거나 자동으로 공개하지 않습니다.'),
-        label, filter, matches, actions, count, message, list);
-      reviewed = {archive, rows, available: data.available, count, message, search, matches, all, none};
+      const heading = element('h4', usingCatalog() ? '2. 문제와 배점 확인' : '2. 가져올 과제와 배점 확인');
+      const note = element('p', data.workbook ?
+        '선택한 문제마다 비공개 초안이 하나씩 생깁니다. 초안에서 검증 후 직접 공개하세요.' :
+        '기존 일정은 가져오지 않습니다. 선택한 과제는 비공개 초안으로만 저장하며 채점하거나 자동으로 공개하지 않습니다.');
+      const toolbar = element('div');
+      toolbar.className = 'term-choices';
+      toolbar.append(count);
+      if (rows.length > 1) toolbar.append(actions);
+      summary.replaceChildren(heading, note, label, filter, matches, toolbar, message, list);
+      reviewed = {archive, rows, workbook: data.workbook, available: data.available, count, message, search, matches, all, none};
       digest.value = data.sha256;
       summary.hidden = controls.hidden = controls.disabled = false;
       update();
-      announce('확인 완료 · 과제 ' + rows.length + '개를 확인했습니다. 아직 저장되지 않았습니다.');
+      announce((data.workbook ? '수업 묶음 ' : '') + '확인 완료 · 과제 ' + rows.length + '개 · 아직 저장되지 않았습니다.');
+      if (usingCatalog()) {
+        panel.hidden = preview.hidden = hint.hidden = true;
+        const edit = element('button', '조건 수정');
+        edit.type = 'button';
+        edit.className = 'secondary';
+        edit.dataset.editCatalog = '';
+        edit.addEventListener('click', () => {
+          panel.hidden = preview.hidden = hint.hidden = false;
+          edit.hidden = true;
+          confirmed.checked = false;
+          update();
+          announce('문제나 조건을 바꾸면 과제 목록과 일정이 초기화됩니다.');
+          choices[0].box.focus({preventScroll:true});
+          panel.scrollIntoView({block:'start'});
+        });
+        const wrap = element('div');
+        wrap.className = 'score-heading';
+        heading.replaceWith(wrap);
+        wrap.append(heading, edit);
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+        status.scrollIntoView({block:'start'});
+      }
     }
 
     preview.addEventListener('click', async event => {
       event.preventDefault();
       const archive = current();
-      if (request || !archive || !file.reportValidity()) return;
+      const fromCatalog = usingCatalog();
+      if (request || !archive || (!fromCatalog && !file.reportValidity())) return;
       reset();
+      if (fromCatalog) catalog.value = archive;
       const active = request = new AbortController();
       refresh();
-      announce('학기 ZIP을 확인하고 있습니다. 초안을 만들거나 코드를 실행하지 않습니다.');
+      announce((fromCatalog ? '선택한 문제를' : 'ZIP을') + ' 확인하고 있습니다. 초안을 만들거나 코드를 실행하지 않습니다.');
       // Budget the transfer separately from the server's 120s response timeout.
-      const timeout = setTimeout(() => active.abort(), 120000 + Math.ceil(archive.size / 512));
+      const timeout = setTimeout(() => active.abort(), 120000 + Math.ceil((archive.size || 0) / 512));
       const fail = message => announce(message, true);
       try {
         const body = new FormData();
         body.append('csrf', find('[name=csrf]').value);
-        body.append('file', archive);
+        body.append(fromCatalog ? 'catalog' : 'file', archive);
         body.append('preview', 'yes');
         const response = await fetch(form.action, {method: 'POST', body, mode: 'same-origin',
           credentials: 'same-origin', cache: 'no-store', redirect: 'manual', signal: active.signal});
         if (active !== request || archive !== current()) return;
         if (response.type === 'opaqueredirect' || [401, 403].includes(response.status)) {
-          return fail('로그인 상태와 수업 권한을 확인한 뒤 학기 ZIP을 다시 선택하세요.');
+          return fail('로그인 상태와 수업 권한을 확인한 뒤 목록을 다시 확인하세요.');
         }
         if (response.status === 413) return fail('서버 업로드 한도 초과(413) · ZIP이 64 MiB 이하라면 운영자에게 문의하세요.');
         if ([429, 503].includes(response.status)) return fail('서버가 바쁩니다. 잠시 후 다시 확인하세요.');
@@ -370,7 +485,10 @@ SCRIPT = r"""
         if (active !== request || archive !== current()) return;
         if (active.signal.aborted) return fail('확인 시간이 초과되었습니다. 다시 확인하세요.');
         if (!response.ok && typeof result?.message === 'string' && result.message.trim()) return fail(result.message);
-        if (!response.ok || !valid(result?.preview)) return fail('확인 결과를 읽지 못했습니다. ZIP과 로그인 상태를 확인하고 다시 시도하세요.');
+        if (!response.ok || !valid(result?.preview)) return fail('확인 결과를 읽지 못했습니다. 로그인 상태를 확인하고 다시 시도하세요.');
+        if (fromCatalog && (!result.preview.workbook || result.preview.items.length !== archive.split(',').length)) {
+          return fail('선택한 문제와 확인 결과가 다릅니다. 과제 목록을 다시 확인하세요.');
+        }
         render(archive, result.preview);
       } catch {
         if (active === request) fail(active.signal.aborted ? '확인 시간이 초과되었습니다. 다시 확인하세요.' :
@@ -385,10 +503,11 @@ SCRIPT = r"""
     due.addEventListener('change', update);
     confirmed.addEventListener('change', update);
     form.addEventListener('submit', event => {
-      if (!reviewed || request || current() !== reviewed.archive) {
+      if (!reviewed || request || current() !== reviewed.archive ||
+          (usingCatalog() && catalog.value !== reviewed.archive)) {
         event.preventDefault();
         reset();
-        announce('선택한 ZIP을 먼저 확인하세요.', true);
+        announce(usingCatalog() ? '선택한 문제의 목록을 먼저 확인하세요.' : '선택한 ZIP을 먼저 확인하세요.', true);
         return;
       }
       update();
@@ -398,8 +517,8 @@ SCRIPT = r"""
       }
     });
     window.addEventListener('pagehide', reset);
-    form.addEventListener('reset', () => queueMicrotask(reset));
-    reset();
+    form.addEventListener('reset', () => queueMicrotask(() => usingCatalog() ? syncCatalog() : reset()));
+    if (catalog) sources(); else reset();
     preview.hidden = false;
   });
 """

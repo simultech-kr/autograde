@@ -12,7 +12,7 @@ import pytest
 
 from autograde.assignment_admin import AssignmentAdminService
 from autograde.assignment_admin_grader import evaluate
-from autograde.course_admin import CourseAdminService, EnrollmentAdminService
+from autograde.course_admin import CourseAdminService
 from autograde.platform_bundle import BundleStore
 from autograde.platform_bundle_worker import BundleSubmissionProcessor
 from autograde.platform_grader import PilotLocalGrader, sanitize_grade_result
@@ -22,7 +22,7 @@ from autograde.platform_state import PlatformStateStore
 from autograde.settings import AppPaths
 from autograde.workshop_catalog import load_workshops
 from autograde.workspace import WorkspaceBuilder
-from test_course_portal import API, WEB, SECRET, serving, request, login, cookie, csrf, connect
+from test_course_portal import API, WEB, SECRET, serving, request, login, cookie, csrf, connect, register_member
 from test_workshop_catalog import submit_http
 
 
@@ -212,13 +212,14 @@ def test_instructor_validation_student_download_submission_and_feedback(tmp_path
     store = BundleStore(paths.bundles)
     service = StudentPlatformService(state=state, server_secret=SECRET, course_key='come2201',
         public_base_url=API, bundle_store=store, instructor_token='synthetic-instructor-token-123456')
-    EnrollmentAdminService(state, SECRET).add_student('come2201', student_key='COMMAND-QA', password='012345')
+    student = '99205702'
+    register_member(state, student, ['come2201'])
     portal = CoursePortal({'come2201': service}, SECRET, WEB, API)
     with ExitStack() as stack:
         stack.callback(admin.stop)
         web = stack.enter_context(serving(portal, WEB))
         api = stack.enter_context(serving(CourseAPI({'come2201': service}, SECRET), API))
-        status, headers, html = login(web, 'come2201', '012345', 'COMMAND-QA')
+        status, headers, html = login(web, 'come2201', student=student)
         assert status == 200
         status, _, html = request(web, '/courses/come2201/claims', method='POST', cookie=cookie(headers),
             origin=WEB, data={'csrf': csrf(html), 'assignment_id': release.assignment_id})

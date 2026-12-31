@@ -1,0 +1,17 @@
+{
+  "compact_sha256": "c2fe0f213475b2fccd8593c32e1e514ba0d38ab750fef3731b714fdfaafd8f3a",
+  "edition": "standard",
+  "file": "Autograde-Server-R10.49.61-standard-ubuntu-amd64.zip",
+  "passed": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.61",
+  "scratch_removed": true,
+  "sha256": "c6ae370490ee133d419fedd9d2d32d4a7f4ba15acc8087c79ceb24914bedd9b9",
+  "signed": false,
+  "size": 116429580,
+  "target": "ubuntu-amd64",
+  "temporary_file_bytes": 126637918,
+  "update_sha256": "e39865bde91041cf4c43ba6183154d20b68466dc70fcf21ccdabf5e80f4e0d46",
+  "zip_retained": true
+}

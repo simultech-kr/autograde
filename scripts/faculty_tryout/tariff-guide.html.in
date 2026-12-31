@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>자전거 대여료 계산하기 · Python 교수자 시연</title>
+<style>
+:root {color-scheme:light;--ink:#12233d;--blue:#164fa9;--hint:#465975;--rule:#d7e1ec;--pale:#f1f6fc}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1024px;margin:auto;padding:24px clamp(18px,4vw,44px) 60px}
+header{display:flex;align-items:center;justify-content:space-between;color:var(--blue);font-size:.9rem;font-weight:700;border-bottom:1px solid var(--rule);padding-bottom:16px;gap:12px}
+header span{color:var(--hint);font-weight:500}h1{font-size:clamp(1.93rem,4.5vw,2.8rem);line-height:1.25;letter-spacing:-.045em;margin:35px 0 14px}h2{margin:0 0 5px;font-size:1.24rem}p{margin:5px 0 11px}
+.lead{color:var(--hint);font-size:1.08rem}
+.cases{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0 20px;background:var(--pale);border-radius:12px;padding:16px 0}
+.cases div{padding:0 20px;border-left:1px solid var(--rule);font-size:.93rem;color:var(--hint)}
+.cases div:first-child{border:none}.cases b{display:block;font-size:1.25rem;color:var(--ink);margin-top:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}a{color:var(--blue);text-underline-offset:4px}
+.actions a{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;font-size:1rem;color:var(--blue);border:1px solid var(--blue);border-radius:8px;font-weight:650;text-decoration:none}.actions a:first-child{background:var(--blue);color:#fff}
+a:focus-visible,summary:focus-visible{outline:3px solid #a85a01;outline-offset:4px}
+.actions a:hover{background:#e0ecff;color:var(--ink)}
+section{margin-top:28px;border-top:1px solid var(--rule);padding-top:22px}aside,footer{color:var(--hint);font-size:.93rem}
+ol{padding:0 0 0 24px;margin:12px 0}li{padding:2px 0 6px 5px} li::marker{color:var(--blue);font-weight:700}
+details{border-top:1px solid var(--rule);margin-top:20px}summary{font-weight:700;cursor:pointer;color:var(--blue);padding:15px 0}
+details[open]{padding-bottom:4px}details p,details a{font-size:1rem}code,pre{font-family:ui-monospace,Menlo,monospace;font-size: .94rem}pre{background:var(--pale);padding:16px 18px;overflow:auto;border-radius:8px}
+footer{margin-top:20px;padding-top:18px;border-top:1px solid var(--rule)}
+img{display:block;width:100%;height:auto;border:1px solid var(--rule);margin:14px 0}
+@media(max-width:600px){.cases{display:block;padding:7px 14px}.cases div{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border:0;border-top:1px solid var(--rule)}.cases b{font-size:1.07rem}.actions a{width:100%}header{flex-wrap:wrap}main{padding-top:17px}}
+@media print{.actions,details,footer{display:none}body{font-size:12pt}.cases{background:#fff}}
+</style></head>
+<body><main>
+<header>Autograde &nbsp; / &nbsp; Python 기초 <span>교수자용 · 교내 시연 자료</span></header>
+<h1>25분까지 무료라면, 26분 요금은?</h1>
+<p class="lead">무료 시간을 넘기면 15분당 700원을 받습니다. 1분만 남아도 한 단위를 더 받으며 최대 요금은 4,200원입니다.</p>
+<div class="cases" aria-label="공개 연습 예제">
+<div>무료 시간 경계<b>25분 → 0원</b></div><div>정확히 두 단위<b>55분 → 1,400원</b></div><div>처음 초과한 1분<b>26분 → 700원</b></div>
+</div>
+<nav class="actions" aria-label="학생 자료"><a href="student/practice.html" target="_blank" rel="noopener">학생 실습 열기 ↗</a><a href="student/practice.zip" download>브라우저 연습 ZIP</a><a href="student/starter.zip" download>IDE 시작 파일 ZIP</a></nav>
+<aside>학생 실습은 인터넷 없이 실행됩니다. 점수와 제출 이력은 서버에서 공식 제출한 뒤 확인합니다. 화면을 공유할 때는 학생 실습 탭만 선택하세요.</aside>
+<section><h2>수업에서 보여 줄 세 장면</h2>
+<ol>
+<li><b>예상하기</b> · 학생에게 26분과 55분의 차이를 물어보세요. 초과한 시간을 15로 나눈 몫과 나머지를 구해 봅니다.</li>
+<li><b>고치기</b> · 학생 A의 첫 제출 결과에서 통과하지 못한 첫 항목을 확인합니다. 1분도 한 단위로 계산하도록 한 줄을 수정하고 다시 제출합니다.</li>
+<li><b>확인하기</b> · 교수자 명단에서 학생 A의 이번 100점과 이전 최고 60점, 학생 B의 미제출을 구분합니다. <b>이력·코드 확인</b>에서 바뀐 한 줄을 봅니다.</li>
+</ol></section>
+<details id="register"><summary>교수자용 과제 등록과 재사용 방법</summary>
+<p>Mac 시연 앱 1.2에서 <b>수업 점검 → 수업 시작 → 교수자 → 새 과제 등록</b>을 선택하세요. 아래 두 방법 중 하나를 사용합니다.</p>
+<p><b>직접 구성</b> · 자전거 요금 조건 바꾸기에서 25, 15, 700, 4200을 차례로 입력합니다. 공개 예제를 확인하고 이 조건으로 초안을 만듭니다.</p>
+<p><b>그대로 가져오기</b> · <a href="instructor-only/instructor.zip" download>교수자용 ZIP</a>을 풀지 않고 이전 과제 가져오기에서 선택하세요. 저장 전 확인을 누르고 마감을 정해 비공개 초안으로 가져옵니다.</p>
+<p>정답과 오답을 확인하고 검증을 시작하세요. 학생용 미리보기를 확인한 다음 브라우저 연습과 웹 공식 제출을 모두 켜고 공개합니다. 최초 점검과 기본 예제에 포함된 30분용 파일은 이 과제에 사용하지 마세요.</p>
+<img src="instructor-only/controls.png" alt="요금 조건 네 가지를 입력한 뒤 공개 예제 금액을 확인하는 화면">
+</details>
+<details id="private"><summary>교수자만 보기 · 첫 풀이와 수정할 한 줄</summary>
+<p>화면 공유를 끄고 아래 첫 풀이를 학생 A 편집기에 복사하세요. 공개 연습은 2/3, 공식 채점은 60점입니다.</p>
+<pre><code>{{FIRST_SOLUTION}}</code></pre>
+<p><code>1 // 15</code>는 0입니다. 1분에서 15분까지는 한 단위가 되도록 세 번째 줄을 바꿉니다.</p>
+<pre><code>    blocks = (extra_minutes + 14) // 15</code></pre>
+<p>공개 연습은 3/3입니다. 연습만으로 점수가 바뀌지 않으니 공식 제출을 다시 누르세요.</p>
+<p><a href="instructor-only/1-60.py" download>첫 풀이 파일</a>　<a href="instructor-only/2-100.py" download>수정한 풀이 파일</a></p>
+<img src="instructor-only/scores.png" alt="모의 수업 명단에서 A의 이번 100점, 이전 최고 60점과 학생 B의 미제출을 확인한 화면">
+</details>
+<footer>이 페이지와 instructor-only 폴더에는 정답이 포함됩니다. 학생에게는 student 폴더의 자료만 사용하세요. 내부 평가용이며 모의 계정으로 확인했습니다.</footer>
+</main></body></html>

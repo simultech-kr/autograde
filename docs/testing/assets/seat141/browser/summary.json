@@ -1,0 +1,23 @@
+{
+  "external_requests": 0,
+  "page_sha256": "0bea362925dcc47b8457ba37f186f28bf79186d00302848404ad8ac84d94b45f",
+  "passed": true,
+  "print_mocked": true,
+  "production_approved": false,
+  "rejected": 56,
+  "release": "f199b2ad85c3",
+  "scratch_removed": true,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 20,
+  "widths": [
+    320,
+    375,
+    768,
+    1024,
+    1366
+  ]
+}

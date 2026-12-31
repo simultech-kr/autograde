@@ -1,0 +1,57 @@
+R10.49.57 · Python 과제 동시 제출 모의 수업
+
+조건
+macOS 27.2.1, Apple M1 Ultra, 64 GiB, Python 3.12.7, Node.js 26.13.0, Nginx 1.31.10,
+Docker 28.5.2 (Linux 가상 엔진 CPU 20개, 메모리 8,214,867,968바이트), 로컬 ARM64 채점 이미지.
+실행 전에 저장소 루트에서 아래 환경을 준비한다. 기본 macOS 명령 검색 경로에 nginx가 없으면
+설치한 신뢰 가능한 Nginx 실행 파일이 있는 폴더를 PATH에 추가한다. 서비스 자동 시작은 불필요하다.
+python3.12에는 프로젝트 시험 의존성, pytest와 Playwright가 필요하다. 설치 안내 양식에는 Chrome이 필요하다.
+외부 서버나 고객 계정을 사용하지 않는다. Docker는 로컬 소켓에만 연결하며 미리 받은 채점 이미지를 확인한다.
+로컬 TCP 18080~18082와 UDP 18082를 다른 프로세스가 쓸 때는 시험이 거절된다.
+기존 서비스와 겹치면 서비스를 중단하지 말고 다른 장비에서 시험한다.
+
+macOS · Bash · 전용 일반 사용자
+set -eu
+umask 077
+media="$(cd ../output && pwd -P)"
+out="$(mktemp -d)"
+out="$(cd "$out" && pwd -P)"
+py="$PWD/.cache/asgi-acceptance/bin/python"
+for size in 20 40; do
+  for edition in standard google; do
+    "$py" -IB tests/isolated/check_capacity_release.py --media "$media" \
+      --students "$size" --edition "$edition" --output "$out/$edition-$size.json"
+  done
+done
+python3.12 -ISB tests/isolated/capacity_report.py --output "$out/index.html" "$out"/*.json
+"$py" -IB tests/isolated/check_capacity_page.py --folder "$out" --output "$out/screen"
+printf '%s\n' "$out/index.html"
+
+이미 기록된 결과만 다시 확인하는 경우
+evidence=docs/testing/assets/capacity57
+python3.12 -ISB tests/isolated/capacity_report.py --output "$evidence/index.html" --check "$evidence"/*.json
+(cd "$evidence" && shasum -a 256 -c SHA256SUMS)
+"$py" -B -m pytest -q -p no:cacheprovider tests/isolated/test_capacity_release.py \
+  tests/isolated/test_institution_web_capacity.py tests/isolated/test_institution_capacity.py \
+  tests/isolated/test_institution_capacity_export.py
+
+각 실행에서 임시 설치 경로, 인증서, 계정, 비밀번호, 제출 파일과 DB를 새로 만들고 시험이 끝나면 정리한다.
+설치형 서버와 QA 클라이언트는 같은 판의 ZIP에 포함된 원본 wheel을 사용한다.
+내부 재현용이며 시험 결과를 운영 승인, 정식 벤치마크, 고객 성능 보장 또는 실제 교내망 검증으로 사용하지 않는다.
+
+시험 기록의 범위
+2026-12-27에 학생 시뮬레이터 패키지와 시험 서버의 버전을 모두 고정한 4회만 기록했다.
+초기 20명 예비 측정은 제외했다. 초기 40명 시도 한 번은 편집 중인 개발 소스에서 시험 클라이언트를 불러오다
+ImportError로 중단됐다. 배포 ZIP 안에서 검증한 Autograde wheel을 QA 클라이언트에도 사용하도록 고쳐
+모든 조건을 다시 실행했다. 설치판 자체는 변경하지 않았다. 이 도구로 학교 서비스에는 접속할 수 없다.
+실행 시간은 시험 장비에서 달라질 수 있다. 원본 계정, 접수번호, 제출물과 토큰은 보관하지 않았다.
+timeline의 각 행은 [해당 제출 묶음 측정 시작 후 초, 접수·대기, 채점 중, 채점 완료·공개 대기, 공개] 순서다.
+각 상태의 최댓값은 서로 다른 시점에 관측될 수 있다. 표의 채점 전 대기 시간은 서버 시각을 사용한다.
+
+검증 결과
+동일 조건에서 수집한 JSON 네 건의 파일 합계는 학생 120명분, 공식 제출 240건, 재전송 48건이다.
+Chrome 159.0.8154.113의 9개 폭과 두 테마에서 4개 메뉴, 72개 배치를 확인했다.
+오프라인 키보드 이동, 뒤로 가기, 새로고침, 인쇄용 전체 표시, 스크립트를 끈 상태에서 전체 확인을 검사했다.
+회귀 시험 211건 통과. 별도 내보내기 시험에서 공개된 모의 성적표의 이전 대기 필드 누락을 발견했다.
+두 답안 모두 공개된 학생의 이전 대기 수를 0으로 지정하고 학기 합계와 해당 인원이 0인지 대조하도록 시험을 고쳤다.
+이 내보내기 회귀 시험은 작업 중인 개발 소스를 대상으로 하며, 배포 ZIP으로 실행한 동시 제출 시험과 분리했다.

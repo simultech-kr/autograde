@@ -35,6 +35,8 @@ SCRIPT = r"""(() => {
   const initial = new URL(window.location.href).searchParams;
   let selectedAssignment = assignment ? (initial.get('assignment_id') || '') : '';
   const views = new Set(['all', 'submitted', 'pending', 'completed', 'awaiting_publication', 'published', 'attention', 'unsubmitted']);
+  const courseStatuses = [...filter.options].some(option => option.value === 'guidance_pending');
+  if (courseStatuses) views.add('guidance_pending');
   const initialView = initial.get('result_view') || initial.get('status');
   if (views.has(initialView)) filter.value = initialView;
   const updateAssignments = () => {
@@ -57,8 +59,13 @@ SCRIPT = r"""(() => {
     if (selectedAssignment) url.searchParams.set('assignment_id', selectedAssignment);
     else url.searchParams.delete('assignment_id');
     url.searchParams.delete('status');
-    if (filter.value !== 'all') url.searchParams.set('result_view', filter.value);
-    else url.searchParams.delete('result_view');
+    url.searchParams.delete('result_view');
+    // Only the course portal accepts status. The older result_view parameter
+    // rejects publication and feedback filters when a bookmark is reopened.
+    if (courseStatuses && ['guidance_pending','published','completed','awaiting_publication'].includes(filter.value)) {
+      url.searchParams.set('status', filter.value);
+    }
+    else if (filter.value !== 'all') url.searchParams.set('result_view', filter.value);
     refresh.href = url.href;
     try { window.history.replaceState(null, '', url.href); } catch (_) { /* Filtering still works without history access. */ }
   };
@@ -82,6 +89,7 @@ SCRIPT = r"""(() => {
       completed: row => Boolean(row.dataset.publication),
       awaiting_publication: row => row.dataset.publication === 'awaiting_publication',
       published: row => row.dataset.publication === 'published',
+      guidance_pending: row => Boolean(row.querySelector('a[data-guidance="pending"]')),
       attention: row => row.dataset.attention === 'yes',
       unsubmitted: row => row.dataset.submitted === 'no'
     };
@@ -97,6 +105,9 @@ SCRIPT = r"""(() => {
     if (selection) selection.textContent = selectedAssignment ?
       `선택한 과제 · 현재 명단 ${visible}명 · 제출·미제출 인원은 보기 조건과 관계없이 해당 과제 전체를 기준으로 표시합니다.` :
       `전체 과제 · 현재 명단 ${visible}건 · 같은 학생도 과제마다 별도 행으로 표시합니다.`;
+    if (selection && filter.value === 'guidance_pending') {
+      selection.textContent += ' 최신 제출의 피드백에 확인 응답이 없는 학생입니다. 이미 읽었을 수 있습니다.';
+    }
     content.querySelectorAll('[data-results-choice]').forEach(link => {
       const destination = new URL(link.href, window.location.href);
       const context = new URL(window.location.href).searchParams;

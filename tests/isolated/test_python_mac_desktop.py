@@ -1,5 +1,6 @@
 """Opt-in GUI acceptance for the packaged IDE, with synthetic students on loopback."""
 import base64
+import json
 from pathlib import Path
 import re
 import runpy
@@ -51,10 +52,19 @@ def _receive(page, seat, issue_code, *, starter_token="rental_fee"):
     trust = page.get_by_role("button", name=re.compile("^(Trust|신뢰)$")).first
     trust.wait_for(timeout=10_000)
     assert workspace.resolve() == workspace and not any(workspace.iterdir())
+    # A backdrop click can race the trust editor repaint and leave the home tab covered.
+    # Confirm the trust change before asking the server to issue any one-use code.
+    from playwright.sync_api import expect
     trust.click()
-    modal = page.locator(".monaco-modal-editor-block")
-    if modal.is_visible():
-        modal.click(position={"x": 4, "y": 4})
+    status = page.get_by_text(re.compile("^(You trust this folder|이 폴더를 신뢰합니다[.]?)$")).first
+    expect(status).to_be_visible(timeout=15_000)
+    modal = page.locator(".monaco-modal-editor-block:visible")
+    if modal.count():
+        modal.locator('[aria-label^="Close Modal Editor"], [aria-label^="모달 편집기 닫기"]').first.click(timeout=10_000)
+        expect(modal).to_have_count(0, timeout=10_000)
+    home = page.locator(".tab[role=tab]").filter(has_text="Autograde 학습 홈").first
+    if home.is_visible() and home.get_attribute("aria-selected") != "true":
+        home.click()
     field = _until(page, lambda: _visible(page, "#claim-code:enabled"), "trusted learning home")
     try:
         field.fill(issue_code())
@@ -102,18 +112,18 @@ def _run_example(page, *, matches, evidence):
     actual = _visible(page, "#result pre:first-of-type")
     assert actual.text_content() == ("500\n" if matches else "0\n")
     check.evaluate("el => el.scrollIntoView({block: 'center'})")
-    _capture(page, evidence / ("example-match.png" if matches else "example-mismatch.png"))
+    if evidence is not None:
+        _capture(page, evidence / ("example-match.png" if matches else "example-mismatch.png"))
     _visible(page, "#stdin").fill("41")
     assert _visible(page, "#expected-output") is None and _visible(page, "#comparison") is None
     assert _visible(page, "#practice-example").input_value() == ""
     page.locator(".tab[role=tab]").filter(has_text="Autograde 학습 홈").first.click()
 
 
-def _submit(page, editor, entry, answer, expected, previous, evidence):
+def _edit(page, editor, data):
     page.locator(".tab[role=tab]").filter(has_text="main.py").first.click()
     editor.locator(".view-lines").click(position={"x": 45, "y": 21})
     page.keyboard.press("Meta+a")
-    data = (EXAMPLES / answer).read_text()
     # Simulate the teacher pasting an example without using the host clipboard.
     assert page.evaluate("""text => {
         const clipboardData = new DataTransfer();
@@ -122,13 +132,24 @@ def _submit(page, editor, entry, answer, expected, previous, evidence):
         document.activeElement.dispatchEvent(event);
         return event.defaultPrevented;
     }""", data)
+
+
+def _submit(page, editor, entry, answer, expected, previous, evidence, *, observe=None):
+    data = (EXAMPLES / answer).read_text()
+    _edit(page, editor, data)
     page.keyboard.press("Meta+s")
     _until(page, lambda: entry.read_text().strip() == data.strip(), "file save", seconds=10)
     page.locator(".tab[role=tab]").filter(has_text="Autograde 학습 홈").first.click()
     _run_example(page, matches=answer == "solution.py", evidence=evidence)
+    return _publish(page, expected, previous, observe=observe)
+
+
+def _publish(page, expected, previous, *, observe=None):
     _action(page, "[data-action=submit]:visible")
     dialog = page.locator(".monaco-dialog-box")
     dialog.get_by_role("button", name="본인 작업물 확인 후 제출").click(timeout=15_000)
+    if observe is not None:
+        observe(page)
 
     def published():
         from playwright.sync_api import Error
@@ -153,12 +174,15 @@ def _submit(page, editor, entry, answer, expected, previous, evidence):
     return _until(page, published, "current and previous score", seconds=90)
 
 
-def _exercise(browser, seat, issue_code, evidence):
+def _exercise(browser, seat, issue_code, evidence, *, version):
     context, = browser.contexts
     page = context.pages[0] if context.pages else context.wait_for_event("page")
     page.wait_for_url(re.compile(r"^vscode-file:.*?/workbench\.html(?:$|[?#])"))
     entry, editor = _receive(page, seat, issue_code)
-    receipt = _submit(page, editor, entry, "partial.py", ["60 / 100점", "공개 기록 없음"], None, evidence)
+    scores = ["60 / 100점"]
+    if tuple(map(int, version.split("."))) < (0, 5, 40):
+        scores.append("공개 기록 없음")
+    receipt = _submit(page, editor, entry, "partial.py", scores, None, evidence)
     _submit(page, editor, entry, "solution.py", ["100 / 100점", "60 / 100점"], receipt, evidence)
     _capture(page, evidence / "example-grades.png")
     _finish_session(page)
@@ -221,7 +245,9 @@ def test_student_receives_edits_resubmits_and_ends_seat(request, isolated_image,
                 port = int(port_file.read_text().splitlines()[0])
                 with sync_playwright() as pw:
                     browser = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{port}")
-                    _exercise(browser, seat, lambda: demo["claim"](web, course, "990003", pins["990003"], assignment), tmp_path)
+                    version = json.loads((resources / "autograde/bundle.json").read_bytes())["extensionVersion"]
+                    _exercise(browser, seat, lambda: demo["claim"](web, course, "990003", pins["990003"], assignment),
+                              tmp_path, version=version)
                     assert child.wait(timeout=45) == 0
                 assert not (seat / "current").exists()
             finally:

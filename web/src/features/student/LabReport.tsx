@@ -12,6 +12,8 @@ import ui from "./student.module.css";
 import s from "./report.module.css";
 
 type Props = ReportScope & {
+  onWorkChange?:(pending:boolean) => void;
+  onListReport?:(assignment:string | null) => void;
   from?:"course" | "scores"; courseLabel?:string; preferredSubmission?:string;
   back?:{current:(() => boolean) | null};
   title:string; csrf:string; disabled:boolean; closed:boolean; visible:boolean; remainingSeconds:number;
@@ -113,7 +115,24 @@ function ReportEditor(props:Props & {address:string | null; onClose:() => void})
   const [history,setHistory] = useState(false);
   const [prior,setPrior] = useState<Report | null>(null);
   const [preview,setPreview] = useState(false);
+  // Pin the row for the whole dialog lifetime, including loading, saving,
+  // visibility checks and the discard prompt. Keep the draft local.
+  const {assignment,onListReport} = props;
+  useLayoutEffect(() => {
+    if (!onListReport) return;
+    onListReport(assignment);
+    return () => onListReport(null);
+  }, [assignment,onListReport]);
   const dirty = Boolean(doc && reportJSON(blocks) !== reportJSON(doc.blocks));
+  // A hidden editor pauses autosave but still owns unsaved work. Also keep
+  // the marker while saving if an edit reverts to the old base in flight.
+  const atRisk = dirty || pending === "save";
+  const onWorkChange = props.onWorkChange;
+  useLayoutEffect(() => {
+    if (!atRisk || !onWorkChange) return;
+    onWorkChange(true);
+    return () => onWorkChange(false);
+  }, [atRisk, onWorkChange]);
   const issue = reportIssue(blocks);
   const editable = doc?.editable && !props.closed && !props.disabled && props.visible && props.remainingSeconds > 0;
   const canSave = editable && dirty && !pending && !issue && !conflict;
@@ -321,7 +340,8 @@ function ReportEditor(props:Props & {address:string | null; onClose:() => void})
       {!doc && pending && <p role="status">보고서를 불러오고 있습니다.</p>}
       {doc && <>
         <p className={s.notice}>저장한 버전과 연결한 코드·실행 결과는 담당 교수자에게 보입니다. 공식 코드 제출과 별개입니다.</p>
-        {!editable && <p role="status" className={s.warning}>{props.closed ? "마감된 과제입니다." : "현재 보고서를 저장할 수 없습니다."} 읽기 전용으로 표시합니다.</p>}
+        {!editable && <p role="status" className={s.warning}>{props.closed ? "마감된 과제입니다." : "현재 보고서를 저장할 수 없습니다."} 읽기 전용으로 표시합니다.
+          {dirty && pending !== "save" && !error && " 저장하지 못한 내용은 닫기 전에 복사하세요."}</p>}
         {props.remainingSeconds <= 120 && <p className={s.warning}>로그인이 {props.remainingSeconds}초 후 만료됩니다. 지금 저장하고 다시 로그인하세요.</p>}
         {history && <div className={s.history}>
           <div className={s.actions}>

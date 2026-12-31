@@ -7,7 +7,7 @@ const path = require('node:path');
 // This script also runs alone inside the isolated Linux trial. Keep its
 // allowlist in lockstep with the classroom checker's practiceDigests.
 function checksPracticeExamples(version) {
-  if (version === '0.5.34' || version === '0.5.36') return true;
+  if (['0.5.34', '0.5.36', '0.5.38', '0.5.40', '0.5.41', '0.5.42'].includes(version)) return true;
   if (typeof version === 'string' && /^0\.5\.(2[6-9]|3[0-3])$/.test(version)) return false;
   throw new Error('Unreviewed IDE version');
 }

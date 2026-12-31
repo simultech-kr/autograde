@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'sha256-@STYLE_HASH@'; script-src 'sha256-@APP_HASH@'">
+<title>수업 서버 현장 점검 · Autograde</title>
+<style>@STYLE@</style>
+</head>
+<body>
+<header>
+<div class="wrap top"><div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1aa18b"/><path d="M6 24L15.9 7 26 24M11 18.5H21" stroke="#fff" stroke-width="3.2" fill="none" stroke-linejoin="round"/></svg>Autograde</div><span class="context">기관용 수업 서버</span><span class="edition">검토판 <b>@VERSION@</b></span></div>
+</header>
+<noscript><div class="wrap">점검 결과를 정리하려면 JavaScript를 허용한 브라우저에서 이 파일을 여세요. 별도 서버 연결은 필요하지 않습니다.</div></noscript>
+<nav aria-label="점검 순서"><div class="wrap"><a href="#start">설치 확인</a><a href="#result">진단 결과</a><a href="#classroom">수업 검수</a><a href="#finish">기록</a></div></nav>
+<main class="wrap">
+<div class="heading"><div><h1>수업 서버 현장 점검</h1><p>설치 상태와 접속 경로를 대조하고, 실습실에서 확인한 항목을 기록합니다.</p></div>
+<button type="button" class="secondary" id="reset">전체 초기화</button></div>
+<div id="summary" class="summary" aria-live="polite" aria-atomic="true">
+<div><span>설치 파일</span><strong id="fileStatus">확인 전</strong></div>
+<div><span>내부 연결</span><strong id="internalStatus">미점검</strong></div>
+<div><span>HTTPS 연결</span><strong id="httpsStatus">미점검</strong></div>
+<div><span>수업 검수</span><strong id="count">0건 확인</strong></div>
+</div>
+<section id="start" class="screen">
+<div class="cols">
+<div class="panel">
+<h2>1. 서버에서 확인</h2>
+<p>설치한 판을 선택하세요. Google 기능을 꺼 두었더라도 처음 설치한 판은 그대로입니다.</p>
+<fieldset><legend>설치판</legend>
+<div class="choices"><label><input name="edition" type="radio" value="standard" checked>표준판</label>
+<label><input name="edition" type="radio" value="google">Google 연동판</label></div>
+</fieldset>
+<fieldset><legend>확인 범위</legend><div class="choices"><label><input name="scope" type="radio" value="local" checked>파일만</label>
+<label><input name="scope" type="radio" value="live">파일과 접속</label></div></fieldset>
+<p id="scopeHint" class="tip"></p>
+<p>도구 폴더에서 설치 계정으로 Bash를 엽니다. 명령 실행 후 기존 설치 폴더의 절대 경로를 따옴표 없이 입력하세요.</p>
+<div class="line"><b>Bash · Python 3.12</b><button type="button" class="secondary" id="select">명령 복사</button></div>
+<small id="copied" aria-live="polite"></small>
+<pre tabindex="0" aria-label="서버 점검 명령"><code id="command"></code></pre>
+<small>경로 입력 예시 <code>/opt/autograde-server</code> · 서버를 설치하거나 재시작하지 않습니다.</small>
+</div>
+<div class="panel">
+<h2>2. 결과 확인</h2>
+<p>터미널의 마지막 JSON 한 줄만 붙여넣으세요. 입력한 내용은 이 창에서만 처리합니다.</p>
+<label class="caption" for="input">점검 결과</label>
+<textarea id="input" placeholder="점검 도구가 출력한 한 줄" spellcheck="false" maxlength="2048" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+<p id="error" role="alert"></p>
+<button type="button" id="inspect">결과 확인하기</button>
+<p class="note">학번, 성적, 비밀번호, 인증 키 또는 원본 로그를 붙여넣지 마세요. 결과를 확인하면 입력 칸을 비웁니다.</p>
+<details><summary>점검 방법과 한계</summary>
+<p>이 도구는 <b>@VERSION@</b> 기관 설치판 전용입니다. Git 기반 파일럿과 다른 버전에는 해당 버전의 절차를 사용하세요.</p>
+<p>인수 단계에서 발행자와 설치 원본, 이 도구의 지문을 먼저 확인하세요. 설치 상태를 대조한 기록만으로 발행자와 현장 결과의 진위를 확인할 수는 없습니다.</p>
+<p>설치 확인 도구 SHA-256</p><code id="pin">@PIN@</code></details>
+</div>
+</div>
+</section>
+<section id="result" tabindex="-1" class="panel">
+<div class="line"><h2>진단 결과</h2><span id="selected"></span></div>
+<div class="outcome"><h3 id="status">아직 입력한 결과가 없습니다.</h3><p id="advice">서버 점검 명령을 실행하고 결과를 확인하세요.</p></div>
+<div id="problems"></div>
+<details id="checks" hidden><summary>접속 경로 8개 비교</summary><div id="grid"></div></details>
+</section>
+<section id="classroom" class="panel">
+<div class="line"><h2>수업 검수</h2><span id="remaining"></span></div>
+<p>합성 분반과 테스트 학생 두 명을 사용하세요. 실제로 확인한 항목만 선택합니다.</p>
+<div id="tasks"></div>
+</section>
+<section class="panel" id="finish">
+<div class="line"><h2>현장 점검 기록</h2><button id="print" type="button">인쇄 · PDF 저장</button></div>
+<p id="verdict" aria-live="polite"></p>
+<p>이 기록은 운영 승인서가 아닙니다. 창을 닫거나 새로 고침하면 입력한 결과가 사라집니다.</p>
+</section>
+<footer>Autograde · 기관 검토용 &nbsp; / &nbsp; @VERSION@</footer>
+</main>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+<h2 id="confirmTitle">점검 내용을 지울까요?</h2>
+<p>현재 진단 결과와 수업 검수 표시가 모두 지워집니다. 서버에는 영향을 주지 않습니다.</p>
+<div class="line"><button type="button" id="cancel" autofocus class="secondary">취소</button><button type="button" id="agree">지우기</button></div>
+</dialog>
+<script>@APP@</script>
+</body>
+</html>

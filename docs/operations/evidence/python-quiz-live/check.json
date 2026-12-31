@@ -1,0 +1,94 @@
+{
+  "lifecycle": {
+    "archive_sha256": "b82e84827c6f7998649067bdcc0d15b3f7d2411f47d2b5cb23fad303aa7bab5b",
+    "build": "13",
+    "duplicate_refused": true,
+    "elapsed_seconds": 115.85,
+    "finish_cleanup": true,
+    "guide_acknowledged": true,
+    "headless": true,
+    "new_student_only": true,
+    "no_existing_assignments": true,
+    "parent_eof_cleanup": true,
+    "private_cli_home_removed": true,
+    "production_approved": false,
+    "quiz_change_rejected": true,
+    "quiz_seats": 2,
+    "resource_change_rejected": true,
+    "server": "R10.49.44",
+    "stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "CHECKCOPY",
+      "CHECKPUBLISH",
+      "CHECKRESTORE",
+      "CHECKRETRY",
+      "CHECKRESULTS",
+      "CLEAN",
+      "PASSED"
+    ],
+    "synthetic": true,
+    "version": "1.12.0",
+    "workbook_change_rejected": true,
+    "workbook_duplicate_refusals": 4,
+    "workbook_eof_cleanup": true,
+    "workbook_finish_cleanup": true,
+    "workbook_guide_acknowledged": true,
+    "workbook_preview_no_writes": true,
+    "workbook_private_drafts": 3,
+    "workbook_scores": [
+      [
+        60,
+        100
+      ],
+      [
+        60,
+        100
+      ],
+      [
+        60,
+        100
+      ]
+    ],
+    "workbook_sha256": "da9eae00e3848ac32766549f33124277dc299f841d5b18ac5c714badc006352a",
+    "workbook_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "PREVIEW",
+      "CHECKDRAFT",
+      "CHECKGRADE",
+      "CHECKRESULTS",
+      "CLEAN",
+      "PASSED"
+    ]
+  },
+  "launcher": [
+    "States 168, images 46, max height 636.0",
+    "Workbook URL and #class-example verified",
+    "Faculty, guide, student and classroom routes verified. Busy, double click, missing Chrome and open failure handled",
+    "Missing bundle refused before browser dispatch",
+    "Lesson.start IDLE VERIFY ENGINE FILES PORTAL BROWSER CHECKCOPY CHECKPUBLISH CHECKRESTORE CHECKRETRY CHECKRESULTS CLEAN PASSED PASSED",
+    "Lesson.start IDLE VERIFY ENGINE FILES PORTAL BROWSER PREVIEW CHECKDRAFT CHECKGRADE CHECKRESULTS CLEAN PASSED PASSED"
+  ],
+  "tests": {
+    "mac_quiz_and_launcher": 451,
+    "delivery_review": 103
+  },
+  "final_review": {
+    "matched": true,
+    "review_files": 360,
+    "app_files": 7847,
+    "server_editions": 2,
+    "production_approved": false
+  },
+  "initial_lifecycle_overlap": true,
+  "isolated_lifecycle_passed": true,
+  "production_approved": false,
+  "notarized": false,
+  "external_login_tested": false,
+  "physical_second_mac": false
+}

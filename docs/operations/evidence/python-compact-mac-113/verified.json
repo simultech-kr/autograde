@@ -1,0 +1,26 @@
+{
+  "book_index_sha256": "7b14b6d1247fef1db190e067281e4bd254152f7af0e340cb1afcb403da70fc5f",
+  "build": "14",
+  "directories": 456,
+  "faculty_files": 9,
+  "faculty_sha256": "1cb5ae6ced2d584e87090f5b7bf0f1af8200042b466bf6f3137a5ac210fa20eb",
+  "files": 2875,
+  "native_files": 72,
+  "original": "4b6225443bba16d2c2f0c1e4fbdb65e1a31587b2927137704052078a1284b583",
+  "payload": "e7b55d8235e91fb1273f9e2288d71c8f5614f1041d13ce83d04c42a8dd7895d0",
+  "pinned": true,
+  "production_approved": false,
+  "reviewed_editions": [
+    "standard",
+    "google"
+  ],
+  "server": "R10.49.44",
+  "shared_files": 370,
+  "shared_source_sha256": "553d8688c4148dfbfd3ca9c83e6dd022cc6cdffdecb102149b57411691bac8b6",
+  "shortcut_sha256": "d32e19064439bcee82603f8a7b5e5c500a04a902684a868f57b402ed61ab4867",
+  "signature": "ad-hoc",
+  "student_retry_bundle": true,
+  "trial": true,
+  "version": "1.13.0",
+  "workbook_sha256": "da9eae00e3848ac32766549f33124277dc299f841d5b18ac5c714badc006352a"
+}

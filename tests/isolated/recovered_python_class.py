@@ -143,10 +143,12 @@ def check_mismatch_round_trip(teacher, demo, course, saved, phase):
         job_id=job, status="failed", revision=2, draft_revision=3)
 
 
-def verify_recovered(state, web, api):
+def verify_recovered(state, web, api, *, inspect_admin=None):
     """Exercise both public origins with fresh sessions and no source installation."""
     demo = runpy.run_path(str(ROOT / "scripts/demo_python_class.py"))
     teacher, csrf = _teacher(demo, state, web)
+    if inspect_admin is not None:
+        inspect_admin(teacher, csrf)
     _export(teacher, f"/courses/{state.course}/instructor", submitted=1, missing=0)
     portal = demo["Browser"](web)
     token = portal.request("/student/api/bootstrap")["result"]["csrf"]
@@ -181,3 +183,4 @@ def verify_recovered(state, web, api):
     teacher.request("/instructor/logout", form=dict(csrf=csrf), expected=(303,))
     teacher.request("/instructor/api/v1/bootstrap", expected=(401,))
     print("Recovered installation · MFA, gradebook, 3 verified sources, 60 -> 100 -> 60, previous 100, logout", flush=True)
+    return current

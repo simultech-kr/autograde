@@ -11,6 +11,7 @@ RENEWAL_WINDOW_DAYS = 14
 _KST = timezone(timedelta(hours=9))
 _LABELS = {'public_next': '공개 화면 주소', 'public_web': '공개 웹 주소',
            'public_api': '공개 채점 API 주소', 'ide_api': 'IDE 연결 경로 /v1/healthz'}
+_SUBMISSION_LABELS = {'submission_initial': 'IDE 최초 제출 헤더', 'submission_guard': 'IDE 재제출 헤더'}
 _REASONS = {
     'ok': '정상 응답', 'connection_refused': '연결 거절 · 실행 상태 또는 포트 확인',
     'dns_error': '주소를 찾을 수 없음', 'timeout': '응답 시간 초과',
@@ -32,6 +33,13 @@ def public_targets(web, api):
         ('public_api', api + '/readyz', 'ready'),
         ('ide_api', api + '/v1/healthz', 'ide_api'),
     )
+
+
+def submission_targets(api):
+    """Keep the four read-only public-check targets stable for existing callers."""
+    from .submission_guard import GUARD_PATH
+    url = str(api or '').rstrip('/') + GUARD_PATH
+    return tuple((name, url, name) for name in _SUBMISSION_LABELS)
 
 
 def observe(url, expected, probe, *, configured):
@@ -65,18 +73,24 @@ def describe(label, result):
     return label + ': ' + _REASONS[result['code']] + suffix
 
 
-def summarize_public(results, now, *, local_failed=False):
+def summarize_public(results, now, *, local_failed=False, include_submission=False):
+    labels = {**_LABELS, **_SUBMISSION_LABELS} if include_submission else _LABELS
+    return _summarize(results, now, labels, local_failed=local_failed)
+
+
+def _summarize(results, now, labels, *, local_failed=False):
     # Even on a shared domain, the two ports may serve different certificates.
     # Report the earliest verified expiry per listener, including on HTTP errors.
-    details = [describe(label, results[key]) for key, label in _LABELS.items()]
-    failures = {key: results[key]['code'] for key in _LABELS if results[key]['state'] != 'ok'}
+    details = [describe(label, results[key]) for key, label in labels.items()]
+    failures = {key: results[key]['code'] for key in labels if results[key]['state'] != 'ok'}
     codes = set(failures.values())
     actions = []
     expiring, expired = [], []
-    for label, paths in (('학생 포털', ('public_web', 'public_next')), ('채점 API', ('public_api', 'ide_api'))):
+    for label, paths in (('학생 포털', ('public_web', 'public_next')),
+                         ('채점 API', ('public_api', 'ide_api', *_SUBMISSION_LABELS))):
         if any(failures.get(key) == 'tls_expired' for key in paths):
             expired.append(label)
-        times = [results[key]['tls_not_after'] for key in paths if 'tls_not_after' in results[key]]
+        times = [results[key]['tls_not_after'] for key in paths if key in labels and 'tls_not_after' in results[key]]
         if not times:
             continue
         expiry = datetime.fromtimestamp(min(times), tz=timezone.utc)
@@ -108,6 +122,12 @@ def summarize_public(results, now, *, local_failed=False):
             actions.append('IDE 서버 주소의 /v1/healthz가 autograde-ide-api로 응답하는지 확인하세요. '
                            'Nginx에서 /v1/ 경로를 유지하고 학생 IDE API 포트로 전달하세요. '
                            '학생 웹 포트로 연결하면 /readyz가 정상이어도 과제를 받을 수 없습니다.')
+        if http & _SUBMISSION_LABELS.keys():
+            actions.append('채점 서버가 IDE 제출 점검을 지원하는 버전인지 확인하세요. '
+                           '기존 버전이나 프록시의 헤더 누락으로 중복 접수 방지를 확인하지 못할 수 있습니다.')
+            actions.append('Nginx 등 프록시의 /v1/assignments/…/submissions 경로에서 POST와 '
+                           'Idempotency-Key, Autograde-Expected-Latest 헤더가 원래 값으로 전달되는지 확인하세요. '
+                           '설정을 확인한 뒤 다시 점검하세요. 학생의 답안을 다시 제출할 필요는 없습니다.')
         if 'public_next' in http:
             if local_failed:
                 actions.append('먼저 Next.js 실행 항목의 내부 연결 문제를 해결하세요.')
@@ -125,12 +145,22 @@ def summarize_public(results, now, *, local_failed=False):
 
     if expired:
         state, summary = 'error', '·'.join(expired) + '의 HTTPS 인증서가 만료되었습니다.'
+    elif failures and failures.keys() <= _SUBMISSION_LABELS.keys() and 'not_configured' not in codes:
+        state = 'error'
+        scope = ('최초 제출과 재제출' if len(failures) == 2 else
+                 '최초 제출' if 'submission_initial' in failures else '재제출')
+        summary = f'IDE {scope} 헤더 전달을 확인하지 못했습니다.'
     elif failures:
         state = 'unknown' if 'not_configured' in codes else 'error'
-        summary = f'공개 경로 {len(failures)}개를 확인하지 못했습니다.'
+        summary = (f'외부 연결 점검 {len(failures)}개를 통과하지 못했습니다.'
+                   if 'submission_guard' in labels else f'공개 경로 {len(failures)}개를 확인하지 못했습니다.')
     elif expiring:
         state = 'warning'
         summary = '·'.join(expiring) + f'의 인증서가 {RENEWAL_WINDOW_DAYS}일 이내에 만료됩니다.'
+    elif 'submission_guard' in labels:
+        state = 'ok'
+        summary = ('웹과 IDE API 연결, 최초 제출과 재제출 헤더 전달을 확인했습니다.'
+                   if 'public_web' in labels else 'IDE 최초 제출과 재제출 헤더 전달을 확인했습니다.')
     else:
         state, summary = 'ok', '웹과 IDE API의 공개 경로 4개를 확인했습니다.'
     return dict(state=state, summary=summary, details=details, actions=actions)
@@ -147,3 +177,16 @@ def check_public(values):
     report = summarize_public(results, now)
     return dict(schema='autograde-public-check-v1', checked_at=now.isoformat().replace('+00:00', 'Z'),
                 renewal_window_days=RENEWAL_WINDOW_DAYS, checks=results, **report)
+
+
+def check_submission(values):
+    """Check the installed API through the public origin without issuing a receipt."""
+    api = values.get('public_base_url')
+    if not isinstance(api, str) or not api.startswith('https://'):
+        raise ValueError('An HTTPS API origin is required')
+    results = {key: observe(url, expected, probe_health, configured=True)
+               for key, url, expected in submission_targets(api)}
+    now = datetime.now(timezone.utc)
+    return dict(schema='autograde-submission-check-v1', checked_at=now.isoformat().replace('+00:00', 'Z'),
+                renewal_window_days=RENEWAL_WINDOW_DAYS, checks=results,
+                **_summarize(results, now, _SUBMISSION_LABELS))

@@ -1,0 +1,43 @@
+{
+  "archived_screens": [
+    "auto-assessment-1366.png",
+    "auto-assessment-375.png",
+    "auto-review-1366.png",
+    "auto-review-375.png",
+    "auto-select-1366.png",
+    "auto-select-375.png"
+  ],
+  "failed_attempts_included": false,
+  "failed_logs_preserved": true,
+  "logical_bytes_removed": 350310493,
+  "passed": true,
+  "physical_reclaim_measured": false,
+  "production_approved": false,
+  "successful_scratch": {
+    "auto1": {
+      "summary_sha256": "38612c74e7029a65467a1704aee367a10f1f7d603487434d3eae3e6decd58904",
+      "temporary_file_bytes": 39887233
+    },
+    "compiled1": {
+      "summary_sha256": "253c7808f41b22693583198290c588e0bc7e65c3a953f233379b2ba16c1bc770",
+      "temporary_file_bytes": 4475498
+    },
+    "compiled3": {
+      "summary_sha256": "570949e819f4ae40d4066c9d58c719ef2147b4807432a07cdd7bb4fe6085e102",
+      "temporary_file_bytes": 4475498
+    },
+    "editor1": {
+      "summary_sha256": "4893b2a628e32fa7ae628d580ff89af9bb80dbe759aa142b381b88b2e5956314",
+      "temporary_file_bytes": 19902491
+    },
+    "editor2": {
+      "summary_sha256": "7bfa2252f0eca08d7395a931bf550b3130ea5fbddcc362279913f97b28cb5864",
+      "temporary_file_bytes": 19902896
+    },
+    "final": {
+      "summary_sha256": "6b2fe4d00291b7545a02869ac15b4ee1248ffd268d7330bde756fc4027d28e5d",
+      "temporary_file_bytes": 261666877
+    }
+  },
+  "synthetic": true
+}

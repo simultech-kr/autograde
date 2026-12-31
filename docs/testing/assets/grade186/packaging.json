@@ -1,0 +1,13 @@
+{
+  "check": "packaging",
+  "errors": 0,
+  "failures": 0,
+  "modules": [
+    "tests/unit/test_python_institution_kit.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 391
+}

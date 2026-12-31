@@ -1,0 +1,24 @@
+{
+  "measured": "d546c83ee53e9ab9d32ae2f3a92c30738591e9a7377287fc4bf7240096402724",
+  "final": "5988d3fe5d9dc5c806d492e454d898d63a1e3babe240ff05055fb915b04c253e",
+  "changed": [
+    "README.md",
+    "RESULTS.html",
+    "SHA256SUMS"
+  ],
+  "identical": {
+    "__main__.py": "0db782af3db4e02b43767b20b77d87ac4a3455ea06efbdcb318698bb7a4d2888",
+    "check-lab.py": "ae8fd753969cf0473ddc91505b959056ca28d8e2d0e05950e974c3c0d46cf713",
+    "START.html": "7375e4461c17eaf8fb07c1337b37437402981bd18c27e7315e6dd96b84e1ccf2",
+    "arm64/Autograde-Ubuntu-Field-R10.49.48-arm64.zip": "d3fab2adf13d67ba6f066e79640870dd1a7089fcc304e04bc6b0c43df8d8e009",
+    "arm64/START.html": "6fba049f197ea80530ccea7ad1d8a41aec56c538567773d47d9ad7bd2b3b9472",
+    "arm64/README.md": "9a84a9dc430bc6600a103940e03ca7c51d055626f9c3043da7366fdc9972f455",
+    "offline/standard/ubuntu-arm64.zip": "051c5b48d37edc87b8baa68b67bbf137c53efbf9a39075808a5eb3bdb43d202e",
+    "offline/google/ubuntu-arm64.zip": "d3926703de45ab0e382860670c1a458552e03525db3c9f5a1e9e0dad6faf1114",
+    "amd64/Autograde-Ubuntu-Field-R10.49.48-amd64.zip": "d34b677c993c3d23bfcaa3c6186e0407ffb5fd298451b53dc13c335d4e4399ca",
+    "amd64/START.html": "4795766ef068308e64d5f27dd22cfde391b53fe2233e8dc8c173442e527eb7f0",
+    "amd64/README.md": "95132e8048ceff9fb9354d34afd0c261442511092feb1363aa68873cc7661f0f",
+    "offline/standard/ubuntu-amd64.zip": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d",
+    "offline/google/ubuntu-amd64.zip": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5"
+  }
+}

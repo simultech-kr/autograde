@@ -1,0 +1,12 @@
+{
+  "passed": 124,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_retired_class_demos.py": "7a218a7699c6e4aa2163864ab01d010dbe45c93d8e363d470dd187d2769b6cab",
+    "tests/unit/test_retired_trial_copies.py": "1587289bfec92070fcdb98755eab932e0b2f353d30219344cfcd1eef0bd7926e",
+    "tests/unit/test_teaching_checks.py": "e9ca98fd02ce03430615e80e404d87ca4dc0f7fbe1cf096dcde93d85de1de966",
+    "tests/unit/test_verified_builds.py": "39d04e6986a8256bae5b439b86742777e52376871179048403664618dd095c7d"
+  }
+}

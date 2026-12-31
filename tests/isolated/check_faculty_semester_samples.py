@@ -45,13 +45,16 @@ def records(root, policy):
     rows = list(csv.DictReader(StringIO(sheet.decode("utf-8-sig"), newline="")))
     grades = {row["학번"]: row for row in rows}
     assert len(rows) == 3 and set(grades) == {"990001", "990002", "990003"}
-    assert all(row["반영 기준"] == POLICIES[policy] for row in rows)
+    legacy = sheet.decode("utf-8-sig").startswith("수업 식별자,")
+    if legacy:
+        assert all(row["반영 기준"] == POLICIES[policy] for row in rows)
 
     def column(label):
         result, = [key for key in rows[0] if key.endswith("] " + label)]
         return result
 
-    score, receipt, status = map(column, ("점수", "제출 ID", "상태"))
+    if legacy:
+        score, receipt, status = map(column, ("점수", "제출 ID", "상태"))
     with ZipFile(root / "submissions.zip") as archive:
         assert sum(info.file_size for info in archive.infolist()) <= LIMIT
         assert archive.read("grades.csv") == sheet
@@ -61,7 +64,12 @@ def records(root, policy):
         assert len(report["students"]) == 3 and students.keys() == grades.keys()
         missing = grades["990003"]
         cell, = students["990003"]["cells"]
-        assert missing[status] == "미제출" and not any(missing[k] for k in ("총점", score, receipt))
+        if legacy:
+            assert missing[status] == "미제출" and not missing[receipt]
+        else:
+            score = report["assignments"][0]["title"]
+            assert next(csv.reader(StringIO(sheet.decode("utf-8-sig")))) == ["학번", "이름", score, "총점"]
+        assert not missing[score] and not missing["총점"]
         assert cell["state"] == "unsubmitted" and not cell["has_receipt"]
         assert all(cell[k] is None for k in ("score", "submission_id", "version", "directory"))
         points, version = (60, 3) if policy == "latest" else (100, 2)
@@ -69,7 +77,10 @@ def records(root, policy):
         for key, expected in (("990001", 100), ("990002", points)):
             row = grades[key]
             cell, = students[key]["cells"]
-            assert cell["has_receipt"] and row[receipt] and cell["submission_id"] == row[receipt]
+            assert cell["has_receipt"] and cell["submission_id"] and cell["latest"]["has_receipt"]
+            if legacy:
+                assert cell["submission_id"] == row[receipt]
+                assert cell["latest"]["submission_id"] == row[column("최신 접수 ID")]
             assert float(row[score]) == float(row["총점"]) == cell["score"] == expected
             if key == "990002":
                 assert cell["version"] == version
@@ -77,7 +88,8 @@ def records(root, policy):
             assert archive.read(source).strip()
             sources.add(source)
         assert len(sources) == 2 and sources == {n for n in archive.namelist() if n.endswith("/main.py")}
-        return grades["990002"][receipt], grades["990002"][column("최신 접수 ID")]
+        chosen, = students["990002"]["cells"]
+        return chosen["submission_id"], chosen["latest"]["submission_id"]
 
 
 def links(page, root):

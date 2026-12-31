@@ -1,0 +1,120 @@
+{
+  "complete_sbom": false,
+  "components": 628,
+  "faculty": {
+    "files": {
+      "SHA256SUMS": "158c71b6c11d4758168b797efe5825776ede3c6f9ac85450e10b8fe1eaf0b9c9",
+      "START.html": "cb435b68b50025d1b4e1a7cdae0265d9c7da6e57a39b2773d89bcd7e12a98509",
+      "Workbook-instructor.zip": "da9eae00e3848ac32766549f33124277dc299f841d5b18ac5c714badc006352a",
+      "classroom.html": "294d6b7735398a1b88e72f5e42358e67bd4442297d44e0ec3624a1d2dccebe01",
+      "practice.html": "b335474ff0a6b6428af1dcf730c75934bf8e3091786ca946ea612048b4022cc9",
+      "results.html": "81feee94634a69ecc42c8e63471728e7aac55a8d8857fc17ec9597c9d217eb9c",
+      "score-input.xlsx": "8312a64246af5be4e39832a86d14825cd79354b2527b045562e74337ab7a1c29",
+      "scores.html": "17839cdda2096ea75c841d1cae114161047a38b7ada65b2b252133a673fba80a",
+      "workshop.html": "a1539e0180ae9c4c786f2a55609ea5a57f125f5b120017c34b1c76ab8eb0cbe9"
+    },
+    "shared_runtime": true,
+    "student_notices": 14
+  },
+  "files": {
+    "google": 439,
+    "mac-app": 7842,
+    "standard": 438
+  },
+  "hashes": {
+    "Autograde-Python-Bicycle-Mac-1.11/SHA256SUMS": "a1f831e04935818061de48602229356a4e801dae30211885c92e55e5ed1f373d",
+    "Autograde-Python-Delivery-Review-1.11-R10.49.43.zip": "a8dcdb4b1766cdd068f37ccfb9d2e364abbfc16d1644ab66c31e73d7eaf18757",
+    "Autograde-Python-Delivery-Review-1.11-R10.49.43/SHA256SUMS": "c525a560228dbf58a4405875490d0a7f86d90909dba1eb69700ef3243266932d",
+    "Autograde-Python-Notice-Sources-1.11-R10.49.43.zip": "6c3456095953156415da5a25697683c88b3da0ae28f496c2cefc22b6372afc5f",
+    "Autograde-Python-Notice-Sources-1.11-R10.49.43/SHA256SUMS": "f28a5fef8167fafa1ee5f6e47d89637ae5738d4dc2a34d8b7922de54d5c72ff3",
+    "Autograde-Python-Parent-Versions-1.11-R10.49.43.md": "cc2d6139237fb80f3eec1d488b52fbf67078acafd1b78db00f9e48ed720db8f6"
+  },
+  "license_review_complete": false,
+  "local_app_pair": {
+    "book_index_sha256": "7b14b6d1247fef1db190e067281e4bd254152f7af0e340cb1afcb403da70fc5f",
+    "build": "12",
+    "directories": 1116,
+    "faculty_files": 9,
+    "faculty_sha256": "1cb5ae6ced2d584e87090f5b7bf0f1af8200042b466bf6f3137a5ac210fa20eb",
+    "files": 7842,
+    "native_files": 72,
+    "original": "0388a319e2fc564f76f93a889e60c6cc493fe495cd344e6ebd1a7f0933808314",
+    "payload": "6aea87c8b08bd8aaecff33a582e724f39a97e126543fb1b03603d7fe90b4f3bb",
+    "pinned": true,
+    "production_approved": false,
+    "reviewed_editions": [
+      "standard",
+      "google"
+    ],
+    "server": "R10.49.43",
+    "shared_files": 367,
+    "shared_source_sha256": "3083b4d76419d7b2ae60bf763586c11aad33aa5556e9e34c605af1db24c6e337",
+    "shortcut_sha256": "d32e19064439bcee82603f8a7b5e5c500a04a902684a868f57b402ed61ab4867",
+    "signature": "ad-hoc",
+    "student_retry_bundle": true,
+    "trial": true,
+    "version": "1.11.0",
+    "workbook_sha256": "da9eae00e3848ac32766549f33124277dc299f841d5b18ac5c714badc006352a"
+  },
+  "notice_texts": 349,
+  "production_approved": false,
+  "resolved_rows": 0,
+  "review_browser": {
+    "chrome": "159.0.8154.113",
+    "views": [
+      {
+        "exceptions": 0,
+        "external_requests": 0,
+        "scheme": "light",
+        "width": 1366
+      },
+      {
+        "exceptions": 0,
+        "external_requests": 0,
+        "scheme": "dark",
+        "width": 320
+      },
+      {
+        "exceptions": 0,
+        "external_requests": 0,
+        "scheme": "light",
+        "width": 375
+      },
+      {
+        "exceptions": 0,
+        "external_requests": 0,
+        "scheme": "dark",
+        "width": 768
+      }
+    ]
+  },
+  "review_check": {
+    "app_files": 7842,
+    "matched": true,
+    "production_approved": false,
+    "review_files": 360,
+    "server_editions": 2
+  },
+  "review_required_rows": 10,
+  "workbook": {
+    "exercises": 3,
+    "files": {
+      "Contents/Resources/Open-workbook.html": "d32e19064439bcee82603f8a7b5e5c500a04a902684a868f57b402ed61ab4867",
+      "Contents/Resources/Room/workbook_room.py": "502f6444eae0366a562aed3efa13bde5713021de93ac05e1b5c935a918a298c1"
+    },
+    "shared_runtime": true,
+    "stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "PREVIEW",
+      "CHECKDRAFT",
+      "CHECKGRADE",
+      "CHECKRESULTS",
+      "CLEAN",
+      "PASSED"
+    ],
+    "variants": 22
+  }
+}

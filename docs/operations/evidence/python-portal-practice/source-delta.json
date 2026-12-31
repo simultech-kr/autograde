@@ -1,0 +1,99 @@
+{
+  "standard": {
+    "archive_sha256": "fc5d40a22b95918383ccdfe94641c8d80806c3f77d9f9146ac29210149a12766",
+    "receipt": {
+      "schema": "autograde.python-installation.v1",
+      "source_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+      "modified": true,
+      "trial": true,
+      "production_approved": false,
+      "source_files": 416,
+      "manifest_sha256": "ce86c6c8cc7c0cc7ccdf9fa4a95a2c3354513d57f94126b997462b397c847dd8",
+      "wheel_sha256": "2d0d4bfababf869c9776d813a5b13d632325b28bcdca79bf356824fa1d1c8929",
+      "requirements_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4"
+    },
+    "changed": {
+      "web/src/features/student/PracticeEditor.tsx": {
+        "before": "392135b4bfbc7e2d4c726cc183c23805d2706eee4c7356111cf1b7109b0a823a",
+        "after": "4d4bdbb011bd142f2f4cf28c9d77e8c560f04661b99c81034d884cf2270f2ef7"
+      },
+      "web/src/features/student/PythonSubmission.tsx": {
+        "before": "a19be826010952bc15c229ab2bcce53aebe4aced2ed74a3635459dd238c329f1",
+        "after": "50992534e646726f970423888a223984a2273f0eb9b2b4cfe57afbcc58c8a6e8"
+      },
+      "web/src/features/student/practiceEditor.module.css": {
+        "before": "a27decac651545329c81ffbde870d55968c66c60ba97cbcfe371dd46ab4d3da3",
+        "after": "e59ab58e64174622b8f6f54aaf7775104c42ce16ad4f7602b2230d3489ed350c"
+      },
+      "web/src/features/student/publicOutput.ts": {
+        "before": null,
+        "after": "39bf9afcb8d36ba4219b0a0a8541f783ae15c0a56b766732d80b4c1a741675fc"
+      },
+      "web/tests/practice-comparison.test.ts": {
+        "before": "25e24b403fb572258b0bc5902053e733cec39feb55a261875f4f667adb511ce7",
+        "after": "44f00cb0022158d9c8f37c588be06f6d39497fe87174508187768253dc8556d8"
+      },
+      "web/tests/publicOutput.test.ts": {
+        "before": null,
+        "after": "481af5a0dce6c074e45e91c966df7aa0c3eafb8294b28da711f18121dfc5d8a0"
+      },
+      "web/tests/student-continuity.test.ts": {
+        "before": "c347f5be40e99cc3cfc5deef0fe18a8ba1a1d376e249e0733c4f21517e7d4fb6",
+        "after": "eeb5cf56e862a6ef38c2dd68a3eb2dc0d2d55d90e5c757028006ee9ab56af358"
+      },
+      "web/tests/student-python-picker.test.ts": {
+        "before": "05319b488ec53bf4425a60e3d65e90703613c459b386037b4562add835540cef",
+        "after": "9d6e79268410faac5da4da47bd0425646186ee8f3d7a19cc1330d994cbedc320"
+      }
+    }
+  },
+  "google": {
+    "archive_sha256": "942daa70257600d288cc742d84aa04450efe8d15f2ea71cc0d9ebfe483db238f",
+    "receipt": {
+      "schema": "autograde.python-installation.v1",
+      "source_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+      "modified": true,
+      "trial": true,
+      "production_approved": false,
+      "source_files": 416,
+      "manifest_sha256": "31e3b7c1bf934e820c02041c250c52ef101a8c54efe68c918edbfa76da170e6c",
+      "wheel_sha256": "2d0d4bfababf869c9776d813a5b13d632325b28bcdca79bf356824fa1d1c8929",
+      "requirements_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+      "google_client_available": true
+    },
+    "changed": {
+      "web/src/features/student/PracticeEditor.tsx": {
+        "before": "392135b4bfbc7e2d4c726cc183c23805d2706eee4c7356111cf1b7109b0a823a",
+        "after": "4d4bdbb011bd142f2f4cf28c9d77e8c560f04661b99c81034d884cf2270f2ef7"
+      },
+      "web/src/features/student/PythonSubmission.tsx": {
+        "before": "a19be826010952bc15c229ab2bcce53aebe4aced2ed74a3635459dd238c329f1",
+        "after": "50992534e646726f970423888a223984a2273f0eb9b2b4cfe57afbcc58c8a6e8"
+      },
+      "web/src/features/student/practiceEditor.module.css": {
+        "before": "a27decac651545329c81ffbde870d55968c66c60ba97cbcfe371dd46ab4d3da3",
+        "after": "e59ab58e64174622b8f6f54aaf7775104c42ce16ad4f7602b2230d3489ed350c"
+      },
+      "web/src/features/student/publicOutput.ts": {
+        "before": null,
+        "after": "39bf9afcb8d36ba4219b0a0a8541f783ae15c0a56b766732d80b4c1a741675fc"
+      },
+      "web/tests/practice-comparison.test.ts": {
+        "before": "25e24b403fb572258b0bc5902053e733cec39feb55a261875f4f667adb511ce7",
+        "after": "44f00cb0022158d9c8f37c588be06f6d39497fe87174508187768253dc8556d8"
+      },
+      "web/tests/publicOutput.test.ts": {
+        "before": null,
+        "after": "481af5a0dce6c074e45e91c966df7aa0c3eafb8294b28da711f18121dfc5d8a0"
+      },
+      "web/tests/student-continuity.test.ts": {
+        "before": "c347f5be40e99cc3cfc5deef0fe18a8ba1a1d376e249e0733c4f21517e7d4fb6",
+        "after": "eeb5cf56e862a6ef38c2dd68a3eb2dc0d2d55d90e5c757028006ee9ab56af358"
+      },
+      "web/tests/student-python-picker.test.ts": {
+        "before": "05319b488ec53bf4425a60e3d65e90703613c459b386037b4562add835540cef",
+        "after": "9d6e79268410faac5da4da47bd0425646186ee8f3d7a19cc1330d994cbedc320"
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "layouts": 64,
+  "max_overflow": 0,
+  "widths": [
+    320,
+    375,
+    620,
+    641,
+    768,
+    1100,
+    1366,
+    1920
+  ],
+  "paths": [
+    "/courses/come2201/assignments",
+    "/courses/come2201/materials",
+    "/courses/come2201/portal",
+    "/courses/come2201/privacy",
+    "/courses/come2201/results",
+    "/student",
+    "/student/account",
+    "/student/password"
+  ],
+  "deadline_checks": 10,
+  "synthetic": true
+}

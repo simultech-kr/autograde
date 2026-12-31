@@ -1,0 +1,20 @@
+<section id="order">
+  <h2>갱신한 서버와 수령 자료를 대조하세요</h2>
+  <p>기존 학교판 <b>3d1ca87cd4ba</b>에서 같은 설치판의 <b>81c570880dc0</b>으로 갱신한 경우에 사용합니다.</p>
+  <div class="pair">
+    <article><h3>1. 발급 상태</h3><code>verified/status.json</code><div id="statusIn"></div></article>
+    <article><h3>2. 기존 수령 내역</h3><code>verified/classroom/receipt.json</code><div id="receiptIn"></div></article>
+  </div>
+  <article class="kitBox">
+    <h3>3. 갱신에 사용한 유지보수 ZIP</h3>
+    <code id="kitName"></code>
+    <div class="row"><label class="pick">ZIP 원본 열기<input type="file" id="kit" accept=".zip,application/zip" aria-label="유지보수 ZIP 원본 열기"></label><span id="kitState" role="status"></span></div>
+  </article>
+  <p id="matched" role="status"></p>
+  <div class="row"><button id="prepare" class="primary" disabled>수업 검수로</button></div>
+  <details><summary>파일 위치와 시험 준비</summary>
+    <p>학교판 수령 시 서명 검사를 마친 같은 <code>verified</code> 폴더의 파일을 사용하세요. 별도 경로로 전달받은 지문과 ZIP을 대조하세요. 발급 이후 취소 여부와 이 서버의 실제 설치 경로는 담당자가 확인해야 합니다.</p>
+    <p>처음 설치하거나 이전 판으로 복귀한 경우에는 해당 설치판의 안내를 따르세요. 서버를 갱신하기 전에는 유지보수 ZIP의 Mac.html 또는 START.html에서 백업과 복원 연습부터 진행하세요.</p>
+    <p>시험 계정 두 개와 실습실 PC 두 대, Python 3.12를 준비하세요. 사전 검수는 시간 제한이 없습니다. 서버 점검 후 15분 안에 두 좌석과 운영 진단을 마칩니다.</p>
+  </details>
+</section>

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-_TERM_FIELDS = frozenset({'csrf', 'file', 'preview', 'selection', 'review_sha256', 'due_at', 'confirmed',
+_TERM_FIELDS = frozenset({'csrf', 'file', 'catalog', 'preview', 'selection', 'review_sha256', 'due_at', 'confirmed',
                           'creation_key', 'q', 'visibility', 'page', 'schedule'})
 _TERM_SELECTION = re.compile(r'(?:0|[1-9][0-9]*)(?:,(?:0|[1-9][0-9]*))*')
 MAX_TERM_SCHEDULE_BYTES = 3799  # Up to 100 index@start/due pairs, KST wall time to the minute.
@@ -45,8 +45,11 @@ def parse_instructor_upload(content_type: str, body: bytes, *, file_limit: int, 
     current = {}
     ended = False
     count = 0
-    max_parts = (len(_TERM_FIELDS) if allow_term_import else 9 if allow_assignment_import else
-                 10 if allow_assignment_filters else 9 if allow_material_filters else 7)
+    # A reviewed inline import can include all three filters and both schedule
+    # fields (empty due_at plus checked no_deadline), for ten parts in total.
+    # A catalog selection replaces the file, never accompanies it.
+    max_parts = (len(_TERM_FIELDS) - 1 if allow_term_import else
+                 10 if allow_assignment_import or allow_assignment_filters else 9 if allow_material_filters else 7)
 
     def part_begin():
         nonlocal count
@@ -87,7 +90,7 @@ def parse_instructor_upload(content_type: str, body: bytes, *, file_limit: int, 
             allowed.update({'q', 'visibility', 'page'})
         if allow_assignment_import:
             allowed = {'csrf', 'creation_key', 'due_at', 'no_deadline', 'file', 'q', 'visibility', 'page',
-                       'preview', 'review_sha256'}
+                       'preview', 'review_sha256', 'inline_import'}
         if allow_term_import:
             allowed = _TERM_FIELDS
         if disposition != b"form-data" or name not in allowed or name in result:
@@ -107,6 +110,8 @@ def parse_instructor_upload(content_type: str, body: bytes, *, file_limit: int, 
         limit = file_limit if current.get("is_file") else 1024
         if allow_term_import and current["name"] == "selection":
             limit = 299
+        if allow_term_import and current["name"] == "catalog":
+            limit = 32
         if allow_term_import and current["name"] == "schedule":
             limit = MAX_TERM_SCHEDULE_BYTES
         if len(data) + end - start > limit:
@@ -141,6 +146,10 @@ def parse_instructor_upload(content_type: str, body: bytes, *, file_limit: int, 
     except Exception as exc:
         # Parser exceptions can include raw headers: never return those values.
         raise ValueError("파일 업로드 형식 또는 크기를 확인하고 다시 시도하세요.") from exc
+    if allow_term_import and "catalog" in result:
+        if not ended or not result["catalog"] or "file" in result:
+            raise ValueError("예제 선택과 파일 업로드 중 하나만 사용하세요.")
+        return result
     if not ended or "file" not in result or not result["file"]:
         raise ValueError("파일 업로드가 완료되지 않았습니다. 다시 선택하세요.")
     return result

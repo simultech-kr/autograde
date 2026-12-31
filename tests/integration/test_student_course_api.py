@@ -1,4 +1,5 @@
 """Real HTTP student shell projection: scoped cookies and current receipt only."""
+from datetime import datetime, timedelta, timezone
 import json
 
 from test_course_portal import portal, request, cookie, claim, connect, WEB
@@ -32,6 +33,40 @@ def test_json_course_requires_member_and_active_enrollment(portal):
         db.execute("UPDATE platform_enrollments SET active=0 WHERE course_key='come3105'")
     assert course(web, auth)[0] == 403
     assert course(web, auth, 'missing')[0] == 404
+
+
+def test_python_release_terms_follow_visible_assignment_and_current_deadline(portal):
+    web, _, services, _, _ = portal
+    state = services['come3105'].state
+    source = state.get_bundle_assignment('asn_come3105')
+    common = {key: getattr(source, key) for key in (
+        'course_key', 'starter_path', 'starter_digest', 'starter_size_bytes',
+        'assessment_path', 'assessment_digest', 'runner_image', 'rubric_version')}
+    due = datetime.now(timezone.utc) + timedelta(days=1)
+    policies = ('immediate', 'score_only', 'after_deadline', 'manual')
+    for policy in policies:
+        state.register_bundle_assignment_release(
+            **common, assignment_id='asn_' + policy, assignment_key=policy, release_id='v1',
+            title='Python 과제', environment_package='python-3.12', result_policy=policy,
+            max_score=120.5, ready=True, due_at=due)
+    auth = member(portal)
+    before = course(web, auth)[2]['result']['overview']
+    assignments = {item['assignment_id']: item for item in before['assignments']}
+    assert 'result_policy' not in assignments['asn_come3105']  # Other environments stay unchanged.
+    for policy in policies:
+        item = assignments['asn_' + policy]
+        assert (item['result_policy'], item['max_score']) == (policy, 120.5)
+        assert not set(item).intersection({'score', 'rubric', 'diagnostics', 'tests', 'assessment_path'})
+    extended = state.extend_bundle_deadline('asn_after_deadline', course_key='come3105',
+        due_at=due + timedelta(hours=2), reason='private audit note', actor='teacher')
+    path = '/student/api/course/come3105/assignments/asn_after_deadline'
+    status, _, raw = request(web, path, cookie=auth)
+    assert status == 200 and b'private audit note' not in raw
+    row, = json.loads(raw)['result']['overview']['assignments']
+    assert row['due_at'] == extended.due_at != assignments['asn_after_deadline']['due_at']
+    assert row['result_policy'] == 'after_deadline'
+    state.set_bundle_assignment_availability('asn_after_deadline', course_key='come3105', ready=False)
+    assert not json.loads(request(web, path, cookie=auth)[2])['result']['overview']['assignments']
 
 
 def test_claim_checks_origin_csrf_scope_and_preserves_common_login(portal):

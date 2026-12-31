@@ -182,6 +182,10 @@ def _cleanup_rubric(paths, course_key):
                                "BEGIN SELECT RAISE(ABORT,'course_privacy_closed'); END")
                 db.execute(f'DELETE FROM {table} WHERE course_key=?', (course_key,))
     with store._connect() as db:
+        # Clear pre-existing unused page content as well as deleted rows.
+        # Propagate failures so the course remains pending for a retry.
+        db.execute('PRAGMA secure_delete=ON')
+        db.execute('VACUUM')
         row = db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
         if row and row[0]:
             raise PlatformConflict('루브릭 데이터베이스의 이전 기록 정리가 대기 중입니다.')

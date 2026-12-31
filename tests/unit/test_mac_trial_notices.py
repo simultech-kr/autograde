@@ -4,6 +4,7 @@ from hashlib import sha256
 import io
 import json
 from pathlib import Path
+import plistlib
 import re
 import sys
 from zipfile import ZipFile
@@ -21,6 +22,12 @@ finally:
 def row(**kwargs):
     return dict(dict(name="python", version="3", source="wheels/x.whl", group="python",
                      license="example", notices=["a/LICENSE"]), **kwargs)
+
+
+@pytest.mark.parametrize("release,wheel", [("10.49.0", "10.49.2"), ("10.49.2", "10.49.0"), ("10.49.1", "10.49.0")])
+def test_other_server_wheel_cannot_inherit_the_same_third_party_catalog(release, wheel):
+    with pytest.raises(ValueError, match="서버 패키지"):
+        notices.generate(None, {notices.SERVER_WHEEL: [notices.WHEEL_PINS[wheel], False]}, release=release)
 
 
 def test_one_document_preserves_bytes_and_escapes_untrusted_license_text():
@@ -69,14 +76,20 @@ def test_reference_and_machine_readable_index_are_independently_pinned():
     with ZipFile(io.BytesIO(), "w") as archive:
         archive.writestr(notices.REFERENCE, ref)
         with pytest.raises(ValueError):
-            notices.generate(archive, {notices.REFERENCE: [notices.digest(ref), False]})
+            notices.generate(archive, {notices.REFERENCE: [notices.digest(ref), False],
+                                       notices.SERVER_WHEEL: [notices.WHEEL_PINS[notices.VERSION], False]})
 
 
 @pytest.mark.parametrize("change", [None, notices.PAGE, notices.CATALOG, notices.SBOM, notices.PIN, "extra", "exec", "stale"])
 def test_app_and_page_must_match_even_when_outer_hashes_recomputed(monkeypatch, change):
     docs = notices.publication([row()], {"a/LICENSE": b"body"})
-    monkeypatch.setattr(notices, "generate", lambda *args: docs.copy())
+    def generated(archive, index, *, release):
+        assert release == notices.VERSION
+        return docs.copy()
+    monkeypatch.setattr(notices, "generate", generated)
     files = docs | {notices.supplement.PREFIX + notices.supplement.sources.RECEIPT: b"proof",
+                    "Autograde Python.app/Contents/Info.plist":
+                        plistlib.dumps({"CFBundleShortVersionString": notices.VERSION}),
                     notices.REFERENCE: b"ref", notices.PIN: notices.digest(docs[notices.PAGE]).encode()}
     if change in files:
         files[change] += b"!"

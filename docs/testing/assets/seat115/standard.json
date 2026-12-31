@@ -1,0 +1,170 @@
+{
+  "guest_result": {
+    "archive_sha256": "2c33fa342780ee21a0d323768e593723ffb7ca241b009ab6b4a1e56a03c84c3a",
+    "cli_help": true,
+    "cross_student_denials": 40,
+    "final_backup_receipts": 80,
+    "google_available": false,
+    "guest": {
+      "architecture": "aarch64",
+      "boot_id": "ab7834f0-6fb7-47e0-9cf2-8d245269731e",
+      "checker_sha256": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+      "containers_remaining": 0,
+      "instructor_status_denials": 3,
+      "network_interfaces": [
+        "lo"
+      ],
+      "node": "v26.15.1",
+      "python": "3.12.3",
+      "ubuntu": "24.04"
+    },
+    "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+    "improved": 20,
+    "instructor_exports": [
+      "latest",
+      "best"
+    ],
+    "login_panel": [
+      false,
+      true,
+      false
+    ],
+    "login_successes": [
+      40,
+      40,
+      40
+    ],
+    "modified": false,
+    "operator_zip": "standard",
+    "originals_matched": true,
+    "overlap": {
+      "after": {
+        "pending": 38,
+        "running": 2
+      },
+      "before": {
+        "pending": 40,
+        "running": 2
+      },
+      "login_successes": 40,
+      "max_ms": 4491,
+      "operations_successes": 80,
+      "p95_ms": 4239,
+      "results_verified": 40,
+      "retries": 0
+    },
+    "passed": true,
+    "platform": "ubuntu",
+    "production_approved": false,
+    "regressed": 20,
+    "release_id": "classroom-b12a251d2ec58051",
+    "rollback": {
+      "backup_checks": 2,
+      "configuration_and_databases_unchanged": true,
+      "receipts": 80,
+      "runtime_verified": true,
+      "status": "rolled-back"
+    },
+    "routes": [
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      },
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      },
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      }
+    ],
+    "scratch_removed": true,
+    "source_commit": "98d4db2c08589bce33d7154c1010dac491bd88f7",
+    "source_files": 459,
+    "stale_backup_rejected": true,
+    "stopped": true,
+    "student_source_downloads": 120,
+    "students": 40,
+    "submissions": 80,
+    "synthetic": true,
+    "target_sha256": "4b3ec0e6cf3aa4a34f8faaa216f11e53e1b0837419215363e7c3002aed200e66",
+    "target_wheel_sha256": "5f730fda1ade2a10bf34ff2b34a7a7939c0d98c466ec5b1c9fd0e432566e7fb5",
+    "temporary_file_bytes": 1248804810,
+    "up_to_date_verified": true,
+    "updated_counts": {
+      "auth_busy": 0,
+      "failed": 0,
+      "limited": 0,
+      "rejected": 0,
+      "service_busy": 0,
+      "succeeded": 40
+    },
+    "updater_sha256": "0420d15e324aa7ee3febf71037261b963375d82d41e63525ea10896c38a77cb4",
+    "upgrade": {
+      "backup_checks": 2,
+      "configuration_and_databases_unchanged": true,
+      "receipts": 40,
+      "runtime_verified": true,
+      "status": "upgraded"
+    },
+    "wheel_sha256": "c963854ad859be688e73636d62399fbc4bf99946c6c524089b8c5a5555a31878",
+    "worker_count": 2
+  },
+  "inputs_sha256": "ecab56db843c187d645d08c0115d6a0f352ce3473da036b7779b03175be4f474",
+  "report_sha256": "f26ed658c6ee37f8c1378734108559699da2464d684d4cf4cd86a1a138768a1b"
+}

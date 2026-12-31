@@ -1,0 +1,20 @@
+{
+  "arch": "arm64",
+  "archive": "fec630a1f39daaea3ede1e6ddb03d453bf1e07952f77e5923f2620fe8a760c4e",
+  "browser": "159.0.8154.113",
+  "catalog": "6e6ffb50e05cf9dc517ffa20b2b1f7c787cc73cd8a5106ee2fa0e9d68c9203f4",
+  "edition": "standard",
+  "passed": true,
+  "production_approved": false,
+  "release": "7b9bba1fb0d4",
+  "scratch_removed": true,
+  "size": 161623593,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    375,
+    1366
+  ]
+}

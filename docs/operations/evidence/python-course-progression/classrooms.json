@@ -1,0 +1,108 @@
+{
+  "mac": "1.10.0 build 11",
+  "workshop_sha256": "36243aa7b482ee47c3784e85c40f2a3ad2f97a75befd360923408161e207f22b",
+  "assignments": {
+    "count-70": {
+      "check": "PASSED",
+      "title": "01 · 70점 이상 받은 횟수",
+      "stages": [
+        "ENGINE",
+        "FILES",
+        "PORTAL",
+        "BROWSER",
+        "IMPORT",
+        "VALIDATE",
+        "PREVIEW",
+        "PUBLIC_FILES",
+        "FIRST",
+        "RETRY",
+        "RESULTS",
+        "CLEAN"
+      ],
+      "synthetic": true,
+      "loopback": true,
+      "grading_runtime": "docker",
+      "practice_passed": [
+        2,
+        3
+      ],
+      "submissions": [
+        60,
+        100
+      ],
+      "previous_best": 60,
+      "second_student": "not submitted",
+      "public_files_verified": true,
+      "instructor_sha256": "cbd930670e13c36eca93655b5c8f77bc31324e7a7e6e9e2ef1a6a68b3c50764b",
+      "student_html_sha256": "34c246345b0b4bf290f18d6cc7b5252ba22a3339f19eca41043a98de79748063"
+    },
+    "streak-70": {
+      "check": "PASSED",
+      "title": "02 · 70점 이상 최장 연속 통과",
+      "stages": [
+        "ENGINE",
+        "FILES",
+        "PORTAL",
+        "BROWSER",
+        "IMPORT",
+        "VALIDATE",
+        "PREVIEW",
+        "PUBLIC_FILES",
+        "FIRST",
+        "RETRY",
+        "RESULTS",
+        "CLEAN"
+      ],
+      "synthetic": true,
+      "loopback": true,
+      "grading_runtime": "docker",
+      "practice_passed": [
+        2,
+        3
+      ],
+      "submissions": [
+        60,
+        100
+      ],
+      "previous_best": 60,
+      "second_student": "not submitted",
+      "public_files_verified": true,
+      "instructor_sha256": "1812a7819b142c1ad8f80d7f9b167c19b489d80d252976b8bce2a913f07196c6",
+      "student_html_sha256": "d731dc626303da91b78030faa3928d9d66f1bc32bf7a6e061a8f05be32604cd4"
+    },
+    "best-3": {
+      "check": "PASSED",
+      "title": "03 · 상위 3개 점수의 평균",
+      "stages": [
+        "ENGINE",
+        "FILES",
+        "PORTAL",
+        "BROWSER",
+        "IMPORT",
+        "VALIDATE",
+        "PREVIEW",
+        "PUBLIC_FILES",
+        "FIRST",
+        "RETRY",
+        "RESULTS",
+        "CLEAN"
+      ],
+      "synthetic": true,
+      "loopback": true,
+      "grading_runtime": "docker",
+      "practice_passed": [
+        2,
+        3
+      ],
+      "submissions": [
+        60,
+        100
+      ],
+      "previous_best": 60,
+      "second_student": "not submitted",
+      "public_files_verified": true,
+      "instructor_sha256": "e802223388a84df3ea6570abee219f52808f91cf53ed7d9a717e8dff926b9101",
+      "student_html_sha256": "7843533f3e682c24ec440ca80413efe0a0e78ef6c619e756439d3eb0b950a03d"
+    }
+  }
+}

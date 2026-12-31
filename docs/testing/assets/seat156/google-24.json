@@ -1,0 +1,50 @@
+{
+  "arch": "amd64",
+  "edition": "google",
+  "emulated": true,
+  "grading_verified": false,
+  "host_docker_socket": false,
+  "host_mounts": false,
+  "image": "sha256:9116b511fe5eb74b0ac2a06c8c7086a48dc4833218a013345e3b0a2557e761b0",
+  "inputs": {
+    "Autograde-Build-Check.pyz": "4271f767c000214c2a8ef1d310e91d1bfba8786dca5ddfa56e90029e82fda9cb",
+    "check.py": "ad424d8d998507d47ed2177ee2a085d864870cb8c85a1bb2e3d6c08a03da7cf1",
+    "classroom.zip": "d95ab6a850a5cd81c1338e6e00b703a48c247332f3977af9e1388a16a6191329",
+    "node.tgz": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8"
+  },
+  "installed": false,
+  "kind": "24",
+  "network": "none",
+  "node": "v24.18.0",
+  "node_sha256": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+  "npm": "11.16.0",
+  "passed": true,
+  "production_approved": false,
+  "release": "7b9bba1fb0d4",
+  "result": [
+    {
+      "action": "build-check",
+      "arch": "amd64",
+      "code": "built",
+      "cpu": "amd64",
+      "edition": "google",
+      "grading_verified": false,
+      "installed": false,
+      "message": "임시 빌드가 완료됐습니다. 설치·채점·운영 승인은 별도로 확인하세요.",
+      "node": "v24.18.0",
+      "npm": "11.16.0",
+      "ok": true,
+      "production_approved": false,
+      "release": "7b9bba1fb0d4",
+      "schema": "autograde.first-class-build-check.v1",
+      "signal": null,
+      "stage": "build-check",
+      "temporary_removed": true,
+      "ubuntu": "24.04"
+    }
+  ],
+  "setup_sha256": "a1a6a5c01c32a1430bfdb29e1fa8acc2e4e8d615483098ea8b005c3b8134b967",
+  "synthetic_signal": null,
+  "temporary_container_removed": true,
+  "ubuntu": "24.04"
+}

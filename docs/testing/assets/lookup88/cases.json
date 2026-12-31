@@ -1,0 +1,18 @@
+{
+  "modules": [
+    "tests/unit/test_lookup_ubuntu.py",
+    "tests/unit/test_ubuntu_receipt_release.py",
+    "tests/unit/test_ubuntu_ide_release.py",
+    "tests/unit/test_receipt_amd64.py",
+    "tests/unit/test_ide_rehearsal.py",
+    "tests/unit/test_qa_run.py",
+    "tests/unit/test_lookup_update.py",
+    "tests/unit/test_lookup_switch.py",
+    "tests/unit/test_lookup_update_guide.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 141343277,
+  "tests": 209
+}

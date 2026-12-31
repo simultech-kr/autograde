@@ -1,0 +1,21 @@
+{
+  "measured_total_bytes": 52861809394,
+  "observed_free_space_change_bytes": {
+    "remaining_scratch": 8245628928,
+    "verified_clone_and_tar": 4407418880
+  },
+  "physical_total_measured": false,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "retained_vm_evidence_bytes": 4229791,
+  "scratch_removed": true,
+  "target": "ubuntu-arm64",
+  "temporary_file_bytes": {
+    "aborted_qa_guest": 17589490032,
+    "classroom_assemblies": 325066318,
+    "preflight_logs_and_inventory": 58605,
+    "preparation_and_base": 17259067281,
+    "regression_tests": 101062857,
+    "verified_clone_and_tar": 17587064301
+  }
+}

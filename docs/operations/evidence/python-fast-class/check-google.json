@@ -1,0 +1,94 @@
+{
+  "ok": true,
+  "chrome": "159.0.8154.113",
+  "viewports": [
+    [
+      1366,
+      850,
+      "light"
+    ],
+    [
+      320,
+      800,
+      "dark"
+    ]
+  ],
+  "external_requests": 0,
+  "cookies": 0,
+  "receipt_files": [
+    "rehearsal",
+    "closure-only",
+    "assignment_history_mismatch",
+    "submission_history_mismatch"
+  ],
+  "links": [
+    "START.html#backup",
+    "BACKUP.html",
+    "BACKUP.html#step-3",
+    "Python-Class.html"
+  ],
+  "no_script_fallback": true,
+  "rejected_inputs": [
+    "empty",
+    "too_large",
+    "partial",
+    "two_records",
+    "array",
+    "duplicate_ok",
+    "duplicate_verdict",
+    "restored",
+    "services_started",
+    "access_review_confirmed",
+    "access_review_required",
+    "checks_failed",
+    "external_digest_checked",
+    "closure_history_compared",
+    "assignment_history_compared",
+    "submission_history_compared",
+    "seat_history_compared",
+    "identity_history_compared",
+    "assignments",
+    "submission_receipts",
+    "material_objects",
+    "reference_closures",
+    "student",
+    "source",
+    "token",
+    "snapshot_text",
+    "student_blob"
+  ],
+  "submission_and_assignment_stale": true,
+  "failure_then_success": true,
+  "cleared_on_change": true,
+  "cleared_on_reload": true,
+  "late_read_ignored": true,
+  "legacy_warning": true,
+  "browser_storage_empty": true,
+  "synthetic": true,
+  "simulated_print": true,
+  "screenshots": [
+    "entry-1366-light.png",
+    "verified-1366-light.png",
+    "manual-1366-light.png",
+    "assignment-stale-1366-light.png",
+    "submission-stale-1366-light.png",
+    "older-receipt-1366-light.png",
+    "invalid-1366-light.png",
+    "entry-320-dark.png",
+    "verified-320-dark.png",
+    "manual-320-dark.png",
+    "assignment-stale-320-dark.png",
+    "submission-stale-320-dark.png",
+    "older-receipt-320-dark.png",
+    "invalid-320-dark.png"
+  ],
+  "production_approved": false,
+  "sha256": "b9b62df0d8791c91f5f6f7d6061669fc24327b5b5f168d9cf39b728156be0059",
+  "edition": "google",
+  "inputs": {
+    "rehearsal": "68fd679ba226e19d04c0285946c5c3a40a3b7c1c3defb8cae774b672e30b4c9f",
+    "closure-only": "67fc7ba6af460fe576c6c1a1199e15b963dce7b7fd795b6e14d02a8cc25e3920",
+    "assignment_history_mismatch": "225d7b28fa00e904de68307ac0c8dfe65a822aba3413a5bc61891abf4d696ba0",
+    "submission_history_mismatch": "9eb13a05ac64fbe9e942aae388f24d0335eb5dbd2a723f21d647bdf6f7b49fe5"
+  }
+}

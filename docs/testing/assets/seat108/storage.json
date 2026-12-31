@@ -1,0 +1,8 @@
+{
+  "archived_installer_changed": false,
+  "confirmed_logical_bytes": 437068604,
+  "observed_free_delta_bytes": 445968384,
+  "physical_reclaimed_bytes": null,
+  "removed_private_trial": true,
+  "synthetic_only": true
+}

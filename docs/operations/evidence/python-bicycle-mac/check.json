@@ -1,0 +1,256 @@
+{
+  "apple_silicon_devices": 1,
+  "macos": "27.2.1",
+  "architecture": "arm64",
+  "synthetic_accounts_only": true,
+  "handoff": {
+    "name": "Autograde-Python-Mac-Preview.zip",
+    "sha256": "16e8e6582c55edf7864862e29e9901ee56266ed091c91ac13ca1b393b890bd79",
+    "size_bytes": 165594987,
+    "application_files": 7819,
+    "prepared_files_bytes": 414774887,
+    "changed_after_trial": false,
+    "signature": "ad-hoc",
+    "notarized": false,
+    "production_approved": false,
+    "classroom_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "CLEAN",
+      "PASSED"
+    ],
+    "architecture": "arm64",
+    "minimum_macos": "15.0"
+  },
+  "bundled_versions": {
+    "python": "3.12.16",
+    "nextjs": "16.4.6",
+    "node": "26.15.0",
+    "proxy": [
+      "nginx/1.31.10",
+      "pcre2/10.49",
+      "openssl@4/4.1.0"
+    ],
+    "native_python_files": 67
+  },
+  "source_files_identical": {
+    "src/autograde": 264,
+    "web/src": 87
+  },
+  "installer_image": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+  "student_zip": "8976b7a831e89db7c24a2b433fe5fe3c7db11f125cda2b2aed7d08d0d5fe531a",
+  "version": "1.1.0",
+  "mac_app_lifecycle": {
+    "cancelled_at_author": true,
+    "command_pipe_eof_cleanup": true,
+    "duplicate_refused": true,
+    "early_eof_rejected": true,
+    "elapsed_seconds": 53.58,
+    "finish_cleanup": true,
+    "isolated_from_injected_environment": true,
+    "resource_change_rejected": true,
+    "sha256": "16e8e6582c55edf7864862e29e9901ee56266ed091c91ac13ca1b393b890bd79",
+    "tested_synthetic": true,
+    "two_chrome_desks_ready": true
+  },
+  "installation_qa": [
+    {
+      "checks": [
+        {
+          "mode": "--check",
+          "seconds": 0.43,
+          "shared": true,
+          "stages": [
+            "ENGINE",
+            "FAIL-MISSING"
+          ]
+        },
+        {
+          "mode": "--install",
+          "seconds": 3.99,
+          "shared": false,
+          "stages": [
+            "ENGINE",
+            "FILES",
+            "FAIL-WORKSPACE"
+          ]
+        },
+        {
+          "mode": "--live",
+          "seconds": 1.58,
+          "shared": false,
+          "stages": [
+            "ENGINE",
+            "FILES",
+            "FAIL-WORKSPACE"
+          ]
+        },
+        {
+          "mode": "--check",
+          "seconds": 39.4,
+          "shared": true,
+          "stages": [
+            "ENGINE",
+            "FILES",
+            "PORTAL",
+            "BROWSER",
+            "AUTHOR",
+            "SAVE",
+            "FIRST",
+            "RETRY",
+            "CLEAN",
+            "PASSED"
+          ]
+        },
+        {
+          "mode": "--install",
+          "seconds": 7.24,
+          "shared": true,
+          "stages": [
+            "ENGINE",
+            "FILES",
+            "INSTALLED"
+          ]
+        }
+      ],
+      "docker": "29.1.3",
+      "engine": "disposable Ubuntu ARM64 VM",
+      "final_containers": 0,
+      "final_images": 1,
+      "gui_install": false,
+      "initial_images": 0,
+      "manifest": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "production_approved": false,
+      "sha256": "16e8e6582c55edf7864862e29e9901ee56266ed091c91ac13ca1b393b890bd79",
+      "synthetic": true,
+      "verified_controller": true
+    },
+    {
+      "checks": [
+        {
+          "mode": "--check",
+          "seconds": 0.43,
+          "shared": true,
+          "stages": [
+            "ENGINE",
+            "FAIL-MISSING"
+          ]
+        },
+        {
+          "mode": "--install",
+          "seconds": 10.25,
+          "shared": true,
+          "stages": [
+            "ENGINE",
+            "FILES",
+            "INSTALLED"
+          ]
+        },
+        {
+          "mode": "--live",
+          "seconds": 1.7,
+          "shared": false,
+          "stages": [
+            "ENGINE",
+            "FILES",
+            "FAIL-WORKSPACE"
+          ]
+        },
+        {
+          "mode": "--check",
+          "seconds": 43.35,
+          "shared": true,
+          "stages": [
+            "ENGINE",
+            "FILES",
+            "PORTAL",
+            "BROWSER",
+            "AUTHOR",
+            "SAVE",
+            "FIRST",
+            "RETRY",
+            "CLEAN",
+            "PASSED"
+          ]
+        },
+        {
+          "mode": "--install",
+          "seconds": 7.24,
+          "shared": true,
+          "stages": [
+            "ENGINE",
+            "FILES",
+            "INSTALLED"
+          ]
+        }
+      ],
+      "docker": "29.1.3",
+      "engine": "disposable Ubuntu ARM64 VM",
+      "final_containers": 0,
+      "final_images": 1,
+      "gui_install": false,
+      "initial_images": 0,
+      "installed_with_access": true,
+      "manifest": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "production_approved": false,
+      "sha256": "16e8e6582c55edf7864862e29e9901ee56266ed091c91ac13ca1b393b890bd79",
+      "synthetic": true,
+      "verified_controller": true
+    }
+  ],
+  "qa_sandboxes_removed": true,
+  "offline_pages": {
+    "custom": {
+      "40": 500,
+      "41": 1000
+    },
+    "errors": [],
+    "external_requests": 0,
+    "fee_31": [
+      0,
+      500
+    ],
+    "guide_images": 10,
+    "guide_sha256": "4e9b8402dd0cdad41499c97072e7d085d88f02de07c12bbc26cd2b094b41afa9",
+    "guide_widths": [
+      1280,
+      320
+    ],
+    "offline_chrome": "159.0.8154.113",
+    "practice_matches_student_html": true,
+    "public_passes": [
+      2,
+      3
+    ],
+    "reset_checked": true,
+    "student_sha256": "8976b7a831e89db7c24a2b433fe5fe3c7db11f125cda2b2aed7d08d0d5fe531a"
+  },
+  "desktop_button_check": {
+    "clicked_check": true,
+    "observed_files_stage": true,
+    "restore_and_submit_points": 60,
+    "correct_and_resubmit_points": 100,
+    "previous_best": 60,
+    "student_B": "not_submitted",
+    "started_new_class": true,
+    "cancelled_end_and_kept_class": true,
+    "end_confirmed": true,
+    "closed_and_quit": true,
+    "signature_verified_after_quit": true
+  },
+  "images": "SwiftUI state renders using the launcher view",
+  "unit_tests_passed": 190,
+  "unverified": [
+    "first install on a clean Docker Desktop",
+    "minimum macOS on separate hardware",
+    "faculty observation",
+    "institution network"
+  ],
+  "external_distribution_approved": false
+}

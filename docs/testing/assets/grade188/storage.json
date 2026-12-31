@@ -1,0 +1,27 @@
+{
+  "logical_bytes_before": 3874831550,
+  "regular_files_after": 0,
+  "retained_empty_directories": 16,
+  "stages": {
+    "google": {
+      "logical_bytes_before": 692511682,
+      "regular_files_after": 0,
+      "retained_empty_directories": 4
+    },
+    "google-switch": {
+      "logical_bytes_before": 1255959536,
+      "regular_files_after": 0,
+      "retained_empty_directories": 4
+    },
+    "standard": {
+      "logical_bytes_before": 685126196,
+      "regular_files_after": 0,
+      "retained_empty_directories": 4
+    },
+    "standard-switch": {
+      "logical_bytes_before": 1241234136,
+      "regular_files_after": 0,
+      "retained_empty_directories": 4
+    }
+  }
+}

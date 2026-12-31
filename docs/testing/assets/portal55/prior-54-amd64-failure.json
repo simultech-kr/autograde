@@ -1,0 +1,24 @@
+{
+  "code": "restore",
+  "failed_edition": "standard",
+  "guest_log_sha256": "04562622b9915f7c3008084e085d2d0bb48ec7a543f6dd9125b49307a64c7b9f",
+  "independently_verified_root_cause": false,
+  "inputs": {
+    "fast_update_trial": "be17bc78d0d19c1a806b0ebbebf87dac9aa805ec086f1cfdfb46be9bf045397a",
+    "media54/Autograde-Practice-R10.49.54-google-ubuntu-amd64.pyz": "f4a6aaf8d72c8eba5c6dd4e3c9d6118afe8a54b5030bc29b2ba537e6eb88242a",
+    "media54/Autograde-Practice-R10.49.54-standard-ubuntu-amd64.pyz": "62df139d1634b40832d674043080bc8b849b5fc5de15dfe02ad55267ae450bc9"
+  },
+  "native_hardware": false,
+  "ok": false,
+  "preflight_only": [
+    "google"
+  ],
+  "production_approved": false,
+  "rehearsal_passed": false,
+  "release": "R10.49.54",
+  "staged_sha256": "266b7f5288f243132e9ea75b5a488af5c31bd4964461da9a8e61d43196003018",
+  "synthetic": true,
+  "target": "ubuntu-amd64",
+  "tcg": true,
+  "virtual_machine": true
+}

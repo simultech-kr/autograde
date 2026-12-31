@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';form-action 'none';base-uri 'none';script-src 'sha256-__SCRIPT__';style-src 'sha256-__STYLE__'">
+<title>배포 자료 확인 · Autograde R10.49.53</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#15263d;--muted:#485e75;--line:#dbe3eb;--dim:#f4f7fb;--tint:#eaf2ff;--blue:#155bc7;--warn:#8c4905;--sand:#fff3d9;--ready:#036350;--mint:#e6f6ef}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,header,footer{max-width:1248px;margin:auto;width:93%}
+header,.actions,.head,nav,.byline,.tools,.badge,.spread,.brand{display:flex;align-items:center}
+header,.spread{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--line);gap:12px}
+.brand{font-size:20px;font-weight:760;gap:10px;letter-spacing:-.7px}
+.brand:before{content:'A';font-size:21px;background:var(--blue);color:var(--paper);width:34px;height:34px;display:grid;place-content:center;border-radius:8px}
+.byline{gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.byline,.sub,small,footer,#count{color:var(--muted);font-size:14px}
+nav{position:sticky;top:0;z-index:1;background:var(--paper)}
+html{scroll-padding-top:76px;scrollbar-gutter:stable}
+p,h1,h2,h3,ul{margin:0}
+h1{margin-top:28px;font-size:clamp(25px,3.3vw,34px);letter-spacing:-1.4px;line-height:1.35}
+.sub{margin:7px 0 18px;font-size:15px}
+nav{gap:24px;border-bottom:1px solid var(--line)}
+nav a{padding:12px 5px;border-bottom:3px solid transparent;text-align:center;font-size:16px;color:var(--muted);font-weight:680}
+nav a[aria-current]{border-color:var(--blue);color:var(--blue)}
+nav span{font-size:14px;font-variant-numeric:tabular-nums;margin-left:6px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+nav a:hover{text-decoration:none;background:var(--dim)}
+button,input,select,.actions a{border:1px solid var(--line);border-radius:7px;color:var(--ink);background:var(--paper);font:inherit;font-size:14px;min-height:42px;padding:8px 12px;max-width:100%;min-width:0}
+input::placeholder{color:var(--muted);opacity:.96}
+button,.actions a{cursor:pointer;font-weight:650}
+.actions a{color:var(--blue);display:inline-flex;align-items:center}
+button:hover,.actions a:hover{color:var(--blue);border-color:var(--blue);text-decoration:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{color:var(--muted);font-size:13px;font-weight:630}
+label select,label input{display:block;font-weight:440;width:100%;margin-top:5px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(216px,.69fr) minmax(185px,.6fr) auto;align-items:end;gap:12px;margin:20px 0 10px}
+.banner{margin:18px 0 0;padding:14px 17px;background:var(--dim);border-left:4px solid var(--blue);line-height:1.6}
+.banner b{margin-right:8px}
+.spread{gap:8px;flex-wrap:wrap;margin:12px 0}
+#count{font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;justify-content:center;gap:4px;background:var(--tint);color:var(--blue);padding:4px 9px;border-radius:5px;font-size:13px;font-weight:670;line-height:1.5}
+.warn{background:var(--sand);color:var(--warn)}
+.ready{background:var(--mint);color:var(--ready)}
+.gray{background:var(--dim);color:var(--muted)}
+.line{display:grid;text-align:left;align-items:center;grid-template-columns:minmax(0,1.05fr) minmax(0,1.8fr) minmax(138px,.65fr) minmax(102px,.45fr) 16px;gap:18px;min-height:82px;padding:14px 18px;width:100%;border:0;border-radius:0;border-bottom:1px solid var(--line);font-weight:440;font-size:14px}
+.line > *{min-width:0}
+button.line:hover{background:var(--dim);color:var(--ink);border-color:var(--line)}
+.line strong{font-size:15px;display:block;margin-bottom:3px}
+.line small{display:block;font-size:13px}
+.line .arrow{font-weight:500;font-size:24px;color:var(--muted)}
+.head{min-height:0;background:var(--dim);color:var(--muted);padding-block:10px;font-weight:610;border-top:1px solid var(--line)}
+.empty{padding:40px 8px;text-align:center}
+dialog{padding:0;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--paper);max-height:90dvh;width:760px;max-width:94%;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(13,30,52,.46)}
+dialog .spread{position:sticky;top:0;flex-wrap:nowrap;gap:16px;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--paper);margin:0}
+dialog h2{font-size:22px;line-height:1.4}
+#close{flex:none}
+#body{padding:20px 24px 26px}
+#body h3{font-size:16px;margin:20px 0 6px}
+#body ul{padding-left:20px}
+#body li{margin-block:4px}
+#body .note{background:var(--sand);color:var(--warn);padding:14px 16px;border-radius:6px;margin:13px 0}
+#body p{margin:6px 0}
+code{display:block;background:var(--dim);padding:9px 12px;word-break:break-all;font:13px/1.65 ui-monospace,monospace;border-radius:4px;margin:5px 0}
+.actions{gap:8px;flex-wrap:wrap;margin:12px 0 0}
+footer{padding:24px 0 40px}
+footer a{display:inline-block;margin:4px 20px 4px 0}
+[hidden]{display:none!important}
+@media(prefers-color-scheme:dark){:root{--paper:#121c2b;--ink:#edf2ff;--muted:#bbcae2;--dim:#1d2c43;--tint:#233e67;--line:#40516a;--blue:#9cc6ff;--sand:#47321f;--warn:#ffd69e;--mint:#163e3b;--ready:#92e3d0}}
+@media(max-width:900px){.tools{grid-template-columns:1fr 1fr}.tools label:first-child{grid-column:1/-1}.tools #clear{grid-column:1/-1}.line{gap:8px;grid-template-columns:1fr auto auto 15px;padding:14px 8px}.line>span:first-child{grid-column:1/4}.line>span:nth-child(2){grid-area:2/1/3/4}.line>span:nth-child(3){grid-area:3/1/4/2}.line>span:nth-child(4){grid-area:3/2/4/4}.line>.arrow{grid-area:1/4/4/5}.head{display:none}.head + button{border-top:1px solid var(--line)}}
+@media(max-width:620px){header{padding:12px 0}.brand{font-size:18px}.byline{font-size:12px;gap:4px}.brand:before{width:28px;height:28px;font-size:18px}.byline .badge{display:none}main,header,footer{width:91%}h1{margin-top:22px}nav{gap:0}nav a{flex:1;padding:10px 0;font-size:14px}nav span{display:block;font-size:13px;margin-left:0}.tools{gap:8px}.banner{padding:11px 12px;font-size:14px}.banner b{display:block}.line{padding:13px 3px}dialog .spread{padding:14px}dialog h2{font-size:19px}#body{padding:14px}}
+@media(max-width:455px){.tools{grid-template-columns:1fr auto}.tools label:nth-child(2){grid-column:1/-1}.tools #clear{grid-column:auto}.line{gap:7px}}
+__WORKSTYLE__</style>
+</head>
+<body>
+<header><div class="brand">Autograde</div><div class="byline"><span>R10.49.53</span><span class="badge warn">내부 검토용</span></div></header>
+<main>
+<h1>배포 자료 확인</h1>
+<p class="sub">설치본에 어떤 파일이 들어 있는지 확인하고, 공급자에게 확인할 내용을 정리합니다.</p>
+<nav aria-label="검토 대상"><a href="#cases">검토 항목<span>43</span></a><a href="#packages">외부 패키지<span>96</span></a><a href="#profiles">배포 파일<span>7</span></a></nav>
+<noscript>화면을 사용하려면 JavaScript를 켜세요. 원본 자료는 아래 검토 목록에서 볼 수 있습니다.</noscript>
+<div class="banner"><b id="summary"></b><span id="why"></span></div>
+<div class="tools">
+<label>검색<input id="find" type="search" placeholder="구성요소 이름, 버전, 지문" autocomplete="off"></label>
+<label>배포 파일<select id="profile"><option value="">전체 배포 파일</option></select></label>
+<label>확인 범위<select id="scope"></select></label>
+<button id="clear" type="button">초기화</button>
+</div>
+<div class="spread"><span id="count" role="status"></span><small id="batch"></small></div>
+<div id="list"></div>
+</main>
+<footer><p>이 자료는 출처 대조와 담당자 검토에 사용합니다. 출시 및 재배포 승인은 별도입니다.</p>
+__FOOTER__<a href="index.json">검토 목록</a><a href="SHA256SUMS">파일 지문</a></footer>
+<dialog aria-labelledby="title" id="detail"><div class="spread"><h2 id="title"></h2><button id="close" autofocus>닫기</button></div><div id="body"></div></dialog>
+<script type="application/octet-stream" id="payload">__DATA__</script>
+<script>
+'use strict';
+const by = id => document.getElementById(id);
+const {index, status:review__TECH_BIND__} = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(by('payload').textContent),c=>c.charCodeAt(0))));
+const data = {cases:index.cases,packages:index.packages,profiles:index.profiles};
+const names = {cases:'검토 항목',packages:'외부 패키지',profiles:'배포 파일'};
+const topics = {missing:'고지·권리',version:'버전 확인',source:'출처·적용 범위',extra:'ARM64 추가 확인'};
+const reasons = {'registry-key':'레지스트리 서명','historical-key':'기한이 지난 키','file-index':'PyPI 파일 대조'};
+const basis = {package:'개별 패키지',container:'내장 코드',server:'서버 포함 파일'};
+const states = {missing:'자료 미접수',received:'자료 접수','needs-info':'추가 확인',reviewed:'검토 기록 있음'};
+const ref = new Map(index.packages.map(r=>[r.sha256,r]));
+const byID = new Map(index.cases.map(r=>[r.id,r]));
+const receipts = new Map((review?.cases||[]).map(r=>[r.id,r]));
+const models = new Map(index.profiles.map(p=>[p.key,p]));
+const view = {cases:{scope:'',query:''},packages:{scope:'',query:''},profiles:{scope:'',query:''}};
+let mode='cases', selected='';
+function device(key) {
+ if(key==='update') return '프로그램 갱신';
+ const [ed,os]=key.split('/');
+ return (ed==='standard'?'표준판':'Google 연동판')+' · '+({'macos-arm64':'Mac ARM64','ubuntu-arm64':'Ubuntu ARM64','ubuntu-amd64':'Ubuntu x86-64'}[os]);
+}
+function node(tag,content,cls='') {
+ const el=document.createElement(tag);
+ if(typeof content==='string')el.textContent=content;else if(content)el.append(content);
+ if(cls)el.className=cls;
+ return el;
+}
+function link(title,url) {
+ const el=node('a',title);el.href=url;el.target='_blank';el.rel='noreferrer noopener';return el;
+}
+const badge=(value,cls='')=>node('span',value,'badge '+cls);
+const tag=(r)=>receipts.get(r.id)?.state||'missing';
+const att=(r)=>r.attestation?.kind==='slsa'?'빌드 증명':r.attestation?'게시 증명':'추가 증명 없음';
+const titleOf=(r)=>r.title||r.name||device(r.key);
+const matches=(r,id)=>models.get(id).cases.includes(r.id);
+const todo=(r)=>r.cases.filter(id=>tag(byID.get(id))!=='reviewed').length;
+const scopes={
+ cases:{'':'모든 검토 항목',extraProof:'새 근거 10건',pending:'검토 필요',...topics,done:'검토 기록 있음'},
+ packages:{'':'모든 패키지',attested:'빌드·게시 증명 있음',none:'추가 증명 없음','historical-key':'기한이 지난 키','file-index':'PyPI 배포 파일'},
+ profiles:{'':'모든 유형',install:'신규 설치',update:'프로그램 갱신'}
+};
+for(const p of index.profiles)by('profile').add(new Option(device(p.key),p.key));
+function show(modeName) {
+ mode=Object.hasOwn(names,modeName)?modeName:'cases';
+ const counts=index.summary;
+ const explanations={
+  cases:['새 근거 '+counts.additional+'건','웹 내장 코드와 ARM64용 패키지를 추가로 대조했습니다. 항목을 열어 남은 질문을 확인하세요.'],
+  packages:['빌드 증명 39건 · 게시 증명 12건','배포처 서명과 개발자의 빌드·게시 증명을 구분합니다. 추가 증명이 없는 파일은 원본 대조 범위를 확인하세요.'],
+  profiles:['신규 설치 6종 · 갱신 1종','설치할 서버의 운영체제와 CPU를 선택하세요. 갱신할 때는 그대로 남는 기존 설치본도 확인하세요.']
+ };
+ [by('summary').textContent,by('why').textContent]=explanations[mode];__BRIEF_INTRO__
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+mode?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ by('scope').replaceChildren(...Object.entries(scopes[mode]).map(([k,v])=>new Option(v,k)));
+ by('find').value=view[mode].query;
+ by('find').placeholder=mode==='profiles'?'판, 기종, 파일 이름':'구성요소 이름, 버전, 지문';
+ by('scope').value=view[mode].scope;
+ by('profile').value=selected;
+ by('batch').textContent=review?'서명 대조 '+review.verified_batches+'묶음 · 검토 필요 '+review.pending.length+'건':'원본 목록 · 회신 기록 미적용';
+ render();
+}
+function subset(r){
+ const token=view[mode].scope, q=view[mode].query.trim().toLowerCase();
+ if(selected && !(mode==='cases'?matches(r,selected):mode==='packages'?r.targets.includes(selected):r.key===selected))return false;
+ if(![titleOf(r),r.version,r.group,r.member,r.id,r.file,r.sha256,r.attestation?.source__TECH_SEARCH__].filter(Boolean).join(' ').toLowerCase().includes(q))return false;
+ if(!token)return true;__CASE_FILTER__
+ if(mode==='cases') return token==='extraProof'?!!r.additional:token==='pending'?tag(r)!=='reviewed':token==='done'?tag(r)==='reviewed':token===r.topic;
+ if(mode==='packages')return token==='attested'?!!r.attestation:token==='none'?!r.attestation:r.basis===token;
+ return token==='update'?r.key==='update':r.key!=='update';
+}
+function rowButton(r){
+ const el=node('button',null,'line');el.type='button';el.dataset.key=r.id||r.key||r.sha256;
+ const first=node('span',node('strong',titleOf(r)));
+ first.append(node('small',mode==='profiles'?(r.key==='update'?'프로그램 전환':'신규 설치'):(r.version||'버전 미확인')+' · '+(r.group||r.kind)));
+ const message=node('span'),label=node('span'),end=node('span');
+ if(mode==='cases'){
+  message.textContent=__TECH_SUMMARY__r.additional?.summary||r.remaining;
+  label.append(badge(r.additional?'새 근거':topics[r.topic],r.additional?'ready':'gray'));
+  end.textContent=review?states[tag(r)]:basis[r.archive_scope];
+ }else if(mode==='packages'){
+  message.textContent=r.attestation?.source||r.attestation?.identity||reasons[r.basis];
+  if(r.basis==='historical-key')message.append(node('small','서명 일치 · 현재 신뢰 여부 별도 확인'));
+  label.append(badge(att(r),r.attestation?'ready':r.basis==='historical-key'?'warn':'gray'));
+  end.textContent=r.targets.length+'개 설치본';
+ }else{
+  message.textContent=r.file;
+  label.append(badge(r.cases.length+'건'));
+  end.textContent=review?'남은 '+todo(r)+'건':r.archives+'개 패키지';
+ }
+ el.append(first,message,label,end,node('span','›','arrow'));
+ el.onclick=()=>openDetails(r);
+ return el;
+}
+function render(){
+ const rows=data[mode].filter(subset),list=by('list');
+ const titles={cases:['구성요소','확인할 내용','분류',review?'검토 상태':'근거 대상'],packages:['패키지','출처','증명','적용 범위'],profiles:['배포 대상','원본 ZIP','검토 항목',review?'검토 필요':'의존성']};
+ const header=node('div',null,'line head');
+ header.append(...titles[mode].map(s=>node('span',s)));
+ by('count').textContent=names[mode]+' '+rows.length+'건 / 전체 '+data[mode].length+'건';
+ list.replaceChildren(header,...rows.map(rowButton));__EXPORT_ROWS__
+ if(!rows.length)list.append(node('p',mode==='packages'&&selected==='update'?'갱신 ZIP에는 외부 패키지가 없습니다. 기존 설치본을 선택하세요.':'조건과 일치하는 항목이 없습니다. 필터를 초기화해 주세요.','empty'));
+}
+const heading=text=>by('body').append(node('h3',text));
+const note=text=>by('body').append(node('p',text,'note'));
+function actions(pairs){
+ const group=node('div',null,'actions');
+ for(const [text,href] of pairs)group.append(link(text,href));
+ by('body').append(group);
+}
+function observation(r){
+ const b=by('body');
+ b.append(node('p',r.name+' '+r.version+' · '+reasons[r.basis]));
+ if(r.basis==='historical-key')note('과거 레지스트리 키의 서명과 일치합니다. 키 기한이 지나 현재의 게시자 신뢰를 확인한 것으로 볼 수 없습니다.');
+ if(r.attestation) {
+  const a=r.attestation;
+  b.append(node('p',att(r)+' · '+(a.source||a.identity)),node('code',a.workflow||a.identity));
+  if(a.commit)b.append(node('code',a.ref+' · '+a.commit),node('p','서명 주체'),node('code',a.identity));
+ } else b.append(node('p','이 파일의 별도 빌드·게시 증명은 확보하지 못했습니다.'));
+ b.append(node('p','원본 파일의 SHA-256'),node('code',r.sha256));
+ actions([['배포처 기록',r.proof]]);
+}
+function openDetails(r){
+ const b=by('body');b.replaceChildren();
+ by('title').textContent=titleOf(r);
+ if(mode==='cases'){
+  const extra=r.additional;
+  b.append(badge(topics[r.topic]),node('p',[r.version||'버전 미확인',r.group,...(r.group.includes(basis[r.archive_scope])?[]:[basis[r.archive_scope]])].join(' · ')));
+  if(review)b.append(node('p','담당자 기록 · '+states[tag(r)]));
+  __TECH_DETAIL__heading('남은 확인 사항');note(extra?.remaining||r.remaining);__CASE_TOOLS__
+  if(extra){
+   heading('추가로 대조한 내용');
+   const ul=node('ul');ul.append(...extra.checks.map(s=>node('li',s)));b.append(ul);
+   actions(extra.proof.map((path,i)=>['근거 '+(i+1)+' · '+path.split('/').pop(),path]));
+  }
+  heading('기존 검토 자료');
+  b.append(node('p',r.summary));
+  const files=[['검토 근거','review/'+r.path],...r.notices.map((n,i)=>['기존 고지문 '+(i+1),'review/'+n])];
+  if(r.reference)files.push(['기존 문의 초안','review/'+r.reference]);
+  actions(files);
+  if(r.archive_sha256){
+   heading(r.archive_scope==='container'?'이 코드를 담은 패키지':'배포 파일 대조');
+   if(r.archive_scope==='container')b.append(node('p','아래 증명은 상위 패키지에 해당합니다. 내장 코드 자체의 버전과 고지는 별도로 검토하세요.'));
+   observation(ref.get(r.archive_sha256));
+  }
+  heading('적용 대상');
+  b.append(node('p',[...r.targets,...(r.update?['update']:[])].map(device).join(' / ')));
+  heading('회신 등록에 쓰는 항목 ID');b.append(node('code',r.id));
+  if(receipts.get(r.id)?.document_sha256){heading('담당자 지문과 문서 지문');b.append(node('code',receipts.get(r.id).inspector),node('code',receipts.get(r.id).document_sha256));}
+ }else if(mode==='packages'){
+  observation(r);heading('설치본 안의 위치');b.append(node('code',r.member),node('p',r.targets.map(device).join(' / ')));
+ }else{
+  b.append(node('p',r.file),node('code',r.sha256));
+  heading('파일 구성');
+  b.append(node('p','검토 항목 '+r.cases.length+'건 · 외부 패키지 '+r.archives+'개'));
+  if(r.key==='update')note('갱신 시 유지되는 패키지는 기존 설치본에서 확인하세요.');
+  actions([['구성 명세 열기','review/'+r.bom]]);
+  const pick=node('button','이 파일의 검토 항목 보기');pick.id='pick';pick.onclick=()=>{
+   selected=r.key;view.cases={query:'',scope:''};by('detail').close();location.hash='cases';show('cases');by('find').focus();
+  };b.querySelector('.actions').append(pick);
+ }
+ by('detail').showModal();by('detail').scrollTop=0;
+}
+by('close').onclick=()=>by('detail').close();
+by('profile').onchange=e=>{selected=e.target.value;render()};
+by('find').oninput=e=>{view[mode].query=e.target.value;render()};
+by('scope').onchange=e=>{view[mode].scope=e.target.value;render()};
+by('clear').onclick=()=>{selected='';view[mode]={scope:'',query:''};show(mode);by('find').focus()};
+window.addEventListener('hashchange',()=>{by('detail').close();show(location.hash.slice(1));window.scrollTo(0,0)});
+__WORKLIST__show(location.hash.slice(1));
+</script>
+</body></html>

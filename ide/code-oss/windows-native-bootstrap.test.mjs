@@ -4,6 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { windowsManifest } from './package-windows.mjs';
+import { canonical, digest } from './release-channel.mjs';
+import { institutionProfile, institutionProfileSha256, readInstitutionProfile,
+  verifyInstitutionDefaults } from './institution-endpoint.mjs';
 import { loadWindowsPackage, packagePath, prepareWindowsSession, windowsLaunchSpec, windowsSeatReporterOptions } from './windows-native-bootstrap.mjs';
 
 function fixture(t) {
@@ -12,6 +15,7 @@ function fixture(t) {
   const write = (name, data) => { const file = path.join(root, name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, typeof data === 'object' ? JSON.stringify(data) : data); };
   write('windows-package.json', windowsManifest({ version: '1.143.0', extensionVersion: '0.5.14', nodeVersion: '26.13.0', upstreamCommit: 'a'.repeat(40), binaryName: 'Autograde IDE.exe', approvedBuiltins: ['autograde', 'autograde-ide-profile'] }));
   write('editor/app/out/main.js', ''); write('editor/electron/Autograde IDE.exe', ''); write('runtime/node.exe', ''); write('autograde/runtime-settings.json', { 'chat.disableAIFeatures': true });
+  write('editor/app/extensions/autograde/package.json', { name: 'autograde-vscode', publisher: 'autograde', version: '0.5.14' });
   const bundle = loadWindowsPackage(root, { platform: 'win32', arch: 'x64', versions: { node: '26.13.0' } });
   const id = 'a'.repeat(24), session = path.join(root, 'sessions/current'), pid = process.pid;
   const owner = { schema: 1, sid: 'S-1-5-21-example', sessionId: id, root: session, launcherPid: pid,
@@ -26,6 +30,68 @@ test('native bootstrap requires the matching bundled Windows runtime and contain
   assert.throws(() => loadWindowsPackage(root, { platform: 'win32', arch: 'x64', versions: { node: '24.18.0' } }), /mismatch/);
   assert.throws(() => packagePath(root, '../outside'), /Invalid/);
   assert.throws(() => packagePath(root, 'runtime/node.exe:stream'), /Invalid/);
+});
+const institutionId = 'lab-07', apiUrl = 'https://api.campus.example:20000', portalUrl = 'https://portal.campus.example';
+const profile = {schema:'autograde.ide-institution.v1', institutionId, apiUrl, portalUrl};
+const trusted = {institutionId, displayName:institutionId, apiUrl, portalUrl};
+const settings = {'autograde.serviceBaseUrl':apiUrl, 'autograde.studentPortalBaseUrl':portalUrl,
+  'autograde.discovery.enabled':true, 'autograde.discovery.trustedServers':[trusted]};
+
+test('packaged institution identity is canonical, public and bound to distinct HTTPS DNS origins', () => {
+  const equivalent = {...profile, apiUrl:apiUrl + '/', portalUrl:'HTTPS://PORTAL.CAMPUS.EXAMPLE:443/'};
+  assert.deepEqual(institutionProfile(equivalent), profile);
+  assert.equal(institutionProfileSha256(equivalent), digest(canonical(profile)));
+  for (const invalid of [null, [], 0, { ...profile, schema:'wrong' }, {...profile, secret:true},
+    {...profile, institutionId:['lab']}, {...profile, institutionId:''}, {...profile, institutionId:'a'.repeat(65)},
+    {...profile, institutionId:'LAB'}, {...profile, apiUrl:portalUrl + ':443/'}]) {
+    assert.throws(() => institutionProfile(invalid));
+  }
+  for (const invalid of [null, 1, [], [apiUrl], '', 'https://', 'https://127.0.0.1', 'https://127.1', 'https://[::1]',
+    'https://localhost','https://lab.example.', 'https://-lab.example', 'https://lab..example', 'https://lab.example:0',
+    'https://lab.example:65536', 'https://lab.example:', 'https://lab.example:0123', 'https://lab.example#',
+    'https://@lab.example', 'https://user:pass@lab.example', 'https://lab.example?', 'https://lab.example/..',
+    'https://lab.example\\', 'https://%6cab.example', 'https://lab.example\n', 'http://lab.example']) {
+    assert.throws(() => institutionProfile({...profile, apiUrl:invalid}), /HTTPS/);
+    assert.throws(() => institutionProfile({...profile, portalUrl:invalid}), /HTTPS/);
+  }
+});
+
+test('runtime defaults must select only the institution and exact trusted pair from the package', () => {
+  assert.doesNotThrow(() => verifyInstitutionDefaults(profile, {...settings, 'update.mode':'none'}));
+  for (const servers of [null, [], [trusted, trusted], [{...trusted, extra:true}], [{...trusted, institutionId:'other'}],
+    [{...trusted, displayName:'other'}], [{...trusted, apiUrl:portalUrl}], [{...trusted, portalUrl:apiUrl}]]) {
+    assert.throws(() => verifyInstitutionDefaults(profile, {...settings, 'autograde.discovery.trustedServers':servers}));
+  }
+  for (const change of [{'autograde.discovery.enabled':1}, {'autograde.serviceBaseUrl':portalUrl},
+    {'autograde.studentPortalBaseUrl':apiUrl}]) assert.throws(() => verifyInstitutionDefaults(profile, {...settings,...change}));
+});
+
+test('native bootstrap rejects missing, unbound, substituted or linked profiles before writing settings', t => {
+  const {root,write,bundle,session,pid} = fixture(t);
+  const load = () => loadWindowsPackage(root, {platform:'win32', arch:'x64', versions:{node:'26.13.0'}});
+  const file = 'autograde/institution-profile.json', absolute = path.join(root,file);
+  const pin = institutionProfileSha256(profile);
+  const manifest = institutionProfileSha256 => write('windows-package.json', {...bundle.manifest,institutionProfileSha256});
+  const reject = () => assert.throws(load, {code:'institution_settings_invalid'});
+  manifest(null);
+  load();
+  manifest(pin);
+  reject();
+  write(file,profile);
+  assert.deepEqual(readInstitutionProfile(absolute),profile);
+  reject();
+  write('autograde/runtime-settings.json',settings);
+  for (const invalid of [undefined,null,1, [pin], '0'.repeat(64)]) { manifest(invalid); reject(); }
+  manifest(pin);
+  for (const bad of ['{', ' '.repeat(16385), {...profile, institutionId:'changed'}]) { write(file,bad); reject(); }
+  write(file,profile);
+  const alias = path.join(root,'alias');
+  fs.linkSync(absolute,alias);
+  reject();
+  fs.unlinkSync(alias);
+  assert.equal(fs.existsSync(path.join(session,'r')),false);
+  const {runtime} = prepareWindowsSession(load(),session,pid,{parentPid:pid});
+  verifyInstitutionDefaults(profile, JSON.parse(fs.readFileSync(path.join(runtime,'user-data/User/settings.json'))));
 });
 test('session marker uses real inode/device, parent supervisor and policy-compatible runtime layout', t => {
   const { bundle, session, pid } = fixture(t);
@@ -126,7 +192,7 @@ test('spawn environment removes interpreter injection, confines caches and carri
   assert.equal(spec.options.env.NODE_ENV, 'production');
   assert.equal(spec.options.env.VSCODE_PORTABLE, layout.runtime);
   assert.equal(Object.keys(spec.options.env).some(key => /^VSCODE_(DEV|APPDATA)/i.test(key)), false);
-  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter']) {
+  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter', '--use-inmemory-secretstorage']) {
     assert.ok(spec.args.includes(flag), flag);
   }
   for (const folder of ['user-data', 'extensions', 'shared-data']) {

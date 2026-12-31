@@ -1,0 +1,11 @@
+{
+  "modules": [
+    "ide_receipt_preview",
+    "qa_run"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 73940,
+  "tests": 57
+}

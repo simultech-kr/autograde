@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
+import hashlib
 from http.client import HTTPException
 import json
 import os
@@ -20,6 +21,7 @@ import signal
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, build_opener
@@ -205,11 +207,87 @@ def parse_args(argv=None):
     return args
 
 
-def check_web_build(web: Path) -> None:
+BUILD_RECORD = '.next/autograde-source.json'
+REBUILD = 'Next.js 빌드와 현재 웹 소스가 다릅니다. --check를 빼고 --build로 다시 실행하세요.'
+
+
+def web_inputs(web: Path) -> tuple[str, int]:
+    """Fingerprint only portal inputs. Never read credentials, node_modules or .next."""
+    files = [web / name for name in ('package.json', 'package-lock.json', 'tsconfig.json')]
+    files.extend(web.glob('next.config.*'))
+    # globals.css imports the same design tokens used by the Python portal.
+    files.append(web.parent / 'src/autograde/web_tokens.css')
+    seat = web.parent / 'src/autograde/instructor_seat.js'
+    if (web / 'src/app/useFacultySession.ts').exists() and not seat.is_file():
+        raise ValueError('교수자 세션 파일이 없습니다. 서버와 웹 소스를 같은 버전으로 갱신하세요.')
+    if seat.exists() or seat.is_symlink():
+        files.append(seat)
+    notice = seat.with_name('maintenance_notice.js')
+    if (web / 'src/components/MaintenanceNotice.tsx').exists() and not notice.is_file():
+        raise ValueError('점검 안내 파일이 없습니다. 서버와 웹 소스를 같은 버전으로 갱신하세요.')
+    if notice.exists() or notice.is_symlink():
+        files.append(notice)
+    newest = 0
+    for name in ('src', 'public'):
+        tree = web / name
+        if tree.is_symlink():
+            raise ValueError('웹 소스는 연결 폴더 대신 실제 파일을 사용하세요.')
+        if not tree.is_dir():
+            continue
+        for item in (tree, *tree.rglob('*')):
+            if item.name == '.DS_Store':
+                continue
+            if item.is_symlink():
+                raise ValueError('웹 소스에 연결 파일이 있습니다. 실제 파일을 사용하세요.')
+            if item.is_dir():
+                newest = max(newest, item.stat().st_mtime_ns)
+            else:
+                files.append(item)
+    entries = {}
+    for path in files:
+        if path.is_symlink():
+            raise ValueError('웹 설정에 연결 파일이 있습니다. 실제 파일을 사용하세요.')
+        if path.is_file():
+            newest = max(newest, path.stat().st_mtime_ns)
+            digest = hashlib.sha256()
+            with path.open('rb') as stream:
+                while block := stream.read(1024 * 1024):
+                    digest.update(block)
+            entries[path.relative_to(web.parent).as_posix()] = digest.hexdigest()
+    return hashlib.sha256(json.dumps(entries, sort_keys=True).encode()).hexdigest(), newest
+
+
+def check_web_build(web: Path, *, just_built: str | None = None) -> None:
     if not (web / 'node_modules/next/dist/bin/next').is_file():
         raise ValueError('Next.js 의존성이 없습니다. 같은 명령에 --build를 추가하세요.')
-    if not (web / '.next/BUILD_ID').is_file():
+    build = web / '.next/BUILD_ID'
+    if build.parent.is_symlink() or build.is_symlink() or not build.is_file() or not 0 < build.stat().st_size < 1024:
         raise ValueError('Next.js production 빌드가 없습니다. 같은 명령에 --build를 추가하세요.')
+    build_id = build.read_text().strip()
+    if not build_id:
+        raise ValueError('Next.js production 빌드가 없습니다. 같은 명령에 --build를 추가하세요.')
+    fingerprint, newest = web_inputs(web)
+    record = web / BUILD_RECORD
+    expected = {'build': build_id, 'sources': fingerprint}
+    if just_built is not None:
+        if fingerprint != just_built:
+            raise ValueError(REBUILD)
+        with TemporaryDirectory(dir=record.parent) as directory:
+            staged = Path(directory) / record.name
+            staged.write_text(json.dumps(expected, sort_keys=True) + '\n')
+            staged.replace(record)
+    elif record.is_symlink():
+        raise ValueError(REBUILD)
+    elif record.exists():
+        try:
+            matches = record.is_file() and record.stat().st_size < 4096 and json.loads(record.read_bytes()) == expected
+        except (ValueError, RecursionError):
+            matches = False
+        if not matches:
+            raise ValueError(REBUILD)
+    elif newest > build.stat().st_mtime_ns:
+        # Manual npm builds and checkouts built before we wrote the fingerprint.
+        raise ValueError(REBUILD)
 
 
 def prepare(args, *, root: Path = ROOT) -> Plan:
@@ -280,6 +358,7 @@ def prepare(args, *, root: Path = ROOT) -> Plan:
 
 def build_web(plan: Plan, stop_timeout: float) -> int:
     """Explicit installation/build, with the same interrupt cleanup as servers."""
+    fingerprint, _ = web_inputs(plan.web)
     with stop_signals() as stopping:
         for argv in ([plan.npm, 'ci', '--include=dev'], [plan.npm, 'run', 'build']):
             if stopping[0]:
@@ -296,7 +375,7 @@ def build_web(plan: Plan, stop_timeout: float) -> int:
                     return 1
             finally:
                 terminate_owned([child], stop_timeout)
-    check_web_build(plan.web)
+    check_web_build(plan.web, just_built=fingerprint)
     return 0
 
 

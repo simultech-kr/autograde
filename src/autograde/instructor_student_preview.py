@@ -15,7 +15,7 @@ from .instructor_assignment_downloads import InstructorAssignmentDownloads
 from .instructor_assignment_handoff import starter_size_warning
 from .instructor_page import InstructorPageFragment
 from .platform_bundle import BundleError, BundleStore
-from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound
+from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound, utc_iso
 from .python_lab_export import normalized_starter
 
 
@@ -176,19 +176,8 @@ def _result(draft, deadline):
     return body + '</section>'
 
 
-def _browser_readiness(admin, draft, files, path, new_path):
-    """Advisory only. Inspect the verified student bundle, never the private answer or original upload."""
-    examples = len(practice_examples(draft))
-    if examples:
-        exercise = f'학생에게 공개할 예제 {examples}개'
-    elif draft["mode"] == "direct":
-        exercise = ('한 항목에서 ‘학생에게 이 케이스 공개’와 ‘제출 전 연습 예제로 제공’을 모두 선택하세요.'
-                    f'<a class="ui-action secondary" href="{_e(path)}#test_0_title">테스트·배점 수정</a>')
-    else:
-        exercise = ('고정 예제에는 연습 항목을 추가할 수 없습니다. '
-                    f'<a class="ui-action secondary" href="{_e(new_path)}#assignment-author">직접 작성으로 새 과제 만들기</a>')
-
-    # ZIPs use UTF-16 textarea units. Running and submitting use normalized UTF-8 bytes.
+def _browser_checks(admin, draft, files):
+    """Check the same student files for both the preview and the final decision."""
     main = normalized_starter(files["main.py"])
     units = len(main.encode("utf-16-le")) // 2
     changes = []
@@ -201,19 +190,99 @@ def _browser_readiness(admin, draft, files, path, new_path):
         changes.append(size_warning)
     if "\0" in main:
         changes.append("main.py에서 NUL 문자를 제거하세요.")
-    package = "README.md와 main.py 두 파일 · 시작 코드 길이 적합"
-    if changes:
-        package = (" ".join(changes) +
-                   f'<a class="ui-action secondary" href="{_e(path)}#draft-starter">학생 배포 자료 수정</a>')
-
-    # Published availability also checks the reception window. Here check only the
-    # same pinned runtime, without opening the assignment or creating grants.
     try:
         python_lab_browser._template(admin)
     except python_lab_browser.LabUnavailable:
         runtime = False
     else:
         runtime = True
+    return len(practice_examples(draft)), changes, runtime
+
+
+def practice_draft_notice(policy):
+    if policy == "immediate":
+        text = ("학생은 직접 선택해 서버에 main.py 임시본 한 개를 저장할 수 있습니다. "
+                "교수자 명단과 채점 이력에는 공식 제출만 반영됩니다.")
+    else:
+        text = "점수와 피드백을 즉시 공개하지 않는 과제에서는 서버 임시 저장이 제공되지 않습니다."
+    return f'<p class="hint" data-practice-draft-notice>{text}</p>'
+
+
+def publication_controls(draft):
+    if draft["mode"] != "direct" or not practice_examples(draft):
+        return ""
+    job = draft.get("latest_check") or {}
+    if not job.get("job_id"):
+        return ""
+    upcoming = bool(draft.get("opens_at") and draft["opens_at"] > utc_iso())
+    when = _when(draft["opens_at"], "") + " 시작" if upcoming else "공개 즉시 시작"
+    mode = "schedule" if upcoming else "browser"
+    button = "과제 공개 및 브라우저 실습 예약" if upcoming else "과제와 브라우저 실습 함께 공개"
+    return (f'<fieldset data-publication-choice data-browser-button="{button}">'
+            f'<legend>학생 제출 방식 · {when}</legend>'
+            f'<input type="hidden" name="browser_check" value="{_e(job["job_id"])}">'
+            '<label><input type="radio" name="delivery" value="ide" autocomplete="off" checked> IDE 전용</label>'
+            f'<label><input type="radio" name="delivery" value="{mode}" autocomplete="off"> '
+            '브라우저 + IDE</label>'
+            '<div data-browser-consent><p>브라우저 실습을 선택하면 아래 두 항목을 모두 확인하세요. '
+            '준비가 되지 않으면 과제도 공개되지 않습니다.</p>'
+            '<label><input type="checkbox" name="confirm_practice" autocomplete="off" value="yes"> '
+            '수강생에게 문제, 시작 코드와 공개 연습 예제를 ZIP으로 제공합니다.</label>'
+            '<label><input type="checkbox" name="confirm_web" autocomplete="off" value="yes"> '
+            '학생이 웹에서 제출한 코드도 공식 채점하고 성적에 반영합니다.</label>'
+            + practice_draft_notice(draft.get("result_policy")) + '</div></fieldset>')
+
+
+def prepare_publication(web, course, draft_id, revision, form):
+    """Resolve a browser choice without granting anything or holding a write lock."""
+    from .python_web_policy import BrowserPublication
+
+    delivery = form.get("delivery")
+    if delivery in (None, "ide"):
+        if ("confirm_practice" in form or "confirm_web" in form
+                or delivery is None and "browser_check" in form):
+            raise ValueError("학생 제출 방식을 다시 선택하세요.")
+        return None
+    if (delivery not in ("browser", "schedule") or form.get("confirm_practice") != "yes"
+            or form.get("confirm_web") != "yes" or not form.get("browser_check")):
+        raise ValueError("브라우저 실습의 연습 ZIP 배포와 웹 제출 성적 반영을 모두 확인하세요.")
+    try:
+        draft, digest = _validated(web.assignments, course, draft_id,
+                                   {"revision": str(revision), "check": form["browser_check"]})
+        files = _files(web, digest, draft)
+        examples, changes, runtime = _browser_checks(web.assignments, draft, files)
+    except PlatformConflict:
+        raise PlatformConflict("초안의 검증본 또는 공개 상태가 변경되었습니다. 최신 상태를 확인하세요.") from None
+    except (ValueError, OSError, BundleError, tarfile.TarError, KeyError, TypeError):
+        raise PlatformConflict("학생용 자료를 확인할 수 없습니다. 학생 화면 미리보기에서 배포 파일을 확인하세요.") from None
+    if not examples or draft["mode"] != "direct":
+        raise PlatformConflict("테스트·배점에서 공개 연습 예제를 한 개 이상 선택하고 다시 검증하세요.")
+    if changes:
+        raise PlatformConflict(" ".join(changes))
+    if not runtime:
+        raise PlatformConflict("운영자에게 브라우저용 Python 실습 환경 설치와 버전 확인을 요청하세요.")
+    job = draft["latest_check"]
+    return BrowserPublication(job["job_id"], job["assignment_id"], digest, draft["opens_at"],
+                              draft["due_at"], delivery == "schedule")
+
+
+def _browser_readiness(admin, draft, files, path, new_path):
+    """Advisory only. Inspect the verified student bundle, never the private answer or original upload."""
+    examples, changes, runtime = _browser_checks(admin, draft, files)
+    if examples:
+        exercise = f'학생에게 공개할 예제 {examples}개'
+    elif draft["mode"] == "direct":
+        exercise = ('한 항목에서 ‘학생에게 이 케이스 공개’와 ‘제출 전 연습 예제로 제공’을 모두 선택하세요.'
+                    f'<a class="ui-action secondary" href="{_e(path)}#test_0_title">테스트·배점 수정</a>')
+    else:
+        exercise = ('고정 예제에는 연습 항목을 추가할 수 없습니다. '
+                    f'<a class="ui-action secondary" href="{_e(new_path)}#assignment-author">직접 작성으로 새 과제 만들기</a>')
+
+    package = "README.md와 main.py 두 파일 · 시작 코드 길이 적합"
+    if changes:
+        package = (" ".join(changes) +
+                   f'<a class="ui-action secondary" href="{_e(path)}#draft-starter">학생 배포 자료 수정</a>')
+
     checks = (
         ("examples", "연습 예제", bool(examples), exercise),
         ("files", "학생용 ZIP", not changes, package),
@@ -228,8 +297,9 @@ def _browser_readiness(admin, draft, files, path, new_path):
         for key, label, ok, detail in checks
     )
     if passed == len(checks):
-        next_step = ('공개 후 수령 기간이 시작되면 ‘브라우저 실습 설정’에서 연습 ZIP 공유와 웹 제출의 성적 반영을 '
-                     '확인하고 허용하세요. 이 점검으로는 권한이 변경되지 않습니다.')
+        next_step = ('공개 단계에서 ‘브라우저 + IDE’를 선택하고 연습 ZIP 배포와 웹 제출 성적 반영을 확인하세요. '
+                     '공개 후 수령 기간 전에는 ‘브라우저 실습 설정’에서 예약을 관리할 수 있습니다. '
+                     '수령 중에는 연습 ZIP 공유와 웹 제출의 성적 반영을 확인하고 허용하세요. 이 점검으로는 권한이 변경되지 않습니다.')
     else:
         next_step = ('IDE 전용 과제는 그대로 공개할 수 있습니다. 브라우저에서도 실습하려면 공개 전에 표시된 항목을 준비하세요.')
         if not examples or changes:

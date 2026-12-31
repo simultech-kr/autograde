@@ -1,0 +1,14 @@
+{
+  "builds": 2,
+  "outputs": {
+    "Autograde-Portal-google.zip": "8fcca8ba4976dd5ccc510d8aad50a917fa1a2680e8f139669613cf6adc008815",
+    "Autograde-Portal-standard.zip": "2a15852f498f302b6815ecf8a63593a1aac9be08599440256dca8c1decc4bc71",
+    "SHA256SUMS": "22c82e8fcaec7daaf5525dcd66e0588e1a4c87ec37beb1c2d3fa7da5aa7c0c84",
+    "START.html": "5b626a0fcbe488139384277fd07a4b2f63699ee71c0aea6a1231659fea009db1",
+    "release.json": "e9b6eb61eb647801f9cec1db2f2618dc6bfb3a93764b515dcf34e9efd7098619"
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 84500349
+}

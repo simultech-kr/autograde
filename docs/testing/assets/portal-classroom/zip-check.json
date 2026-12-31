@@ -1,0 +1,32 @@
+{
+  "widths": [
+    1366,
+    768,
+    375,
+    320
+  ],
+  "synthetic": true,
+  "production_approved": false,
+  "standard": {
+    "sha256": "19008657441a5b078cc30b40b029fb4a70b933d511db3ddba79d7d582b3a6ba7",
+    "download_verified": true,
+    "existing_folder_preserved": true,
+    "plans_only": [
+      "ubuntu",
+      "macos",
+      "windows-wsl2"
+    ],
+    "server_started": false
+  },
+  "google": {
+    "sha256": "fb9896bb4bba0cb1f0e1eee823c28f140d91e8547bcbd3fc62b55fdc9db51baa",
+    "download_verified": true,
+    "existing_folder_preserved": true,
+    "plans_only": [
+      "ubuntu",
+      "macos",
+      "windows-wsl2"
+    ],
+    "server_started": false
+  }
+}

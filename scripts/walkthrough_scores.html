@@ -1,0 +1,31 @@
+<section id="scores">
+<h2>이번 제출의 점수와 이전 최고점을 구분하세요</h2>
+<p>학생 포털에서 내 수업 → 분반 → 내 점수를 엽니다. 접수번호가 있으면 같은 답안을 다시 제출하지 않아도 됩니다. 이번 제출의 채점 전후를 비교해 보세요.</p>
+<fieldset><legend>같은 접수번호의 점수 변화</legend>
+<input id="pending-score" type="radio" name="score-phase" checked><label for="pending-score">채점 중</label>
+<input id="new-score" type="radio" name="score-phase"><label for="new-score">점수 공개 후</label>
+<figure><div class="score-screens">
+<a href="waiting-1280.png"><img src="waiting-1280.png" alt="PC에서 두 번째 제출은 채점 중이고 이전 최고점은 10점입니다."></a>
+<a href="waiting-375.png"><img src="waiting-375.png" alt="휴대폰에서 이번 점수 미확정과 이전 최고점이 구분되어 있습니다."></a>
+</div><figcaption>이번 점수는 미확정입니다. 2분이 지나도 상태가 그대로라면 분반, 과제명, 접수번호를 교수자에게 알려 주세요.</figcaption></figure>
+<figure><div class="score-screens">
+<a href="score-1280.png"><img src="score-1280.png" alt="PC에서 이번 제출은 6점, 이전 최고점은 10점입니다."></a>
+<a href="score-375.png"><img src="score-375.png" alt="휴대폰에서 전체 점수와 새로고침 버튼 아래에 평가 항목과 힌트가 표시됩니다."></a>
+</div><figcaption>이번 점수는 6점입니다. 직전 제출보다 4점 낮습니다. 평가 항목과 힌트를 확인하고 코드를 수정하세요.</figcaption></figure>
+</fieldset>
+<details><summary>수강 신청을 했는데 분반이 보이지 않아요</summary>
+<p>내 수업이나 수강 선택 화면에서 기다리면 30초마다 명단 연결을 확인합니다. 입력 중인 칸에서 벗어나거나 ‘명단 연결 다시 확인’을 누르세요. 다른 분반이 보이면 교수자에게 수업명과 신청한 분반을 알려 주세요. 비밀번호와 수령 코드는 보내지 마세요.</p></details>
+</section>
+<section id="operations">
+<h2>관리자는 채점 지연과 결과 공개 대기를 구분합니다</h2>
+<p>서버·실습실 운영에서 채점 현황을 확인하세요. 서버 전체에 표시되는 수치입니다. 학생의 접수번호는 해당 분반의 제출·채점 현황에서 확인하세요.</p>
+<fieldset><legend>채점 현황에 따른 조치</legend>
+<input id="waiting" type="radio" name="observed" checked><label for="waiting">채점 지연</label>
+<input id="done" type="radio" name="observed"><label for="done">결과 공개 대기</label>
+<figure><a href="operations.png"><img src="operations.png" alt="채점 대기와 실행 중인 답안이 각각 한 건이며 소요 시간이 표시됩니다."></a>
+<figcaption>대기와 실행이 각각 5분을 넘었습니다. 작업자 가동 수와 과제 실행 제한을 확인하세요.</figcaption></figure>
+<figure><a href="operations-cleared.png"><img src="operations-cleared.png" alt="대기와 채점 중 건수가 모두 0이 되고 결과 공개 대기 안내가 나타납니다."></a>
+<figcaption>채점이 끝났습니다. 과제의 공개 방식과 연장된 마감 시각을 확인하세요.</figcaption></figure>
+</fieldset>
+<a href="#small">작은 화면에서의 배치 확인</a>
+</section>

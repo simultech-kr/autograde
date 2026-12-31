@@ -1,0 +1,21 @@
+{
+  "browser_tested": false,
+  "cross_login_browser_scope_tested": false,
+  "external_google_account_tested": false,
+  "guest_log_sha256": "0230394972f0fd04970d6f28894c4b2cde7277026c9312b601973aba924c9fe4",
+  "inputs_sha256": "b29ba3d28a25e45fa9f7f8c5fc0e45a402f9094236f186a6c05ea290648bded1",
+  "interruption_recovery_tested": true,
+  "logged_out_session_status": 401,
+  "mode": "update",
+  "ok": true,
+  "production_approved": false,
+  "receipts": {
+    "google.json": "64dfd52aff43abaa541b4700dde5b6c514e90479d6aa10b7ebe8aa6fa0b7a0d9",
+    "standard.json": "111211d41e0a47e6941ac3cf25a8bd6de17eeb387e564c12c36581201507864d"
+  },
+  "release": "R10.49.62",
+  "session_scope_as_csrf_status": 403,
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "virtual_machine": true
+}

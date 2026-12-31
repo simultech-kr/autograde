@@ -1,0 +1,15 @@
+{
+  "modules": [
+    "menu_release",
+    "server_setup",
+    "server_operations",
+    "server_setup_integrity",
+    "server_delivery",
+    "ide_update"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 10058208,
+  "tests": 484
+}

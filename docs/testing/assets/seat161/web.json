@@ -1,0 +1,9 @@
+{
+  "cancelled": 0,
+  "fail": 0,
+  "node": "v26.13.0",
+  "pass": 629,
+  "skipped": 0,
+  "tests": 629,
+  "todo": 0
+}

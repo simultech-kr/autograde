@@ -1,0 +1,11 @@
+{
+  "checked": true,
+  "file": "Autograde-Ready-R10.49.62.pyz",
+  "operator_sha256": "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c",
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.62",
+  "sha256": "55a0c17beeafbf2a0c6504bb47a0a7f712fc2b77eb309fb929591a6d126ac292",
+  "signed": false,
+  "size": 40263
+}

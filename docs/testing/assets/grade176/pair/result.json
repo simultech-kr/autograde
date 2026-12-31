@@ -1,0 +1,14 @@
+{
+  "architecture": "aarch64",
+  "base_bytes": 17259056630,
+  "disks_removed": true,
+  "passed": true,
+  "previous": "6927bcf50145",
+  "production_approved": false,
+  "receipts": {
+    "google": "08de8d35ffe4b1f74813f9495971ff029895902c63de51a1d87393f49ce225da",
+    "standard": "5ff7cadd379e943816e490fa2747fb52c6466f8d9f29154044867c7874acf9c5"
+  },
+  "release": "abc69d6ee0b9",
+  "temporary_file_bytes": 52125831650
+}

@@ -23,6 +23,7 @@ import time
 from types import SimpleNamespace
 
 import pytest
+from test_deployment_launchers import windows_launcher  # noqa: F401
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -97,10 +98,12 @@ def _mock_install(monkeypatch):
         if argv[1:3] == ['-m', 'venv']:
             venv = Path(argv[3])
             python = venv / 'bin/python'
-            python.parent.mkdir(parents=True)
-            python.write_text('synthetic interpreter')
-            python.chmod(0o700)
-            shutil.copytree(venv.parent / 'source/src/autograde', venv / 'lib/python3.12/site-packages/autograde')
+            python.parent.mkdir(parents=True, exist_ok=True)
+            if not python.exists():
+                python.write_text('synthetic interpreter')
+                python.chmod(0o700)
+            shutil.copytree(venv.parent / 'source/src/autograde', venv / 'lib/python3.12/site-packages/autograde',
+                            dirs_exist_ok=True)
         if argv[1:] == ['run', 'build']:
             for name in ('node_modules/next/dist/bin/next', '.next/BUILD_ID',
                          '.next/server/app/page.js', '.next/server/app/student/page.js',
@@ -146,6 +149,16 @@ def test_missing_node_atomic_runtime_includes_ubuntu_fix(monkeypatch):
     monkeypatch.setattr(deployment.subprocess, 'run', loader)
     with pytest.raises(RuntimeError, match='libatomic1'):
         deployment.execute(['/usr/local/bin/node', '--version'], capture=True)
+
+
+@pytest.mark.parametrize('module', ['ensurepip', 'venv'])
+def test_incomplete_python_is_diagnosed_before_install(profile, source, monkeypatch, module):
+    monkeypatch.setattr(deployment, 'check_platform', lambda profile: None)
+    monkeypatch.setitem(sys.modules, module, None)
+    for probe in (lambda: deployment.prerequisites(profile), lambda: deployment.install(profile, source)):
+        with pytest.raises(ValueError, match=r'ensurepip.*python3-venv.*preflight'):
+            probe()
+        assert not Path(profile['install_dir']).exists()
 
 
 def test_untagged_image_guidance_before_install(profile, monkeypatch):
@@ -259,6 +272,261 @@ def test_installed_release_is_idempotent_and_profile_changes_are_refused(profile
     assert json.loads((root / 'deployment.json').read_text()) == profile
 
 
+def test_pending_install_keeps_target_pristine_on_repeat_and_blocked_commands(profile, source, monkeypatch, capsys):
+    calls = _mock_install(monkeypatch)
+    root = Path(profile['install_dir'])
+    config = root.parent / 'classroom.json'
+    deployment.write_json(config, profile)
+    options = ['--profile', str(config)]
+    install = ['install', *options, '--source-root', str(source)]
+    steps = ['verify-backup', 'rehearse-restore', 'restore']
+    for i, extra in enumerate((['--for-restore'], [], ['--for-restore'])):
+        assert deployment.main(install + extra) == 0
+        reply = json.loads(capsys.readouterr().out)['result']
+        assert reply['status'] == ('installed' if i == 0 else 'already-installed')
+        assert reply['restore_pending'] and not reply['started'] and reply['next_steps'] == steps
+        assert 'restore_pending' in reply['message']
+        if i == 0:
+            calls.clear()
+            saved = (root / 'installation.json').read_bytes()
+            assert json.loads(saved)['status'] == 'restore-pending'
+    assert deployment.main(['status', *options]) == 0
+    status = json.loads(capsys.readouterr().out)['result']
+    assert status['running'] is False and status['restore_pending'] and status['next_steps'] == steps
+    for action in (['init-admin', '--username', 'owner', '--name', 'Owner'], ['start'], ['proxy-start'],
+                   ['backup', '--destination', str(root.parent)], ['check']):
+        assert deployment.main([*action, *options]) == 1
+        assert 'restore_pending' in json.loads(capsys.readouterr().err)['message']
+    assert not calls and saved == (root / 'installation.json').read_bytes()
+    assert not (root / 'run/supervisor.lock').exists() and not list((root / 'data').iterdir())
+
+
+@pytest.mark.parametrize('for_restore', [False, True])
+def test_failed_install_preserves_intended_mode_through_resume(profile, source, monkeypatch, for_restore):
+    _mock_install(monkeypatch)
+    root = Path(profile['install_dir'])
+    record = root / 'installation.json'
+    with monkeypatch.context() as patch:
+        def interrupted(*args):
+            state = json.loads(record.read_text())
+            assert state['status'] == 'preparing' and state.get('for_restore', False) is for_restore
+            raise RuntimeError('interrupted build')
+        patch.setattr(deployment, 'build_runtime', interrupted)
+        with pytest.raises(RuntimeError, match='interrupted build'):
+            deployment.install(profile, source, for_restore=for_restore)
+    failed = record.read_bytes()
+    assert json.loads(failed)['status'] == 'failed'
+    if not for_restore:
+        with pytest.raises(ValueError, match='재개'):
+            deployment.install(profile, source, for_restore=True)
+        assert record.read_bytes() == failed
+    # An operator retry without a flag must never silently unlock the empty replacement.
+    result = deployment.install(profile, source)
+    assert result['status'] == 'installed' and result.get('restore_pending', False) is for_restore
+    assert json.loads(record.read_text())['status'] == ('restore-pending' if for_restore else 'installed')
+    assert ('init-admin' in result['next_steps']) is not for_restore
+
+
+def _fail_next_build(profile, source, monkeypatch, *, for_restore=False):
+    """Leave the venv and partial Next build behind, exactly where retry will find them."""
+    calls = _mock_install(monkeypatch)
+    root = Path(profile['install_dir'])
+    for name in deployment.WEB_VENDOR_FILES:
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, path)
+    monkeypatch.setattr(deployment, '_web_component', lambda *args, **kwargs: [])
+    settings = {'pilot.csv': 'key,value\n', 'config/nginx.conf': 'nginx\n',
+                'config/nginx-next.locations.conf': 'locations\n', 'config/DNS-records.txt': 'dns\n',
+                'ide/institution.json': '{}\n'}
+    monkeypatch.setattr(deployment, 'render_installation', lambda *args: settings)
+    execute = deployment.execute
+
+    def interrupted(argv, **kwargs):
+        if argv[1:] != ['run', 'build']:
+            return execute(argv, **kwargs)
+        partial = kwargs['cwd'] / '.next/partial'
+        partial.parent.mkdir()
+        partial.write_bytes(b'in progress')
+        with pytest.raises(ValueError, match='설치가 진행 중'):
+            deployment.install(profile, source)
+        assert partial.read_bytes() == b'in progress'
+        raise RuntimeError('Next build worker failed')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(deployment, 'execute', interrupted)
+        with pytest.raises(RuntimeError, match='Next build worker failed'):
+            deployment.install(profile, source, for_restore=for_restore)
+    assert deployment.MAINTENANCE_FD.get() is None
+    assert json.loads((root / 'installation.json').read_bytes())['status'] == 'failed'
+    calls.clear()
+    return root, settings, calls
+
+
+@pytest.mark.parametrize('for_restore', [False, True])
+def test_next_retry_only_cleans_build_and_preserves_setup(profile, source, monkeypatch, for_restore):
+    root, settings, calls = _fail_next_build(profile, source, monkeypatch, for_restore=for_restore)
+    private = root / 'google-oauth.local.json'
+    private.write_bytes(b'operator owned')
+    # A real venv links to the system interpreter, and on 64-bit Linux also to lib.
+    (root / '.venv/bin/python3').symlink_to(sys.executable)
+    (root / '.venv/lib64').symlink_to('lib', target_is_directory=True)
+    before = {name: (root / name).stat() for name in [*settings, 'deployment.json', private.name]}
+    # The offline installer unpacks the same release to a fresh directory each time.
+    release = source.with_name('same-release')
+    deployment.copy_source(source, release)
+    reply = deployment.install(profile, release)
+    assert reply['status'] == 'installed' and reply.get('restore_pending', False) is for_restore
+    assert not (root / 'source/web/.next/partial').exists()
+    assert (root / 'source/web/.next/BUILD_ID').read_bytes() == b'generated'
+    assert any(command[1:] == ['run', 'build'] for command in calls)
+    assert not (root / 'run/supervisor.lock').exists() and not list((root / 'data').iterdir())
+    assert private.read_bytes() == b'operator owned'
+    for name, info in before.items():
+        assert os.path.samestat(info, (root / name).stat())
+    assert deployment.MAINTENANCE_FD.get() is None
+
+
+def test_interrupted_install_waits_for_build_child_and_recovers_preparing(profile, source, monkeypatch):
+    # Exercise pass_fds in execute() with an actual child, independent of the npm stand-in.
+    execute = deployment.execute
+    root, _, _ = _fail_next_build(profile, source, monkeypatch)
+    record = root / 'installation.json'
+    deployment.write_json(record, {**json.loads(record.read_bytes()), 'status': 'preparing'})
+    with deployment._install_guard(root):
+        fd = deployment.MAINTENANCE_FD.get()
+        assert execute([sys.executable, '-ISB', '-c',
+                        'import os,sys; print(os.path.samestat(os.fstat(int(sys.argv[1])), os.stat(sys.argv[2])))',
+                        fd, root], capture=True) == 'True'
+        with pytest.raises(ValueError, match='설치가 진행 중'):
+            deployment.install(profile, source)
+    assert deployment.install(profile, source)['status'] == 'installed'
+
+
+def test_retry_rejects_replaced_installation_root(profile, source, monkeypatch):
+    root, _, calls = _fail_next_build(profile, source, monkeypatch)
+    original = root.parent / 'original'
+    prerequisites = deployment.prerequisites
+
+    def replace_directory(profile):
+        root.rename(original)
+        root.mkdir(mode=0o700)
+        return prerequisites(profile)
+
+    monkeypatch.setattr(deployment, 'prerequisites', replace_directory)
+    with pytest.raises(ValueError, match='설치 경로가 변경'):
+        deployment.install(profile, source)
+    assert not calls and not list(root.iterdir())
+    assert (original / 'source/web/.next/partial').read_bytes() == b'in progress'
+    assert json.loads((original / 'installation.json').read_bytes())['status'] == 'failed'
+
+
+@pytest.mark.parametrize('change', [
+    'original', 'snapshot', 'release_id', 'pilot.csv', 'config/nginx.conf', 'ide/institution.json',
+    'services/autograde.service', 'run/supervisor.lock', 'run/control.sock', 'run/nginx.pid',
+    'run/upgrade.json', 'data/course.sqlite3', 'hardlink', 'link:config', 'link:source',
+    'link:source/web/.next', 'link:.venv', 'link:data', 'link:run', 'source/web/.env.local',
+    'source/web/.npmrc', 'file-link:.venv/bin/python', 'file-link:source/web/.next/asset',
+    'file-link:.venv/pyvenv.cfg',
+])
+def test_next_retry_refuses_changed_or_active_install_before_writes(profile, source, monkeypatch, change):
+    root, _, calls = _fail_next_build(profile, source, monkeypatch)
+    record = root / 'installation.json'
+    partial = root / 'source/web/.next/partial'
+    if change == 'original':
+        target = source / 'README.md'
+    elif change == 'snapshot':
+        target = root / 'source/README.md'
+    elif change == 'release_id':
+        target = record
+        deployment.write_json(record, {**json.loads(record.read_bytes()), 'release_id': 'other'})
+    elif change.startswith('link:'):
+        target = root / change.removeprefix('link:')
+        outside = root.parent / 'outside'
+        target.rename(outside)
+        target.symlink_to(outside, target_is_directory=True)
+        (outside / 'sentinel').write_bytes(b'keep')
+        target = outside / 'sentinel'
+    elif change == 'hardlink':
+        target = root / 'pilot.csv'
+        os.link(target, root.parent / 'linked')
+    elif change.startswith('file-link:'):
+        target = root.parent / 'outside-file'
+        target.write_bytes(b'keep')
+        link = root / change.removeprefix('file-link:')
+        link.unlink(missing_ok=True)
+        link.symlink_to(target)
+    else:
+        target = root / change
+    if change not in ('release_id', 'hardlink') and not change.startswith(('link:', 'file-link:')):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b'keep')
+    before = {path: path.read_bytes() for path in (record, target, partial)}
+    with pytest.raises(ValueError):
+        deployment.install(profile, source)
+    assert not calls and deployment.MAINTENANCE_FD.get() is None
+    assert {path: path.read_bytes() for path in before} == before
+
+
+def test_operating_install_cannot_be_converted_to_a_restore_target(profile, source, monkeypatch):
+    _mock_install(monkeypatch)
+    root = Path(profile['install_dir'])
+    result = deployment.install(profile, source)
+    assert result['status'] == 'installed' and 'init-admin' in result['next_steps']
+    data = root / 'data/student'
+    data.write_bytes(b'keep')
+    record = (root / 'installation.json').read_bytes()
+    with pytest.raises(ValueError, match='기존 설치'):
+        deployment.install(profile, source, for_restore=True)
+    retry = deployment.install(profile, source)
+    assert retry['status'] == 'already-installed' and not retry.get('restore_pending')
+    assert data.read_bytes() == b'keep' and (root / 'installation.json').read_bytes() == record
+
+
+@pytest.mark.skipif(os.name == 'nt' or os.getuid() == 0, reason='POSIX supervisor run by installation owner')
+@pytest.mark.parametrize('phase', ['preparing', 'failed', 'restore-pending'])
+def test_direct_supervisor_never_creates_lock_on_restore_target(profile, phase):
+    from supervisor import serve
+    root = Path(profile['install_dir'])
+    (root / 'run').mkdir(parents=True, mode=0o700)
+    deployment.write_json(root / 'installation.json', {'status': phase, 'for_restore': True})
+    with pytest.raises(ValueError, match='restore_pending'):
+        serve(root)
+    assert not list((root / 'run').iterdir())
+
+
+@pytest.mark.parametrize('arguments', [
+    ['restore', '--for-restore'], ['start', '--for-restore'], ['cloud-deploy', '--for-restore'],
+    ['install', '--for-restore', '--archive', 'backup.tar.gz'],
+    ['install', '--for-restore', '--sha256', 'a' * 64],
+    ['install', '--for-restore', '--compare-data-root', 'previous'],
+    ['install', '--for-restore', '--closure-history', 'closures.json'],
+    ['install', '--for-restore', '--closure-sha256', 'b' * 64],
+    ['install', '--for-restore', '--confirm-access-review', 'snapshot'],
+])
+def test_restore_options_cannot_be_used_for_the_wrong_operation(profile, monkeypatch, capsys, arguments):
+    root = Path(profile['install_dir'])
+    config = root.parent / 'classroom.json'
+    deployment.write_json(config, profile)
+    for name in ('install', 'cloud_deploy', 'installed'):
+        monkeypatch.setattr(deployment, name, lambda *_a, **_kw: pytest.fail('reject before reading a target'))
+    assert deployment.main([*arguments, '--profile', str(config)]) == 1
+    assert 'restore' in json.loads(capsys.readouterr().err)['message']
+    assert not root.exists()
+
+
+def test_windows_restore_install_forwards_one_switch(windows_launcher):
+    result, forwarded = windows_launcher('-Command', 'Install', '-ForRestore', '-SourceRoot', '/opt/new kit')
+    assert result.returncode == 0, result.stderr
+    assert forwarded[5:] == ['install', '--profile', '/mnt/d/설정 폴더/기관.local', '--for-restore',
+                             '--source-root', '/opt/new kit']
+
+
+def test_windows_for_restore_invalid_on_start(windows_launcher):
+    result, forwarded = windows_launcher('-Command', 'Start', '-ForRestore')
+    assert result.returncode != 0 and forwarded is None and 'ForRestore' in result.stderr
+
+
 def test_omit_dev_dependency_settings_do_not_break_next_build(profile, source, monkeypatch):
     monkeypatch.setenv('NODE_ENV', 'production')
     monkeypatch.setenv('npm_config_omit', 'dev')
@@ -314,6 +582,54 @@ def test_legacy_repeat_has_no_asset_hash_but_requires_build_and_preserves_cache(
         deployment.install(profile, source)
 
 
+def test_batch_guidance_requires_the_capability_and_link_in_deployed_client_js(profile, source, monkeypatch):
+    _mock_install(monkeypatch)
+    deployment.install(profile, source)
+    root = Path(profile['install_dir'])
+    web = root / 'source/web'
+    # The same prior build works for a pre-batch server. Server output,
+    # CSS and caches cannot stand in for the instructor's browser assets.
+    assert deployment.web_runtime_digest(root) == json.loads((root / 'installation.json').read_text())['web_runtime_sha256']
+    (root / 'source/src/autograde/instructor_batch_guidance.py').touch()
+    capability, route = b'results.guidance.batch', b'/submissions/guidance-batch'
+    (web / '.next/server/app/page.js').write_bytes(capability + route)
+    (web / '.next/static/css/main.css').write_bytes(capability + route)
+    assets = web / '.next/static/chunks'
+    for only in (capability, route):
+        (assets / 'dashboard.js').write_bytes(only)
+        with pytest.raises(ValueError, match='공통 피드백'):
+            deployment.web_runtime_digest(root)
+    # Split chunks are valid; neither a hash nor a generated file name is pinned.
+    (assets / 'dashboard.js').write_bytes(capability)
+    (assets / 'links.js').write_bytes(route)
+    assert len(deployment.web_runtime_digest(root)) == 64
+
+
+def test_followup_requires_its_own_browser_capability_and_link_after_batch(profile, source, monkeypatch):
+    _mock_install(monkeypatch)
+    deployment.install(profile, source)
+    root = Path(profile['install_dir'])
+    build = root / 'source/web/.next'
+    assets = build / 'static/chunks'
+    (root / 'source/src/autograde/instructor_batch_guidance.py').touch()
+    (assets / 'batch.js').write_bytes(b'results.guidance.batch /submissions/guidance-batch')
+    assert len(deployment.web_runtime_digest(root)) == 64
+    (root / 'source/src/autograde/instructor_guidance_followup.py').touch()
+    capability, route = b'results.guidance.followup', b'/submissions/guidance-followup'
+    unavailable = b'followup_unavailable'
+    (build / 'server/app/page.js').write_bytes(capability + route + unavailable)
+    (build / 'static/css/main.css').write_bytes(capability + route + unavailable)
+    for partial in (b'prior client', capability + route, capability + unavailable, route + unavailable):
+        (assets / 'dashboard.js').write_bytes(partial)
+        with pytest.raises(ValueError, match='피드백 이후 변화'):
+            deployment.web_runtime_digest(root)
+    (assets / 'links.js').write_bytes(capability)
+    assert len(deployment.web_runtime_digest(root)) == 64
+    (assets / 'batch.js').unlink()
+    with pytest.raises(ValueError, match='공통 피드백'):
+        deployment.web_runtime_digest(root)
+
+
 @pytest.mark.skipif(os.name == 'nt', reason='Native Windows launches the installer inside Ubuntu')
 @pytest.mark.parametrize('relative', ['.next/static', '.next/server/app', 'node_modules/next/dist/bin/next'])
 def test_repeat_install_rejects_linked_assets_even_when_the_bytes_match(profile, source, monkeypatch, relative):
@@ -349,6 +665,111 @@ def test_only_asgi_installs_server_extra_before_validating_portal(profile, sourc
     else:
         assert 'KillMode=control-group\n' in unit and 'TimeoutStopSec=45\n' in unit
         assert 'ExitTimeOut' not in launch
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX supervisor')
+@pytest.mark.parametrize('enabled', [True, False])
+def test_candidate_rubric_install_plan_and_drift_checks(profile, enabled, monkeypatch, capsys):
+    from supervisor import installed_http_server
+    profile['instructor_rubric_web_enabled'] = enabled
+    root = Path(profile['install_dir'])
+    root.mkdir()
+    path = root / 'deployment.json'
+    deployment.write_json(path, profile)
+    assert deployment.main(['plan', '--profile', str(path)]) == 0
+    assert json.loads(capsys.readouterr().out)['result']['instructor_rubric_web_enabled'] is enabled
+    csv = root / 'pilot.csv'
+    csv.write_text(deployment.render_installation(profile, ROOT, root)['pilot.csv'])
+    assert installed_http_server(root) == 'builtin-pilot'
+    calls = []
+    monkeypatch.setattr(deployment, 'execute', lambda args: calls.append(args))
+    deployment.check_portal_runtime(root, profile)
+    [command] = calls
+    assert ('--rubric' in command) is enabled
+
+    def check():
+        return subprocess.run([sys.executable, *command[2:]], env={**os.environ, 'PYTHONPATH': str(ROOT / 'src')},
+                              capture_output=True, text=True, timeout=10)
+
+    result = check()
+    assert result.returncode == 0, result.stderr
+    csv.write_text(deployment.render_installation(
+        dict(profile, instructor_rubric_web_enabled=not enabled), ROOT, root)['pilot.csv'])
+    with pytest.raises(ValueError, match='instructor_rubric_web_enabled mismatch'):
+        installed_http_server(root)
+    assert 'instructor_rubric_web_enabled mismatch' in check().stderr
+
+
+def test_candidate_refuses_installing_profile_on_older_source(profile, source):
+    profile['instructor_rubric_web_enabled'] = True
+    with pytest.raises(ValueError, match='루브릭'):
+        deployment.install(profile, source)
+    assert not Path(profile['install_dir']).exists()
+
+
+@pytest.mark.parametrize('missing', sorted(deployment.RUBRIC_RUNTIME_FILES | {deployment.INSTALLATION_PROFILE}))
+def test_rubric_profile_rejects_partial_modules_before_release_selection(profile, missing):
+    profile['instructor_rubric_web_enabled'] = True
+    manifest = dict.fromkeys(deployment.RUBRIC_RUNTIME_FILES | {deployment.INSTALLATION_PROFILE}, 'digest')
+    assert deployment.release_id(profile, manifest).startswith(profile['installation_id'] + '-')
+    manifest.pop(missing)
+    with pytest.raises(ValueError, match='루브릭') as error:
+        deployment.release_id(profile, manifest)
+    assert missing in str(error.value)
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX instructor portal')
+@pytest.mark.parametrize('enabled', [True, False])
+def test_release_switch_probe_reads_rubric_choice_without_an_extra_flag(profile, enabled, monkeypatch):
+    import upgrade_release
+
+    root = Path(profile['install_dir'])
+    profile.update(http_server='uvicorn-asgi', instructor_assignment_languages='python',
+                   instructor_rubric_web_enabled=enabled)
+    for name in ('node_modules/next/dist/bin/next', '.next/BUILD_ID'):
+        target = root / 'source/web' / name
+        target.parent.mkdir(parents=True)
+        target.write_text('fixture')
+    deployment.write_json(root / 'deployment.json', profile)
+    path = root / 'pilot.csv'
+    path.write_text(deployment.render_installation(profile, ROOT, root)['pilot.csv'])
+    calls = []
+    monkeypatch.setattr(deployment, 'execute', lambda command, **kwargs: calls.append(command))
+    monkeypatch.setattr(deployment, 'web_runtime_digest', lambda root: 'fixture')
+    monkeypatch.setattr(upgrade_release, '_check_next', lambda *_: None)
+    upgrade_release._runtime_check(deployment, root, profile, {'node': 'node'})
+    [probe] = [call for call in calls if deployment.PORTAL_CHECK in call]
+    assert probe[-2:] == [path, profile['http_server']]
+
+    def check():
+        return subprocess.run([sys.executable, *probe[2:]], env={**os.environ, 'PYTHONPATH': str(ROOT / 'src')},
+                              capture_output=True, text=True, timeout=10)
+
+    result = check()
+    assert result.returncode == 0, result.stderr
+    path.write_text(deployment.render_installation(
+        dict(profile, instructor_rubric_web_enabled=not enabled), ROOT, root)['pilot.csv'])
+    assert 'instructor_rubric_web_enabled mismatch' in check().stderr
+
+
+def test_candidate_install_keeps_rubric_choice_across_repeat_install(profile, source, monkeypatch):
+    from supervisor import installed_http_server
+    profile['instructor_rubric_web_enabled'] = True
+    for name in deployment.RUBRIC_RUNTIME_FILES | {deployment.INSTALLATION_PROFILE}:
+        shutil.copyfile(ROOT / name, source / name)
+    subprocess.run(['git', '-C', str(source), 'add', '.'], check=True)
+    renderer = deployment.render_installation
+    calls = _mock_install(monkeypatch)
+    # The minimal source fixture has no complete proxy templates.
+    monkeypatch.setattr(deployment, 'render_installation', lambda config, _, path: renderer(config, ROOT, path))
+    root = Path(profile['install_dir'])
+    assert deployment.install(profile, source)['status'] == 'installed'
+    assert installed_http_server(root) == 'builtin-pilot'
+    assert (root / 'source' / deployment.INSTALLATION_PROFILE).is_file()
+    assert any(call[-1] == '--rubric' and deployment.PORTAL_CHECK in call for call in calls)
+    assert deployment.install(profile, source)['status'] == 'already-installed'
+    with pytest.raises(ValueError, match='differs'):
+        deployment.install(dict(profile, instructor_rubric_web_enabled=False), source)
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='POSIX supervisor')
@@ -404,7 +825,7 @@ def stopped_installation(profile, monkeypatch):
 
 
 @pytest.fixture
-def replacement(profile, stopped_installation, monkeypatch):
+def replacement(profile, stopped_installation, monkeypatch, request):
     """Offline source backup and a never-started installation at the same address on disk."""
     from autograde.closure_history import issue_history
     from autograde.course_admin import CourseAdminService
@@ -417,10 +838,19 @@ def replacement(profile, stopped_installation, monkeypatch):
     for template in ('nginx-autograde-next.locations.conf.example', 'nginx-autograde-portal.conf.example'):
         shutil.copyfile(ROOT / 'config' / template, root / 'source/config' / template)
     paths = AppPaths(root / 'data').ensure()
-    CourseAdminService(PlatformStateStore(paths.database))
+    state = PlatformStateStore(paths.database)
+    CourseAdminService(state)
     paths.platform_auth_secret.write_bytes(b'h' * 32)
     source = dict(profile, course_keys=['come2201', 'not-present'], web_url='https://previous.example.edu',
                   worker_count=2)
+    if getattr(request, 'param', False):
+        from autograde.instructor_assignment_catalog import InstructorAssignmentCatalog
+        from autograde.platform_bundle import BundleStore
+        from autograde.rubric_assessment import SubmissionEvidenceSource
+        from autograde.rubric_catalog import open_web_catalog
+        source['instructor_rubric_web_enabled'] = True
+        open_web_catalog(paths, InstructorAssignmentCatalog(state), paths.platform_auth_secret.read_bytes(),
+                         evidence_source=SubmissionEvidenceSource(state, BundleStore(paths.bundles)))
     (root / 'pilot.csv').write_text(deployment.render_installation(source, ROOT, root)['pilot.csv'])
     directory = root.parent / 'backup'
     directory.mkdir(mode=0o700)
@@ -444,6 +874,63 @@ def replacement(profile, stopped_installation, monkeypatch):
               '--sha256', receipt['sha256']],
         previous=['--compare-data-root', str(root.parent / 'previous')],
         closure=['--closure-history', str(directory / 'closures.json'), '--closure-sha256', proof['sha256']])
+
+
+def _mark_restore_pending(root):
+    metadata = root / 'installation.json'
+    original = json.loads(metadata.read_text())
+    deployment.write_json(metadata, dict(original, status='restore-pending', for_restore=True))
+    return metadata, original
+
+
+def test_only_successful_verified_restore_unlocks_a_pending_install(replacement, profile, capsys):
+    r = replacement
+    metadata, original = _mark_restore_pending(r.root)
+    pending = metadata.read_bytes()
+    assert deployment.main(r.args[:-1] + ['0' * 64] + r.previous) == 1
+    assert 'backup_digest_mismatch' in json.loads(capsys.readouterr().err)['message']
+    assert metadata.read_bytes() == pending and not list((r.root / 'data').iterdir())
+    assert not (r.root / 'run/supervisor.lock').exists()
+    with pytest.raises(ValueError, match='restore_pending'):
+        deployment.installed(profile)
+    assert deployment.main(r.args + r.previous) == 0
+    restored = json.loads(capsys.readouterr().out)['result']
+    assert restored['restored'] and not restored['started']
+    assert restored['snapshot_id'] == r.receipt['snapshot_id'] and (r.root / 'data/state.sqlite3').is_file()
+    assert json.loads(metadata.read_text()) == original
+    assert deployment.installed(profile) == (r.root, original)
+    assert deployment.main(['status', '--profile', str(r.root / 'deployment.json')]) == 0
+    assert json.loads(capsys.readouterr().out)['result'] == {'running': False}
+
+
+@pytest.mark.parametrize('restored,release', [(False, 'trial'), (True, 'other')])
+def test_pending_restore_rejects_incomplete_child_confirmation(replacement, monkeypatch, capsys, restored, release):
+    r = replacement
+    metadata, _ = _mark_restore_pending(r.root)
+    saved = metadata.read_bytes()
+    reply = {'ok': True, 'result': {'restored': restored, 'release_id': release}}
+    monkeypatch.setattr(deployment, 'execute', lambda *a, **kw: json.dumps(reply))
+    assert deployment.main(r.args + r.previous) == 1
+    assert '복원 결과' in json.loads(capsys.readouterr().err)['message']
+    assert metadata.read_bytes() == saved and not (r.root / 'run/supervisor.lock').exists()
+
+
+def test_pending_restore_state_write_failure_keeps_restored_data_locked(replacement, profile, monkeypatch, capsys):
+    r = replacement
+    metadata, _ = _mark_restore_pending(r.root)
+    saved = metadata.read_bytes()
+
+    def fail_write(path, content):
+        assert path == metadata and content['status'] == 'installed'
+        raise OSError(errno.ENOSPC, 'disk full')
+
+    monkeypatch.setattr(deployment, 'write_json', fail_write)
+    assert deployment.main(r.args + r.previous) == 1
+    assert '데이터' in json.loads(capsys.readouterr().err)['message']
+    assert (r.root / 'data/state.sqlite3').is_file() and metadata.read_bytes() == saved
+    assert not (r.root / 'run/supervisor.lock').exists()
+    with pytest.raises(ValueError, match='restore_pending'):
+        deployment.installed(profile)
 
 
 @pytest.mark.parametrize('comparison', ['previous', 'closure'])
@@ -499,6 +986,39 @@ def test_restore_does_not_enlarge_explicit_replacement_portal_scope(replacement,
     assert json.loads(capsys.readouterr().out)['result']['restored_course_count'] == 0
     current = load_pilot_config(r.root / 'pilot.csv').values
     assert not current['instructor_next_course_keys'] and not current['instructor_next_results_enabled']
+
+
+@pytest.mark.parametrize('replacement', [True], indirect=True)
+def test_restore_respects_new_server_rubric_option(replacement, profile, capsys):
+    from supervisor import installed_http_server
+    r = replacement
+    profile['instructor_rubric_web_enabled'] = True
+    deployment.write_json(r.root / 'deployment.json', profile)
+    (r.root / 'pilot.csv').write_text(deployment.render_installation(profile, ROOT, r.root)['pilot.csv'])
+    assert deployment.main(r.args + r.previous) == 0, capsys.readouterr().err
+    assert (r.root / 'data/rubric-catalog.sqlite3').is_file()
+    assert json.loads(capsys.readouterr().out)['result']['checks']['rubric_history_compared']
+    assert installed_http_server(r.root) == 'builtin-pilot'
+    assert 'instructor_rubric_web_enabled,true' in (r.root / 'pilot.csv').read_text()
+
+
+@pytest.mark.parametrize(('replacement', 'enabled'), [(True, False), (False, True)], indirect=['replacement'])
+@pytest.mark.parametrize('comparison', ['previous', 'closure'])
+def test_restore_refuses_rubric_drift_in_either_direction(replacement, enabled, comparison, profile, capsys):
+    r = replacement
+    profile['instructor_rubric_web_enabled'] = enabled
+    deployment.write_json(r.root / 'deployment.json', profile)
+    expected = deployment.render_installation(profile, ROOT, r.root)['pilot.csv']
+    (r.root / 'pilot.csv').write_text(expected)
+    args = r.args + getattr(r, comparison)
+    if comparison == 'closure':
+        args += ['--confirm-access-review', r.receipt['snapshot_id']]
+    assert deployment.main(args) == 1
+    message = json.loads(capsys.readouterr().err)['message']
+    assert 'restore_config_changed' in message and '루브릭' in message
+    assert (r.root / 'pilot.csv').read_text() == expected
+    assert not any((r.root / 'data').iterdir()) and not list(r.root.glob('data.restored-config-*'))
+    assert not (r.root / 'run/supervisor.lock').exists()
 
 
 def test_restore_prevents_concurrent_administrator_setup_and_start(replacement, monkeypatch, capsys):
@@ -615,6 +1135,50 @@ def test_backup_invalid_destination_explains_fix_before_launch(stopped_installat
         assert not list(dest.iterdir())
 
 
+def test_rejected_backup_destination_clears_old_green_without_opening_a_new_archive(
+        stopped_installation, monkeypatch, capsys):
+    from autograde.backup_health import read_marker
+    from autograde.deployment_backup import record_backup_status
+
+    root = stopped_installation
+    data = root / 'data'
+    record_backup_status(data, 'verified', snapshot_id='previous', verified_closures='empty')
+    previous = read_marker(data)['last_success_at']
+    monkeypatch.setattr(deployment, 'execute', lambda *a, **kw: pytest.fail('backup must not start'))
+    assert deployment.main(['backup', '--profile', str(root / 'deployment.json'),
+                            '--destination', str(root.parent / 'missing')]) == 1
+    assert '--destination' in capsys.readouterr().err
+    state = read_marker(data)
+    assert state['status'] == 'failed' and state['last_success_at'] == previous
+    assert state['error_code'] == 'backup_destination'
+    assert not (root.parent / 'missing').exists()
+
+
+@pytest.mark.parametrize('kind', ['symlink', 'linked-directory', 'hardlink', 'busy'])
+def test_rejected_backup_leaves_shared_or_active_state_untouched(stopped_installation, kind):
+    root = stopped_installation
+    source = root.parent / 'private'
+    source.mkdir()
+    directory = root / 'data/.operations'
+    target = directory / 'backup-status.json'
+    original = source / 'backup-status.json'
+    sample = b'{"status":"verified"}'
+    original.write_bytes(sample)
+    if kind == 'linked-directory':
+        directory.symlink_to(source, target_is_directory=True)
+    else:
+        directory.mkdir()
+        if kind == 'symlink':
+            target.symlink_to(original)
+        elif kind == 'hardlink':
+            os.link(original, target)
+        else:
+            target.write_bytes(b'{"status":"running"}')
+    before = target.lstat()
+    deployment._backup_precheck_failed(root, 'backup_destination')
+    assert original.read_bytes() == sample and os.path.samestat(before, target.lstat())
+
+
 def test_backup_emits_one_receipt_with_restore_digest(stopped_installation, monkeypatch, capsys):
     root = stopped_installation
     dest = root.parent / '학기 백업'
@@ -623,18 +1187,101 @@ def test_backup_emits_one_receipt_with_restore_digest(stopped_installation, monk
                'snapshot_id': 'trial-snapshot', 'files': 5, 'databases': 2, 'size_bytes': 1024}
     calls = []
 
-    def execute(argv, *, capture):
-        assert capture is True
+    def execute(argv, *, capture, timeout):
+        assert capture is True and timeout == 7200
         calls.append(argv)
         return json.dumps({'ok': True, 'result': receipt})
 
     monkeypatch.setattr(deployment, 'execute', execute)
     assert deployment.main(['backup', '--profile', str(root / 'deployment.json'), '--destination', str(dest)]) == 0
-    assert calls == [[root / '.venv/bin/python', '-I', '-m', 'autograde.operations_cli', 'backup',
-                      '--config', root / 'pilot.csv', '--destination', dest, '--release-id', 'trial']]
+    assert len(calls) == 1
+    assert calls[0][:4] == [root / '.venv/bin/python', '-I', '-c', deployment.BACKUP_INSTALLATION]
+    assert json.loads(calls[0][4]) == dict(root=str(root), destination=str(dest), release_id='trial', rubrics=False)
     output = capsys.readouterr()
     assert not output.err
     assert json.loads(output.out) == {'ok': True, 'result': {**receipt, 'backup': 'completed'}}
+
+
+@pytest.mark.parametrize('case', ['off', 'on', 'data_root', 'invalid', 'missing', 'legacy', 'explicit-off', 'enabled'])
+def test_managed_backup_checks_profile_before_touching_course_files(
+        profile, stopped_installation, monkeypatch, capsys, case):
+    from autograde.backup_health import read_marker
+    from autograde.course_admin import CourseAdminService
+    from autograde.deployment_backup import record_backup_status, verify_snapshot
+    from autograde.platform_state import PlatformStateStore
+    from autograde.settings import AppPaths
+
+    root = stopped_installation
+    if case in ('off', 'missing', 'enabled'):
+        profile['instructor_rubric_web_enabled'] = True
+    elif case == 'explicit-off':
+        profile['instructor_rubric_web_enabled'] = False
+    (root / 'deployment.json').write_text(json.dumps(profile))
+    paths = AppPaths(root / 'data').ensure()
+    state = PlatformStateStore(paths.database)
+    CourseAdminService(state)
+    paths.platform_auth_secret.write_bytes(b'h' * 32)
+    # A changed Next.js course selection after installation is permitted.
+    csv = deployment.render_installation(dict(profile, course_keys=['come2201']), ROOT, root)['pilot.csv']
+    if case == 'off':
+        csv = csv.replace('instructor_rubric_web_enabled,true\n', '')
+    if case == 'on':
+        csv += 'instructor_rubric_web_enabled,true\n'
+    if case == 'data_root':
+        csv = csv.replace('data_root,data\n', 'data_root,other\n')
+    if case == 'invalid':
+        csv += 'secret-never-print-this,private\n'
+    (root / 'pilot.csv').write_text(csv)
+    if case in ('on', 'off', 'enabled'):
+        from autograde.instructor_assignment_catalog import InstructorAssignmentCatalog
+        from autograde.platform_bundle import BundleStore
+        from autograde.rubric_assessment import SubmissionEvidenceSource
+        from autograde.rubric_catalog import open_web_catalog
+        open_web_catalog(paths, InstructorAssignmentCatalog(state), paths.platform_auth_secret.read_bytes(),
+                         evidence_source=SubmissionEvidenceSource(state, BundleStore(paths.bundles)))
+    record_backup_status(paths.root, 'verified', snapshot_id='previous', verified_closures='empty')
+    last = read_marker(paths.root)['last_success_at']
+    dest = root.parent / 'previous-backups'
+    dest.mkdir(mode=0o700)
+    real = deployment.execute
+
+    def run(command, **options):
+        assert command[:4] == [root / '.venv/bin/python', '-I', '-c', deployment.BACKUP_INSTALLATION]
+        code = f'import sys; sys.path.insert(0, {str(ROOT / "src")!r})\n' + command[3]
+        return real([sys.executable, '-IB', '-c', code, command[4]], **options)
+
+    monkeypatch.setattr(deployment, 'execute', run)
+    status = deployment.main(['backup', '--profile', str(root / 'deployment.json'), '--destination', str(dest)])
+    output = capsys.readouterr()
+    if case in ('legacy', 'explicit-off', 'enabled'):
+        assert status == 0 and not output.err
+        receipt = json.loads(output.out)['result']
+        assert receipt['backup'] == 'completed'
+        checked = verify_snapshot(receipt['archive'], sha256=receipt['sha256'])
+        assert ('rubric_versions' in checked['checks']) == (case == 'enabled')
+        assert read_marker(paths.root)['status'] == 'verified'
+    else:
+        code = {'invalid': 'backup_config_invalid', 'missing': 'rubric_catalog_missing'}.get(case, 'backup_config_changed')
+        assert status == 1 and not output.out and code in json.loads(output.err)['message']
+        assert 'secret-never-print-this' not in output.err
+        assert not list(dest.iterdir()) and not (root / 'other').exists()
+        marker = read_marker(paths.root)
+        assert marker['status'] == 'failed' and marker['last_success_at'] == last
+        assert marker['error_code'] == code
+
+
+@pytest.mark.parametrize('error', ['not-json', 'x' * 70000, '{"ok":false,"code":"not-allowed","message":"private"}',
+                                   '{"ok":false,"code":"rubric_history_invalid","message":"private"}'])
+def test_managed_backup_does_not_disclose_child_errors(stopped_installation, monkeypatch, capsys, error):
+    root = stopped_installation
+    dest = root.parent / 'backup'
+    dest.mkdir()
+    monkeypatch.setattr(deployment, 'execute', lambda *a, **kw: error)
+    assert deployment.main(['backup', '--profile', str(root / 'deployment.json'), '--destination', str(dest)]) == 1
+    output = capsys.readouterr()
+    assert not output.out and len(output.err) < 512 and 'private' not in output.err
+    code = 'rubric_history_invalid' if 'rubric_history_invalid' in error else 'backup_failed'
+    assert json.loads(output.err)['message'].startswith(code + ' · ')
 
 
 def test_missing_new_instructor_dependency_fails_install_before_web_build(profile, source, monkeypatch):
@@ -678,6 +1325,44 @@ def test_workshop_check_reads_packaged_assets_without_running_sources(tmp_path, 
     else:
         assert result.returncode == 0, result.stderr
         assert not result.stdout
+
+
+@pytest.mark.parametrize('check, missing', [
+    (deployment.BATCH_GUIDANCE_CHECK, None),
+    (deployment.BATCH_GUIDANCE_CHECK, 'batch_guidance.py'),
+    (deployment.BATCH_GUIDANCE_CHECK, 'instructor_batch_guidance.py'),
+    (deployment.FOLLOWUP_CHECK, None),
+    (deployment.FOLLOWUP_CHECK, 'guidance_followup.py'),
+    (deployment.FOLLOWUP_CHECK, 'instructor_guidance_followup.py'),
+], ids=['batch', 'batch-service', 'batch-handler', 'followup', 'followup-service', 'followup-handler'])
+def test_batch_guidance_preflight_checks_the_installed_handler_and_service(tmp_path, check, missing):
+    package = tmp_path / 'autograde'
+    shutil.copytree(ROOT / 'src/autograde', package, ignore=shutil.ignore_patterns('__pycache__'))
+    if missing:
+        (package / missing).unlink()
+    script = 'import sys\nsys.path.insert(0, sys.argv[1])\n' + check
+    result = subprocess.run([sys.executable, '-IB', '-c', script, str(tmp_path)],
+                            capture_output=True, text=True, timeout=15)
+    if missing:
+        assert result.returncode != 0 and Path(missing).stem in result.stderr
+    else:
+        assert result.returncode == 0, result.stderr
+
+
+def test_batch_guidance_preflight_does_not_require_it_on_earlier_installations(profile, source, monkeypatch):
+    calls = _mock_install(monkeypatch)
+    deployment.install(profile, source)
+    assert all(deployment.BATCH_GUIDANCE_CHECK not in call for call in calls)
+    root = Path(profile['install_dir'])
+    (root / 'source/src/autograde/instructor_batch_guidance.py').touch()
+    calls.clear()
+    deployment.check_python_runtime(root, profile)
+    assert any(call[1:] == ['-IB', '-c', deployment.BATCH_GUIDANCE_CHECK] for call in calls)
+    assert all(deployment.FOLLOWUP_CHECK not in call for call in calls)
+    (root / 'source/src/autograde/instructor_guidance_followup.py').touch()
+    calls.clear()
+    deployment.check_python_runtime(root, profile)
+    assert any(call[1:] == ['-IB', '-c', deployment.FOLLOWUP_CHECK] for call in calls)
 
 
 def test_missing_workshop_fails_install_before_web_build(profile, source, monkeypatch):
@@ -777,6 +1462,66 @@ def _package(source, short_root, monkeypatch):
         manifest[name] = sha256(path.read_bytes()).hexdigest()
     deployment.write_json(release / deployment.EXPORT_MANIFEST, manifest)
     return release, manifest
+
+
+def test_followup_checks_rehashed_sources_and_installed_wheel_without_requiring_it_on_older_kits(
+        source, short_root, monkeypatch):
+    from hashlib import sha256
+    from zipfile import ZipFile
+
+    release, manifest = _package(source, short_root, monkeypatch)
+    wheel = deployment._server_wheel(manifest)
+    listing = release / deployment.EXPORT_MANIFEST
+
+    def publish(files, markers, overrides=None):
+        for name in files:
+            path = release / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            data = name.encode() + b' '.join(group.get(name, b'') for group in markers)
+            path.write_bytes(data)
+            manifest[name] = sha256(data).hexdigest()
+        server = {name: (release / name).read_bytes() for name in files if name.startswith('src/')}
+        with ZipFile(release / wheel, 'w') as archive:
+            for name, data in (server | (overrides or {})).items():
+                archive.writestr(name.removeprefix('src/'), data)
+        manifest[wheel] = sha256((release / wheel).read_bytes()).hexdigest()
+        deployment.write_json(listing, manifest)
+
+    feedback = deployment.TERM_FILES | deployment.SUBMISSION_FEEDBACK_FILES | {
+        'src/autograde/workshops/python_lessons.json',
+    }
+    batch = feedback | deployment.BATCH_GUIDANCE_FILES
+    current = batch | deployment.FOLLOWUP_FILES
+    markers = [deployment._SUBMISSION_FEEDBACK_MARKERS, deployment._BATCH_GUIDANCE_MARKERS]
+    publish(feedback, markers[:1])
+    assert deployment.source_files(release, installed_snapshot=True) == manifest
+    publish(batch, markers)
+    assert deployment.source_files(release, installed_snapshot=True) == manifest
+    for name in deployment.FOLLOWUP_MODULES:
+        publish(batch, markers, {name: b'unlisted'})
+        with pytest.raises(ValueError, match='unlisted guidance follow-up'):
+            deployment.source_files(release)
+    markers.append(deployment._FOLLOWUP_MARKERS)
+    for name in ('src/autograde/platform_service.py', *deployment.FOLLOWUP_MODULES):
+        publish(current, markers, {name: b'stale'})
+        with pytest.raises(ValueError, match='wheel differs.*' + Path(name).name):
+            deployment.source_files(release)
+    publish(current, markers)
+    assert deployment.source_files(release) == manifest
+    for name in deployment.FOLLOWUP_FILES:
+        # A rehashed file from the prior release lacks its wiring. The two
+        # new modules also cannot be left on disk but omitted from the list.
+        original, digest = (release / name).read_bytes(), manifest.pop(name)
+        if name not in deployment.FOLLOWUP_MODULES:
+            changed = original.replace(deployment._FOLLOWUP_MARKERS[name], b'')
+            (release / name).write_bytes(changed)
+            manifest[name] = sha256(changed).hexdigest()
+        deployment.write_json(listing, manifest)
+        with pytest.raises(ValueError, match='release source is incomplete') as failure:
+            deployment.source_files(release, installed_snapshot=True)
+        assert name in str(failure.value)
+        (release / name).write_bytes(original)
+        manifest[name] = digest
 
 
 def test_python_kit_installs_hashed_dependencies_and_exact_wheel_from_snapshot(profile, source, short_root, monkeypatch):
@@ -1038,6 +1783,16 @@ def test_readiness_reads_actual_long_instructor_login_document():
                        'instructor_portal': True, 'student_portal': True, 'student_bootstrap': True}
     assert requested.count('/v1/healthz') == 1
     assert [path for path in requested if path.startswith('/app/_next/')] == [SHARED_JS, SHARED_CSS, STUDENT_JS]
+
+
+@pytest.mark.parametrize('before,after', [
+    ('autograde_instructor_entry', 'autograde_instructor_session'),
+    ('Path=/instructor/login', 'Path=/'),
+    ('Max-Age=600', 'Max-Age=3600'),
+])
+def test_login_readiness_checks_instructor_entry_cookie(before, after):
+    with _http_login(cookie_transform=lambda cookie: cookie.replace(before, after)) as url:
+        assert not deployment._check_endpoint('instructor_login', url + '/instructor/login')
 
 
 def test_readiness_rejects_broken_assets_by_role_without_following_redirects():
@@ -1306,6 +2061,102 @@ def test_supervisor_stops_only_its_children_and_removes_socket(short_root):
         unrelated.wait(timeout=5)
 
 
+@pytest.mark.skipif(os.name == 'nt' or (hasattr(os, 'getuid') and os.getuid() == 0), reason='Non-root POSIX ownership')
+@pytest.mark.parametrize('server', ['uvicorn-asgi', 'builtin-pilot'])
+def test_loss_of_supervisor_drains_both_services_before_restart(profile, server):
+    """Do not announce idle after a supervisor crash while either service can still write."""
+    from supervisor import supervisor_busy
+
+    root = Path(profile['install_dir'])
+    profile['http_server'] = server
+    for directory in ('run', 'logs', 'source/web', '.venv/bin'):
+        (root / directory).mkdir(mode=0o700, parents=True)
+    (root / 'deployment.json').write_text(json.dumps(profile))
+    (root / 'pilot.csv').write_text(deployment.render_installation(profile, ROOT, root)['pilot.csv'])
+    stub = root / 'service.py'
+    stub.write_text("""
+from pathlib import Path
+import os, signal, stat, sys, threading, time
+name = Path(sys.argv[1])
+stop = threading.Event()
+signal.signal(signal.SIGTERM, lambda *_: stop.set())
+# Guards own the pipe, supervisor lock and ASGI report writer, never the application.
+assert os.read(0, 1) == b''
+lock = (name.parent / 'run/supervisor.lock').stat()
+for fd in range(3, 128):
+    try:
+        info = os.fstat(fd)
+    except OSError:
+        continue
+    assert not os.path.samestat(lock, info)
+    assert not stat.S_ISFIFO(info.st_mode)
+name.with_suffix('.ready').touch()
+if stop.wait(20):
+    name.with_suffix('.draining').touch()
+    deadline = time.monotonic() + 10
+    while not name.with_suffix('.finish').exists() and time.monotonic() < deadline:
+        time.sleep(0.025)
+    name.with_suffix('.done').touch()
+""")
+    node = root / 'node'
+    roles = ('portal', 'web')
+    for role, script in zip(roles, (root / '.venv/bin/python', node)):
+        script.write_text('#!/bin/sh\nexec ' + shlex.join([sys.executable, str(stub), str(root / role)]) + '\n')
+        script.chmod(0o700)
+    (root / 'installation.json').write_text(json.dumps({'status': 'installed', 'binaries': {'node': str(node)}}))
+
+    def run():
+        return subprocess.Popen([sys.executable, str(SCRIPTS / 'supervisor.py'), '--root', str(root)],
+                                env={**os.environ, 'PYTHONPATH': str(ROOT / 'src')}, start_new_session=True)
+
+    def wait_for(condition):
+        deadline = time.monotonic() + 8
+        while not condition() and time.monotonic() < deadline:
+            time.sleep(0.025)
+        assert condition()
+
+    def ready():
+        wait_for(lambda: all((root / (name + '.ready')).is_file() for name in roles))
+        assert deployment.status(root)['http_server'] == server
+
+    proc = run()
+    try:
+        ready()
+        proc.kill()
+        proc.wait(timeout=5)
+        wait_for(lambda: all((root / (name + '.draining')).is_file() for name in roles))
+        assert deployment.status(root) == {'running': True, 'control_unavailable': True}
+        with pytest.raises(RuntimeError, match='supervisor lock'):
+            deployment.stop(root)
+        # Check the last guard continues to own the lock after its sibling exits.
+        (root / 'web.finish').touch()
+        wait_for(lambda: (root / 'web.done').is_file())
+        time.sleep(0.35)
+        assert supervisor_busy(root)
+        (root / 'portal.finish').touch()
+        wait_for(lambda: not supervisor_busy(root))
+        for name in roles:
+            assert (root / (name + '.done')).is_file()
+            assert 'supervisor_lost' in (root / 'logs' / (name + '.log')).read_text()
+            (root / (name + '.ready')).unlink()
+        assert deployment.status(root) == {'running': False}
+        # The dead owner's socket is stale. Startup must reclaim it under the lock.
+        proc = run()
+        ready()
+        stopped = deployment.stop(root, asgi=server == 'uvicorn-asgi')
+        assert stopped['running'] is False
+        if server == 'uvicorn-asgi':
+            assert stopped['portal_shutdown'] == 'clean'
+        assert proc.wait(timeout=5) == 0
+        assert not (root / 'run/control.sock').exists()
+    finally:
+        for name in roles:
+            (root / (name + '.finish')).touch()
+        if proc.poll() is None:
+            proc.terminate()
+            proc.wait(timeout=15)
+
+
 @pytest.mark.skipif(os.name == 'nt', reason='POSIX process group test')
 def test_process_guard_cleans_worker_after_main_process_exits(short_root):
     marker = short_root / 'descendant.pid'
@@ -1368,6 +2219,7 @@ finally:
         # Only shorten the synthetic guard's deadline, not the outer observer.
         runner = root / 'supervisor.py'
         shutil.copyfile(SCRIPTS / 'supervisor.py', runner)
+        shutil.copyfile(SCRIPTS / 'deploy.py', root / 'deploy.py')
         (root / 'deployment_config.py').write_text(
             (SCRIPTS / 'deployment_config.py').read_text() + '\nASGI_PORTAL_GRACE = 0.5\n')
     if outcome == 'failed':
@@ -1417,3 +2269,71 @@ def test_released_supervisor_lock_does_not_substitute_for_asgi_drain_receipt(tmp
     monkeypatch.setattr(supervisor, 'supervisor_busy', lambda root: False)
     with pytest.raises(RuntimeError, match='정상 종료를 확인'):
         deployment.stop(tmp_path, asgi=True)
+
+
+@pytest.mark.parametrize("path", ["src/google-oauth.local.json", "web/client_secret_fake.json",
+                                  "src/autograde/Client_Secret.json", "web/public/GOOGLE-OAUTH.LOCAL.JSON"])
+def test_google_credential_files_do_not_enter_a_release_even_if_tracked(path):
+    assert not deployment._source_name(path)
+
+
+def test_google_kit_requires_opt_in_before_install_or_upgrade(profile, tmp_path):
+    manifest = dict.fromkeys(deployment.GOOGLE_PLUGIN_FILES, "file")
+    manifest[deployment.SERVER_REQUIREMENTS] = "lock"
+    requirements = tmp_path / deployment.SERVER_REQUIREMENTS
+    requirements.parent.mkdir()
+    requirements.write_text("uvicorn==0.54.0\n# google-auth==2\nrequests==2\n")
+    deployment.require_google_runtime(profile, tmp_path, manifest)
+    enabled = dict(profile, google_client_enabled=True)
+    with pytest.raises(ValueError, match="--with-google"):
+        deployment.require_google_runtime(enabled, tmp_path, manifest)
+    requirements.write_text("google-auth==2\nrequests==2\n")
+    deployment.require_google_runtime(enabled, tmp_path, manifest)
+    with pytest.raises(ValueError, match="플러그인"):
+        deployment.require_google_runtime(enabled, tmp_path, {})
+    del manifest['src/autograde/google_provider.py']
+    with pytest.raises(ValueError, match="플러그인"):
+        deployment.require_google_runtime(enabled, tmp_path, manifest)
+    with pytest.raises(ValueError, match='Incomplete institution Google plugin'):
+        deployment._check_term_wheel(tmp_path, "omitted.whl", manifest)
+
+
+def test_google_setup_check_is_offline_and_does_not_echo_credentials(profile, monkeypatch, capsys):
+    root = Path(profile["install_dir"])
+    root.mkdir()
+    with pytest.raises(ValueError, match="선택하지"):
+        deployment.check_google_client(root, profile)
+    profile = dict(profile, google_client_enabled=True)
+    pilot = root / "pilot.csv"
+    pilot.write_text(deployment.render_installation(profile, ROOT, root)["pilot.csv"])
+    client = root / "google-oauth.local.json"
+    uri = profile['web_url'] + "/auth/google/callback"
+    secret = "synthetic-never-printed"
+    # Execute the real installed-interpreter check, supplying the source path
+    # only for this test interpreter, as no installation exists in this test.
+    def run(command, **kw):
+        assert kw['capture'] and secret not in str(command)
+        assert command[1:3] == ['-IB', '-c']
+        env = dict(os.environ, PYTHONPATH=str(ROOT / 'src'))
+        process = subprocess.run([sys.executable, '-B', *command[2:]], env=env,
+                                 capture_output=True, text=True, timeout=15)
+        if process.returncode:
+            raise RuntimeError(process.stderr)
+    monkeypatch.setattr(deployment, "execute", run)
+    for action in ("missing", "malformed", "wrong_uri", "permissions", "ok"):
+        if action != "missing":
+            data = {"web": {"client_id": "test", "client_secret": secret,
+                            "redirect_uris": [uri if action != "wrong_uri" else profile["api_url"]]}}
+            client.write_text(secret if action == "malformed" else json.dumps(data))
+            client.chmod(0o644 if action == "permissions" else 0o600)
+        if action == "ok" or (action == "permissions" and os.name == "nt"):
+            result = deployment.check_google_client(root, profile)
+            assert result["google_client_ready"] and result["redirect_uri"] == uri
+            assert result["network_checked"] is False and secret not in str(result)
+        else:
+            with pytest.raises(ValueError, match="google-oauth.local.json") as denied:
+                deployment.check_google_client(root, profile)
+            assert secret not in str(denied.value)
+    assert not (root / "data").exists()
+    output = capsys.readouterr()
+    assert secret not in output.out + output.err

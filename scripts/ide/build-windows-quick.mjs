@@ -7,7 +7,9 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {lockBuildDirectories} from './build-resume.mjs';
 import {inputFingerprint} from './build-inputs.mjs';
-import {assertBuildHost, readBuildSource, sha256, windowsExtensionChecks, windowsLauncherChecks} from './build-runtime.mjs';
+import {assertBuildHost, readBuildSource, sha256, windowsExtensionChecks, windowsLauncherChecks,
+  requireProfileForReuse, packageInstitution} from './build-runtime.mjs';
+import {readBuildInstitution, assertBuildInstitution, verifyBuiltInstitution} from './build-institution.mjs';
 import {validateBaseline} from './windows-quick-baseline.mjs';
 import {discoverWindowsBuilds, newQuickOutput} from './windows-quick-discovery.mjs';
 import {prepare, verify, verifyCoreOverlay} from '../../ide/code-oss/manage.mjs';
@@ -15,7 +17,7 @@ import {packageWindows, windowsWslInstallerFiles, windowsWslSupport} from '../..
 import {verifyPythonReceipt} from '../../ide/code-oss/windows/check-python-package.mjs';
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const usage = 'Usage: build-windows-quick.mjs [--source EXISTING_CODE_OSS] [--build-output COMPLETED_BUILD_OUTPUT] [--output NEW_DIRECTORY] [--archive]';
+const usage = 'Usage: build-windows-quick.mjs [--source EXISTING_CODE_OSS] [--build-output COMPLETED_BUILD_OUTPUT] [--output NEW_DIRECTORY] [--institution-profile FILE] [--archive]';
 const exists = file => {try {return fs.lstatSync(file);} catch (error) {if (error.code === 'ENOENT') return undefined; throw error;}};
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -26,7 +28,7 @@ export function parseQuickOptions(args) {
     if (seen.has(flag)) throw new Error(usage);
     seen.add(flag);
     if (flag === '--archive') {options.archive = true; continue;}
-    const key = {'--source':'source', '--build-output':'buildOutput', '--output':'output'}[flag];
+    const key = {'--source':'source', '--build-output':'buildOutput', '--output':'output', '--institution-profile':'institutionProfile'}[flag];
     if (!key || !args[index + 1] || args[index + 1].startsWith('--')) throw new Error(usage);
     options[key] = args[++index];
   }
@@ -41,7 +43,7 @@ function assertNewOutput(output) {
 
 // Discovery only locates records. Reuse still requires the ordinary locks and
 // complete artifact/runtime validation before any extension or launcher work.
-function selectBaseline(options, {root, host, pin, dependencies}) {
+function selectBaseline(options, {root, host, pin, dependencies, institution}) {
   const {candidates, rejected} = discoverWindowsBuilds({repository:root, host, pin,
     source:options.source, buildOutput:options.buildOutput});
   const failures = [...rejected];
@@ -56,7 +58,12 @@ function selectBaseline(options, {root, host, pin, dependencies}) {
     // source tree. Only an unusable automatically selected baseline is skipped.
     const locks = lockBuildDirectories([candidate.source, candidate.buildOutput, output]);
     const [source, buildOutput, destination] = locks.directories;
-    try { assertNewOutput(destination); }
+    try {
+      assertNewOutput(destination);
+      // Missing profile is an operator decision, not an unusable baseline.
+      // Never automatically fall back to an older public build in this case.
+      requireProfileForReuse(buildOutput, 'windows-x64', institution);
+    }
     catch (error) { locks.close(); throw error; }
     try {
       console.log(`[quick] Verifying full build: ${buildOutput}`);
@@ -102,6 +109,9 @@ function verifyWslPackage(payload, manifest) {
       || version.assemblyVersion !== `${manifest.extensionVersion}.0`) {
     throw new Error('Required WSL2 launcher version does not match the packaged extension');
   }
+  if (version.institutionProfileSha256 !== manifest.institutionProfileSha256) {
+    throw new Error('WSL2 launcher and Windows package institution profiles differ');
+  }
   // packageWindows already invokes Build-Launcher.ps1 -RunChecks. This stage
   // verifies that its checked launcher and installer actually reached the payload.
   return {...expected, launcherIncluded:true, runtimeIncluded:false};
@@ -118,7 +128,8 @@ export function buildWindowsQuick(options, dependencies = {}) {
   for (const name of ['source', 'buildOutput', 'output']) {
     if (options[name] !== undefined && (typeof options[name] !== 'string' || !options[name])) throw new Error(usage);
   }
-  const {locks, baseline, source, destination} = selectBaseline(options, {root, host, pin, dependencies});
+  const institution = readBuildInstitution(options.institutionProfile);
+  const {locks, baseline, source, destination} = selectBaseline(options, {root, host, pin, dependencies, institution});
   let attempt;
   try {
     const provenance = readBuildSource(root, {local: true});
@@ -138,11 +149,15 @@ export function buildWindowsQuick(options, dependencies = {}) {
     stage('extension-platform-tests', () => run(node, ['--test', ...extensionChecks], path.join(root, 'extensions/vscode')));
     stage('launcher-package-tests', () => run(node, ['--test', ...windowsLauncherChecks.map(name => `ide/code-oss/${name}`)], root));
     stage('overlay-verification', () => (dependencies.verify ?? verify)(source));
+    assertBuildInstitution(institution);
     attempt = fs.mkdtempSync(path.join(path.dirname(destination), `.${path.basename(destination)}.quick-attempt-`));
     const payload = path.join(attempt, path.basename(destination));
     const packaged = stage('windows-package-and-native-lifecycle-checks', () =>
-      (dependencies.packageWindows ?? packageWindows)({source, node, output:payload, archive:false}));
+      (dependencies.packageWindows ?? packageWindows)({source, node, output:payload, archive:false,
+        ...(institution ? {institutionProfile:institution.file} : {})}));
     const manifest = read(path.join(payload, 'windows-package.json'));
+    if (manifest.institutionProfileSha256 !== institution?.sha256) throw new Error('Windows package institution profile mismatch');
+    if (institution) stage('windows-institution-profile', () => verifyBuiltInstitution(path.join(payload, 'autograde'), institution));
     const wsl = stage('windows-wsl2-launcher-checks', () => verifyWslPackage(payload, manifest));
     // A reusable compiler baseline says nothing about the new Python runtime.
     stage('windows-packaged-local-python', () => {
@@ -166,7 +181,7 @@ export function buildWindowsQuick(options, dependencies = {}) {
     const report = {schema:'autograde-windows-quick-build-v1', status:'local-fast-build', buildMode:'local-fast',
       productionReady:false, sourceRevision:provenance.sourceRevision, sourceDirty:provenance.sourceDirty,
       host:{platform:host.platform, architecture:host.architecture, node:host.node}, baseline:publicBaseline,
-      extensionVersion:manifest.extensionVersion, checks:stages, wsl,
+      extensionVersion:manifest.extensionVersion, checks:stages, wsl, ...packageInstitution(institution),
       createdAt:new Date().toISOString(), acceptance:{institution:'not-tested', windowsLab:'not-tested', windowsWsl2:'not-tested'},
       packaging:options.archive ? 'folder-and-zip' : 'folder'};
     fs.writeFileSync(path.join(payload, 'quick-build.json'), `${JSON.stringify(report, null, 2)}\n`, {flag:'wx'});
@@ -178,6 +193,7 @@ export function buildWindowsQuick(options, dependencies = {}) {
       if (!archiveInfo.isFile() || archiveInfo.isSymbolicLink() || archiveInfo.nlink !== 1) throw new Error('Invalid quick-build archive');
       archiveHash = sha256(`${payload}.zip`);
     }
+    verifyBuiltInstitution(path.join(payload, 'autograde'), institution);
     // Nothing is published until all checks succeed. Failed attempts remain for diagnosis.
     if ([destination, `${destination}.zip`, `${destination}.zip.sha256`].some(file => exists(file))) throw new Error('Quick output changed before publication');
     if (options.archive) {

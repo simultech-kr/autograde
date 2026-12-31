@@ -1,0 +1,167 @@
+{
+  "synthetic": true,
+  "production_approved": false,
+  "web_class_passed": true,
+  "installation_accepted": false,
+  "physical_host_tested": false,
+  "edition": "standard",
+  "host": "Ubuntu 24.04.5 LTS x86-64 guest under QEMU TCG on Apple Silicon, kernel 6.8.0-163, Docker 29.1.3",
+  "method": "20 web seats. Ubuntu amd64 wheel and Next.js prepared offline in a separate Linux container, then served in guest. Guest-local Docker engine. Full installation and update acceptance excluded.",
+  "kit_sha256": "cc3ba1b2610683f7d2ca2ce958bf2c39ef78f28528d9a3f75c501422e7d987e4",
+  "wheel_sha256": "44795a0f9bf966ea51a697c80d6b0fcacb1213f1ba6b6bb82b623aa5e2319dbc",
+  "web_test_sha256": "97a092567b22c19b0ad1e051a38818c1e6cc1c96887d9ba8ff7203906a50d778",
+  "ubuntu_test_sha256": "aa0af4bde21ab2df1e8b460964672491f452d5a81969ffc5411204a0f646c592",
+  "original_harness_sha256": "d48dc351504b1aec9a879872e3aae7267a62aebbb18c95dd103025643832b37e",
+  "image_sha256": "4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+  "cpu": 4,
+  "ram_mib": 4352,
+  "workers": 8,
+  "limit": 4,
+  "cases_per_submission": 5,
+  "threshold_seconds": 360,
+  "reauthenticated": 20,
+  "earlier_trial": "HTTP 401 during final wave without renewal after first wave and guidance",
+  "web_capacity": {
+    "students": 20,
+    "workers": 8,
+    "submissions": 40,
+    "replays": 8,
+    "improved": 10,
+    "regressed": 10,
+    "verified_exports": 2,
+    "portal_results": 40,
+    "previous_verified": 20,
+    "verified_logouts": 20,
+    "practice_downloads": 20,
+    "web_submissions": 40,
+    "ide_claims": 0,
+    "cross_student_denials": 1,
+    "retries": {
+      "web_429": 0,
+      "web_busy": 1
+    },
+    "retry_stages": {
+      "login": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "practice": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "first": {
+        "web_429": 0,
+        "web_busy": 1
+      },
+      "final": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "export": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "logout": {
+        "web_429": 0,
+        "web_busy": 0
+      }
+    },
+    "setup_seconds": {
+      "p95": 5.181,
+      "max": 5.189
+    },
+    "first_receipt_seconds": {
+      "p95": 6.645,
+      "max": 12.707
+    },
+    "first_result_seconds": {
+      "p95": 311.562,
+      "max": 314.299
+    },
+    "final_receipt_seconds": {
+      "p95": 5.406,
+      "max": 6.418
+    },
+    "final_result_seconds": {
+      "p95": 317.67,
+      "max": 318.689
+    },
+    "practice_seconds": {
+      "p95": 16.355,
+      "max": 16.381
+    },
+    "first_visible_seconds": {
+      "p95": 322.551,
+      "max": 328.117
+    },
+    "final_visible_seconds": {
+      "p95": 324.515,
+      "max": 337.21
+    },
+    "restore": {
+      "verified_latest": 20,
+      "stale_denied": 1,
+      "other_student_denied": 1,
+      "restore_seconds": {
+        "p95": 2.337,
+        "max": 2.338
+      }
+    },
+    "guidance": {
+      "messages": 20,
+      "acknowledged": 20,
+      "retained": 20,
+      "other_student_denied": 1,
+      "stale_denied": 1,
+      "replay_verified": 1
+    }
+  },
+  "events": {
+    "warmup": {
+      "counts": {
+        "create": 20,
+        "start": 20,
+        "die": 20,
+        "destroy": 20
+      },
+      "max_parallel": 1,
+      "first_create_to_last_destroy": 133.13,
+      "mean_event_seconds": {
+        "create_to_start": 1.573,
+        "start_to_die": 3.377,
+        "die_to_destroy": 0.603
+      }
+    },
+    "first": {
+      "counts": {
+        "create": 100,
+        "start": 100,
+        "die": 100,
+        "destroy": 100
+      },
+      "max_parallel": 4,
+      "first_create_to_last_destroy": 314.13,
+      "mean_event_seconds": {
+        "create_to_start": 3.059,
+        "start_to_die": 6.117,
+        "die_to_destroy": 1.03
+      }
+    },
+    "final": {
+      "counts": {
+        "create": 100,
+        "start": 100,
+        "die": 100,
+        "destroy": 100
+      },
+      "max_parallel": 4,
+      "first_create_to_last_destroy": 318.99,
+      "mean_event_seconds": {
+        "create_to_start": 2.955,
+        "start_to_die": 6.244,
+        "die_to_destroy": 1.018
+      }
+    }
+  },
+  "containers_left": 0
+}

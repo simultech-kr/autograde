@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-6cWqMq3+ymYr3rCD/8FDz7YmCtHMOhxeoqCA08MLJl4='; script-src 'sha256-kG4NR92of8QY6Je62oQsi4nl5Arv4iZePENRiOFKdNU='">
+<title>실습실 점검표 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--ink:#152a41;--text:#425671;--line:#d6e1ec;--bg:#f5f7fa;--surface:#fff;--blue:#164fba;--note:#eef5ff;--good:#086a4d;--bad:#a43e10}
+@media(prefers-color-scheme:dark){:root{--ink:#f1f6ff;--text:#bfd1e8;--line:#40536d;--bg:#101b2a;--surface:#17263a;--blue:#9bc3ff;--note:#1e3552;--good:#81e4b7;--bad:#ffb991}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+main,header div{width:min(1100px,92%);margin:auto}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+header div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;font-size:.9rem;color:var(--text)}
+header b{font-size:1.1rem;color:var(--blue)}
+h1{font-size:clamp(1.55rem,3.4vw,2.1rem);margin:24px 0 0;letter-spacing:-.04em}
+h2{margin:0;font-size:1.14rem;line-height:1.4;letter-spacing:-.02em}
+p{color:var(--text);margin:6px 0 0}
+.layout{margin:22px 0 36px;display:grid;gap:24px;grid-template-columns:285px minmax(0,1fr);align-items:start}
+aside,ol{background:var(--surface);border:1px solid var(--line)}
+aside{position:sticky;top:12px;padding:20px}
+aside p,.help,summary{font-size:.91rem}
+label{display:block;font-weight:650}
+select,button{font:inherit;min-height:44px;background:var(--surface);color:var(--blue);padding:7px 14px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+select{width:100%;margin:6px 0 16px;color:var(--ink)}
+select:disabled,button:disabled{color:var(--text);cursor:default}
+button:not(:disabled):hover{background:var(--note);text-decoration:underline}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+progress{display:block;width:100%;height:10px;accent-color:var(--good);margin:9px 0}
+#status{font-weight:700;font-variant-numeric:tabular-nums;display:block}
+button[value=ok][aria-pressed=true]{background:var(--good);border-color:var(--good);color:var(--surface)}
+button[value=issue][aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+button[value=ok][aria-pressed=true]::before{content:'✓ '}
+button[value][aria-pressed=true]:hover{color:var(--surface)}
+#actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#resume{color:var(--surface);background:var(--blue);font-weight:650}
+#reset{font-size:.92rem;margin-top:12px}
+#reset button{margin:4px 5px 2px 0}
+ol{padding:0;list-style:none;counter-reset:step;margin:0}
+li{counter-increment:step;position:relative;padding:20px 20px 20px 68px;scroll-margin:24px;border-inline-start:4px solid transparent;break-inside:avoid}
+li+li{border-top:1px solid var(--line)}
+li::before{content:counter(step,decimal-leading-zero);font-weight:700;font-variant-numeric:tabular-nums;position:absolute;left:19px;top:19px;color:var(--text)}
+li[aria-current=step]{border-inline-start-color:var(--blue)}
+li[aria-current=step]::before{color:var(--blue)}
+.expect{font-size:.94rem;background:var(--note);padding:9px 12px;margin:12px 0;color:var(--ink)}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.result{font-size:.95rem;font-weight:650;color:var(--text);margin-right:auto}
+[data-mark=ok] .result,body[data-overall=ok] #status{color:var(--good)}
+[data-mark=issue] .result,body[data-overall=issue] #status,.help{color:var(--bad)}
+.help{margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:860px),(max-height:560px){.layout{grid-template-columns:minmax(0,1fr);gap:16px}aside{position:static}}
+@media(max-width:530px){li{padding:16px}li:before{left:16px;top:16px}h2{padding-left:36px}.result{width:100%}.controls button{flex:1;padding:7px 9px}aside{padding:16px}}
+@media print{
+ :root{color-scheme:light;--ink:black;--text:#222;--line:#bbb;--surface:white;--bg:white;--note:white;--blue:black}
+ main,header div{width:100%}body,aside p,.expect,.help,.result{font-size:10pt}h1{font-size:16pt;margin-top:10px}h2{font-size:11pt}
+ .layout{display:block;margin:8px 0}aside{position:static;padding:8px;margin-bottom:8px}
+ .controls button,#actions,#reset,progress,label,select,.screen{display:none!important}
+ li{padding:9px 10px 9px 44px}li:before{left:10px;top:9px}h2{padding:0}.expect,.controls,p{margin:3px 0;padding:0}
+}
+</style>
+</head>
+<body>
+<header><div><b>Autograde</b><span>교수자 · 실습실 담당자용</span></div></header>
+<main>
+<h1>Mac 실습실 수업 전 점검</h1>
+<p>Mac IDE 0.5.42 · 포털 검토판 119301c96a60</p>
+<p>같은 Mac에서 모의 학생 A와 B가 차례로 사용합니다. 운영 분반에서는 진행하지 마세요.</p>
+<div class="layout">
+<aside>
+<noscript>인쇄하여 수기로 확인하세요. 화면에서 표시하려면 JavaScript를 켜세요.</noscript>
+<div id="panel" hidden>
+<label for="edition">설치한 포털</label>
+<select id="edition" autocomplete="off"><option value="">판을 선택하세요</option><option>일반판</option><option>Google 연동판</option></select>
+<div role="status" aria-live="polite" aria-atomic="true"><strong id="status"></strong><p id="hint"></p></div>
+<progress id="progress" aria-label="확인한 단계"></progress>
+<div id="actions"><button id="resume">점검 시작</button><button id="print">인쇄</button><button id="clear">초기화</button></div>
+<div id="reset" hidden><strong>현재 표시를 모두 지울까요?</strong><p>인쇄하지 않은 기록도 사라집니다.</p><button id="cancel">취소</button><button id="confirm">표시 지우기</button></div>
+</div>
+<p class="screen">직접 시험한 뒤 결과를 표시하세요. 문제를 표시하면 그 이후 단계는 다시 확인해야 합니다. 서버에 연결하지 않습니다. 닫거나 새로고침하면 표시가 사라집니다.</p>
+<p>현장 확인용입니다. 실제 Google 로그인과 운영 배포 승인은 별도로 확인하세요.</p>
+</aside>
+<ol aria-label="실습 점검 순서">
+<li><h2>시험 환경 확인</h2>
+<p>실습실 Mac에 승인된 앱과 점검 도구를 준비합니다. 교수자 계정으로 시험 분반을 열고 모의 계정 두 명만 수강할 수 있도록 합니다.</p>
+<p class="expect">앱 점검 도구에서 3/3 정상, 학습 홈에 시험용 포털과 채점 API 주소가 표시됩니다.</p>
+<p class="help" hidden>앱 판과 배포 파일을 확인하세요. 두 주소는 서버 담당자와 대조하세요. 3/3은 로컬 점검 결과입니다.</p></li>
+<li><h2>기본 과제 공개</h2>
+<p>새 과제 만들기에서 ‘두 정수의 합’을 선택합니다. ‘두 좌석으로 수업 점검하기’를 펼쳐 정답과 오답 원본을 교수자 PC에만 준비하고, 그대로 검증·공개합니다.</p>
+<p class="expect">수업 개요 → 수업 현황판 열기에서 전체 제출 0명 / 2명, 미제출 2명입니다.</p>
+<p class="help" hidden>분반 이름과 수강 활성화 상태를 확인하세요. 접수 기록이 있다면 새 시험 과제로 다시 시작하세요.</p></li>
+<li><h2>A의 과제 수령</h2>
+<p>A가 포털에서 해당 과제의 수령 코드를 발급해 IDE 학습 홈에 입력합니다. 자동 확인을 켜고 마지막 확인 시각을 확인합니다.</p>
+<p class="expect">main.py가 열리고, 다음 갱신 때 IDE 수락 1명, 전체 제출 0명입니다.</p>
+<p class="help" hidden>과제와 서버 주소, 수령 기간을 확인하세요. 만료된 코드는 새로 발급하세요. 서버 시각이 멈추면 ‘지금 확인’을 누르세요.</p></li>
+<li><h2>A의 첫 제출과 재제출</h2>
+<p>교수자가 정답 원본을 입력해 공식 제출합니다. 결과가 공개되면 오답 원본으로 바꾸고 다시 제출합니다. 각각 새 접수번호가 생긴 뒤 점수를 확인하세요.</p>
+<p class="expect">100점 → 60점, 이전 최고 100점입니다. 전체 제출 1명, 재제출 1명, 최신 결과 공개 1명입니다.</p>
+<p class="help" hidden>대기 중이라면 다시 제출하지 말고 먼저 채점 작업자와 공개 상태를 확인하세요. 완료 후 포털과 IDE에서 같은 접수의 점수를 비교하세요.</p></li>
+<li><h2>0점과 미제출 구분</h2>
+<p>A의 마지막 출력문만 <code>print(0)</code>으로 바꿔 다시 제출합니다. 화면 공유를 끈 상태에서 미제출 명단을 확인합니다.</p>
+<p class="expect">A의 이번 점수 0점과 이전 최고 100점이 보입니다. 미제출 명단에는 B만 있습니다.</p>
+<p class="help" hidden>예제의 채점 규칙을 변경하지 않았는지 확인하세요. A가 미제출로 표시되면 공식 접수 내역과 선택한 분반을 대조하세요.</p></li>
+<li><h2>같은 자리에서 B로 교대</h2>
+<p>A가 ‘공용 실습 종료 · 저장 확인’으로 IDE를 완전히 종료하고 웹에서도 로그아웃합니다. B가 자기 계정으로 로그인해 새 코드로 같은 과제를 받습니다.</p>
+<p class="expect">B에게 초기 파일이 열립니다. A의 파일·접수 이력·점수는 보이지 않습니다. IDE 수락 2명, 전체 제출 1명입니다.</p>
+<p class="help" hidden>다른 학생의 정보가 보이면 즉시 해당 좌석 사용을 중단하세요. 학번이나 코드를 화면에 띄우지 말고 담당자에게 정리 상태 확인을 요청하세요.</p></li>
+<li><h2>B의 제출과 실습 종료</h2>
+<p>교수자가 정답 원본으로 B의 첫 답안을 제출합니다. 결과를 확인하고 A와 같은 순서로 IDE와 웹을 종료합니다.</p>
+<p class="expect">B는 100점이고 이전 최고점이 없습니다. 현황판은 전체 제출 2명 / 2명, 재제출 1명, 최신 결과 공개 2명입니다. 다음 실행에 이전 학생의 파일이 남지 않습니다.</p>
+<p class="help" hidden>이전 최고점이 보이거나 파일이 남아 있다면 좌석을 사용하지 마세요. 시험용 계정과 공용 실습 실행기를 확인하세요.</p></li>
+</ol></div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const rows = Array.from(document.querySelectorAll('ol > li'));
+  const edition = byId('edition');
+  const reset = byId('reset');
+  const resume = byId('resume');
+  const outcome = byId('status');
+  const progress = byId('progress');
+  const titles = rows.map(row => row.querySelector('h2').textContent);
+  const marks = rows.map(() => '');
+  const labels = {ok:'확인 완료',issue:'확인 필요','':'미확인'};
+  const focusStep = i => {
+    const heading = rows[i].querySelector('h2');
+    heading.focus({preventScroll:true});
+    rows[i].scrollIntoView({block:'start'});
+  };
+  function render() {
+    const issue = marks.indexOf('issue');
+    const count = marks.filter(m => m==='ok').length;
+    const done = count===rows.length;
+    const chosen = !!edition.value;
+    progress.max = rows.length;
+    progress.value = count;
+    edition.disabled = marks.some(Boolean);
+    const overall = issue>=0?'issue':done?'ok':'';
+    document.body.dataset.overall = overall;
+    outcome.textContent = (chosen ? edition.value + ' · ' : '') + count + ' / ' + rows.length + ' 확인';
+    byId('hint').textContent = !chosen ? '시험할 포털을 선택하세요.' :
+      done ? '직접 확인을 마쳤습니다. 필요한 경우 이 결과를 인쇄하세요.' :
+      (issue>=0?'점검 중단 · ':'다음 확인 · ') + (count+1) + '. ' + titles[count];
+    resume.disabled = !chosen || done;
+    resume.textContent = done?'확인 완료':issue>=0?'문제 확인':count?'이어서 확인':'점검 시작';
+    byId('print').disabled = !chosen;
+    byId('clear').disabled = !chosen;
+    rows.forEach((row,i) => {
+      const mark = marks[i];
+      if (chosen && i===count) row.setAttribute('aria-current','step');
+      else row.removeAttribute('aria-current');
+      row.dataset.mark=mark;
+      row.querySelector('.result').textContent = labels[mark];
+      row.querySelector('.help').hidden = mark!=='issue';
+      row.querySelectorAll('button').forEach(button => {
+        button.disabled = !chosen || i>count;
+        button.setAttribute('aria-pressed', String(button.value===mark));
+      });
+    });
+  }
+  rows.forEach((row,i) => {
+    row.querySelector('h2').tabIndex=-1;
+    const group = document.createElement('div');
+    group.className='controls';
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label',titles[i]);
+    const result = document.createElement('span');
+    result.className='result';
+    group.append(result);
+    for (const mark of ['ok','issue']) {
+      const button = document.createElement('button');
+      button.textContent = mark==='ok'?'정상':'문제 있음';
+      button.value = mark;
+      button.addEventListener('click', () => {
+        if (!edition.value || marks.slice(0,i).some(v=>v!=='ok') || marks[i]===mark) return;
+        marks[i]=mark;
+        marks.fill('',i+1);
+        reset.hidden = true;
+        render();
+        if (mark==='ok' && i+1<rows.length) focusStep(i+1);
+        else if (mark==='issue') focusStep(i);
+        else byId('print').focus();
+      });
+      group.append(button);
+    }
+    row.append(group);
+  });
+  function clear() {
+    marks.fill('');
+    edition.value='';
+    reset.hidden=true;
+    render();
+  }
+  edition.addEventListener('change', () => {
+    marks.fill('');
+    reset.hidden=true;
+    render();
+  });
+  resume.addEventListener('click',()=>focusStep(marks.findIndex(v=>v!=='ok')));
+  byId('print').addEventListener('click',()=>window.print());
+  byId('clear').addEventListener('click',()=>{reset.hidden=false;byId('cancel').focus()});
+  byId('cancel').addEventListener('click',()=>{reset.hidden=true;byId('clear').focus()});
+  byId('confirm').addEventListener('click',()=>{clear();edition.focus()});
+  window.addEventListener('pageshow',e=>{if(e.persisted)clear()});
+  byId('panel').hidden=false;
+  clear();
+})();
+</script>
+</body></html>

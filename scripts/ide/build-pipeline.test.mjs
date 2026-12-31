@@ -37,6 +37,29 @@ function editReport(input, target, change) {
   change(report); fs.writeFileSync(file, JSON.stringify(report));
 }
 
+test('candidate publication requires one explicitly verified institution across every payload', t => {
+  const input = fixture(t, false);
+  const institutionProfileSha256 = '1'.repeat(64);
+  const required = {...expected, institutionProfileSha256};
+  assert.throws(() => verifyReports(input, required), /Institution/);
+  for (const [target, kinds] of Object.entries({'windows-x64':['windows'], 'linux-x64':['linux', 'wsl'], 'macos-arm64':['macos']})) {
+    editReport(input, target, report => {
+      report.institutionProfileSha256 = institutionProfileSha256;
+      report.checks.push(...['institution-profile', ...kinds.map(name => name + '-institution-profile')].map(name => ({name, result: 'passed'})));
+    });
+  }
+  assert.equal(verifyReports(input, required).length, 3);
+  assert.throws(() => verifyReports(input, expected), /Institution/);
+  assert.throws(() => verifyReports(input, {...expected, institutionProfileSha256:'0'.repeat(64)}), /Institution/);
+  editReport(input, 'linux-x64', report => report.checks.pop());
+  assert.throws(() => verifyReports(input, required), /Institution/);
+  editReport(input, 'linux-x64', report => {
+    report.checks.push({name:'wsl-institution-profile', result:'passed'});
+    report.institutionProfileSha256 = '2'.repeat(64);
+  });
+  assert.throws(() => verifyReports(input, required), /Institution/);
+});
+
 test('native host checks reject wrong architecture, OS or Node', () => {
   assert.doesNotThrow(() => assertBuildHost('macos-arm64', expected.upstream, { platform: 'darwin', arch: 'arm64', versions: { node: '26.13.0' } }));
   assert.throws(() => assertBuildHost('linux-x64', expected.upstream, { platform: 'darwin', arch: 'x64', versions: { node: '24.18.0' } }), /native operating system/);

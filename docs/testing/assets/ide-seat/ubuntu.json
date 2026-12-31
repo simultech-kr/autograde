@@ -1,0 +1,72 @@
+{
+  "scope": "Local isolated QA, synthetic empty workspace, two sequential starts on same OS account, no server or external network",
+  "deployment_ready": false,
+  "host": "Apple Silicon Mac, Docker linux/amd64",
+  "guest": "Ubuntu 24.04.5 LTS, Xvfb, uid 1000, no-new-privileges, --network=none",
+  "ubuntu_image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+  "container_only_qa_profile_sha256": "c4d19653bc03add5a4ad1943032a551d0f35c3aab86228a071e9f7a8afa15f30",
+  "default_docker_policy": "sandbox_unavailable",
+  "runtime": "Native runtime and renderer from internal Linux x64 0.5.34, working tree launcher and recompiled extension 0.5.38",
+  "base_sha256": "2925a9f34b694569d91d830ca6c6a6bb418f3c86aa375586ec93df586ad2258a",
+  "temporary_archive_sha256": "bba75ea550204bf876bbf3797c062bbb73d35f189a5538fbcb6f3237fa112a0d",
+  "checked_files_sha256": {
+    "ide/code-oss/linux-launcher.mjs": "fbc73a7965a75a2bf606450ec9ddc5c00bcb60a19c179adac3d1b1f0dbe2e3fc",
+    "ide/code-oss/shared-session.mjs": "dcbf2257b68dde362ed51c3f2eb3bd7d89f0a27f3cb85a9380ef22042c890b0a",
+    "scripts/ide/check-linux-workbench-container.py": "97f8e0bba82ce6365b1c8e7adaa838552e76782f9f2f7993a075d9226efbb567",
+    "scripts/ide/check-linux-shared-rotation.mjs": "242d703d8ab86182fa4c5d660ac09d086cf6c7fcd3beb266edd7f0305a5f4ed0",
+    "extensions/vscode/out/auth.js": "729b5e056339bc16a777b83f2a6dc0cb78a7de6b14d5c9e2eeef449d975fa93e",
+    "extensions/vscode/out/extension.js": "20e9df386112232c1f53a786bb1984f301137579cb7af612c443b763d533f8de"
+  },
+  "workbench": [
+    {
+      "event": "workbench-ready",
+      "version": "0.5.38",
+      "gui": "x11",
+      "sandbox": "user-namespace",
+      "title": "workspace - Autograde IDE"
+    },
+    {
+      "event": "session-cleaned"
+    }
+  ],
+  "rotation": [
+    {
+      "event": "seat-ready",
+      "seat": 1,
+      "version": "0.5.38",
+      "gui": "x11",
+      "sandbox": "user-namespace",
+      "terminal": true
+    },
+    {
+      "event": "session-cleaned",
+      "seat": 1
+    },
+    {
+      "event": "seat-ready",
+      "seat": 2,
+      "version": "0.5.38",
+      "gui": "x11",
+      "sandbox": "user-namespace",
+      "terminal": true
+    },
+    {
+      "event": "session-cleaned",
+      "seat": 2
+    },
+    {
+      "event": "rotation-verified",
+      "seats": 2,
+      "lateHistoryWrite": "rejected",
+      "outsideFile": "preserved"
+    }
+  ],
+  "limitations": [
+    "Requires designated QA namespace profile on this Docker configuration",
+    "X11 on Docker does not test physical Ubuntu, Wayland or Windows",
+    "Checks --use-inmemory-secretstorage launch argument, not OS keyring contents",
+    "Uses QA start callback with loopback-only workbench inspector and synthetic shell, not icon launch",
+    "External file is a synthetic marker, not an end-to-end export"
+  ],
+  "repeat_matches": true
+}

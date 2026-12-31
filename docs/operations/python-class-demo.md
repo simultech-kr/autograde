@@ -282,7 +282,7 @@ docker build -t autograde-fixed-stdio:demo runtime/fixed-stdio
 docker image inspect autograde-fixed-stdio:demo --format '{{json .RepoDigests}}'
 ```
 
-마지막 출력에서 검토한 이미지의 **전체 저장소 이름과 64자리 SHA-256 다이제스트**를 한 줄로 저장한다. 예시의 대괄호나 따옴표는 넣지 않는다. Docker Hub의 단일 이름은 앞에 `docker.io/library/`를 붙인다. 비어 있으면 [이미지 준비 절차](isolated-instructor-authoring.md)를 따른다. 태그만 넣거나 이미지 ID로 대체하면 실행되지 않는다.
+마지막 출력에서 검토한 이미지의 **전체 저장소 이름과 64자리 SHA-256 다이제스트**를 한 줄로 저장한다. 예시의 대괄호나 따옴표는 넣지 않는다. 현재 소스의 시연 도구는 Docker가 표시한 `autograde-fixed-stdio@sha256:…`도 받는다. 이전 설치본과 Podman에서는 아래와 같이 전체 경로를 사용한다. 비어 있으면 [이미지 준비 절차](isolated-instructor-authoring.md)를 따른다. 태그만 넣거나 이미지 ID로 대체하면 실행되지 않는다.
 
 ```sh
 printf '%s\n' 'docker.io/library/autograde-fixed-stdio@sha256:<실제 64자리 값>' > build/python-class-demo/image.txt

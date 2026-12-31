@@ -1,0 +1,55 @@
+{
+  "files": [
+    {
+      "bytes": 13784694,
+      "delivery": "Autograde-Python-R10.49.9/room/Autograde-Field-R10.49.9.zip",
+      "files_verified": 32,
+      "folder": "build/python-professor-check/amd64-proof/field9/final/tls-final/test_current_field_check0/Autograde-Field-R10.49.9.zip",
+      "sha256": "baf33e2e2512e24d838f8253ce8db23340ff8d74ea0dc161cd8db5b17822f0a8",
+      "status": "removed"
+    },
+    {
+      "bytes": 13792654,
+      "delivery": "Autograde-Python-R10.49.10/room/Autograde-Field-R10.49.10.zip",
+      "files_verified": 37,
+      "folder": "build/python-professor-check/ready-lesson/field/tls/test_current_field_check0/Autograde-Field-R10.49.10.zip",
+      "sha256": "be5925f9f215389406fce7845dcf06d91e647ff48e72db1f7f046db824f278ee",
+      "status": "removed"
+    },
+    {
+      "bytes": 13792654,
+      "delivery": "Autograde-Python-R10.49.10/room/Autograde-Field-R10.49.10.zip",
+      "files_verified": 37,
+      "folder": "build/python-professor-check/ready-lesson/field2/tls/test_current_field_check0/Autograde-Field-R10.49.10.zip",
+      "sha256": "be5925f9f215389406fce7845dcf06d91e647ff48e72db1f7f046db824f278ee",
+      "status": "removed"
+    },
+    {
+      "bytes": 13792662,
+      "delivery": "Autograde-Python-R10.49.11/room/Autograde-Field-R10.49.11.zip",
+      "files_verified": 38,
+      "folder": "build/python-professor-check/outage/delivery/field2/tls/test_current_field_check0/Autograde-Field-R10.49.11.zip",
+      "sha256": "99811055d6694dba3eb987bb2f571c0ba48e0700e330e7c62d51714a6040b35d",
+      "status": "removed"
+    },
+    {
+      "bytes": 33554433,
+      "folder": "build/python-professor-check/transfer35/tests0/test_large_zip_authenticates_e0/Autograde-Institution-Evaluation-R10.10.zip",
+      "generated_by": "tests/unit/test_institution_handoff.py::test_large_zip_authenticates_every_slice_and_the_trailing_byte",
+      "sha256": "3bcaa64e812144951794cff33f45b766c75b5076e1fece9107586b3c4cc99866",
+      "status": "removed"
+    },
+    {
+      "bytes": 33554433,
+      "folder": "build/python-professor-check/transfer35/tests1/test_large_zip_authenticates_e0/Autograde-Institution-Evaluation-R10.10.zip",
+      "generated_by": "tests/unit/test_institution_handoff.py::test_large_zip_authenticates_every_slice_and_the_trailing_byte",
+      "sha256": "3bcaa64e812144951794cff33f45b766c75b5076e1fece9107586b3c4cc99866",
+      "status": "removed"
+    }
+  ],
+  "logical_file_bytes": 122271530,
+  "observed_free_after": 398344151040,
+  "observed_free_before": 398223691776,
+  "production_approved": false,
+  "synthetic": true
+}

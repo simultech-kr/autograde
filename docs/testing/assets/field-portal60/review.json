@@ -1,0 +1,92 @@
+{
+  "chrome": "159.0.8154.113",
+  "viewports": [
+    {
+      "mode": "light",
+      "width": 320,
+      "overflow": 0
+    },
+    {
+      "mode": "light",
+      "width": 375,
+      "overflow": 0
+    },
+    {
+      "mode": "light",
+      "width": 680,
+      "overflow": 0
+    },
+    {
+      "mode": "light",
+      "width": 681,
+      "overflow": 0
+    },
+    {
+      "mode": "light",
+      "width": 768,
+      "overflow": 0
+    },
+    {
+      "mode": "light",
+      "width": 790,
+      "overflow": 0
+    },
+    {
+      "mode": "light",
+      "width": 791,
+      "overflow": 0
+    },
+    {
+      "mode": "light",
+      "width": 1366,
+      "overflow": 0
+    },
+    {
+      "mode": "dark",
+      "width": 320,
+      "overflow": 0
+    },
+    {
+      "mode": "dark",
+      "width": 375,
+      "overflow": 0
+    },
+    {
+      "mode": "dark",
+      "width": 680,
+      "overflow": 0
+    },
+    {
+      "mode": "dark",
+      "width": 681,
+      "overflow": 0
+    },
+    {
+      "mode": "dark",
+      "width": 768,
+      "overflow": 0
+    },
+    {
+      "mode": "dark",
+      "width": 790,
+      "overflow": 0
+    },
+    {
+      "mode": "dark",
+      "width": 791,
+      "overflow": 0
+    },
+    {
+      "mode": "dark",
+      "width": 1366,
+      "overflow": 0
+    }
+  ],
+  "local": true,
+  "links": 16,
+  "relativeFiles": 14,
+  "openedJsonAndImages": 13,
+  "keyboardToggle": true,
+  "imagesLoaded": 2,
+  "externalRequests": 0
+}

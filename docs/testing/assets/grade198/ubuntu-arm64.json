@@ -1,0 +1,84 @@
+{
+  "container_trial": true,
+  "isolated_guest": true,
+  "production_approved": false,
+  "profiles": {
+    "google": {
+      "artifacts": {
+        "Autograde-Portal-Maintenance-3405e7cc80d5.zip": "fb9df992246e6ea84db2b416ed557971bea65788d6440739a9fdf82b60e9b62a",
+        "Autograde-Portal-google.zip": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+        "Guide-google-ubuntu-arm64.html": "fb3d79629231d50b10282cb575c8bee5da46d25c8c1575858ade9d6103d1640d",
+        "Portal-Offline-google-ubuntu-arm64.pyz": "5446116d7f8d6efd7b1908430aea2f1d799ea73f6668d742a6b9b6441143248d"
+      },
+      "cpu": "aarch64",
+      "edition": "google",
+      "existing_result_preserved": true,
+      "installed": false,
+      "kit_verified": true,
+      "manifest_sha256": "71128edd9972541e0ee99c6ffc018c13866a5f9b2d0178a31eb58db96e6f2094",
+      "offline_manifest_sha256": "749a84e1ed67dfd559e95cc4f7f3504063b880abb1760c32454aa1f8ab075dd2",
+      "ok": true,
+      "order_unchanged": true,
+      "prepared_files": 504,
+      "private_permissions": true,
+      "production_approved": false,
+      "python": "3.12.3",
+      "redistribution_approved": false,
+      "refused": [
+        "target",
+        "delivery",
+        "publisher",
+        "offline_signature",
+        "kit",
+        "guide",
+        "location"
+      ],
+      "service_started": false,
+      "sums_sha256": "18e4f45dfbd318f7459c7dba196ba25fde46e76159c4558f3ec41597e2445f81",
+      "target": "ubuntu-arm64",
+      "tool_sha256": "c39b42f5a4b51bd5905135805fd87fa8c38357a25cac5ceb51f48396c5c3370f",
+      "verified_signatures": 2
+    },
+    "standard": {
+      "artifacts": {
+        "Autograde-Portal-Maintenance-3405e7cc80d5.zip": "fb9df992246e6ea84db2b416ed557971bea65788d6440739a9fdf82b60e9b62a",
+        "Autograde-Portal-standard.zip": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+        "Guide-standard-ubuntu-arm64.html": "9a45f2916aace165e9692959a38f382fdd2be9c564fe9755868e0d60806dea49",
+        "Portal-Offline-standard-ubuntu-arm64.pyz": "c20b72ff2cb5b47de6e2ee6e62e7806b5806a6330efece5d794c2a747c3ea87b"
+      },
+      "cpu": "aarch64",
+      "edition": "standard",
+      "existing_result_preserved": true,
+      "installed": false,
+      "kit_verified": true,
+      "manifest_sha256": "71128edd9972541e0ee99c6ffc018c13866a5f9b2d0178a31eb58db96e6f2094",
+      "offline_manifest_sha256": "749a84e1ed67dfd559e95cc4f7f3504063b880abb1760c32454aa1f8ab075dd2",
+      "ok": true,
+      "order_unchanged": true,
+      "prepared_files": 503,
+      "private_permissions": true,
+      "production_approved": false,
+      "python": "3.12.3",
+      "redistribution_approved": false,
+      "refused": [
+        "target",
+        "delivery",
+        "publisher",
+        "offline_signature",
+        "kit",
+        "guide",
+        "location"
+      ],
+      "service_started": false,
+      "sums_sha256": "614eb2b26d4af03b8730c3a7755c6ebce4af5314fd79046e3b1faff876b67a62",
+      "target": "ubuntu-arm64",
+      "tool_sha256": "c39b42f5a4b51bd5905135805fd87fa8c38357a25cac5ceb51f48396c5c3370f",
+      "verified_signatures": 2
+    }
+  },
+  "release": "3405e7cc80d5",
+  "synthetic_signer": true,
+  "target": "ubuntu-arm64",
+  "temporary_image_removed": true,
+  "temporary_removed": true
+}

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-S/2f8PhDlBXNIzD9MRWpQMTgZ/aFO3dK1EZkffmtXA0='">
+<title>Windows 실습실 준비 · Autograde IDE</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#fff;--ink:#12253c;--text:#3b5068;--line:#d5dfea;--blue:#1456b8;--soft:#eef5ff;--row:#f5f8fb}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--bg:#101b2b;--ink:#eff5ff;--text:#bfcee1;--line:#344b67;--blue:#9cc6ff;--soft:#183458;--row:#19293e}
+}
+html{scroll-padding-top:4.25rem}
+body{margin:0;color:var(--ink);background:var(--bg);font:1rem/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{width:min(92%,65rem);margin-inline:auto}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+h1,h2,h3{line-height:1.35;letter-spacing:-.035em}
+h1{font-size:clamp(1.75rem,4vw,2.7rem)}
+h2{font-size:clamp(1.3rem,2.5vw,1.6rem)}
+h3{font-size:1.12rem}
+p,dd,footer{color:var(--text)}
+p{margin-top:.42rem}
+b,strong,dt{color:var(--ink);font-weight:670}
+code,kbd{font:.93em/1.55 ui-monospace,"SFMono-Regular",Consolas,monospace;word-break:normal;color:var(--ink)}
+kbd{white-space:nowrap;background:var(--row);border:1px solid var(--line);border-radius:4px;padding:.1em .4em}
+a{color:var(--blue);font-weight:640;text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:3px}
+.brand,nav .wrap,footer .wrap{display:flex;align-items:center;flex-wrap:wrap}
+.brand{gap:.4rem .65rem;padding-block:1.2rem 0;font-size:1.1rem;letter-spacing:-.02em}
+.brand svg{width:1.75rem;height:1.75rem;color:var(--blue)}
+.version{color:var(--text);font-size:.88rem;letter-spacing:0}
+.intro{padding-block:1.8rem 1.25rem}
+.intro p{font-size:1.03rem}
+nav{position:sticky;top:0;z-index:1;background:var(--bg);border-block:1px solid var(--line)}
+nav .wrap{gap:0 1.7rem}
+nav a{display:flex;align-items:center;justify-content:center;min-height:3.3rem;color:var(--text);text-decoration:none;box-shadow:inset 0 -3px transparent}
+nav a:hover,nav a:focus-visible,body:not(:has(main section:target)) nav a[href="#setup"],body:has(#setup:target) nav a[href="#setup"],body:has(#install:target) nav a[href="#install"],body:has(#inspect:target) nav a[href="#inspect"],body:has(#turnover:target) nav a[href="#turnover"]{color:var(--blue);box-shadow:inset 0 -3px currentColor}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:1.5rem 3rem;padding-block:2.5rem}
+section+section{border-top:1px solid var(--line)}
+.role{font-size:.9rem;font-weight:680;color:var(--blue);margin:0 0 .25rem}
+.lead p:last-child{font-size:.94rem}
+ol{list-style:none;counter-reset:step;padding:0}
+li{position:relative;counter-increment:step;padding-left:2.5rem}
+li::before{content:counter(step,decimal-leading-zero);font:650 .96rem/1.5 ui-monospace,monospace;color:var(--blue);position:absolute;left:0;top:0}
+li+li{margin-top:1.55rem}
+.note{border-left:3px solid var(--blue);padding:.75rem 1rem;background:var(--soft);margin-top:.85rem;font-size:.95rem}
+dl{margin-block:.75rem;background:var(--row);padding-inline:1rem}
+dl div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);align-items:baseline;gap:.75rem;padding:.65rem 0}
+dl div+div{border-top:1px solid var(--line)}
+dt{font-size:.92rem}
+footer{border-top:1px solid var(--line);font-size:.93rem}
+footer .wrap{gap:.5rem 1rem;justify-content:space-between;padding-block:1.1rem 2rem}
+footer a{display:inline-flex;align-items:center;min-height:2.75rem}
+pre{margin:.7rem 0 .55rem;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--row);border-inline-start:3px solid var(--line);padding:.75rem 1rem;font:1rem/1.55 ui-monospace,Consolas,monospace}
+pre code{font-size:.9em}
+.item{margin-top:1.6rem}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:1.45rem;border-block-end:1px solid var(--line);padding-bottom:1rem}
+.routes div{display:flex;flex-direction:column;align-items:start}
+.routes p{flex:1;margin-bottom:.3rem}
+.routes a{display:inline-flex;gap:.5rem;align-items:center;min-height:2.75rem}
+@media(max-width:51rem){
+ section{display:block;padding-block:1.75rem}
+ .lead{margin-bottom:1.45rem}
+ .lead p:last-child{margin-top:.25rem}
+ nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}
+ nav a{font-size:.95rem;text-align:center}
+}
+@media(max-width:32rem){
+ .wrap{width:90%}
+ .intro{padding-block:1.15rem}
+ .routes{grid-template-columns:1fr;gap:.9rem}
+ pre{padding:.6rem .7rem}
+ nav .wrap{width:95%}
+ nav a{font-size:.84rem;letter-spacing:-.03em}
+ li{padding-left:1.85rem}
+ li::before{font-size:.88rem;top:.1rem}
+ dl{padding-inline:.75rem}
+ dl div{display:block}
+ dd{font-size:.93rem}
+ .note{padding:.65rem .75rem}
+}
+@media(max-width:19rem),(max-height:25rem){
+ nav{position:static}
+ html{scroll-padding-top:.75rem}
+}
+@media(forced-colors:active){
+ nav a{text-decoration:underline}
+ .note{border:1px solid CanvasText}
+}
+@media print{
+ :root{--bg:#fff;--ink:#101825;--text:#253446;--line:#acb6c2;--blue:#134785;--soft:#fff;--row:#fff}
+ body{font-size:10pt;line-height:1.48}
+ .wrap{width:100%}
+ nav,footer,.routes a{display:none}
+ .brand{padding-top:0}
+ .routes{grid-template-columns:1fr 1fr;gap:1.5rem}
+ .item{margin-top:10pt}
+ h2,h3,pre{break-after:avoid}
+ #install,#inspect,#turnover{break-before:page;border-top:0}
+ pre{border:1px solid var(--line);font-size:10pt;padding:5pt 8pt;margin:5pt 0}
+ pre code{line-height:1.36}
+ p{margin-top:4pt}
+ .note{font-size:10pt; margin-top:6pt}
+ .lead p:last-child{font-size:10pt}
+ .intro,section{padding-block:12pt}
+ h1{font-size:18pt}
+ section{display:block;padding-block:0}
+ .lead{margin-bottom:10pt;break-after:avoid}
+ li{break-inside:avoid}
+ li+li{margin-top:10pt}
+}
+</style>
+</head>
+<body id="top">
+<header class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 23 12 4h4l4 8M8 17h6M16 21l3 3 7-9"/>
+    </svg>
+    <strong>Autograde IDE</strong><span class="version">내장 확장 0.5.40</span>
+  </div>
+  <div class="intro">
+    <h1>Windows 실습실 준비</h1>
+    <p>전산 담당자용 · x64 · 서명 전 기관 내부 시험판</p>
+  </div>
+</header>
+<nav aria-label="실습실 준비 안내">
+  <div class="wrap">
+    <a href="#setup">준비</a>
+    <a href="#install">WSL2 IDE</a>
+    <a href="#inspect">좌석 점검</a>
+    <a href="#turnover">교대 시험</a>
+  </div>
+</nav>
+<main class="wrap">
+  <section id="setup" aria-labelledby="setup-title" tabindex="-1">
+    <div class="lead">
+      <p class="role">01 · 설치 전</p>
+      <h2 id="setup-title">실습 환경 선택</h2>
+      <p>Windows용 점검 도구와 WSL2용 Linux IDE를 담았습니다. 기관 승인을 받은 빈 좌석과 모의 계정만 사용하세요.</p>
+    </div>
+    <div>
+      <div class="routes">
+        <div>
+          <h3>WSL2에서 실습</h3>
+          <p>Linux IDE와 Windows 바로가기 설치기를 함께 제공합니다. Node.js와 Python 3.12가 내장되어 있습니다.</p>
+          <a href="#install">WSL2 설치 순서 <span aria-hidden="true">↓</span></a>
+        </div>
+        <div>
+          <h3>Windows에서 직접 실습</h3>
+          <p>Windows 네이티브 IDE는 이 폴더에 없습니다. 같은 버전의 별도 Windows 빌드를 먼저 설치하세요.</p>
+          <a href="#inspect">설치된 IDE 점검 <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="item">
+        <h3>기관의 수업 서버 확인</h3>
+        <p>아래 두 기본 주소를 학교가 승인한 경우에만 이 설치본을 사용하세요.</p>
+        <dl>
+          <div><dt>학생 포털</dt><dd><code>https://ai.cbchoi.info:20010</code></dd></div>
+          <div><dt>채점 API</dt><dd><code>https://ai.cbchoi.info:20000</code></dd></div>
+        </dl>
+        <p>기관 주소가 다르면 빌드 담당자에게 같은 소스와 동일한 <code>--institution-profile</code>로 만든 Windows와 Linux 설치본을 요청하세요. WSL2에는 해당 Windows 빌드의 <code>wsl</code> 실행기와 Linux 빌드의 WSL2용 파일을 함께 사용합니다. 기본 실행기와 섞거나 개별 설정 파일을 수정하지 마세요.</p>
+      </div>
+      <div class="item">
+        <h3>압축을 풀기 전 파일 대조</h3>
+        <p>전달 폴더에서 PowerShell을 열어 각 파일의 SHA-256을 확인합니다. 담당자가 별도 경로로 전달한 지문과 대조하세요. 같은 폴더의 <code>SHA256SUMS</code>만으로는 배포자를 확인할 수 없습니다.</p>
+        <pre><code>Get-ChildItem -File | Get-FileHash -Algorithm SHA256 | Format-List Path,Hash</code></pre>
+        <p class="note"><strong>지문이 다르거나 확인할 수 없으면 중단하세요.</strong> 보안 정책이 설치나 실행을 차단하면 담당자의 승인을 기다리세요.</p>
+      </div>
+    </div>
+  </section>
+  <section id="install" aria-labelledby="install-title" tabindex="-1">
+    <div class="lead">
+      <p class="role">02 · WSL2 전용</p>
+      <h2 id="install-title">Linux IDE와 바로가기</h2>
+      <p>WSL2와 WSLg가 이미 구성된 Windows 실습 계정에서 진행하세요. 예시의 배포판 이름과 사용자, 홈 경로를 실제 값으로 바꾸세요.</p>
+    </div>
+    <ol>
+      <li>
+        <h3>배포판과 실습 계정 확인</h3>
+        <p>PowerShell에서 대상 배포판의 <b>VERSION</b>이 <b>2</b>인지 확인한 뒤 일반 사용자로 접속합니다.</p>
+        <pre><code>wsl.exe --list --verbose
+wsl.exe -d Ubuntu-24.04 -u student</code></pre>
+        <p>열린 Linux 터미널에서 사용자, 홈 폴더, CPU를 대조하세요. 예시는 <code>student</code>, <code>/home/student</code>, <code>x86_64</code>입니다.</p>
+        <pre><code>id -un
+echo "$HOME"
+uname -m</code></pre>
+        <p>그래픽 앱을 표시할 WSLg와 <code>libatomic1</code> 등 Linux 실행 라이브러리가 필요합니다. <code>root</code> 계정으로 설치하지 마세요.</p>
+      </li>
+      <li>
+        <h3>Linux 홈의 새 폴더에 설치</h3>
+        <p>확인한 <code>Autograde-WSL2-0.5.40-x64.tar.gz</code>를 Linux 홈으로 복사합니다. 아래 첫 명령으로 복사본의 지문을 다시 대조하세요.</p>
+        <pre><code>cd "$HOME" &amp;&amp; sha256sum Autograde-WSL2-0.5.40-x64.tar.gz</code></pre>
+        <p>지문이 일치할 때 아래 명령을 실행하세요. 기존 설치나 연결된 폴더가 있으면 멈춥니다. 기존 폴더를 덮어쓰지 마세요.</p>
+        <pre><code>(
+  set -eu
+  cd "$HOME"
+  app=autograde-wsl-0.5.40
+  test ! -e "$app" &amp;&amp; test ! -L "$app" || exit 1
+  tar -xzf Autograde-WSL2-0.5.40-x64.tar.gz
+  "$app/bin/autograde-ide" --check
+)</code></pre>
+        <p><code>ready</code>와 확장 <code>0.5.40</code>을 확인하세요. 오류가 나면 그래픽 연결과 편집기 보안 실행 환경을 확인합니다. <code>/mnt/c</code> 같은 Windows 공유 경로에서는 실행하지 마세요.</p>
+      </li>
+      <li>
+        <h3>Windows 바탕 화면에 바로가기 만들기</h3>
+        <p>Windows에서 <code>Autograde-WSL2-Launcher-0.5.40.zip</code>을 새 폴더에 모두 풉니다. <code>wsl</code> 폴더가 보이는 위치에서 새 PowerShell 창을 열어 실행합니다.</p>
+        <pre><code>.\wsl\Install-Shortcut.ps1 -Distribution Ubuntu-24.04 -User student -LinuxInstallRoot /home/student/autograde-wsl-0.5.40</code></pre>
+        <p>설치기가 .NET Framework의 <code>csc.exe</code>로 Windows 실행기를 빌드하고 Linux 설치본을 점검합니다. 성공하면 <b>Autograde IDE (WSL2)</b> 바로가기가 만들어집니다. 같은 이름의 바로가기가 있으면 담당자에게 기존 설치를 확인하세요.</p>
+      </li>
+    </ol>
+  </section>
+  <section id="inspect" aria-labelledby="inspect-title" tabindex="-1">
+    <div class="lead">
+      <p class="role">03 · 실습 좌석</p>
+      <h2 id="inspect-title">좌석 점검</h2>
+      <p>Windows와 WSL2는 각각 확인합니다. 점검 창에는 학번, 암호, 과제 수령 코드나 접수번호를 입력하지 마세요.</p>
+    </div>
+    <div>
+      <div>
+        <h3>WSL2 좌석</h3>
+        <p>바로가기에서 지정한 배포판과 일반 실습 계정의 Linux 터미널에서 설치본에 포함된 점검 도구를 실행합니다.</p>
+        <pre><code>cd ~/autograde-wsl-0.5.40/windows-check &amp;&amp; bash ./Start-WSL.sh</code></pre>
+      </div>
+      <div class="item">
+        <h3>Windows 네이티브 좌석</h3>
+        <p>빌드 담당자가 전체 빌드 또는 검증된 기준본으로 빠른 빌드를 마친 Windows IDE가 필요합니다. 실습용 일반 계정으로 <code>Autograde-Windows-Check-0.5.40.zip</code>을 새 폴더에 풀고 <code>windows-check\Start-Windows.cmd</code>를 두 번 클릭하세요. <code>runtime</code> 폴더가 있는 네이티브 IDE 설치 위치를 선택합니다.</p>
+      </div>
+      <div class="item">
+        <h3>연결과 실행 환경 확인</h3>
+        <p>점검 창의 학생 포털·채점 API 주소가 승인된 값과 일치할 때만 <kbd>Y</kbd>를 입력합니다. 회차 입력에서 <kbd>Enter</kbd>만 누르면 사전 점검만 실행됩니다.</p>
+        <p class="note"><b>실습 공간 · 내장 Python · 학생 포털 · 채점 API</b>가 모두 통과하면 교대 시험을 진행하세요. 실패하면 표시된 항목을 해결한 뒤 점검을 다시 시작합니다.</p>
+        <p>WSL2는 새 바로가기, 네이티브는 설치 폴더의 <code>Autograde IDE.exe</code>로 엽니다. 학습 홈에서 서버 주소와 빈 작업 공간을 확인하고 로그인 없이 종료하세요.</p>
+      </div>
+    </div>
+  </section>
+  <section id="turnover" aria-labelledby="turnover-title" tabindex="-1">
+    <div class="lead">
+      <p class="role">04 · 담당자와 모의 학생</p>
+      <h2 id="turnover-title">교대와 복원 시험</h2>
+      <p>공식 제출, 미제출 작업 저장, 사용자 분리와 중단 후 복원을 확인합니다. 실제 학생의 정보나 과제는 사용하지 마세요.</p>
+    </div>
+    <ol>
+      <li>
+        <h3>모의 수업과 점검 회차 준비</h3>
+        <p>같은 과제를 받을 수 있는 모의 계정 A·B와 60점, 100점 답안을 준비합니다. 담당자 PC에서 <code>RESULTS.html</code>을 열고 점검표 <b>v3</b>, 확장 <b>0.5.40</b>을 확인하세요. 환경마다 별도 회차를 만들고 좌석 수와 두 주소를 지정합니다.</p>
+        <p>각 좌석에서 점검 도구를 다시 실행해 회차 여섯 글자와 좌석 번호를 넣습니다. 시험이 끝날 때까지 점검 터미널을 열어 두세요.</p>
+      </li>
+      <li>
+        <h3>A의 재제출과 B의 첫 수령</h3>
+        <p>A가 학생 포털에서 코드를 발급하고 IDE 학습 홈에서 과제를 받습니다. 내장 Python으로 연습한 다음 <b>공식 제출 · 서버 채점</b>으로 60점 → 100점 → 60점을 받으세요. 마지막 제출 뒤 안내된 A1 주석 전체를 추가하고 제출 없이 서버에 저장합니다.</p>
+        <p>새 보관 버전을 확인하고 공용 실습을 종료한 뒤 웹에서도 로그아웃하세요. 담당자 PC의 교수자 화면에서 마지막 접수번호, <b>최신 60점</b>과 <b>이전 최고 100점</b>을 대조합니다. A의 로그인·파일이 보이지 않을 때만 B가 과제를 수령하고 종료합니다.</p>
+      </li>
+      <li>
+        <h3>중단 전후의 저장본 대조</h3>
+        <p>A의 새 수령 코드로 연결해 <b>서버 작업 저장본 복원</b>으로 새 폴더에 A1을 복원합니다. 안내된 A2로 바꾸고 서버 저장을 확인한 뒤 웹에서 로그아웃합니다. 승인된 시험 절차로 담당자가 해당 IDE만 비정상 종료합니다.</p>
+        <p>공식 실행기로 다시 열어 이전 흔적이 없는지 확인하고 로그인 없이 종료하세요. B가 다시 수령하고 종료한 뒤 A가 새 코드로 연결해 A2를 새 폴더에 복원합니다. 마지막 종료 점검까지 진행하세요.</p>
+      </li>
+      <li>
+        <h3>결과 수합과 좌석 배정</h3>
+        <p>홈 폴더의 <code>Autograde-v3-*.json</code>을 담당자에게 전달하고 회차 시작 후 8시간 안에 같은 환경의 <code>RESULTS.html</code>에서 확인하세요. 자동 점검과 직접 확인을 모두 마치고 기관이 승인한 좌석만 배정합니다.</p>
+        <p class="note"><b>이전 학생 정보, 정리 대기, 저장 실패가 보이면 즉시 중단하세요.</b> 다음 사용자가 로그인하지 않도록 하고 작업 폴더는 보존하세요. Windows의 다음 시작 시 정리 정책을 쓰면 점검 안내에 따라 다시 열고 로그인 없이 종료합니다. 웹 로그아웃과 내보낸 파일, 클립보드도 별도로 확인하세요.</p>
+      </li>
+    </ol>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Autograde IDE · Windows 실습실 안내</span>
+    <a href="#top">처음으로 ↑</a>
+  </div>
+</footer>
+</body>
+</html>

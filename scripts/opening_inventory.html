@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@SCRIPT_HASH@'; style-src 'sha256-@STYLE_HASH@'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 · 설치 구성 검토 | Autograde</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:#fff; --ink:#16263b; --muted:#506077; --line:#d7dfe8; --soft:#f3f6fa;
+  --blue:#194eb4; --warn:#fff0d5; --amber:#814200;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --paper:#111a26; --ink:#edf2fa; --muted:#bac7dc; --line:#39485e; --soft:#1a283b;
+    --blue:#99c3ff; --warn:#402e13; --amber:#ffd691;
+  }
+}
+* { box-sizing:border-box; min-width:0 }
+body {
+  width:min(1100px,92%); margin:0 auto 56px; background:var(--paper); color:var(--ink);
+  font:16px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+header,nav,.row,.links { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px }
+header,.row { justify-content:space-between }
+header { padding:13px 0; border-bottom:1px solid var(--line) }
+header strong { font-size:1.15rem; letter-spacing:-.04em }
+header svg { vertical-align:-5px; color:var(--blue); margin-right:9px }
+h1,h2,p,ul,dl,dd { margin:0 }
+h1,h2 { line-height:1.3; letter-spacing:-.04em }
+h1 { font-size:clamp(1.8rem,4vw,2.4rem) }
+h2 { font-size:1.35rem }
+p,dt,small,.muted { color:var(--muted) }
+.intro { margin:28px 0 8px; gap:10px }
+.badge { font-size:.86rem; font-weight:660; padding:4px 10px; border-radius:5px; color:var(--amber); background:var(--warn) }
+.hash { font-size:.91rem; margin:10px 0 18px }
+code { color:var(--ink); user-select:all; font: .89rem/1.6 ui-monospace,monospace }
+aside { padding:14px 18px 6px; background:var(--soft); border-left:3px solid var(--blue); font-size:.94rem }
+aside strong { margin-right:8px }
+a,summary,button { cursor:pointer; font-weight:630 }
+a { display:inline-flex; align-items:center; min-height:44px; color:var(--blue); text-underline-offset:4px }
+nav { font-size:.93rem }
+button,select,input {
+  font:inherit; color:inherit; min-height:44px; padding:8px 10px;
+  border:1px solid var(--muted); border-radius:7px; background:var(--paper);
+}
+button:hover,summary:hover,details[open] { background:var(--soft) }
+:focus-visible { outline:3px solid var(--blue); outline-offset:2px }
+section { margin-top:28px }
+#counts { font-size:.95rem; font-variant-numeric:tabular-nums; margin:6px 0 }
+.filters {
+  display:grid; gap:12px; grid-template-columns:2fr 1.12fr 1.16fr 1.12fr auto;
+  align-items:end; margin:14px 0;
+}
+label { font-size:.9rem; font-weight:650 }
+input,select { display:block; width:100%; margin-top:4px; font-size:1rem; font-weight:400 }
+#status { margin-bottom:8px; font-size:.93rem }
+.columns,summary { display:grid; grid-template-columns:14px 1.25fr 1fr .85fr .75fr; gap:8px 14px; align-items:center; padding:13px 14px }
+.columns { font-size:.86rem; background:var(--soft); color:var(--muted); font-weight:630 }
+details { border-bottom:1px solid var(--line) }
+summary { list-style:none }
+summary::-webkit-details-marker { display:none }
+summary::before {
+  content:""; width:7px; height:7px; transform:rotate(-45deg);
+  border:solid var(--muted); border-width:0 2px 2px 0;
+}
+details[open] summary::before { transform:rotate(45deg) }
+summary small { display:block; font-weight:450; margin-top:3px }
+summary span:nth-child(2),summary span:nth-child(3) { font-size:.91rem; font-weight:460 }
+summary span:last-child { justify-self:start; font-size:.87rem }
+.info { padding:0 24px 15px 42px; font-size:.94rem }
+ul { margin:0 0 10px; padding-left:20px; color:var(--amber) }
+dl { display:grid; grid-template-columns:8rem 1fr; gap:6px 10px; align-items:baseline }
+#empty { padding:28px 12px; text-align:center; background:var(--soft) }
+[hidden] { display:none }
+@media(max-width:880px) {
+  .filters { grid-template-columns:repeat(2,1fr) }
+  .filters label:first-child { grid-column:1/-1 }
+  .columns { display:none }
+  #entries { border-top:1px solid var(--line) }
+  summary { grid-template-columns:14px 1fr auto; padding:13px 4px; gap:3px 9px }
+  summary::before { grid-area:1/1 }
+  summary span:nth-child(2),summary span:nth-child(3) { grid-column:2/-1; color:var(--muted) }
+  summary span:last-child { grid-area:1/3 }
+  .info { padding:4px 12px 16px 27px }
+  dl { display:block }
+  dt { margin-top:10px; font-size:.85rem }
+  nav,.links { column-gap:14px }
+}
+@media(max-width:420px) {
+  .filters { grid-template-columns:1fr }
+  header { padding-bottom:4px }
+  aside { padding-inline:12px }
+}
+</style>
+</head>
+<body>
+<header>
+  <strong><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Autograde <span class="muted" id="release"></span></strong>
+  <nav aria-label="검토 자료">
+    <a href="README.md">검토 안내</a>
+    <a href="software.cdx.json" download>구성 목록 JSON</a>
+    <a href="issues.csv" download>검토 항목 CSV</a>
+  </nav>
+</header>
+<main>
+  <div class="row intro">
+    <h1>Python 수업 설치 구성 검토</h1>
+    <span class="badge">기관 평가용 · 운영 배포 미승인</span>
+  </div>
+  <p>설치 파일과 의존성 묶음의 구성 및 고지 원문을 확인하세요. 실제 설치 상태, 호스트 운영체제, 채점기는 검토 범위에서 제외됩니다.</p>
+  <p class="hash">설치 ZIP SHA-256　<code id="hash"></code></p>
+  <aside aria-label="웹 구성 변경 대조">
+    <strong>Next.js 내장 semver</strong>아래 목록에는 공급 원본 7.3.2를 표시합니다. 7.8.6으로 교체한 구성은 해당 환경의 대조 자료 ZIP에서 확인하세요.
+    <div class="links" id="supplements"></div>
+  </aside>
+  <section aria-labelledby="heading">
+    <div class="row"><h2 id="heading">구성요소</h2><p id="counts"></p></div>
+    <div class="filters" role="search" aria-label="구성요소 검색">
+      <label>이름 또는 버전<input type="search" id="search" placeholder="예) semver, 3.12.7" autocomplete="off"></label>
+      <label>설치판<select id="edition"><option value="">모든 설치판</option></select></label>
+      <label>대상 장비<select id="target"><option value="">모든 장비</option></select></label>
+      <label>검토 항목<select id="issue">
+        <option value="">전체</option><option value="review">확인 필요</option>
+        <option value="notice">원문 없음</option><option value="version">버전 미확인</option>
+      </select></label>
+      <button id="reset" type="button">검색 초기화</button>
+    </div>
+    <p id="status" role="status"></p>
+    <div class="columns" aria-hidden="true"><span></span><span>구성요소</span><span>버전</span><span>라이선스 표기</span><span>검토 항목</span></div>
+    <div id="entries"></div>
+    <p id="empty" hidden>검색 결과가 없습니다. 검색어를 줄이거나 선택한 조건을 초기화하세요.</p>
+    <noscript>검색하려면 이 파일에서 JavaScript를 사용할 수 있어야 합니다. 상단의 구성 목록과 검토 항목 파일도 이용할 수 있습니다.</noscript>
+  </section>
+</main>
+<script type="application/json" id="report">@REPORT_JSON@</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const report = JSON.parse(byId('report').textContent);
+const rows = report.components;
+const groups = {
+  browser:'브라우저 실습', server:'기관 서버', python:'Python 패키지',
+  npm:'웹 패키지', 'npm-nested':'웹 내부 구성'
+};
+const editions = {standard:'표준판', google:'Google 선택판'};
+const systems = {'macos-arm64':'Mac arm64', 'ubuntu-amd64':'Ubuntu x86-64'};
+const search = byId('search'), edition = byId('edition'), target = byId('target'), issue = byId('issue');
+const scopes = new Map();
+for (const [name, label] of Object.entries(systems)) target.add(new Option(label, name));
+for (const [key, label] of Object.entries(editions)) {
+  edition.add(new Option(label, key));
+  for (const [system, device] of Object.entries(systems)) {
+    scopes.set(key + '/' + system, {key, system, title:label + ' · ' + device});
+  }
+}
+function element(tag, text, css) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (css) el.className = css;
+  return el;
+}
+function entry(item) {
+  const details = element('details');
+  const summary = element('summary');
+  const title = element('span', item.name);
+  title.append(element('small', groups[item.group]));
+  const count = item.issues.length;
+  summary.append(title, element('span', item.version || '버전 미확인'),
+    element('span', item.declared || '표기 없음'),
+    count ? element('span', '확인 ' + count + '건', 'badge') : element('span', '추가 항목 없음', 'muted'));
+  details.append(summary);
+  const info = element('div', '', 'info');
+  if (count) {
+    const issues = element('ul');
+    for (const message of item.issues) issues.append(element('li', message));
+    info.append(issues);
+  }
+  const list = element('dl');
+  function field(label, value) {
+    const dd = element('dd');
+    dd.append(value);
+    list.append(element('dt', label), dd);
+  }
+  if (item.note) field('설명', item.note);
+  field('해당 환경', item.targets.map(scope => scopes.get(scope)?.title || scope).join(' / '));
+  if (item.origin) field('출처', item.origin);
+  field('대조 대상', item.evidenceLabel);
+  field('SHA-256', element('code', item.evidence));
+  const links = element('div', '', 'links');
+  item.notices.forEach((path, index) => {
+    if (!/^notices\/[0-9a-f]{64}\.txt$/.test(path)) return;
+    const link = element('a', '원문 ' + (index + 1));
+    link.href = path;
+    link.setAttribute('aria-label', item.name + ' 고지 원문 ' + (index + 1));
+    links.append(link);
+  });
+  field('고지 자료', links.childElementCount ? links : '수집한 원문 없음');
+  info.append(list);
+  details.append(info);
+  return details;
+}
+byId('release').textContent = report.release;
+byId('hash').textContent = report.opening_sha256;
+byId('counts').textContent = '전체 환경 합산 ' + rows.length + '개 항목 · 확인 필요 ' +
+  rows.filter(item => item.issues.length).length + '개';
+const entries = rows.map(entry);
+byId('entries').append(...entries);
+function filter() {
+  const query = search.value.trim().toLowerCase();
+  const selected = new Set();
+  byId('supplements').replaceChildren();
+  for (const [scope, {key, system, title}] of scopes) {
+    if ((edition.value && edition.value !== key) || (target.value && target.value !== system)) continue;
+    selected.add(scope);
+    const link = element('a', title);
+    link.href = 'inventory/' + scope + '.zip';
+    link.download = key + '-' + system + '.zip';
+    byId('supplements').append(link);
+  }
+  let visible = 0;
+  rows.forEach((item, i) => {
+    const matches = (item.name + ' ' + item.version).toLowerCase().includes(query)
+      && item.targets.some(scope => selected.has(scope))
+      && (issue.value !== 'review' || item.issues.length)
+      && (issue.value !== 'notice' || !item.notices.length)
+      && (issue.value !== 'version' || !item.version);
+    entries[i].hidden = !matches;
+    if (matches) visible++;
+  });
+  byId('empty').hidden = visible > 0;
+  byId('status').textContent = visible + '개 항목 표시 · 항목을 펼치면 근거와 고지 자료가 보입니다.';
+}
+search.addEventListener('input', filter);
+for (const select of [edition, target, issue]) select.addEventListener('change', filter);
+byId('reset').addEventListener('click', () => {
+  search.value = edition.value = target.value = issue.value = '';
+  filter();
+  search.focus();
+});
+filter();
+</script>
+</body>
+</html>

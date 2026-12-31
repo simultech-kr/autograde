@@ -1,0 +1,15 @@
+{
+  "bytes": 2215328185,
+  "extension": "0.5.46",
+  "extractions": 1,
+  "mac_cdhash": "f172f6be18e8e2200af4306f3dfc3d277b2fca31fa8c9b130040cbc49abb715d",
+  "mac_ide_sha256": "0ecfa4d7f97cd17a687711eda10fa2d625408dcd81b3ccc4f59ecacccde79e6a",
+  "matched_runtime_files": 245,
+  "passed": true,
+  "production_approved": false,
+  "python_probe": true,
+  "reused": true,
+  "scratch_removed": true,
+  "synthetic": true,
+  "vsix_sha256": "bc8ea4dd7a85dc590e404399ea17475e7d021c1ff25da6d7a597d0bc3f2e4684"
+}

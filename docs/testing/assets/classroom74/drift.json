@@ -1,0 +1,16 @@
+{
+  "changed_files": 8,
+  "modules": [
+    "src/autograde/asgi_server.py",
+    "src/autograde/operations.py",
+    "src/autograde/operations_live_browser.py",
+    "src/autograde/operations_live_view.py",
+    "src/autograde/platform_http.py",
+    "web/src/features/student/PythonSubmission.tsx",
+    "web/src/features/student/StudentPortal.tsx",
+    "web/tests/student-continuity.test.ts"
+  ],
+  "production_approved": false,
+  "redistribution_approved": false,
+  "source_match": false
+}

@@ -1,0 +1,13 @@
+{
+  "files": {
+    "google/summary.json": "a05e11ab495274ce86533f45441e661f1229279fce50d7be236900a9e4a61413",
+    "google/verified.json": "6c9ac9237f0911b84165f3b1b31fd5fb1abbf25b7fb0133df50c92ddfb2df4f4",
+    "standard/summary.json": "3a0c24063ca7426a9d9192ff600ef7551ed0f9aa2785fc9f009de528485be7bf",
+    "standard/verified.json": "d481eeef350593d3b40e70e0ee7bc8cbec07099c551050e2733ebaa74dcd6b96"
+  },
+  "guest_started": false,
+  "portable_verified": true,
+  "production_approved": false,
+  "records_unchanged": true,
+  "repeat_verified": true
+}

@@ -1,0 +1,27 @@
+{
+  "artifact_sha256": "5a6c22187396d2494bd756b6a040537ae43a96765c21311ac8994bce261d22c8",
+  "browser_checks": 12,
+  "chrome": "159.0.8154.113",
+  "cli_checks": 6,
+  "disposable_key_only": true,
+  "external_requests": 0,
+  "manifest_sha256": "84214bf876e81de60a277c2974d375b217cf7db3e3b6d893ac43d2909424d960",
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "rejected": [
+    "missing_signature",
+    "fingerprint",
+    "wrong_signature",
+    "filename",
+    "changed_content"
+  ],
+  "reset": true,
+  "scratch_removed": true,
+  "temporary_file_bytes": 166216837,
+  "widths": [
+    1280,
+    320
+  ]
+}

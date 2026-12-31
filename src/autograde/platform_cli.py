@@ -1804,6 +1804,7 @@ def _bundle_processor(
         course_key=course_key,
         workspace_builder=WorkspaceBuilder(paths.workspaces),
         grader=grader,
+        discard_completed_workspaces=isinstance(grader, ContainerGrader),
     )
 
 

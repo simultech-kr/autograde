@@ -150,6 +150,28 @@ def assert_pdf(response):
     assert int(headers["Content-Length"]) == len(PDF)
 
 
+def assert_closed_download(response, listing, path, student, title):
+    status, headers, body = response
+    assert status == 403 and headers['Cache-Control'] == 'no-store'
+    html = body.decode()
+    assert 'class="portal-wide"' in html and 'role="alert"' in html
+    assert 'aria-label="학생 메뉴"' in html and 'aria-label="수업 메뉴"' in html
+    assert f'href="{listing}" aria-current="page"' in html
+    assert f'data-parent-link href="/courses/{COURSE}/assignments"' in html
+    assert f'class="portal-action" href="{listing}"' in html
+    assert 'action="/student/logout"' in html
+    assert all(value not in html for value in (path.rsplit('/', 1)[-1], '20260001', title, '/download'))
+    status, _, refreshed = student.get(listing)
+    assert status == 200 and '배포 종료'.encode() in refreshed
+    assert student.post('/student/logout')[0] == 303
+
+
+def assert_no_course_controls(body, csrf):
+    for value in ('aria-label="학생 메뉴"', 'aria-label="수업 메뉴"', 'action="/student/logout"',
+                  'class="portal-action"', '20260001', csrf):
+        assert value not in body.decode()
+
+
 def test_instructor_create_upload_publish_and_student_download(exam_http):
     env = exam_http
     path = create_paper(env, title="별도 시험지 <script>unsafe</script>")
@@ -196,7 +218,9 @@ def test_download_is_not_anonymous_get_or_cross_site_form(exam_http):
     student = student_login(env)
     assert request(env.server, target, method="POST", origin=WEB, data={"csrf": student.csrf})[0] == 403
     assert student.get(target)[0] in (404, 405)
-    assert student.post(target, csrf="incorrect")[0] == 403
+    status, _, body = student.post(target, csrf="incorrect")
+    assert status == 403
+    assert_no_course_controls(body, student.csrf)
     assert request_count(env, path) == 0
     assert_pdf(student.post(target))
 
@@ -223,7 +247,7 @@ def test_release_window_uses_start_inclusive_end_exclusive_at_download(exam_http
     assert_pdf(student.post(download_path(path)))
     # A stale open page must not bypass the server-side closing boundary.
     env.clock[0] = NOW + timedelta(hours=1)
-    assert student.post(download_path(path))[0] == 403
+    assert_closed_download(student.post(download_path(path)), STUDENT_BASE, path, student, "중간고사 시험지")
     assert request_count(env, path) == 1
 
 
@@ -255,7 +279,11 @@ def test_stale_logged_in_page_cannot_download_after_revocation(exam_http, change
     else:
         now = env.portal.clock()
         env.portal.clock = lambda: now + 601
-    assert student.post(download_path(path))[0] in (403, 404)
+    original_csrf = student.csrf
+    response = student.post(download_path(path))
+    assert response[0] in (403, 404)
+    if change != 'archive':  # A paper may be archived while the course session is still valid.
+        assert_no_course_controls(response[2], original_csrf)
     assert request_count(env, path) == 0
 
 

@@ -1,0 +1,18 @@
+{
+  "check": "182605782a92011e1b10a28c2e0f45ce4bd642c46c8126f01861c638ba87ae24",
+  "checks": [
+    "390px: same assignment, claim, receipt time and both scores verified",
+    "1440px: same assignment, claim, receipt time and both scores verified"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "screens": {
+    "instructor-result-1440.png": "7271d20c75a8df8c2bf51fe98ff0c8d583f4cd198662d62d4efd350a8501d39c",
+    "instructor-result-390.png": "21d01263e4c5bcf76f5874290f90cc31b132dd673ddc8c5bb17010c4691754b5",
+    "student-result-1440.png": "d260c72abb61e6ef52a7fa00cd8e1c33c83b135ddb3382d81e77880d19a560b0",
+    "student-result-390.png": "3f01dcce4c1b97ea52cb6842001e45cbca9c100215f615b053217291fa3acd6a"
+  },
+  "temporary_file_bytes": 473467993,
+  "web_sha256": "c23f654ca26119f0d175485ed7aa3f79abc316d3d3697a54c2e6c5450936f3bb"
+}

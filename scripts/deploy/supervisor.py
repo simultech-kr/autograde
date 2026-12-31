@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import select
 import signal
 import socket
 import stat
@@ -12,7 +13,12 @@ import subprocess
 import sys
 import time
 
-from deployment_config import ASGI_PORTAL_GRACE, ASGI_SUPERVISOR_GRACE, load_profile
+from deployment_config import ASGI_PORTAL_GRACE, ASGI_SUPERVISOR_GRACE
+
+if Path(__file__).with_name('installation_profile.py').is_file():
+    from installation_profile import load_profile
+else:  # Historical maintenance tools carry only the original v1 renderer.
+    from deployment_config import load_profile
 
 
 def web_environment(node, *, stage='runtime'):
@@ -81,8 +87,11 @@ def installed_http_server(root: Path) -> str:
     from autograde.pilot_config import load_pilot_config
     profile = load_profile(root / 'deployment.json')
     selected = profile.get('http_server', 'builtin-pilot')
-    if load_pilot_config(root / 'pilot.csv').values['http_server'] != selected:
+    values = load_pilot_config(root / 'pilot.csv').values
+    if values['http_server'] != selected:
         raise ValueError('http_server mismatch between deployment.json and pilot.csv')
+    if values.get('instructor_rubric_web_enabled', False) != profile.get('instructor_rubric_web_enabled', False):
+        raise ValueError('instructor_rubric_web_enabled mismatch between deployment.json and pilot.csv')
     return selected
 
 
@@ -120,7 +129,7 @@ def terminate(children: list[subprocess.Popen], grace: float = 15, *, portal_gua
             child.wait(timeout=5)
 
 
-def guard(argv: list[str], *, asgi=False, report_fd=None) -> None:
+def guard(argv: list[str], *, asgi=False, report_fd=None, watch_owner=False) -> None:
     """Keep the session leader alive until its whole process group is stopped.
 
     A web server may exit while one of its workers survives. The guard remains
@@ -136,11 +145,29 @@ def guard(argv: list[str], *, asgi=False, report_fd=None) -> None:
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    process = None
+
+    # In supervised mode stdin is a private, never-written pipe. EOF means
+    # our owner has gone away, even after SIGKILL. Each guard holds a copy
+    # of the supervisor lock until its entire process group is shut down.
+    def owner_lost(timeout):
+        if not select.select([0], [], [], timeout)[0]:
+            return False
+        try:
+            print('{"event":"supervisor_lost"}', file=sys.stderr, flush=True)
+        except OSError:
+            pass  # A log write must not prevent the normal application drain.
+        return True
+
     try:
-        process = subprocess.Popen(argv)
+        if watch_owner and owner_lost(0):
+            return
+        # Never give the application the owner pipe, lock or report writer.
+        process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, close_fds=True)
         while process.poll() is None and not stopping:
-            time.sleep(0.1)
+            if not watch_owner:
+                time.sleep(0.1)
+            elif owner_lost(0.1):
+                stopping = True
         started = time.monotonic()
         requested = stopping and process.poll() is None
         expired = False
@@ -177,6 +204,16 @@ def guard(argv: list[str], *, asgi=False, report_fd=None) -> None:
         os.killpg(os.getpgrp(), signal.SIGKILL)
 
 
+def check_first_start(root: Path, setup: dict) -> None:
+    # An early start writes logs and makes an interrupted account setup indistinguishable
+    # from a previously used server. Do not inspect live SQLite files on a normal restart.
+    if ('scripts/deploy/first_admin.py' in setup.get('source_manifest', {})
+            and not os.path.lexists(root / 'run/supervisor.lock')):
+        from first_admin import check_admin
+        if check_admin(root) != 'ready':
+            raise ValueError('첫 관리자 준비를 확인할 수 없습니다. 시작 전에 setup-status를 실행하세요.')
+
+
 def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
     import fcntl
     root = root.resolve(strict=True)
@@ -188,6 +225,13 @@ def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
     address = run / 'control.sock'
     if len(os.fsencode(address)) > 100:
         raise ValueError('installation path is too long for a private control socket')
+    # Creating even an idle lock file makes a pristine restore target ineligible.
+    # Check first, then recheck the authoritative installation under the lock.
+    setup = json.loads((root / 'installation.json').read_text())
+    if setup.get('status') == 'restore-pending' or setup.get('for_restore'):
+        raise ValueError('restore_pending · 복원이 끝나기 전에는 서비스를 시작할 수 없습니다.')
+    if commands is None:
+        check_first_start(root, setup)
     with open(run / 'supervisor.lock', 'a', opener=lambda p, f: os.open(p, f, 0o600)) as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         installation = json.loads((root / 'installation.json').read_text())
@@ -197,6 +241,9 @@ def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
         binaries = installation['binaries']
         asgi = False
         if commands is None:
+            # A service manager may start this executable directly.
+            from deploy import verify_installed_web
+            verify_installed_web(root, installation)
             asgi = installed_http_server(root) == 'uvicorn-asgi'
             commands = {
                 'portal': [str(root / '.venv/bin/python'), '-m', 'autograde.pilot_portal_cli',
@@ -217,6 +264,8 @@ def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
             try:
                 terminate(list(children.values()), grace=ASGI_SUPERVISOR_GRACE if asgi else 15,
                           portal_guard=children.get('portal') if asgi else None)
+                for child in children.values():
+                    child.stdin.close()
                 children.clear()
                 if report_fd is not None:
                     try:
@@ -256,11 +305,12 @@ def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
                     try:
                         if inherited:
                             os.set_blocking(report_fd, False)
-                        children[name] = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *mode, *argv],
+                        children[name] = subprocess.Popen([sys.executable, str(Path(__file__).resolve()),
+                            '--watch-owner', *mode, *argv],
                             cwd=root / 'source/web' if name == 'web' else root,
                             env=web_environment(argv[0]) if name == 'web' else environment,
-                            stdin=subprocess.DEVNULL, stdout=stream, stderr=stream,
-                            start_new_session=True, pass_fds=inherited)
+                            stdin=subprocess.PIPE, stdout=stream, stderr=stream,
+                            start_new_session=True, pass_fds=(lock.fileno(), *inherited))
                     finally:
                         for descriptor in inherited:
                             os.close(descriptor)
@@ -302,11 +352,15 @@ def serve(root: Path, commands: dict[str, list[str]] | None = None) -> int:
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 3 and sys.argv[1] == '--guard-asgi-report':
-        guard(sys.argv[3:], asgi=True, report_fd=int(sys.argv[2]))
+    args = sys.argv[1:]
+    watch_owner = args[:1] == ['--watch-owner']
+    if watch_owner:
+        args = args[1:]
+    if len(args) > 2 and args[0] == '--guard-asgi-report':
+        guard(args[2:], asgi=True, report_fd=int(args[1]), watch_owner=watch_owner)
         raise SystemExit(1)
-    if len(sys.argv) > 1 and sys.argv[1] in ('--guard', '--guard-asgi'):
-        guard(sys.argv[2:], asgi=sys.argv[1] == '--guard-asgi')
+    if args and args[0] in ('--guard', '--guard-asgi'):
+        guard(args[1:], asgi=args[0] == '--guard-asgi', watch_owner=watch_owner)
         raise SystemExit(1)
     parser = argparse.ArgumentParser()
     parser.add_argument('--root', type=Path, required=True)

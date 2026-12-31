@@ -1,0 +1,31 @@
+{
+  "backend": "macos",
+  "cpu": "arm64",
+  "inputs_unchanged": true,
+  "interpreter_initialized_cache": false,
+  "isolated_processes": true,
+  "manifest_sha256": "26aac2472ea613cf5c3791489fc99de73b089c7d78a604398458ddb02f6e5a9f",
+  "network_blocked": true,
+  "no_receipt_or_copy": true,
+  "outcomes": {
+    "continuity": 1,
+    "files_matched": 6,
+    "previous": 2,
+    "replacement": 1,
+    "runtime": 1,
+    "signature": 4,
+    "update": 4,
+    "usage": 30,
+    "verified": 5
+  },
+  "passed": true,
+  "payload_bytes": 305184270,
+  "production_approved": false,
+  "publisher_verified": false,
+  "python": "3.12.7",
+  "release": "R10.49.63",
+  "synthetic_signer": true,
+  "system": "Darwin",
+  "tests": 54,
+  "tool_sha256": "4609f4f439fbeb4e7709af4b88fb2c7b9d5917dacdb0fd28a54ffa1bc005b7c5"
+}

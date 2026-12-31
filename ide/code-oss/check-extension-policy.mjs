@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadMacBundle, macLaunchSpec } from './mac-launcher.mjs';
-import { sharedSessionLayout, prepareSharedSession, markSessionLaunching, recordSessionProcess,
+import { sharedSessionLayout, prepareSharedSession, prepareDesktopDirectories, markSessionLaunching, recordSessionProcess,
   cleanupSharedSession, superviseSharedChild, processAlive, processGroupAlive } from './shared-session.mjs';
 
 function write(file, value) {
@@ -119,7 +119,7 @@ export async function checkExtensionPolicy(app, {timeoutMs = 90_000, shutdownTim
   const layout = prepareSharedSession(sharedSessionLayout(path.join(root, 's'), 'policy-smoke', 'standard'), {
     ...bundle.defaults, 'security.workspace.trust.enabled': false, 'git.enabled': false,
   });
-  fs.mkdirSync(path.join(layout.root, 'tmp'), {mode: 0o700});
+  prepareDesktopDirectories(layout);
   const staging = fs.mkdtempSync(path.join(layout.runtime, 'extension-install-'));
   const bytes = probeVsix(root), file = path.join(staging, 'policy-probe.vsix');
   fs.writeFileSync(file, bytes, {mode: 0o600, flag: 'wx'});

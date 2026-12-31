@@ -1,0 +1,17 @@
+{
+  "chrome": "159.0.8154.113",
+  "comparisons": 4,
+  "external_requests": 0,
+  "no_persistent_data": true,
+  "page_sha256": "d2b29d3aa7176d342913a5ae20b24eea81cc9807a1d8e29d3224e2f918c985ff",
+  "passed": true,
+  "pending": "matched_warning",
+  "production_approved": false,
+  "publication": "changed",
+  "published_only": "matched_pass",
+  "server_exports": 14,
+  "students": 2,
+  "synthetic": true,
+  "temporary_removed": true,
+  "unsubmitted_only": "matched_warning"
+}

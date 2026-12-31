@@ -5,7 +5,7 @@ from . import platform_grader
 from .assignment_documents import unique_document_fields
 
 
-def read_public_grade(connection, row):
+def read_public_grade(connection, row, *, exact_keys=False):
     # Stored JSON may escape Unicode. Bound bytes before decoding, even if an
     # old import bypassed the grader's 64 KiB limit on the public document.
     data = connection.execute("""
@@ -22,8 +22,13 @@ def read_public_grade(connection, row):
                                for value in data)
         if not isinstance(rubric, dict) or not isinstance(diagnostics, list):
             raise ValueError()
-        return platform_grader.sanitize_grade_result({
+        result = platform_grader.sanitize_grade_result({
             'score': row['score'], 'max_score': row['max_score'], 'rubric': rubric, 'diagnostics': diagnostics,
         }, assignment_max_score=row['max_score'])
+        # A display label may be normalized or dropped for presentation. A
+        # rubric case binding must never change identity in this projection.
+        if exact_keys and rubric.keys() != result.rubric.keys():
+            raise ValueError()
+        return result
     except (ValueError, TypeError, OverflowError, RecursionError):
         raise platform_grader.GradingError('invalid_grade_result', 'Stored grading feedback is unavailable') from None

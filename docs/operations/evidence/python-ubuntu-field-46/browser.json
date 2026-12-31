@@ -1,0 +1,16 @@
+{
+  "screens": [
+    "R10.49.46 direct 320 dark OK",
+    "R10.49.46 direct 320 light OK",
+    "R10.49.46 direct 1280 dark OK",
+    "R10.49.46 direct 1280 light OK",
+    "R10.49.46 extracted 320 dark OK",
+    "R10.49.46 extracted 320 light OK",
+    "R10.49.46 extracted 1280 dark OK",
+    "R10.49.46 extracted 1280 light OK"
+  ],
+  "local_receipts": "OK · report upload for 2 records · 2 widths · 2 pages",
+  "offline": true,
+  "clipboard": "mock and denied",
+  "production_approved": false
+}

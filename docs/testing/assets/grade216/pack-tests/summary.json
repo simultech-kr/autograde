@@ -1,0 +1,14 @@
+{
+  "modules": [
+    "python_institution_kit",
+    "portal_source_bundle",
+    "score_catalog_deployment",
+    "build_bicycle_institution",
+    "portal_candidate"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 482
+}

@@ -1,0 +1,14 @@
+{
+  "cli_sha256": "18c6cb2684bdcb311b3834559c2c38cc5f3cea5c7314b524012b3486de14af74",
+  "full_sbom": false,
+  "license_review_complete": false,
+  "mac_packages": {
+    "google": 88,
+    "standard": 80
+  },
+  "physical_ubuntu_verified": false,
+  "production_approved": false,
+  "profiles": 6,
+  "recomputed": true,
+  "records_verified": true
+}

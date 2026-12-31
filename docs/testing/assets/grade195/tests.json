@@ -1,0 +1,14 @@
+{
+  "passed": 234,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_retired_trial_copies.py": "1587289bfec92070fcdb98755eab932e0b2f353d30219344cfcd1eef0bd7926e",
+    "tests/unit/test_setup_payloads.py": "a80e3347656c75c837b946def1dfe257d6d40e2cfd7e2d57c1641e3db38209ff",
+    "tests/unit/test_stale_bytecode.py": "e56339c84d4fd5bac485148b4c49d9762c18c5030069c572704eba5c4138eba5",
+    "tests/unit/test_verified_builds.py": "39d04e6986a8256bae5b439b86742777e52376871179048403664618dd095c7d",
+    "tests/unit/test_verified_portal_copies.py": "2902b9584baaed869bb67768da8711fdabbf8e0d7033a30cd14a153567d44a35",
+    "tests/unit/test_verified_trial_staging.py": "f6b0912ee66e15c2ae2d2aa7c62bc3f5afebf13c71164e14d8c46a3789851bb6"
+  }
+}

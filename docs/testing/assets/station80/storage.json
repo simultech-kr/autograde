@@ -1,0 +1,41 @@
+{
+  "by_step": {
+    "station80-arm": 35098930458,
+    "station80-cap/count1/summary.json": 613130379,
+    "station80-cap/count2/summary.json": 613131345,
+    "station80-cap/institution1/summary.json": 37365602,
+    "station80-cap/institution2/summary.json": 10844527,
+    "station80-cap/lab-node62-final01/summary.json": 27760,
+    "station80-cap/node-baseline62/summary.json": 24974,
+    "station80-cap/packed1/summary.json": 741896326,
+    "station80-cap/packedtest/summary.json": 1010476267,
+    "station80-cap/page1/summary.json": 5081,
+    "station80-cap/try1/summary.json": 241823010,
+    "station80/builder-retry.json": 677156669,
+    "station80/builder2/summary.json": 677124389,
+    "station80/dry1/summary.json": 38286,
+    "station80/finalset/summary.json": 2948780252,
+    "station80/guide3/summary.json": 21478464,
+    "station80/guides-retry.json": 32562493,
+    "station80/labreg/summary.json": 37595217,
+    "station80/labtest/summary.json": 232843540,
+    "station80/regress/summary.json": 2032754716,
+    "station80/repeat/summary.json": 2948822321,
+    "station80/review1/summary.json": 3821133,
+    "station80/verified-copy-retirement.json": 13250791,
+    "station80/verified-copy-retirement2.json": 1070473,
+    "station80/workerreader/summary.json": 69887872,
+    "worker-count80-arm": 35390281395
+  },
+  "includes_x86_fresh_trial": false,
+  "observed_free_delta_bytes_vm_only": 25964310528,
+  "observed_free_deltas_vm_only": {
+    "station80-arm": 15393456128,
+    "worker-count80-arm": 10570854400
+  },
+  "original_media_preserved": true,
+  "physical_total_measured": false,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "removed_logical_bytes": 83455123740
+}

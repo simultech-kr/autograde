@@ -1,0 +1,26 @@
+{
+  "delivery_signature_checked": false,
+  "document_signed": false,
+  "downloads": 6,
+  "errors": 0,
+  "external_requests": 0,
+  "full_sbom": false,
+  "installed_environment_checked": false,
+  "interrupted": 6,
+  "layouts": 240,
+  "license_review_complete": false,
+  "production_approved": false,
+  "profiles": {
+    "google-macos-arm64": "59a070abc31cc428a50bffda3f0b92961a6d1cb45e3d5d93d4f1e2dd70c7d985",
+    "google-ubuntu-amd64": "5d2cad4850f0bb08cc3521d3ae57b36bb1053cefe49df347b85135e097c569dd",
+    "google-ubuntu-arm64": "4018f23e8aa1e974b6ec67a776ef58f6ed992739de4d00ce607c3a56ea60a899",
+    "standard-macos-arm64": "367028399161a5f8a4117fb7c3f85e8f556b9e4eeb33508862b4a82c4a692e11",
+    "standard-ubuntu-amd64": "5f78c87ba4b2fc9a29d2be707568e1476a5544073e29e91365293cd359865372",
+    "standard-ubuntu-arm64": "fea3571d70d21aa11406b58f4e11f2394f41e0e93148eca32a5d3522f5afdf4a"
+  },
+  "redistribution_approved": false,
+  "rejected": 42,
+  "release": "3d1ca87cd4ba",
+  "scratch_removed": true,
+  "sha256": "e22313625968c067f162354a281465838928956eb31f26d768e97c98d089b94b"
+}

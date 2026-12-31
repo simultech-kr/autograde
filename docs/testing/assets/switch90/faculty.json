@@ -1,0 +1,39 @@
+{
+  "browser_paging": [
+    {
+      "other_kept_page": true,
+      "selected_required_refresh": true,
+      "width": 1366
+    },
+    {
+      "other_kept_page": true,
+      "selected_required_refresh": true,
+      "width": 375
+    }
+  ],
+  "files": [
+    "tests/integration/test_instructor_web_api.py",
+    "tests/integration/test_student_submission_guidance.py",
+    "tests/unit/test_dashboard_scope.py",
+    "tests/unit/test_instructor_case_insights.py"
+  ],
+  "menu_widths": [
+    1920,
+    1366,
+    1101,
+    1100,
+    768,
+    640,
+    375,
+    320
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "source": {
+    "src/autograde/instructor_results_query.py": "1525b6050883d3cafbe7f43a18e31e2d7614f774863da614abb25773f7e69d37",
+    "tests/integration/test_instructor_web_api.py": "aa5fc9144c3e816a9775030d74ed0d0b48fcfa9c5df97ce558a23d4add693c66"
+  },
+  "temporary_file_bytes": 163109179,
+  "tests": 147
+}

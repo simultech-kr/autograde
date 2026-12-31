@@ -1,0 +1,118 @@
+{
+  "amd64_kit_sha256": "d34b677c993c3d23bfcaa3c6186e0407ffb5fd298451b53dc13c335d4e4399ca",
+  "browser_host": "macOS arm64",
+  "editions": {
+    "google": {
+      "archive": "e098544f463f53faeb90993f61cc5854d65f5001686bf635674881fcb8c55429",
+      "host": {
+        "explicit_publications": 1,
+        "failed_cases_with_hints": 2,
+        "first_score_preserved": true,
+        "non_submitters_blank": 2,
+        "previous_best": 60,
+        "student_downloads_verified": true,
+        "submissions": [
+          60,
+          100
+        ],
+        "teacher_comparison": true,
+        "teacher_score_delta": 40,
+        "title": "02 · 70점 이상 최장 연속 통과",
+        "validated_scores": [
+          100,
+          60
+        ]
+      },
+      "ubuntu": {
+        "architecture": "x86_64",
+        "docker_socket": false,
+        "failed_cases_with_hints": 2,
+        "grading_in_guest": false,
+        "host_mounts": 0,
+        "logout": true,
+        "missing_runtime_refused": true,
+        "network": "none",
+        "os": "Ubuntu 24.04.5 LTS",
+        "peer_refusals": 2,
+        "post_closure_backup_scanned": true,
+        "previous_best": 60.0,
+        "python": "3.12.14",
+        "receipt_count": 2,
+        "redownload": true,
+        "restored": true,
+        "scores": [
+          60.0,
+          100.0
+        ],
+        "submission_ids_erased": true
+      }
+    },
+    "standard": {
+      "archive": "38ee9d0f4db1630770e36e826a67dd218b5f21c2fca438e3ae47a115cb82f917",
+      "host": {
+        "explicit_publications": 1,
+        "failed_cases_with_hints": 2,
+        "first_score_preserved": true,
+        "non_submitters_blank": 2,
+        "previous_best": 60,
+        "student_downloads_verified": true,
+        "submissions": [
+          60,
+          100
+        ],
+        "teacher_comparison": true,
+        "teacher_score_delta": 40,
+        "title": "02 · 70점 이상 최장 연속 통과",
+        "validated_scores": [
+          100,
+          60
+        ]
+      },
+      "ubuntu": {
+        "architecture": "x86_64",
+        "docker_socket": false,
+        "failed_cases_with_hints": 2,
+        "grading_in_guest": false,
+        "host_mounts": 0,
+        "logout": true,
+        "missing_runtime_refused": true,
+        "network": "none",
+        "os": "Ubuntu 24.04.5 LTS",
+        "peer_refusals": 2,
+        "post_closure_backup_scanned": true,
+        "previous_best": 60.0,
+        "python": "3.12.14",
+        "receipt_count": 2,
+        "redownload": true,
+        "restored": true,
+        "scores": [
+          60.0,
+          100.0
+        ],
+        "submission_ids_erased": true
+      }
+    }
+  },
+  "emulated": true,
+  "external_google_account_tested": false,
+  "field_sha256": "5988d3fe5d9dc5c806d492e454d898d63a1e3babe240ff05055fb915b04c253e",
+  "grader_probe": "x86_64 3.12.14",
+  "grader_tar_sha256": "b66ec3bbadb76b01979091e70db5c977abd24616f6d6733512af3396a44e8567",
+  "grading_manifest": "sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+  "grading_platform": "linux/amd64",
+  "installer_wheel_sha256": "15c3be2ebbc0244b729aac95c95641c85bb238e5f02f00a8b8bb0c44cd157596",
+  "native_amd64_tested": false,
+  "offline_sha256": {
+    "google": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5",
+    "standard": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d"
+  },
+  "ok": true,
+  "production_approved": false,
+  "release": "R10.49.48",
+  "runtime_sha256": "ebd68c3fa29faceabb9f41d0b9d2553f40313ed82eac2a82acf70f3e0e4d32f4",
+  "synthetic": true,
+  "temporary_classes_removed": true,
+  "temporary_grader_tag_removed": true,
+  "trial": true,
+  "ubuntu_image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9"
+}

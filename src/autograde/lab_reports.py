@@ -19,6 +19,7 @@ from .assignment_documents import unique_document_fields
 from .platform_bundle import BundleError
 from .platform_service import PlatformAPIError, PlatformBinaryResponse
 from .platform_state import PlatformConflict, PlatformNotFound, utc_iso
+from .student_deadlines import effective_due
 from .student_portal_data import _owned_query
 
 
@@ -193,19 +194,52 @@ def course_reports(state, course, *, search='', page=1):
     return dict(items=[dict(row) for row in rows], count=count, pages=pages, page=page)
 
 
-def list_reports(state, course, assignment_id):
+def list_reports(state, course, assignment_id, *, overview=False):
+    """List saved drafts, or include current enrollment and receipt status for the teacher.
+
+    Read the template, latest drafts and roster in one SQLite snapshot. A saved
+    draft is still reviewable after enrollment ends. It never counts as code.
+    """
     with state._connection() as db:
         db.execute('BEGIN')
-        key = _key(_release(db, course, assignment_id))
-        return [dict(r) for r in db.execute("""
+        release = _release(db, course, assignment_id)
+        key = _key(release)
+        reports = [dict(r) for r in db.execute("""
+            WITH latest AS (
+                SELECT course_key,assignment_id,release_id,student_id,max(version) AS version
+                FROM lab_report_revisions
+                WHERE course_key=? AND assignment_id=? AND release_id=?
+                GROUP BY course_key,assignment_id,release_id,student_id
+            )
             SELECT r.student_id,s.student_key,p.name AS student_name,r.saved_at,r.commit_id AS "commit",r.version,r.template_version
-            FROM lab_report_revisions r JOIN platform_students s ON s.id=r.student_id
+            FROM latest JOIN lab_report_revisions r USING(course_key,assignment_id,release_id,student_id,version)
+            JOIN platform_students s ON s.id=r.student_id
             LEFT JOIN admin_student_profiles p ON p.student_id=s.id
-            WHERE r.course_key=? AND r.assignment_id=? AND r.release_id=?
-              AND r.version=(SELECT max(v.version) FROM lab_report_revisions v
-                WHERE v.course_key=r.course_key AND v.assignment_id=r.assignment_id
-                  AND v.release_id=r.release_id AND v.student_id=r.student_id)
             ORDER BY r.saved_at DESC,s.student_key""", key)]
+        if not overview:
+            return reports
+        template = _setting(db, key)
+        # Never describe students as behind on work they cannot yet see.
+        if (not template['enabled'] or not release['active'] or not release['ready']
+                or (release['opens_at'] and release['opens_at'] > utc_iso())):
+            return dict(setting=template, roster=None, reports=reports)
+        # Count an official receipt immediately, even while grading is queued.
+        # Neither IDE acceptance, an unconfirmed request nor a previous release
+        # is a receipt for this edition. No Git objects or grades are read.
+        roster = db.execute("""
+            SELECT s.id AS student_id,s.student_key,p.name AS student_name,
+                   EXISTS (SELECT 1 FROM bundle_submission_requests r
+                           JOIN bundle_submission_receipts t ON t.submission_id=r.submission_id
+                             AND t.student_id=r.student_id AND t.assignment_id=r.assignment_id
+                             AND t.received_at=r.received_at AND t.course_key=:course AND t.release_id=:release
+                           WHERE r.student_id=s.id AND r.assignment_id=:assignment) AS submitted
+            FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id AND s.active=1
+            LEFT JOIN admin_student_profiles p ON p.student_id=s.id
+            WHERE e.course_key=:course AND e.active=1 ORDER BY s.student_key,s.id""",
+            dict(course=course, assignment=assignment_id, release=release['release_id']))
+        remaining = {r['student_id']: r for r in reports}
+        current = [dict(row, report=remaining.pop(row['student_id'], None)) for row in roster]
+        return dict(setting=template, roster=current, reports=list(remaining.values()))
 
 
 def _versions(db, owner, commit=''):
@@ -500,7 +534,8 @@ def request(portal, course, assignment, cookies, form):
         recheck(db)
         now = utc_iso(service._aware_now())
         release, template = _access(db, course, assignment, now)
-        editable = not release['due_at'] or now < release['due_at']
+        deadline = effective_due(db, assignment, credential.student_id, release['due_at'])
+        editable = not deadline or now < deadline
         if action == 'source':
             row = _owned(db, credential, assignment, now, _submission_id(form['submission_id']))
             return dict(identity, evidence=dict(_public(row), kind='submission', source=_source(service.bundle_store, row)))

@@ -1,0 +1,28 @@
+{
+  "editions": {
+    "google": {
+      "draft_loss_or_revival_refused": true,
+      "installer": "eea637540b3958464d54f6b6af6bfa761c3d3fd8f689c7b36901ca442b44ea8a",
+      "platform_unused_marker_removed": true,
+      "rubric_insert_after_closure_refused": true,
+      "rubric_live_marker_removed": true,
+      "rubric_unused_marker_removed": true,
+      "unaffected_platform_fixture_rows": 2,
+      "unaffected_rubric_rows": 2
+    },
+    "standard": {
+      "draft_loss_or_revival_refused": true,
+      "installer": "3a64475ca3c05cd4691d3e3de18148876fb291dd645451418ef089ca07aa38b5",
+      "platform_unused_marker_removed": true,
+      "rubric_insert_after_closure_refused": true,
+      "rubric_live_marker_removed": true,
+      "rubric_unused_marker_removed": true,
+      "unaffected_platform_fixture_rows": 2,
+      "unaffected_rubric_rows": 2
+    }
+  },
+  "ok": true,
+  "production_approved": false,
+  "sqlite_fixture": true,
+  "synthetic": true
+}

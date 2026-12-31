@@ -104,9 +104,16 @@ def test_mac_classroom_preview_has_independent_approval_and_no_account_data(scre
     output = screens.parent / "classroom.html"
     subprocess.run([*command, "--output", str(output), "--approved-sha256", manifest["sha256"]], check=True)
     page = output.read_text()
-    assert "10.48.0" in page and "10.46.1" not in page and "R10.35" not in page and "R10.38" not in page
+    assert "10.49.0" in page and "10.48.0" not in page and "10.46.1" not in page and "R10.35" not in page and "R10.38" not in page
     assert "private trial notes" not in page and record["application_sha256"] not in page
     assert "이전 최고점 60점" in page and "교수자용 ZIP" in page
+    rubric = SCRIPT.parents[1] / "src/autograde/workshops/python_bicycle/instructor/tests.json"
+    tests = json.loads(rubric.read_text(encoding="utf-8"))["tests"]
+    assert all(case["evaluation"] in page for case in tests)
+    assert [case["hint"] in page for case in tests] == [False, False, True, True, False]
+    assert all(case["input"].strip() + "분" not in page and case["title"] not in page
+               for case in tests if not case["public"])
+    assert "최대 요금은 3,000원" in page
     assert "second-published.png" in manifest["screens"] and "second-pending.png" not in manifest["screens"]
     assert [b64decode(raw) for raw in re.findall(r'data:image/png;base64,([^"]+)', page)] == [
         _image(i + 10) for i in range(5)]
@@ -145,6 +152,21 @@ def test_review_override_cannot_relabel_previous_classroom_images(screens, monke
     monkeypatch.setitem(tour["render"].__globals__, "CLASS_PREVIOUS", fingerprint)
     with pytest.raises(ValueError, match="trial.json"):
         tour["render"](screens, fingerprint, mac_class=True)
+
+
+def test_older_tour_keeps_its_own_evidence_and_label(screens, monkeypatch):
+    for i, name in enumerate(tour["CLASS_SCREENS"]):
+        (screens / name).write_bytes(_image(i + 10))
+    fingerprint, _ = tour["_screens"](screens, tour["CLASS_SCREENS"])
+    monkeypatch.setitem(tour["render"].__globals__, "CLASS_1048_REVIEWED", fingerprint)
+    (screens / "trial.json").write_text(json.dumps(tour["CLASS_TRIAL"]))
+    with pytest.raises(ValueError, match="trial.json"):
+        tour["render"](screens, mac_class=True)
+    previous = dict(tour["CLASS_TRIAL"], release="R10.48.0",
+                    application_sha256="f500a87912f33296afcca79be431e525ed522528e6d67ff2860c74fea8de36e0")
+    (screens / "trial.json").write_text(json.dumps(previous))
+    data = tour["render"](screens, mac_class=True).decode()
+    assert "10.48.0" in data and "10.49.0" not in data
 
 
 def test_instructor_report_separates_machine_checks_and_human_observations(screens):

@@ -1,0 +1,22 @@
+{
+  "passed": 217,
+  "production_approved": false,
+  "remote_services": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_desk_site.py": "449467350e3df8b654908d0c0a6ccc5d75a511ef9fa7a2ba76e44d990fb81964",
+    "tests/unit/test_install_diagnosis.py": "e9c85df63bc43990de4278bd09f63fe63c8ac01a78b2d34766be1acf9db011d4",
+    "tests/unit/test_portal_desk_flow.py": "89a560240ad09f8c23b669b750912ab8143c1e6200b7d82f61225beee98f05b4",
+    "tests/unit/test_portal_desk_package.py": "ba6433c71438a121a56bf4e1e9c56bb6c3d3f13f8aa20a56887f26a9af827d6c",
+    "tests/unit/test_portal_failure.py": "3e247fdfe76191af563fccc77f8d631336e2281e7ad1a9beeed9d0ca73d6e410",
+    "tests/unit/test_portal_inspect.py": "8076ba21e4d7f29cb10d5ff082b45239c9ecee44b9f74e44989bf7d1795bb345",
+    "tests/unit/test_portal_inspect_media.py": "4799d7f9d5560a91a7d899c1c92dc7c88054426f58580a36f77bb2a73a5158f4",
+    "tests/unit/test_portal_supplier.py": "77c38c43aece28fdad460086c2f755f5a7d5550c9fd681be27d0e16b72194f3e",
+    "tests/unit/test_readiness_delivery.py": "fd6a63884530715bc3041f5c1e93d28228297b7cc818b0542253994b7e345ff4",
+    "tests/unit/test_readiness_inventory.py": "237362cbae2fddfe9c860918013fcafa0dd42833bcdfcb573468e91ead78fcc8",
+    "tests/unit/test_readiness_serial.py": "0be5e6597141e1495956451b6b11637165ed828b5329d52257c6e4895ba934f9",
+    "tests/unit/test_readiness_site.py": "01ad06c1b4913113642a0c4bdb01f368d0711edf36318b80ec12ac98540d82a2",
+    "tests/unit/test_site_review.py": "e4f33d8966fe541f400ec7fe083a4f56337f8ed1f8164b0b8249b0755d373371"
+  }
+}

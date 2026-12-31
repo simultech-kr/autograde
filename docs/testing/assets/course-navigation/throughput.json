@@ -1,0 +1,297 @@
+{
+  "synthetic": true,
+  "installed_release": false,
+  "os": "macOS arm64",
+  "docker": "28.5.2",
+  "docker_cpus": 20,
+  "docker_memory_bytes": 8214867968,
+  "workers": 4,
+  "students": 25,
+  "image": "docker.io/library/autograde-fixed-stdio@sha256:7b3e83b50d666f77eb5bc3faf45438a122263945ab4715c821a6ca8ec85e6159",
+  "before_recipe": "ad9e4f2fd11e1f2eeeb4d9a8727680c0a5fc5dd26daac2144d3e7de0f6da91d2",
+  "after_recipe": "d2a9597413af7b7bb03bda3f407fc1e5810e327cedca34cb1e515e63b51dbb80",
+  "seconds": "admission_to_all_published_seconds",
+  "summary": {
+    "c": {
+      "before_median_seconds": 10.548,
+      "after_median_seconds": 8.971,
+      "observed_change_percent": -15.0
+    },
+    "cpp": {
+      "before_median_seconds": 13.737,
+      "after_median_seconds": 12.414,
+      "observed_change_percent": -9.6
+    },
+    "python": {
+      "before_median_seconds": 14.728,
+      "after_median_seconds": 14.167,
+      "observed_change_percent": -3.8
+    }
+  },
+  "trials": [
+    {
+      "trial": "before1",
+      "language": "c",
+      "seconds": 10.706,
+      "containers": 75,
+      "lifecycle": {
+        "create": 75,
+        "start": 75,
+        "rm": 75
+      },
+      "inspect": 14,
+      "grade_p95_ms": 1419.61,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "before1",
+      "language": "cpp",
+      "seconds": 13.941,
+      "containers": 75,
+      "lifecycle": {
+        "create": 75,
+        "start": 75,
+        "rm": 75
+      },
+      "inspect": 8,
+      "grade_p95_ms": 1956.0,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "before1",
+      "language": "python",
+      "seconds": 14.849,
+      "containers": 125,
+      "lifecycle": {
+        "run": 125
+      },
+      "inspect": 14,
+      "grade_p95_ms": 2072.17,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "after1",
+      "language": "c",
+      "seconds": 9.306,
+      "containers": 75,
+      "lifecycle": {
+        "run": 75
+      },
+      "inspect": 13,
+      "grade_p95_ms": 1244.26,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "after1",
+      "language": "cpp",
+      "seconds": 12.414,
+      "containers": 75,
+      "lifecycle": {
+        "run": 75
+      },
+      "inspect": 17,
+      "grade_p95_ms": 1733.16,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "after1",
+      "language": "python",
+      "seconds": 14.167,
+      "containers": 125,
+      "lifecycle": {
+        "run": 125
+      },
+      "inspect": 12,
+      "grade_p95_ms": 2011.77,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "after2",
+      "language": "c",
+      "seconds": 8.958,
+      "containers": 75,
+      "lifecycle": {
+        "run": 75
+      },
+      "inspect": 12,
+      "grade_p95_ms": 1167.34,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "after2",
+      "language": "cpp",
+      "seconds": 12.473,
+      "containers": 75,
+      "lifecycle": {
+        "run": 75
+      },
+      "inspect": 13,
+      "grade_p95_ms": 1716.22,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "after2",
+      "language": "python",
+      "seconds": 14.513,
+      "containers": 125,
+      "lifecycle": {
+        "run": 125
+      },
+      "inspect": 14,
+      "grade_p95_ms": 2037.8,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "before2",
+      "language": "c",
+      "seconds": 10.548,
+      "containers": 75,
+      "lifecycle": {
+        "create": 75,
+        "start": 75,
+        "rm": 75
+      },
+      "inspect": 7,
+      "grade_p95_ms": 1399.74,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "before2",
+      "language": "cpp",
+      "seconds": 13.737,
+      "containers": 75,
+      "lifecycle": {
+        "create": 75,
+        "start": 75,
+        "rm": 75
+      },
+      "inspect": 10,
+      "grade_p95_ms": 1865.19,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "before2",
+      "language": "python",
+      "seconds": 14.728,
+      "containers": 125,
+      "lifecycle": {
+        "run": 125
+      },
+      "inspect": 11,
+      "grade_p95_ms": 2035.83,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "before3",
+      "language": "c",
+      "seconds": 10.474,
+      "containers": 75,
+      "lifecycle": {
+        "create": 75,
+        "start": 75,
+        "rm": 75
+      },
+      "inspect": 9,
+      "grade_p95_ms": 1381.27,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "before3",
+      "language": "cpp",
+      "seconds": 13.425,
+      "containers": 75,
+      "lifecycle": {
+        "create": 75,
+        "start": 75,
+        "rm": 75
+      },
+      "inspect": 9,
+      "grade_p95_ms": 1820.1,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "before3",
+      "language": "python",
+      "seconds": 14.17,
+      "containers": 125,
+      "lifecycle": {
+        "run": 125
+      },
+      "inspect": 13,
+      "grade_p95_ms": 1978.14,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "after3",
+      "language": "c",
+      "seconds": 8.971,
+      "containers": 75,
+      "lifecycle": {
+        "run": 75
+      },
+      "inspect": 14,
+      "grade_p95_ms": 1213.8,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "after3",
+      "language": "cpp",
+      "seconds": 12.368,
+      "containers": 75,
+      "lifecycle": {
+        "run": 75
+      },
+      "inspect": 10,
+      "grade_p95_ms": 1673.3,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    },
+    {
+      "trial": "after3",
+      "language": "python",
+      "seconds": 13.98,
+      "containers": 125,
+      "lifecycle": {
+        "run": 125
+      },
+      "inspect": 13,
+      "grade_p95_ms": 1921.02,
+      "receipts": 25,
+      "grade_calls": 25,
+      "remaining": 0
+    }
+  ]
+}

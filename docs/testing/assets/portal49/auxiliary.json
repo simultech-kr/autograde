@@ -1,0 +1,39 @@
+{
+  "release": "R10.49.49",
+  "signature": "disposable test key only",
+  "production_approved": false,
+  "signed_for_delivery": false,
+  "synthetic": true,
+  "offline": true,
+  "terminal_verified": true,
+  "terminal_rejected_altered": true,
+  "terminal_rejected_previous": true,
+  "operator_sha256": "8a0b977d621b7892dbb901e658583bc4d20576985e8bf2e40a5e865efd085449",
+  "chrome": "159.0.8154.113",
+  "widths": [
+    1366,
+    768,
+    375,
+    320
+  ],
+  "horizontal_overflow": false,
+  "external_requests": 0,
+  "script_errors": 0,
+  "inventory_filters": {
+    "issues": 38,
+    "missing_text": 6,
+    "missing_version": 8,
+    "all": 254,
+    "standard_per_host": 241,
+    "google_per_host": 249
+  },
+  "inventory_notice_verified": true,
+  "keyboard_reset": true,
+  "browser_verified": true,
+  "browser_rejected": [
+    "previous_release",
+    "wrong_namespace",
+    "different_manifest",
+    "same_size_altered"
+  ]
+}

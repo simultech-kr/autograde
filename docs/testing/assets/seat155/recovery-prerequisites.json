@@ -1,0 +1,36 @@
+{
+  "architecture": "amd64",
+  "cases": [
+    {
+      "account": "pass",
+      "blocked_before_fix": [
+        "machine_id",
+        "system_bus"
+      ],
+      "checks": 17,
+      "exit": 1,
+      "machine_id": "pass",
+      "status": "blocked",
+      "system_bus": false,
+      "warnings": []
+    },
+    {
+      "account": "pass",
+      "blocked_before_fix": [
+        "machine_id"
+      ],
+      "checks": 17,
+      "exit": 0,
+      "machine_id": "pass",
+      "status": "pass",
+      "system_bus": true,
+      "warnings": []
+    }
+  ],
+  "kit": "6b022196a22e474c8e68726a2ccd209ff46c75ba8054bd319bddefbb0dcf2f23",
+  "passed": true,
+  "probe_sha256": "ebdd6ae252eff9a872c3cad6f382ee5cf57044694b4b7d9cf1a05dfb9afaa5bf",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 114780886
+}

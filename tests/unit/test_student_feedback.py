@@ -7,6 +7,7 @@ import pytest
 from autograde.platform_grader import sanitize_grade_result
 from autograde.platform_service import PlatformAPIError
 from autograde.platform_state import PlatformInvalidTransition
+from autograde.student_attempt_view import _criteria
 from test_platform_service_bundle import bundle_platform, COURSE, NOW
 
 
@@ -21,6 +22,20 @@ def public_grade(item):
     return sanitize_grade_result({"score": 0, "max_score": 10, "rubric": {"output": item},
         "diagnostics": [{"message": "공개 예제로 로컬 실행을 확인하세요.", "severity": "info"}]},
         assignment_max_score=10)
+
+
+@pytest.mark.parametrize("status,score", [("failed", 0), ("partial", 5), ("passed", 10)])
+def test_attempt_shows_actionable_hint_before_long_output_on_failures_only(status, score):
+    feedback = "공개 예시 일부 생략\n" + "예" * 2000
+    hint = "첫 차이 2행 4열 · 예상 숫자 / 실제 공백.\n공백을 확인하세요."
+    item = dict(rubric_item(), status=status, score=score, feedback=feedback, hint=hint)
+    result = dict(public_grade(item).as_dict(), score=score)
+    page = _criteria(result)
+    assert (page.index(hint) < page.index(feedback)) == (status != "passed")
+    assert ("<details open>" in page) == (status != "passed")
+    del result["rubric"]["output"]["hint"]
+    page = _criteria(result)
+    assert feedback in page and "수정 힌트" not in page
 
 
 def test_public_guidance_fields_survive_without_arbitrary_runner_output():

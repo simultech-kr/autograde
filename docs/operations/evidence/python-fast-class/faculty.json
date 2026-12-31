@@ -1,0 +1,23 @@
+{
+  "chrome": "159.0.8154.113",
+  "widths": [
+    320,
+    768,
+    1366
+  ],
+  "packages": {
+    "Student-Python-Streak-R10.49.46.zip": "3cecd1d3aaa6205a8505282f9d306dc0e922cb1108db197d49d8cf4d68a2effc",
+    "Faculty-Only-Python-Streak-R10.49.46.zip": "b2ce8e9705a21451d147608c84fd55ba0917571d0522f55e8d41ddfad5ab614c"
+  },
+  "js_disabled_readable": true,
+  "copied_using_fallback": true,
+  "code_closed_on_blur_and_print": true,
+  "exercise_opened": true,
+  "external_requests": 0,
+  "production_approved": false,
+  "student_zip_verified": true,
+  "renamed_answer_key_rejected": true,
+  "altered_zip_rejected": true,
+  "starter_recognized": true,
+  "interrupted_read_checked": true
+}

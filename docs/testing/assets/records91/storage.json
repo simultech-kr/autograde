@@ -1,0 +1,102 @@
+{
+  "google_trial_excluded": true,
+  "observed_volume_free_difference": null,
+  "prior_failed_trials_kept": true,
+  "production_approved": false,
+  "synthetic": true,
+  "total_logical_bytes": 2792163000,
+  "trial_file_bytes": 2473893560,
+  "ubuntu_retired_input_bytes": 318269440,
+  "verified_runs": [
+    {
+      "bytes": 475289264,
+      "summary_sha256": "973ac268ce3d49c00793ca355c58e7f556d6c797d905f7f86fb8331c7dde5821",
+      "trial": "records91/quick01"
+    },
+    {
+      "bytes": 2364163,
+      "summary_sha256": "e3ed8a16e9c31058942d138d3ff4a59146e5ae8857d24971f7860fd1e30f02f7",
+      "trial": "records91/chrome-retry02"
+    },
+    {
+      "bytes": 472890459,
+      "summary_sha256": "40f89c84c5344e00d9635201a551afa55b96b508a5da53a63993b39a3debc089",
+      "trial": "records91/quick02"
+    },
+    {
+      "bytes": 2364163,
+      "summary_sha256": "4edd3c75f6943af3773095e728d5914839170bec41128cf1d7e4a76a176f9553",
+      "trial": "records91/quick02-chrome"
+    },
+    {
+      "bytes": 10524802,
+      "summary_sha256": "e882bc6c2dea6d6d7fbb58db3d6c826145255b0fe5b2418cccecaecaad13f6a5",
+      "trial": "records91/http2"
+    },
+    {
+      "bytes": 89825442,
+      "summary_sha256": "b6bedec41b072e57448f50c327113c8eacc15d09182beb512894c819f5517b3d",
+      "trial": "records91/http3"
+    },
+    {
+      "bytes": 4361945,
+      "summary_sha256": "b48d87f0effdc64f03c1126c11b4fbd77563fdaf42966ec0e63930749eea3243",
+      "trial": "records91-data/run2"
+    },
+    {
+      "bytes": 102272660,
+      "summary_sha256": "2bc6764cddb75e3f7d0a916e7ef3a4556a3f5ed5f4fb9a354f6d3d2dec2889bc",
+      "trial": "records91-data/run3"
+    },
+    {
+      "bytes": 8984520,
+      "summary_sha256": "ce97d835faba3208ddf4176c7c798b9cbb8e7ef5d059737ea09b3bebfe6cbf6e",
+      "trial": "records91-data/run4"
+    },
+    {
+      "bytes": 106895235,
+      "summary_sha256": "7e8974eb6fe518ea7b6e4a5245f8113962ec24352924c27da364bfb3c6490fed",
+      "trial": "records91-data/run5"
+    },
+    {
+      "bytes": 10524982,
+      "summary_sha256": "1a07c303561f8bbae69eee67e562de9bc731598e6c7fe9bf97dab7ef91edfb50",
+      "trial": "records91-html/group02"
+    },
+    {
+      "bytes": 56945625,
+      "summary_sha256": "c0a7b0812de0bfd81940fcffbc313be7fc9acd2faf7dc19160e7446bcacb52ef",
+      "trial": "records91-html/group03"
+    },
+    {
+      "bytes": 56945777,
+      "summary_sha256": "92c549fa94b46303685bccded8d7503ea4331da40e1d4eddf7108a6b528ebcce",
+      "trial": "records91-html/group04"
+    },
+    {
+      "bytes": 56945777,
+      "summary_sha256": "70e278304c70e0ec52550d20bb99cd633b369aaf927817a4491d5a45a8a4fbbd",
+      "trial": "records91-html/group05"
+    },
+    {
+      "bytes": 1360964,
+      "summary_sha256": "01460251a90b5690c9ce7ce4f7c9d9892b4e612f140cee15b33fc6e426ec976b",
+      "trial": "records91-html/chrome02"
+    },
+    {
+      "bytes": 686716,
+      "summary_sha256": "78198e1db674aa88e3cba464a2a434bb39fa0badd3a3dc2300a8190aad8b808c",
+      "trial": "records91-browser/test1"
+    },
+    {
+      "bytes": 1012346903,
+      "summary_sha256": "bd8547c2314739bb06ea66f3eae5207b2206f6d2deb909bf46e93b8964dd8ebd",
+      "trial": "records91/portal/server-fixtures"
+    },
+    {
+      "bytes": 2364163,
+      "summary_sha256": "4306af33396c0e7dc57dda77f2bded84f0f993222da8e47254ce244d28ad04ef",
+      "trial": "records91/portal/screens/student_records"
+    }
+  ]
+}

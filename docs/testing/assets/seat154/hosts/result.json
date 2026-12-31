@@ -1,0 +1,14 @@
+{
+  "blank_disks_removed": true,
+  "blank_logical_bytes": 15111572966,
+  "editions": {
+    "google": "6ca45061478f26068dfdf0d97ad7dddec0334b1b5a78686f6506916d46972024",
+    "standard": "55c7f68a04065d409de3c12bf107eb65005b53ab4e7d42df5cb3632377423ab2"
+  },
+  "guests": 4,
+  "passed": true,
+  "production_approved": false,
+  "release": "7b9bba1fb0d4",
+  "source_data_transferred": false,
+  "trial_disks_removed": true
+}

@@ -44,9 +44,10 @@ import stat
 import tarfile
 import tempfile
 import unicodedata
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from typing import BinaryIO, Dict, Iterable, List, Literal, Optional, Tuple, Union
+from typing import BinaryIO, Callable, Dict, Iterable, Iterator, List, Literal, Optional, Tuple, Union
 
 
 BUNDLE_SCHEMA = "autograde.bundle.v1"
@@ -144,6 +145,19 @@ class BundleArtifact:
     @property
     def digest(self) -> str:
         return self.archive_sha256
+
+
+@dataclass(frozen=True)
+class StagedBundle:
+    """Verified upload and its planned destination, callable once to publish."""
+
+    archive_sha256: str
+    compressed_bytes: int
+    destination: Path
+    _publish: Callable[[], BundleArtifact]
+
+    def __call__(self) -> BundleArtifact:
+        return self._publish()
 
 
 @dataclass(frozen=True)
@@ -269,17 +283,37 @@ class BundleStore:
     ) -> BundleArtifact:
         """Stream, bound, validate, and content-address one uploaded archive."""
 
+        with self.stage_ingest(
+            source, expected_sha256=expected_sha256, expected_kind=expected_kind,
+            wait_for_digest=wait_for_digest,
+        ) as publish:
+            return publish()
+
+    @contextmanager
+    def stage_ingest(
+        self,
+        source: Union[str, Path, BinaryIO],
+        *,
+        expected_sha256: Optional[str] = None,
+        expected_kind: Optional[BundleKind] = None,
+        wait_for_digest: bool = True,
+    ) -> Iterator[StagedBundle]:
+        """Sync a private validated copy and yield a one-use atomic publisher.
+
+        Call the publisher only inside the final admission transaction. Leaving
+        without publishing (including a competing replay) discards the copy.
+        """
         expected_digest = self._digest_hex(expected_sha256) if expected_sha256 else None
         normalized_kind = (
             self._bundle_kind(expected_kind) if expected_kind is not None else None
         )
         self._initialize_root()
         staging = Path(tempfile.mkdtemp(prefix=".incoming-", dir=self.root))
-        staging.chmod(0o700)
         archive_path = staging / "bundle.tar.gz"
-        published = False
+        published = ready = False
         opened_source: Optional[BinaryIO] = None
         try:
+            staging.chmod(0o700)
             if isinstance(source, (str, Path)):
                 opened_source = self._open_input_path(source)
                 input_stream = opened_source
@@ -312,39 +346,62 @@ class BundleStore:
             sidecar_path.chmod(0o400)
             self._fsync_directory(staging)
 
+            def identity():
+                # A reader can spend time waiting for the SQLite writer between
+                # validation and publication. Never rename changed private inputs.
+                return tuple((info.st_dev, info.st_ino, info.st_ctime_ns, info.st_size)
+                             for info in (p.lstat() for p in (staging, archive_path, sidecar_path)))
+
+            validated = identity()
+            ready = True
             final_path = self._artifact_directory(digest)
-            final_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            self._validate_store_directory(final_path.parent)
-            with self._digest_lock(digest, wait=wait_for_digest):
-                if os.path.lexists(final_path):
-                    artifact = self._load_artifact(digest)
-                    if artifact.compressed_bytes != compressed_bytes:
-                        raise BundleStorageError(
-                            "existing content-addressed artifact size is inconsistent"
-                        )
-                    return artifact
-                try:
-                    os.rename(staging, final_path)
-                except OSError as exc:
-                    if exc.errno in (errno.EEXIST, errno.ENOTEMPTY) or os.path.lexists(
-                        final_path
-                    ):
-                        return self._load_artifact(digest)
-                    raise BundleStorageError("unable to publish bundle artifact") from exc
-                published = True
-                final_path.chmod(0o500)
-                self._fsync_directory(final_path.parent)
-                return BundleArtifact(
-                    archive_sha256=archive_digest,
-                    path=final_path / "bundle.tar.gz",
-                    compressed_bytes=compressed_bytes,
-                    metadata=metadata,
-                )
+
+            def publish() -> BundleArtifact:
+                nonlocal ready, published
+                if not ready:
+                    raise BundleStorageError("bundle publication is no longer available")
+                ready = False
+                if identity() != validated:
+                    raise BundleStorageError("staged bundle changed before publication")
+                final_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                self._validate_store_directory(final_path.parent)
+                with self._digest_lock(digest, wait=wait_for_digest):
+                    if os.path.lexists(final_path):
+                        artifact = self._load_artifact(digest)
+                        if artifact.compressed_bytes != compressed_bytes:
+                            raise BundleStorageError(
+                                "existing content-addressed artifact size is inconsistent"
+                            )
+                        return artifact
+                    try:
+                        os.rename(staging, final_path)
+                    except OSError as exc:
+                        if exc.errno in (errno.EEXIST, errno.ENOTEMPTY) or os.path.lexists(
+                            final_path
+                        ):
+                            return self._load_artifact(digest)
+                        raise BundleStorageError("unable to publish bundle artifact") from exc
+                    published = True
+                    final_path.chmod(0o500)
+                    self._fsync_directory(final_path.parent)
+                    return BundleArtifact(
+                        archive_sha256=archive_digest,
+                        path=final_path / "bundle.tar.gz",
+                        compressed_bytes=compressed_bytes,
+                        metadata=metadata,
+                    )
+
+            yield StagedBundle(
+                archive_digest, compressed_bytes, final_path / "bundle.tar.gz", publish
+            )
         finally:
-            if opened_source is not None:
-                opened_source.close()
-            if not published:
-                self._remove_tree(staging)
+            ready = False
+            try:
+                if opened_source is not None:
+                    opened_source.close()
+            finally:
+                if not published:
+                    self._remove_tree(staging)
 
     def get(self, digest: str) -> BundleArtifact:
         """Return verified artifact metadata for a full SHA-256 digest."""

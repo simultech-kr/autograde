@@ -1,0 +1,18 @@
+{
+  "first": {
+    "Autograde-Portal-google.zip": "0d7f567c3fcce677a03514111a96d2e9af115261badb22f7809bf124f8b87c23",
+    "Autograde-Portal-standard.zip": "c9c68abed79739f68b3ab9efd8af051b71f63133534402e4dff8f8bfccd6c2af",
+    "SHA256SUMS": "2d5352d086436d9cd9e656a2fd760fb484c163621cb249837bad47bfd787b048",
+    "START.html": "c6dc5f00853735144cf011d6a42732ef0077e9039488f94e954280cdc0dcbddc",
+    "release.json": "d88b7ec3889bd2d8481d53cd8b77f9cdb3b93d1f6d8df3ed459f1b354d4c4b91"
+  },
+  "identical": true,
+  "production_approved": false,
+  "second": {
+    "Autograde-Portal-google.zip": "0d7f567c3fcce677a03514111a96d2e9af115261badb22f7809bf124f8b87c23",
+    "Autograde-Portal-standard.zip": "c9c68abed79739f68b3ab9efd8af051b71f63133534402e4dff8f8bfccd6c2af",
+    "SHA256SUMS": "2d5352d086436d9cd9e656a2fd760fb484c163621cb249837bad47bfd787b048",
+    "START.html": "c6dc5f00853735144cf011d6a42732ef0077e9039488f94e954280cdc0dcbddc",
+    "release.json": "d88b7ec3889bd2d8481d53cd8b77f9cdb3b93d1f6d8df3ed459f1b354d4c4b91"
+  }
+}

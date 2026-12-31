@@ -1,0 +1,30 @@
+{
+  "deliveries": [
+    "Autograde-Server-R10.49.57-standard-macos-arm64.zip",
+    "Autograde-Server-R10.49.57-standard-ubuntu-arm64.zip",
+    "Autograde-Server-R10.49.57-standard-ubuntu-amd64.zip",
+    "Autograde-Server-R10.49.57-google-macos-arm64.zip",
+    "Autograde-Server-R10.49.57-google-ubuntu-arm64.zip",
+    "Autograde-Server-R10.49.57-google-ubuntu-amd64.zip"
+  ],
+  "drill_sha256": "49f2c561f80a4708ea65c336bb8e02a21a9731a2ba1bc7d303159c54cd4a5f38",
+  "host": "Darwin",
+  "machine": "arm64",
+  "oci_execution": false,
+  "passed": [
+    "test_restart_before_and_after_sqlite_commit[after-graded-graded]",
+    "test_restart_before_and_after_sqlite_commit[after-published-published]",
+    "test_restart_before_and_after_sqlite_commit[before-graded-running]",
+    "test_restart_before_and_after_sqlite_commit[before-published-graded]",
+    "test_restart_while_authorizing_retry[after]",
+    "test_restart_while_authorizing_retry[before]"
+  ],
+  "physical_seats": false,
+  "production_approved": false,
+  "public_network": false,
+  "python": "3.12.7",
+  "release": "R10.49.57",
+  "sqlite": "3.45.3",
+  "synthetic_grader": true,
+  "wheel_sha256": "f4bd07e24471381188fe0d69833d6934b9a99d5eadfd606f315c36ab8f80cfb0"
+}

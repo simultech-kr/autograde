@@ -16,6 +16,8 @@ from .submission_presentation import instructor_stage, score_pair
 from .student_portal_view import KST, instant
 
 MAX_SOURCE_BYTES = 256 * 1024
+# The authenticated instructor controller owns any editable forms and CSRF.
+GUIDANCE_SLOT = '<!-- instructor-submission-guidance -->'
 MAX_LINES = 5000
 MAX_RENDERED_CODE_BYTES = 256 * 1024
 MAX_DIFF_LINES = 1000
@@ -151,22 +153,23 @@ def _comparison_source(store, row, entry):
     return text
 
 
-def render_comparison(state, store, course_key, submission_id, previous_id, file_index=None, *, fragment=False):
+def render_comparison(state, store, course_key, submission_id, previous_id, file_index=None, *, fragment=False, review_query=''):
+    suffix = _e(review_query)
     previous, current = state.get_instructor_submission_comparison(
         course_key=course_key, submission_id=submission_id, previous_id=previous_id)
     submissions = '/courses/' + quote(course_key, safe='') + '/instructor/submissions/'
     base = submissions + quote(submission_id, safe='')
     root = base + '/compare/' + quote(previous_id, safe='')
-    body = (('' if fragment else f'<nav class="page-actions"><a href="{base}">제출 이력으로 돌아가기</a></nav><h1>제출 코드 비교</h1>') +
+    body = (('' if fragment else f'<nav class="page-actions"><a href="{base}{suffix}">제출 이력으로 돌아가기</a></nav><h1>제출 코드 비교</h1>') +
             f'<h2 id="compare-head" tabindex="-1">{_e(current["student_key"])} · {_e(current["title"])}</h2>')
     before_score = '미확정' if previous['score'] is None else score_pair(previous['score'], previous['max_score'])
     after_score = '미확정' if current['score'] is None else score_pair(current['score'], current['max_score'])
     delta = '비교 불가'
     if previous['score'] is not None and current['score'] is not None and previous['max_score'] == current['max_score']:
         delta = f'{current["score"] - previous["score"]:+g}'
-    body += (f'<div class="comparison-head"><div><a href="{submissions}{quote(previous_id, safe="")}">이전 코드와 피드백</a>'
+    body += (f'<div class="comparison-head"><div><a href="{submissions}{quote(previous_id, safe="")}{suffix}">이전 코드와 피드백</a>'
              f'<strong>{_e(before_score)}</strong>{_time(previous["received_at"])}</div>'
-             f'<div><a href="{base}">현재 코드와 피드백</a><strong>{_e(after_score)}</strong>{_time(current["received_at"])}</div>'
+             f'<div><a href="{base}{suffix}">현재 코드와 피드백</a><strong>{_e(after_score)}</strong>{_time(current["received_at"])}</div>'
              f'<div><span>점수 증감</span><strong>{_e(delta)}</strong></div>'
              '<a class="compare-jump" href="#compare-files">코드 변화 보기 ↓</a></div>'
              '<div class="comparison-grid">')
@@ -192,12 +195,12 @@ def render_comparison(state, store, course_key, submission_id, previous_id, file
             for index in range(start, min(start + 200, len(paths))):
                 name = paths[index]
                 change = '추가' if name not in old else '삭제' if name not in new else '변경 없음' if old[name].sha256 == new[name].sha256 else '수정'
-                body += f'<li>{change} · <a href="{root}/files/{index}">{_e(_visible_controls(name))}</a></li>'
+                body += f'<li>{change} · <a href="{root}/files/{index}{suffix}">{_e(_visible_controls(name))}</a></li>'
             body += '</ul>'
         if start:
-            body += f'<a href="{root}/files/{start - 200}">이전 파일 200개</a> '
+            body += f'<a href="{root}/files/{start - 200}{suffix}">이전 파일 200개</a> '
         if start + 200 < len(paths):
-            body += f'<a href="{root}/files/{start + 200}">다음 파일 200개</a>'
+            body += f'<a href="{root}/files/{start + 200}{suffix}">다음 파일 200개</a>'
         if current['source_digest'] == previous['source_digest']:
             if len(paths) == 1:
                 body += '<h2>' + _e(_visible_controls(paths[0])) + '</h2>'
@@ -238,7 +241,7 @@ def render_comparison(state, store, course_key, submission_id, previous_id, file
         + THEME_CSS + RESPONSIVE_CSS + COMPARISON_CSS + '</style></head><body class="responsive-instructor"><main>' + body + '</main></body></html>')
 
 
-def _overview(row, history, root, best, stage, history_offset):
+def _overview(row, history, root, best, stage, history_offset, suffix):
     score = '미확정' if row['score'] is None else score_pair(row['score'], row['max_score'])
     best_score = score_pair(best['score'], best['max_score']) if best else '기록 없음'
     selected = next((h for h in history if h['submission_id'] == row['submission_id']), None)
@@ -246,7 +249,7 @@ def _overview(row, history, root, best, stage, history_offset):
     jump = ''
     if not history_offset and history and history[0]['submission_id'] != row['submission_id']:
         latest = quote(history[0]['submission_id'], safe='')
-        jump = f' · <a href="{root.rsplit("/", 1)[0]}/{latest}">최신 제출 보기</a>'
+        jump = f' · <a href="{root.rsplit("/", 1)[0]}/{latest}{suffix}">최신 제출 보기</a>'
     return (f'<div class="review-head"><div><h2>{_e(row["student_key"])} · {_e(row["title"])}</h2>'
             f'<p>{version} · {_e(stage(row))}{jump}</p><p>{_time(row["received_at"])}</p></div>'
             f'<div class="review-score"><div><span>선택한 제출</span><strong>{_e(score)}</strong></div>'
@@ -279,7 +282,7 @@ def _preview_file(artifact, entry, positions):
     return html, marked
 
 
-def _review_source(row, store, root, file_index):
+def _review_source(row, store, root, file_index, suffix):
     if store is None:
         raise BundleStorageError('source storage unavailable')
     artifact = store.get(row['source_digest'])
@@ -308,7 +311,7 @@ def _review_source(row, store, root, file_index):
         preview, marked = _preview_file(artifact, entry, positions.get(selected, ()))
         source = ('<div class="review-panel review-source" id="review-source">'
                   f'<div class="review-file-title"><h3>제출 코드 · <code>{_e(_visible_controls(selected))}</code></h3>'
-                  f'<a href="{root}/files/{file_index}/download" download>원본 다운로드</a></div>' + preview + '</div>')
+                  f'<a href="{root}/files/{file_index}/download">원본 다운로드</a></div>' + preview + '</div>')
 
     def location(item):
         path, line = item.get('path'), item.get('line')
@@ -322,7 +325,7 @@ def _review_source(row, store, root, file_index):
         if path == selected and line in marked:
             return f'<a class="review-location" href="#source-line-{line}">{label}</a>'
         if path != selected and path in index_for:
-            return f'<a class="review-location" href="{root}/files/{index_for[path]}#review-source">{label}</a>'
+            return f'<a class="review-location" href="{root}/files/{index_for[path]}{suffix}#review-source">{label}</a>'
         return f'<span class="review-location">{label}</span>'
 
     assessment = render_feedback(row, location)
@@ -337,13 +340,13 @@ def _review_source(row, store, root, file_index):
         entry = files[index]
         label = _visible_controls(entry.path)
         label = label[:200] + '…' if len(label) > 200 else label
-        listing += (f'<li><a href="{root}/files/{index}#review-source">{_e(label)}</a> ({entry.size} bytes) '
-                    f'· <a href="{root}/files/{index}/download" download>원본 파일 다운로드</a></li>')
+        listing += (f'<li><a href="{root}/files/{index}{suffix}#review-source">{_e(label)}</a> ({entry.size} bytes) '
+                    f'· <a href="{root}/files/{index}/download">원본 파일 다운로드</a></li>')
     listing += '</ul>'
     if start:
-        listing += f'<a href="{root}/files/{start - 200}#review-files">이전 파일 200개</a> '
+        listing += f'<a href="{root}/files/{start - 200}{suffix}#review-files">이전 파일 200개</a> '
     if start + 200 < len(files):
-        listing += f'<a href="{root}/files/{start + 200}#review-files">다음 파일 200개</a>'
+        listing += f'<a href="{root}/files/{start + 200}{suffix}#review-files">다음 파일 200개</a>'
     if not files:
         listing += '<p>제출된 파일이 없습니다.</p>'
     elif file_index is None:
@@ -351,7 +354,8 @@ def _review_source(row, store, root, file_index):
     return workbench, listing + '</div>'
 
 
-def render_review(state, store, course_key, submission_id, file_index=None, history_offset=0, *, fragment=False):
+def render_review(state, store, course_key, submission_id, file_index=None, history_offset=0, *, fragment=False, review_query=''):
+    suffix = _e(review_query)
     row, history = state.get_instructor_submission_review(
         course_key=course_key, submission_id=submission_id, offset=history_offset, include_feedback=True)
     base = '/courses/' + quote(course_key, safe='') + '/instructor'
@@ -362,15 +366,17 @@ def render_review(state, store, course_key, submission_id, file_index=None, hist
 
     body = ('' if fragment else f'<p><a href="{base}">수업 관리</a> · <a href="{base}/submissions">제출·채점 현황</a></p><h1>제출 코드 확인</h1>')
     best = state.get_bundle_previous_best(submission_id)
-    body += _overview(row, history, root, best, stage, history_offset)
+    body += _overview(row, history, root, best, stage, history_offset, suffix)
+    if fragment and not history_offset:
+        body += GUIDANCE_SLOT
     status = 200
     try:
-        workbench, listing = _review_source(row, store, root, file_index)
+        workbench, listing = _review_source(row, store, root, file_index, suffix)
         body += workbench
     except (BundleError, OSError, tarfile.TarError, KeyError):
         status, listing = 503, ''
         body += '<p class="error" role="alert">제출 원본을 읽을 수 없습니다. 보관 상태를 확인하고 다시 시도하세요.</p>'
-    body += (f'<div class="page-actions"><a href="{root}/download.zip" download>이 접수의 제출 원본 ZIP 다운로드</a>'
+    body += (f'<div class="page-actions"><a href="{root}/download.zip">이 접수의 제출 원본 ZIP 다운로드</a>'
              '<a href="#review-history">제출 이력·코드 비교</a></div>')
     if row['failure_code']:
         body += f'<p class="error">실패 코드: {_e(row["failure_code"])}</p>'
@@ -385,19 +391,19 @@ def render_review(state, store, course_key, submission_id, file_index=None, hist
         earned = '미확정' if item['score'] is None else score_pair(item['score'], item['max_score'])
         comparison = '첫 제출'
         if item['previous_id']:
-            comparison = f'<a href="{url}/compare/{quote(item["previous_id"], safe="")}">직전 제출과 코드 비교</a>'
+            comparison = f'<a href="{url}/compare/{quote(item["previous_id"], safe="")}{suffix}">직전 제출과 코드 비교</a>'
             if item['source_digest'] == item['previous_digest']:
                 comparison += '<br>동일 소스 재제출'
-        timeline.append((f'<a href="{url}">#{item["version"]} 제출' + (' · 선택됨' if item['submission_id'] == submission_id else '') + '</a>',
+        timeline.append((f'<a href="{url}{suffix}">#{item["version"]} 제출' + (' · 선택됨' if item['submission_id'] == submission_id else '') + '</a>',
                          _time(item['received_at']), '<code>' + _e(item['source_digest']) + '</code>',
                          _e(earned), _e(delta), _e(stage(item)), comparison,
-                         f'<a href="{url}/download.zip" download>원본 ZIP 다운로드</a>'))
+                         f'<a href="{url}/download.zip">원본 ZIP 다운로드</a>'))
     body += result_table(('접수 순번', '제출 시각 (한국 시간)', '코드 버전 (SHA-256)', '점수', '직전 대비 증감', '상태', '코드 비교', '원본 다운로드'), timeline, '학생별 점수·코드 변경 이력')
     body += '<p>순번은 보관된 접수 순서이며 SHA-256은 제출 묶음의 식별값입니다. 증감은 바로 이전 제출과 같은 배점일 때만 계산합니다. 미채점·실패·배점 변경은 0점으로 간주하지 않습니다. 과제 릴리스별 이력이며 과거에 중복 처리된 제출 클릭은 복원할 수 없습니다.</p>'
     if history_offset:
-        body += f'<a href="{root}/history/{max(0, history_offset - 100)}">더 최근 제출 100건</a> '
+        body += f'<a href="{root}/history/{max(0, history_offset - 100)}{suffix}">더 최근 제출 100건</a> '
     if len(history) > 100:
-        body += f'<a href="{root}/history/{history_offset + 100}">이전 제출 100건</a>'
+        body += f'<a href="{root}/history/{history_offset + 100}{suffix}">이전 제출 100건</a>'
     body += '</details>'
     body += ('<details><summary>접수 정보와 점수 기준</summary>'
              f'<p>과제 {_e(row["assignment_key"])} / 릴리스 {_e(row["release_id"])}</p>'

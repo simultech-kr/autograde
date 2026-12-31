@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-@@STYLE@@'; script-src 'sha256-@@SCRIPT@@'">
+<title>수업 서버 복원 점검 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ground:#f3f6fa;--ink:#14263d;--soft:#476078;--blue:#114dba;
+--line:#cbd8e5;--tint:#e9f1ff;--good:#04633e;--bad:#ab2718}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--ground);word-break:keep-all;overflow-wrap:anywhere;
+font:1rem/1.64 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.bar,main,footer{width:min(100% - 42px,1080px);margin:auto}
+.bar,.row,nav{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar{min-height:64px;padding:8px 0}.bar b{font-size:1.2rem;letter-spacing:-.04em}nav{gap:20px}
+a,summary{color:var(--blue);font-weight:650;text-underline-offset:4px;padding-block:9px}
+h1,h2,h3,p,ol,dl,dd{margin:0}h1{font-size:clamp(1.8rem,4vw,2.35rem);letter-spacing:-.045em;line-height:1.35}
+h2{font-size:1.32rem;line-height:1.45}h3{font-size:1.2rem;margin-top:10px}p,small,footer{color:var(--soft)}
+small,footer{font-size:.94rem}p{margin-top:6px}main{padding-block:34px 22px}footer{padding-bottom:30px}
+.panel,.lead{background:var(--paper);border-radius:10px;border:1px solid var(--line);padding:clamp(16px,3vw,26px);margin-top:20px}
+.lead{background:var(--tint);border:0;border-left:4px solid var(--blue);padding-block:15px}
+.lead p{color:var(--ink)}.lead a{display:inline-block;margin-right:18px}
+button,input{font:inherit;color:var(--ink)}button,input[type=text]{max-width:100%;min-width:0;min-height:44px;border:1px solid var(--line);
+border-radius:6px;background:var(--paper);padding:8px 13px}button{font-weight:650;cursor:pointer}
+button.primary,.entry button{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+button:disabled{cursor:default;opacity:.56}button:disabled,input:disabled{background:var(--ground);color:var(--soft);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.steps,.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px;gap:14px}
+.steps section{display:flex;flex-direction:column;padding:18px;border:1px solid var(--line);border-radius:8px}
+.steps [data-state=active]{border-color:var(--blue);box-shadow:inset 0 3px var(--blue)}
+.steps [data-state=matched]{border-color:var(--good)}.steps a{align-self:flex-start;font-size:.94rem}
+.number{color:var(--blue)}.badge{font-weight:700;color:var(--soft)}
+[data-state=active] .badge{color:var(--blue)}[data-state=matched] .badge,#count[data-done=yes]{color:var(--good)}
+.entry{margin-top:auto;padding-top:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.entry label{font-weight:600;font-size:.93rem}
+input[type=text]{font-family:ui-monospace,monospace;font-size:.97rem}
+input[type=text]::placeholder{font-family:system-ui,sans-serif;color:var(--soft);opacity:1}
+#alert{color:var(--bad);font-weight:650}#alert:empty{margin-top:0}
+#status{font-weight:650;color:var(--ink);margin-top:14px}
+.counts{border-block:1px solid var(--line);padding:12px 0}.counts dt{font-size:.94rem;color:var(--soft)}
+.counts dd{font-size:1.25rem;font-weight:700}#count{font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+ol#tasks{padding:0;list-style:none;margin-top:15px}
+#tasks li{border-top:1px solid var(--line);break-inside:avoid}#tasks label{display:flex;gap:14px;padding:14px 0;cursor:pointer}
+#tasks label:has(input:disabled){cursor:default}#tasks small{display:block;margin-top:2px}
+input[type=checkbox]{flex:none;width:21px;height:21px;margin:3px 0 0;accent-color:var(--blue)}
+.bottom{border-top:1px solid var(--line);padding-top:14px}#next{margin-top:0}
+summary{cursor:pointer;font-size:1.05rem}details[open] summary{border-bottom:1px solid var(--line)}
+.tool{margin-top:18px}.tool code{display:block;font-size:.89rem}
+article h2{margin:26px 0 10px;padding-top:6px}article li+li{margin-top:8px}
+nav.steps{display:flex;justify-content:flex-start;gap:0 20px}
+pre{white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;border-radius:6px;background:var(--ground);padding:13px;
+font:.93rem/1.65 ui-monospace,monospace;user-select:all}code{word-break:break-all}
+.command{margin-top:12px}.table{margin-block:16px}table{width:100%;border-collapse:collapse;table-layout:fixed}
+td,th{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{background:var(--ground)}
+tr td:first-child,tr th:first-child{width:24%}.back{display:inline-block;margin-top:12px}
+@media(max-width:960px){div.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.bar,main,footer{width:calc(100% - 26px)}nav{width:100%;gap:4px}.bar{gap:0}
+main{padding-top:22px}.panel{padding:14px}.steps section{padding:13px}.counts{gap:6px}.counts dt{font-size:.85rem}
+article ul,article ol{padding-left:1.35em}td,th{font-size:.91rem;padding:6px}tr td:first-child,tr th:first-child{width:29%}}
+@media(prefers-color-scheme:dark){:root{--ink:#f0f5fc;--soft:#c1cee1;--paper:#172438;--ground:#0f1826;--line:#475977;
+--blue:#a9c6ff;--tint:#243b5b;--bad:#ffb1a7;--good:#88e3ba}}
+@media print{
+:root{color-scheme:light;--ink:#111;--soft:#222;--blue:#111;--paper:white;--ground:white;--line:#aaa;--good:#111}
+header,.entry,.steps a,.steps p,.lead,button,#alert,.intro,details{display:none}
+body{font-size:10.5pt}main,footer{width:100%;padding:0}h1{font-size:16pt}h2,h3{font-size:12pt}
+.panel{margin-top:10px;padding:10px}div.steps,.counts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.steps section{padding:6px}.counts{padding:7px 0}#tasks label{padding:6px 0}#tasks small{font-size:9.5pt}
+#tasks label:has(:checked) b::after{content:"  [확인함]"}#tasks label:not(:has(:checked)) b::after{content:"  [미확인]"}
+footer{font-size:9pt;padding-top:8px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><b>Autograde</b>
+<nav aria-label="서버 복원"><a href="#records">기록 대조</a><a href="#field">수업 확인</a><a href="#transfer">작업 절차</a></nav>
+</div></header>
+<main>
+<h1>수업 서버 복원 점검</h1>
+<p>Ubuntu 24.04 · 기관 검토판 @@RELEASE@@ · 전산 담당자와 교수자용</p>
+<noscript>JavaScript를 허용하고 이 문서를 다시 열어 주세요.</noscript>
+<div class="lead">
+<b>두 서버를 동시에 공개하지 마세요.</b>
+<p>원본 A와 교체 장비 B의 설치판, 로그인 방식, CPU와 설정을 맞추세요. B에서 인수 확인을 마칠 때까지 A를 중지하고 B를 비공개로 유지합니다.</p>
+<a href="#transfer-2">두 장비 준비</a><a href="#transfer-7">오류별 조치</a>
+</div>
+<section id="records" tabindex="-1" class="panel">
+<div class="row"><h2>이전 기록 대조</h2><button type="button" id="clear">기록 닫기</button></div>
+<p class="intro">각 단계의 <code>Autograde-Transfer.pyz</code> 실행에 성공하면 별도 대장의 지문을 붙여 넣고 해당 JSON 기록을 여세요.
+터미널 출력이나 백업 파일, 학생 자료는 넣지 마세요. 앞 단계를 다시 입력하면 이후 기록과 체크가 지워집니다.</p>
+<div class="steps">@@STEPS@@</div>
+<p id="alert" role="alert"></p><p id="status" role="status"></p>
+<dl class="counts"><div><dt>공식 접수</dt><dd id="receipts">—</dd></div><div><dt>채점 결과</dt><dd id="results">—</dd></div><div><dt>공개 결과</dt><dd id="published">—</dd></div></dl>
+<p id="counts-note">원본 A의 건수와 각 단계의 건수를 대조합니다.</p>
+</section>
+<section id="field" tabindex="-1" class="panel">
+<div class="row"><h2>비공개 수업 확인</h2><span id="count" role="status"></span></div>
+<p id="help">기록 3개를 대조한 뒤 각 장비에서 직접 확인하세요. 합성 계정 두 개를 사용합니다.</p>
+<ol id="tasks"></ol>
+<div class="row bottom"><p id="next" role="status"></p><button id="print" type="button" class="primary" disabled>점검표 인쇄</button></div>
+</section>
+<details id="manual" class="panel">
+<summary>작업 절차와 명령</summary>
+<p>운영 도구의 인수 절차를 통합 수령 경로에 맞췄습니다. B에서는 3단계의 전용 복원 준비 도구만 사용하세요. 아래 지문을 기관이 승인한 독립 경로의 값과 대조하세요.</p>
+<div class="tool"><b>운영 ZIP · SHA-256</b><code>@@ZIP@@</code></div>
+<div class="tool"><b>Autograde-Transfer.pyz · SHA-256</b><code>@@TOOL@@</code></div>
+<div class="tool"><b>복원 준비 도구 · SHA-256</b><code id="setup-digest">@@SETUP@@</code></div>
+@@GUIDE@@
+</details>
+</main>
+<footer>이 화면은 기록을 브라우저에서만 읽습니다. 서버에 접속하거나 설치, 복원, 접근 권한 변경을 수행하지 않습니다. 점검 기록 자체에는 서명이 없습니다. 이 점검표는 운영 승인서가 아닙니다. 인쇄물은 기관 내부에만 보관하고 사용 후 기록을 닫으세요.</footer>
+<script>
+'use strict';
+const release="@@BOARD@@", phases=["source","target","restored"], names=["receipts","results","published"];
+const $=id=>document.getElementById(id), node=(prefix,i)=>$(prefix+"-"+phases[i]);
+const checks=[
+ ["서버와 계정","원본 A가 중지됐습니다. B의 도메인과 TLS, 담당 교과목과 분반을 확인하고 새로 로그인했습니다. 이전 세션과 미사용 수령 코드는 거부됩니다."],
+ ["재제출 전 정산","같은 분반의 최신 점수와 최고점 CSV를 각각 이전 파일과 대조했습니다. 학생 수와 순서, 배점과 점수, 0점과 미제출 빈칸이 맞습니다."],
+ ["성적과 공개 범위","시험 계정 두 개로 공개한 성적 열만 본인별로 보입니다. 숨김 메모와 철회한 성적, 타인의 점수가 노출되지 않습니다."],
+ ["개인 자료·시험지·강의자료","두 학생이 각각 개인 자료를 받아 내용을 확인했습니다. 시험지 배포 기간과 회수, 강의자료 최신판을 확인했고 타인 자료와 회수한 자료는 열리지 않습니다."],
+ ["수령과 재제출","학생 PC에서 새 수령 코드로 IDE를 연결했습니다. 과제와 마감, 코드 이력을 확인하고 시험 계정으로 수정본을 제출했습니다. 포털과 IDE의 최신 점수·이전 최고점 및 교수자 현황판의 재제출 인원이 맞습니다."],
+ ["새 백업과 재시작","B를 정상 중지해 새 전용 위치에 백업을 만들고 검증했습니다. 재시작 후 수업 준비 상태와 비공개 시험 결과를 담당자가 확인했습니다."],
+ ["보관과 전환 계획","A의 최종 백업, B의 새 백업과 점검 기록을 보호했습니다. 인수 후 B만 공개하고 B에서 제출이 시작되면 A로 즉시 되돌리지 않도록 합의했습니다."]
+];
+const labels=["원본 A","복원 전 B","복원 직후 B"];
+const hex=x=>typeof x==="string" && /^[0-9a-f]{64}$/.test(x);
+const exact=(x,keys)=>x!==null && typeof x==="object" && !Array.isArray(x)
+ && Object.keys(x).length===keys.length && keys.every(k=>Object.hasOwn(x,k));
+const same=(a,b)=>Object.keys(a).every(k=>a[k]===b[k]);
+const accepted=[];
+let token=0;
+function validate(doc,i){
+ if(!exact(doc,["version","transfer","publications"])||doc.version!==2)throw Error("format");
+ const t=doc.transfer,p=doc.publications;
+ if(!exact(t,["schema","phase","installation","archive","source_check","content","machine","origin","counts","production_approved"])
+    ||t.schema!==1||t.production_approved!==false||!["archive","source_check","content","machine","origin"].every(k=>hex(t[k]))
+    ||!exact(t.counts,names)||!names.every(k=>Number.isSafeInteger(t.counts[k])&&t.counts[k]>=0)
+    ||!exact(p,["grades","exams","materials","results","content"])||!Object.values(p).every(hex))throw Error("format");
+ if(t.phase!==phases[i])throw Error("phase");
+ const cfg=t.installation;
+ if(!exact(cfg,["cpu","configuration","edition","release","rubrics"])||cfg.release!==release||!["standard","google"].includes(cfg.edition)
+    ||!["amd64","arm64"].includes(cfg.cpu)||typeof cfg.rubrics!=="boolean"||!hex(cfg.configuration))throw Error("profile");
+ if(i===0){
+   if(t.machine!==t.origin)throw Error("host");
+   return;
+ }
+ const first=accepted[0].transfer;
+ if(!same(cfg,first.installation))throw Error("profile");
+ if(first.origin!==t.origin||t.machine===first.machine||(i===2&&t.machine!==accepted[1].transfer.machine))throw Error("host");
+ if(t.archive!==first.archive||t.source_check!==first.source_check||t.content!==first.content)throw Error("backup");
+ if(!same(t.counts,first.counts))throw Error("counts");
+ if(!same(p,accepted[0].publications))throw Error("publication");
+}
+function progress(){
+ const selected=$("tasks").querySelectorAll(":checked").length,total=$("tasks").children.length;
+ const done=accepted.length===3&&selected===total;
+ $("count").textContent=selected+" / "+total+" 확인";
+ $("count").dataset.done=done?"yes":"no";
+ $("next").textContent=done?"확인 완료 · 기관 담당자가 별도로 공개를 승인해야 합니다.":
+   accepted.length===3?"미확인 "+(total-selected)+"건 · B를 비공개로 유지하세요.":"기록 대조 전 · 인수 보류";
+}
+function draw(){
+ const n=accepted.length, cfg=n?accepted[0].transfer.installation:null;
+ phases.forEach((phase,i)=>{
+   node("step",i).dataset.state=i<n?"matched":i===n?"active":"locked";
+   node("state",i).textContent=i<n?"일치":i===n?"점검 차례":"대기";
+   node("pin",i).disabled=node("file",i).disabled=node("pick",i).disabled=i>n;
+   node("pin",i).placeholder=i<n?"다시 대조하려면 새 지문 입력":"별도 보관한 지문 64자";
+   node("pick",i).textContent=phase+".json "+(i<n?"다시 열기":"열기");
+ });
+ $("inspect").textContent=cfg?'source_report="$vault/source.json"\nread -r -p "A의 source 단계 report_sha256 > " source_sha\n'+
+   'python3.12 -ISB ../Autograde-Restore-Setup-'+release+'.pyz inspect --archive Autograde-Portal-'+cfg.edition+'.zip --runtime Autograde-Runtime-'+cfg.cpu+
+   '.zip --directory classroom-setup --source-report "$source_report" --source-sha256 "$source_sha"':"원본 A의 점검 기록을 먼저 대조하세요.";
+ const edition=cfg&&cfg.edition==="google"?"Google 연동판":"표준판";
+ const state=["원본 A의 기록부터 확인하세요.","B의 복원 대기 상태를 확인하고 target 기록을 대조하세요.",
+ "두 기록 일치 · 건수와 대장을 검토하고 담당자 승인 후 한 번만 복원하세요. 기동 전에 restored 기록을 대조하세요.",
+ "세 기록 일치 · "+(cfg&&cfg.edition==="google"?"인증 설정과 check-google을 확인한 다음 ":"")+"B에서 비공개 시험을 진행하세요."];
+ $("status").textContent=(cfg?edition+" · "+cfg.cpu+" · ":"")+state[n];
+ const counts=n?accepted[0].transfer.counts:null;
+ for(const k of names)$(k).textContent=counts?counts[k].toLocaleString("ko-KR")+"건":"—";
+ $("counts-note").textContent=!counts?"원본 A의 건수와 각 단계의 건수를 대조합니다.":
+    new Set(Object.values(counts)).size>1?"원본에서도 접수·채점·공개 건수가 다릅니다. 미채점 또는 공개 보류 사유를 담당자와 확인하세요.":
+    "기록에 포함된 합계입니다. 실제 학생별 점수와 공개 여부는 수업에서 확인하세요.";
+ const rows=checks.slice();
+ if(cfg&&cfg.edition==="google")rows.unshift(["Google 연동","복원 기록 대조 후 B를 시작하기 전에 인증 파일 권한과 승인 주소를 확인하고 check-google에 통과했습니다. 사용하는 연동 기능을 기관 시험 계정으로 확인했습니다."]);
+ $("tasks").replaceChildren();
+ for(const [title,detail] of rows){
+   const li=document.createElement("li"),label=document.createElement("label"),box=document.createElement("input"),text=document.createElement("span");
+   const name=document.createElement("b"),hint=document.createElement("small");
+   box.type="checkbox";box.autocomplete="off";box.disabled=n!==3;
+   name.textContent=title;hint.textContent=detail;text.append(name,hint);label.append(box,text);li.append(label);$("tasks").append(li);
+ }
+ $("print").disabled=n!==3;
+ progress();
+}
+function drop(i,keepPin=false){
+ token++; accepted.length=Math.min(accepted.length,i);
+ for(let k=i;k<3;k++){
+   if(k!==i||!keepPin)node("pin",k).value="";
+   node("file",k).value="";
+ }
+ $("alert").textContent="";
+ draw();
+}
+const problems={
+ pin:"대장에 기록한 해당 단계의 SHA-256 지문 64자를 입력하세요.",
+ mismatch:"지문이 맞지 않습니다. 같은 단계의 원본 JSON과 별도 대장을 확인하세요.",
+ phase:"기록 순서가 다릅니다. 해당 단계에서 만든 파일을 확인하세요.",
+ profile:"설치판, CPU, 로그인 방식 또는 설정이 다릅니다. 복원과 공개를 보류하세요.",
+ host:"장비가 맞지 않습니다. A와 B는 다른 장비여야 하며 복원 전후는 같은 B여야 합니다.",
+ backup:"백업 또는 수업 자료가 다릅니다. 원본을 다시 멈추고 최신 백업과 사본을 확인하세요.",
+ counts:"접수·채점·공개 건수가 원본과 다릅니다. 자료를 보존하고 전환을 중단하세요.",
+ publication:"성적·시험지·개인 자료·과제·강의자료 대장이 다릅니다. 공개를 보류하고 최신 기록을 확인하세요.",
+ browser:"이 브라우저에서는 파일 지문을 확인할 수 없습니다. 지원되는 브라우저에서 다시 여세요."
+};
+async function load(i){
+ const file=node("file",i).files[0],pin=node("pin",i).value.trim().toLowerCase();
+ if(i>accepted.length||!file)return;
+ drop(i);
+ const serial=token;
+ try{
+   if(!hex(pin))throw Error("pin");
+   if(!window.crypto?.subtle)throw Error("browser");
+   if(file.size<2||file.size>65536)throw Error();
+   const data=await file.arrayBuffer();
+   const digest=await crypto.subtle.digest("SHA-256",data);
+   if(token!==serial)return;
+   if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("")!==pin)throw Error("mismatch");
+   const text=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(data),record=JSON.parse(text);
+   if(JSON.stringify(record)+"\n"!==text)throw Error();
+   validate(record,i);
+   accepted.push(record);
+   draw();
+ }catch(e){
+   if(token!==serial)return;
+   const reason=Object.hasOwn(problems,e.message)?problems[e.message]:"점검기 2판이 만든 JSON 원본을 확인하세요.";
+   $("alert").textContent=labels[i]+" · "+reason;
+ }
+}
+phases.forEach((phase,i)=>{
+ node("pin",i).addEventListener("input",()=>drop(i,true));
+ node("file",i).addEventListener("change",()=>load(i));
+ node("pick",i).onclick=()=>{
+    if(!hex(node("pin",i).value.trim().toLowerCase())){
+       $("alert").textContent=labels[i]+" · "+problems.pin;node("pin",i).focus();return;
+    }
+    node("file",i).click();
+ };
+});
+$("tasks").onchange=progress;
+$("clear").onclick=()=>{drop(0);$("pin-source").focus()};
+$("print").onclick=()=>{if(accepted.length===3)window.print()};
+function follow(){
+ const target=document.getElementById(location.hash.slice(1));
+ if(target&&$("manual").contains(target)){
+   $("manual").open=true;target.scrollIntoView();target.focus();
+ }
+}
+window.addEventListener("hashchange",follow);
+window.addEventListener("pagehide",()=>drop(0));
+window.addEventListener("pageshow",()=>{drop(0);follow()});
+drop(0);
+</script>
+</body>
+</html>

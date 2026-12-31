@@ -1,0 +1,12 @@
+{
+  "file_allocated_bytes": 619651072,
+  "includes_failed_virtual_machines": false,
+  "includes_shared_blocks": true,
+  "logical_bytes": 583408068,
+  "non_directory_entries": 13090,
+  "open_handles": false,
+  "removed": "build/grade184",
+  "removed_verified": true,
+  "verified_components": "14acae63c4a256fa012daa1899c5f2f301643d290f6b3d90c069985e9f82f944",
+  "volume_free_delta": 523567104
+}

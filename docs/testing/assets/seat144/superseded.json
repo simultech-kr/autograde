@@ -1,0 +1,12 @@
+[
+  {
+    "stage": "old_refresh_assertion",
+    "bytes": 129733406,
+    "scratch_removed": true
+  },
+  {
+    "stage": "focused_typescript",
+    "bytes": 3681840,
+    "scratch_removed": true
+  }
+]

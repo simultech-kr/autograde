@@ -1,0 +1,55 @@
+{
+  "production_approved": false,
+  "python": {
+    "failed": 0,
+    "files_sha256": "23806bab81bfa8ab0e07b560253e66cb2c0b33be0498db2d92f258e3d17b0b4f",
+    "parallel": [
+      {
+        "passed": 286,
+        "seconds": 166.54
+      },
+      {
+        "passed": 286,
+        "seconds": 168.85
+      },
+      {
+        "passed": 286,
+        "seconds": 171.37
+      },
+      {
+        "passed": 286,
+        "seconds": 170.68
+      },
+      {
+        "passed": 286,
+        "seconds": 178.35
+      },
+      {
+        "passed": 285,
+        "seconds": 176.92
+      },
+      {
+        "passed": 285,
+        "seconds": 180.45
+      },
+      {
+        "passed": 285,
+        "seconds": 173.35
+      }
+    ],
+    "passed": 2285,
+    "pytest": "pytest 8.4.2",
+    "runtime": "3.12.7",
+    "skipped": 0,
+    "suites": 38
+  },
+  "release": "R10.49.54",
+  "web": {
+    "failed": 0,
+    "passed": 534,
+    "runtime": "v26.13.0",
+    "skipped": 0,
+    "typecheck": true,
+    "typescript": "5.9.3"
+  }
+}

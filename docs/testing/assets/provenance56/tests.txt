@@ -1,0 +1,15 @@
+R10.49.56 · 기술 대조와 출처 검토 회귀 시험
+2026-12-27 · Apple Silicon Mac · Python 3.12 · 저장소 루트 기준
+
+배포 자료, build/sources53의 원본 검증 캐시, build/provenance56의 분야별 캐시가 있어야 실물 대조를 포함할 수 있습니다.
+아래 명령은 검증용 가상환경에 scripts/portal_followup/requirements.txt와 pytest가 설치된 경우를 가정합니다.
+기존 자산·검토 원본 408건과 추가 대조·화면 패키지 85건을 한 번에 실행했습니다.
+
+export PYTHONPATH="$PWD:$PWD/src"
+export AUTOGRADE_FOLLOWUP_CACHE="$PWD/build/sources53"
+export AUTOGRADE_SOURCE_TEST_KITS="$(cd ../output && pwd -P)"
+export AUTOGRADE_SOURCES_KIT="$AUTOGRADE_SOURCE_TEST_KITS/Autograde-Sources-R10.49.53"
+build/sources53/verifyenv/bin/python -B -m pytest -q -rs --tb=short tests/unit/test_provenance_*.py tests/unit/test_followup_*.py tests/unit/test_account_x86.py
+
+493 passed in 68.93s (0:01:08)
+생략 0건. 공급자 실제 승인이나 실제 발행자 서명은 미포함.

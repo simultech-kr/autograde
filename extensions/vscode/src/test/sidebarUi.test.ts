@@ -371,6 +371,45 @@ async function readManifest(): Promise<ExtensionManifest> {
   return JSON.parse(raw) as ExtensionManifest;
 }
 
+test("expanded tree uses only the active upload while awaiting a receipt, then restores the published result", () => {
+  const provider = new AssignmentsTreeProvider();
+  const latest = {id: "old-ack", state: "published", score: 93, maxScore: 100,
+    previousBest: {submissionId: "older", receivedAt: "2026-12-01T00:00:00Z", score: 76, maxScore: 100}};
+  const base: Assignment = {id: "a", title: "A", deliveryMode: "bundle", latestSubmission: latest};
+  provider.setAssignments([base]);
+  const expanded = provider.getChildren()[0]!;
+  for (const latestSubmission of [latest, undefined]) {
+    for (const receiptCheck of ["sending", "uncertain"] as const) {
+      const assignment = {...base, receiptCheck, latestSubmission};
+      provider.setAssignments([assignment]);
+      const item = provider.getChildren()[0]!;
+      assert.equal(item.contextValue, "autograde.receiptCheck");
+      assert.equal(item.description, receiptCheck === "sending" ? "답안 전송 중" : "접수 확인 필요");
+      const details = provider.getChildren(expanded);
+      assert.doesNotMatch(details.map(child => [child.label, child.description].join(" ")).join(" "),
+        /old-ack|접수번호|\/ 100점|최고점|이번 공식 제출|채점 결과 보기/);
+      assert.ok(details.some(child => child.command?.command === "autograde.submissionHistory"));
+      assert.ok(!details.some(child => child.command?.command === "autograde.submitCurrentCommit"));
+      const actions = details.filter(child => child.command?.command === "autograde.viewLatestResult");
+      assert.equal(actions.length, receiptCheck === "sending" ? 0 : 1);
+      if (receiptCheck === "uncertain") {
+        assert.equal(details[0]?.label, "접수 여부 확인");
+        assert.equal(actions[0]?.command?.title, "접수 여부 확인");
+        assert.equal(actions[0]?.command?.arguments?.[0].assignment, assignment);
+      }
+    }
+  }
+  provider.setAssignments([{...base, latestSubmission: {...latest, id: "new-ack", score: 0}}]);
+  assert.equal(provider.getChildren()[0]?.description, "0 / 100점");
+  const rows = provider.getChildren(expanded);
+  assert.ok(rows.some(row => row.label === "이전 제출 중 최고점" && row.description === "76 / 100점"));
+  assert.ok(rows.some(row => row.label === "접수번호" && row.description === "new-ack"));
+  provider.setAssignments([{...base, latestSubmission: {...latest, previousBest: undefined}}]);
+  assert.ok(!provider.getChildren(expanded).some(row => row.label === "이전 제출 중 최고점"));
+  provider.clear();
+  assert.deepEqual(provider.getChildren(expanded), []);
+});
+
 test("description is one compact child action with session-scoped update indication", async () => {
   const state = new AssignmentDocumentState();
   const metadata = {revision: 2, sha256: "sha256:" + "a".repeat(64), updatedAt: "2026-09-22T04:00:00Z", changeNote: "수정"};

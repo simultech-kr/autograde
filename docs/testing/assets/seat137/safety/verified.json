@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "stable_run",
+    "qa_run",
+    "board_classroom_records"
+  ],
+  "passed": true,
+  "passed_cases": 96,
+  "production_approved": false
+}

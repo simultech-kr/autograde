@@ -1,0 +1,100 @@
+{
+  "apt_network": true,
+  "architecture": "arm64",
+  "cases": {
+    "classroom-google": {
+      "archive": "Autograde-Classroom-R10.49.55-google-ubuntu-arm64.zip",
+      "copy_reverified": true,
+      "cross_signature_refused": true,
+      "overwrite_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "57a8460cb002e9965a8189e9ffa2f3f950065ccbdc5de849fdf805f9ad8fc392",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    },
+    "classroom-standard": {
+      "archive": "Autograde-Classroom-R10.49.55-standard-ubuntu-arm64.zip",
+      "copy_reverified": true,
+      "cross_signature_refused": true,
+      "overwrite_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "d4743f0b93a3e3da295b9e980c670eceb47710f8ab1475e1d87bedcb1457acb2",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    },
+    "server-google": {
+      "archive": "Autograde-Server-R10.49.55-google-ubuntu-arm64.zip",
+      "copy_reverified": true,
+      "cross_signature_refused": true,
+      "overwrite_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "cfae0b320b2edb77cad477d084e9b1613ec1ede074800e8fde4f8d056379d57e",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    },
+    "server-standard": {
+      "archive": "Autograde-Server-R10.49.55-standard-ubuntu-arm64.zip",
+      "copy_reverified": true,
+      "cross_signature_refused": true,
+      "overwrite_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "759811f4df8c829c0357a7244bbc1b2039977468c357ea5a47016f5ce0bf0b15",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    },
+    "update": {
+      "archive": "Autograde-Portal-Update-R10.49.55.zip",
+      "copy_reverified": true,
+      "cross_signature_refused": true,
+      "overwrite_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "b7263b754090bcae89c636d6e12e64d2f47700f2ed7262526ecc297788c20aa6",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    }
+  },
+  "cli_sha256": "793cd471c9c6bad77f5fd4bf3a16a1625aa68f75da30c4e600888f5f3c188763",
+  "host_mounts": false,
+  "intake_network": false,
+  "machine": "aarch64",
+  "manifest_sha256": {
+    "classroom": "ab7cd962c4c49dd283e65d9e06c150cef2fcbd98d887e22970d64a74a4fef099",
+    "server": "701138d54830ae4d29732d863beefdc8303427cad3b10ce24a5ee0257eca2f9a"
+  },
+  "ok": true,
+  "private_key_in_guest": false,
+  "production_approved": false,
+  "publisher_verified": false,
+  "python": "3.12.3",
+  "rebuild_sha256": "65b47689b992b8b131cd1e9df785883fde3de0318e3c55c13c6ed45404c3316f",
+  "receipt_zip_sha256": "7aea13f256d262540d402f3585d64de83d7399ae8f853bc7895936e7d27887e7",
+  "reconstruction": {
+    "google": {
+      "classroom_bytes_matched": true,
+      "input_sha256": "ad229647748a0700707e63499842a701fa3a4c73a8827bee372aaec502138037",
+      "original_inputs_unchanged": true,
+      "output_sha256": "6db066ef7014cc2deb60b12740d4a5147a42a36b54a0dd8cbeb7ad617622ffb3",
+      "overwrite_refused": true,
+      "server_bytes_matched": true
+    },
+    "standard": {
+      "classroom_bytes_matched": true,
+      "input_sha256": "09e1450f3384dc767b24c10edf814e4a5d4195533b596ac5795e24cca3c8484b",
+      "original_inputs_unchanged": true,
+      "output_sha256": "78e1a8ba13a90310bfe7239dd46810b8781b523470a0c024e600bb6c45d8ab94",
+      "overwrite_refused": true,
+      "server_bytes_matched": true
+    }
+  },
+  "redistribution_approved": false,
+  "release": "R10.49.55",
+  "synthetic_signer": true,
+  "ubuntu": "24.04",
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2",
+  "user": "1000:1000"
+}

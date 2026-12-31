@@ -1,0 +1,22 @@
+<template id="pack-template">
+  <p>함께 풀 문제와 조건을 고르세요. 선택한 조건은 모의 채점 화면에도 반영됩니다.</p>
+  <div id="pack-options" role="group" aria-label="실습 문제와 조건"></div>
+  <div id="pack-meta" aria-live="polite">
+    <strong id="pack-count"></strong>
+    <span id="pack-list" class="sr"></span>
+  </div>
+  <div class="pack-public">
+    <div class="line"><h3>학생에게 보내기</h3><button id="pack-preview">학생 화면 미리보기 ↗</button></div>
+    <p>Chrome에서는 HTML 하나로 문제를 바꾸며 연습합니다. 풀이 보관에서 코드를 저장하고 다른 자리에서 이어 풀 수 있습니다. IDE를 쓰는 학생에게는 시작 ZIP을 주세요.</p>
+    <div class="actions"><button id="pack-html" class="primary">학생 실습 HTML ↓</button><button id="pack-starter">IDE 시작 ZIP ↓</button></div>
+  </div>
+  <div class="pack-private">
+    <div><h3>교수자 전용 · 정답 포함</h3>
+      <p>과제 관리 → Python 학기 ZIP 가져오기에서 압축을 풀지 않고 등록합니다. 학생에게 보내지 마세요.</p>
+    </div>
+    <button id="pack-instructor">교수자용 ZIP ↓</button>
+  </div>
+  <p id="pack-feedback" role="status"></p>
+  <p id="downloadStatus" role="status" hidden></p>
+  <p class="pack-note">모의 채점에서 직접 편집한 코드는 포함되지 않습니다. 학생의 연습 결과는 성적에 반영되지 않습니다.</p>
+</template>

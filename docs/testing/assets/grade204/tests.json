@@ -1,0 +1,14 @@
+{
+  "passed": 156,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_school_dispatch.py": "6f749d0acf5719ece71204be707f328cfd6c65df83d25e361f43e0ff8b97ac77",
+    "tests/unit/test_school_ledger_cli.py": "79c3df2135e3d64c0dad4f368e30db1dde369c4fe586ee3bad87bc2b675bc7c9",
+    "tests/unit/test_school_ledger_gate.py": "4a3c9cb90a51031cf77f08291a281e9c186379f77e960678ce420ce392ca598d",
+    "tests/unit/test_school_ledger_status.py": "496401572d73e01dace16d5844b2653484d2b98fbb0577eacac4364ad571517f",
+    "tests/unit/test_school_ledger_store.py": "f4eac6029cc168eccad359c44b6ce013bb703ca67ab1a919e157fd1231d11c99",
+    "tests/unit/test_school_receiver_archive.py": "50757765214a36571b3f43148f911b95596704d1c9470124fc41755e880085c7"
+  }
+}

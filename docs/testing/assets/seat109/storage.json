@@ -1,0 +1,19 @@
+{
+  "cleaned_temporary_bytes": {
+    "build": 84587465,
+    "google": 1249287235,
+    "regression_and_logs": 83283414,
+    "standard": 1234563597
+  },
+  "final_installer_bytes": 21096427,
+  "final_source_bytes": 2549236,
+  "final_update_kit_bytes": 172225,
+  "free_after": 417295618048,
+  "free_before": 417150537728,
+  "logical_bytes": 2651721711,
+  "observed_change": 145080320,
+  "original_installers_retained": true,
+  "space_measurement": "regression_and_logs only, concurrent APFS activity possible",
+  "temporary_build_and_scratch_removed": true,
+  "vm_open_receipt_parents_retained": true
+}

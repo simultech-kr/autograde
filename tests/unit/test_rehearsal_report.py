@@ -40,6 +40,27 @@ def execute(folder, code, *, expect):
     return folder / "result.html"
 
 
+@pytest.mark.parametrize("case", ["ok", "missing", "partial", "stale", "other", "personal", "time"])
+def test_restore_report_requires_all_latest_files_and_both_denials(rehearsal, case):
+    folder, record = rehearsal
+    profile = {k: record[k] for k in (*report.capacity.HASHES, "arch", "image_platform")}
+    profile.update(workers=4, require_restore=True, release="시험", guidance={})
+    restored = dict(verified_latest=20, stale_denied=1, other_student_denied=1, restore_seconds=dict(p95=.18, max=.25))
+    restored.update({"partial": dict(verified_latest=19), "stale": dict(stale_denied=0),
+                     "other": dict(other_student_denied=False), "personal": dict(student="SECRET"),
+                     "time": dict(restore_seconds=dict(p95=1, max=0))}.get(case, {}))
+    if case != "missing":
+        record["runs"][0]["web_capacity"]["restore"] = restored
+    target = folder / "result.json"
+    target.write_text(json.dumps(record))
+    template = (Path(report.__file__).with_suffix(".html")).read_text()
+    passed, page = report.render(target, profile, template, 0)
+    assert passed == (case == "ok")
+    assert "SECRET" not in page and ("20명의 최신 제출본" in page) == passed
+    if passed:
+        assert "0.25초" in page and "다른 학생의 답안" in page
+
+
 @pytest.mark.parametrize("version", [VERSION, "R10.47", "R10.48"])
 def test_summary_runs_independently_and_cannot_replace_prior_result(rehearsal, version):
     folder, record = rehearsal
@@ -117,3 +138,26 @@ def test_summary_never_follows_destination_links(rehearsal):
     (folder / "result.html").symlink_to(other)
     execute(folder, 0, expect=1)
     assert not other.exists()
+
+
+@pytest.mark.parametrize("mode", ["active", "none", "legacy", "invalid"])
+def test_handoff_attributes_retries_only_to_validated_steps(rehearsal, mode):
+    folder, record = rehearsal
+    m = record["runs"][0]["web_capacity"]
+    if mode != "legacy":
+        stages = {key: dict.fromkeys(m["retries"], 0) for key in report.capacity.WEB_RETRY_STAGES}
+        m["retry_stages"] = stages
+        if mode == "none":
+            m["retries"] = dict.fromkeys(m["retries"], 0)
+        else:
+            stages["login"]["web_429"] = 3
+            stages["final"]["web_busy"] = 2
+        if mode == "invalid":
+            stages["student-secret"] = stages["login"]
+    (folder / "result.json").write_text(json.dumps(record))
+    html = execute(folder, 0, expect=int(mode == "invalid")).read_text()
+    assert "student-secret" not in html
+    assert ("모의 수업 통과" in html) == (mode != "invalid")
+    assert ("로그인·수업 열기 · 요청 제한(429) 3회" in html) == (mode == "active")
+    assert ("재제출·점수 확인 · 요청 제한(429) 0회 · 제출 서버 지연 2회" in html) == (mode == "active")
+    assert ("다시 보낸 단계가 없습니다" in html) == (mode == "none")

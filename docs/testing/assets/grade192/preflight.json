@@ -1,0 +1,13 @@
+{
+  "checker_sha256": "136a60cd5c5bde4b1d9d2a100276ca62b9d6d3070709e4791d94718627dae409",
+  "guest_started": false,
+  "inputs": {
+    "google": "5e373ad4d5e02931c0a0d822b06d6e1b03bc3501c7bd040ba7ca240dcb65640f",
+    "standard": "0bbb2907494c5c0938968928645509021aec684411f9f415367c460134888df5"
+  },
+  "node_sha256": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+  "physical_server": false,
+  "production_approved": false,
+  "ready_to_test": true,
+  "release": "3405e7cc80d5"
+}

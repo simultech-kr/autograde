@@ -1,0 +1,17 @@
+{
+  "arm64_vm": true,
+  "external_google_account_tested": false,
+  "guest_log_sha256": "661876c130d023523ae7818deaebbe2a5ace8846506f5db20cb861b9511069c7",
+  "inputs_sha256": "7ec84aeab38f58a1ced1b27f9102d49be66b31274901fc8ddc14d373a2006e88",
+  "native_hardware": false,
+  "offline": true,
+  "passed": true,
+  "physical_seats": false,
+  "production_approved": false,
+  "program_sha256": "541160c8390baf345ec3aca8cd4183cbb826e5f0509d2079333229d5cf6045d0",
+  "release": "R10.49.61",
+  "report_sha256": "155e7f7f71cc16e2f284f48de4102e436fe34b5b9dca2640b4ee6912db741ffa",
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 17259067276
+}

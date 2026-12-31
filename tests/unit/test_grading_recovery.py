@@ -85,6 +85,29 @@ def test_sandbox_outage_preserves_receipt_and_redacts_logs(tmp_path, capsys, cod
         assert db.execute('SELECT attempts FROM bundle_submission_admission_counters').fetchone()[0] == 1
 
 
+def test_repeated_failure_tick_requires_a_fresh_confirmation_after_restart(tmp_path):
+    h = prepare(tmp_path)
+    first = interrupt(h)
+    retry_interrupted(h.state, **first)
+    for tick in (1, 2):
+        # The worker restarts at exactly the same wall time. Earlier forms
+        # stay stale, while the newly confirmed failure is still recoverable.
+        h.state.transition_bundle_submission(h.submission_id, 'running')
+        current = interrupt(h)
+        assert current['failure_at'] == f'2026-09-02T03:02:00.{tick:06d}Z'
+        reopened = platform_state.PlatformStateStore(h.state.database)
+        with pytest.raises(PlatformConflict):
+            retry_interrupted(reopened, **first)
+        retry_interrupted(reopened, **current)
+    h.state.transition_bundle_submission(h.submission_id, 'running')
+    h.processor._now = lambda: NOW + timedelta(minutes=1)
+    earlier = interrupt(h)
+    assert earlier['failure_at'] == '2026-09-02T03:01:00.000000Z'
+    retry_interrupted(h.state, **earlier)
+    assert h.processor.process(h.submission_id).state == 'published'
+    assert h.grader.calls == 1
+
+
 def test_double_click_then_second_interruption_requires_fresh_confirmation(tmp_path):
     h = prepare(tmp_path)
     args = interrupt(h)

@@ -1,0 +1,80 @@
+{
+  "catalog_sha256": "0d46e1a9778b0f4ffad02fcc4efcc5d5dff8251f282f154f0eaf22d6ba1f5b8a",
+  "guide_sha256": "8ebf209a630fc178bab884e5d2446940e242ce1b677537500fb58dcc6aa3f6bb",
+  "includes_ledger": false,
+  "includes_order": false,
+  "installed": false,
+  "offline_sha256": "ca321d507b46a88cc40a3260e6faf6dc96ff4cba5e7631d4c3b7f1ee6693318f",
+  "production_approved": false,
+  "profile": {
+    "entries": {
+      "Lab.pyz": "ad1dc8429ff53a4abc21ac06e8ae1533dd44f70c857de411a5178baacc024acb",
+      "Offline-Intake.pyz": "97ee20c875076308a5444a001829745c3dc54be82fb9bcb20f94d1407c545656",
+      "SHA256SUMS": "a88ecdfaad83206e1d24b9172c4ceaf5462f43061501ed6bc1b4bb485face6de",
+      "START.html": "c7d600f4808284e2c565b4cbdf655037086d898d8a8cfe9538a35a7f5150f026",
+      "Seat.pyz": "5e6b8d15e8832b30674b167d5692fd7cfa790d96776177e38181084fb9fa622e"
+    },
+    "graders": {
+      "amd64": {
+        "Autograde-Python-Grader-linux-amd64.pyz": {
+          "sha256": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+          "size": 47340474
+        },
+        "grader-notices.txt": {
+          "sha256": "dd35746b49fb0c98db29974472337e93802753ac514d7067aa0bbefc5dc9e7ec",
+          "size": 1922068
+        }
+      },
+      "arm64": {
+        "Autograde-Python-Grader-linux-arm64.pyz": {
+          "sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+          "size": 46992314
+        },
+        "grader-notices.txt": {
+          "sha256": "daf00073b259b261409a315c6ac4709b28bb7e553ddf090abc72dfb78e451758",
+          "size": 1922068
+        }
+      }
+    },
+    "images": {
+      "amd64": "docker.io/library/autograde-kit-python-312-4427763a1ba36f5a@sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+      "arm64": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6"
+    },
+    "pages": {
+      "google-macos-arm64": {
+        "sha256": "fd17a74102b311edeff632151fb8a976519dd0130c0459a771a43982a16bd90e",
+        "size": 1850784
+      },
+      "google-ubuntu-amd64": {
+        "sha256": "2064030528e6fea56b79c20c3aab572d5fb73a3a6767787f982c1ab027c73565",
+        "size": 1850836
+      },
+      "google-ubuntu-arm64": {
+        "sha256": "6c359891dfc5b453d645e0d611a26d067d84a8b8bf27756eec9ed2f6dc32d538",
+        "size": 1721968
+      },
+      "standard-macos-arm64": {
+        "sha256": "f056f5dbd7cc68a2e9c8d38ef38733e1f68a9ef761ae0159bfb51f0f05f49af7",
+        "size": 1778292
+      },
+      "standard-ubuntu-amd64": {
+        "sha256": "f366d166f261603e3bd5c56c7a32c57006f83e6546d5c3e0bf5306d07b4fffa9",
+        "size": 1778340
+      },
+      "standard-ubuntu-arm64": {
+        "sha256": "ebd248402c0f5e5eeda7cb03cfb8a0ec33f6b4e5d1b4d6c398faa828a3539164",
+        "size": 1649472
+      }
+    },
+    "school": {
+      "sha256": "786669b14b334952e3793ce8a300115fee8607fd0f89319f1a757c076e533346",
+      "size": 354120
+    }
+  },
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "service_started": false,
+  "tool_sha256": "e9dcc3ef620369c717c2b58baca2f1a332e6459f2cd3f0e72235eb0bdab1a295",
+  "zip_bytes": 125899,
+  "zip_sha256": "905f122e19473e86583f504703d6d04ef37afff5b093b0e67ce356d677283bf6"
+}

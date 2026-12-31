@@ -1,0 +1,21 @@
+{
+  "production_approved": false,
+  "records": {
+    "3405e7cc80d5-google": {
+      "canonical_sha256": "4f838f86eedd63efb554342c10622f05155b38f3a60a127992736cbf862dc1b4",
+      "installer": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63"
+    },
+    "3405e7cc80d5-standard": {
+      "canonical_sha256": "0ad88b327a9f92300c2816a68307742d5fe1501b504b447fb3d685238929563d",
+      "installer": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b"
+    },
+    "e0d6c0c18db4-google": {
+      "canonical_sha256": "d79256cd843abe43ae078d045b744e1ef1bfa99a7f89bff6d74821850ead67e0",
+      "installer": "2adfea7423b3017557b7ae975bdca167683c5cc0b28b81ce7df2f903183d5c37"
+    },
+    "e0d6c0c18db4-standard": {
+      "canonical_sha256": "f3c3c096ccf0c347ac0c1afc2baedbcd761e915442d56b77b42cced4d8f714fc",
+      "installer": "5a3ce111cb99e74ccfa1afbced6cf5b826e083f8a06e999ee7bee057486d4c4c"
+    }
+  }
+}

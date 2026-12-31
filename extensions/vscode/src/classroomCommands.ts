@@ -28,8 +28,13 @@ export interface ClassroomCommandResponse {
   readonly result_code?: ClassroomCommandResultCode;
   readonly result?: { readonly submission_id?: string; readonly checks?: ClassroomCommandChecks };
 }
+export type ScreenSharePolicy = "enabled" | "disabled" | "legacy" | "invalid";
+export interface ClassroomCommandBatch {
+  readonly commands: readonly ClassroomCommand[];
+  readonly screenShare: ScreenSharePolicy;
+}
 export interface ClassroomCommandsClient {
-  pollClassroomCommands(context: ClassroomCommandContext, signal: AbortSignal): Promise<readonly ClassroomCommand[]>;
+  pollClassroomCommands(context: ClassroomCommandContext, signal: AbortSignal): Promise<ClassroomCommandBatch>;
   respondClassroomCommand(id: string, response: ClassroomCommandResponse, context: ClassroomCommandContext, signal: AbortSignal): Promise<void>;
 }
 export interface ClassroomCommandClock {
@@ -47,6 +52,17 @@ const successCodes: Record<ClassroomCommandKind, ClassroomCommandResultCode> = {
   check_environment: "environment_checked", save_submit: "submission_received",
 };
 const safeId = /^[A-Za-z0-9_-]{1,128}$/;
+
+export function parseClassroomBatch(payload: unknown, receivedAt: number): ClassroomCommandBatch {
+  const commands = parseClassroomCommands(payload, receivedAt);
+  const envelope = payload as Record<string, unknown>;
+  // Only an omitted field denotes a pre-policy server. A malformed value must
+  // not start a video poll, nor discard unrelated classroom commands.
+  const value = envelope.screen_share_enabled;
+  const screenShare = !Object.hasOwn(envelope, "screen_share_enabled") ? "legacy"
+    : value === true ? "enabled" : value === false ? "disabled" : "invalid";
+  return { commands, screenShare };
+}
 
 /** Treat messages as text, never commands, paths, URIs, Markdown or executable instructions. */
 export function parseClassroomCommands(payload: unknown, receivedAt = Date.now()): readonly ClassroomCommand[] {
@@ -86,6 +102,7 @@ const sameContext = (a: ClassroomCommandContext | undefined, b: ClassroomCommand
 
 /** Memory-only, one prompt/action at a time. Lost ACKs may retry, actions never do. */
 export class ClassroomCommands {
+  public onScreenSharePolicy?: (context: ClassroomCommandContext, policy: ScreenSharePolicy) => void;
   private timer?: ReturnType<typeof setTimeout>;
   private flight?: AbortController;
   private context?: ClassroomCommandContext;
@@ -107,12 +124,14 @@ export class ClassroomCommands {
   public reconcile(): void {
     if (this.disposed) return;
     const next = this.current();
-    if (!sameContext(next, this.context)) {
+    const changed = !sameContext(next, this.context);
+    if (changed) {
       this.flight?.abort(); this.context = next ? {...next} : undefined;
       this.seen.clear(); this.pending.clear(); this.failures = 0; this.blocked = false;
       this.status(next ? "교수자 요청 수신 대기 · 실행 전 확인" : "교수자 요청 대기 · 과제 연결 필요");
     }
-    if (!this.busy && !this.blocked) this.schedule(0);
+    // A tree redraw is not a new seat. Keep the current poll or retry deadline.
+    if (!this.busy && !this.blocked && (changed || !this.timer)) this.schedule(0);
   }
   public dispose(): void {
     this.disposed = true; this.flight?.abort();
@@ -135,7 +154,9 @@ export class ClassroomCommands {
       if (this.disposed || controller.signal.aborted || !sameContext(context, this.current())) throw new ClassroomActionError("scope_changed");
     };
     try {
-      const commands = await this.client.pollClassroomCommands(context, controller.signal); guard();
+      const {commands, screenShare} = await this.client.pollClassroomCommands(context, controller.signal); guard();
+      this.onScreenSharePolicy?.(context, screenShare);
+      guard();
       this.failures = 0;
       for (const command of commands) {
         if (deadlineTimer) this.clock.clearTimeout(deadlineTimer);

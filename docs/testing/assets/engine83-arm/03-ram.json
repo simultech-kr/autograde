@@ -1,0 +1,598 @@
+{
+  "capacity": {
+    "clean_stop": true,
+    "client_wheel_sha256": "b99b16f6a2a654a9558ce48d38f207f240cd3bc34be35e7147d0aabe3c06ee53",
+    "compact_sha256": "fd67b7fd360c600706fdedbe6a6fb096f1eea2861d3be590a0d66bffb7a80f20",
+    "docker": true,
+    "edition": "google",
+    "elapsed_seconds": 122.3,
+    "external_google_account_tested": false,
+    "guidance": {
+      "acknowledged": 40,
+      "messages": 40,
+      "other_student_denied": 1,
+      "replay_verified": 1,
+      "retained": 40,
+      "stale_denied": 1
+    },
+    "https": true,
+    "loopback": true,
+    "metrics": {
+      "cross_student_denials": 1,
+      "final_receipt_seconds": {
+        "max": 2.631,
+        "p95": 2.158
+      },
+      "final_result_seconds": {
+        "max": 4.578,
+        "p95": 4.463
+      },
+      "final_visible_seconds": {
+        "max": 8.67,
+        "p95": 8.185
+      },
+      "first_receipt_seconds": {
+        "max": 2.792,
+        "p95": 2.495
+      },
+      "first_result_seconds": {
+        "max": 4.3,
+        "p95": 4.269
+      },
+      "first_visible_seconds": {
+        "max": 8.833,
+        "p95": 8.533
+      },
+      "ide_claims": 0,
+      "improved": 20,
+      "portal_results": 80,
+      "practice_downloads": 40,
+      "practice_seconds": {
+        "max": 0.969,
+        "p95": 0.963
+      },
+      "previous_verified": 40,
+      "regressed": 20,
+      "replays": 16,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "retry_stages": {
+        "export": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "final": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "first": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "login": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "logout": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "practice": {
+          "web_429": 0,
+          "web_busy": 0
+        }
+      },
+      "setup_seconds": {
+        "max": 4.485,
+        "p95": 4.248
+      },
+      "students": 40,
+      "submissions": 80,
+      "verified_exports": 2,
+      "verified_logouts": 40,
+      "web_submissions": 80,
+      "workers": 8
+    },
+    "page_sha256": null,
+    "physical_seats": false,
+    "portal_reads": {
+      "read_seconds": {
+        "max": 0.457,
+        "p95": 0.227
+      },
+      "requests": 210,
+      "states": {
+        "accepted": 102,
+        "published": 80,
+        "running": 28
+      }
+    },
+    "production_approved": false,
+    "refresh": {
+      "late_publication_to_visible_seconds": null,
+      "pauses": {
+        "1": 28,
+        "3": 102
+      },
+      "pauses_after_minute": {},
+      "publication_to_visible_seconds": {
+        "max": 2.127,
+        "p95": 1.946
+      },
+      "published_after_minute": 0,
+      "samples": 80,
+      "timer_checks": 72
+    },
+    "release": "R10.49.62",
+    "restore": {
+      "other_student_denied": 1,
+      "restore_seconds": {
+        "max": 0.345,
+        "p95": 0.342
+      },
+      "stale_denied": 1,
+      "verified_latest": 40
+    },
+    "server_sha256": "2773dc999b097cd1d772f9394329ad42101d6d956f84088cad321b2d7fbae275",
+    "setup_sha256": "b114e7969aab5ca15b3d828b5ffe2616dbfd752827db86fd755bd382e2f1afa4",
+    "students": 40,
+    "synthetic": true,
+    "target": "ubuntu-arm64",
+    "waves": {
+      "final": {
+        "graded_to_publication_seconds": {
+          "max": 0.051,
+          "p95": 0.023
+        },
+        "queue_peak": 29,
+        "receipt_to_publication_seconds": {
+          "max": 4.578,
+          "p95": 4.463
+        },
+        "receipt_to_running_seconds": {
+          "max": 3.688,
+          "p95": 3.476
+        },
+        "running_peak": 8,
+        "running_to_graded_seconds": {
+          "max": 1.053,
+          "p95": 1.025
+        },
+        "submissions": 40,
+        "timeline": [
+          [
+            0.024,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.277,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0.531,
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            0.784,
+            12,
+            1,
+            0,
+            0
+          ],
+          [
+            1.038,
+            18,
+            2,
+            0,
+            0
+          ],
+          [
+            1.291,
+            25,
+            2,
+            0,
+            0
+          ],
+          [
+            1.544,
+            24,
+            4,
+            0,
+            1
+          ],
+          [
+            1.797,
+            29,
+            3,
+            0,
+            2
+          ],
+          [
+            2.05,
+            26,
+            7,
+            0,
+            2
+          ],
+          [
+            2.304,
+            27,
+            7,
+            1,
+            3
+          ],
+          [
+            2.558,
+            26,
+            8,
+            0,
+            5
+          ],
+          [
+            2.811,
+            26,
+            8,
+            0,
+            6
+          ],
+          [
+            3.064,
+            24,
+            7,
+            0,
+            9
+          ],
+          [
+            3.319,
+            21,
+            8,
+            0,
+            11
+          ],
+          [
+            3.574,
+            19,
+            8,
+            0,
+            13
+          ],
+          [
+            3.828,
+            18,
+            8,
+            0,
+            14
+          ],
+          [
+            4.084,
+            15,
+            8,
+            0,
+            17
+          ],
+          [
+            4.337,
+            13,
+            8,
+            0,
+            19
+          ],
+          [
+            4.59,
+            11,
+            8,
+            0,
+            21
+          ],
+          [
+            4.845,
+            10,
+            8,
+            0,
+            22
+          ],
+          [
+            5.101,
+            8,
+            7,
+            0,
+            25
+          ],
+          [
+            5.354,
+            6,
+            7,
+            0,
+            27
+          ],
+          [
+            5.608,
+            3,
+            8,
+            0,
+            29
+          ],
+          [
+            5.862,
+            2,
+            8,
+            0,
+            30
+          ],
+          [
+            6.115,
+            0,
+            8,
+            0,
+            32
+          ],
+          [
+            6.368,
+            0,
+            5,
+            0,
+            35
+          ],
+          [
+            6.621,
+            0,
+            3,
+            0,
+            37
+          ],
+          [
+            6.876,
+            0,
+            1,
+            0,
+            39
+          ],
+          [
+            6.995,
+            0,
+            0,
+            0,
+            40
+          ]
+        ]
+      },
+      "first": {
+        "graded_to_publication_seconds": {
+          "max": 0.04,
+          "p95": 0.031
+        },
+        "queue_peak": 26,
+        "receipt_to_publication_seconds": {
+          "max": 4.3,
+          "p95": 4.269
+        },
+        "receipt_to_running_seconds": {
+          "max": 3.456,
+          "p95": 3.387
+        },
+        "running_peak": 8,
+        "running_to_graded_seconds": {
+          "max": 1.059,
+          "p95": 1.03
+        },
+        "submissions": 40,
+        "timeline": [
+          [
+            0.025,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0.278,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0.533,
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            0.786,
+            12,
+            1,
+            0,
+            0
+          ],
+          [
+            1.039,
+            17,
+            2,
+            0,
+            0
+          ],
+          [
+            1.292,
+            22,
+            3,
+            0,
+            0
+          ],
+          [
+            1.545,
+            25,
+            4,
+            0,
+            0
+          ],
+          [
+            1.802,
+            26,
+            4,
+            0,
+            2
+          ],
+          [
+            2.056,
+            21,
+            8,
+            0,
+            3
+          ],
+          [
+            2.31,
+            24,
+            8,
+            0,
+            4
+          ],
+          [
+            2.564,
+            26,
+            8,
+            0,
+            4
+          ],
+          [
+            2.82,
+            26,
+            7,
+            0,
+            7
+          ],
+          [
+            3.074,
+            21,
+            8,
+            0,
+            11
+          ],
+          [
+            3.327,
+            20,
+            8,
+            0,
+            12
+          ],
+          [
+            3.581,
+            20,
+            7,
+            1,
+            12
+          ],
+          [
+            3.834,
+            18,
+            7,
+            0,
+            15
+          ],
+          [
+            4.089,
+            13,
+            8,
+            0,
+            19
+          ],
+          [
+            4.343,
+            12,
+            8,
+            0,
+            20
+          ],
+          [
+            4.595,
+            12,
+            8,
+            0,
+            20
+          ],
+          [
+            4.849,
+            10,
+            8,
+            0,
+            22
+          ],
+          [
+            5.106,
+            6,
+            7,
+            0,
+            27
+          ],
+          [
+            5.359,
+            4,
+            8,
+            0,
+            28
+          ],
+          [
+            5.615,
+            4,
+            8,
+            0,
+            28
+          ],
+          [
+            5.868,
+            3,
+            7,
+            0,
+            30
+          ],
+          [
+            6.122,
+            0,
+            5,
+            0,
+            35
+          ],
+          [
+            6.375,
+            0,
+            4,
+            0,
+            36
+          ],
+          [
+            6.628,
+            0,
+            3,
+            0,
+            37
+          ],
+          [
+            6.871,
+            0,
+            0,
+            0,
+            40
+          ]
+        ]
+      }
+    },
+    "workers": 8
+  },
+  "grading_limit": 8,
+  "production_approved": false,
+  "schema": "autograde.worker-study.v1",
+  "scratch_removed": true,
+  "synthetic": true,
+  "workers": 8
+}

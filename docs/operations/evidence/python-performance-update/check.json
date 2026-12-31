@@ -1,0 +1,348 @@
+{
+  "scope": "Internal .38 to .39 same-edition evaluation on one Apple Silicon Mac with synthetic students and HTTPS on loopback. No live Google, external network, physical lab, production rollback or distribution approval.",
+  "production_approved": false,
+  "deliverable": {
+    "manifest_sha256": "4b9c50f91f663e7ef16f6dfc72b2e099ebd0b61fa179c88c440100bde54a1eca",
+    "zip_sha256": "4edc202605fb94cc6cea2669ed186c91356778f4b6b3dd454abda1e8bfbefff3",
+    "files": 6,
+    "production_approved": false
+  },
+  "operator": {
+    "chrome": "159.0.8154.113",
+    "layouts": 32,
+    "external_requests": 0,
+    "late_success_ignored": [
+      "reset",
+      "replace"
+    ],
+    "file_errors": [
+      "size",
+      "hash",
+      "crypto unavailable",
+      "crypto error"
+    ],
+    "checklist_cleared": [
+      "edition",
+      "route",
+      "selection",
+      "reset"
+    ],
+    "commands": {
+      "outer_files": 12,
+      "server_files": {
+        "standard": 435,
+        "google": 436
+      }
+    },
+    "html_sha256": "7be69051336790e5f142c0d5812501ba06505d4a0daf510924d4465033c54388",
+    "archive_sha256": "02e2495b890bdf703c70992af4e50a30e56632a5b09d8fb7fbcfa53a28fb9c36"
+  },
+  "reviewed_kit_bytes": 20271808,
+  "regression": {
+    "batch": "502 passed in 177.93s (0:02:57)",
+    "backup": "199 passed in 39.98s",
+    "release": "395 passed in 46.58s",
+    "portfolio": "332 passed in 76.39s (0:01:16)",
+    "performance": "100 passed in 6.14s"
+  },
+  "plans": {
+    "cases": [
+      {
+        "backup_required": false,
+        "destination": 39,
+        "edition": "standard",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": null,
+        "rejected": 0,
+        "source": 39,
+        "source_manifest": "f249f998a3176ba7abcc9ad5911a4261a81c61654606cbc21cc59a24f08195da",
+        "sqlite_read_sidecars": [],
+        "status": "up-to-date",
+        "target_manifest": "f249f998a3176ba7abcc9ad5911a4261a81c61654606cbc21cc59a24f08195da",
+        "transition": null
+      },
+      {
+        "backup_required": true,
+        "destination": 39,
+        "edition": "standard",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "latest_backup_verified_offline": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 23,
+        "snapshot_rejections": [
+          "no_digest",
+          "no_archive",
+          "backup_inside_installation",
+          "symlink",
+          "bad_digest_format",
+          "backup_digest_mismatch",
+          "student_publication_mismatch",
+          "backup_not_latest",
+          "backup_not_current"
+        ],
+        "source": 38,
+        "source_manifest": "902cbf09c69fa14dfcb2d5812c17ae262d949cfde928e3fef55993a2aec1efb7",
+        "sqlite_read_sidecars": [],
+        "status": "upgrade-available",
+        "target_manifest": "f249f998a3176ba7abcc9ad5911a4261a81c61654606cbc21cc59a24f08195da",
+        "transition": "performance-r10.49.38-r10.49.39",
+        "unsupported_37_manifest_rejected": true
+      },
+      {
+        "backup_required": false,
+        "destination": 39,
+        "edition": "google",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": null,
+        "rejected": 0,
+        "source": 39,
+        "source_manifest": "bb8afc363b95b553384d9064ac11ae51c5424569a861fe4559700310c69ff139",
+        "sqlite_read_sidecars": [
+          "state.sqlite3-shm",
+          "state.sqlite3-wal"
+        ],
+        "status": "up-to-date",
+        "target_manifest": "bb8afc363b95b553384d9064ac11ae51c5424569a861fe4559700310c69ff139",
+        "transition": null
+      },
+      {
+        "backup_required": true,
+        "destination": 39,
+        "edition": "google",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "latest_backup_verified_offline": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 23,
+        "snapshot_rejections": [
+          "no_digest",
+          "no_archive",
+          "backup_inside_installation",
+          "symlink",
+          "bad_digest_format",
+          "backup_digest_mismatch",
+          "student_publication_mismatch",
+          "backup_not_latest",
+          "backup_not_current"
+        ],
+        "source": 38,
+        "source_manifest": "ccd6083c0dff008a2fe2892e9307bf2b5aa63d9da587357b57bbea2329474f7a",
+        "sqlite_read_sidecars": [
+          "state.sqlite3-shm",
+          "state.sqlite3-wal"
+        ],
+        "sqlite_shm_mtime_refreshed": true,
+        "status": "upgrade-available",
+        "target_manifest": "bb8afc363b95b553384d9064ac11ae51c5424569a861fe4559700310c69ff139",
+        "transition": "performance-r10.49.38-r10.49.39",
+        "unsupported_37_manifest_rejected": true
+      }
+    ],
+    "rejected": 46,
+    "transition": 2,
+    "unchanged": 2,
+    "web_builds": 1
+  },
+  "previous": {
+    "rejected": 156,
+    "transition": 12,
+    "unchanged": 2,
+    "web_builds": 4
+  },
+  "restore": {
+    "candidate": "R10.49.39",
+    "cli": "autograde.operations_cli",
+    "editions": {
+      "google": {
+        "archive_sha256": "32603aa7cefae8275073ec8536ec934a440b3205563a7e2ca192518c539e4bba",
+        "fresh_rehearsal": true,
+        "fresh_restore": true,
+        "guard_sha256": "cdaffec6d472043246212b1d742593fb3cb2717a4119e5ca21f8ff785a0fc726",
+        "preserved_copy_unchanged": true,
+        "private_notes_preserved": true,
+        "restored_exam_scores": [
+          87,
+          0
+        ],
+        "stale": {
+          "rehearse-restore": "student_publication_mismatch",
+          "restore": "student_publication_mismatch"
+        },
+        "student_views_verified": 2,
+        "wheel_sha256": "f33f1ed1324520ca0a7c1bd3d9258aba6b93157578a1ec56664fc61f2e9563de",
+        "zero_distinct_from_blank": true
+      },
+      "standard": {
+        "archive_sha256": "ceb3989d38660d1c12292c756984441da538c5e4cd1956d88f1d8dd83526e9c2",
+        "fresh_rehearsal": true,
+        "fresh_restore": true,
+        "guard_sha256": "cdaffec6d472043246212b1d742593fb3cb2717a4119e5ca21f8ff785a0fc726",
+        "preserved_copy_unchanged": true,
+        "private_notes_preserved": true,
+        "restored_exam_scores": [
+          87,
+          0
+        ],
+        "stale": {
+          "rehearse-restore": "student_publication_mismatch",
+          "restore": "student_publication_mismatch"
+        },
+        "student_views_verified": 2,
+        "wheel_sha256": "f33f1ed1324520ca0a7c1bd3d9258aba6b93157578a1ec56664fc61f2e9563de",
+        "zero_distinct_from_blank": true
+      }
+    },
+    "synthetic": true
+  },
+  "evidence": {
+    "standard": {
+      "proxy": {
+        "synthetic": true,
+        "initial_route": "semester",
+        "candidate_route": "semester",
+        "publication": {
+          "private_draft": 303,
+          "preview": 303,
+          "published": 303,
+          "student": 401,
+          "unauthenticated": 401,
+          "wrong_origin": 403,
+          "invalid_csrf": 403
+        },
+        "previous": 38,
+        "edition": "standard",
+        "only_web_upstream": true,
+        "config_change": [],
+        "route": "web-default",
+        "previous_best": 6,
+        "settled_best": 9,
+        "stale": 409,
+        "unauthenticated": 401,
+        "student": 401,
+        "csv_route_preserved": true,
+        "tls_verified": true
+      },
+      "local_roundtrips": [
+        {
+          "path": "standard-trial1.txt",
+          "sha256": "35dcd9fd1a3bfb6f39eb81b91c87d0e2f4422fe9b0e151a46aba9a7390f6b43d",
+          "status": "1 passed in 164.90s (0:02:44)"
+        },
+        {
+          "path": "standard-trial2.txt",
+          "sha256": "9a647a637984ec297faf6753c11dc8d307592604d74658a24bb01fa23a80d764",
+          "status": "1 passed in 151.10s (0:02:31)"
+        }
+      ],
+      "aggregate": {
+        "assignments": 3,
+        "submission_receipts": 5,
+        "material_objects": 0
+      },
+      "print_and_browser": {
+        "chrome": "159.0.8154.113",
+        "screen_layouts": 20,
+        "requests_outside_files": 0,
+        "print_css_max_px": 1016,
+        "fixtures": [
+          {
+            "synthetic": true,
+            "print_content_px": 782
+          },
+          {
+            "synthetic": true,
+            "print_content_px": 782
+          },
+          {
+            "synthetic": true,
+            "print_content_px": 891
+          },
+          {
+            "html_sha256": "0b0295b306c3bbd8798c276c9056a4bbd8c0f5f86e744d3a46d710fab0f6496f",
+            "print_content_px": 782
+          }
+        ],
+        "illustrative_screenshots": false
+      }
+    },
+    "google": {
+      "proxy": {
+        "synthetic": true,
+        "initial_route": "semester",
+        "candidate_route": "semester",
+        "publication": {
+          "private_draft": 303,
+          "preview": 303,
+          "published": 303,
+          "student": 401,
+          "unauthenticated": 401,
+          "wrong_origin": 403,
+          "invalid_csrf": 403
+        },
+        "previous": 38,
+        "edition": "google",
+        "only_web_upstream": true,
+        "config_change": [],
+        "route": "web-default",
+        "previous_best": 6,
+        "settled_best": 9,
+        "stale": 409,
+        "unauthenticated": 401,
+        "student": 401,
+        "csv_route_preserved": true,
+        "tls_verified": true
+      },
+      "local_roundtrips": [
+        {
+          "path": "google-trial1.txt",
+          "sha256": "4a5d1c8940dce58cc464141080667c9f49c5b2b1a0a757c589dce645a8db5c2e",
+          "status": "1 passed in 179.55s (0:02:59)"
+        },
+        {
+          "path": "google-trial2.txt",
+          "sha256": "3e2108a6654c8caa5fd0ff87c8f5e649a071a97e74169a2a13e9067e304b5c90",
+          "status": "1 passed in 173.42s (0:02:53)"
+        }
+      ],
+      "aggregate": {
+        "assignments": 3,
+        "submission_receipts": 5,
+        "material_objects": 0
+      },
+      "print_and_browser": {
+        "chrome": "159.0.8154.113",
+        "screen_layouts": 20,
+        "requests_outside_files": 0,
+        "print_css_max_px": 1016,
+        "fixtures": [
+          {
+            "synthetic": true,
+            "print_content_px": 782
+          },
+          {
+            "synthetic": true,
+            "print_content_px": 782
+          },
+          {
+            "synthetic": true,
+            "print_content_px": 891
+          },
+          {
+            "html_sha256": "43078000b3f6096116656011a1ab5cbc9b325a35d573fee41412619bf7ff0d05",
+            "print_content_px": 782
+          }
+        ],
+        "illustrative_screenshots": false
+      }
+    }
+  },
+  "screens": {
+    "operator-1366.png": "df380096865dfb050ec74993c8729d2fa12def545f2cc1f6437227897e357d69",
+    "operator-375.png": "3a21c4f95913663aff827dd32f23d885ed81a7adb7a13cc378d5524aeb031153",
+    "receipt-1366.png": "7e285c486b2a4bc999a6cad01e960103aeaa3a69697d0a18be676dd144eedf20",
+    "receipt-375.png": "e1a55576116c6fa41d8305a75acfe266169177a9e7b5f73ebd259b6074349abc"
+  }
+}

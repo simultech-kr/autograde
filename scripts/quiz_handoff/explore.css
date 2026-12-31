@@ -1,0 +1,27 @@
+.trace-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.6rem;margin-top:1.1rem}
+#explore>p,.tour-note{margin-top:.45rem;color:var(--muted)}
+#scores{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45rem;list-style:none;padding:0;margin:0 0 1rem}
+#scores li{margin:0;background:var(--tint);color:var(--teal);text-align:center;padding:.45rem 0;border-radius:.55rem;
+  font-size:1.35rem;font-weight:750;border-bottom:3px solid transparent}
+#scores li::after{content:"통과";font-size:.8rem;display:block}
+#scores .break{background:var(--cream);color:var(--warn)}
+#scores .break::after{content:"미통과"}
+#scores .seen{border-color:currentColor}
+#scores li[aria-current="step"]{outline:2px solid currentColor;outline-offset:2px}
+.trace-tools,.trace-pair{display:flex;gap:.5rem;flex-wrap:wrap}
+.trace-pair{gap:1.25rem;align-items:center}
+.trace-pair b{font-size:1.65rem;color:var(--accent)}
+#trace-state{font-size:.93rem;color:var(--muted);min-height:3.2em;margin-top:.3rem}
+#trace strong{color:var(--accent)}
+#class-tour{scroll-margin-top:1.3rem}
+#measurement table{width:100%;border-collapse:collapse;margin:1rem 0;text-align:right}
+#measurement td,#measurement th{padding:.65rem .45rem;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#measurement tr>:first-child{text-align:left}
+#measurement td:last-child{color:var(--accent);font-weight:700}
+#measurement p{margin-top:.65rem}
+@media(max-width:920px){.trace-layout{grid-template-columns:1fr;gap:.75rem}}
+@media(max-width:550px){#scores{gap:.35rem}#scores li{font-size:1rem}#scores li::after{font-size:.68rem}
+  .trace-tools button{flex:1 0 auto}#score-toggle{width:100%}.trace-pair{gap:.6rem}
+  #measurement table{font-size:.78rem}#measurement td,#measurement th{padding:.5rem .1rem}
+  #measurement th:first-child{max-width:6rem}#measurement td{white-space:nowrap}}
+@media print{.trace-tools,.wrap a,details,.tour-note{display:none!important}.tour{break-inside:avoid}}

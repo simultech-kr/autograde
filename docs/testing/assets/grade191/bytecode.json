@@ -1,0 +1,29 @@
+{
+  "applied": {
+    "applied": true,
+    "candidate_bytes": 32179159,
+    "candidates": 628,
+    "hours": 24,
+    "remaining": 0,
+    "removed": 628,
+    "removed_bytes": 32179159
+  },
+  "preview": {
+    "applied": false,
+    "candidate_bytes": 32179159,
+    "candidates": 628,
+    "hours": 24,
+    "remaining": 628,
+    "removed": 0,
+    "removed_bytes": 0
+  },
+  "repeat": {
+    "applied": false,
+    "candidate_bytes": 0,
+    "candidates": 0,
+    "hours": 24,
+    "remaining": 0,
+    "removed": 0,
+    "removed_bytes": 0
+  }
+}

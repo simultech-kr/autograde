@@ -1,0 +1,61 @@
+{
+  "checked": true,
+  "checksums_sha256": "dc28b08f2f0a93df0df23628d357a4d10accfd17a2131c495849e6acc29ae652",
+  "external_google_account_tested": false,
+  "full_sbom": false,
+  "kits": {
+    "amd64": {
+      "checked": true,
+      "components_sha256": "2d8c3da62f83dd44c92daf511a205162d49e76117e3ada7f7dc3e0b789ee8a9b",
+      "cpu": "amd64",
+      "external_google_account_tested": false,
+      "file": "Autograde-Station-R10.49.62-ubuntu-amd64.pyz",
+      "full_sbom": false,
+      "grader_sha256": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+      "grader_source": "classroom",
+      "license_review_complete": false,
+      "production_approved": false,
+      "qa_zip_sha256": "c33f55f21191700a0c2cf8e9a4cd461eed2698f2c240c71e9a57a3f31a436efd",
+      "receipt_shapes": {
+        "google": "f6f923253bd496a3a4952b1f6d05b4b20a7dd024e83059c718b6bf935609a818",
+        "standard": "09dbac90b659708a58262e39841f791ea58f9e753bac5984c3c9c4de1a767d84"
+      },
+      "redistribution_approved": false,
+      "release": "R10.49.62",
+      "sha256": "3b344d2870bc543524e60a3ffd1373eb76391fa86dfd49c09703819b5c5cbb75",
+      "signed": false,
+      "size": 10746303,
+      "trial": true
+    },
+    "arm64": {
+      "checked": true,
+      "components_sha256": "2fe9eed858c8fdde946691695188f0fc53144a992b048b23c385ed67265cc6c8",
+      "cpu": "arm64",
+      "external_google_account_tested": false,
+      "file": "Autograde-Station-R10.49.62-ubuntu-arm64.pyz",
+      "full_sbom": false,
+      "grader_sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+      "grader_source": "classroom",
+      "license_review_complete": false,
+      "production_approved": false,
+      "qa_zip_sha256": "102daea4ee88d5e725ffb4cb0367d3ce10b16605b3bf47bfd7928e9c49ceab49",
+      "receipt_shapes": {
+        "google": "0f3e153aa89609aa55db31d9211e1b4a71825044cdc717534d8e458a4a2565de",
+        "standard": "d426fcb1ca102217be91e47e3d9ec5b54589ada848541d45bf889a8dfd0035a3"
+      },
+      "redistribution_approved": false,
+      "release": "R10.49.62",
+      "sha256": "820656c07a72f8ccf15beee07c43fa3c6361298a81d1a20867899439f73efea2",
+      "signed": false,
+      "size": 10732161,
+      "trial": true
+    }
+  },
+  "license_review_complete": false,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.62",
+  "signed": false,
+  "start_sha256": "1f254a5a7da422332c0627402fd1aba7c8dddbe07ca99d898fe1aecbb48e6122",
+  "trial": true
+}

@@ -1,0 +1,56 @@
+{
+  "all_97_input_hashes_checked": true,
+  "arch": "ubuntu-amd64",
+  "artifacts": {
+    "guest.log": "c877f313ee15f277eb8bc0332cf3741cc86873450bcfd8ad0f946d33faafc186",
+    "input.tar": "cffb34543d81e7bd01a9641db7271fd697c0cb5eb335526f13717f4fb9de141c",
+    "report.raw": "be144a89458b88e8f928d008f280eca737a7b438ba70e7d5a70a72675ddd9eeb",
+    "staged.sha256": "35daf21f74e30137944c91ed2536141576dd87d386f5cee099401d852bb2537f"
+  },
+  "attempt": 2,
+  "available_mib": 4218,
+  "browser_tested": false,
+  "changed_qa_inputs_vs_final": [
+    "fast_update_trial",
+    "tests/isolated/check_setup_first_class.py",
+    "tests/isolated/receipt_amd64_probe.py"
+  ],
+  "child_status": 1,
+  "classroom_sha256": "ef1dc5274065126ff646f5c6991dfbea32f0bb3e386115cad5f683ff05912778",
+  "completed": [
+    "check"
+  ],
+  "edition": "standard",
+  "emulated": true,
+  "external_google_account_tested": false,
+  "free_mib": 13819,
+  "guest_exit": 1,
+  "guest_network": "loopback-only",
+  "milestones": {
+    "next_build_id": false,
+    "next_directory": true,
+    "next_modules": true,
+    "service": false,
+    "venv": true
+  },
+  "native_hardware": false,
+  "node": "26.15.1",
+  "passed": false,
+  "production_approved": false,
+  "python": "3.12.3",
+  "release": "R10.49.62",
+  "report_written": false,
+  "reused_blank_os_builder": false,
+  "revised_host_verifier_accepted": false,
+  "setup_errors": [
+    [
+      "install",
+      "web-build"
+    ]
+  ],
+  "stage": "initial install",
+  "synthetic": true,
+  "tcg_thread": "multi",
+  "underlying_error_known": false,
+  "vcpu": 4
+}

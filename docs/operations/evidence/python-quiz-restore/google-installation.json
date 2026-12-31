@@ -1,0 +1,91 @@
+{
+  "archive_only_compared_assignment_history": false,
+  "bad_digest_rejected": true,
+  "checks": {
+    "assignment_history_compared": true,
+    "assignments": 3,
+    "closure_history_compared": true,
+    "closure_history_source": "installation",
+    "external_digest_checked": true,
+    "identity_history_compared": true,
+    "legacy_roster_omitted": false,
+    "material_objects": 0,
+    "reference_closures": 0,
+    "seat_history_compared": true,
+    "submission_history_compared": true,
+    "submission_receipts": 2
+  },
+  "clean_stops": 2,
+  "closure_only_requires_review": true,
+  "docker": true,
+  "edition": "google",
+  "elapsed_seconds": 83.3,
+  "external_google_account_tested": false,
+  "google_imports_checked": true,
+  "grader": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "loopback": true,
+  "mfa_login_after_restore": true,
+  "missing_and_invalid_review_rejected": true,
+  "ok": true,
+  "platform": "darwin",
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best_after_recovery": 100,
+  "production_approved": false,
+  "release": "R10.49.45",
+  "release_id": "classroom-16dd695e113ca927",
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "same_path_fresh_install": true,
+  "second_restore_rejected": true,
+  "sha256": "eea637540b3958464d54f6b6af6bfa761c3d3fd8f689c7b36901ca442b44ea8a",
+  "synthetic": true,
+  "wheel_sha256": "0b8a6b29d68b5f1df46af48b79c07f9620d901f4443e4b5e35de0f74036dcfba"
+}

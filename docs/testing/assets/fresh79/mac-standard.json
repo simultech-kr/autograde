@@ -1,0 +1,282 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "result": {
+    "archive": "Autograde-Classroom-R10.49.62-standard-macos-arm64.zip",
+    "checked_members": 19,
+    "classroom": {
+      "admin_readiness_checked": true,
+      "backup_rehearsed": true,
+      "bad_digest_rejected": true,
+      "build_change_refused": true,
+      "check_root_absent": true,
+      "checked_components": 81,
+      "checked_files": 13836,
+      "clean_stops": 2,
+      "content_and_download_history_preserved": true,
+      "csv_zip_verified": true,
+      "docker": true,
+      "edition": "standard",
+      "elapsed_seconds": 153.0,
+      "external_google_account_tested": false,
+      "fresh": {
+        "checks_per_seat": 10,
+        "duplicate_refused": true,
+        "missing_detected": true,
+        "number_retry": true,
+        "offline_comparison": true,
+        "passed": 20,
+        "seats": 20
+      },
+      "google_local_check": false,
+      "ide_history": {
+        "checkpoint_history_compared": true,
+        "extension_history_compared": true,
+        "ide_extension_releases": 1,
+        "ide_extensions_published": 1,
+        "learning_checkpoints": 2
+      },
+      "inspected": true,
+      "installed": true,
+      "installed_starts": [
+        {
+          "installed_sources_matched": true,
+          "receipt_recovery_enabled": true,
+          "release": "R10.49.62",
+          "server_modules_checked": 5,
+          "student_modules_checked": 2,
+          "wheel_sha256": "b99b16f6a2a654a9558ce48d38f207f240cd3bc34be35e7147d0aabe3c06ee53"
+        },
+        {
+          "installed_sources_matched": true,
+          "receipt_recovery_enabled": true,
+          "release": "R10.49.62",
+          "server_modules_checked": 5,
+          "student_modules_checked": 2,
+          "wheel_sha256": "b99b16f6a2a654a9558ce48d38f207f240cd3bc34be35e7147d0aabe3c06ee53"
+        }
+      ],
+      "kit_sha256": "e6314488920e6bcade329467908698e4febaaf115af03793460ba9f35e52e4a8",
+      "latest": 60,
+      "loopback": true,
+      "mfa_login": true,
+      "navigation": {
+        "catalog_served": true,
+        "fit_assets": {
+          "compact_css": true,
+          "instructor_js": true,
+          "materials_visit": true,
+          "python_menu": true,
+          "routes": 3,
+          "student_breadcrumb": true
+        },
+        "grade_filters_retained": true,
+        "installed_menu": {
+          "access": {
+            "delayed_live_success": true,
+            "geometry_sha256": "7f89a74da951d0977070e410a9e49d81acf24db63fef56c44fd5f24ea03ca2c1",
+            "max_heading_movement_px": 0,
+            "max_main_movement_px": 0,
+            "restricted_links_hidden": true,
+            "screens": [
+              "results",
+              "classroom"
+            ],
+            "simulated_denial": 403,
+            "transitions": 24,
+            "widths": [
+              1366,
+              1101,
+              1100,
+              768,
+              375,
+              320
+            ]
+          },
+          "chrome": "159.0.8154.113",
+          "faculty_fit": {
+            "current_visible": true,
+            "manual_scroll_retained": true,
+            "page_scroll_px": 0,
+            "results_heights": [
+              340,
+              320
+            ],
+            "settings_checks": 6,
+            "settings_sizes": [
+              [
+                1366,
+                768
+              ],
+              [
+                1101,
+                640
+              ],
+              [
+                1280,
+                720
+              ]
+            ]
+          },
+          "fixed_grid": true,
+          "layouts": 36,
+          "menu_keyboard": true,
+          "scores": [
+            60,
+            100
+          ],
+          "screens": 6,
+          "student_fit": {
+            "display_names": 2,
+            "layouts": 60,
+            "shifted": 0,
+            "simulated_labels": true,
+            "widths": [
+              320,
+              640,
+              641,
+              660,
+              680,
+              701,
+              768,
+              830,
+              1101,
+              1366
+            ]
+          },
+          "student_tabs": true,
+          "synthetic": true,
+          "task_count": 15,
+          "teacher_layout_sha256": "7568e589fa2cbbbc11388fa4f5ae13eb62a51ea7c8a581d2b23d8b268cc82622",
+          "widths": [
+            1366,
+            1101,
+            1100,
+            768,
+            375,
+            320
+          ]
+        },
+        "next_pages_verified": 2,
+        "readiness_restricted": true,
+        "same_course_menu": true,
+        "source_parent_verified": true,
+        "student_return_served": true,
+        "task_count": 15
+      },
+      "new_visit_required": true,
+      "ok": true,
+      "operations_denied_for_faculty": 403,
+      "operations_history": [
+        "rehearse",
+        "restore",
+        "rehearse"
+      ],
+      "operations_sha256": "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c",
+      "page_sha256": "4265cfdff7dc5996c2a9da0480cb90b07735f7a14030d1436b104502ffa4114e",
+      "pair_checked": true,
+      "physical_seats": false,
+      "platform": "darwin",
+      "portal_and_api_history": [
+        60,
+        100,
+        60
+      ],
+      "previous_best": 100,
+      "previous_ide_session_revoked": true,
+      "production_approved": false,
+      "reinstall_refused": true,
+      "release": "R10.49.62",
+      "replacement": {
+        "checks_per_seat": 10,
+        "duplicate_refused": true,
+        "missing_detected": true,
+        "number_retry": true,
+        "offline_comparison": true,
+        "passed": 40,
+        "seats": 40
+      },
+      "replacement_backup_verified": true,
+      "restore_history_verified": true,
+      "restored": true,
+      "restored_course_count": 1,
+      "routes": [
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        },
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        }
+      ],
+      "same_path_fresh_install": true,
+      "seat_release": "R10.49.61",
+      "second_restore_rejected": true,
+      "server_sha256": "99161842715997c323541643481bd20b2c91b84de30e67858b662f74ef2ca11c",
+      "status_sequence": [
+        "stopped",
+        "https",
+        "ready",
+        "stopped",
+        "https",
+        "ready"
+      ],
+      "synthetic": true,
+      "target": "macos-arm64",
+      "tool_sha256": "a9c34d280db7d7fede586a1db84bc24b8e4a924ad637a23a2aa4dd95f670b180",
+      "upgrade_applied": false,
+      "web_build_verified": true,
+      "wheel_sha256": "b99b16f6a2a654a9558ce48d38f207f240cd3bc34be35e7147d0aabe3c06ee53",
+      "wrong_confirmation_rejected": true
+    },
+    "compact_sha256": "e6314488920e6bcade329467908698e4febaaf115af03793460ba9f35e52e4a8",
+    "ide_history_restored": true,
+    "locked_setup_verified": true,
+    "preflight": {
+      "check": "ready",
+      "install-grader": "ready",
+      "verify-only": "verified"
+    },
+    "sha256": "dd242a45bebbf6421f41987f879dc65520a466f71b3d2bf9755f22cb3c847b99"
+  },
+  "scratch_removed": true,
+  "temporary_file_bytes": 1451646365
+}

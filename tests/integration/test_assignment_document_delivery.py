@@ -12,12 +12,12 @@ from autograde.platform_portal import CourseAPI, CoursePortal
 from autograde.platform_service import StudentPlatformService
 from autograde.workspace import WorkspaceBuilder
 from test_instructor_web import setup, AUTH, BASE
-from test_course_portal import API, WEB, request, serving, login, cookie, csrf, connect
+from test_course_portal import API, WEB, request, serving, login, cookie, csrf, connect, register_member
 from test_workshop_catalog import submit_http
 
 
 def test_submitted_student_receives_new_explanation_without_reacceptance(setup, tmp_path):
-    browser, state, courses, students, admin = setup
+    browser, state, courses, _, admin = setup
     draft = admin.create_draft('come2201', language='c', description='# Original\nPrint Hello, World!')
     admin.queue_check('come2201', draft['draft_id'], draft['revision'], True)
     assert admin.run_one()
@@ -26,7 +26,8 @@ def test_submitted_student_receives_new_explanation_without_reacceptance(setup, 
     secret = b'w' * 32
     service = StudentPlatformService(state=state, server_secret=secret, course_key='come2201',
         public_base_url=API, bundle_store=store, instructor_token='synthetic-instructor-token-1234567890')
-    students.add_student('come2201', student_key='QA-DOC', password='123456')
+    student = '99205701'
+    register_member(state, student, ['come2201'])
     portal = CoursePortal({'come2201': service}, secret, WEB, API, courses=courses, instructor=browser.web)
     api = CourseAPI({'come2201': service}, secret, courses=courses)
     doc_path = f'/v1/assignments/{release.assignment_id}/document'
@@ -34,7 +35,7 @@ def test_submitted_student_receives_new_explanation_without_reacceptance(setup, 
     with ExitStack() as stack:
         web = stack.enter_context(serving(portal, WEB))
         api_server = stack.enter_context(serving(api, API))
-        status, headers, body = login(web, 'come2201', '123456', 'QA-DOC')
+        status, headers, body = login(web, 'come2201', student=student)
         assert status == 200
         status, _, body = request(web, '/courses/come2201/claims', method='POST', origin=WEB,
             cookie=cookie(headers), data={'csrf': csrf(body), 'assignment_id': release.assignment_id})

@@ -7,8 +7,9 @@ SCRIPT = r"""(() => {
   const observed = panel.querySelector('[data-readiness-observed]');
   const submit = panel.querySelector('[data-readiness-submit]');
   const retry = panel.querySelector('[data-readiness-retry]');
-  const ids = ['next', 'external', 'workers', 'backup'];
-  if (panel.querySelector('[data-readiness-card="validation"]')) ids.push('validation');
+  const issues = panel.querySelector('[data-readiness-issues]');
+  const ids = ['next', 'external', 'portal', 'workers', 'backup', 'validation', 'exports'].filter(id =>
+    !['portal', 'validation', 'exports'].includes(id) || panel.querySelector(`[data-readiness-card="${id}"]`));
   const cards = new Map(ids.map(id => [id, panel.querySelector(`[data-readiness-card="${id}"]`)]));
   if (!overall || !observed || !retry || [...cards.values()].some(card => !card)) return;
   const states = {
@@ -33,6 +34,8 @@ SCRIPT = r"""(() => {
     Number.isInteger(value.retry_after_seconds) && value.retry_after_seconds >= 0 && value.retry_after_seconds <= 300 &&
     Array.isArray(value.checks) && value.checks.length === ids.length &&
     new Set(value.checks.map(item => item?.id)).size === ids.length &&
+    (value.state !== 'ready' || (!value.stale && value.checked_at && value.fresh_for_seconds > 0 &&
+      value.checks.every(item => item?.state === 'ok'))) &&
     value.checks.every(item => item && ids.includes(item.id) && Object.hasOwn(states, item.state) &&
       text(item.title, 120) && text(item.summary, 1500) && strings(item.details) && strings(item.actions) && date(item.checked_at));
   const timeLabel = value => {
@@ -44,6 +47,42 @@ SCRIPT = r"""(() => {
     const items = values.map(value => { const item = document.createElement('li'); item.textContent = value; return item; });
     element.replaceChildren(...items);
   };
+  // Preserve the card order and the operator's selection while results update.
+  const updateIssues = data => {
+    if (!issues) return;
+    const focused = issues.contains(document.activeElement) ? document.activeElement.dataset.readinessJump : null;
+    const links = [];
+    if (data.state === 'attention' && !data.stale) {
+      for (const level of ['error', 'warning', 'unknown']) {
+        for (const id of ids) {
+          const item = data.checks.find(check => check.id === id);
+          if (item.state !== level) continue;
+          const link = document.createElement('a');
+          link.href = '#readiness-' + id;
+          link.dataset.readinessJump = id;
+          link.dataset.tone = states[level][1];
+          link.textContent = item.title + ' · ' + states[level][0];
+          links.push(link);
+        }
+      }
+    }
+    issues.replaceChildren(...links);
+    issues.hidden = links.length === 0;
+    if (focused) {
+      const fallback = panel.querySelector('.readiness-status-line a');
+      (links.find(link => link.dataset.readinessJump === focused) || links[0] || fallback)?.focus({preventScroll:true});
+    }
+  };
+  issues?.addEventListener('click', event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('[data-readiness-jump]');
+    const card = cards.get(link?.dataset.readinessJump);
+    if (!card) return;
+    event.preventDefault();
+    card.querySelector('details').open = true;
+    card.querySelector('summary').focus({preventScroll:true});
+    card.scrollIntoView({block:'start'});
+  });
   let checking = panel.dataset.readinessChecking === 'true';
   let retryAfter = Number(panel.dataset.readinessRetryAfter) || 0;
   let timer = null, freshnessTimer = null, countdownTimer = null, expiryCheckedAt = null;
@@ -55,7 +94,7 @@ SCRIPT = r"""(() => {
     clearTimeout(countdownTimer); countdownTimer = null;
     if (controller) controller.abort(); controller = null;
   };
-  const allowed = () => !stopped && !hiddenPage && !document.hidden && navigator.onLine;
+  const allowed = () => panel.isConnected && !stopped && !hiddenPage && !document.hidden && navigator.onLine;
   const failure = message => {
     stopped = true; stopPending();
     overall.textContent = message;
@@ -90,6 +129,7 @@ SCRIPT = r"""(() => {
       schedule(0);
     }, freshFor * 1000 + 100);
   };
+  let lastApplied = -1;
   const render = data => {
     // Validate the complete response before changing any existing result.
     if (!valid(data)) throw new Error('invalid_readiness');
@@ -99,7 +139,7 @@ SCRIPT = r"""(() => {
     panel.dataset.readinessCheckedAt = data.checked_at || '';
     panel.dataset.readinessRetryAfter = String(retryAfter);
     panel.dataset.readinessFreshFor = String(data.fresh_for_seconds);
-    panel.dataset.readinessCurrent = String(!data.stale);
+    panel.dataset.readinessCurrent = String(!data.stale && ['ready', 'attention'].includes(data.state));
     overall.textContent = labels[data.state]; observed.textContent = timeLabel(data.checked_at);
     if (submit) { submit.disabled = checking || retryAfter > 0; submit.textContent = checking ? '점검 중…' : '준비 상태 점검'; }
     retry.textContent = checking ? '점검이 진행 중입니다. 새 요청을 만들지 않고 현재 결과를 확인합니다.' :
@@ -117,6 +157,7 @@ SCRIPT = r"""(() => {
       list(card.querySelector('[data-readiness-details]'), item.details);
       list(card.querySelector('[data-readiness-actions]'), item.actions);
     });
+    updateIssues(data);
     watchFreshness(data.checked_at, data.fresh_for_seconds, data.stale);
   };
   const schedule = delay => {
@@ -137,19 +178,24 @@ SCRIPT = r"""(() => {
         method: 'GET', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
         headers: {'Accept': 'application/json'}, signal: controller.signal,
       });
-      if (current !== epoch) return;
+      if (current !== epoch || !panel.isConnected) return;
       if ([401, 403, 404].includes(response.status)) {
+        if (response.status !== 404 && typeof facultySeat !== 'undefined') facultySeat?.finish();
         failure('로그인 또는 점검 권한을 확인할 수 없습니다. 자동 확인을 중단했습니다.'); return;
       }
       if (!response.ok || !(response.headers.get('Content-Type') || '').toLowerCase().includes('application/json')) throw new Error('readiness_unavailable');
       const raw = await response.text();
-      if (current !== epoch) return;
+      if (current !== epoch || !panel.isConnected) return;
       if (raw.length > 49152) throw new Error('readiness_too_large');
       const data = JSON.parse(raw);
       if (!valid(data)) { failure('점검 결과 형식을 확인할 수 없습니다. 이전 결과를 현재 상태로 판단하지 마세요.'); return; }
-      render(data); failures = 0;
+      const completed = checking && !data.checking;
+      render(data); lastApplied = performance.now(); failures = 0;
+      // Read the support summary from the same post-check observation,
+      // without starting a new probe or waiting for the next board tick.
+      if (completed) document.querySelector('[data-ops-reload]')?.click();
     } catch (_) {
-      if (current !== epoch) return;
+      if (current !== epoch || !panel.isConnected) return;
       failures++;
       panel.dataset.readinessCurrent = 'false';
       overall.textContent = '서버 상태를 확인하지 못했습니다. 표시된 결과는 마지막 확인 상태입니다.';
@@ -186,4 +232,21 @@ SCRIPT = r"""(() => {
   else if (retryAfter > 0 && retryAfter <= 300) schedule(retryAfter * 1000 + 100);
   watchCooldown(retryAfter);
   watchFreshness(panel.dataset.readinessCheckedAt, Number(panel.dataset.readinessFreshFor), panel.dataset.readinessState === 'stale');
+  // The inventory poll also carries worker and backup changes. Never let a
+  // response started before a completed explicit check replace newer results.
+  return {
+    valid,
+    observe(data, since) {
+      if (controller || !allowed() || checking || since < lastApplied) return false;
+      render(data);
+      if (checking) {started = performance.now(); schedule(2000);}
+      return true;
+    },
+    outdated(ended) {
+      if (stopped) return;
+      if (ended) {failure('로그인 또는 점검 권한을 확인할 수 없습니다.'); return;}
+      panel.dataset.readinessCurrent = 'false';
+      overall.textContent = '최근 점검 결과입니다. 현재 운영 상태는 다시 확인하세요.';
+    }
+  };
 })();"""

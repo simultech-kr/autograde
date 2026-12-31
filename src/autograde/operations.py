@@ -5,7 +5,7 @@ configuration dumps, authentication keys or arbitrary exception messages.
 """
 from __future__ import annotations
 
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
@@ -16,11 +16,16 @@ import re
 import secrets
 import shutil
 import sqlite3
+import stat
 import threading
 import time
 import uuid
 
+from . import backup_health
+from .operations_identity import installation_identity
+from .operations_interruptions import interrupted_counts
 from .platform_service import PlatformAPIError
+from .workspace import is_bundle_workspace_key
 
 CLEANUP_MODES = frozenset({'next_start', 'on_exit'})
 DEFAULT_CLEANUP_MODE = 'on_exit'
@@ -28,6 +33,11 @@ DEFAULT_CLEANUP_MODE = 'on_exit'
 # future receipt/backup timestamp as fresh or throttle a device indefinitely.
 CLOCK_SKEW_SECONDS = 5
 GRADING_SAMPLE_LIMIT = 200
+GRADING_DELAY_SECONDS = 300
+_WORKSPACE_ENTRIES = 50_000
+_WORKSPACE_DEPTH = 24
+_WORKSPACE_SECONDS = 1.5
+WORKSPACE_CHECK_COOLDOWN = 60
 
 
 def now_iso():
@@ -45,6 +55,46 @@ def age_seconds(value, now):
         return None if elapsed < -CLOCK_SKEW_SECONDS else max(0, int(elapsed))
     except (ValueError, TypeError, OverflowError):
         return None
+
+
+# Both institution diagnostics and course summaries must use the same stage
+# clock. "r" is the request, not the latest grade or its publication.
+GRADING_STAGE_START_SQL = """
+    CASE r.state
+        WHEN 'running' THEN r.updated_at
+        WHEN 'queued' THEN COALESCE((
+            SELECT requested_at FROM bundle_grading_retries h
+            WHERE h.submission_id=r.submission_id ORDER BY h.rowid DESC LIMIT 1
+        ), r.received_at)
+        ELSE r.received_at
+    END
+"""
+
+
+def active_grading_times(db, now):
+    """Measure time in the current queue or running attempt, without changing receipts.
+
+    A retry after an interruption starts a new wait for a worker. For that
+    job the old receipt is still authoritative for end-to-end latency. As in
+    bundle_grading_inputs, the last committed retry wins, even after clock skew.
+    Only active jobs are visited. Stream the rows rather than retaining IDs.
+    """
+    rows = db.execute(f"""
+        SELECT state, {GRADING_STAGE_START_SQL}
+          FROM bundle_submission_requests r
+         WHERE state IN ('received','accepted','queued','running')
+        """)
+    oldest = {'wait': None, 'running': None}
+    missing = {'wait': 0, 'running': 0}
+    for state, timestamp in rows:
+        phase = 'running' if state == 'running' else 'wait'
+        age = age_seconds(timestamp, now)
+        if age is None:
+            missing[phase] += 1
+        elif oldest[phase] is None or age > oldest[phase]:
+            oldest[phase] = age
+    return dict(oldest_wait_seconds=oldest['wait'], wait_time_unavailable=missing['wait'],
+                oldest_running_seconds=oldest['running'], running_time_unavailable=missing['running'])
 
 
 def recent_grading_latency(db, since, now):
@@ -86,13 +136,20 @@ def recent_grading_latency(db, since, now):
 
 
 class SeatRegistry:
-    def __init__(self, root):
+    def __init__(self, root, *, read_only=False):
+        self._read_only = read_only
         self.path = Path(root) / 'operations.sqlite3'
         if Path(root).is_symlink() or self.path.is_symlink():
             raise ValueError('unsafe operations database')
         marker = Path(root) / '.operations-registry-created'
         if marker.is_symlink():
             raise ValueError('unsafe operations marker')
+        if read_only:
+            # CLI health checks must not provision, chmod or migrate a registry
+            # in a data tree they have been asked only to inspect.
+            if not self.path.is_file():
+                raise OSError('operations registry unavailable')
+            return
         if not self.path.exists():
             if marker.exists():
                 raise OSError('operations registry missing; restore it before provisioning')
@@ -129,7 +186,8 @@ class SeatRegistry:
                 pass
 
     def _connect(self):
-        db = sqlite3.connect(self.path.absolute().as_uri() + '?mode=rw', uri=True, timeout=2)
+        mode = 'ro' if self._read_only else 'rw'
+        db = sqlite3.connect(self.path.absolute().as_uri() + '?mode=' + mode, uri=True, timeout=2)
         db.row_factory = sqlite3.Row
         db.execute('PRAGMA foreign_keys=ON')
         return db
@@ -294,6 +352,40 @@ class SeatRegistry:
 
 
 _HTTP_COUNTERS = ('active', 'limit', 'waiting', 'wait_limit', 'rejected', 'slow', 'completed', 'timeouts')
+_LOGIN_COUNTERS = ('succeeded', 'rejected', 'limited', 'auth_busy', 'service_busy', 'failed')
+
+
+def _login_request_counts(web):
+    """Only accept complete, anonymous totals from the web listener."""
+    raw = web.get('student_login_requests') if type(web) is dict else None
+    if type(raw) is not dict or raw.keys() != set(_LOGIN_COUNTERS):
+        return None
+    counts = {key: raw[key] for key in _LOGIN_COUNTERS}
+    if any(type(value) is not int or not 0 <= value < 2**63 for value in counts.values()):
+        return None
+    return counts
+
+
+def attachment_transfer_counts(web):
+    """Web attachment writes only. A timeout is already included in interrupted."""
+    raw = web.get('attachment_transfers') if type(web) is dict else None
+    if type(raw) is not dict or raw.keys() != {'completed', 'interrupted', 'timed_out'}:
+        return None
+    counts = raw.copy()
+    if any(type(v) is not int or not 0 <= v < 2**63 for v in counts.values()):
+        return None
+    return counts if counts['timed_out'] <= counts['interrupted'] else None
+
+
+def _submission_request_counts(web):
+    """An incomplete optional breakdown must not hide the listener totals."""
+    raw = web.get('submission_requests') if type(web) is dict else None
+    if type(raw) is not dict:
+        return None
+    counts = {key: raw.get(key) for key in ('waited', 'expired', 'full', 'busy')}
+    if any(type(value) is not int or not 0 <= value < 2**63 for value in counts.values()):
+        return None
+    return counts if counts['expired'] <= counts['waited'] else None
 
 
 def _http_overview(provider):
@@ -314,10 +406,31 @@ def _http_overview(provider):
                     or counters['waiting'] > counters['wait_limit']):
                 return None
             report[role] = counters
+        login_requests = _login_request_counts(raw['web'])
+        if login_requests is not None:
+            report['web']['student_login_requests'] = login_requests
+        transfers = attachment_transfer_counts(raw['web'])
+        if transfers is not None:
+            report['web']['attachment_transfers'] = transfers
+        if transport == 'uvicorn-asgi':
+            submission_requests = _submission_request_counts(raw['web'])
+            if submission_requests is not None:
+                report['web']['submission_requests'] = submission_requests
         return report
     except Exception:
         # Optional instrumentation must never disrupt operations or disclose
         # exception details in the page, CLI or downloadable support file.
+        return None
+
+
+def _grading_slot_snapshot(worker):
+    from .operations_readiness import grading_slot_counts
+
+    try:
+        slots = getattr(worker, 'grading_slots', None)
+        return grading_slot_counts(slots.snapshot()) if slots is not None else None
+    except Exception:
+        # Optional telemetry must not expose errors or mask worker health.
         return None
 
 
@@ -332,6 +445,12 @@ def _worker_snapshot(report, workers):
             healthy += ok
             live += running
             configured += size
+            # A single gate is shared across courses and validation. Count it
+            # once, outside the database cache, independently of thread health.
+            if 'grading_slots' not in report:
+                slots = _grading_slot_snapshot(worker)
+                if slots is not None:
+                    report['grading_slots'] = slots
         else:
             # Includes the instructor's private assignment validation service.
             healthy += getattr(worker, 'healthy', False) is True
@@ -343,34 +462,129 @@ def _worker_snapshot(report, workers):
     report['status'] = 'attention' if report['alerts'] else 'ok'
 
 
+@contextmanager
+def _inspection_directory(name, *, parent=None, device=None, before=None):
+    """Open only a service-owned directory. Never open a student's file."""
+    if before is None:
+        before = os.stat(name, dir_fd=parent, follow_symlinks=False)
+    if (not stat.S_ISDIR(before.st_mode) or before.st_uid != os.geteuid()
+            or before.st_mode & 0o022 or (device is not None and before.st_dev != device)):
+        raise OSError('unsafe directory')
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY, dir_fd=parent)
+    try:
+        actual = os.fstat(fd)
+        if (not os.path.samestat(before, actual) or actual.st_uid != os.geteuid()
+                or actual.st_mode & 0o022):
+            raise OSError('directory changed')
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def _inspect_workspace_copies(root):
+    """One bounded observation of published copies, never a deletion estimate."""
+    if not hasattr(os, 'geteuid') or not hasattr(os, 'O_NOFOLLOW') or not hasattr(os, 'O_DIRECTORY'):
+        raise OSError('directory inspection unavailable')
+    expires = time.monotonic() + _WORKSPACE_SECONDS
+    folders = size = entries = 0
+    partial = False
+    owner = os.geteuid()
+
+    class LimitReached(Exception):
+        pass
+
+    def visit(fd, depth):
+        nonlocal folders, size, entries, partial
+        start = os.fstat(fd)
+        with os.scandir(fd) as listing:
+            for entry in listing:
+                entries += 1
+                if entries > _WORKSPACE_ENTRIES or time.monotonic() >= expires:
+                    raise LimitReached()
+                # Exclude staging, lock files, instructor work and unrelated directories.
+                if depth == 0 and not is_bundle_workspace_key(entry.name):
+                    continue
+                try:
+                    info = os.stat(entry.name, dir_fd=fd, follow_symlinks=False)
+                    if info.st_dev != start.st_dev or info.st_uid != owner:
+                        partial = True
+                    elif stat.S_ISDIR(info.st_mode):
+                        if depth >= _WORKSPACE_DEPTH:
+                            partial = True
+                            continue
+                        with _inspection_directory(entry.name, parent=fd, device=start.st_dev, before=info) as child:
+                            if depth == 0:
+                                folders += 1
+                            visit(child, depth + 1)
+                    elif depth and stat.S_ISREG(info.st_mode) and info.st_nlink == 1:
+                        size += info.st_size
+                    else:
+                        partial = True
+                except OSError:
+                    partial = True
+        # Grading and cleanup may have published or removed a copy mid-scan.
+        if start.st_mtime_ns != os.fstat(fd).st_mtime_ns:
+            partial = True
+
+    with _inspection_directory(root) as root_fd:
+        with _inspection_directory('workspaces', parent=root_fd, device=os.fstat(root_fd).st_dev) as fd:
+            try:
+                visit(fd, 0)
+            except LimitReached:
+                partial = True
+    return {'status': 'partial' if partial else 'complete',
+            'folders': folders if folders or not partial else None,
+            'logical_bytes': size if size or not partial else None}
+
+
 class OperationsService:
-    def __init__(self, paths, *, workers=(), runtime_configured=False, cache_seconds=15, readiness=None):
+    def __init__(self, paths, *, workers=(), runtime_configured=False, cache_seconds=15, readiness=None,
+                 read_only_seats=False):
         from .operations_readiness import ClassroomReadiness
         self.paths = paths
+        # Bind the hint to this service lifetime. A poll must never scan deployment files.
+        self._installation = installation_identity(paths.root)
         self.workers = workers
         self.runtime_configured = runtime_configured
         self.readiness = readiness if readiness is not None else ClassroomReadiness()
+        self._backup_monitor = backup_health.SubmissionMonitor()
         self.http_overview = None
         try:
-            self.seats = SeatRegistry(paths.root)
+            self.seats = SeatRegistry(paths.root, read_only=read_only_seats)
         except (OSError, sqlite3.Error, ValueError):
             self.seats = None
         self.cache_seconds = cache_seconds
         self._lock = threading.Lock()
         self._cached = None
         self._cached_at = 0.0
+        self._workspace_lock = threading.Lock()
+        self._workspace_check = {'status': 'not_checked', 'checked_at': None, 'folders': None, 'logical_bytes': None}
+        self._workspace_next_check = 0.0
 
-    def snapshot(self, *, force=False):
+    def course_signal(self):
+        """Never read seats, course data, backups or disk health on a lesson page."""
+        live = {'alerts': []}
+        _worker_snapshot(live, tuple(self.workers))
+        return self.readiness.course_signal(live)
+
+    def _observe(self, *, force):
         with self._lock:
             if not force and self._cached is not None and time.monotonic() - self._cached_at < self.cache_seconds:
                 result = json.loads(json.dumps(self._cached))
             else:
-                result = self._read()
+                # A failed forced refresh must not leave a previous pass in the cache.
+                self._cached = None
+                result = self.readiness.observe_submissions(self._read)
                 self._cached = result
                 self._cached_at = time.monotonic()
                 result = json.loads(json.dumps(result))
         # Worker liveness must not remain green throughout the database TTL.
+        result['installation'] = self._installation.copy()
         _worker_snapshot(result, tuple(self.workers))
+        return result
+
+    def snapshot(self, *, force=False):
+        result = self._observe(force=force)
         # Read cached network observations outside the operations lock; page
         # views and diagnostic downloads never initiate outbound requests.
         result['readiness'] = self.readiness.snapshot(result)
@@ -379,10 +593,35 @@ class OperationsService:
         listeners = _http_overview(self.http_overview)
         if listeners is not None:
             result['http'] = listeners
+        # GETs, polling and diagnostic downloads only copy aggregate counters.
+        with self._workspace_lock:
+            result['workspace_check'] = self._workspace_check.copy()
         return result
 
+    def check_workspace_copies(self):
+        """An explicit admin action. Never hold a service lock across filesystem I/O."""
+        with self._workspace_lock:
+            if self._workspace_check['status'] == 'running' or time.monotonic() < self._workspace_next_check:
+                return False
+            self._workspace_check = {'status': 'running', 'checked_at': None, 'folders': None, 'logical_bytes': None}
+        try:
+            measurement = _inspect_workspace_copies(self.paths.root)
+        except Exception:
+            # Optional diagnostics must not expose directory names or OS errors.
+            measurement = {'status': 'unavailable', 'folders': None, 'logical_bytes': None}
+        with self._workspace_lock:
+            self._workspace_check = {**measurement, 'checked_at': now_iso()}
+            self._workspace_next_check = time.monotonic() + WORKSPACE_CHECK_COOLDOWN
+        return True
+
     def check_readiness(self, *, with_python=False):
-        return self.readiness.start(with_python=with_python)
+        # Capture current worker and backup observations once after the probes,
+        # even if the administrator leaves the page before the first poll.
+        with self._lock:
+            started = self.readiness.start(with_python=with_python, read_local=lambda: self._observe(force=True))
+            if started:
+                self._cached = None
+            return started
 
     def get_seat_policy(self, token, seat_id):
         try:
@@ -425,9 +664,12 @@ class OperationsService:
                   'runtime': 'configured-unverified' if self.runtime_configured else 'not-configured'}
         try:
             disk = shutil.disk_usage(self.paths.root)
+            if not (type(disk.total) is int and type(disk.free) is int
+                    and 0 < disk.total < 2**63 and 0 <= disk.free <= disk.total):
+                raise OSError('unavailable storage measurement')
             report['storage'] = {'free_bytes': disk.free, 'total_bytes': disk.total,
-                                 'free_percent': round(disk.free / disk.total * 100, 1)}
-            if disk.free < 1024 ** 3 or disk.free / disk.total < .1:
+                                 'free_percent': disk.free * 1000 // disk.total / 10}
+            if disk.free < 1024 ** 3 or disk.free * 10 < disk.total:
                 report['alerts'].append('storage_low')
         except OSError:
             report['storage'] = None
@@ -439,8 +681,14 @@ class OperationsService:
                 # Abort expensive scans rather than competing with submissions indefinitely.
                 deadline = time.monotonic() + 2
                 db.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
+                # SELECT alone does not pin a snapshot across statements. Read
+                # active attempts, totals, latency and closures at one WAL cut.
+                db.execute('PRAGMA trusted_schema=OFF')
+                before = self._backup_monitor.snapshot_key(self.paths.root)
+                db.execute('BEGIN')
                 states = dict(db.execute('SELECT state,COUNT(*) FROM bundle_submission_requests GROUP BY state'))
-                earliest = db.execute("SELECT MIN(received_at) FROM bundle_submission_requests WHERE state IN ('received','accepted','queued')").fetchone()[0]
+                active = active_grading_times(db, now)
+                interruptions = interrupted_counts(db, states)
                 since = (now - timedelta(hours=24)).isoformat().replace('+00:00', 'Z')
                 count, failures, finished, unpublished, avg_seconds = db.execute('''SELECT COUNT(*),
                     COALESCE(SUM(state IN ('infra_failed','assessment_failed')),0),
@@ -449,40 +697,33 @@ class OperationsService:
                     AVG(CASE WHEN state IN ('graded','published') THEN MAX(0,(julianday(updated_at)-julianday(received_at))*86400) END)
                     FROM bundle_submission_requests WHERE received_at>=?''', (since,)).fetchone()
                 report['grading'] = {'states': states, 'queued': sum(states.get(key, 0) for key in ('received','accepted','queued')),
-                    'running': states.get('running', 0), 'oldest_wait_seconds': age_seconds(earliest, now),
+                    'running': states.get('running', 0), 'interruptions': interruptions, **active,
                     'received_24h': count, 'failed_24h': failures, 'completed_24h': finished,
                     'graded_unpublished_24h': unpublished,
                     'receipt_to_graded_24h': recent_grading_latency(db, since, now),
                     'failure_rate_24h': round(failures / (finished + failures), 4) if finished + failures else None,
                     'mean_receipt_to_current_completed_state_seconds': round(avg_seconds, 1) if avg_seconds is not None else None}
-                if report['grading']['oldest_wait_seconds'] is not None and report['grading']['oldest_wait_seconds'] > 300:
+                if (active['oldest_wait_seconds'] or 0) > GRADING_DELAY_SECONDS:
                     report['alerts'].append('queue_wait_high')
+                if (active['oldest_running_seconds'] or 0) > GRADING_DELAY_SECONDS:
+                    report['alerts'].append('grading_running_long')
+                if active['wait_time_unavailable'] or active['running_time_unavailable']:
+                    report['alerts'].append('grading_time_unknown')
+                if interruptions['total']:
+                    report['alerts'].append('grading_interrupted')
                 if failures:
                     report['alerts'].append('grading_failures')
                 report['database'] = 'readable'
+                # Compare committed closures, including WAL changes, on the same bounded connection.
+                backup = backup_health.observe(self.paths.root, db, now,
+                                               monitor=self._backup_monitor, before=before)
         except (OSError, sqlite3.Error):
             report['grading'] = None
             report['database'] = 'unavailable'
             report['alerts'].append('database_unavailable')
-        backup = {'status': 'unknown', 'last_success_at': None, 'age_seconds': None}
-        try:
-            path = self.paths.root / '.operations' / 'backup-status.json'
-            if path.is_symlink() or path.stat().st_size > 8192:
-                raise ValueError()
-            raw = json.loads(path.read_text())
-            if not isinstance(raw, dict):
-                raise ValueError()
-            timestamp = raw.get('last_success_at')
-            if timestamp is not None and (not isinstance(timestamp, str) or len(timestamp) > 40 or age_seconds(timestamp, now) is None):
-                raise ValueError()
-            backup = {'status': raw['status'] if raw.get('status') in {'failed','verified'} else 'unknown',
-                'last_success_at': raw.get('last_success_at'), 'age_seconds': age_seconds(raw.get('last_success_at'), now)}
-            if backup['last_success_at'] is not None and not isinstance(backup['last_success_at'], str):
-                raise ValueError()
-        except (OSError, ValueError, TypeError):
-            pass
+            backup = backup_health.observe(self.paths.root, None, now)
         report['backup'] = backup
-        if backup['status'] != 'verified' or backup['age_seconds'] is None or backup['age_seconds'] > 36 * 3600:
+        if not backup_health.recent(backup):
             report['alerts'].append('backup_attention')
         try:
             if self.seats is None:

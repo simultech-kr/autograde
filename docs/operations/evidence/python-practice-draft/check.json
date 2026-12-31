@@ -1,0 +1,178 @@
+{
+  "scope": "Local rehearsal only. Synthetic students on a single Mac, with separate authenticated HTTP clients for load and real Chrome for UI. Not a campus or customer acceptance test.",
+  "runtime": [
+    "macOS arm64",
+    "Chrome",
+    "Nginx HTTPS loopback",
+    "Next.js 16.4.6 production build",
+    "Uvicorn ASGI",
+    "SQLite",
+    "Docker Python 3.12",
+    "4 grading workers"
+  ],
+  "mac": {
+    "synthetic": true,
+    "class_started_empty": true,
+    "draft_restored_after_reopening": true,
+    "practice_passes": [
+      2,
+      3
+    ],
+    "student_a_scores": [
+      60,
+      100
+    ],
+    "previous_best": 60,
+    "student_b_submitted": false,
+    "teacher_verified": true,
+    "control_verified": true,
+    "cleanup": true
+  },
+  "desk_widths_css_px": [
+    360,
+    768,
+    1366
+  ],
+  "browser": [
+    "explicit save, restore only after confirmation",
+    "other student cannot access draft",
+    "concurrent change returns 409 and preserves editor",
+    "lost response after committed save followed by status, no automatic new save",
+    "delete preserves editor; unsubmitted on instructor side",
+    "manual and automatic results refresh with grading and resubmission"
+  ],
+  "load_method": "Start each action simultaneously after login. Timings in seconds, nearest-rank P95. Each local HTTP client uses its own session. Final passing runs shown for each reported size.",
+  "draft_only": [
+    {
+      "bytes": 32768,
+      "receipts": 0,
+      "remaining": 0,
+      "retries": 0,
+      "seconds": {
+        "delete": {
+          "max": 0.117,
+          "p95": 0.113
+        },
+        "restore": {
+          "max": 0.11,
+          "p95": 0.104
+        },
+        "save": {
+          "max": 0.151,
+          "p95": 0.145
+        }
+      },
+      "students": 20
+    },
+    {
+      "bytes": 32768,
+      "receipts": 0,
+      "remaining": 0,
+      "retries": 0,
+      "seconds": {
+        "delete": {
+          "max": 0.237,
+          "p95": 0.228
+        },
+        "restore": {
+          "max": 0.238,
+          "p95": 0.228
+        },
+        "save": {
+          "max": 0.32,
+          "p95": 0.288
+        }
+      },
+      "students": 40
+    }
+  ],
+  "graded_method": "40 synthetic learners. Explicit save, logout, new login, restore. Concurrent submission of restored partial solution, then another wave of corrected solutions. Timings start at POST. Visible includes client polling. Instructor dashboard verifies scores and prior best. ZIP and CSV match. Three additional fixture students did not submit.",
+  "graded": {
+    "exported": 40,
+    "missing": 3,
+    "receipts": 80,
+    "remaining": 0,
+    "seconds": [
+      {
+        "accepted": {
+          "max": 0.857,
+          "p95": 0.75
+        },
+        "score": 60,
+        "visible": {
+          "max": 22.27,
+          "p95": 22.226
+        }
+      },
+      {
+        "accepted": {
+          "max": 0.474,
+          "p95": 0.425
+        },
+        "score": 100,
+        "visible": {
+          "max": 21.91,
+          "p95": 21.872
+        }
+      }
+    ],
+    "students": 40
+  },
+  "checks_separate_not_additive": {
+    "web_tests": 489,
+    "backend_selection": 327,
+    "warnings_as_errors_selection": 149,
+    "portal_e2e": 3,
+    "lost_ack_e2e": 1,
+    "final_installation_tests": 361
+  },
+  "source_files_identical_in_mac_and_both_trial_packages": {
+    "count": 351,
+    "prefixes": [
+      "src/autograde/",
+      "web/src/"
+    ],
+    "digest_of_sorted_path_sha256_json": "37e3fc221569e30f1b02746bf1355c2e67e87a99cd8186a85e4cfc1cf764db31"
+  },
+  "trial_builds": {
+    "standard": {
+      "sha256": "a42ca883981fbd38387469bb1115bfa4bd40c1c894aaf8cdae83d3cc48b6a308",
+      "wheel_sha256": "eca10e3cf9084e5b26b2e894a3261b798885fb0ec28d1633f1d77725c5dca904",
+      "source_files": 420,
+      "production_approved": false
+    },
+    "google": {
+      "sha256": "0520f548b674d06159b5053a14f4ae02ccfb5a368232cd76a47ed2b440206143",
+      "wheel_sha256": "eca10e3cf9084e5b26b2e894a3261b798885fb0ec28d1633f1d77725c5dca904",
+      "source_files": 420,
+      "production_approved": false
+    }
+  },
+  "files_sha256": {
+    "tests/isolated/test_python_practice_draft_load.py": "1e81473e70db5b9f7b50b8b5d425a16b07036897cc1326554de8a7ab7a144f78",
+    "tests/isolated/test_python_practice_draft.py": "9162667bcea9ff0074bcebf5ac2724a2566d2ca22ac3e8f02961ee59551e16de",
+    "tests/isolated/test_bicycle_portal.py": "838c4eb861fde541dd15c2a6d15ed9698c8414fc434fb7e9591497bc20c85018",
+    "tests/isolated/check_bicycle_live_mac.py": "6d1786660c6dfbfe863470a5a7d9305718e3fe340857684ccde1f8411254c9b0",
+    "docs/operations/evidence/python-practice-draft/browser-ready.png": "751dfee87a34551798344c08251289494b24eaaed132cc642fe1f169d8e5f672",
+    "docs/operations/evidence/python-practice-draft/conflict.png": "34637cf8212ec480433983da456609ede1e82216f806c8cfdf77f05a667ef541",
+    "docs/operations/evidence/python-practice-draft/desk.png": "de600e0fb2d98c92d90c2ccb6d10d7139efeef89be38c1bc839445ef91503e65",
+    "docs/operations/evidence/python-practice-draft/first-hint.png": "c2478f8365e67623f281131f975c2426cbf3582b3864944241cde8a7bcff85cb",
+    "docs/operations/evidence/python-practice-draft/practice-2.png": "1b69c25a7d335e3d832912e8617bf144f932178097eeb7dff67977bede30e51b",
+    "docs/operations/evidence/python-practice-draft/restore.png": "e461ec650e08838d12773d4a551afad97c7576c49bd3e999a4c7061d633d34d4",
+    "docs/operations/evidence/python-practice-draft/saved.png": "d74525624830574d0b11dee447fc6a418bf8318b623d92c6a66105145dcb9c7b",
+    "docs/operations/evidence/python-practice-draft/student-100.png": "1751db233bdb77035ad693e2e153afa141de1a0176534a5e27176490de4386b9",
+    "docs/operations/evidence/python-practice-draft/teacher-100.png": "55778e8146a35a0ce48ea09de50002fed458c0364168558ff628b8cdb8a56695",
+    "scripts/build_bicycle_tour.py": "1a14888094fd1c9227b86b6eef5e6cf0e924fd5a21443bf781bf2e65abd3ef05"
+  },
+  "offline_capture_tour": {
+    "name": "Autograde-Python-Portal-Tour.html",
+    "steps": 10,
+    "network_requests": 0,
+    "links_images_and_zoom_checked_px": [
+      1366,
+      360,
+      768
+    ],
+    "sha256": "4e9b8402dd0cdad41499c97072e7d085d88f02de07c12bbc26cd2b094b41afa9"
+  }
+}

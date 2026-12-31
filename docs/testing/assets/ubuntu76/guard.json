@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "ubuntu_receipt_release",
+    "receipt_update_guide",
+    "ubuntu_ide_release"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 60911,
+  "tests": 44
+}

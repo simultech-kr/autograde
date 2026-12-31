@@ -1,0 +1,33 @@
+{
+  "archive": "Autograde-Classroom-ac34029ae9c2-google-arm64.zip",
+  "browser": true,
+  "external_requests": 0,
+  "last_byte_change_rejected": true,
+  "menu": [
+    "#verify",
+    "#install",
+    "#lesson",
+    "#backup"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "release": "ac34029ae9c2",
+  "sha256": "d3c69122c6dfb2eecd345ca361925b37598c9fb1c0d2360a82ce6b51f5cc4af8",
+  "size": 161548036,
+  "start_sha256": "479fe95b7d9f678f9799eed93f0656c033cfd0f90703ded43cf22a64ad074c25",
+  "synthetic": true,
+  "terminal": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "visitor_reset": true,
+  "widths": [
+    320,
+    375,
+    768,
+    1024,
+    1280
+  ],
+  "wrong_fingerprint_rejected": true
+}

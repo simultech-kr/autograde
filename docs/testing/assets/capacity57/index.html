@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>모의 수업의 동시 제출 · Autograde R10.49.57</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--base:#f5f7fb;--ink:#16243e;--soft:#4a5c77;--line:#ccd8e9;
+--blue:#174fae;--green:#056948;--focus:#b85400}
+@media(prefers-color-scheme:dark){:root{--paper:#19243a;--base:#101827;--ink:#f4f7ff;--soft:#bccce1;
+--line:#445876;--blue:#9dc6ff;--green:#6be8bf;--focus:#ffbf71}}
+*{box-sizing:border-box} html{scrollbar-gutter:stable}
+body{margin:0;background:var(--base);color:var(--ink);font:1rem/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:keep-all}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{width:min(60rem,100% - 2rem);margin:auto}
+header .wrap{padding-top:1rem}
+header b{font-size:1rem;color:var(--blue)}
+h1{font-size:clamp(1.55rem,3vw,2rem);margin:.3rem 0}
+h2{margin:1.2rem 0 0;font-size:1.35rem}
+h3{margin:.25rem 0;font-size:1.1rem}
+p{color:var(--soft);margin:.4rem 0 .8rem}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:stretch}
+nav a{display:grid;place-items:center;padding:.5rem .3rem;min-height:3rem;color:var(--soft);font-weight:650;text-decoration:none;
+text-align:center;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--blue);color:var(--blue)}
+nav a:hover{text-decoration:underline}a:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+section:focus{outline:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+article{background:var(--paper);border:1px solid var(--line);border-radius:.5rem;padding:1rem 1.15rem}
+article strong{font-size:1.7rem;letter-spacing:-.03em;color:var(--blue);margin-right:.2rem}
+article span,article p{font-size:.9rem;color:var(--soft)}
+svg{display:block;width:100%;height:auto}path{stroke-width:2.6;fill:none;stroke:currentColor}
+.axis{color:var(--line);stroke-width:1}svg text{font:15px system-ui,sans-serif;fill:var(--soft)}
+.waiting{color:var(--blue)}.grading{color:var(--green);stroke-dasharray:6 3}
+.legend{margin:.6rem 0 1.6rem;font-size:.92rem;text-align:center}.legend b{margin-right:.6rem}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin-bottom:1rem;background:var(--paper)}
+th,td{padding:.6rem .8rem;text-align:right;border-block:1px solid var(--line)}
+th:first-child{width:45%;text-align:left}
+td small{color:var(--soft);display:block}
+footer{border-top:1px solid var(--line);font-size:.95rem;padding-block:1rem 2rem}
+@media(max-width:46rem){.grid{grid-template-columns:1fr}.legend{text-align:left}
+nav{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}nav a{font-size:.92rem}
+article{padding:.7rem}th,td{padding:.55rem .45rem}table{font-size:.93rem}}
+@media print{section[hidden]{display:block}section+section{break-before:page}nav{display:none}body{font-size:10pt}article,table{break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="wrap">
+<b>Autograde · R10.49.57</b>
+<h1>모의 수업의 동시 제출</h1>
+<p>Apple Silicon Mac 한 대 · Python 채점기 4개 · 로컬 HTTPS · 합성 계정</p>
+<nav aria-label="시험한 설치판과 학생 수"><a href="#standard-20">표준판 20명</a><a href="#google-20">Google 연동판 20명</a><a href="#standard-40">표준판 40명</a><a href="#google-40">Google 연동판 40명</a></nav>
+</div></header><main class="wrap"><section id="standard-20" tabindex="-1"><h2>표준판 · 20명</h2>
+    <p>접수 40건 · 점수 상승 10명 · 하락 10명 · 이전 최고점 확인 20명</p>
+    <div class="grid"><article><h3>첫 제출</h3>
+        <strong>9.37초</strong> <span>점수 확인 p95</span>
+        <p>최장 9.38초 · 대기 최대 16건 · 채점 중 최대 4건</p>
+        <svg viewBox="0 0 400 183" role="img" aria-label="관측 최대 대기 16건, 채점 중 4건, 마지막 대기 0건">
+    <path class="axis" d="M30 17 H380 M30 82 H380 M30 147 H380 M30 17 V147"/>
+    <g text-anchor="end"><text x="23" y="22">20</text><text x="23" y="87">10</text><text x="23" y="152">0</text>
+    <text x="380" y="170">10초</text></g>
+    <text x="30" y="170">0초</text><text x="205" y="170" text-anchor="middle">5초</text>
+    <path class="waiting" d="M30.25 147.00 H39.14 V56.00 H48.06 V43.00 H56.95 V43.00 H65.88 V43.00 H74.73 V43.00 H83.79 V43.00 H92.79 V43.00 H101.99 V69.00 H111.23 V69.00 H120.27 V69.00 H129.16 V69.00 H138.01 V69.00 H147.00 V69.00 H155.86 V69.00 H165.00 V95.00 H174.20 V95.00 H183.09 V95.00 H191.94 V95.00 H200.97 V95.00 H210.04 V95.00 H218.97 V95.00 H227.89 V101.50 H236.78 V121.00 H245.71 V121.00 H254.59 V121.00 H263.73 V121.00 H272.62 V121.00 H281.48 V121.00 H290.54 V121.00 H299.43 V147.00 H308.32 V147.00 H317.21 V147.00 H326.45 V147.00 H335.58 V147.00 H344.51 V147.00 H353.40 V147.00 H357.07 V147.00"/><path class="grading" d="M30.25 147.00 H39.14 V121.00 H48.06 V121.00 H56.95 V121.00 H65.88 V121.00 H74.73 V121.00 H83.79 V121.00 H92.79 V121.00 H101.99 V121.00 H111.23 V121.00 H120.27 V121.00 H129.16 V121.00 H138.01 V121.00 H147.00 V121.00 H155.86 V121.00 H165.00 V121.00 H174.20 V121.00 H183.09 V121.00 H191.94 V121.00 H200.97 V121.00 H210.04 V121.00 H218.97 V121.00 H227.89 V121.00 H236.78 V121.00 H245.71 V121.00 H254.59 V121.00 H263.73 V121.00 H272.62 V121.00 H281.48 V121.00 H290.54 V121.00 H299.43 V121.00 H308.32 V121.00 H317.21 V121.00 H326.45 V121.00 H335.58 V121.00 H344.51 V121.00 H353.40 V127.50 H357.07 V147.00"/></svg></article><article><h3>재제출</h3>
+        <strong>9.51초</strong> <span>점수 확인 p95</span>
+        <p>최장 9.53초 · 대기 최대 18건 · 채점 중 최대 4건</p>
+        <svg viewBox="0 0 400 183" role="img" aria-label="관측 최대 대기 18건, 채점 중 4건, 마지막 대기 0건">
+    <path class="axis" d="M30 17 H380 M30 82 H380 M30 147 H380 M30 17 V147"/>
+    <g text-anchor="end"><text x="23" y="22">20</text><text x="23" y="87">10</text><text x="23" y="152">0</text>
+    <text x="380" y="170">10초</text></g>
+    <text x="30" y="170">0초</text><text x="205" y="170" text-anchor="middle">5초</text>
+    <path class="waiting" d="M30.45 147.00 H39.38 V30.00 H48.62 V43.00 H57.51 V43.00 H66.44 V43.00 H75.33 V43.00 H84.22 V43.00 H93.24 V43.00 H102.14 V56.00 H111.06 V69.00 H119.98 V69.00 H128.84 V69.00 H137.87 V69.00 H146.76 V69.00 H155.65 V69.00 H164.65 V88.50 H173.57 V95.00 H182.43 V95.00 H191.42 V95.00 H200.34 V95.00 H209.31 V95.00 H218.16 V95.00 H227.05 V121.00 H235.97 V121.00 H245.00 V121.00 H253.90 V121.00 H262.82 V121.00 H271.78 V121.00 H280.77 V121.00 H289.70 V147.00 H298.59 V147.00 H307.69 V147.00 H316.58 V147.00 H325.54 V147.00 H334.43 V147.00 H343.32 V147.00 H352.28 V147.00"/><path class="grading" d="M30.45 147.00 H39.38 V134.00 H48.62 V121.00 H57.51 V121.00 H66.44 V121.00 H75.33 V121.00 H84.22 V121.00 H93.24 V121.00 H102.14 V121.00 H111.06 V121.00 H119.98 V121.00 H128.84 V121.00 H137.87 V121.00 H146.76 V121.00 H155.65 V121.00 H164.65 V121.00 H173.57 V121.00 H182.43 V121.00 H191.42 V121.00 H200.34 V121.00 H209.31 V121.00 H218.16 V121.00 H227.05 V121.00 H235.97 V121.00 H245.00 V121.00 H253.90 V121.00 H262.82 V121.00 H271.78 V121.00 H280.77 V121.00 H289.70 V121.00 H298.59 V121.00 H307.69 V121.00 H316.58 V121.00 H325.54 V121.00 H334.43 V121.00 H343.32 V121.00 H352.28 V147.00"/></svg></article></div>
+    <p class="legend"><b class="waiting">실선 · 대기</b> <b class="grading">점선 · 채점 중</b> · 건수, 약 0.25초 간격</p>
+    <h3>구간별 소요 시간</h3>
+    <p>단위는 초입니다. 각 칸에서 첫 줄은 p95, 둘째 줄은 최장 시간입니다.</p>
+    <table><thead><tr><th scope="col">구간</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead>
+    <tbody><tr><th scope="row">접수 응답</th><td>0.286<small>0.340</small></td><td>0.236<small>0.246</small></td></tr><tr><th scope="row">채점 시작 전 대기</th><td>7.261<small>7.269</small></td><td>7.172<small>7.174</small></td></tr><tr><th scope="row">채점 작업</th><td>1.864<small>1.916</small></td><td>1.823<small>1.831</small></td></tr><tr><th scope="row">채점 후 공개</th><td>0.013<small>0.013</small></td><td>0.005<small>0.006</small></td></tr><tr><th scope="row">접수부터 공개</th><td>9.039<small>9.039</small></td><td>8.971<small>8.985</small></td></tr><tr><th scope="row">요청부터 점수 확인</th><td>9.372<small>9.381</small></td><td>9.508<small>9.532</small></td></tr></tbody></table>
+    <p>동일 요청 재전송 8건의 기존 접수 확인 · 요청 제한 재시도 0건 · 혼잡 재시도 0건</p>
+    <p>학습 자료 다운로드, 최신 답안 복원, 피드백 보존과 로그아웃을 각각 20명에게 확인했습니다. 최신·최고점 기준의 CSV와 ZIP을 대조했습니다.</p>
+    </section><section id="google-20" tabindex="-1"><h2>Google 연동판 · 20명</h2>
+    <p>접수 40건 · 점수 상승 10명 · 하락 10명 · 이전 최고점 확인 20명</p>
+    <div class="grid"><article><h3>첫 제출</h3>
+        <strong>9.32초</strong> <span>점수 확인 p95</span>
+        <p>최장 9.32초 · 대기 최대 16건 · 채점 중 최대 4건</p>
+        <svg viewBox="0 0 400 183" role="img" aria-label="관측 최대 대기 16건, 채점 중 4건, 마지막 대기 0건">
+    <path class="axis" d="M30 17 H380 M30 82 H380 M30 147 H380 M30 17 V147"/>
+    <g text-anchor="end"><text x="23" y="22">20</text><text x="23" y="87">10</text><text x="23" y="152">0</text>
+    <text x="380" y="170">10초</text></g>
+    <text x="30" y="170">0초</text><text x="205" y="170" text-anchor="middle">5초</text>
+    <path class="waiting" d="M30.35 147.00 H39.31 V43.00 H48.23 V43.00 H57.12 V43.00 H66.12 V43.00 H75.01 V43.00 H83.97 V43.00 H93.00 V43.00 H101.96 V69.00 H110.85 V69.00 H120.23 V69.00 H129.12 V69.00 H138.01 V69.00 H146.90 V69.00 H155.90 V69.00 H164.82 V95.00 H173.75 V95.00 H182.74 V95.00 H191.63 V95.00 H200.52 V95.00 H209.44 V95.00 H218.34 V95.00 H227.22 V121.00 H236.12 V121.00 H245.00 V121.00 H253.90 V121.00 H262.78 V121.00 H271.68 V121.00 H281.02 V121.00 H289.91 V147.00 H298.76 V147.00 H307.83 V147.00 H317.28 V147.00 H326.17 V147.00 H335.10 V147.00 H344.12 V147.00 H348.39 V147.00"/><path class="grading" d="M30.35 147.00 H39.31 V121.00 H48.23 V121.00 H57.12 V121.00 H66.12 V121.00 H75.01 V121.00 H83.97 V121.00 H93.00 V121.00 H101.96 V121.00 H110.85 V121.00 H120.23 V121.00 H129.12 V121.00 H138.01 V121.00 H146.90 V121.00 H155.90 V121.00 H164.82 V121.00 H173.75 V121.00 H182.74 V121.00 H191.63 V121.00 H200.52 V121.00 H209.44 V121.00 H218.34 V121.00 H227.22 V121.00 H236.12 V121.00 H245.00 V121.00 H253.90 V121.00 H262.78 V121.00 H271.68 V121.00 H281.02 V121.00 H289.91 V121.00 H298.76 V121.00 H307.83 V121.00 H317.28 V121.00 H326.17 V121.00 H335.10 V121.00 H344.12 V127.50 H348.39 V147.00"/></svg></article><article><h3>재제출</h3>
+        <strong>9.43초</strong> <span>점수 확인 p95</span>
+        <p>최장 9.43초 · 대기 최대 16건 · 채점 중 최대 4건</p>
+        <svg viewBox="0 0 400 183" role="img" aria-label="관측 최대 대기 16건, 채점 중 4건, 마지막 대기 0건">
+    <path class="axis" d="M30 17 H380 M30 82 H380 M30 147 H380 M30 17 V147"/>
+    <g text-anchor="end"><text x="23" y="22">20</text><text x="23" y="87">10</text><text x="23" y="152">0</text>
+    <text x="380" y="170">10초</text></g>
+    <text x="30" y="170">0초</text><text x="205" y="170" text-anchor="middle">5초</text>
+    <path class="waiting" d="M30.42 147.00 H39.62 V43.00 H48.76 V43.00 H57.72 V43.00 H66.64 V43.00 H75.64 V43.00 H85.05 V43.00 H94.02 V43.00 H102.91 V69.00 H111.80 V69.00 H121.00 V69.00 H129.93 V69.00 H138.85 V69.00 H147.74 V69.00 H156.67 V69.00 H165.56 V95.00 H174.59 V95.00 H183.58 V95.00 H192.44 V95.00 H201.32 V95.00 H210.39 V95.00 H219.63 V95.00 H228.77 V121.00 H237.65 V121.00 H246.55 V121.00 H255.47 V121.00 H264.39 V121.00 H273.50 V121.00 H282.63 V121.00 H291.87 V147.00 H300.76 V147.00 H309.89 V147.00 H319.21 V147.00 H328.24 V147.00 H337.19 V147.00 H346.30 V147.00 H349.24 V147.00"/><path class="grading" d="M30.42 147.00 H39.62 V121.00 H48.76 V121.00 H57.72 V121.00 H66.64 V121.00 H75.64 V121.00 H85.05 V121.00 H94.02 V121.00 H102.91 V121.00 H111.80 V121.00 H121.00 V121.00 H129.93 V121.00 H138.85 V121.00 H147.74 V121.00 H156.67 V121.00 H165.56 V121.00 H174.59 V121.00 H183.58 V121.00 H192.44 V121.00 H201.32 V121.00 H210.39 V121.00 H219.63 V121.00 H228.77 V121.00 H237.65 V121.00 H246.55 V121.00 H255.47 V121.00 H264.39 V121.00 H273.50 V121.00 H282.63 V121.00 H291.87 V121.00 H300.76 V121.00 H309.89 V121.00 H319.21 V121.00 H328.24 V121.00 H337.19 V121.00 H346.30 V121.00 H349.24 V147.00"/></svg></article></div>
+    <p class="legend"><b class="waiting">실선 · 대기</b> <b class="grading">점선 · 채점 중</b> · 건수, 약 0.25초 간격</p>
+    <h3>구간별 소요 시간</h3>
+    <p>단위는 초입니다. 각 칸에서 첫 줄은 p95, 둘째 줄은 최장 시간입니다.</p>
+    <table><thead><tr><th scope="col">구간</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead>
+    <tbody><tr><th scope="row">접수 응답</th><td>0.174<small>0.183</small></td><td>0.224<small>0.268</small></td></tr><tr><th scope="row">채점 시작 전 대기</th><td>7.104<small>7.118</small></td><td>7.116<small>7.118</small></td></tr><tr><th scope="row">채점 작업</th><td>1.765<small>1.773</small></td><td>1.789<small>1.812</small></td></tr><tr><th scope="row">채점 후 공개</th><td>0.010<small>0.016</small></td><td>0.012<small>0.013</small></td></tr><tr><th scope="row">접수부터 공개</th><td>8.843<small>8.879</small></td><td>8.877<small>8.907</small></td></tr><tr><th scope="row">요청부터 점수 확인</th><td>9.318<small>9.321</small></td><td>9.427<small>9.432</small></td></tr></tbody></table>
+    <p>동일 요청 재전송 8건의 기존 접수 확인 · 요청 제한 재시도 0건 · 혼잡 재시도 0건</p>
+    <p>학습 자료 다운로드, 최신 답안 복원, 피드백 보존과 로그아웃을 각각 20명에게 확인했습니다. 최신·최고점 기준의 CSV와 ZIP을 대조했습니다.</p>
+    </section><section id="standard-40" tabindex="-1"><h2>표준판 · 40명</h2>
+    <p>접수 80건 · 점수 상승 20명 · 하락 20명 · 이전 최고점 확인 40명</p>
+    <div class="grid"><article><h3>첫 제출</h3>
+        <strong>18.81초</strong> <span>점수 확인 p95</span>
+        <p>최장 18.84초 · 대기 최대 36건 · 채점 중 최대 4건</p>
+        <svg viewBox="0 0 400 183" role="img" aria-label="관측 최대 대기 36건, 채점 중 4건, 마지막 대기 0건">
+    <path class="axis" d="M30 17 H380 M30 82 H380 M30 147 H380 M30 17 V147"/>
+    <g text-anchor="end"><text x="23" y="22">40</text><text x="23" y="87">20</text><text x="23" y="152">0</text>
+    <text x="380" y="170">20초</text></g>
+    <text x="30" y="170">0초</text><text x="205" y="170" text-anchor="middle">10초</text>
+    <path class="waiting" d="M30.21 147.00 H34.73 V75.50 H39.17 V36.50 H43.70 V30.00 H48.16 V30.00 H52.63 V30.00 H57.21 V30.00 H61.69 V30.00 H66.19 V33.25 H70.64 V33.25 H75.06 V43.00 H79.61 V43.00 H84.04 V43.00 H88.50 V43.00 H92.95 V43.00 H97.41 V46.25 H101.89 V49.50 H106.35 V56.00 H110.83 V56.00 H115.28 V56.00 H119.72 V56.00 H124.17 V56.00 H128.61 V59.25 H133.06 V69.00 H137.52 V69.00 H141.96 V69.00 H146.46 V69.00 H150.94 V69.00 H155.39 V69.00 H159.85 V72.25 H164.30 V82.00 H168.74 V82.00 H173.20 V82.00 H177.65 V82.00 H182.11 V82.00 H186.61 V82.00 H191.07 V85.25 H195.52 V95.00 H199.96 V95.00 H204.41 V95.00 H208.85 V95.00 H213.30 V95.00 H217.74 V95.00 H222.19 V98.25 H226.74 V108.00 H231.25 V108.00 H235.69 V108.00 H240.16 V108.00 H244.62 V108.00 H249.15 V108.00 H253.60 V111.25 H258.04 V121.00 H262.56 V121.00 H267.09 V121.00 H271.55 V121.00 H276.00 V121.00 H280.44 V124.25 H284.89 V124.25 H289.33 V134.00 H293.81 V134.00 H298.27 V134.00 H302.89 V134.00 H307.32 V134.00 H311.91 V137.25 H316.37 V137.25 H320.99 V147.00 H325.44 V147.00 H330.06 V147.00 H334.50 V147.00 H338.96 V147.00 H343.46 V147.00 H347.96 V147.00"/><path class="grading" d="M30.21 147.00 H34.73 V143.75 H39.17 V134.00 H43.70 V134.00 H48.16 V134.00 H52.63 V134.00 H57.21 V134.00 H61.69 V134.00 H66.19 V134.00 H70.64 V134.00 H75.06 V134.00 H79.61 V134.00 H84.04 V134.00 H88.50 V134.00 H92.95 V134.00 H97.41 V134.00 H101.89 V137.25 H106.35 V134.00 H110.83 V134.00 H115.28 V134.00 H119.72 V134.00 H124.17 V134.00 H128.61 V134.00 H133.06 V134.00 H137.52 V134.00 H141.96 V134.00 H146.46 V134.00 H150.94 V134.00 H155.39 V134.00 H159.85 V134.00 H164.30 V134.00 H168.74 V134.00 H173.20 V134.00 H177.65 V134.00 H182.11 V134.00 H186.61 V134.00 H191.07 V134.00 H195.52 V134.00 H199.96 V134.00 H204.41 V134.00 H208.85 V134.00 H213.30 V134.00 H217.74 V134.00 H222.19 V134.00 H226.74 V134.00 H231.25 V134.00 H235.69 V134.00 H240.16 V134.00 H244.62 V134.00 H249.15 V134.00 H253.60 V134.00 H258.04 V134.00 H262.56 V134.00 H267.09 V134.00 H271.55 V134.00 H276.00 V134.00 H280.44 V134.00 H284.89 V134.00 H289.33 V134.00 H293.81 V134.00 H298.27 V134.00 H302.89 V134.00 H307.32 V134.00 H311.91 V134.00 H316.37 V134.00 H320.99 V134.00 H325.44 V134.00 H330.06 V134.00 H334.50 V134.00 H338.96 V134.00 H343.46 V137.25 H347.96 V147.00"/></svg></article><article><h3>재제출</h3>
+        <strong>19.20초</strong> <span>점수 확인 p95</span>
+        <p>최장 19.21초 · 대기 최대 36건 · 채점 중 최대 4건</p>
+        <svg viewBox="0 0 400 183" role="img" aria-label="관측 최대 대기 36건, 채점 중 4건, 마지막 대기 0건">
+    <path class="axis" d="M30 17 H380 M30 82 H380 M30 147 H380 M30 17 V147"/>
+    <g text-anchor="end"><text x="23" y="22">40</text><text x="23" y="87">20</text><text x="23" y="152">0</text>
+    <text x="380" y="170">20초</text></g>
+    <text x="30" y="170">0초</text><text x="205" y="170" text-anchor="middle">10초</text>
+    <path class="waiting" d="M30.28 147.00 H34.80 V127.50 H39.22 V85.25 H43.79 V46.25 H48.23 V30.00 H52.75 V30.00 H57.20 V30.00 H61.80 V30.00 H66.28 V30.00 H70.79 V39.75 H75.39 V43.00 H79.89 V43.00 H84.39 V43.00 H88.85 V43.00 H93.28 V43.00 H97.72 V43.00 H102.21 V52.75 H106.67 V52.75 H111.13 V56.00 H115.58 V56.00 H120.02 V56.00 H124.50 V56.00 H128.94 V56.00 H133.43 V62.50 H137.85 V65.75 H142.31 V69.00 H146.85 V69.00 H151.29 V69.00 H155.75 V69.00 H160.22 V69.00 H164.72 V69.00 H169.14 V78.75 H173.60 V82.00 H178.19 V82.00 H182.63 V82.00 H187.17 V82.00 H191.61 V82.00 H196.16 V82.00 H200.64 V91.75 H205.18 V95.00 H209.66 V95.00 H214.14 V95.00 H218.58 V95.00 H223.34 V95.00 H227.78 V95.00 H232.41 V104.75 H236.90 V108.00 H241.33 V108.00 H245.79 V108.00 H250.22 V108.00 H254.82 V108.00 H259.25 V108.00 H263.75 V117.75 H268.21 V121.00 H272.81 V121.00 H277.26 V121.00 H281.70 V121.00 H286.15 V121.00 H290.61 V121.00 H295.06 V130.75 H299.55 V130.75 H304.00 V134.00 H308.46 V134.00 H312.94 V134.00 H317.51 V134.00 H321.97 V134.00 H326.41 V134.00 H330.86 V143.75 H335.38 V147.00 H339.84 V147.00 H344.35 V147.00 H348.80 V147.00 H353.31 V147.00 H357.81 V147.00 H362.41 V147.00 H366.05 V147.00"/><path class="grading" d="M30.28 147.00 H34.80 V147.00 H39.22 V137.25 H43.79 V134.00 H48.23 V134.00 H52.75 V134.00 H57.20 V134.00 H61.80 V134.00 H66.28 V134.00 H70.79 V134.00 H75.39 V134.00 H79.89 V134.00 H84.39 V134.00 H88.85 V134.00 H93.28 V134.00 H97.72 V134.00 H102.21 V134.00 H106.67 V134.00 H111.13 V134.00 H115.58 V134.00 H120.02 V134.00 H124.50 V134.00 H128.94 V134.00 H133.43 V137.25 H137.85 V134.00 H142.31 V134.00 H146.85 V134.00 H151.29 V134.00 H155.75 V134.00 H160.22 V134.00 H164.72 V134.00 H169.14 V134.00 H173.60 V134.00 H178.19 V134.00 H182.63 V134.00 H187.17 V134.00 H191.61 V134.00 H196.16 V134.00 H200.64 V134.00 H205.18 V134.00 H209.66 V134.00 H214.14 V134.00 H218.58 V134.00 H223.34 V134.00 H227.78 V134.00 H232.41 V134.00 H236.90 V134.00 H241.33 V134.00 H245.79 V134.00 H250.22 V134.00 H254.82 V134.00 H259.25 V134.00 H263.75 V134.00 H268.21 V134.00 H272.81 V134.00 H277.26 V134.00 H281.70 V134.00 H286.15 V134.00 H290.61 V134.00 H295.06 V134.00 H299.55 V134.00 H304.00 V134.00 H308.46 V134.00 H312.94 V134.00 H317.51 V134.00 H321.97 V134.00 H326.41 V137.25 H330.86 V134.00 H335.38 V134.00 H339.84 V134.00 H344.35 V134.00 H348.80 V134.00 H353.31 V134.00 H357.81 V134.00 H362.41 V143.75 H366.05 V147.00"/></svg></article></div>
+    <p class="legend"><b class="waiting">실선 · 대기</b> <b class="grading">점선 · 채점 중</b> · 건수, 약 0.25초 간격</p>
+    <h3>구간별 소요 시간</h3>
+    <p>단위는 초입니다. 각 칸에서 첫 줄은 p95, 둘째 줄은 최장 시간입니다.</p>
+    <table><thead><tr><th scope="col">구간</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead>
+    <tbody><tr><th scope="row">접수 응답</th><td>0.476<small>0.647</small></td><td>0.893<small>0.985</small></td></tr><tr><th scope="row">채점 시작 전 대기</th><td>15.819<small>15.946</small></td><td>16.081<small>16.328</small></td></tr><tr><th scope="row">채점 작업</th><td>1.855<small>1.857</small></td><td>1.908<small>1.994</small></td></tr><tr><th scope="row">채점 후 공개</th><td>0.011<small>0.013</small></td><td>0.013<small>0.013</small></td></tr><tr><th scope="row">접수부터 공개</th><td>17.521<small>17.666</small></td><td>17.896<small>18.126</small></td></tr><tr><th scope="row">요청부터 점수 확인</th><td>18.811<small>18.844</small></td><td>19.203<small>19.210</small></td></tr></tbody></table>
+    <p>동일 요청 재전송 16건의 기존 접수 확인 · 요청 제한 재시도 0건 · 혼잡 재시도 0건</p>
+    <p>학습 자료 다운로드, 최신 답안 복원, 피드백 보존과 로그아웃을 각각 40명에게 확인했습니다. 최신·최고점 기준의 CSV와 ZIP을 대조했습니다.</p>
+    </section><section id="google-40" tabindex="-1"><h2>Google 연동판 · 40명</h2>
+    <p>접수 80건 · 점수 상승 20명 · 하락 20명 · 이전 최고점 확인 40명</p>
+    <div class="grid"><article><h3>첫 제출</h3>
+        <strong>18.74초</strong> <span>점수 확인 p95</span>
+        <p>최장 18.80초 · 대기 최대 36건 · 채점 중 최대 4건</p>
+        <svg viewBox="0 0 400 183" role="img" aria-label="관측 최대 대기 36건, 채점 중 4건, 마지막 대기 0건">
+    <path class="axis" d="M30 17 H380 M30 82 H380 M30 147 H380 M30 17 V147"/>
+    <g text-anchor="end"><text x="23" y="22">40</text><text x="23" y="87">20</text><text x="23" y="152">0</text>
+    <text x="380" y="170">19초</text></g>
+    <text x="30" y="170">0초</text><text x="205" y="170" text-anchor="middle">9.5초</text>
+    <path class="waiting" d="M30.44 147.00 H35.29 V49.50 H40.06 V30.00 H44.76 V30.00 H49.53 V30.00 H54.24 V30.00 H58.92 V30.00 H63.60 V30.00 H68.28 V33.25 H72.96 V43.00 H77.82 V43.00 H82.50 V43.00 H87.20 V43.00 H91.89 V43.00 H96.59 V43.00 H101.27 V46.25 H106.04 V56.00 H110.74 V56.00 H115.46 V56.00 H120.32 V56.00 H124.98 V56.00 H129.71 V56.00 H134.50 V59.25 H139.27 V69.00 H144.01 V69.00 H148.69 V69.00 H153.37 V69.00 H158.08 V69.00 H162.76 V69.00 H167.44 V78.75 H172.28 V82.00 H176.98 V82.00 H181.64 V82.00 H186.41 V82.00 H191.24 V82.00 H195.92 V82.00 H200.63 V95.00 H205.42 V95.00 H210.10 V95.00 H214.78 V95.00 H219.70 V95.00 H224.36 V95.00 H229.04 V95.00 H233.77 V108.00 H238.54 V108.00 H243.22 V108.00 H248.07 V108.00 H252.82 V108.00 H257.63 V108.00 H262.29 V108.00 H267.02 V111.25 H271.70 V121.00 H276.44 V121.00 H281.13 V121.00 H285.81 V121.00 H290.66 V121.00 H295.41 V121.00 H300.09 V121.00 H304.79 V134.00 H309.50 V134.00 H314.18 V134.00 H318.86 V134.00 H323.56 V134.00 H328.26 V134.00 H332.93 V134.00 H337.83 V147.00 H342.49 V147.00 H347.27 V147.00 H351.94 V147.00 H356.62 V147.00 H361.45 V147.00 H366.29 V147.00 H369.33 V147.00"/><path class="grading" d="M30.44 147.00 H35.29 V147.00 H40.06 V134.00 H44.76 V134.00 H49.53 V134.00 H54.24 V134.00 H58.92 V134.00 H63.60 V134.00 H68.28 V134.00 H72.96 V134.00 H77.82 V134.00 H82.50 V134.00 H87.20 V134.00 H91.89 V134.00 H96.59 V134.00 H101.27 V134.00 H106.04 V134.00 H110.74 V134.00 H115.46 V134.00 H120.32 V134.00 H124.98 V134.00 H129.71 V134.00 H134.50 V137.25 H139.27 V134.00 H144.01 V134.00 H148.69 V134.00 H153.37 V134.00 H158.08 V134.00 H162.76 V134.00 H167.44 V137.25 H172.28 V134.00 H176.98 V134.00 H181.64 V134.00 H186.41 V134.00 H191.24 V134.00 H195.92 V134.00 H200.63 V134.00 H205.42 V134.00 H210.10 V134.00 H214.78 V134.00 H219.70 V134.00 H224.36 V134.00 H229.04 V134.00 H233.77 V134.00 H238.54 V134.00 H243.22 V134.00 H248.07 V134.00 H252.82 V134.00 H257.63 V134.00 H262.29 V134.00 H267.02 V143.75 H271.70 V134.00 H276.44 V134.00 H281.13 V134.00 H285.81 V134.00 H290.66 V134.00 H295.41 V134.00 H300.09 V134.00 H304.79 V134.00 H309.50 V134.00 H314.18 V134.00 H318.86 V134.00 H323.56 V134.00 H328.26 V134.00 H332.93 V134.00 H337.83 V134.00 H342.49 V134.00 H347.27 V134.00 H351.94 V134.00 H356.62 V134.00 H361.45 V134.00 H366.29 V134.00 H369.33 V147.00"/></svg></article><article><h3>재제출</h3>
+        <strong>19.06초</strong> <span>점수 확인 p95</span>
+        <p>최장 19.09초 · 대기 최대 36건 · 채점 중 최대 4건</p>
+        <svg viewBox="0 0 400 183" role="img" aria-label="관측 최대 대기 36건, 채점 중 4건, 마지막 대기 0건">
+    <path class="axis" d="M30 17 H380 M30 82 H380 M30 147 H380 M30 17 V147"/>
+    <g text-anchor="end"><text x="23" y="22">40</text><text x="23" y="87">20</text><text x="23" y="152">0</text>
+    <text x="380" y="170">19초</text></g>
+    <text x="30" y="170">0초</text><text x="205" y="170" text-anchor="middle">9.5초</text>
+    <path class="waiting" d="M30.28 147.00 H34.99 V114.50 H39.69 V62.50 H44.37 V30.00 H49.08 V30.00 H53.78 V30.00 H58.48 V30.00 H63.14 V30.00 H67.84 V33.25 H72.52 V36.50 H77.18 V39.75 H81.86 V43.00 H86.59 V43.00 H91.27 V43.00 H95.98 V43.00 H100.66 V46.25 H105.34 V49.50 H110.02 V56.00 H114.70 V56.00 H119.43 V56.00 H124.11 V56.00 H128.88 V56.00 H133.56 V59.25 H138.30 V62.50 H142.98 V69.00 H147.75 V69.00 H152.44 V69.00 H157.12 V69.00 H161.99 V72.25 H166.74 V72.25 H171.51 V75.50 H176.19 V82.00 H180.91 V82.00 H185.66 V82.00 H190.39 V82.00 H195.13 V85.25 H199.95 V85.25 H204.63 V88.50 H209.33 V95.00 H214.03 V95.00 H218.69 V95.00 H223.38 V95.00 H228.08 V98.25 H232.76 V98.25 H237.46 V101.50 H242.12 V108.00 H246.89 V108.00 H251.68 V108.00 H256.36 V108.00 H261.07 V111.25 H265.86 V111.25 H270.71 V114.50 H275.41 V121.00 H280.08 V121.00 H284.76 V121.00 H289.48 V121.00 H294.16 V124.25 H298.82 V127.50 H303.50 V127.50 H308.18 V134.00 H312.87 V134.00 H317.55 V134.00 H322.21 V134.00 H326.91 V137.25 H331.61 V140.50 H336.47 V140.50 H341.15 V147.00 H345.87 V147.00 H350.54 V147.00 H355.26 V147.00 H359.96 V147.00 H364.62 V147.00 H369.33 V147.00 H371.42 V147.00"/><path class="grading" d="M30.28 147.00 H34.99 V143.75 H39.69 V140.50 H44.37 V137.25 H49.08 V134.00 H53.78 V134.00 H58.48 V134.00 H63.14 V134.00 H67.84 V134.00 H72.52 V134.00 H77.18 V134.00 H81.86 V134.00 H86.59 V134.00 H91.27 V134.00 H95.98 V134.00 H100.66 V134.00 H105.34 V134.00 H110.02 V134.00 H114.70 V134.00 H119.43 V134.00 H124.11 V134.00 H128.88 V134.00 H133.56 V134.00 H138.30 V134.00 H142.98 V134.00 H147.75 V134.00 H152.44 V134.00 H157.12 V134.00 H161.99 V134.00 H166.74 V134.00 H171.51 V134.00 H176.19 V134.00 H180.91 V134.00 H185.66 V134.00 H190.39 V134.00 H195.13 V134.00 H199.95 V134.00 H204.63 V134.00 H209.33 V134.00 H214.03 V134.00 H218.69 V134.00 H223.38 V134.00 H228.08 V134.00 H232.76 V134.00 H237.46 V134.00 H242.12 V134.00 H246.89 V134.00 H251.68 V134.00 H256.36 V134.00 H261.07 V134.00 H265.86 V134.00 H270.71 V134.00 H275.41 V134.00 H280.08 V134.00 H284.76 V134.00 H289.48 V134.00 H294.16 V134.00 H298.82 V134.00 H303.50 V134.00 H308.18 V134.00 H312.87 V134.00 H317.55 V134.00 H322.21 V134.00 H326.91 V134.00 H331.61 V134.00 H336.47 V134.00 H341.15 V134.00 H345.87 V134.00 H350.54 V134.00 H355.26 V134.00 H359.96 V137.25 H364.62 V140.50 H369.33 V140.50 H371.42 V147.00"/></svg></article></div>
+    <p class="legend"><b class="waiting">실선 · 대기</b> <b class="grading">점선 · 채점 중</b> · 건수, 약 0.25초 간격</p>
+    <h3>구간별 소요 시간</h3>
+    <p>단위는 초입니다. 각 칸에서 첫 줄은 p95, 둘째 줄은 최장 시간입니다.</p>
+    <table><thead><tr><th scope="col">구간</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead>
+    <tbody><tr><th scope="row">접수 응답</th><td>0.436<small>0.547</small></td><td>0.760<small>0.868</small></td></tr><tr><th scope="row">채점 시작 전 대기</th><td>16.126<small>16.193</small></td><td>15.595<small>15.993</small></td></tr><tr><th scope="row">채점 작업</th><td>1.896<small>1.941</small></td><td>1.806<small>1.829</small></td></tr><tr><th scope="row">채점 후 공개</th><td>0.013<small>0.019</small></td><td>0.010<small>0.017</small></td></tr><tr><th scope="row">접수부터 공개</th><td>17.831<small>17.944</small></td><td>17.363<small>17.681</small></td></tr><tr><th scope="row">요청부터 점수 확인</th><td>18.741<small>18.800</small></td><td>19.060<small>19.090</small></td></tr></tbody></table>
+    <p>동일 요청 재전송 16건의 기존 접수 확인 · 요청 제한 재시도 0건 · 혼잡 재시도 0건</p>
+    <p>학습 자료 다운로드, 최신 답안 복원, 피드백 보존과 로그아웃을 각각 40명에게 확인했습니다. 최신·최고점 기준의 CSV와 ZIP을 대조했습니다.</p>
+    </section></main>
+<footer class="wrap"><h3>결과를 해석할 때</h3>
+<p>p95는 빠른 순으로 정렬했을 때 95%가 완료된 시간입니다. 접수 응답과 점수 확인은 모두 학생이 요청을 보낸 시점부터 잽니다. 구간별 수치를 더하지 마세요.</p>
+<p>대기 건수는 접수 또는 대기 상태인 제출을 합산했습니다. 측정 간격보다 짧은 변화는 그래프에서 빠질 수 있습니다. 시간 표의 대기는 각 제출의 서버 기록으로 계산합니다.</p>
+<p>학생의 웹 요청을 모의한 내부 시험입니다. 실제 교내망, 학생 기기에서 화면이 그려지는 시간, Google 계정 인증은 포함하지 않았습니다. 실제 정원과 속도는 현장에서 확인하세요.</p>
+</footer>
+<script>
+const tabs = [...document.querySelectorAll('nav a')];
+function activate(move) {
+  const current = tabs.find(el => el.hash === location.hash) || tabs[0];
+  for (const tab of tabs) {
+    const visible = current === tab;
+    document.getElementById(tab.hash.slice(1)).hidden = !visible;
+    if (visible) tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  }
+  if (move) document.getElementById(current.hash.slice(1)).focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+for (const tab of tabs) tab.addEventListener('click', event => {
+  if(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  if (location.hash !== tab.hash) history.pushState(null, '', tab.hash);
+  activate(true);
+});
+activate(false);
+addEventListener('hashchange', () => activate(true));
+addEventListener('popstate', () => activate(true));
+</script>
+</body></html>

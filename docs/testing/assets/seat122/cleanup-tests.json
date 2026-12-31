@@ -1,0 +1,13 @@
+{
+  "modules": [
+    "tests/unit/test_portal_candidate.py",
+    "tests/unit/test_qa_run.py",
+    "tests/unit/test_verified_builds.py",
+    "tests/unit/test_check_first_release.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 826713,
+  "tests": 120
+}

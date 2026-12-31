@@ -1,0 +1,17 @@
+{
+  "approvals": false,
+  "chrome": "159.0.8154.113",
+  "cli_sha256": "3e0a69f386d8dc8c4354089cae90c3a89ffbeee97239eb0db0e2037f8be1e21b",
+  "cookie_fault_detected": true,
+  "corrected_pair_verified": true,
+  "external_requests": 0,
+  "generated_commands_run": 3,
+  "guide_sha256": "67f7251a5891394c4913019ccca51d2f86e9255225fa68f78b0d963ae1c67648",
+  "loopback_gets": 33,
+  "physical_seats": false,
+  "production_approved": false,
+  "release": "R10.49.56",
+  "resumed_with_servers_offline": true,
+  "simulated_seats": 2,
+  "synthetic": true
+}

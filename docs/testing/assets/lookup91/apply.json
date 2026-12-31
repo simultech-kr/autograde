@@ -1,0 +1,124 @@
+{
+  "edition": "standard",
+  "guest_log_sha256": "b4199508ebce20b649504fadf7e9d81e98107aa5bfb316ca7635738ecd492e98",
+  "guided_apply": {
+    "events": [
+      [
+        0,
+        [
+          false,
+          true,
+          true,
+          true
+        ],
+        {
+          "next_build_stage": "static-generation",
+          "oom_kill": 0
+        }
+      ],
+      [
+        58,
+        [
+          true,
+          false,
+          false,
+          false
+        ],
+        {
+          "next_build_stage": null,
+          "oom_kill": 0
+        }
+      ],
+      [
+        60,
+        [
+          true,
+          true,
+          false,
+          false
+        ],
+        {
+          "next_build_stage": null,
+          "oom_kill": 0
+        }
+      ],
+      [
+        231,
+        [
+          true,
+          true,
+          true,
+          false
+        ],
+        {
+          "next_build_stage": null,
+          "oom_kill": 0
+        }
+      ],
+      [
+        275,
+        [
+          true,
+          true,
+          true,
+          false
+        ],
+        {
+          "next_build_stage": "compile",
+          "oom_kill": 0
+        }
+      ],
+      [
+        473,
+        [
+          true,
+          true,
+          true,
+          false
+        ],
+        {
+          "next_build_stage": "type-checking",
+          "oom_kill": 0
+        }
+      ],
+      [
+        648,
+        [
+          true,
+          true,
+          true,
+          true
+        ],
+        {
+          "next_build_stage": "static-generation",
+          "oom_kill": 0
+        }
+      ],
+      [
+        897,
+        [
+          false,
+          true,
+          true,
+          true
+        ],
+        {
+          "next_build_stage": "static-generation",
+          "oom_kill": 0
+        }
+      ]
+    ],
+    "seconds": 929,
+    "status": 0
+  },
+  "issued_zips_changed": false,
+  "original_inputs_verified": true,
+  "prior_failure_reproduced": false,
+  "prior_failure_resolved": false,
+  "production_approved": false,
+  "renewed_rehearsal": true,
+  "retired_input_bytes": 318269440,
+  "staged_count": 74,
+  "synthetic": true,
+  "target": "ubuntu-amd64"
+}

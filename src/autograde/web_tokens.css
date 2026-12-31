@@ -1,5 +1,5 @@
 /* Shared by the Python pages and the Next.js application.
-   Component layout belongs to each renderer. */
+   Keep projection-safe tokens before the navigation boundary below. */
 html {
   --control-target: 44px;
   --field-text-size: 1rem;
@@ -99,4 +99,196 @@ html {
   --success-bg: #17382c;
   --focus: #f2c66d;
   --shadow-sm: none;
+}
+
+.ag-check[hidden] { display: none !important; }
+.ag-check:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 10px;
+  margin-block: 12px 16px;
+  padding: 12px 16px;
+  border-inline-start: 3px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+  color: var(--link);
+  font-size: .94rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.ag-check::before {
+  content: "";
+  grid-row: span 2;
+  margin-top: .23em;
+  width: 1.04em;
+  height: 1.04em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: linear-gradient(currentColor 0 0) center 27% / 1.5px 35% no-repeat,
+    linear-gradient(currentColor 0 0) 70% center / 34% 1.5px no-repeat;
+}
+.ag-check[data-level="attention"], .ag-deadline-advice {
+  color: var(--warning);
+  background: var(--warning-bg);
+}
+.ag-check > strong { color: inherit; font-weight: 680; }
+.ag-check > span { color: var(--text); }
+.ag-deadline-advice {
+  display: block;
+  margin-block: 6px;
+  padding: 8px 12px;
+  font-size: .91rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+@media print { .ag-check:not([hidden]), .ag-deadline-advice { display: none; } }
+
+/* instructor-navigation */
+/* Personal faculty sessions also protect the standalone MFA pages. A
+   separate modal above every open detail dialog blocks keyboard access. */
+html[data-faculty-guard] body > :not([data-faculty-curtain]),
+html[data-faculty-guard] body > :not([data-faculty-curtain]) * { visibility:hidden !important; }
+html[data-faculty-guard] dialog:not([data-faculty-curtain])::backdrop { background:transparent; }
+dialog[data-faculty-curtain], aside[data-faculty-idle] {
+  box-sizing:border-box; background:var(--surface); color:var(--text); border:1px solid var(--border);
+  border-radius:var(--radius-md); padding:24px; width:min(440px,calc(100vw - 32px));
+  font:1rem/1.6 var(--font-sans); overflow-wrap:anywhere; word-break:keep-all;
+}
+dialog[data-faculty-curtain] { position:fixed; inset:0; margin:auto; max-height:calc(100dvh - 32px); }
+dialog[data-faculty-curtain]::backdrop { background:var(--page); }
+dialog[data-faculty-curtain] h2 { margin:0; padding:0; font-size:1.25rem; }
+dialog[data-faculty-curtain] p { margin:8px 0 0; color:var(--muted); }
+aside[data-faculty-idle] { position:fixed; z-index:100; bottom:16px; right:16px; padding:16px; }
+aside[data-faculty-idle] span { display:block; }
+[data-faculty-curtain] :is(a,button):not([hidden]), [data-faculty-idle] button {
+  display:inline-flex; justify-content:center; align-items:center; width:auto; min-height:44px;
+  background:var(--accent); color:var(--on-accent); text-decoration:none; border:1px solid var(--accent);
+  cursor:pointer; border-radius:var(--radius-sm); padding:8px 16px; margin:16px 0 0; font:600 1rem/1.5 var(--font-sans);
+}
+[data-faculty-curtain] [hidden], aside[data-faculty-idle][hidden] { display:none !important; }
+
+/* end-faculty-seat */
+html {
+  --faculty-width: 1600px;
+  --faculty-rail: 248px;
+  --faculty-gutter: 24px;
+  --faculty-top: 72px;
+}
+@media (max-width: 640px) {
+  html { --faculty-gutter: 16px; }
+}
+/* The two instructor renderers use one header and task list. All selectors
+   are scoped so that student, login and projection pages keep their own UI. */
+header.ag-faculty.instructor-header {
+  box-sizing:border-box; display:grid; align-items:center;
+  grid-template-columns:calc(var(--faculty-rail) - var(--faculty-gutter)) auto minmax(0,1fr) auto;
+  grid-template-areas:"brand primary switch utility"; gap:0 var(--faculty-gutter);
+  min-height:var(--faculty-top); background:var(--surface); border-bottom:1px solid var(--border);
+  padding:6px max(var(--faculty-gutter),calc((100% - var(--faculty-width))/2 + var(--faculty-gutter)));
+  font:1rem/1.5 var(--font-sans); color:var(--text);
+}
+header.ag-faculty * { box-sizing:border-box; min-width:0; }
+.ag-faculty .instructor-brand { grid-area:brand; display:flex; align-items:center; min-height:var(--control-target); gap:10px; color:var(--text); text-decoration:none; }
+.ag-faculty .instructor-brand-mark { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:4px; background:var(--accent); color:var(--on-accent); font-size:19px; font-weight:750; }
+.ag-faculty .instructor-brand .ag-title { display:block; font-size:17px; letter-spacing:-.035em; margin:0; line-height:1.3; font-weight:700; }
+.ag-faculty .instructor-brand small { display:block; font-size:12px; margin-top:3px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ag-faculty .ag-primary { grid-area:primary; display:flex; align-items:center; flex-wrap:wrap; margin:0; padding:0; gap:4px; }
+.ag-faculty .ag-primary a, .ag-faculty .ag-utility :is(summary,a) {
+  display:flex; align-items:center; justify-content:center; padding:8px 12px; margin:0; gap:10px;
+  font-size:14px; font-weight:600; color:var(--muted); border-radius:var(--radius-sm);
+  min-height:var(--control-target); text-decoration:none; cursor:pointer; line-height:1.5;
+}
+.ag-faculty .ag-utility { grid-area:utility; position:relative; justify-self:end; margin:0; }
+.ag-faculty .ag-utility summary { color:var(--text); list-style:none; border:1px solid var(--border); }
+.ag-faculty summary::-webkit-details-marker, .ag-task-menu>summary::-webkit-details-marker { display:none; }
+.ag-faculty .ag-utility summary::after, .ag-task-menu>summary::after {
+  content:""; width:7px; height:7px; flex:none; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor;
+  transform:translateY(-2px) rotate(45deg);
+}
+.ag-faculty .ag-utility[open] summary::after, .ag-task-menu[open]>summary::after { transform:translateY(2px) rotate(225deg); }
+.ag-faculty .ag-utility nav {
+  position:absolute; top:calc(100% + 6px); right:0; z-index:30; display:block;
+  width:min(232px,calc(100vw - 32px)); max-height:70dvh; overflow:auto; padding:6px;
+  border:1px solid var(--control-border); border-radius:var(--radius-md); background:var(--surface);
+}
+.ag-faculty .ag-utility nav a { justify-content:flex-start; }
+.ag-faculty .ag-utility .ag-logout { display:block; padding:0; margin:0; border:0; }
+.ag-faculty .ag-utility button[data-faculty-logout] {
+  display:block; width:100%; padding:8px 12px; margin:0; background:transparent; color:var(--text);
+  text-align:start; min-height:var(--control-target); font:600 14px/1.5 var(--font-sans); border:0;
+  border-radius:var(--radius-sm); cursor:pointer;
+}
+.ag-faculty .ag-utility button[data-faculty-logout]:hover { background:var(--surface-raised); }
+.ag-faculty .ag-utility [role=group]+[role=group] { margin-top:6px; padding-top:6px; border-top:1px solid var(--border); }
+.ag-faculty nav a:hover, .ag-faculty .ag-utility summary:hover { background:var(--surface-raised); color:var(--text); }
+.ag-faculty nav a[aria-current=page], .ag-faculty .ag-utility[open] summary { color:var(--link); background:var(--soft); }
+.ag-faculty nav a[aria-current=page] { text-decoration:underline; text-underline-offset:5px; }
+.ag-faculty .course-switch { grid-area:switch; width:100%; min-width:0; max-width:400px; margin:0; justify-self:end; }
+.ag-faculty .course-switch label { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
+.ag-faculty .course-switch .actions { display:flex; align-items:center; flex-wrap:nowrap; gap:8px; }
+.ag-faculty .course-switch select {
+  display:block; width:100%; flex:1; min-width:0; max-width:100%; font:var(--field-text-size)/1.4 var(--font-sans);
+  text-overflow:ellipsis; min-height:var(--control-target); height:var(--control-target); padding:6px 10px;
+}
+.ag-faculty .course-switch button { margin:0; white-space:nowrap; font-size:14px; font-weight:600; min-height:var(--control-target); padding:8px 12px; background:var(--surface); border:1px solid var(--control-border); color:var(--text); }
+.ag-faculty .course-switch button:hover { background:var(--soft); color:var(--link); }
+.ag-task-menu { min-width:0; margin:0; }
+.ag-task-menu>summary { display:none; }
+.ag-task-menu nav.portal-navigation { display:block; padding:16px 12px; margin:0; }
+.ag-task-menu .portal-nav-group { margin:0 0 16px; min-width:0; }
+.ag-task-menu .portal-nav-group:last-child { margin-bottom:0; }
+.ag-task-menu .portal-nav-label { margin:0 0 4px 14px; color:var(--muted); font-size:13px; font-weight:650; line-height:20px; }
+.ag-task-menu nav.portal-navigation .portal-nav-links { display:grid; grid-template-columns:minmax(0,1fr); gap:2px; }
+.ag-task-menu nav.portal-navigation a {
+  /* Keep label space identical when a section points to the course chooser. */
+  display:grid; grid-template-columns:18px minmax(0,1fr) 28px; align-items:center;
+  min-height:var(--control-target); gap:6px; margin:0; padding:5px 6px 5px 10px;
+  color:var(--muted); font-size:14px; font-weight:500; text-decoration:none; line-height:1.5; word-break:keep-all;
+  border:1px solid transparent; border-inline-start:3px solid transparent; border-radius:4px;
+}
+.ag-task-menu nav.portal-navigation svg { width:18px; height:18px; flex:none; }
+.ag-task-menu nav.portal-navigation a:hover { color:var(--text); background:var(--surface-raised); }
+.ag-task-menu nav.portal-navigation a[aria-current=page] { color:var(--link); background:var(--soft); border-inline-start-color:var(--accent); border-radius:4px; font-weight:700; }
+.ag-task-menu nav.portal-navigation small {
+  font-size:12px; font-weight:600; line-height:15px; text-align:center; word-break:keep-all;
+  background:var(--surface-raised); color:var(--muted); border-radius:4px;
+}
+.ag-task-menu .ag-empty { padding:0 12px; color:var(--muted); font-size:14px; }
+@media not all and (max-width:1100px) {
+  .ag-task-menu nav.portal-navigation {
+    position:sticky; top:0; box-sizing:border-box;
+    max-height:max(64px,calc(100dvh - var(--menu-header-height,var(--faculty-top))));
+    overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable;
+  }
+  /* Fit the usual twelve tasks on a 768px-high laptop without shrinking
+     the controls. Menus with extra permissions can still scroll. */
+  @media (max-height:840px) {
+    .ag-task-menu nav.portal-navigation { padding-block:8px; }
+    .ag-task-menu .portal-nav-group:not(:last-child) { margin-bottom:8px; }
+    .ag-task-menu .portal-nav-label { margin-bottom:0; }
+  }
+}
+@media (max-width:1100px) {
+  header.ag-faculty.instructor-header { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; grid-template-areas:"brand switch utility" "primary primary primary"; gap:8px 16px; padding-block:8px 4px; }
+  .ag-faculty .ag-primary { border-top:1px solid var(--border); padding-top:4px; }
+  details.ag-task-menu>summary { display:flex; align-items:center; gap:12px; padding:8px var(--faculty-gutter); font-weight:600; font-size:14px; min-height:var(--control-target); list-style:none; cursor:pointer; color:var(--muted); }
+  details.ag-task-menu>summary strong { color:var(--text); margin-left:auto; font-weight:600; }
+  .ag-task-menu nav.portal-navigation { padding:12px var(--faculty-gutter); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(222px,100%),1fr)); gap:16px; border-top:1px solid var(--border); }
+  .ag-task-menu .portal-nav-group { margin:0; }
+}
+@media (max-width:640px) {
+  header.ag-faculty.instructor-header { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"brand utility" "primary primary" "switch switch"; padding-block:10px; gap:6px 8px; }
+  .ag-faculty .instructor-brand { gap:7px; }
+  .ag-faculty .instructor-brand .ag-title { font-size:15px; }
+  .ag-faculty .ag-primary { flex-wrap:nowrap; gap:2px; }
+  .ag-faculty .ag-primary a, .ag-faculty .ag-utility summary { padding:6px 8px; font-size:13px; text-align:center; word-break:keep-all; }
+  .ag-faculty .ag-primary a { flex:1 1 auto; }
+  .ag-faculty .course-switch { max-width:none; }
+}
+@media (forced-colors:active) {
+  .ag-faculty nav a[aria-current=page], .ag-task-menu nav.portal-navigation a[aria-current=page] {
+    border-color:Highlight; text-decoration:underline; text-underline-offset:3px;
+  }
 }

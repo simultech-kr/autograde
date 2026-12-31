@@ -1,0 +1,64 @@
+{
+  "errors": 0,
+  "external_requests": 0,
+  "images": {
+    "dark.png": "6d10d8356b6f8a33af60e7369c9d14302c519a6b595aea7ec9936d9ad597b6cd",
+    "light.png": "fc3512b6901c3992f550e9b176015461cece1ed7751a396ab06aaee54e3fe08e"
+  },
+  "javascript_enabled": false,
+  "layouts": 288,
+  "min_text_contrast": 5.609,
+  "mobile_spot_checks": [
+    320,
+    390
+  ],
+  "offline": true,
+  "passed": true,
+  "print_pages": {
+    "database": 1,
+    "engine": 1,
+    "interrupted": 1,
+    "resolved": 1
+  },
+  "production_approved": false,
+  "release": "d833beb51633",
+  "rendered_sha256": {
+    "attention": "545f416d4844a9e9f471e154116e05ae05e7a21a06c1faba278aaa4c5ce52a85",
+    "bad-total": "24ae082407c0a529e5d20b1cccda466c2a9e0502b4d6a6b041d35ecbc2c11d26",
+    "cancelled": "bb781b98195e43bff10385ce389e67301896693959cb441d1f1d66f64de63423",
+    "changed": "295824d67db2ff437fee4c70842b326ca54912400a5ab29d8d41a40bee7ece9b",
+    "configuration": "6b4a73ae25d79b940e6541543291e4f633f6a8d82ee1769490438d3f90fb727a",
+    "database": "908acabfc79792214b97db6700443eec9e2dc037ce56d90875c0326830b1264f",
+    "engine": "ea56cea76cbd53bc80f520b6b8a062720405afca0bf14d0bed0542c99d58a355",
+    "installation": "8551d4d129ff54706cd6fe43d9aa81553bfb60cba8b7a4886187847e3fe20e08",
+    "internal": "24ae082407c0a529e5d20b1cccda466c2a9e0502b4d6a6b041d35ecbc2c11d26",
+    "interrupted": "4fce75f3131f9fc988b4e9a36c365d0c4a600b531df05c1981884805b20b2663",
+    "limit": "1d2e7e1c838ab207d63b83c21e21274dedea22b1c422ae038cf6fc08ef5552f6",
+    "mismatch": "5a5551f532086c7b183f73b92a91d5aa95d260973cb3ca964d4dc4631e71fc2b",
+    "quiet": "a35b26dd817bab7828ca29d35fd8c607fce685d2e11b8420a953ceef83ab3cfb",
+    "registration": "e3cef78354d0a0235ad2239dd460533eca5f637418a0de37135e39695ad0c1da",
+    "resolved": "d41634adbdc075edb3a1a9b5086da3a2e22a27a64aa45da62445d9e2fcc62ce9",
+    "stopped": "1451ae4659650add1afc9307b6d4d39d4f8da26020353d98c5ef1e4ff2bef9a5",
+    "unknown": "24ae082407c0a529e5d20b1cccda466c2a9e0502b4d6a6b041d35ecbc2c11d26",
+    "waiting": "795441f2dd7d6e9ff3769007302067b72d1459232bba1478a67b9224020c141d"
+  },
+  "renderer_sha256": "d989f4561fd102425676b4924f66be811c03aed1ead7cf5d8e878d124223a20a",
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 110905,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "version": "159.0.8154.113",
+  "widths": [
+    320,
+    390,
+    580,
+    581,
+    800,
+    801,
+    1024,
+    1366
+  ]
+}

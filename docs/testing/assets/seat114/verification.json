@@ -1,0 +1,19 @@
+{
+  "editions": [
+    "google",
+    "standard"
+  ],
+  "guide_checked": true,
+  "login_checks_per_edition": 120,
+  "pressure_checked": true,
+  "production_approved": false,
+  "read_only": true,
+  "server_installed": false,
+  "server_rebuilt": false,
+  "students_per_edition": 40,
+  "submissions_per_edition": 80,
+  "updated_docs": 1,
+  "updated_server_modules": 11,
+  "updated_web_files": 4,
+  "verified": true
+}

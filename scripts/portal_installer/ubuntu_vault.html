@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-@@STYLE@@'; script-src 'sha256-@@SCRIPT@@'">
+<title>수업 서버 정기 백업 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--ground:#f3f6fa;--paper:#fff;--ink:#14263d;--soft:#465d75;--line:#ccd9e6;
+--blue:#114dba;--tint:#eaf2ff;--warn:#80420a;--caution:#fff4e2;--good:#04633e;--pastel:#e2f5ec;--bad:#a42115}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;
+font:1rem/1.58 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+.bar,main,footer{width:min(100% - 48px,1120px);margin:auto}
+.bar,.row,nav,.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.bar{min-height:64px;padding-block:7px}.bar b{font-size:1.2rem;letter-spacing:-.04em}nav{gap:22px}
+a{color:var(--blue);font-weight:650;text-underline-offset:4px;padding-block:10px}
+nav a[aria-current]{color:var(--ink);text-decoration:none;border-bottom:3px solid var(--blue)}
+h1,h2,h3,p,dl,dd{margin:0}h1{font-size:clamp(1.72rem,4vw,2.2rem);line-height:1.3;letter-spacing:-.045em}
+h2{font-size:1.3rem}h3{font-size:1.08rem}p{margin-top:6px}
+p,small,dt,footer{color:var(--soft)}small,footer{font-size:.92rem}
+code{font: .96em/1.5 ui-monospace,monospace}
+main{padding:32px 0 18px}footer{padding-bottom:34px}
+button,input{font:inherit;color:var(--ink);max-width:100%;min-width:0;min-height:44px;border-radius:6px;
+border:1px solid var(--line);background:var(--paper);padding:8px 13px}
+button{cursor:pointer;font-weight:650}button.primary{color:var(--paper);border-color:var(--blue);background:var(--blue)}
+button:disabled{background:var(--ground);color:var(--soft);border-color:var(--line);cursor:default}
+button:enabled:hover{box-shadow:inset 0 0 0 2px var(--paper);border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:18px;margin-top:22px;align-items:start}
+.card{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:clamp(18px,2.3vw,25px)}
+.layout{grid-template-rows:auto 1fr}#results{grid-area:1/1/3/2}#open,#schedule{grid-column:2}
+.tone{border-radius:7px;padding:14px 16px;background:var(--tint);margin-block:14px}
+.tone h3,.tone strong{color:var(--blue)}.tone p{color:var(--ink);margin-top:3px}
+[data-kind=success]{background:var(--pastel)}[data-kind=success] h3{color:var(--good)}
+[data-kind=check]{background:var(--caution)}[data-kind=check] h3{color:var(--warn)}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+dl>div:last-child{grid-column:span 2}dt{font-size:.9rem}dd{font-weight:650;font-variant-numeric:tabular-nums}
+#snapshot{word-break:break-all}#dates{margin-bottom:23px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--ground);border-radius:7px;margin:12px 0;padding:15px 0;gap:0}
+.metrics>div{padding:0 15px}.metrics>div:last-child{grid-column:auto}
+.metrics>div+div{border-left:1px solid var(--line)}
+.metrics dd{font-size:1.35rem}.metrics dt{color:var(--soft)}
+.help{font-size:.94rem}
+#compare{border-top:1px solid var(--line);padding-top:17px;margin-top:20px}
+#comparison{margin-bottom:0}#comparison:empty{display:none}
+#alert{color:var(--bad);font-weight:650}#alert:empty{margin:0}
+#select-status{margin-top:16px;margin-bottom:5px;width:100%}#select-verify{margin-top:10px}
+#schedule label{display:block;font-weight:600;margin:15px 0 5px}
+#kst{width:100%;font-variant-numeric:tabular-nums}
+#converted{font-size:1.14rem;display:block;font-variant-numeric:tabular-nums}
+@media(max-width:920px){
+ .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+ #open,#results,#schedule{grid-area:auto}#select-status{width:auto}
+}
+@media(max-width:640px){
+ .bar,main,footer{width:calc(100% - 28px)}.bar{gap:0}nav{width:100%;gap:8px;font-size:.91rem}
+ main{padding-top:22px}.actions{justify-content:flex-start}.card{padding:15px}
+ .layout{gap:13px}.tone{padding:12px}dl{grid-template-columns:minmax(0,1fr);gap:8px}
+ dl>div:last-child{grid-column:auto}.metrics>div{padding:0 8px}.metrics dt{font-size:.84rem}
+ .metrics dd{font-size:1.07rem}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-color-scheme:dark){
+ :root{--ink:#eff5fc;--soft:#c2cfe1;--paper:#172438;--ground:#0f1826;--line:#4a5a76;--blue:#abcbff;
+ --tint:#233e60;--warn:#ffd58c;--caution:#382e20;--good:#8be4bc;--pastel:#123d34;--bad:#ffb5aa}
+}
+@media print{
+ :root{color-scheme:light;--paper:white;--ink:#141414;--ground:white;--line:#aaa;--soft:#222;--warn:#111;
+ --blue:#111;--tint:white;--caution:white;--good:#111;--pastel:white}
+ header,#schedule,#open,button,.actions,.screen,#alert{display:none}
+ body{font-size:10pt}h1{font-size:17pt}.layout{display:block;margin-top:14px}main,footer{padding-top:0;width:100%}
+ .card,.tone{margin-block:8px;padding:13px}.metrics{margin-block:6px}.tone{border:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar"><b>Autograde</b>
+  <nav aria-label="백업과 복구"><a href="GUIDE.html">설치 안내</a><a href="#results" aria-current="page">정기 백업</a><a href="RECOVERY.html">비상 복구</a></nav>
+ </div>
+</header>
+<main>
+ <div class="row">
+  <div><h1>수업 서버 정기 백업</h1><p>Ubuntu 24.04 · 기관 검토판 <span id="release">@@RELEASE@@</span></p></div>
+  <div class="actions"><button id="clear">기록 닫기</button><button id="print" disabled>점검 결과 인쇄</button></div>
+ </div>
+ <noscript>이 화면을 사용하려면 브라우저에서 JavaScript를 허용하세요.</noscript>
+ <div class="layout">
+  <section class="card" id="open" aria-labelledby="opening">
+   <h2 id="opening">상태 기록 열기</h2>
+   <p>설치 계정에서 <code>status</code> 명령의 출력을 <code>status.json</code>으로 저장해 열어 주세요.</p>
+   <input type="file" accept=".json,application/json" id="status" hidden aria-label="백업 상태 기록">
+   <button id="select-status" class="primary">상태 기록 열기</button>
+   <p id="alert" role="alert"></p>
+   <p class="help">학생 자료, 백업 압축 파일, 파기 대장은 열지 마세요. 기록은 이 창에서만 읽습니다.</p>
+  </section>
+  <section class="card" id="results" tabindex="-1" aria-labelledby="title">
+   <h2 id="title">외부 보관 현황</h2>
+   <div class="tone" id="outcome" role="status" aria-atomic="true"><h3 id="headline">상태 기록을 열어 주세요</h3>
+    <p id="advice">외부 사본과 백업 이후 수업 기록의 차이를 확인할 수 있습니다.</p>
+   </div>
+   <dl id="dates">
+    <div><dt>백업 생성 · 한국 시간</dt><dd id="created">—</dd></div>
+    <div><dt>점검 당시 백업 경과 시간</dt><dd id="age">—</dd></div>
+    <div><dt>백업 번호</dt><dd id="snapshot">—</dd></div>
+   </dl>
+   <h3>백업 이후 변경 건수</h3>
+   <dl class="metrics">
+    <div><dt>제출 접수</dt><dd id="receipts">—</dd></div>
+    <div><dt>채점 결과</dt><dd id="results-count">—</dd></div>
+    <div><dt>결과 공개</dt><dd id="published">—</dd></div>
+   </dl>
+   <p class="help">점검 시점까지 늘어난 건수입니다. ‘—’는 확인할 수 없는 항목입니다. 제출 한 건에 채점과 공개가 이어질 수 있습니다.</p>
+   <div id="compare">
+    <h3>사본 대조 <small>· 선택 사항</small></h3>
+    <p class="help screen">독립 대장의 지문으로 보관 장치를 점검했다면 <code>verify.json</code>을 열어 같은 백업인지 확인하세요.</p>
+    <input type="file" accept=".json,application/json" id="verify" hidden aria-label="사본 대조 기록">
+    <button id="select-verify" disabled>사본 기록 열기</button>
+    <div class="tone" id="comparison" role="status" aria-atomic="true"></div>
+   </div>
+  </section>
+  <section class="card" id="schedule" aria-labelledby="converter">
+   <h2 id="converter">예약 시각 계산</h2>
+   <label for="kst">매일 수업을 중단할 시각 · 한국 시간</label>
+   <input id="kst" type="time" value="03:00" step="60" autocomplete="off" required>
+   <div class="tone" role="status"><strong id="converted">—</strong><p id="day"></p></div>
+   <p class="help">백업 중에는 접속과 제출이 중단됩니다. 수업과 마감 시각을 피해 주세요. 예약 시각은 서버에서 설정합니다.</p>
+  </section>
+ </div>
+</main>
+<footer>이 화면은 저장한 기록을 보여 줍니다. 실제 서버의 현재 상태와 다를 수 있습니다. 복원과 수업 공개는 기관 담당자의 검토와 승인이 필요합니다.</footer>
+<script>
+"use strict";
+const digests=["archive_sha256","report_sha256","source_sha256","closure_sha256"];
+const identity=["schema","release","store_id","snapshot_id","created_at","edition","cpu",...digests];
+const envelope=["ok","production_approved","restore_authorized"];
+const metrics=["receipts","results","published"];
+const summary=["age_seconds","changes_detected","coverage","delta","last_attempt_ok"];
+const issues=["error","message"];
+const full=[...envelope,...identity,"copy_verified"];
+const limit=36*3600;
+const get=id=>document.getElementById(id);
+function requireValue(ok){if(!ok)throw new Error("report")}
+function fields(obj,keys){
+ requireValue(obj&&typeof obj==="object"&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length);
+ requireValue(keys.every(key=>Object.hasOwn(obj,key)));
+}
+function utc(text){
+ requireValue(typeof text==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(Z|\+00:00)$/.test(text));
+ const t=Date.parse(text);
+ requireValue(Number.isFinite(t)&&new Date(t).toISOString().slice(0,19)===text.slice(0,19));
+ return t;
+}
+function validate(doc,kind,release){
+ requireValue(doc&&doc.production_approved===false&&doc.restore_authorized===false&&typeof doc.ok==="boolean");
+ if(!doc.ok){
+  requireValue(typeof doc.error==="string"&&/^[a-z_]{1,48}$/.test(doc.error));
+  requireValue(typeof doc.message==="string"&&doc.message.length<1000);
+  if(!Object.hasOwn(doc,"schema")){
+   fields(doc,[...envelope,...issues]);
+   return;
+  }
+ }
+ const status=kind==="status";
+ fields(doc,[...full,...(status?summary:[]),...(doc.ok?[]:issues)]);
+ requireValue(doc.copy_verified===true&&doc.schema==="autograde.vault.receipt.v1"&&doc.release===release);
+ requireValue(["arm64","amd64"].includes(doc.cpu)&&["standard","google"].includes(doc.edition));
+ requireValue(typeof doc.store_id==="string"&&/^[a-f0-9]{32}$/.test(doc.store_id));
+ for(const key of digests)requireValue(typeof doc[key]==="string"&&/^[a-f0-9]{64}$/.test(doc[key]));
+ const id=doc.snapshot_id;
+ requireValue(typeof id==="string"&&/^\d{8}T\d{6}Z-[a-f0-9]{12}$/.test(id));
+ const start=id.slice(0,16).replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/,"$1-$2-$3T$4:$5:$6Z");
+ requireValue(utc(start)<=utc(doc.created_at));
+ if(!status){requireValue(doc.ok);return}
+ requireValue(doc.ok||doc.error==="stale");
+ requireValue(typeof doc.changes_detected==="boolean"&&typeof doc.last_attempt_ok==="boolean");
+ requireValue(Number.isSafeInteger(doc.age_seconds)&&doc.age_seconds>=0);
+ requireValue(typeof doc.coverage==="string"&&/^[a-z_]{1,40}$/.test(doc.coverage));
+ fields(doc.delta,metrics);
+ for(const k of metrics)requireValue(doc.delta[k]===null||Number.isSafeInteger(doc.delta[k])&&doc.delta[k]>=0);
+ if(!doc.changes_detected)requireValue(doc.age_seconds<limit&&doc.coverage==="current"&&metrics.every(k=>doc.delta[k]===0));
+ if(doc.ok)requireValue(!doc.changes_detected&&doc.last_attempt_ok);
+}
+// The CLI writes one sorted UTF-8 JSON line. Reject duplicates and edits to
+// the serialization without repeating untrusted input in the result.
+function canonical(obj){
+ if(obj===null||typeof obj!=="object")return JSON.stringify(obj);
+ return "{"+Object.keys(obj).sort().map(k=>JSON.stringify(k)+": "+canonical(obj[k])).join(", ")+"}";
+}
+function parse(text,kind,release){
+ const doc=JSON.parse(text);
+ validate(doc,kind,release);
+ requireValue(canonical(doc)+"\n"===text.replace(/\r\n$/,"\n"));
+ return doc;
+}
+function matches(a,b){return a.copy_verified&&b.copy_verified&&identity.every(key=>a[key]===b[key])}
+function convert(value){
+ if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))return null;
+ const h=Number(value.slice(0,2));
+ return {text:String((h+15)%24).padStart(2,"0")+value.slice(2),day:h<9?"전날":"같은 날"};
+}
+function advice(doc){
+ if(!doc.copy_verified){
+  switch(doc.error){
+   case "storage":return ["보관 장치 연결 확인","전산 담당자가 보관소와 대장의 연결, 장치 번호와 권한을 확인한 뒤 다시 점검하세요."];
+   case "ledger":case "copy":return ["사본과 독립 대장 대조 필요","복구를 보류하세요. 파일을 보존하고 마지막 전송과 보관 기록을 확인하세요."];
+   case "work":return ["중단된 작업 확인","로컬 작업 파일을 지우지 말고 대장과 사본을 먼저 확인하세요."];
+   case "schedule":return ["예약 백업이 꺼져 있습니다","전산 담당자가 서비스 등록과 타이머 활성 상태를 확인한 뒤 새 상태 기록을 여세요."];
+   case "window":return ["예약 시각 확인","서버 시계와 다음 예약을 확인하세요. 정해진 시작 시각이 5분 이상 지났습니다."];
+   case "queued":return ["제출 처리 중","채점이 끝난 뒤 새 점검 시간을 정하세요."];
+   case "capacity":return ["남은 공간 확인","서버와 보관소, 대장 장치의 남은 공간과 할당량을 확인하세요."];
+   case "missing":return ["완료된 기록 없음","첫 백업 예약과 서버의 실행 기록을 확인하세요."];
+   case "health":return ["수업 서버 상태 확인","포털이 열리는지 확인하고 담당자에게 서비스 상태 점검을 요청하세요."];
+   default:return ["백업 상태 확인 불가","전산 담당자가 서버의 마지막 실행 결과를 확인한 뒤 새 상태 기록을 열어 주세요."];
+  }
+ }
+ if(doc.ok)return ["점검 당시 외부 사본 확인 완료","수집한 항목에서 추가 변경을 발견하지 못했습니다. 수업을 계속했다면 새 기록으로 다시 점검하세요."];
+ if(!doc.last_attempt_ok)return ["마지막 보관 작업 확인","이전 사본은 대조했지만 마지막 예약이 완료되었는지 확인해야 합니다. 작업 기록부터 확인하세요."];
+ if(doc.coverage.startsWith("closure_"))return ["수업 파기 이력 확인","복구를 보류하세요. 보관·삭제 이력을 최신 대장과 대조한 뒤 백업을 다시 준비하세요."];
+ if(doc.age_seconds>=limit||doc.coverage==="expired")return ["36시간 이상 지난 백업","다음 예약과 실행 결과를 확인하고, 승인된 점검 시간에 새 사본을 만드세요."];
+ if(metrics.some(k=>doc.delta[k]>0))return ["백업 뒤에 수업 기록이 늘었습니다","아래 건수는 이 사본에 포함되지 않습니다. 누락된 제출과 점수를 대조하고 새 백업을 준비하세요."];
+ if(doc.coverage.endsWith("_changed"))return ["백업 이후 변경 감지","자료 공개·회수, 실습 환경과 평가 기준을 확인하고 최신 상태로 다시 백업하세요."];
+ return ["추가 확인 필요","점검할 수 없는 항목이나 중단된 작업이 있습니다. 담당자에게 최신 대장과 서버 상태 확인을 요청하세요."];
+}
+function duration(seconds){
+ const h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60;
+ return (h?h.toLocaleString("ko-KR")+"시간 ":"")+(m?m+"분":h?"":seconds?"1분 미만":"0분");
+}
+let current=null,revision=0;
+function clearComparison(){
+ get("comparison").replaceChildren();
+ get("verify").value="";
+}
+function clearReport(){
+ current=null;
+ clearComparison();
+ get("print").disabled=true;
+ get("select-verify").disabled=true;
+ get("select-status").textContent="상태 기록 열기";
+ get("status").value="";
+ get("outcome").dataset.kind="waiting";
+ get("headline").textContent="상태 기록을 열어 주세요";
+ get("advice").textContent="외부 사본과 백업 이후 수업 기록의 차이를 확인할 수 있습니다.";
+ for(const id of ["age","snapshot","created","receipts","results-count","published"])get(id).textContent="—";
+}
+function showStatus(doc){
+ const [title,message]=advice(doc);
+ get("outcome").dataset.kind=doc.ok?"success":"check";
+ get("headline").textContent=title;
+ get("advice").textContent=message;
+ get("select-status").textContent="다른 상태 기록 열기";
+ get("print").disabled=false;
+ if(doc.copy_verified){
+  current=doc;
+  get("snapshot").textContent=doc.snapshot_id;
+  get("age").textContent=duration(doc.age_seconds);
+  get("created").textContent=new Date(utc(doc.created_at)+32400000).toISOString().slice(0,19).replace("T"," ");
+  for(const k of metrics){
+   const n=doc.delta[k];
+   get(k==="results"?"results-count":k).textContent=n===null?"—":n.toLocaleString("ko-KR")+"건";
+  }
+  get("select-verify").disabled=false;
+ }
+}
+function showMatch(match){
+ const box=get("comparison");
+ const title=document.createElement("h3"),body=document.createElement("p");
+ box.dataset.kind=match?"success":"check";
+ title.textContent=match?"같은 사본입니다":"사본 일치를 확인할 수 없습니다";
+ body.textContent=match?"두 기록의 보관소, 백업 번호와 네 파일의 지문이 일치합니다. 백업 이후의 변경은 별도 확인이 필요합니다.":"복구를 보류하세요. 같은 장치와 백업 번호에 대한 대조 결과인지 확인하세요.";
+ box.replaceChildren(title,body);
+}
+async function openFile(kind){
+ const token=++revision,first=kind==="status";
+ const file=get(kind).files[0];
+ get("alert").textContent="";
+ if(first)clearReport();else clearComparison();
+ try{
+  const pattern=first?/^status(?:-[a-zA-Z0-9_-]{1,48})?\.json$/:/^verify(?:-[a-zA-Z0-9_-]{1,48})?\.json$/;
+  requireValue(file&&file.size>0&&file.size<=8192&&pattern.test(file.name));
+  const bytes=await file.arrayBuffer();
+  if(token!==revision)return;
+  const doc=parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes),kind,get("release").textContent);
+  if(first){
+   showStatus(doc);
+   if(get("headline").getBoundingClientRect().bottom>window.innerHeight)get("results").scrollIntoView();
+  }else{requireValue(current);showMatch(matches(current,doc))}
+ }catch{
+  if(token!==revision)return;
+  if(first){
+   clearReport();
+   get("alert").textContent="상태 기록을 읽을 수 없습니다. 같은 설치판의 status.json 원본을 다시 선택하세요.";
+   get("select-status").focus();
+  }else showMatch(false);
+ }
+}
+function updateTime(){
+ const value=convert(get("kst").value);
+ get("converted").textContent=value?"UTC "+value.text:"시각을 입력하세요";
+ get("day").textContent=value?"한국 시간 기준 "+value.day+"입니다. 서버 설정에는 변환된 UTC 시각을 사용하세요.":"한국 시간을 시·분 단위로 입력하세요.";
+}
+function reset(){
+ revision++;
+ clearReport();
+ get("alert").textContent="";
+}
+for(const kind of ["status","verify"]){
+ get("select-"+kind).onclick=()=>get(kind).click();
+ get(kind).onchange=()=>openFile(kind);
+}
+get("print").onclick=()=>window.print();
+get("clear").onclick=()=>{reset();get("select-status").focus()};
+get("kst").oninput=updateTime;
+window.addEventListener("pagehide",reset);
+updateTime();
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+{
+  "compiled_sha256": {
+    "Native.exe": "8d889460a3abb0d4573a064ce8e8462cbbccb6296e7d401722e316e3bc241659",
+    "NativeChecks.exe": "24442e4bc8071de0602264189dd7c2f1595f2b818942ba28f0b46f4b4676c0a1",
+    "NativeCleanupPolicy.dll": "067d4a87a53d13347d0fd1feb09df31c1c3fea40c89fe42950de320a010c88b8",
+    "NativeCleanupPolicy.exe": "0da74e6b1898005c16a962452ca0b5423ece1feef68e7ab91e802dcceab1798c",
+    "NativeDiagnostics.dll": "a43a2f339e837a57e406069d584d9571a4338f92bff05f57c29104732124c9c4",
+    "NativeDiagnostics.exe": "f63cc317fcf5e9109e816ed5374fd8052a7b22be6e7951ed2a268e13733dd088",
+    "paired-WSL.exe": "9014d4c41cca586ee18e42cafda4c0c1a17606637341dade562a996e3efcd195",
+    "paired-WSLChecks.exe": "aaf27db72b8c73e347d533c41fdbfad2f0f734b539624189481003fee6ebc58e",
+    "plain-WSL.exe": "dda8fecbcfafca2bacfef8789537ea436c46d7af8334832a980367589b036967",
+    "plain-WSLChecks.exe": "cb0c073466695fbff5f2fb544be2531546800f6d87584f379168fc7ceae0119b"
+  },
+  "compiler_inputs": {
+    "powershell_sha256": "1a1f48c010fb43717c90600749f86451a1bb9fac4f5ce74fa463a37ff0351498",
+    "roslyn_sha256": "e0d7b158577bdfa0339374c8c8436cd5bba2bf4a44c9a14c4fb7f9846ed7b563",
+    "runtime_sha256": "962a33b1298005cda0918c55d6d119de2d0ee949b9c82e99a026e43bec7af30e"
+  },
+  "extension": "0.5.40",
+  "interop": {
+    "matrix": [
+      {
+        "install_accepted": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "launch_accepted": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "launcher": "standalone"
+      },
+      {
+        "install_accepted": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "launch_accepted": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "launcher": "alpha"
+      }
+    ],
+    "node": "26.13.0",
+    "packages": [
+      "standalone",
+      "alpha",
+      "beta",
+      "standalone-old",
+      "alpha-old"
+    ],
+    "source_sha256": {
+      "ide/code-oss/institution-endpoint.mjs": "7ac8fa665c9122992e61f3394eb61c27aad8949da17b5f73897a08bc88ed23b3",
+      "ide/code-oss/wsl-launcher.mjs": "c4386e612524557841925c28a25955cc6d02623c5812c352ab08bbe374ef5c4e"
+    },
+    "wsldata": "synthetic WSLg environment and manifests"
+  },
+  "net8": {
+    "cleanup_policy": 77,
+    "diagnostics": 30
+  },
+  "not_exercised": [
+    "Windows .NET Framework compiler",
+    "Windows argument round-trip",
+    "Windows GUI, MSVC, ACLs and job objects",
+    "WSL2 and WSLg",
+    "shortcut creation on Windows"
+  ],
+  "passed": true,
+  "portable_wsl": {
+    "institution": 18,
+    "standalone": 18,
+    "tests": [
+      "exact WSL distro/user/exec argv; no shell",
+      "paired installer requires the matching profile at launch and preflight",
+      "root account rejected",
+      "trailing newline never bypasses distro or root-user validation",
+      "distribution flags cannot become options",
+      "Windows mount, relative and traversal paths rejected",
+      "unknown config keys are rejected",
+      "updates and copied launchers share the same seat mutex",
+      "empty success cannot claim cleanup",
+      "start without cleanup is failure",
+      "cleanup without recorded start is failure",
+      "complete session succeeds only after cleanup",
+      "failure message survives cleanup event",
+      "valid WSL2 sandboxed preflight accepted",
+      "missing or mismatched extension rejected before shortcut installation",
+      "bare ready or wrong distribution cannot create shortcut",
+      "root, WSL1, unsafe sandbox and persistent ready are rejected",
+      "invalid JSON, oversized lines and unrecognized events fail closed"
+    ]
+  },
+  "powershell": {
+    "institution_assertions": 12,
+    "parsed_scripts": 5,
+    "version_assertions": 19
+  },
+  "production_approved": false,
+  "scratch_removed": true,
+  "source_sha256": {
+    "extensions/vscode/package.json": "26e4a57c1781cd99469cef47818fe1983de784b5bf3a09e58ef6f8218888846b",
+    "ide/code-oss/windows/AutogradeWslLauncher.cs": "a843918e0841de5022a93d241a9f3409f5ef6fdbf26fb8c0d7edd0ed86716c2a",
+    "ide/code-oss/windows/Build-Launcher.ps1": "1b1e1c1e0e1089948eb143bdb22559178114a70b907d705619eff448472d84d9",
+    "ide/code-oss/windows/Build-NativeLauncher.ps1": "a4bc3fc20cd75a71591b9cfccfedf862d29f0be9f5a86b8d87755b0ffeb2524a",
+    "ide/code-oss/windows/Install-Shortcut.ps1": "080e04c0f56c34675419cbea683780091c92ac7483aaad14cd4ed9c8d59adb6f",
+    "ide/code-oss/windows/LauncherChecks.cs": "e8319dab70454366510fcf79782d14b5c492a951d5c28ad96a60f9f5982c956a",
+    "ide/code-oss/windows/LauncherCore.cs": "184f10989b2093955b47175cbb7dc402a86424185bc8cf3de88cdd2bda29803d",
+    "ide/code-oss/windows/LauncherVersionChecks.ps1": "1a9550dabc92ef20e5a3c104304ccf48f03ad146a89804eb500af6e3ebf815e5",
+    "ide/code-oss/windows/NativeCleanupPolicy.cs": "aa7d940fccd31eecce5d3ee05601291f9d2cd9ab22d64a31b4e2b969170106a5",
+    "ide/code-oss/windows/NativeCleanupPolicyChecks.cs": "758c8a3cdb03e7b38d1f98e3222d5a180de9dc2570a4168261640a78f6a8f17d",
+    "ide/code-oss/windows/NativeCleanupPolicyWindows.cs": "219949b6e4cd6f0d63e01d48040b818442dd038b2ae88e383e2e641688c109b8",
+    "ide/code-oss/windows/NativeDiagnosticLog.cs": "1b95da203c66c8340654162dc8839501f237cdc2781aed24cd4329f3da3d56cc",
+    "ide/code-oss/windows/NativeDiagnostics.cs": "effad6953324c41a9cf932aec7bbcd37672213754024256a98d44c648a65b048",
+    "ide/code-oss/windows/NativeDiagnosticsChecks.cs": "999127ae74b3bb984b554a84c29ebf9d2509b92695f274e0a0a3b2f767a48f12",
+    "ide/code-oss/windows/NativeLauncher.cs": "147ea27aa6e6749a48d3cab4e19c24b12f45ecdd6f8dbac03ae543c54f4b02cf",
+    "ide/code-oss/windows/NativeLauncherChecks.cs": "843a6b8827225d1985f789f3cb02d21b7361ff874d24ff4efa95be76f5e88ba8",
+    "ide/code-oss/windows/NativeSessionCore.cs": "ce7982d2faaeb94c45ea945b6704afbcd17fe7427a8a9b9379cfef146664575e",
+    "ide/code-oss/windows/Resolve-LauncherVersion.ps1": "3e36fe57915440e968204c971ad9c9682198101d6ba4e1deb3c91f3353a9a0f5"
+  },
+  "temporary_file_bytes": 371735,
+  "tools": {
+    "docker_image": "sha256:43f424fbfe55ceccb30f0ddc2322554bc6d7608620ec3c183b46ede62a7b2a04",
+    "dotnet_runtime": "8.0.33",
+    "dotnet_sdk": "8.0.427",
+    "host": "Darwin",
+    "machine": "arm64",
+    "mono": "Mono JIT compiler version 6.8.0.105 (Debian 6.8.0.105+dfsg-3.2 Wed Jun 30 05:30:13 UTC 2021)",
+    "mono_reference": "4.8-api",
+    "powershell": "7.7.1",
+    "roslyn": "4.11.0-3.25569.22 (3fb752d4)"
+  }
+}

@@ -12,6 +12,7 @@ import subprocess
 import sys
 import time
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -139,11 +140,24 @@ def test_web_validation_publish_and_student_repeated_grading(authoring, tmp_path
     ("while True: pass\n", 0, "time_limit"),
 ])
 def test_python_312_private_cases_and_feedback(tmp_path, isolated_runtime, isolated_image, source, score, phrase):
+    # The same answer must receive identical feedback and grades on old and new assignments.
+    answers = []
+    for recipe in ("r104938", "r104945", "current"):
+        folder = tmp_path / recipe
+        folder.mkdir()
+        answers.append(_python_feedback(folder, isolated_runtime, isolated_image, source, score, phrase, recipe))
+    assert answers[0] == answers[1] == answers[2]
+
+
+def _python_feedback(tmp_path, isolated_runtime, isolated_image, source, score, phrase, recipe):
     submission, assessment, data = (tmp_path / role for role in ("source", "assessment", "data"))
     for directory in (submission, assessment, data):
         directory.mkdir()
     (submission / "main.py").write_text(source)
     write_recipe(assessment)
+    if recipe in {"r104938", "r104945"}:
+        frozen = Path(__file__).parents[1] / f"fixtures/fixed-stdio-{recipe[1:]}.json"
+        (assessment / "fixed-stdio.json").write_bytes(frozen.read_bytes())
     (data / "tests.json").write_text(json.dumps({"language": "python", "mode": "direct", "tests": [
         {"input": "공개\n", "output": "공개\n", "weight": 3, "public": True},
         {"title": "PRIVATE_CASE", "input": "private_input\n", "output": "PRIVATE_INPUT\n", "weight": 7,
@@ -168,6 +182,7 @@ def test_python_312_private_cases_and_feedback(tmp_path, isolated_runtime, isola
     for private in ("private_input", "PRIVATE_INPUT", "PRIVATE_CASE", "PRIVATE_SOURCE",
                     "/workspace", str(tmp_path), "Traceback", "컴파일"):
         assert private not in serialized
+    return result.as_dict()
 
 
 @pytest.mark.parametrize("source,expected", [

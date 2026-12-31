@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-Dj+03WRloB65C8aLXlKw85w5ANCFeue2EP+NODnvXN8='; script-src 'sha256-xx1dSLfpilcGXOmOfEAfnxMJfvKlv9r7yajjlVVS6QY='">
+<title>모의 수업 점수 대조 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f5f7fb;--ink:#102d44;--dim:#486076;--card:#fff;--accent:#1257a6;--wash:#eaf2ff;--border:#cedbe6;--good:#086552;--ok:#e3f6ed;--warning:#983807;--err:#fff0e4}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101b29;--ink:#eff6ff;--dim:#bfcdde;--card:#182739;--accent:#a3ceff;--wash:#1e3b57;--border:#384f66;--good:#7eecd0;--ok:#103a36;--warning:#ffc696;--err:#482d1f}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.57 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap,main{width:min(92%,67rem);margin:auto}
+header{background:#102d44;color:white}
+header b{font-size:1.22rem;letter-spacing:-.035em}
+.wrap,.line,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem}
+.wrap,.line{justify-content:space-between}
+.wrap{padding:1rem 0;font-size:.88rem}
+main{padding:2rem 0}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.32}
+h1{font-size:clamp(1.7rem,4vw,2.15rem)}
+h2{font-size:1.2rem}
+h3{font-size:1.05rem}
+p,li{color:var(--dim)}
+p{margin-top:.38rem}
+section,.result{background:var(--card);padding:clamp(1rem,3vw,1.55rem);border:1px solid var(--border);border-radius:14px;margin-top:1.1rem}
+.number{color:var(--accent);font-size:1rem;margin-right:.6rem;font-variant-numeric:tabular-nums}
+button,select,.choose{cursor:pointer;min-height:44px;padding:.58rem .9rem;font:inherit;font-size:.94rem;font-weight:620;border-radius:8px;background:var(--card);color:var(--accent);border:1px solid var(--border)}
+button:hover,.choose:hover,select:hover{border-color:var(--accent)}
+:focus-visible,.choose:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+select{color:var(--ink);margin-left:.3rem}
+#roster,.choose{background:var(--wash);border-color:transparent}
+#roster:hover,.choose:hover{border-color:var(--accent)}
+details{margin-top:1rem;border-top:1px solid var(--border)}
+summary{cursor:pointer;padding-top:1rem;font-weight:650;color:var(--accent)}
+ol{padding-left:1.4rem;margin-bottom:.1rem}
+li+li{margin-top:.6rem}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1rem}
+.slot{padding-top:.92rem;border-top:2px solid var(--border);display:flex;flex-direction:column}
+.slot[data-status=read]{border-color:var(--good)}
+.slot[data-status=error]{border-color:var(--warning)}
+.slot p{font-size:.91rem;margin-bottom:1rem}
+.choose{display:block;text-align:center;margin-top:auto;position:relative}
+input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.output{display:block;margin-top:.6rem;font-size:.91rem}
+[data-status=read] .output{color:var(--good)}
+[data-status=error] .output{color:var(--warning)}
+.result{background:var(--wash);border-color:transparent}
+.result[data-state=pass]{background:var(--ok);color:var(--good)}
+.result[data-state=fail]{background:var(--err);color:var(--warning)}
+#issues{padding-left:1.3rem;max-height:13rem;overflow:auto}
+#issues:empty{display:none}
+#issues li{color:inherit}
+footer{font-size:.87rem;margin-top:1rem;color:var(--dim)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.slot p{margin-bottom:.55rem}.wrap{gap:.2rem}main{padding-top:1.3rem}}
+@media print{*{background:#fff!important;color:#111!important}body{font-size:11pt}.buttons,details,.choose,#issues,.screen{display:none}section,.result{break-inside:avoid;margin-top:1rem;padding:.8rem}.grid{grid-template-columns:repeat(3,1fr)}main,.wrap{width:100%;padding:.5rem 0}.result{border:1px solid}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>Autograde</b><span>기관 검수 &nbsp; / &nbsp; 교수자 · 실습실 담당자</span></div></header>
+<main>
+<h1>모의 수업 점수 대조</h1>
+<p>같은 과제의 첫 점수, 재제출 후 최신 점수와 최고점이 시험 시나리오에 맞는지 확인합니다.</p>
+<noscript>이 점검표를 사용하려면 브라우저에서 JavaScript 실행을 허용하세요.</noscript>
+<section>
+<div class="line"><h2><span class="number">01</span>시험 분반 준비</h2>
+<div class="buttons"><label>좌석 수 <select id="count" autocomplete="off"><option value="20">20명</option><option value="40" selected>40명</option><option value="60">60명</option></select></label>
+<button id="roster" type="button">연습용 명단 받기</button></div></div>
+<p id="plan"></p>
+<details><summary>과제 만들기와 두 차례 제출 방법</summary>
+<ol>
+<li>실제 수업과 분리된 빈 시험 서버에서 연습용 명단을 등록합니다. 기존 학번과 겹치면 중단하세요. 1번 좌석의 학번은 998000이고 2번은 998001입니다. 각 계정을 개별 활성화합니다.</li>
+<li>새 과제 등록에서 <b>덧셈 초안 만들기</b>를 사용하세요. 시험 분반의 과제는 하나만 둡니다. 브라우저와 IDE에서 제출을 허용하고 즉시 공개로 설정합니다. 기본 입력문을 유지합니다.</li>
+<li><b>첫 제출</b>에서 홀수 좌석은 <code>print(abs(x + y))</code>로 60점, 짝수 좌석은 <code>print(x + y)</code>로 100점을 받습니다. 함께 제출하고 모두 공개된 뒤 학기 정산에서 <b>최신 제출</b>을 선택하고 <b>전체 학생 점수 CSV</b>를 저장하세요.</li>
+<li><b>재제출</b>에서는 두 답을 서로 바꿉니다. 각 학생이 이번 점수와 이전 최고점을 확인한 뒤 모두 공개됐는지 확인하고 <b>최신 제출</b>과 <b>공개 최고점</b> 기준으로 전체 학생 점수 CSV를 각각 저장합니다.</li>
+</ol></details>
+</section>
+<section>
+<h2><span class="number">02</span>학기 정산 CSV 대조</h2>
+<p>연습용 파일 3개만 선택하세요. 브라우저 안에서 읽으며 서버로 전송하지 않습니다. 한 분반에서 과제 하나만 정산한 원본을 사용하세요.</p>
+<div class="grid">
+<div class="slot"><h3>첫 제출 · 최신</h3><p>홀수 60점 / 짝수 100점</p><label class="choose">CSV 선택<input type="file" id="first" aria-label="첫 제출 · 최신 CSV 선택" accept=".csv" autocomplete="off"></label><span class="output" id="first-status">선택 전</span></div>
+<div class="slot"><h3>재제출 · 최신</h3><p>홀수 100점 / 짝수 60점</p><label class="choose">CSV 선택<input type="file" id="latest" aria-label="재제출 · 최신 CSV 선택" accept=".csv" autocomplete="off"></label><span class="output" id="latest-status">선택 전</span></div>
+<div class="slot"><h3>재제출 · 최고</h3><p>모든 좌석 100점</p><label class="choose">CSV 선택<input type="file" id="best" aria-label="재제출 · 최고 CSV 선택" accept=".csv" autocomplete="off"></label><span class="output" id="best-status">선택 전</span></div>
+</div>
+</section>
+<div id="verdict" class="result" data-state="waiting">
+<div class="line"><div role="status" aria-live="polite" aria-atomic="true"><h2 id="summary">CSV 선택 대기 중</h2><p id="next"></p></div>
+<div class="buttons"><button id="reset" type="button">초기화</button><button id="print" type="button">인쇄 · PDF 저장</button></div></div>
+<ul id="issues" tabindex="0" aria-label="좌석별 확인 항목"></ul>
+</div>
+<footer>이 도구는 시험 점수만 대조합니다. CSV에는 분반과 정산 기준이 없어 파일 출처는 담당자가 확인해야 합니다. <span class="screen">초기화하거나 화면을 닫으면 읽은 값은 사라집니다. 인쇄 시 브라우저 머리글·바닥글을 꺼 주세요.</span></footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const slots = ["first", "latest", "best"];
+const labels = ["첫 제출", "재제출 최신", "재제출 최고"];
+const results = new Map();
+const size = () => Number($("count").value);
+function requireValid(condition) {
+  if (!condition) throw new Error();
+}
+// The server exports exactly four columns for a one-assignment class.
+// Handle escaped double quotes, commas and line breaks within quoted fields.
+function records(text) {
+  requireValid(text.length > 0 && !text.includes("\0"));
+  const rows = [];
+  const field = /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r?\n|$)/y;
+  let row = [];
+  while (field.lastIndex < text.length) {
+    const m = field.exec(text);
+    requireValid(m && m[0].length && row.length < 4 && rows.length < 62);
+    row.push(m[1] === undefined ? m[2] : m[1].replaceAll('""', '"'));
+    if (m[3] !== ",") {
+      requireValid(row.length === 4);
+      rows.push(row);
+      row = [];
+    }
+  }
+  requireValid(!row.length && rows.length > 0);
+  return rows;
+}
+function inspect(text, index, count) {
+  const [header, ...rows] = records(text);
+  const title = header[2];
+  requireValid(header[0] === "학번" && header[1] === "이름" && header[3] === "총점" &&
+    title.trim() && !["학번","이름","총점"].includes(title));
+  const seen = new Set();
+  const problems = [];
+  for (const [key, , value, total] of rows) {
+    const i = Number(key) - 998000;
+    requireValid(/^998[0-9]{3}$/.test(key) && i >= 0 && i < count && !seen.has(i));
+    seen.add(i);
+    const wanted = [[60, 100], [100, 60], [100, 100]][index][i % 2];
+    const valid = s => /^(?:100|60)(?:\.0+)?$/.test(s) && Number(s) === wanted;
+    if (!valid(value) || !valid(total)) {
+      const column = valid(value) ? "총점" : valid(total) ? "과제 점수" : "과제 점수와 총점";
+      problems.push((i+1) + "번 · " + column + " 확인 필요 · 예상 " + wanted + "점");
+    }
+  }
+  for (let i = 0; i < count; i++) {
+    if (!seen.has(i)) problems.push((i+1) + "번 · 정산 행이 없습니다.");
+  }
+  return {title, problems};
+}
+function show() {
+  const issues = [];
+  const titles = new Set();
+  let done = 0;
+  slots.forEach((slot, i) => {
+    const data = results.get(slot);
+    const el = $(slot + "-status");
+    const bad = data && data.problems && data.problems.length;
+    el.parentElement.dataset.status = bad ? "error" : data?.title ? "read" : "waiting";
+    el.textContent = !data ? "선택 전" : !data.problems ? "대조 중…" :
+      bad ? "확인 필요 " + bad + "건" : size() + "명 일치";
+    if (!data?.problems) return;
+    done++;
+    if (data.title) titles.add(data.title);
+    for (const problem of data.problems) issues.push(labels[i] + " · " + problem);
+  });
+  if (titles.size > 1) issues.unshift("과제명이 다릅니다. 같은 과제로 내려받은 파일을 선택하세요.");
+  $("issues").tabIndex = issues.length ? 0 : -1;
+  $("issues").replaceChildren(...issues.map(text => {
+    const li = document.createElement("li");
+    li.textContent = text;
+    return li;
+  }));
+  const state = issues.length ? "fail" : done === 3 ? "pass" : "waiting";
+  $("verdict").dataset.state = state;
+  $("summary").textContent = state === "pass" ? size() + "명 · 세 가지 점수 모두 일치" :
+    state === "fail" ? "다시 확인할 항목 " + issues.length + "건" : "CSV 선택 대기 중 · " + done + " / 3";
+  $("next").textContent = state === "pass" ? "접수 건수와 학생 화면의 이전 최고점도 확인하세요." :
+    state === "fail" ? "정산 기준과 공개 상태를 확인하고 해당 파일을 다시 선택하세요." :
+    "파일을 선택하면 바로 대조합니다.";
+}
+slots.forEach((slot, i) => {
+  $(slot).addEventListener("change", async event => {
+    const input = event.target;
+    const file = input.files[0];
+    input.value = "";
+    if (!file) { results.delete(slot); show(); return; }
+    const reading = {};
+    results.set(slot, reading);
+    show();
+    try {
+      requireValid(file.size > 0 && file.size <= 65536);
+      const contents = new TextDecoder("utf-8", {fatal:true}).decode(await file.arrayBuffer());
+      if (results.get(slot) !== reading) return;
+      results.set(slot, inspect(contents, i, size()));
+    } catch {
+      if (results.get(slot) !== reading) return;
+      results.set(slot, {problems:["같은 시험 분반의 UTF-8 원본 CSV를 선택하세요. 학번 범위와 중복, 열 4개, 64 KiB 이하인지 확인하세요."]});
+    }
+    show();
+  });
+});
+function clearAll() {
+  results.clear();
+  for (const slot of slots) $(slot).value = "";
+  $("plan").textContent = size() + "명 · 학번 998000~" + (997999 + size()) + " · 앞 " +
+    size()/2 + "명은 IDE, 뒤 " + size()/2 + "명은 웹을 사용합니다. 좌석 수를 바꾸면 선택한 파일이 초기화됩니다.";
+  show();
+}
+$("count").addEventListener("change", clearAll);
+$("reset").addEventListener("click", clearAll);
+$("print").addEventListener("click", () => window.print());
+$("roster").addEventListener("click", () => {
+  const keys = Array.from({length:size()}, (_, i) => 998000 + i);
+  const blob = new Blob(["\ufeffstudent_key\r\n", keys.join("\r\n"), "\r\n"], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "autograde-practice-" + size() + ".csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+window.addEventListener("pagehide", clearAll);
+clearAll();
+</script>
+</body>
+</html>

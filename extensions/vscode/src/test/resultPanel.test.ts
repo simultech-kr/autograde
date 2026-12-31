@@ -9,7 +9,11 @@ const original = loader._load;
 const created: FakePanel[] = [];
 let options: unknown;
 class FakePanel {
-  public webview = { html: "" };
+  public webview = {
+    document: "", writes: 0,
+    get html() { return this.document; },
+    set html(value: string) { this.document = value; this.writes++; },
+  };
   public reveals = 0;
   public disposed = false;
   private close?: () => void;
@@ -35,6 +39,10 @@ test("poll updates reuse the panel without stealing focus and permit only result
   showResultPanel({id: "a", title: "Lab"}, result, "receipt", "이번 제출", actions);
   showResultPanel({id: "a", title: "Lab"}, result, "receipt", "이번 제출", {...actions, reveal: false});
   assert.equal(created.length, 1); assert.equal(created[0]?.reveals, 1);
+  assert.equal(created[0]?.webview.writes, 1, "unchanged polls must not reload the result document");
+  showResultPanel({id: "a", title: "Lab"}, {...result, state:"running"}, "receipt", "이번 제출", {...actions, reveal: false});
+  assert.equal(created[0]?.webview.writes, 2);
+  assert.match(created[0]!.webview.html, /채점 중/);
   assert.deepEqual(options, {enableScripts: false,
     enableCommandUris: ["autograde.refreshDisplayedResult", "autograde.pauseDisplayedResult"],
     localResourceRoots: [], retainContextWhenHidden: false});

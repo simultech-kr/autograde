@@ -1,0 +1,16 @@
+{
+  "clone_and_input_bytes": 17432880671,
+  "host_work_base_bytes": 17259056671,
+  "physical_total_measured": false,
+  "removed": true,
+  "retained_preparation_helper_bytes": 10667,
+  "temporary_file_bytes": 35390281395,
+  "test_scratch_bytes": [
+    232778526,
+    232785956,
+    232779571
+  ],
+  "virtual_machine": true,
+  "vm_only_observed_volume_free_delta_bytes": 10570854400,
+  "vm_temporary_file_bytes": 34691937342
+}

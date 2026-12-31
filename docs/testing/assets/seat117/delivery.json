@@ -1,0 +1,14 @@
+{
+  "bytes": 149543,
+  "files": {
+    "Autograde-Compare.pyz": "542adedb8837a9ff794d3117c43e24770c1d5f5e106a17478639211c8fe8d6d2",
+    "Autograde-Engine-d833beb51633.pyz": "1b90a9d9e3974425215447f279a367a538dbe373aaad4ac531ea31c1afeec8c3",
+    "README.md": "9817bd6a804c8275f6a3e0b553d77c9f7f5c5a0e308dd5cb8b0665853df89653",
+    "SHA256SUMS": "666664328f023f2639b3c680589325cb571e9663e1da1a36ad91b49c1b3130d4",
+    "START.html": "3f2bb273a248ea58190d088280497301516c0688eed16541a7a61f16ca08828d",
+    "autograde-grader.service": "8944c7ced5db92421f1bcccb886af794fc700f1d5734a6fc2767dbc006f28f2f",
+    "daemon.json": "52b3a0ebab6c156f158b7da5cda86120add85c9430ce65b18f4aebf12116ce83"
+  },
+  "package": "Autograde-Engine-d833beb51633",
+  "production_approved": false
+}

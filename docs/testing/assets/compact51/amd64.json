@@ -1,0 +1,48 @@
+{
+  "apt_network": true,
+  "architecture": "amd64",
+  "editions": {
+    "google": {
+      "edition": "google",
+      "inspect_sha256": "6033ac205d770ecd75383499b809428d5e7128a83922e17493247259b63e3c03",
+      "kit_sha256": "49b21848b447b982407b0e8969702c6455a62d192235eb87a61cacbcda811f06",
+      "machine": "x86_64",
+      "native_imports": true,
+      "node": "v26.15.1",
+      "npm_packages": 66,
+      "ok": true,
+      "pip_check": true,
+      "python": "3.12.3",
+      "qa_packages": 0,
+      "source_files": 432,
+      "ubuntu": "24.04",
+      "wasm_fallbacks": 0,
+      "web_runtime_sha256": "b2f9c751a6b569dc3665d1ce2a135806084bad4d9bd3d80320139125b88e5b69",
+      "wheel_sha256": "480b64f74dad7cbc4b101b959079c94294b6306a565c3f2b4d34d6c327996dfe"
+    },
+    "standard": {
+      "edition": "standard",
+      "inspect_sha256": "f3ccf462745295ae4fe2888eb5471e7faf874c4df28daf13c35a3b5115732a6c",
+      "kit_sha256": "6964b51362f9ebf4c13f22379a6d8e7cdebec6c6ccde5fa1769fbe5d8b25a73a",
+      "machine": "x86_64",
+      "native_imports": true,
+      "node": "v26.15.1",
+      "npm_packages": 66,
+      "ok": true,
+      "pip_check": true,
+      "python": "3.12.3",
+      "qa_packages": 0,
+      "source_files": 432,
+      "ubuntu": "24.04",
+      "wasm_fallbacks": 0,
+      "web_runtime_sha256": "4ab4f1b8f82d4dd19460aeffc30de9f66c3f53d56240c9150e455061d8b98b8a",
+      "wheel_sha256": "480b64f74dad7cbc4b101b959079c94294b6306a565c3f2b4d34d6c327996dfe"
+    }
+  },
+  "install_network": false,
+  "node_sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+  "ok": true,
+  "production_approved": false,
+  "started": false,
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2"
+}

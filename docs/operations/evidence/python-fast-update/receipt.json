@@ -1,0 +1,75 @@
+{
+  "synthetic": true,
+  "classroom_sha256": "1d0626c9f61b331a5fa23eee483c06a5e269d865aa2c5c69d16cbc90e2471c1c",
+  "installation_used": false,
+  "editions": {
+    "standard": {
+      "handoff_sha256": "1db2b5ff277e74feef00f086e5afbd08f8acf89ada2aff0c3a867859f0672fa1",
+      "input_sha256": "17f3e0817195d688b6711fb5c5dd94b8ab9d81a7c2662f499eafba8c8eb10873",
+      "counts": {
+        "assignments": 3,
+        "submission_receipts": 2,
+        "material_objects": 0
+      },
+      "layouts": [
+        {
+          "width": 1366,
+          "theme": "light",
+          "a4_pages": 1,
+          "checks": 4,
+          "cleared_on_reopen": true,
+          "external_requests": 0,
+          "links": 0,
+          "cookies": 0,
+          "persisted_entries": 0
+        },
+        {
+          "width": 320,
+          "theme": "dark",
+          "a4_pages": 1,
+          "checks": 4,
+          "cleared_on_reopen": true,
+          "external_requests": 0,
+          "links": 0,
+          "cookies": 0,
+          "persisted_entries": 0
+        }
+      ]
+    },
+    "google": {
+      "handoff_sha256": "e5579e3a86bc011e38919c5b0f099e86a125f2ad9361fde2238ad19e82d4cc81",
+      "input_sha256": "f8f219868f00a4bb79842f15171d9b1396430cf41c48c5aee98195f2c24c90a0",
+      "counts": {
+        "assignments": 3,
+        "submission_receipts": 2,
+        "material_objects": 0
+      },
+      "layouts": [
+        {
+          "width": 1366,
+          "theme": "light",
+          "a4_pages": 1,
+          "checks": 4,
+          "cleared_on_reopen": true,
+          "external_requests": 0,
+          "links": 0,
+          "cookies": 0,
+          "persisted_entries": 0
+        },
+        {
+          "width": 320,
+          "theme": "dark",
+          "a4_pages": 1,
+          "checks": 4,
+          "cleared_on_reopen": true,
+          "external_requests": 0,
+          "links": 0,
+          "cookies": 0,
+          "persisted_entries": 0
+        }
+      ]
+    }
+  },
+  "chrome": "159.0.8154.113",
+  "ok": true
+}

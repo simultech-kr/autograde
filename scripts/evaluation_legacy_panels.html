@@ -1,0 +1,58 @@
+<section id="class" tabindex="-1" aria-labelledby="class-title">
+<div class="intro"><div>
+<span class="eyebrow">교수자 · 설치 없이 둘러보기</span>
+<h1 id="class-title">첫 수업부터<br>재제출 확인까지</h1>
+<p>학생이 과제를 제출하고 다시 고치면 어떻게 보일까요? 교수자와 학생의 화면을 오가며 10단계로 살펴보세요.</p>
+<div class="actions"><a class="primary" href="Autograde-Walkthrough-@@RELEASE@@/START.html#course">수업 화면 둘러보기</a>
+<a class="more" href="Autograde-Walkthrough-@@RELEASE@@/START.html#seat">공용 PC에서 수업 마치기</a></div>
+</div>
+<div class="preview"><img src="Autograde-Walkthrough-@@RELEASE@@/course-1366.png" width="1366" height="920" alt="교수자 수업 개요 예시. 명단부터 공식 제출까지 다섯 항목을 한눈에 확인할 수 있습니다."></div>
+</div>
+<div class="grid">
+<article><h2>담당 분반 준비</h2><p>개인 계정의 권한을 확인한 뒤 명단 등록과 첫 과제 공개 순서를 살펴보세요.</p>
+<a class="more" href="Autograde-Walkthrough-@@RELEASE@@/portal-accounts.html#login">로그인과 분반 배정</a><a class="more" href="Autograde-Guide-@@RELEASE@@/START.html#teacher">교수자 절차 보기</a>@@FACULTY@@</article>
+<article><h2>학생 안내문 만들기</h2><p>수업 초대 링크와 로그인 방식을 확인하세요. 학생에게는 저장한 학생용 안내문만 전달하세요.</p>
+<a class="more" href="Autograde-Walkthrough-@@RELEASE@@/START.html#invite">초대 링크 찾기</a>
+<a class="more" href="Autograde-Guide-@@RELEASE@@/START.html#student">학생 안내문 준비</a>@@STUDENT@@</article>
+<article><h2>재제출 결과 비교</h2><p>학생이 받은 힌트와 수정 후의 점수를 살펴보고, 교수자 화면에서 최근 제출을 확인하세요.</p>
+<a class="more" href="Autograde-Walkthrough-@@RELEASE@@/@@RESULT@@">@@RESULTLABEL@@</a><a class="more" href="Autograde-Walkthrough-@@RELEASE@@/START.html#latest-submit">교수자가 보는 결과</a>@@OPERATIONS@@</article>
+</div>
+<aside><p><strong>인터넷이 없는 곳에서 시연하려면</strong> <a href="Autograde-Walkthrough-@@RELEASE@@/Autograde-Walkthrough-@@RELEASE@@.zip" download>시연 ZIP 저장 (@@SIZE@@)</a> 후 압축을 풀고 START.html을 여세요. 교수자 화면이 포함되어 있습니다.</p></aside>
+</section>
+<section id="install" tabindex="-1" aria-labelledby="install-title">
+<span class="eyebrow">전산 담당자 · 별도 시험 환경</span>
+<h1 id="install-title">수업 서버 준비</h1>
+<p>시험용 장비와 모의 계정을 준비하세요. 기존 Git 서버에는 아래 설치·갱신 ZIP을 적용하지 마세요.</p>
+<div class="grid">
+<article><h2>1. 받은 파일 확인</h2><p>채점기 포함 여부에 맞게 확인 도구를 고르세요. 서명과 별도 경로로 받은 발행자 지문이 필요합니다.</p>
+<a class="more" href="Autograde-Receipt-@@RELEASE@@/VERIFY.html#classroom">채점기 포함 파일 확인</a>
+<a class="more" href="Autograde-Receipt-@@RELEASE@@/VERIFY.html#update">수업 갱신 파일 확인</a>
+<a class="more" href="Autograde-Intake-@@RELEASE@@/VERIFY.html#settings">서버 전용 파일 확인</a></article>
+<article><h2>2. 설치 방법 선택</h2><p>처음에는 Python 채점기와 함께 설치하세요. @@PRIOR@@에서 갱신할 때는 먼저 백업하고 같은 인증 구성을 유지하세요.</p>
+<a class="more" href="Autograde-Classroom-@@RELEASE@@/START.html#install">서버와 채점기 새로 설치</a>
+<a class="more" href="Autograde-Classroom-@@RELEASE@@/START.html#update">기존 수업 유지하며 갱신</a>
+<a class="more" href="Autograde-Server-@@RELEASE@@/START.html#choose">서버만 새로 설치</a></article>
+<article><h2>3. 실습실에서 확인</h2><p>두 좌석에서 포털과 API 연결을 비교하세요. 모의 학생이 제출한 결과와 다음 사용자의 화면을 확인하세요.</p>
+<a class="more" href="Autograde-Guide-@@RELEASE@@/START.html#operator">수업 전 점검 순서</a>
+<a class="more" href="Autograde-Seats-@@RELEASE@@/START.html#prepare">두 좌석 점검 시작</a>
+<a class="more" href="Autograde-Classroom-@@RELEASE@@/START.html#test">재제출과 로그아웃 점검</a></article>
+</div>
+<aside><p><strong>아직 발행자 서명이 없습니다.</strong> 현재 파일은 제작 환경의 내부 시험용입니다. 기관에 전달하기 전에 <a href="#review">배포 검토</a>를 마치세요.</p></aside>
+</section>
+<section id="review" tabindex="-1" aria-labelledby="review-title">
+<span class="eyebrow">배포 담당자 · 외부 전달 전 확인</span>
+<h1 id="review-title">배포 검토 43건이 남아 있습니다</h1>
+<p>서버 설치본 6개와 갱신본 1개에 대한 검토 자료입니다. 채점기 포함 설치본과 IDE는 따로 검토해야 합니다.</p>
+<div class="grid">
+<article><h2>검토할 항목</h2><p>배포 대상과 구성 요소를 대조하고, 필요한 자료와 담당자를 확인하세요.</p>
+<a class="more" href="Autograde-Review-@@RELEASE@@/START.html#review">재배포 검토 목록</a>
+<a class="more" href="Autograde-Review-@@RELEASE@@/START.html#files">대상 파일 확인</a></article>
+<article><h2>원본 대조 자료</h2><p>96개 패키지의 출처와 검증 범위를 살펴보고 설치본별로 근거를 확인하세요.</p>
+<a class="more" href="Autograde-Sources-@@RELEASE@@/START.html#packages">패키지 목록</a>
+<a class="more" href="Autograde-Provenance-@@RELEASE@@/START.html#profiles">설치 구성별 근거</a></article>
+<article><h2>판단 근거와 기록</h2><p>기술 자료를 확인한 뒤 검토 화면에서 작업 내역을 파일로 저장하세요. 이 페이지의 숫자는 발행 당시 기준입니다.</p>
+<a class="more" href="Autograde-Provenance-@@RELEASE@@/START.html#cases">항목별 기술 자료</a>
+<a class="more" href="Autograde-Review-@@RELEASE@@/START.html#records">검토 기록 관리</a></article>
+</div>
+<aside><p><strong>외부 배포 보류 중</strong> 재배포 권한, 기관 환경 시험, 발행자 승인과 서명을 확인한 뒤 전달하세요.</p></aside>
+</section>

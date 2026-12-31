@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+@@policy@@
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세 명이 모두 0점이라면 · Autograde Python 수업</title>
+<style>
+:root{color-scheme:light dark;--paper:#f6f8fc;--surface:#fff;--border:#d5dfed;--ink:#152b45;--sub:#465d77;--key:#124bb1;--accent:#096556;--tint:#e8f4ee;--selected:#154caa;--highlight:#e9f0fe;--code:#192c49}
+@media(prefers-color-scheme:dark){:root{--paper:#0d1624;--surface:#152339;--border:#374d68;--ink:#eef4ff;--sub:#b8c9df;--key:#a8caff;--accent:#84e3bd;--tint:#123e38;--selected:#225db7;--highlight:#20385c;--code:#0d1b30}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,header{width:min(1150px,93%);margin:auto}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--border);color:var(--sub);font-size:.92rem}
+header b{font-size:1.28rem;color:var(--ink);letter-spacing:-.05em}
+h1,h2,p,figure,pre{margin:0}h1{font-size:clamp(1.7rem,3.2vw,2.5rem);letter-spacing:-.055em;line-height:1.3;margin:.3rem 0}h2{font-size:1.14rem;line-height:1.5;letter-spacing:-.03em}
+.intro{padding:1.65rem 0 1.1rem}
+.intro p,.sub,footer{color:var(--sub)}
+strong{color:var(--key)}.tag{color:var(--accent);font-size:.9rem;font-weight:750}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+button{font:inherit;font-weight:670;color:var(--ink);min-height:44px;padding:.54rem 1rem;border:1px solid var(--border);border-radius:.5rem;background:var(--surface);cursor:pointer}
+button:hover,summary:hover{border-color:var(--key);color:var(--key)}
+button[aria-pressed=true]{background:var(--selected);color:white;border-color:var(--selected)}
+button:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid var(--key);outline-offset:3px}
+header button{margin-left:auto;font-size:.92rem}
+.stage,details{border:1px solid var(--border);border-radius:.8rem;overflow:hidden;background:var(--surface)}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:1.2rem;padding:1.15rem 1.45rem}
+.lesson p{margin-top:.4rem}
+pre{padding:1rem 1.15rem;background:var(--code);color:#e0eeff;border-radius:.55rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:.97rem}
+pre b{color:#99e9cb;font:650 .88rem/1.8 system-ui;display:block;margin-bottom:.2rem}
+figcaption{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.56rem 1.35rem;background:var(--highlight);font-size:.9rem;color:var(--key);font-weight:670}
+figcaption::before{content:"포털 캡처";display:inline-block;background:var(--surface);border-radius:.28rem;margin-right:.55rem;padding:.08rem .36rem;font-size:.83rem}
+@media screen and (max-width:760px){figure:has(img:not(.phone)) figcaption::after{content:"캡처를 좌우로 밀어 전체 내용을 확인하세요.";display:block;font-weight:450;color:var(--sub);margin-top:.35rem}}
+.shot{overflow:auto;background:white}img{display:block;max-width:100%}.shot img{margin:auto}
+details{margin:1rem 0}summary{font-weight:720;cursor:pointer;padding:1rem 1.25rem}
+dl{margin:0;padding:0 1.25rem 1rem}dt{font-weight:720}dd{margin:.3rem 0 1rem;color:var(--sub)}dd img{margin-top:.65rem;border-radius:.35rem;border:1px solid var(--border)}
+footer{padding:0 .15rem 1rem;font-size:.91rem}
+@media(max-width:760px){.lesson{grid-template-columns:1fr;padding:1rem;gap:.85rem}.intro{padding:1rem 0}nav{display:grid;grid-template-columns:1fr 1fr}button{font-size:.94rem;padding:.48rem}.shot img{width:930px;max-width:none}.shot img.phone{width:auto;max-width:100%}header{gap:.35rem .6rem}header button{display:none}figcaption{padding:.65rem 1rem}}
+@media print{*{color:#112c46!important;background:white!important}main,header{width:100%}nav,button,details,footer,.intro .sub{display:none}section[hidden]{display:block}section{break-inside:avoid;page-break-inside:avoid}.stage{overflow:visible;margin-bottom:1rem}.shot img,.shot img.phone{width:auto;max-width:100%;max-height:92mm}.lesson{padding:.6rem}pre{border:1px solid var(--border)}}
+</style>
+</head>
+<body>
+<header><b>Autograde</b> <span>Python 수업 · 교수자용 · 정답 포함</span><button type="button" id="print">사례 인쇄</button></header>
+<main>
+<div class="intro">
+  <div class="tag">캠퍼스 자전거 대여료 계산하기 · 테스트 1</div>
+  <h1>세 명이 모두 0점이라면, 어디부터 설명할까요?</h1>
+  <p>30분까지 무료이고, 이후 10분마다 500원씩 최대 3,000원까지 받습니다. 1분만 넘어도 한 구간으로 계산합니다.</p>
+  <p class="sub">첫 테스트는 30분에 0원을 출력하는지 확인합니다. 아래에서 모의 학생의 답안을 선택해 실제 채점 기록과 지도 방법을 비교하세요.</p>
+</div>
+<nav aria-label="학생과 제출 단계 선택">
+  <button type="button" aria-pressed="true" aria-controls="mismatch">A · 출력 불일치</button>
+  <button type="button" aria-pressed="false" aria-controls="runtime">B · 실행 오류</button>
+  <button type="button" aria-pressed="false" aria-controls="overflow">C · 출력량 초과</button>
+  <button type="button" aria-pressed="false" aria-controls="resolved">A · 재제출 100점</button>
+  <button type="button" aria-pressed="false" aria-controls="timeout">B · 시간 초과</button>
+</nav>
+<div aria-live="polite">
+<section class="stage" id="mismatch">
+<div class="lesson"><pre><b>A · 첫 제출 0점</b>print(-12345)</pre>
+<div><h2>입력에 따라 결과가 달라지나요?</h2>
+<p>프로그램은 끝났지만 언제나 같은 수를 출력합니다. 먼저 <strong>30분과 31분의 요금</strong>을 손으로 구한 뒤, 입력을 읽어 분기하도록 안내합니다.</p></div></div>
+<figure><figcaption>출력 불일치 1명을 선택하면 해당 학생의 제출 이력을 열 수 있습니다.</figcaption>
+<div class="shot" tabindex="0"><img src="@@mismatch@@" alt="첫 테스트에서 세 명이 실패했습니다. 출력 불일치, 실행 오류, 출력량 초과가 각 한 명입니다."></div></figure>
+</section>
+<section class="stage" id="runtime" hidden>
+<div class="lesson"><pre><b>B · 첫 제출 0점</b>n = int('classroom-demo-text')
+print(n)</pre><div><h2>어느 줄에서 멈추나요?</h2>
+<p>숫자가 아닌 문자열을 정수로 바꾸면서 <strong>ValueError</strong>가 발생합니다. 입력이 숫자 한 줄이라면 <code>int(input())</code>으로 받은 뒤 요금을 계산하게 합니다.</p></div></div>
+<figure><figcaption>실행 오류를 선택해 입력 자료형과 오류가 난 줄을 함께 확인합니다.</figcaption>
+<div class="shot" tabindex="0"><img src="@@runtime@@" alt="실행 오류 한 명을 선택한 교수자 화면과 지도 제안"></div></figure>
+</section>
+<section class="stage" id="overflow" hidden>
+<div class="lesson"><pre><b>C · 첫 제출 0점</b>print('x' * 70000)</pre>
+<div><h2>결과 한 줄에 무엇을 출력해야 할까요?</h2>
+<p>이 답안은 문자 7만 개를 출력해 허용량을 초과합니다. <strong>중간 확인용 출력</strong>을 지우고 계산한 요금만 출력하도록 안내합니다.</p></div></div>
+<figure><figcaption>출력량 초과 학생 한 명만 확인합니다.</figcaption>
+<div class="shot" tabindex="0"><img src="@@overflow@@" data-mobile="@@reason-dark@@" alt="출력량 초과 한 명을 선택한 교수자 화면과 지도 제안"></div></figure>
+</section>
+<section class="stage" id="resolved" hidden>
+<div class="lesson"><pre><b>A · 재제출한 답안</b>@@solution@@</pre><div><h2>한 명이 고치면 누가 남나요?</h2>
+<p>학생 A가 5개 테스트를 모두 통과해 <strong>0점에서 100점</strong>이 됐습니다. 출력 불일치 목록에서 빠지고, 첫 테스트의 실패 → 통과에 포함됩니다. B와 C의 기록은 그대로 남습니다.</p></div></div>
+<figure><figcaption>첫 테스트의 최신 실패 2명, 통과 1명과 직전 대비 개선 1명을 확인하세요.</figcaption>
+<div class="shot" tabindex="0"><img src="@@reason-corrected@@" alt="재제출로 한 명이 만점을 받았습니다. 실행 오류와 출력량 초과 학생만 남았습니다."></div></figure>
+</section>
+<section class="stage" id="timeout" hidden>
+<div class="lesson"><pre><b>B · 재제출한 코드</b>import time
+n = int(input())
+if n == 30:
+    time.sleep(3)
+print(0)</pre><div><h2>같은 학생이어도 원인은 바뀔 수 있습니다.</h2>
+<p>입력은 정상적으로 처리했지만 30분일 때 의도적으로 3초를 기다려 제한 시간을 넘긴 시험입니다. <strong>직전과 최신 제출을 비교</strong>하면 정확히 어느 부분이 달라졌는지 확인할 수 있습니다.</p></div></div>
+<figure><figcaption>B는 연속 실패로 집계되지만 최신 원인은 실행 오류에서 시간 초과로 바뀌었습니다.</figcaption>
+<div class="shot" tabindex="0"><img src="@@timeout@@" alt="시간 초과 한 명과 출력량 초과 한 명, 통과 한 명이 표시됩니다."></div></figure>
+</section>
+</div>
+<details>
+<summary>실제 수업에서 과제 등록과 학생 파일 저장하기</summary>
+<dl>
+<dt>자전거 과제는 예제 초안에서 만듭니다.</dt>
+<dd>시험 분반의 과제 만들기에서 예제 초안 만들기를 선택하고 ‘캠퍼스 자전거 대여료 계산하기’를 엽니다. 마감과 공개 범위를 정하고 검증한 뒤 공개하세요. 웹 실습과 공식 제출을 허용하면 학생이 브라우저에서 실습할 수 있습니다.</dd>
+<dt>시연 ZIP의 문자열 과제는 별도 파일입니다.</dt>
+<dd>시연 ZIP을 한 번 풀고 과제 가져오기에서 <code>professor/Autograde-Instructor-Python.zip</code>을 그대로 고르세요. 학생에게는 학생용 파일만 배포합니다.
+<img src="@@import@@" alt="교수자 시연 ZIP 전체를 선택하면 등록용 파일 경로를 안내하고 전송하지 않습니다."></dd>
+<dt>학생은 Ctrl+S 또는 ⌘+S로 답안을 저장할 수 있습니다.</dt>
+<dd>코드 입력 칸에서 단축키를 누르고 파일 저장을 선택하세요. 저장한 <code>main.py</code>는 파일 선택 후 ‘선택한 파일로 실습’으로 엽니다. 점수를 받으려면 제출할 코드를 확인하고 공식 제출하세요. 공용 PC에 남은 파일과 휴지통을 정리하세요.
+<img src="@@save@@" alt="공용 PC에서 파일 저장 전 표시되는 안내와 취소 및 저장 버튼"></dd>
+</dl>
+</details>
+<footer>이 사례에서는 코드를 실행하거나 학생에게 메시지를 보내지 않습니다. 실제 수업에서는 교수자 포털의 제출·채점 현황에서 과제를 선택하세요. 미제출, 채점 중, 미공개 결과는 이 집계에서 제외됩니다.</footer>
+</main>
+<script>
+'use strict';
+const panels = [...document.querySelectorAll('.stage')];
+const buttons = [...document.querySelectorAll('nav button')];
+for (const button of buttons) {
+  button.addEventListener('click', () => {
+    for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+    for (const panel of panels) {
+      panel.hidden = panel.id !== button.getAttribute('aria-controls');
+      panel.querySelector('.shot').scrollLeft = 0;
+    }
+  });
+}
+const mobile = matchMedia('(max-width:760px)');
+const view = document.querySelector('[data-mobile]');
+const wide = view.src;
+function resize() {
+  view.classList.toggle('phone', mobile.matches);
+  view.src = mobile.matches ? view.dataset.mobile : wide;
+}
+mobile.addEventListener('change', resize);
+resize();
+document.getElementById('print').onclick = () => window.print();
+</script>
+</body>
+</html>

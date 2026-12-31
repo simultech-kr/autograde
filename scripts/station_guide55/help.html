@@ -1,0 +1,13 @@
+<dialog id="help" aria-labelledby="help-heading" aria-describedby="help-note">
+<div class="help-tools">
+<div class="toolbar">
+<h2 id="help-heading">오류 해결</h2>
+<button type="button" id="help-close">닫기</button>
+</div>
+<p id="help-note" class="sub">터미널의 오류 코드만 입력하거나 아래에서 선택하세요. 계정 정보나 로그는 입력하지 마세요.</p>
+<label for="help-filter">오류 코드 검색</label>
+<input type="search" autocomplete="off" autocapitalize="none" spellcheck="false" id="help-filter" aria-controls="issues" autofocus>
+<p id="help-count" class="sub" role="status"></p>
+</div>
+<div id="issues">__ISSUES__</div>
+</dialog>

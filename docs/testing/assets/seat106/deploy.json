@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "deployment_runner",
+    "deployment_launchers"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "temporary_file_bytes": 98635299,
+  "tests": 274
+}

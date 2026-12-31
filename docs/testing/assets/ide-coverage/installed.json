@@ -1,0 +1,65 @@
+{
+  "base_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "cache_release": "R10.49.60",
+  "editions": {
+    "google": {
+      "cached_wheels": 20,
+      "installed_modules_sha256": {
+        "backup_checkpoints": "28024d3bbc7fb169ef90a45acf452e0b8d9472837854b641ecc934e212a62957",
+        "backup_extensions": "e6ac54da20efb1a716ece710979bb00b8bce29e1b770b5d83d492a3af34a20f8",
+        "backup_ide_health": "3ef572810491e7be6d0e491fa86e0bddd1a943cf4ac5dc3ad2a5a7449f1c7bb6",
+        "operations_live_browser": "35252a8fcc315f71a9f494a07d7ed05b37d4c8e269b08be5f247e706a17da717",
+        "operations_live_view": "52e19789a7bcf881146562c2a3a94e41ea135ae7e2b9cee8aefcd1335d974701",
+        "operations_readiness": "2bdefc225952abd6a653b919fcdc36b87136d6911d148150f1e0cdcdb49019db"
+      },
+      "installed_only": true,
+      "offline_pip_check": true,
+      "pytest_passed": 131,
+      "required_packages_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+      "server_modules": 252,
+      "wheel_sha256": "68b16526ca56d6c67452a5ff2f0a87c1e06751841e3cd43c0ab1408ed62fdb26"
+    },
+    "standard": {
+      "cached_wheels": 12,
+      "installed_modules_sha256": {
+        "backup_checkpoints": "28024d3bbc7fb169ef90a45acf452e0b8d9472837854b641ecc934e212a62957",
+        "backup_extensions": "e6ac54da20efb1a716ece710979bb00b8bce29e1b770b5d83d492a3af34a20f8",
+        "backup_ide_health": "3ef572810491e7be6d0e491fa86e0bddd1a943cf4ac5dc3ad2a5a7449f1c7bb6",
+        "operations_live_browser": "35252a8fcc315f71a9f494a07d7ed05b37d4c8e269b08be5f247e706a17da717",
+        "operations_live_view": "52e19789a7bcf881146562c2a3a94e41ea135ae7e2b9cee8aefcd1335d974701",
+        "operations_readiness": "2bdefc225952abd6a653b919fcdc36b87136d6911d148150f1e0cdcdb49019db"
+      },
+      "installed_only": true,
+      "offline_pip_check": true,
+      "pytest_passed": 131,
+      "required_packages_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+      "server_modules": 252,
+      "wheel_sha256": "68b16526ca56d6c67452a5ff2f0a87c1e06751841e3cd43c0ab1408ed62fdb26"
+    }
+  },
+  "external_google": false,
+  "manifest_sha256": "1ef203d1252230d9199418428ee7fca8730d86a85ba949fc0b893c3b918ddc03",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "source_files": 444,
+  "synthetic": true,
+  "temporary_file_bytes": 369456286,
+  "tests": [
+    "restore_extensions",
+    "restore_learning_checkpoints",
+    "recovery_report",
+    "backup_ide_health",
+    "operations_ide_changes",
+    "backup_health"
+  ],
+  "tests_sha256": {
+    "test_backup_health.py": "2dcb001acd0832b58137cbc3440ca41af14c3e039d460fab930849bd1de9c7ae",
+    "test_backup_ide_health.py": "6ef8a258d2e5217532845bd2b2a2901fdc85a313fb18ad22814dfdfbbb409736",
+    "test_operations_ide_changes.py": "4e9d98563fb9b6708cb3dbd84e6d3bf0bda6693e0f3774dc522af53bb56c6534",
+    "test_recovery_report.py": "d5ae19ec539cf0ca466c443a7ee8ba7dbe196d37094231c1e598d1390e29f9be",
+    "test_restore_extensions.py": "261c0f2c1c535722f1a907cc39f5a794331e50e70073115558eb20d117873994",
+    "test_restore_learning_checkpoints.py": "7beb8d3481867f6170a7a5a58b23e1b71263bbcacc0c77acdfe68e0e14a3130c"
+  },
+  "worktree_changes": true
+}

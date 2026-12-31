@@ -19,7 +19,7 @@ function checkedRows(data: unknown, count: number): PythonRow[] {
   });
 }
 
-/** One invocation, one isolated frame and one worker. Only public input is
+/** One isolated frame per invocation and a fresh worker per input. Only public input is
  * transferred. Expected answers stay with the portal for local comparison. */
 export async function runPublicExamples(runtime: PythonRuntime, code: string, inputs: string[], signal: AbortSignal): Promise<PythonRow[]> {
   signal.throwIfAborted();

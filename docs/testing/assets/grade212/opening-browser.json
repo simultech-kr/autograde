@@ -1,0 +1,26 @@
+{
+  "browser_errors": 0,
+  "chrome": "159.0.8154.113",
+  "current_reviews": 4,
+  "expired_diagnostics": 4,
+  "expired_links": 4,
+  "external_requests": 0,
+  "installed": false,
+  "layouts": 336,
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "profiles": 4,
+  "reference_only": 4,
+  "rejected_admin_diagnostics": 24,
+  "rejected_old_release": 4,
+  "release": "3d1ca87cd4ba",
+  "restore_blocks": 4,
+  "synthetic": true,
+  "tasks": {
+    "google": 17,
+    "standard": 16
+  },
+  "temporary_removed": true,
+  "zip_sha256": "a752abb14f66468084989fbd3753480a74244571fb53d1d7b987bcb51aa07f7b"
+}

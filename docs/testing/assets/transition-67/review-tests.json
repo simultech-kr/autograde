@@ -1,0 +1,15 @@
+{
+  "modules": [
+    "followup_arm_node",
+    "followup_first_party",
+    "followup_worklist",
+    "followup_responses",
+    "followup_dossier",
+    "followup_report"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 180029327,
+  "tests": 203
+}

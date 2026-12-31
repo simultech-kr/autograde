@@ -1,0 +1,13 @@
+{
+  "after_free": 429864476672,
+  "before_free": 429828419584,
+  "kept_logs": true,
+  "prior_log_sha256": "bd0c8f0fed16434a13e5321298022f0908a4a9d87b8baf54ddd71a81308672bb",
+  "prior_xml_sha256": "215d6475d9e0479ee77d70003eb6392972d1c03004dc8bce5608f246f72b04a8",
+  "regression": "9068c45b845d5ab71de79a94555a45eda800af1353eb8fc65f4385da18953521",
+  "resolved_test_failure": "observer spy duplicate argument",
+  "scratch_removed": true,
+  "superseded_by": "be05fab1572717774a9cee9531866cdf45719219439c418066c9dd6483fca38a",
+  "temporary_file_bytes": 37176720,
+  "tests": 121
+}

@@ -1,0 +1,20 @@
+{
+  "archive_sha256": "ed64da482fc7ec8b2085d43b141f48d97f5cb27c6b6fa97e638596edfc9c42fb",
+  "checked": true,
+  "index_sha256": "f73c00db5e9d3050015f9b8b64c4603cb63b3a8f029b69f02c537689d283c588",
+  "license_review_complete": false,
+  "original_sha256": "83a1625c51df82c6c4ad4b9c7342025fc89cdab54f6dc2f5c4a232f5e0db1277",
+  "pending": 43,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.56",
+  "reports": {
+    "browser": "3281bff09d08dd8456568caa2bfa4f4ed4eaacdd97492d53e234ca8ad5d35190",
+    "image": "7ba5c0bb1cb2c746c26d2474b347969d7096f5f95f5e752c727fbb87b6d73d7f",
+    "python": "e2364dae03e830b79cd537eba2aedaeab2c519848bf4155336a36c3b93bbc2cd",
+    "web": "ab747083a5ae85970bce4ea38207a918fec44488fc561ee14344d9dab9820cc5"
+  },
+  "signed": false,
+  "technical_cases": 43,
+  "verified_batches": 0
+}

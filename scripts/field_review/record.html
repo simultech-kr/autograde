@@ -1,0 +1,16 @@
+<div class="screen record">
+  <div class="line">
+    <button type="button" id="saveReview" class="secondary" disabled>진행 기록 저장</button>
+    <button type="button" id="loadReview" class="secondary">이전 기록 열기</button>
+    <input id="fileReview" type="file" hidden accept=".json,application/json" autocomplete="off">
+  </div>
+  <p>저장한 JSON에는 설치판, 확인 시각과 선택한 항목만 남습니다. 이전 기록은 참고용이며 이번 검수에는 반영되지 않습니다.</p>
+  <p id="fileNotice" role="status"></p>
+  <aside id="reference" hidden aria-labelledby="priorTitle">
+    <div class="line"><h3 id="priorTitle">이전 기록 · 참고용</h3>
+      <button type="button" class="secondary" id="forgetReview">기록 닫기</button>
+    </div>
+    <p id="priorWhen"></p>
+    <ul id="priorItems"></ul>
+  </aside>
+</div>

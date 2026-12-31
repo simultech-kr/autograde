@@ -1,0 +1,7 @@
+PASS · fresh installation, first administrator MFA and new section
+PASS · separate instructor with access to the assigned section
+PASS · roster before activation, course opening and invitation
+PASS · membership changed after issuance, session rechecked and fresh code issued
+PASS · invited student registration, opt-in, verification and roster match
+PASS · enrollment count and scoped list, Python assignment setup and recheck
+PASS · Python practice, official submission and grade

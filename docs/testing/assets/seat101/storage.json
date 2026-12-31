@@ -1,0 +1,55 @@
+{
+  "excludes": [
+    "prior Ubuntu checks",
+    "container storage",
+    "unmeasured files"
+  ],
+  "physical_savings_measured": false,
+  "production_approved": false,
+  "retained_delivery_bytes": 551125953,
+  "temporary_file_bytes": {
+    "build2": 562496,
+    "handoff1": 251162,
+    "linux-again": 550817004,
+    "linux-rerun": 550817004,
+    "powershell1": 65481,
+    "school-test": 551172723,
+    "seat101-csharp/run1": 363720,
+    "seat101-csharp/run2": 371735,
+    "unit1": 936639,
+    "unit2": 944445,
+    "unit3": 941082,
+    "unit4": 975779,
+    "workflow1": 550608328,
+    "workflow1/delivery": 251162,
+    "workflow1/package": 562496
+  },
+  "total_logical_bytes": 4962988079,
+  "verified_duplicate_files": [
+    {
+      "label": "package_retry",
+      "logical_bytes": 550541073,
+      "sha256": "6f05e833a185fcc0b5e0e6d607bca4a364b08b06ee4fcd119760cc713ae5b014"
+    },
+    {
+      "label": "package",
+      "logical_bytes": 550541073,
+      "sha256": "6f05e833a185fcc0b5e0e6d607bca4a364b08b06ee4fcd119760cc713ae5b014"
+    },
+    {
+      "label": "extracted_workbench",
+      "logical_bytes": 550541073,
+      "sha256": "6f05e833a185fcc0b5e0e6d607bca4a364b08b06ee4fcd119760cc713ae5b014"
+    },
+    {
+      "label": "first_delivery",
+      "logical_bytes": 550861802,
+      "sha256": "d103c9251d7211d3ddab2fe598f668bf1637d48468a6ae69c47f13c34efc98ca"
+    },
+    {
+      "label": "rebuilt_delivery",
+      "logical_bytes": 550861802,
+      "sha256": "d103c9251d7211d3ddab2fe598f668bf1637d48468a6ae69c47f13c34efc98ca"
+    }
+  ]
+}

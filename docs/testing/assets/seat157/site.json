@@ -1,0 +1,11 @@
+{
+  "inputs_sha256": "88166b65fb3e8147381805ec0e30b90c9f7430ccdc9d90bc828e2825c37ca275",
+  "installation_files": 477,
+  "next_build": true,
+  "passed": true,
+  "production_approved": false,
+  "scratch_bytes": 116797435,
+  "scratch_removed": true,
+  "synthetic": true,
+  "tsc": true
+}

@@ -1,0 +1,15 @@
+{
+  "checker_sha256": "136a60cd5c5bde4b1d9d2a100276ca62b9d6d3070709e4791d94718627dae409",
+  "deployment_stages": true,
+  "guest_started": false,
+  "inputs": {
+    "google": "39c0b46de00a05fd03984c8a6d396803ddefa76049793b108ef232b87597f7b8",
+    "standard": "fa191d83a1a56468db60d1235d9a04d98ff8ca4f5b92c31dae5fa2f266c2a708"
+  },
+  "kernel_summary": true,
+  "node_sha256": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+  "physical_server": false,
+  "production_approved": false,
+  "ready_to_test": true,
+  "release": "3405e7cc80d5"
+}

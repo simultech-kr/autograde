@@ -25,11 +25,11 @@ ASGI_PORTAL_GRACE = 75
 ASGI_SUPERVISOR_GRACE = ASGI_PORTAL_GRACE + 5
 ASGI_STOP_TIMEOUT = ASGI_SUPERVISOR_GRACE + 15
 FIELDS = frozenset({
-    "schema", "deployment", "platform", "installation_id", "install_dir",
+    "schema", "deployment", "platform", "installation_id", "install_dir", "google_client_enabled",
     "web_url", "api_url", "runner_image", "tls_certificate", "tls_key",
     "allowed_cidrs", "course_keys", "worker_count", "ssh_target", "ssh_port", "instructor_assignment_languages", "http_server",
 })
-REQUIRED = FIELDS - {"allowed_cidrs", "course_keys", "worker_count", "ssh_target", "ssh_port",
+REQUIRED = FIELDS - {"google_client_enabled", "allowed_cidrs", "course_keys", "worker_count", "ssh_target", "ssh_port",
                      "instructor_assignment_languages", "http_server"}
 IDENTIFIER = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?\Z")
 COURSE = re.compile(r"[a-z0-9_-]{1,96}\Z")
@@ -131,6 +131,8 @@ def validate_profile(raw):
         _fail("cloud targets use Ubuntu; the deployment workstation may use any supported OS")
     if not isinstance(profile["installation_id"], str) or not IDENTIFIER.fullmatch(profile["installation_id"]):
         _fail("installation_id must be 1-48 lowercase letters, digits or interior hyphens")
+    if type(profile.get("google_client_enabled", False)) is not bool:
+        _fail("google_client_enabled must be a JSON boolean")
     for key in ("install_dir", "tls_certificate", "tls_key"):
         profile[key] = _path(profile[key], key)
     if profile["tls_certificate"] == profile["tls_key"]:
@@ -297,6 +299,11 @@ def render_installation(profile, source_dir, install_dir):
         ("roster_bootstrap_mode", "web"), ("seed_pilot_courses", "false"),
         ("instructor_next_results_enabled", "true" if profile["course_keys"] else "false"),
     ])
+    # The operator prepares a client. An administrator must still opt into
+    # each capability separately. Older profiles retain the original CSV.
+    if profile.get("google_client_enabled"):
+        writer.writerow(("institution_id", profile["installation_id"]))
+        writer.writerow(("google_client_enabled", "true"))
     if "instructor_assignment_languages" in profile:
         writer.writerow(("instructor_assignment_languages", profile["instructor_assignment_languages"]))
     if "http_server" in profile:

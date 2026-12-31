@@ -1,0 +1,243 @@
+{
+  "cpu_busy_pct": 11.646,
+  "docker_persistent_ext4": true,
+  "edition": "google",
+  "external_google_account_tested": false,
+  "field_acceptance": false,
+  "io_wait_pct": 15.639,
+  "memory_available_min_kib": 6153236,
+  "memory_gib": 8,
+  "notes": [
+    "One run on a shared host. Concurrent work may affect timings.",
+    "Managed cases only. Setup includes readiness, published examples, two dry runs and a cafe draft.",
+    "Follow-up is a separate instructor draft validation after both student submissions.",
+    "Per-case durations in ns. The event window excludes creation before create and client wait after destroy.",
+    "Each case has one create, start, successful driver exit and destroy. Student scores are checked separately.",
+    "Shares are calculated from summed per-container intervals. Overlapping intervals are not wall time.",
+    "Start to die includes supervisor and runtime overhead. P50 and P95 use nearest rank."
+  ],
+  "orphan_containers": 0,
+  "performance": {
+    "final": {
+      "grading_p95": 9.846,
+      "queue_p95": 36.49,
+      "queue_peak": 32,
+      "receipt_p95": 3.278,
+      "running_peak": 8,
+      "visible_max": 49.526,
+      "visible_p95": 49.329
+    },
+    "first": {
+      "grading_p95": 10.273,
+      "queue_p95": 37.517,
+      "queue_peak": 32,
+      "receipt_p95": 3.467,
+      "running_peak": 8,
+      "visible_max": 51.732,
+      "visible_p95": 50.503
+    }
+  },
+  "physical_hardware_verified": false,
+  "portal_results": 80,
+  "previous_verified": 40,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "retries": {
+    "web_429": 0,
+    "web_busy": 0
+  },
+  "stages": {
+    "final": {
+      "cases": 200,
+      "phases": {
+        "create_to_destroy": {
+          "max_ms": 1586.6532,
+          "mean_ms": 1180.3005,
+          "p50_ms": 1181.3429,
+          "p95_ms": 1405.9062,
+          "share_pct": 100.0,
+          "summed_seconds": 236.060106
+        },
+        "create_to_start": {
+          "max_ms": 753.3861,
+          "mean_ms": 475.0555,
+          "p50_ms": 479.5189,
+          "p95_ms": 611.687,
+          "share_pct": 40.2487,
+          "summed_seconds": 95.011097
+        },
+        "die_to_destroy": {
+          "max_ms": 812.6633,
+          "mean_ms": 425.1082,
+          "p50_ms": 419.6692,
+          "p95_ms": 603.6908,
+          "share_pct": 36.0169,
+          "summed_seconds": 85.021647
+        },
+        "start_to_die": {
+          "max_ms": 442.8951,
+          "mean_ms": 280.1368,
+          "p50_ms": 273.7512,
+          "p95_ms": 367.4882,
+          "share_pct": 23.7344,
+          "summed_seconds": 56.027361
+        }
+      }
+    },
+    "first": {
+      "cases": 200,
+      "phases": {
+        "create_to_destroy": {
+          "max_ms": 1593.7387,
+          "mean_ms": 1202.2932,
+          "p50_ms": 1197.2224,
+          "p95_ms": 1465.3659,
+          "share_pct": 100.0,
+          "summed_seconds": 240.458642
+        },
+        "create_to_start": {
+          "max_ms": 747.3328,
+          "mean_ms": 485.1797,
+          "p50_ms": 479.0349,
+          "p95_ms": 660.6822,
+          "share_pct": 40.3545,
+          "summed_seconds": 97.035931
+        },
+        "die_to_destroy": {
+          "max_ms": 766.0723,
+          "mean_ms": 436.9677,
+          "p50_ms": 434.4108,
+          "p95_ms": 613.7651,
+          "share_pct": 36.3445,
+          "summed_seconds": 87.393545
+        },
+        "start_to_die": {
+          "max_ms": 442.4398,
+          "mean_ms": 280.1458,
+          "p50_ms": 274.5663,
+          "p95_ms": 372.2315,
+          "share_pct": 23.301,
+          "summed_seconds": 56.029166
+        }
+      }
+    },
+    "follow_up": {
+      "cases": 4,
+      "phases": {
+        "create_to_destroy": {
+          "max_ms": 397.6371,
+          "mean_ms": 388.7725,
+          "p50_ms": 388.883,
+          "p95_ms": 397.6371,
+          "share_pct": 100.0,
+          "summed_seconds": 1.55509
+        },
+        "create_to_start": {
+          "max_ms": 165.0002,
+          "mean_ms": 159.0145,
+          "p50_ms": 156.0879,
+          "p95_ms": 165.0002,
+          "share_pct": 40.9017,
+          "summed_seconds": 0.636058
+        },
+        "die_to_destroy": {
+          "max_ms": 81.5158,
+          "mean_ms": 72.1775,
+          "p50_ms": 68.7674,
+          "p95_ms": 81.5158,
+          "share_pct": 18.5655,
+          "summed_seconds": 0.28871
+        },
+        "start_to_die": {
+          "max_ms": 166.0741,
+          "mean_ms": 157.5806,
+          "p50_ms": 151.1211,
+          "p95_ms": 166.0741,
+          "share_pct": 40.5328,
+          "summed_seconds": 0.630322
+        }
+      }
+    },
+    "setup": {
+      "cases": 40,
+      "phases": {
+        "create_to_destroy": {
+          "max_ms": 443.6978,
+          "mean_ms": 396.6375,
+          "p50_ms": 391.0192,
+          "p95_ms": 427.034,
+          "share_pct": 100.0,
+          "summed_seconds": 15.865498
+        },
+        "create_to_start": {
+          "max_ms": 236.9517,
+          "mean_ms": 169.2316,
+          "p50_ms": 164.6839,
+          "p95_ms": 184.3588,
+          "share_pct": 42.6666,
+          "summed_seconds": 6.769264
+        },
+        "die_to_destroy": {
+          "max_ms": 81.3087,
+          "mean_ms": 71.9686,
+          "p50_ms": 71.7961,
+          "p95_ms": 80.5072,
+          "share_pct": 18.1447,
+          "summed_seconds": 2.878743
+        },
+        "start_to_die": {
+          "max_ms": 178.5483,
+          "mean_ms": 155.4373,
+          "p50_ms": 154.8454,
+          "p95_ms": 173.2327,
+          "share_pct": 39.1887,
+          "summed_seconds": 6.21749
+        }
+      }
+    },
+    "students": {
+      "cases": 400,
+      "phases": {
+        "create_to_destroy": {
+          "max_ms": 1593.7387,
+          "mean_ms": 1191.2969,
+          "p50_ms": 1190.9688,
+          "p95_ms": 1451.3628,
+          "share_pct": 100.0,
+          "summed_seconds": 476.518747
+        },
+        "create_to_start": {
+          "max_ms": 753.3861,
+          "mean_ms": 480.1176,
+          "p50_ms": 479.5189,
+          "p95_ms": 639.4364,
+          "share_pct": 40.3021,
+          "summed_seconds": 192.047029
+        },
+        "die_to_destroy": {
+          "max_ms": 812.6633,
+          "mean_ms": 431.038,
+          "p50_ms": 430.2509,
+          "p95_ms": 607.9762,
+          "share_pct": 36.1822,
+          "summed_seconds": 172.415192
+        },
+        "start_to_die": {
+          "max_ms": 442.8951,
+          "mean_ms": 280.1413,
+          "p50_ms": 274.5127,
+          "p95_ms": 370.094,
+          "share_pct": 23.5157,
+          "summed_seconds": 112.056527
+        }
+      }
+    }
+  },
+  "students": 40,
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "vcpus": 8,
+  "verified_latest": 40,
+  "virtual_machine": true,
+  "workers": 8
+}

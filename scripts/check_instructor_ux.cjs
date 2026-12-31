@@ -39,7 +39,10 @@ function find(dir) {
     await page.setViewportSize({width:320,height:900});
     await page.setContent(fs.readFileSync(files.find(f=>f.endsWith('ux-catalog.html')),'utf8'));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    for (const selector of ['a.skip-link[href="#main-content"]', 'a.instructor-brand[href="/instructor"]', '#course_key']) {
+    const topLinks = await page.locator('header .ag-primary a').evaluateAll(links => links.map(a => a.getAttribute('href')));
+    assert.ok(topLinks.includes('/instructor') && topLinks.includes('/instructor/admin'));
+    for (const selector of ['a.skip-link[href="#main-content"]', 'a.instructor-brand[href="/instructor"]',
+        ...topLinks.map(href => `header .ag-primary a[href="${href}"]`), '#course_key', '.course-switch button', '.ag-utility summary']) {
       await page.keyboard.press('Tab');
       assert.equal(await page.locator(selector + ':focus').count(), 1, 'Tab reaches ' + selector);
     }

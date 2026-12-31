@@ -1,0 +1,26 @@
+{
+  "excludes": [
+    "unmeasured scratch",
+    "physical free space change",
+    "retained summaries and original media"
+  ],
+  "installation_kit_bytes": 21108536,
+  "logical_regular_files_removed": 2509213870,
+  "removed_by_run": {
+    "assemble": 84669212,
+    "attempt": 409509301,
+    "corrected_fixture": 6703553,
+    "fixed": 1302528,
+    "installed-google": 690660970,
+    "installed-standard": 683529298,
+    "login-web/summary": 483466670,
+    "ops-regression": 111872040,
+    "pinned": 6703553,
+    "review": 10668528,
+    "wheel-google": 6712332,
+    "wheel-original": 6703553,
+    "wheel-standard": 6712332
+  },
+  "source_kit_bytes": 2554058,
+  "unit": "bytes"
+}

@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "name": "portal_navigation",
+      "result": "portal_navigation/geometry.json",
+      "status": "passed"
+    },
+    {
+      "name": "portal_menu_fit",
+      "result": "portal_menu_fit/report.json",
+      "status": "passed"
+    },
+    {
+      "name": "portal_menu_loading",
+      "result": "portal_menu_loading/geometry.json",
+      "status": "passed"
+    },
+    {
+      "name": "catalog_controls",
+      "result": "catalog_controls/geometry.json",
+      "status": "passed"
+    },
+    {
+      "name": "portal_navigation_archived",
+      "result": "portal_navigation_archived/geometry.json",
+      "status": "passed"
+    },
+    {
+      "name": "portal_admin_navigation",
+      "result": "portal_admin_navigation/check.json",
+      "status": "passed"
+    },
+    {
+      "name": "student_navigation_return",
+      "result": "student_navigation_return/check.json",
+      "status": "passed"
+    },
+    {
+      "name": "student_attempts_next",
+      "result": "student_attempts_next/check.json",
+      "status": "passed"
+    }
+  ]
+}

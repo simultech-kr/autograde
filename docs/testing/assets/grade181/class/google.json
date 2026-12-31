@@ -1,0 +1,103 @@
+{
+  "archive_sha256": "2adfea7423b3017557b7ae975bdca167683c5cc0b28b81ce7df2f903183d5c37",
+  "bytes": 693492309,
+  "exports": [
+    "latest",
+    "best"
+  ],
+  "external_certificate_warning": true,
+  "first": {
+    "receipt_seconds": {
+      "max": 0.741,
+      "p95": 0.671
+    },
+    "replays": 8,
+    "visible_seconds": {
+      "max": 34.676,
+      "p95": 33.99
+    }
+  },
+  "google_available": true,
+  "gradebook_roundtrip": true,
+  "gradebook_students": 40,
+  "hardware_seats": 0,
+  "ide": 20,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "local_https": true,
+  "mfa": true,
+  "modified": false,
+  "operator_zip": "google",
+  "overlap": {
+    "checking_at_first_poll": true,
+    "passed_after_drain": true,
+    "receipts": 80,
+    "ungraded": 40,
+    "validation": "busy",
+    "wave": "second"
+  },
+  "passed": true,
+  "platform": "macos",
+  "privileged_status_denied": true,
+  "production_approved": false,
+  "published": 80,
+  "python_validation": [
+    100,
+    0
+  ],
+  "release_id": "classroom-d79256cd843abe43",
+  "replays": 8,
+  "retained_empty_directories": 4,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "second": {
+    "receipt_seconds": {
+      "max": 0.468,
+      "p95": 0.4
+    },
+    "replays": 0,
+    "visible_seconds": {
+      "max": 35.022,
+      "p95": 32.004
+    }
+  },
+  "setup_seconds": {
+    "max": 4.483,
+    "p95": 4.235
+  },
+  "source_commit": "e0d6c0c18db4c14b065286a0d9cf7e67683846bb",
+  "source_files": 485,
+  "students": 40,
+  "submissions": 80,
+  "synthetic": true,
+  "teacher_scoped": true,
+  "trial_sha256": "ea5de7fa98ab970b18661d0f953684c9d9634f589698e927e6af777227735948",
+  "ttl_present": true,
+  "verified_backup_receipts": 80,
+  "web": 20,
+  "wheel_sha256": "95b6bfd21617abebd97a2a819ec44e8ad077a61a878a3f0f67dee51fa3be5f52",
+  "worker_card": "ok",
+  "worker_count": 2
+}

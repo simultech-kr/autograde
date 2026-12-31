@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Autograde · Python 수업 시연</title>
+<style>
+:root{--ink:#102944;--sub:#43596f;--brand:#124ba5;--accent:#00705e;--border:#cddae7;--paper:#fff;--wash:#f2f6fb;--notice:#fff5dc;--caution:#673c00;color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.01em}
+main,header,footer{margin:auto;width:min(1100px,92%)}
+header,footer,.actions,.legend,.resources a,.steps a{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{flex-wrap:wrap;padding:20px 0;color:var(--sub);font-size:14px}
+header b{color:var(--brand);font-size:21px;font-weight:800}
+header{border-bottom:1px solid var(--border)}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(30px,3.25vw,46px);line-height:1.3;letter-spacing:-.045em;margin:10px 0 16px}
+h2{font-size:22px;letter-spacing:-.025em}
+p{color:var(--sub)}
+em{color:var(--accent);font:inherit;font-weight:750}
+a{color:var(--brand);text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.intro,.columns{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:clamp(25px,6vw,85px);padding:38px 0}
+.actions{flex-wrap:wrap;justify-content:flex-start;gap:16px;margin-top:24px}
+.actions a{display:inline-block;font-weight:650;padding:10px 0}
+.actions .primary{color:white;background:#164da7;border-radius:7px;text-decoration:none;padding:12px 22px}
+.primary:hover{background:#083779}
+figure{background:var(--wash);padding:24px 28px;border-radius:12px}
+figcaption{font-weight:700}
+.legend{padding-top:16px;border-top:1px solid var(--border);font-size:14px;flex-wrap:wrap}
+.legend strong{font-size:18px;margin-left:4px}
+.chart{display:flex;align-items:flex-end;text-align:center;gap:7%;margin:24px 0 15px}
+.chart div{flex:1;min-width:0;color:var(--sub);font-size:14px}
+.chart b{display:block;background:#245aa4;color:white;border-radius:5px 5px 0 0;height:68px;padding:9px 0;font-size:19px;margin-bottom:5px}
+.chart .best b{height:113px;background:#00705e}
+.columns{align-items:start;border-top:1px solid var(--border);padding:28px 0}
+.steps,.resources{margin-top:12px}
+.steps a,.resources a{min-height:56px;padding:15px 3px;border-bottom:1px solid var(--border);text-decoration:none}
+.steps a:hover,.resources a:hover{background:var(--wash)}
+.steps span{flex:1}.steps strong{color:var(--ink);display:block}
+.steps small{display:block;color:var(--sub);font-size:14px}
+.steps b{font-size:14px;align-self:flex-start;margin-top:1px}
+.steps a:after{content:'›';font-size:23px}
+aside{padding:20px;background:var(--wash);border-radius:10px}
+aside p{margin:8px 0 16px;font-size:15px}
+aside a{display:block;padding:11px 16px;text-align:center;background:#00705e;color:#fff;border-radius:7px;text-decoration:none;font-weight:700}
+aside a:hover{background:#005847}
+.caution{padding:14px 16px;background:var(--notice);color:var(--caution);border-radius:8px;font-size:15px;margin-top:14px}
+summary{font-size:17px;font-weight:700;padding:16px 0;cursor:pointer}
+details{border-top:1px solid var(--border)}
+.resources{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-bottom:12px}
+.resources small{color:var(--sub);flex:none}
+footer{border-top:1px solid var(--border)}
+@media(prefers-color-scheme:dark){:root{--ink:#f1f6fb;--sub:#bccbda;--brand:#a6ccff;--accent:#78e2cc;--border:#354861;--paper:#101d2d;--wash:#1c2d43;--notice:#362912;--caution:#ffdf98}}
+@media(max-width:810px){.intro,.columns,.resources{grid-template-columns:1fr;gap:18px}.intro,.columns{padding:24px 0}figure{padding:17px}.chart .best b{height:85px}.chart b{height:51px}.resources{gap:0}.actions{margin-top:16px}.columns{gap:24px}}
+@media(max-width:440px){header,footer{padding:12px 0;gap:5px}.actions{gap:4px}.actions a{width:100%;text-align:center}.legend strong{font-size:16px}.chart{margin:15px 0}.chart div{font-size:13px}aside{padding:16px}}
+</style>
+</head>
+<body>
+<header><b>Autograde</b><span>Python 수업 · 기관 평가판 R10.49.14</span></header>
+<main>
+<section class="intro" aria-labelledby="subject">
+  <div>
+    <em>교수자 시연　/　자전거 대여료 계산</em>
+    <h1 id="subject">학생이 코드를 고치면<br>점수가 어떻게 달라질까요?</h1>
+    <p>Chrome에서 한 줄을 고치고 다시 제출해 보세요. 이 시연은 인터넷 연결 없이 실행되며 실제 성적에 반영되지 않습니다.</p>
+    <div class="actions">
+      <a class="primary" href="faculty/instructor-only/START.html">코드 실행하고 채점하기　→</a>
+      <a href="faculty/START.html">수업 자료와 출제 방법</a>
+    </div>
+  </div>
+  <figure>
+    <figcaption>예제 학생의 제출 이력</figcaption>
+    <div class="chart"><div><b>60점</b>첫 제출</div><div class="best"><b>100점</b>수정 후</div><div><b>60점</b>처음 코드</div></div>
+    <div class="legend"><span>최신 점수 <strong>60점</strong></span><em>이전 최고점 <strong>100점</strong></em></div>
+  </figure>
+</section>
+<section class="columns" aria-label="교수자 시연과 학생 자료">
+  <div>
+    <h2>수업에서 확인할 세 가지</h2>
+    <nav class="steps" aria-label="시연 화면">
+      <a href="faculty/lesson.html"><b>01</b><span><strong>학생이 피드백을 확인했나요?</strong><small>제출별 의견과 확인 시각을 실제 화면으로 살펴봅니다.</small></span></a>
+      <a href="faculty/seat/START.html"><b>02</b><span><strong>같은 PC를 다음 학생이 사용해도 될까요?</strong><small>두 탭의 미제출 경고와 로그아웃 절차를 확인합니다.</small></span></a>
+      <a href="operations/comparison/START.html"><b>03</b><span><strong>20명이 함께 제출하면 얼마나 걸릴까요?</strong><small>표준판에서 채점 작업자 4개와 8개의 측정 결과를 비교합니다.</small></span></a>
+    </nav>
+  </div>
+  <div>
+    <aside>
+      <h2>학생에게 줄 연습 파일</h2>
+      <p>압축을 풀고 HTML을 Chrome에서 여세요. 시작 코드를 완성한 뒤 예제 3개로 연습합니다. 성적을 받으려면 수업 포털에서 별도로 제출해야 합니다.</p>
+      <a download href="faculty/student/Autograde-Student-Bicycle.zip">학생용 자전거 실습 ZIP 받기　↓</a>
+    </aside>
+    <p class="caution"><b>이 폴더 전체는 교수자 전용입니다.</b> 정답과 비공개 테스트가 포함되어 있습니다. 학생에게는 위의 연습 파일만 전달하세요.</p>
+  </div>
+</section>
+<details>
+  <summary>교수자·전산 담당자용 파일</summary>
+  <p>시연용 ZIP과 서버 설치 파일은 학생에게 전달하지 마세요. 설치나 갱신 전에는 담당자가 원본과 검증값을 대조하고 시험 분반에서 먼저 확인하세요.</p>
+  <div class="resources">
+    <a download href="Autograde-Python-R10.49.14-Instructor-Only.zip">교수자 시연 전체 <small>정답 포함</small></a>
+    <a href="operations/README.md">서버 설치와 갱신 순서 <small>안내서</small></a>
+    <a download href="room/Autograde-Field-R10.49.14.zip">실습실 9개 항목 점검 <small>교수자</small></a>
+    <a download href="operations/Autograde-Student-Seat.zip">공용 PC 시작 도구 <small>PC별 설치</small></a>
+    <a download href="operations/Autograde-Python-Institution-R10.49.14.zip">기관 설치 원본 <small>표준·Google</small></a>
+    <a download href="operations/Autograde-Ubuntu.pyz">Ubuntu 24.04 점검기 <small>x86-64</small></a>
+  </div>
+</details>
+</main>
+<footer><span>모의 학생과 Mac 한 대에서 확인한 결과입니다. 실제 교내망과 학교 장비의 성능은 별도로 확인하세요.</span></footer>
+</body></html>

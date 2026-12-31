@@ -1,0 +1,26 @@
+{
+  "bytes_before_retry": 288772819,
+  "complete": false,
+  "console_sha256": "603587d5aa355ed9073804ad69a1a9a0ab35f2dfcd7398e067977c6e35d59b07",
+  "edition": "standard",
+  "error": "layout",
+  "exit": 1,
+  "markers": [
+    "[guest] Ubuntu 24.04 x86_64 linux/amd64 v24.18.0 systemd lo 2",
+    "[field] program-56f58354f48d3e1300ad604671ea332eb0dd6fc1b2e72681fe046279e31cfad5",
+    "[boot] installing",
+    "[boot] installed",
+    "[boot] guarded",
+    "[boot] first-ready",
+    "[boot] graded-100",
+    "[boot] stopped",
+    "[boot] blocked-service",
+    "[boot] blocked-archive",
+    "[diagnostic] oom-kill 0 segfault 0",
+    "[diagnostic] free MiB 14013"
+  ],
+  "production_approved": false,
+  "release": "7b9bba1fb0d4",
+  "stopped_at": "recovery_check",
+  "trial": "dbus-source-affinity"
+}

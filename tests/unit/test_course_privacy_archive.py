@@ -15,6 +15,7 @@ from autograde.content_store import ContentService
 from autograde.platform_bundle import BundleStore
 from autograde.platform_state import PlatformConflict, PlatformNotFound, PlatformStateStore
 from autograde.privacy_file_guard import privacy_file_guard
+from autograde.rubric_store import RubricStore
 from autograde.settings import AppPaths
 from autograde.student_privacy import initialize, POLICY_VERSION
 from autograde.student_registration import initialize as initialize_members
@@ -85,6 +86,22 @@ def close_course(courses, operation):
         return courses.delete_course('come2201', confirm_course='come2201', expected_state=review['expected_state'])
     courses.set_status('come2201', 'archived')
     return courses.archive_status('come2201')
+
+
+@pytest.mark.parametrize('operation', ['archive', 'delete'])
+def test_course_closure_purges_only_its_instructor_guidance_receipts(setup, operation):
+    _, state, courses, _ = setup
+    for key in ('come2201', 'come3105'):
+        practice = release(setup, 'practice-' + key, key)
+        with state._write() as db:
+            db.execute("""INSERT INTO instructor_guidance_groups
+                          (group_id,course_key,assignment_id,actor,case_filter,at,proof,count)
+                          VALUES(?,?,?,'teacher','failed:1','2026-09-01T00:00:00.000000Z',?,1)""",
+                       ('group-' + key, key, practice.assignment_id, 'a' * 64))
+    close_course(courses, operation)
+    with state._connection() as db:
+        assert [r[0] for r in db.execute('SELECT course_key FROM instructor_guidance_groups')] == ['come3105']
+        assert not db.execute('PRAGMA foreign_key_check').fetchall()
 
 
 @pytest.mark.parametrize('operation', ['archive', 'delete'])
@@ -187,6 +204,54 @@ def test_unconfigured_file_cleanup_refuses_before_personal_rows_change(setup):
     assert state.get_student_by_key('one').id == sid
     with state._connection() as db:
         assert db.execute('SELECT COUNT(*) FROM bundle_submission_results').fetchone()[0] == 1
+
+
+@pytest.mark.parametrize('operation', ['archive', 'delete'])
+def test_ledger_only_evidence_requires_cleanup_hook_and_preserves_other_course(setup, operation):
+    paths, state, courses, _ = setup
+    sid = student(setup, 'private-evidence')
+    ledger = RubricStore(paths.root / 'rubric-catalog.sqlite3')
+    ledger.initialize()
+    with ledger._connect() as db:
+        db.executemany('INSERT INTO source_receipts VALUES (?,?,?,?,?)', [
+            (key, 'receipt', 'assignment', 'source', 'files') for key in ('come2201', 'come3105')])
+    unconfigured = CourseAdminService(state)
+    with pytest.raises(PlatformConflict, match='학생 평가·제출'):
+        unconfigured.privacy_archive_preview('come2201')
+    with pytest.raises(PlatformConflict, match='학생 평가·제출'):
+        close_course(unconfigured, operation)
+    assert unconfigured.is_active('come2201') and unconfigured.archive_status('come2201') is None
+    assert state.get_student_by_key('private-evidence').id == sid
+    with ledger._connect() as db:
+        assert db.execute('SELECT COUNT(*) FROM source_receipts').fetchone()[0] == 2
+    assert close_course(courses, operation)['cleanup_status'] == 'complete'
+    with ledger._connect() as db:
+        assert [r[0] for r in db.execute('SELECT course_key FROM source_receipts')] == ['come3105']
+
+
+@pytest.mark.parametrize('relative', ['rubric-catalog.sqlite3', 'cache/instructor-submission-downloads'])
+def test_missing_cleanup_does_not_ignore_dangling_private_paths(setup, relative):
+    paths, state, _, _ = setup
+    link = paths.root / relative
+    link.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        link.symlink_to(paths.root / 'missing')
+    except PermissionError:
+        pytest.skip('Creating symbolic links is not permitted on this host')
+    unconfigured = CourseAdminService(state)
+    for preview in (unconfigured.privacy_archive_preview, unconfigured.deletion_preview):
+        with pytest.raises(PlatformConflict, match='학생 평가·제출'):
+            preview('come2201')
+    assert link.is_symlink() and unconfigured.is_active('come2201')
+
+
+def test_concurrent_closure_during_activation_returns_a_course_conflict(setup):
+    _, _, courses, _ = setup
+    courses.before_activate = lambda key: courses.set_status(key, 'archived')
+    with pytest.raises(PlatformConflict, match='개인정보 파기'):
+        courses.set_status('come2201', 'active')
+    assert not courses.is_active('come2201') and courses.is_active('come3105')
+    assert courses.archive_status('come2201')['cleanup_status'] == 'complete'
 
 
 def test_retry_without_managed_cleanup_hook_keeps_durable_pending(setup, monkeypatch):

@@ -1,0 +1,45 @@
+{
+  "architecture": "x86_64",
+  "checker_sha256": "136a60cd5c5bde4b1d9d2a100276ca62b9d6d3070709e4791d94718627dae409",
+  "cpu": "Nehalem-v1",
+  "editions": {
+    "google": {
+      "boot_files": {
+        "ag-init": "0773adde9249fffb3b0c9c5e830d177432c7b143cd3cd60ee78ca9166abce7f8",
+        "ag-trial": "bbeeb4d2f59cebd43f75799ba598a998fd26e853a309888b20a7dd683749253a",
+        "assemble": "34ffe9fea14e3e01a06e1ed45f6d04343f9cdde6cc8b66eee5fd84e2fc35722a"
+      },
+      "inputs_sha256": "8931aa530561635b165d43abf3cec0ea2ca1b8506552fbe7c126044bcadeaa84",
+      "mac_reference_sha256": "6480a107c0d164cfbd5fadf6ee4e0288a4ca6db0ade44e5df1561b8d091bee73",
+      "new_zip": "0affad167e7f8fef7e173b94cf7f2326c54ed1155d9ea1b2e3d8b422c0a77900",
+      "previous_zip": "4a38359d18dce756dd69d6cbba6763a5361d24518468cbb47a9ce93e74609e41"
+    },
+    "standard": {
+      "boot_files": {
+        "ag-init": "0773adde9249fffb3b0c9c5e830d177432c7b143cd3cd60ee78ca9166abce7f8",
+        "ag-trial": "8c9778ca6b4fbacc9ccbf3f4acd01222560fa1538d5607a26b5d923cb2c4edd5",
+        "assemble": "34ffe9fea14e3e01a06e1ed45f6d04343f9cdde6cc8b66eee5fd84e2fc35722a"
+      },
+      "inputs_sha256": "a3fb59dd8473cf13f6ecd209c283bd3f2e9b002342fe0e4fab7bd1db5c34f4e1",
+      "mac_reference_sha256": "167973f31399565f18f767aaa9421e15e7f67e89196de913f0d7080a63b1f9b9",
+      "new_zip": "df5d66a3245dbf3d39f9a8b934d4fbd2978262bb02efa822922b092073f6c3d2",
+      "previous_zip": "5d11b00cb410b6abd0233bfde02c485758548e666c554ee837210f1307a3897e"
+    }
+  },
+  "first_failure_retained": true,
+  "guest_started": false,
+  "image": "docker.io/library/autograde-kit-python-312-4427763a1ba36f5a@sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+  "installation_verified": false,
+  "node": "v24.18.0",
+  "node_sha256": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+  "physical_server": false,
+  "previous": "3d1ca87cd4ba",
+  "production_approved": false,
+  "release": "7e38d1d20d87",
+  "schema": "ubuntu-classwork-x86-v1",
+  "tcg_thread": "single",
+  "tool_sha256": "af92b95cd67b624bcdd418a15907f30606431170440db8497fd773e15105044c",
+  "ubuntu": "24.04",
+  "updater_sha256": "9e7e9a89113b6f818ad0127eedf4beccf7bf193ad143460a403a2b31eb091122",
+  "vcpus": 2
+}

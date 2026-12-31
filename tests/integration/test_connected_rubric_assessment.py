@@ -1,10 +1,15 @@
 """Real HTTP/source bundles/SQLite, synthetic students; no live records."""
 import base64
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, nullcontext
 import copy
+from html import unescape
 import io
 import json
 from pathlib import Path
+import re
+import sqlite3
+from types import SimpleNamespace
 
 import pytest
 
@@ -18,6 +23,7 @@ from autograde.platform_auth import sign_browser_value
 from autograde.settings import AppPaths
 from test_course_portal import portal, claim, connect, request, cookie, csrf, WEB
 from test_instructor_web import Forms
+from test_student_portal_ux import add_assignment
 from test_submission_timeline import grade
 
 
@@ -101,8 +107,22 @@ def assessment_form(c, sid=None):
     return path, headers, body, fields
 
 
+@pytest.mark.parametrize('role', ['assistant', 'evaluator'])
+def test_read_only_rubric_catalog_does_not_offer_an_unsavable_editor(connected, role):
+    c = connected
+    c['identities'].create('reader', 'Reader', role, PASSWORD)
+    c['identities'].set_grant('reader', 'come3105', allowed=True)
+    path = BASE + '/rubrics'
+    _, body = page(c, path, user='reader')
+    assert b'/rubrics/new' not in body
+    status, headers, _ = request(c['web'], path + '/new/asn_come3105', authorization=basic('reader'))
+    assert status == 303 and headers['Location'] == path
+
+
 def test_real_submission_manual_evaluation_history_and_grade_isolation(connected, tmp_path):
     c = connected
+    original = c['state'].get_bundle_assignment('asn_come3105')
+    add_assignment(c['state'], original, number=2, title=original.title, due_at=original.due_at)
     approve(c)
     _, listing = page(c, c['root'] + '/submissions')
     assert c['sid'].encode() in listing
@@ -127,11 +147,20 @@ def test_real_submission_manual_evaluation_history_and_grade_isolation(connected
     second = c['send']('resubmit')
     _, second_history = page(c, BASE + '/rubrics/history/' + second)
     assert '저장된 평가가 없습니다'.encode() in second_history
+    assert '20260001 · 제출 버전 2 · 최신 제출'.encode() in second_history
     path2, headers2, body2, fields2 = assessment_form(c)
+    assert '이 학생의 새 제출이 있습니다'.encode() in body2
     fields2['review_0_level'] = 'met'
     assert post(c, path2, headers2, body2, **fields2)[0] == 303
     _, history = page(c, BASE + '/rubrics/history/' + c['sid'])
     assert b'50.00' in history and b'100.00' in history
+    assert '20260001 · 제출 버전 1 · 이전 제출'.encode() in history
+    _, previous_result = page(c, result_path)
+    assert '20260001 · 제출 버전 1 · 이전 제출'.encode() in previous_result
+    for fragment in (listing, body, result_body, previous_result, history, second_history):
+        assert '과제 01 · come3105 실습'.encode() in fragment
+        assert b' KST</time>' in fragment
+        assert '과제 02 · come3105 실습'.encode() not in fragment
     for name, content in [('form', body), ('result', result_body), ('history', history), ('submissions', listing)]:
         (tmp_path / ('connected-rubric-' + name + '.html')).write_bytes(content)
 
@@ -145,7 +174,10 @@ def test_double_click_idempotency_and_changed_retry_conflict(connected):
     assert all(response[0] == 303 for response in responses)
     assert len({response[1]['Location'] for response in responses}) == 1
     fields['review_0_level'] = 'met'
-    assert post(c, path, headers, body, **fields)[0] == 409
+    status, _, conflict = post(c, path, headers, body, **fields)
+    assert status == 409
+    assert '같은 제출 다시 열기'.encode() in conflict
+    assert b'name="ticket"' not in conflict and b'Interface review &lt;script&gt;' in conflict
     with c['catalog'].store._connect() as db:
         assert db.execute('SELECT COUNT(*) FROM rubric_web_assessments').fetchone()[0] == 1
         assert db.execute('SELECT COUNT(*) FROM rubric_assessments').fetchone()[0] == 0
@@ -163,6 +195,8 @@ def test_invalid_review_preserves_input_without_saving(connected, change):
     status, _, error = post(c, path, headers, body, **fields)
     assert status == 400
     assert b'<textarea' in error
+    assert '20260001 · 제출 버전 1 · 최신 제출'.encode() in error
+    assert (b'name="ticket"' in error) == (change != 'ticket')
     with c['catalog'].store._connect() as db:
         assert db.execute('SELECT COUNT(*) FROM rubric_web_assessments').fetchone()[0] == 0
 
@@ -224,7 +258,11 @@ def test_expired_ticket_and_another_instructor_ticket_rejected(connected):
     owner_headers, owner_body = page(c, path, user='owner')
     assert post(c, path, owner_headers, owner_body, user='owner', **fields)[0] == 400
     fields['ticket'] = sign_browser_value(b'p'*32, 'rubric-web-assessment', {}, lifetime_seconds=1, now=1)
-    assert post(c, path, headers, body, **fields)[0] == 400
+    status, _, expired = post(c, path, headers, body, **fields)
+    assert status == 400 and b'name="ticket"' not in expired
+    assert f'href="{path}?from_page=1"'.encode() in expired and '같은 제출 다시 열기'.encode() in expired
+    assert b'Interface review &lt;script&gt;' in expired and b'readonly' in expired
+    assert all(f['action'] != path for f in Forms(expired.decode()).forms if 'action' in f)
     with c['catalog'].store._connect() as db:
         assert db.execute('SELECT COUNT(*) FROM rubric_web_assessments').fetchone()[0] == 0
 
@@ -243,3 +281,53 @@ def test_unreviewed_is_not_zero_and_new_version_needs_own_approval(connected):
     second['version'] = 2
     c['catalog'].store.register(second, 'fixture')
     assert request(c['web'], c['root'][:-1] + '2/submissions/' + c['sid'], authorization=basic())[0] == 400
+
+
+def test_submission_links_never_use_an_external_return_address(connected):
+    c = connected
+    approve(c)
+    path = c['root'] + '/submissions/' + c['sid']
+    _, body = page(c, path + '?from_page=2')
+    target = c['root'] + '/submissions/page/2'
+    assert f'href="{target}"'.encode() in body
+    history = unescape(re.search(r'href="([^"]+)">이 제출의 평가 이력</a>', body.decode())[1])
+    assert history.startswith(BASE + '/rubrics/history/' + c['sid'] + '?')
+    _, empty = page(c, history)
+    assert f'href="{target}"'.encode() in empty
+    _, forged = page(c, path + '?from_page=//example.invalid')
+    assert f'href="{c["root"]}/submissions"'.encode() in forged and b'example.invalid' not in forged
+    foreign = BASE.replace('come3105', 'come2201') + '/rubrics/history/' + c['sid']
+    assert request(c['web'], foreign, authorization=basic('owner'))[0] == 404
+
+
+def test_submission_versions_cover_page_boundaries_and_ties_without_opening_sources():
+    with closing(sqlite3.connect(':memory:')) as db:
+        db.row_factory = sqlite3.Row
+        db.executescript('''
+            CREATE TABLE platform_students (id INTEGER PRIMARY KEY, student_key TEXT);
+            CREATE TABLE bundle_assignment_releases (assignment_id TEXT PRIMARY KEY, course_key TEXT);
+            CREATE TABLE bundle_submission_requests (submission_id TEXT PRIMARY KEY, assignment_id TEXT,
+                student_id INTEGER, state TEXT, received_at TEXT, source_digest TEXT);
+            INSERT INTO platform_students VALUES (1,'student1'), (2,'student2');
+            INSERT INTO bundle_assignment_releases VALUES ('alpha', 'c1'), ('beta', 'c2');
+        ''')
+        db.executemany('INSERT INTO bundle_submission_requests VALUES (?,?,?,?,?,?)', [
+            (f'bsub_{n}', 'alpha' if n < 55 else 'beta', 2 if n == 54 else 1,
+             'rejected' if n == 53 else 'queued', '2030-05-03T09:17:15Z', 'private')
+            for n in range(1, 56)])
+        source = SubmissionEvidenceSource(SimpleNamespace(_connection=lambda: nullcontext(db)), None)
+        queries = []
+        db.set_trace_callback(queries.append)
+        first = source.list_submissions('c1', 'alpha')
+        second = source.list_submissions('c1', 'alpha', page=2)
+        assert len(queries) == 2 and len(first) == 51 and len(second) == 4
+        assert first[-1] == second[0] and second[0]['version'] == 4
+        assert first[0]['student_key'] == 'student2' and first[0]['version'] == 1 and first[0]['latest']
+        assert first[1]['version'] == 53 and first[1]['latest'] and not first[1]['eligible']
+        assert first[2]['version'] == 52 and not first[2]['latest'] and first[2]['eligible']
+        assert 'source_digest' not in first[0]
+        assert source.submission_context('c1', 'bsub_4') == second[0] | {'source_digest': 'private'}
+        assert source.submission_context('c1', 'bsub_55') is None
+        assert not source.list_submissions('c2', 'alpha')
+        with pytest.raises(ValueError, match='접수가 거절'):
+            source.snapshot('c1', 'bsub_53', {'assignment_id': 'alpha'})

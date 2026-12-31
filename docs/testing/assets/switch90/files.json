@@ -1,0 +1,82 @@
+[
+  {
+    "backend": "macos",
+    "cpu": "arm64",
+    "installed_server_tested": false,
+    "network_blocked": true,
+    "outcomes": {
+      "busy": 4,
+      "installed": 8,
+      "review": 4
+    },
+    "passed": true,
+    "production_approved": false,
+    "python": "3.12.7",
+    "release": "R10.49.63",
+    "source_files": {
+      "google-62": 447,
+      "google-63": 447,
+      "standard-62": 447,
+      "standard-63": 447
+    },
+    "synthetic_installation": true,
+    "system": "Darwin",
+    "verifier_sha256": "8b1c8dfc04a6a5055178a68b4da3316e8973f74bd09da1f3090fdb64429d899a"
+  },
+  {
+    "backend": "arm64",
+    "cpu": "aarch64",
+    "host_mounts": false,
+    "installed_server_tested": false,
+    "network_blocked": true,
+    "outcomes": {
+      "busy": 4,
+      "installed": 8,
+      "review": 4
+    },
+    "passed": true,
+    "prep_image_removed": true,
+    "private_key_in_guest": false,
+    "production_approved": false,
+    "python": "3.12.3",
+    "release": "R10.49.63",
+    "source_files": {
+      "google-62": 447,
+      "google-63": 447,
+      "standard-62": 447,
+      "standard-63": 447
+    },
+    "synthetic_installation": true,
+    "system": "Linux",
+    "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2",
+    "verifier_sha256": "8b1c8dfc04a6a5055178a68b4da3316e8973f74bd09da1f3090fdb64429d899a"
+  },
+  {
+    "backend": "amd64",
+    "cpu": "x86_64",
+    "host_mounts": false,
+    "installed_server_tested": false,
+    "network_blocked": true,
+    "outcomes": {
+      "busy": 4,
+      "installed": 8,
+      "review": 4
+    },
+    "passed": true,
+    "prep_image_removed": true,
+    "private_key_in_guest": false,
+    "production_approved": false,
+    "python": "3.12.3",
+    "release": "R10.49.63",
+    "source_files": {
+      "google-62": 447,
+      "google-63": 447,
+      "standard-62": 447,
+      "standard-63": 447
+    },
+    "synthetic_installation": true,
+    "system": "Linux",
+    "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2",
+    "verifier_sha256": "8b1c8dfc04a6a5055178a68b4da3316e8973f74bd09da1f3090fdb64429d899a"
+  }
+]

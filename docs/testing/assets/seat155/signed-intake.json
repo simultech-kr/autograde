@@ -1,0 +1,15 @@
+{
+  "modules": [
+    "first_class_intake",
+    "first_class_receiving",
+    "guided_delivery",
+    "board_guided_delivery",
+    "seat_guided_delivery",
+    "installed_check",
+    "operations_identity"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 308
+}

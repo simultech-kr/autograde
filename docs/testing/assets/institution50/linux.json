@@ -1,0 +1,18 @@
+{
+  "arch": "aarch64",
+  "changed_zip_rejected": true,
+  "cli_sha256": "e300d7cc4993f09106c760395fa894eb11775baadf6740e72b4cddfcf885dc8b",
+  "copied_files": 7,
+  "ephemeral_key": true,
+  "existing_output_rejected": true,
+  "manifest_sha256": "f9e671f5cacee5bd5f2abcf774f8d330aabca5710e605e708859b5798bdc82e6",
+  "network": false,
+  "packages": {
+    "openssh-client": "1:9.6p1-3ubuntu13.20",
+    "python3.12": "3.12.3-1ubuntu0.19"
+  },
+  "production_approved": false,
+  "python": "3.12.3",
+  "signature_verified": true,
+  "ubuntu": "24.04"
+}

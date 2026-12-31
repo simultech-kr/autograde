@@ -1,0 +1,125 @@
+{
+  "edition": "standard",
+  "sha256": "a65dbb2788468fb78811b375bf00e1186d216efe6194dc683e0cce5418e42237",
+  "FIRST_DAY_METRICS": {
+    "students": 40,
+    "shared_ip": true,
+    "signup": 40,
+    "activation": 40,
+    "concurrent_waves": 2,
+    "student_429_retries": 0,
+    "seconds": 2.914
+  },
+  "WEB_RESTORE_METRICS": {
+    "verified_latest": 40,
+    "stale_denied": 1,
+    "other_student_denied": 1,
+    "restore_seconds": {
+      "p95": 0.375,
+      "max": 0.388
+    }
+  },
+  "WEB_GUIDANCE_METRICS": {
+    "messages": 40,
+    "acknowledged": 40,
+    "retained": 40,
+    "other_student_denied": 1,
+    "stale_denied": 1,
+    "replay_verified": 1
+  },
+  "WEB_CLASS_METRICS": {
+    "students": 40,
+    "workers": 4,
+    "submissions": 80,
+    "replays": 16,
+    "improved": 20,
+    "regressed": 20,
+    "verified_exports": 2,
+    "portal_results": 80,
+    "previous_verified": 40,
+    "verified_logouts": 40,
+    "setup_seconds": {
+      "p95": 4.214,
+      "max": 4.458
+    },
+    "practice_downloads": 40,
+    "web_submissions": 80,
+    "ide_claims": 0,
+    "cross_student_denials": 1,
+    "practice_seconds": {
+      "p95": 0.366,
+      "max": 0.367
+    },
+    "first_visible_seconds": {
+      "p95": 18.958,
+      "max": 19.023
+    },
+    "final_visible_seconds": {
+      "p95": 19.04,
+      "max": 19.058
+    },
+    "first_receipt_seconds": {
+      "p95": 0.362,
+      "max": 0.543
+    },
+    "first_result_seconds": {
+      "p95": 18.379,
+      "max": 18.398
+    },
+    "final_receipt_seconds": {
+      "p95": 0.397,
+      "max": 0.445
+    },
+    "final_result_seconds": {
+      "p95": 18.367,
+      "max": 18.547
+    },
+    "retries": {
+      "web_429": 0,
+      "web_busy": 0
+    },
+    "retry_stages": {
+      "login": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "practice": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "first": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "final": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "export": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "logout": {
+        "web_429": 0,
+        "web_busy": 0
+      }
+    }
+  },
+  "RESULT_POLL_METRICS": {
+    "states": {
+      "running": 62,
+      "accepted": 256,
+      "published": 80
+    },
+    "requests": 398,
+    "read_seconds": {
+      "p95": 0.474,
+      "max": 0.594
+    },
+    "workers": 4,
+    "students": 40,
+    "running_seconds": 1,
+    "pending_seconds": 3,
+    "after_minute_seconds": 15
+  }
+}

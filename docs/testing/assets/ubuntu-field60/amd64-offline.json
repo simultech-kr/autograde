@@ -1,0 +1,153 @@
+{
+  "apt_network": true,
+  "architecture": "amd64",
+  "editions": {
+    "google": {
+      "account_history": true,
+      "account_tabs": 5,
+      "checked_files": 14196,
+      "edition": "google",
+      "enrollment_bundle_checked": true,
+      "faculty_seat": {
+        "expired": 401,
+        "faculty_routes": 2,
+        "idle_seconds": 1800,
+        "revoked": 401,
+        "student_separate": true,
+        "synthetic_clock": true,
+        "wrong_csrf": 403
+      },
+      "first_submission_actions": true,
+      "fit_assets": {
+        "compact_css": true,
+        "instructor_js": true,
+        "materials_visit": true,
+        "python_menu": true,
+        "routes": 3,
+        "student_breadcrumb": true
+      },
+      "inspect_sha256": "a0c46b74ca5e2fdf906a0dd454d0f9a5d55b0df76d2caf98bc2fefb5c4e681de",
+      "kit_sha256": "815ee6464d4bbdacbe0efe9d810ea9bfa466d693500fbfa74313c9ca966ed041",
+      "login_cookie_checked": true,
+      "machine": "x86_64",
+      "menu_css_checked": true,
+      "menu_grid": true,
+      "native_imports": true,
+      "node": "v26.15.1",
+      "npm_packages": 66,
+      "ok": true,
+      "operations_board": {
+        "administrator": 200,
+        "aggregate_metrics": 6,
+        "anonymous_links": false,
+        "student_tabs": 3,
+        "subscriber_scope": true,
+        "teacher": 403
+      },
+      "permission_slots_checked": true,
+      "pip_check": true,
+      "python": "3.12.3",
+      "qa_packages": 0,
+      "recovery": {
+        "installed_modules": 5,
+        "matched_report": true,
+        "rehearsal_page": true,
+        "rejected": "restore_would_revive_data",
+        "status_transitions": 3
+      },
+      "release": "R10.49.60",
+      "score_refresh": {
+        "installed_modules": 4,
+        "student_route": true,
+        "timer_cases": 72
+      },
+      "server_sha256": "7c275277bb39068fef8b779e92cfd42268683f5ca7cc2742d77756defa8843e6",
+      "shared_seat_route": true,
+      "source_files": 443,
+      "synthetic_attempts": 2,
+      "synthetic_latest_count": 1,
+      "token_sha256": "8284c140f11a088e6dfa188f89c822d0bdbcdbd5da1f60230a0d7c9d7a919b3c",
+      "ubuntu": "24.04",
+      "wasm_fallbacks": 0,
+      "web_runtime_sha256": "4b41a640aebf96fca6305f694f634f9363afc5166690c6806990d21bf54ba236",
+      "wheel_sha256": "57915cf5efa078cac098c0528c05c4bbea4bc438a245ed57eb8e1a823575fa36"
+    },
+    "standard": {
+      "account_history": true,
+      "account_tabs": 5,
+      "checked_files": 13828,
+      "edition": "standard",
+      "enrollment_bundle_checked": true,
+      "faculty_seat": {
+        "expired": 401,
+        "faculty_routes": 2,
+        "idle_seconds": 1800,
+        "revoked": 401,
+        "student_separate": true,
+        "synthetic_clock": true,
+        "wrong_csrf": 403
+      },
+      "first_submission_actions": true,
+      "fit_assets": {
+        "compact_css": true,
+        "instructor_js": true,
+        "materials_visit": true,
+        "python_menu": true,
+        "routes": 3,
+        "student_breadcrumb": true
+      },
+      "inspect_sha256": "57b015bb0dfbd22bddce86b0132c3573fbf203edb2f5db0e7d768d4c0836f1ef",
+      "kit_sha256": "51b5f77b3d915bc7354856b4e0bc287ed877172480237730370e02166a4fc7fe",
+      "login_cookie_checked": true,
+      "machine": "x86_64",
+      "menu_css_checked": true,
+      "menu_grid": true,
+      "native_imports": true,
+      "node": "v26.15.1",
+      "npm_packages": 66,
+      "ok": true,
+      "operations_board": {
+        "administrator": 200,
+        "aggregate_metrics": 6,
+        "anonymous_links": false,
+        "student_tabs": 3,
+        "subscriber_scope": true,
+        "teacher": 403
+      },
+      "permission_slots_checked": true,
+      "pip_check": true,
+      "python": "3.12.3",
+      "qa_packages": 0,
+      "recovery": {
+        "installed_modules": 5,
+        "matched_report": true,
+        "rehearsal_page": true,
+        "rejected": "restore_would_revive_data",
+        "status_transitions": 3
+      },
+      "release": "R10.49.60",
+      "score_refresh": {
+        "installed_modules": 4,
+        "student_route": true,
+        "timer_cases": 72
+      },
+      "server_sha256": "98caa14499818fdbb55bd24e2926bd1c3c0bee52abae633ac52838118f65e835",
+      "shared_seat_route": true,
+      "source_files": 443,
+      "synthetic_attempts": 2,
+      "synthetic_latest_count": 1,
+      "token_sha256": "8284c140f11a088e6dfa188f89c822d0bdbcdbd5da1f60230a0d7c9d7a919b3c",
+      "ubuntu": "24.04",
+      "wasm_fallbacks": 0,
+      "web_runtime_sha256": "8285e7d00f9ca3dd0c63ed2fc8fded9fb16ab41d5a95f52cabb5517056654672",
+      "wheel_sha256": "57915cf5efa078cac098c0528c05c4bbea4bc438a245ed57eb8e1a823575fa36"
+    }
+  },
+  "install_network": false,
+  "node_sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+  "ok": true,
+  "production_approved": false,
+  "release": "R10.49.60",
+  "started": false,
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2"
+}

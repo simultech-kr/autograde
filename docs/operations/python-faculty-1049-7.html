@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 시연 진행표 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--page:#f4f6fa;--surface:#fff;--ink:#152436;--sub:#46596e;--line:#d9e1ec;--accent:#1b509d;--soft:#e5efff;--done:#08715c;--fill:#d7f6e9}
+@media(prefers-color-scheme:dark){
+:root{--page:#10151c;--surface:#192333;--ink:#eef4ff;--sub:#becbdc;--line:#40516a;--accent:#9fc6ff;--soft:#243c60;--done:#8de9ca;--fill:#153e36}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1030px;margin:auto;padding:28px 26px 48px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:1px solid var(--line)}
+header b{letter-spacing:-.4px;font-size:19px}
+small,footer{font-size:14px;color:var(--sub)}
+h1{font-size:clamp(25px,4vw,34px);line-height:1.25;letter-spacing:-.04em;margin:25px 0 8px}
+p{margin:0;color:var(--sub)}
+fieldset{border:0;margin:22px 0 18px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-inline-size:0}
+legend{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+fieldset label,article,aside{border-radius:14px;border:1px solid var(--line);background:var(--surface);min-width:0}
+fieldset label{padding:15px 18px;display:flex;align-items:center;gap:13px;cursor:pointer}
+fieldset label:has(:checked){background:var(--soft);border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+fieldset small{display:block;margin-top:2px}
+input{width:20px;height:20px;flex:none;accent-color:var(--accent);margin:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+article{padding:14px 22px 18px;margin-bottom:10px}
+article:has(:checked){border-color:var(--done)}
+article:has(:checked) span{color:var(--done);background:var(--fill)}
+h2{font-size:18px;line-height:1.45;margin:0 0 5px}
+h2 label{display:flex;align-items:center;gap:11px;cursor:pointer;min-height:42px}
+h2 span{display:grid;place-items:center;background:var(--soft);color:var(--accent);font-size:14px;width:28px;height:28px;border-radius:50%;flex:none}
+h2 input{margin-left:auto}
+article p,details{margin-left:39px}
+summary,button{color:var(--accent);cursor:pointer;font:inherit;font-weight:600;font-size:14px}
+summary{padding:9px 0 0}
+details div{padding:10px 12px;margin-top:5px;background:var(--page);border-radius:6px;font-size:15px}
+code{font: .94em ui-monospace,monospace;color:var(--ink)}
+section:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 293px;gap:18px;align-items:start}
+aside{padding:21px;position:sticky;top:14px}
+aside p{font-size:15px}
+aside b{display:block;margin:18px 0 4px}
+aside b:first-child{margin-top:0}
+aside strong{color:var(--done)}
+.row{margin:14px 0 8px}
+button{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 13px;min-height:42px}
+output{font-weight:600;font-size:15px}
+progress{width:100%;display:block;height:9px;accent-color:var(--done);margin:0 0 16px}
+footer{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+@media(max-width:760px){
+main{padding:18px 16px}section:not([hidden]),fieldset{grid-template-columns:1fr;gap:9px}
+aside{position:static;grid-row:1}article,aside{padding:14px}article p,details{margin-left:0}
+h2{font-size:17px}fieldset label{padding:12px}summary{padding:12px 0 4px}}
+@media print{
+@page{size:A4;margin:13mm}
+:root{color-scheme:light;--ink:#111;--sub:#222;--accent:#124070;--done:#164d43;--surface:#fff;--page:#fff;--line:#ccc}
+body,aside p,details div,footer,small{font-size:10pt}main{padding:0}header{padding:0}
+h1{font-size:19pt;margin:10px 0 3px}h2{font-size:12pt;margin:0}h2 label{min-height:26px}
+button,progress,.row,fieldset label:not(:has(:checked)),summary{display:none}
+section:not([hidden]),fieldset{display:block;margin:8px 0}
+fieldset label{padding:7px 12px}aside,article{padding:7px 10px;break-inside:avoid;position:static;margin-bottom:6px}
+aside b{margin:5px 0 0}article p,details{margin-left:39px}details div{padding:0;margin:3px 0}
+footer{margin-top:8px;padding:6px 0}}
+</style>
+<main>
+<header><b>Autograde <small>　Python 실습</small></b><small>Mac 10.49.7 · 진행자용</small></header>
+<h1>교수자 시연 진행표</h1>
+<p>모의 수업에서 진행합니다. 첫 번째는 진행자가 보여 주고, 두 번째는 교수자가 직접 수행합니다.</p>
+<fieldset>
+<legend>진행 방식</legend>
+<label><input type="radio" name="mode" value="show" checked><span><b>수업 시연　70점 → 100점</b><small>제공된 덧셈 과제 ZIP으로 시작</small></span></label>
+<label><input type="radio" name="mode" value="observe"><span><b>교수자 실습　60점 → 100점</b><small>교수자가 직접 수정해 보관한 ZIP으로 시작</small></span></label>
+</fieldset>
+<div class="row"><output aria-live="polite">4단계 중 0단계 확인</output><button id="print">선택한 진행표 인쇄</button></div>
+<progress max="4" value="0" aria-label="진행률"></progress>
+<section id="show" aria-label="수업 시연">
+<div>
+<article><h2><label><span>1</span>예제는 맞는데 왜 감점될까요?<input type="checkbox"></label></h2>
+<p>교수자 ZIP을 풀고 Chrome에서 <code>START.html</code>을 엽니다. 덧셈 실습의 시작 코드 끝에 <code>print(abs(x + y))</code>를 추가하고 예제를 실행합니다.</p>
+<details><summary>추가 입력과 설명</summary><div>입력 <code>-4 1</code>에서 합은 −3입니다. 절댓값을 출력하면 3이 됩니다. 연습 결과는 성적에 기록되지 않습니다.</div></details></article>
+<article><h2><label><span>2</span>배점을 확인하고 공개하기<input type="checkbox"></label></h2>
+<p>과제 편집기에서 <code>instructor-only/Autograde-Instructor-Python.zip</code>을 열고 모의 채점에서 세 코드를 실행합니다. Mac 앱에서도 <b>과제 ZIP 가져오기</b>로 같은 파일을 선택합니다.</p>
+<details><summary>채점 결과와 공개 설정</summary><div>정답 100점, 예시 오답 70점, 시작 코드 0점입니다. 저장 전 확인 → 마감 없음 → 비공개 초안으로 가져오기 → 검증을 진행합니다. 학생 공개에서 브라우저 + IDE를 선택하고 연습 ZIP 공유, 웹 제출 성적 반영, 분반 공개를 확인합니다.</div></details></article>
+<article><h2><label><span>3</span>학생이 힌트를 읽고 다시 제출하기<input type="checkbox"></label></h2>
+<p>안내 창에서 <b>실습 01 · 정수 덧셈 → 학생 화면 열기</b>를 선택합니다. 첫 답안 <code>main.py</code>를 웹에서 제출하고 70점 결과의 힌트를 확인합니다.</p>
+<details><summary>재제출과 이전 점수 확인</summary><div>과제로 돌아가기 → 제출한 파일로 수정에서 출력문을 <code>print(x + y)</code>로 바꿔 제출합니다. 최신 100점, 이전 최고 70점, +30점을 확인합니다.</div></details></article>
+<article><h2><label><span>4</span>교수자가 제출 현황과 정산 확인하기<input type="checkbox"></label></h2>
+<p>분반 현황에서 제출 1명과 미제출 2명을 확인합니다. 최신 점수와 최고점이 다른 사례는 첫 화면의 정산 비교에서 확인합니다.</p>
+<details><summary>정산할 코드가 달라지는 예</summary><div>별도 자전거 대여료 과제는 60점 → 100점 → 60점입니다. 최신 제출 기준은 3차 코드, 최고점 기준은 2차 코드입니다. 필요한 자료를 저장한 뒤 시연 종료 → 종료하고 삭제를 선택합니다.</div></details></article>
+</div>
+<aside><b>시연 전 준비</b><p>실제 제출은 Apple Silicon Mac, macOS 15 이상, Chrome, 실행 중인 Docker Desktop과 여유 공간 2 GiB가 필요합니다. <code>mac</code> 폴더의 설치 ZIP을 풀고 Autograde Python Setup → 설치 시작 → 수업 시작을 선택하세요.</p>
+<b>앱이 열리지 않으면</b><p>현재 설치기는 내부 평가용입니다. 보안 설정을 유지하고 <strong>START.html의 실습, 모의 채점, 정산 비교</strong>를 사용하세요. 이때 공식 제출 화면은 예시 기록입니다.</p>
+<b>학생에게 전달할 파일</b><p>학생용 연습 ZIP만 공유하세요. 교수자 ZIP에는 정답과 비공개 테스트가 들어 있습니다.</p></aside>
+</section>
+<section id="observe" aria-label="교수자 실습" hidden>
+<div>
+<article><h2><label><span>1</span>지난 수업의 문제를 이어서 준비하기<input type="checkbox"></label></h2>
+<p><b>새 과제 출제 → 덧셈</b>에서 설명에 한 문장을 추가해 저장합니다. 미공개 초안에서 <b>ZIP 저장</b> 후 보관 완료를 확인합니다. 앱을 다시 열어 점검을 시작하고 그 ZIP을 가져옵니다. <b>편집·공개 전에 실제 결과 확인</b>을 누르세요.</p>
+<details><summary>새 수업에서 확인하는 순서</summary><div>시연 종료 후 새 수업에서 직접 해 보기 → 점검 시작 → 과제 ZIP 가져오기를 선택합니다. 저장한 ZIP을 한 번만 가져오고 비공개 초안 상태에서 확인합니다. 제목만 바꾸면 인식되지 않습니다. 기본 채점 기준은 유지하세요.</div></details></article>
+<article><h2><label><span>2</span>학생이 웹으로 풀고 제출할 수 있게 하기<input type="checkbox"></label></h2>
+<p>복원한 과제를 검증해 공개합니다. 브라우저 실습 설정에서 연습 ZIP 공유와 웹 제출 성적 반영을 모두 허용합니다. 안내 창에서 같은 문제를 선택해 학생 화면을 엽니다.</p>
+<details><summary>학생 화면이 열리지 않으면</summary><div>실습 과제가 기본 자전거 문제로 되어 있는지 확인하세요. 복원한 덧셈 문제의 권한이 2/2이고 공개 기간에 포함되어야 합니다.</div></details></article>
+<article><h2><label><span>3</span>감점 원인을 찾아 수정하기<input type="checkbox"></label></h2>
+<p>같은 모의 학생으로 실습 예시를 제출합니다. 교수자가 평가 항목에서 감점 원인을 찾고 코드를 고쳐 재제출하도록 합니다. 두 채점이 모두 끝나야 확인할 수 있습니다.</p>
+<details><summary>도움이 필요할 때만 보기</summary><div>예시의 <code>print(abs(x + y))</code>는 음수의 부호를 지웁니다. <code>print(x + y)</code>로 바꾸면 60점에서 100점으로 오릅니다. 이후 더 높은 점수로 확인 대상을 바꾸면 3·4단계 기록과 정산 파일을 갱신하세요.</div></details></article>
+<article><h2><label><span>4</span>성적표에 반영된 답안과 코드 비교하기<input type="checkbox"></label></h2>
+<p><b>학기 과제 정산 열기</b>에서 같은 기준으로 전체 학생의 CSV와 제출물 ZIP을 새로 받습니다. 개선된 점수와 해당 코드가 맞는지 비교하고 <b>점검 기록 저장 (JSON)</b>을 누릅니다.</p>
+<details><summary>점검 기록을 다시 보려면</summary><div>교수자 통합 ZIP을 푼 폴더에서 <code>authoring/workshop/lesson.html</code>을 열고 교수자 실습 점검 → JSON 파일 선택을 누릅니다. 미완료 단계와 도움을 준 구간을 확인하세요. 기록을 저장한 후 시연을 종료합니다.</div></details></article>
+</div>
+<aside><b>진행자가 기록할 내용</b><p>앱의 <strong>직접 해 보기</strong>에서 단계마다 실제 결과 확인을 누른 뒤 독립 수행, 도움 후 수행, 미완료 중 하나를 기록하세요.</p>
+<b>첫 단계에서 막히면</b><p>제공된 70점 과제 대신 교수자가 기본 덧셈 설명을 수정해 저장한 과제 ZIP을 사용하세요. 학기 ZIP은 별도 기능입니다.</p>
+<b>관찰 기준</b><p>힌트를 보여 주기 전에 교수자에게 다음 행동을 설명해 달라고 요청하세요. 안내를 제공했다면 도움 후 수행으로 표시합니다.</p></aside>
+</section>
+<footer>이 진행표는 현재 창에서만 체크됩니다. 실제 점검 기록은 Mac 앱에서 저장하세요.<button id="clear">선택한 진행표 초기화</button></footer>
+</main>
+<script>
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+function refresh(){
+  const id=mode();
+  for(const section of document.querySelectorAll('section')) section.hidden=section.id!==id;
+  const count=document.getElementById(id).querySelectorAll('input:checked').length;
+  document.querySelector('progress').value=count;
+  document.querySelector('output').textContent='4단계 중 '+count+'단계 확인';
+}
+document.addEventListener('change',refresh);
+document.querySelector('#clear').addEventListener('click',()=>{
+  for(const box of document.getElementById(mode()).querySelectorAll('input')) box.checked=false;
+  refresh();
+});
+const expanded=new Set();
+window.addEventListener('beforeprint',()=>{
+  for(const panel of document.querySelectorAll('section:not([hidden]) details:not([open])')){
+    expanded.add(panel);panel.open=true;
+  }
+});
+window.addEventListener('afterprint',()=>{for(const panel of expanded) panel.open=false;expanded.clear()});
+document.querySelector('#print').addEventListener('click',()=>window.print());
+window.addEventListener('pageshow',refresh);
+refresh();
+</script>
+</html>

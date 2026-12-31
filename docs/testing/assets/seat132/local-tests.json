@@ -1,0 +1,16 @@
+{
+  "earlier_fixture_cleanup": true,
+  "final_errors": 0,
+  "final_failed": 0,
+  "final_skipped": 0,
+  "final_summary_sha256": "850fd336818a80845754b7e1389363872aedda3664763413a52f99a085e46de5",
+  "first_run_skipped": [
+    "test_windows_for_restore_invalid_on_start",
+    "test_windows_restore_install_forwards_one_switch"
+  ],
+  "prior_and_focused_fixture_file_bytes": 115608722,
+  "prior_xml_sha256": "8483db7d1fe4e2ee0bd7772bfc530a2019c2d08fad284b6d40c795e547c5e741",
+  "release": "ac34029ae9c2",
+  "tests": 1043,
+  "verified_test_scratch_removed": true
+}

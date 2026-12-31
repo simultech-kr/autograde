@@ -1,0 +1,14 @@
+{
+  "loopback": true,
+  "passed": 209,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_gradebook_class_records.py": "95ca32fb53bd43a75777569734722f06577284c6d56c3c7932f6109112c8df86",
+    "tests/unit/test_gradebook_ubuntu.py": "b68f196021decbe2f5e446b68ef3e7514d0d34b9d9f9f375ec3915268c41cd00",
+    "tests/unit/test_readiness_class.py": "a1298d664da3d2f3047439d4650c4a7c42e82d887b80b170084ae933be60a199",
+    "tests/unit/test_readiness_serial.py": "0be5e6597141e1495956451b6b11637165ed828b5329d52257c6e4895ba934f9",
+    "tests/unit/test_readiness_ubuntu.py": "ad25691875ff8fcab9fabc9a8a90e65e5226e904d28f397c1ffda22f9ebe68b0"
+  }
+}

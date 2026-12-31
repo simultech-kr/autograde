@@ -1,0 +1,103 @@
+{
+  "checks": 38,
+  "chrome": "159.0.8154.113",
+  "clipboard": "simulated success and denial",
+  "external_requests": 0,
+  "javascript": [
+    true,
+    false
+  ],
+  "keyboard": true,
+  "other_cases": [
+    [
+      1280,
+      "light",
+      true
+    ],
+    [
+      320,
+      "dark",
+      false
+    ]
+  ],
+  "production_approved": false,
+  "profiles": [
+    {
+      "checks": 2,
+      "profile": "standard/macos-arm64",
+      "review_rows": 33,
+      "start_sha256": "b8f85b40e42458ebc854cee51a2475ec97e9cece60ac046d197e6e897cad69e3",
+      "viewports": [
+        320,
+        1280
+      ],
+      "zip_sha256": "ee943c7212a66714e7156f215a8110ead8c7425c5fbaafa1aadf7ff4c6fec45d"
+    },
+    {
+      "checks": 2,
+      "profile": "standard/ubuntu-amd64",
+      "review_rows": 33,
+      "start_sha256": "d76861476a5ff3e5330cd79edb5cc84156f8fa6c6ddf6b9be134981ec421d2b7",
+      "viewports": [
+        320,
+        1280
+      ],
+      "zip_sha256": "6964b51362f9ebf4c13f22379a6d8e7cdebec6c6ccde5fa1769fbe5d8b25a73a"
+    },
+    {
+      "checks": 2,
+      "profile": "standard/ubuntu-arm64",
+      "review_rows": 34,
+      "start_sha256": "d80488d10988b61a07131189d82f0210c54d8273a18f72f81f7325cbc672d756",
+      "viewports": [
+        320,
+        1280
+      ],
+      "zip_sha256": "3e835bfcc43b17d9ee86cb21631581f9e7ac886deb94f26466b89eb9b782c0a9"
+    },
+    {
+      "checks": 2,
+      "profile": "google/macos-arm64",
+      "review_rows": 34,
+      "start_sha256": "8a8141ceca8b0a59c294ea4477010129371584912c53d686f51640e59bdbd3ef",
+      "viewports": [
+        320,
+        1280
+      ],
+      "zip_sha256": "7b1e0abeb602687d1b5cd8930fdf5a8875c16f4ea79cb4285896775a0a2fd934"
+    },
+    {
+      "checks": 2,
+      "profile": "google/ubuntu-amd64",
+      "review_rows": 34,
+      "start_sha256": "da35018ec578652bf2afb4f4beb8eefa9a28c48e3ef5bedc376916d73151191c",
+      "viewports": [
+        320,
+        1280
+      ],
+      "zip_sha256": "49b21848b447b982407b0e8969702c6455a62d192235eb87a61cacbcda811f06"
+    },
+    {
+      "checks": 28,
+      "profile": "google/ubuntu-arm64",
+      "review_rows": 35,
+      "start_sha256": "8bf0a9165d231ce162faa21128ead4fbeca22028a2c8cee845ddf08f8127b5fc",
+      "viewports": [
+        320,
+        375,
+        670,
+        671,
+        940,
+        941,
+        1280
+      ],
+      "zip_sha256": "35b22d1441619ec89c239f3a409eea7097bf8b0f2f45dff34fa91153b3c9019b"
+    }
+  ],
+  "release": "R10.49.51",
+  "sample": "google/ubuntu-arm64",
+  "themes": [
+    "light",
+    "dark"
+  ]
+}

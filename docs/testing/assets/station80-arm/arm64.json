@@ -1,0 +1,20 @@
+{
+  "external_google_account_tested": false,
+  "guest_log_sha256": "75456d456102de965a6abbdbb5f4b00455a1f83b0f494c527f0f46397b3bf0e4",
+  "inputs_sha256": "c37a03cbb4b12abcb187013d198d56cf9b113adf35f8ee7cbe92beab4b03335d",
+  "passed": true,
+  "physical_hardware_verified": false,
+  "production_approved": false,
+  "program_sha256": "820656c07a72f8ccf15beee07c43fa3c6361298a81d1a20867899439f73efea2",
+  "receipts": {
+    "google": "cbaac09d312f7c8378b980df970c04c2385a52d555f9fb949724306e02dd1c89",
+    "google-load": "1a73fe36d70e3acd2033ff594b525a4cf1e9ac0c3c3d1479cbc647feda2e36ba",
+    "standard": "421b9ca18818a5d88b3a4cf7b9dd92201a558beb9f6d9bbe1956e23f2cef94ea",
+    "standard-load": "f80148355e938a7336ea70898ea6bd5f934c0e263bb4cf71fbca0d8da0b1d38c"
+  },
+  "release": "R10.49.62",
+  "report_disk_sha256": "80e5e92a7a9137c321544c33abb63385277b4dbd03eab89df04d07d12e216947",
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "virtual_machine": true
+}

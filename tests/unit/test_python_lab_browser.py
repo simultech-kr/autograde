@@ -25,6 +25,7 @@ def course_shell():
     script = js.read_text(encoding="utf-8").encode()
     original = json.dumps([{"title": f"original-{i}"} for i in range(9)]).encode()
     return (b'<!DOCTYPE html><meta content="script-src \'' + _pin(script) + b'\'">' +
+            b'<textarea id="source" spellcheck="false"></textarea><button class="solid" id="run"></button>' +
             lab._PREFIX + b'[{"title":"standard"}]' + lab._SUFFIX +
             b'"worker code","notices":' + original + b',"version":"3.12.7"}</script><script>' + script + b'</script>')
 
@@ -160,6 +161,11 @@ def test_download_directions_distinguish_local_practice_web_permission_and_ide(r
     _check_runtime(original, current)
     assert "공식 제출과 성적 확인은 수업 IDE" in old
     assert "수업 IDE에서 공식 제출" not in new and "공식 제출과 성적 확인은 수업 IDE" not in new
+    assert 'window.addEventListener("beforeunload"' not in old
+    assert 'window.addEventListener("pagehide",reset)' in new
+    assert 'localStorage' not in new and 'sessionStorage' not in new
+    for _, guard in lab._DRAFT_SAFEGUARDS:
+        assert new.count(guard) == 1
     for text in ("아직 제출되지 않았습니다", "웹에서 공식 제출", "웹에서 다시 제출", "이 코드로 공식 제출",
                  "IDE로 제출하는 수업", "접수번호", "내 점수"):
         assert text in new
@@ -199,15 +205,45 @@ def test_course_zip_rejects_missing_or_already_supplemented_notices(runtime, rep
         lab._render_zip(page, {}, course=True)
 
 
-def test_course_guide_rejects_changed_script_or_missing_or_duplicate_marker(runtime):
+def test_course_zip_keeps_input_and_run_disabled_until_initial_reset(runtime):
+    _, _, page = runtime
+    # Teacher text can contain either literal marker without affecting the shell.
+    lesson = {"task": '<textarea id="source" ' + '<button class="solid" id="run">\nreset();\n})();'}
+    with ZipFile(io.BytesIO(lab._render_zip(page, lesson, course=True))) as archive:
+        html = archive.read(lab.PAGE)
+    head, data = html.split(lab._PREFIX)
+    assert b'<textarea id="source" disabled placeholder="' in head
+    assert b'<button class="solid" id="run" disabled>' in head
+    assert json.loads(data.split(lab._SUFFIX)[0]) == [lesson]
+    script = data.split(b"<script>")[1].removesuffix(b"</script>")
+    assert head.count(_pin(script)) == 1
+    assert script.rstrip().endswith(b'\nreset();\nsource.removeAttribute("placeholder");\n'
+                                    b'source.disabled = false;\n$("run").disabled = false;\n})();')
+    assert script.count(b"source.disabled = false;") == 1
+    assert script.count(b'$("run").disabled = false;') == 1
+
+
+@pytest.mark.parametrize("control", [b'<textarea id="source" ', b'<button class="solid" id="run">'])
+def test_course_zip_requires_exactly_one_initial_editor_and_run_button(runtime, control):
+    _, _, page = runtime
+    for bad in (b"", control * 2):
+        with pytest.raises(lab.LabUnavailable):
+            lab._render_zip(page.replace(control, bad), {}, course=True)
+
+
+@pytest.mark.parametrize("old", [lab._INDEPENDENT_EXAMPLES[0], *(k for k, _ in lab._DRAFT_SAFEGUARDS),
+                                 "\nreset();\n})();"])
+def test_course_guide_rejects_changed_script_or_missing_or_duplicate_marker(runtime, old):
     _, _, page = runtime
     with pytest.raises(lab.LabUnavailable):
         lab._render_zip(page.replace(b"sha256-", b"broken-"), {}, course=True)
-    marker = lab._COURSE_GUIDANCE[0][0].encode()
+    marker = old.encode()
+    head = page.partition(lab._PREFIX)[0]
+    original = page.partition(b"<script>")[2].removesuffix(b"</script>")
     for bad in (b"", marker * 2):
-        script = page.partition(b"<script>")[2].removesuffix(b"</script>").replace(marker, bad)
+        script = original.replace(marker, bad)
         with pytest.raises(lab.LabUnavailable):
-            lab._course_guide(_pin(script), script)
+            lab._course_guide(head.replace(_pin(original), _pin(script)), script)
 
 
 @pytest.mark.parametrize("action", ["hide", "amend", "logout"])

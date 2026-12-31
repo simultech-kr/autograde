@@ -86,6 +86,9 @@ for (const policy of ['standard', 'restricted']) test(`${policy} learner setting
     ? JSON.stringify({ ...restrictedSettings, 'editor.fontSize': 20 })
     : '// Keep student JSONC comments\n{"editor.fontSize": 20,}\n';
   fs.writeFileSync(temporary, edited, { mode: 0o644 });
+  // Model an actual 0644 replacement inside the private fixture even if the
+  // test runner is using a stricter creation mask, e.g. a lab account's 077.
+  if (process.platform !== 'win32') fs.chmodSync(temporary, 0o644);
   fs.renameSync(temporary, settings);
   assert.deepEqual(prepare(f, 'test-a', policy), a);
   assert.doesNotThrow(() => verifyRestrictedLaunch(a, f.source, f.approved));

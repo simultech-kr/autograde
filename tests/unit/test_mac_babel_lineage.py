@@ -39,7 +39,8 @@ def test_receipt_and_upstream_inputs_are_pinned_before_use(tmp_path, monkeypatch
         collector._plan({"task": b"unreviewed"})
 
 
-SUPPLEMENT_NAMES = {"10.46.1": "V1046_1", "10.47.0": "V1047", "10.48.0": "V1048", "10.48.1": "V1048_1"}
+SUPPLEMENT_NAMES = {"10.46.1": "V1046_1", "10.47.0": "V1047",
+                    "10.48.0": "V1048", "10.48.1": "V1048_1", "10.49.0": "V1049", "10.49.2": "V1049_2"}
 
 
 @pytest.fixture(params=list(SUPPLEMENT_NAMES))
@@ -99,7 +100,7 @@ def test_parent_is_versioned_without_inventing_a_bundle_version(inputs):
 def test_another_release_cannot_substitute_its_catalog_or_parent(inputs, defect, monkeypatch):
     web, catalog, _ = inputs
     other = {"10.46.1": "10.47.0", "10.47.0": "10.46.1",
-             "10.48.0": "10.48.1", "10.48.1": "10.48.0"}[catalog["release"]]
+             "10.48.0": "10.48.1", "10.48.1": "10.48.0", "10.49.0": "10.48.1", "10.49.2": "10.49.0"}[catalog["release"]]
     if defect == "version":
         catalog["release"] = other
     else:

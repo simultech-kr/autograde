@@ -1,0 +1,10 @@
+{
+  "check": "check_student_navigation_return",
+  "passed": true,
+  "production_approved": false,
+  "scratch_bytes": 753343,
+  "scratch_removed": true,
+  "screenshots": 10,
+  "status": "PASS target 1280 light\nPASS assignment 1280 light\nPASS home 1280 light\nPASS materials 1280 light\nPASS target 375 dark\nPASS assignment 375 dark\nPASS home 375 dark\nPASS materials 375 dark",
+  "synthetic": true
+}

@@ -1,0 +1,100 @@
+{
+  "browser_tested": false,
+  "detached_restore": false,
+  "edition": "standard",
+  "field_acceptance": false,
+  "graphical_ide_tested": false,
+  "guest_log_sha256": "6d05c52efa6c75c7ee4169fba02686377487159f6c6ef32269519a6b37687240",
+  "observed": {
+    "cpu": "arm64",
+    "docker": "29.1.3",
+    "docker_group": false,
+    "edition": "standard",
+    "engine_clean_stops": 2,
+    "engine_image_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+    "engine_starts": 2,
+    "engine_status": [
+      "unavailable",
+      "needs_grader",
+      "installed",
+      "ready",
+      "passed",
+      "unavailable",
+      "needs_grader",
+      "installed",
+      "ready",
+      "passed",
+      "unavailable"
+    ],
+    "existing_scores_after_restart": [
+      100,
+      60
+    ],
+    "history_source_hashes_verified": 3,
+    "inputs": {
+      "Autograde-Classroom-R10.49.62-standard-ubuntu-arm64.zip": "4ea00aac7a791d70898020cf25368607ba4444f3c439cc371b8a9cc845c86da8",
+      "Autograde-Engine-R10.49.62.pyz": "89c9d55fd72bb43017c3a278aa3bab45941cc315010fd3ba26f4878dd86f2540",
+      "autograde-grader.service": "8944c7ced5db92421f1bcccb886af794fc700f1d5734a6fc2767dbc006f28f2f",
+      "daemon.json": "52b3a0ebab6c156f158b7da5cda86120add85c9430ce65b18f4aebf12116ce83"
+    },
+    "logout_verified": true,
+    "managed_case_events_on_both_engines": true,
+    "mfa": true,
+    "mount_bytes": 1610612736,
+    "network_interfaces": [
+      "lo"
+    ],
+    "node": "v26.15.1",
+    "operator_uid": 1000,
+    "orphan_containers": 0,
+    "pid1": "systemd",
+    "portal_clean_stops": 2,
+    "portal_starts": 2,
+    "previous_best": [
+      60,
+      100
+    ],
+    "private_mount": true,
+    "qa_sha256": "4954f40af5eb5f5012d38a9934002f7f33292a5ad1083cdca138c26927c49238",
+    "release": "R10.49.62",
+    "residual_mounts": 0,
+    "scores": [
+      60,
+      100,
+      60
+    ],
+    "setup_installations": 1,
+    "sqlite_same_inode_and_digest_during_engine_restart": true,
+    "statuses_per_start": [
+      "stopped",
+      "https",
+      "ready"
+    ],
+    "student_claims": 2,
+    "systemd": 255,
+    "ubuntu": "24.04"
+  },
+  "passed": true,
+  "performance_measured": false,
+  "physical_hardware_verified": false,
+  "production_approved": false,
+  "qa_manifest_sha256": "88d9ecac387c6722f7e67ccd78c5c740c3bf37e8cf4917b4eec2e3156fdd7a0b",
+  "release": "R10.49.62",
+  "report_disk_sha256": "02f9a50214b70b113c4000f8846076f39ce5acb838bb2af1438748cfcda9f84e",
+  "scratch_removed": true,
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "temporary_file_bytes": 17586051931,
+  "virtual_machine": true,
+  "vm_scripts": {
+    "ag-init": "7da71fbc2b093d42e74d6e758ff5f8e2608bcdf02bcba43b349cc3a9c137cb53",
+    "ag-trial": "63da3aabee0e0a3e629fe528a6a295884707988287b5adac6cab385a68e2669a",
+    "assemble": "f5ac44d94c85298ac907d442136677137622bbbde5a2dbc848bc8add820393cf",
+    "boot.swift": "a2d0569b814ea59db115b7fd3da31e7eaf3244e9538458cf35a9afadf97f439a",
+    "engine-portal83.py": "385e675e0ea8b4fe822cdc632dd135f0dc3ac925ba6da85f3ce53503a1f5a8f9",
+    "engine-unit83.py": "a3ca80b8f404cf40d4d4210eeb92cf5e23251a9d6086b45b0bf357bb6c9a173a",
+    "engine-unit83.service": "806eb9b40f487a087e0ade390bec8d31ba56cf14a59d2e1144808272efd6b052",
+    "engine-unit83.target": "b8d9c64ee9e70902223f0c70fab044c398cb59eefacec67a3a1e109a3279e539",
+    "prepare.sh": "4c887576d7165e9ff43234983ad30567d306e1c7c774a81c8392b5c12f763bd4"
+  }
+}

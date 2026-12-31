@@ -1,0 +1,12 @@
+{
+  "revision": "R10.49.62",
+  "extension": "0.5.38",
+  "files": 22,
+  "sha256": {
+    "Autograde-Windows-Check-0.5.38.zip": "e1bbe33050140e852d5e7ac3288fd5a2093f0c4e8d6911d58ff12e55c04ddc3b",
+    "RESULTS.html": "50f34e463e59d0064035d12427e1f39234008199c1313e74b2cf57f5c758ef5a",
+    "README.md": "6eef3159d9d4fbbb03eac0d4b9234f861df33362573b52c2c4f9d6a8937f8557"
+  },
+  "kit_verified": true,
+  "production_approved": false
+}

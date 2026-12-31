@@ -1,0 +1,31 @@
+{
+  "arch": "amd64",
+  "archive_sha256": "401d13bad90a2133b6280c508abf3a70ea8b0c6099cf54f9adc0c3dc8771ae04",
+  "hardlink": [
+    "archive",
+    "node",
+    "npm",
+    "docker"
+  ],
+  "host_docker_socket": false,
+  "isolated_container": true,
+  "network": "none",
+  "one_byte_changed": [
+    "archive",
+    "node",
+    "npm",
+    "docker"
+  ],
+  "original": [
+    "node",
+    "npm",
+    "docker",
+    "port_18082"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "release": "ac34029ae9c2",
+  "temporary_container_removed": true,
+  "tool_sha256": "9ee6f61d6ed760702ae86d50d9a4be6023174b70cdb87dd1ea54f0efda23f9ed",
+  "ubuntu": "24.04"
+}

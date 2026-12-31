@@ -1,0 +1,11 @@
+{
+  "scratch_removed": true,
+  "prior_inputs": "1338e42fcefaac230e1fa4f248f5b2b21cc8e3ce7e53c18cf8fc2a9aeb11d7ac",
+  "replacement_inputs": "dadf82c4473de630ff36c67aadfe258992be2b27239538ffc2fd482af118bb55",
+  "changed": [
+    "examples/python-workshop/build_kit.py"
+  ],
+  "reason": "missing_wheel_allowlist_maintenance_js",
+  "bytes": 13587511,
+  "files": 505
+}

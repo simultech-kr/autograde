@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-+uq0+TV57H6JaJdg7fbTycpJo8t1wvx+08bL9aghPTk='; script-src 'sha256-Wm2FGvxWntQOl1JnqbbvMB4/XGNMcwo4RtgEndiuGq0='">
+<title>공용 좌석 교대 점검 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--page:#f5f7fb;--panel:white;--ink:#132844;--body:#415771;--line:#d7e0eb;--accent:#154ec4;--wash:#edf3ff;--green:#087353;--ok:#e4f7ef;--red:#ae2626;--warn:#fff1ee}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0d1726;--panel:#152339;--ink:#f1f6ff;--body:#bfd0e5;--line:#364964;--accent:#a3c4ff;--wash:#1d365c;--green:#85eac3;--ok:#104336;--red:#ffa89d;--warn:#4a242a}}
+html{scroll-padding-top:4.5rem}
+body{margin:0;color:var(--ink);background:var(--page);font:1rem/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,fieldset,legend{margin:0;padding:0}
+h1,h2,h3{line-height:1.32;letter-spacing:-.04em}
+h1{font-size:clamp(1.65rem,4vw,2.25rem);margin:.45rem 0}
+h2{font-size:1.2rem}
+p{color:var(--body)}
+.wrap{width:min(92%,74rem);margin-inline:auto}
+header{background:var(--ink);color:var(--panel)}
+header .wrap, .actions, .line{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+header .wrap{padding:.82rem 0;font-size:.86rem}
+header b{display:inline-flex;align-items:center;gap:.6rem;font-size:1.1rem;letter-spacing:-.035em}
+svg{width:1.5rem;height:1.5rem}
+nav{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:2}
+nav .wrap{display:flex;gap:1.8rem}
+a{color:var(--body);text-decoration:none;display:block;padding:1rem 0 .82rem;border-bottom:3px solid transparent;font-size:.95rem;font-weight:650}
+a[aria-current],a:hover{color:var(--accent);border-bottom-color:currentColor}
+a span,.kicker,section h2 span{color:var(--accent);font-size:.83rem;font-weight:700;margin-right:.52rem;letter-spacing:.02em}
+main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,19.5rem);gap:1.5rem 2rem;padding:2rem 0}
+.title{grid-column:1/2}
+aside{grid-column:2;grid-row:1/3;position:sticky;top:5rem;align-self:start}
+section,article,dialog{border:1px solid var(--line);background:var(--panel);border-radius:.7rem}
+section+section{margin-top:1.3rem}
+section h2{padding:1rem 1.35rem;border-bottom:1px solid var(--line)}
+fieldset{min-width:0;border:0;padding:1.25rem 0;margin:0 1.35rem}
+fieldset+fieldset{border-top:1px solid var(--line)}
+legend{float:left;width:100%;font-weight:700;font-size:1.06rem}
+legend+div{clear:both;display:flex;align-items:center;gap:1.5rem;padding-top:.3rem}
+fieldset p{font-size:.95rem;flex:1}
+.choice{display:flex;align-items:center;flex-shrink:0;gap:.36rem}
+label{position:relative}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+label span,button{display:flex;justify-content:center;align-items:center;border:1px solid var(--line);border-radius:.45rem;font-size:.9rem;min-height:44px;font-weight:620;padding:.52rem .72rem;color:var(--body);background:var(--panel)}
+button{cursor:pointer;font-family:inherit}
+label:hover span,button:hover:not(:disabled){border-color:var(--accent);background:var(--wash)}
+:focus-visible,input:focus-visible+span{outline:3px solid var(--accent);outline-offset:3px}
+input:checked+span,#verdict{background:var(--wash);border-color:var(--accent);color:var(--accent)}
+input[value=pass]:checked+span,[data-state=pass] #verdict{background:var(--ok);border-color:var(--green);color:var(--green)}
+input[value=fail]:checked+span,[data-state=fail] #verdict,.reason{background:var(--warn);border-color:var(--red);color:var(--red)}
+input:checked+span:before{content:"✓";margin-right:.18rem}
+label span{min-width:5.1rem}
+.reason{margin-top:.85rem;padding:.65rem .8rem;border-left:3px solid;font-weight:570}
+code{background:var(--page);border:1px solid var(--line);border-radius:.24rem;font:.86rem/1.6 ui-monospace,monospace;padding:.06rem .24rem;color:var(--ink)}
+article,dialog{padding:1.3rem;color:var(--ink)}
+#verdict{display:inline-block;border-radius:2rem;padding:.22rem .64rem;font-size:.84rem}
+#count{font-weight:680;font-size:1.05rem}
+progress{display:block;width:100%;height:.68rem;accent-color:var(--green);margin:.8rem 0}
+#detail{font-size:.95rem;min-height:3em}
+#next,#confirmReset{color:var(--panel);background:var(--accent);border-color:var(--accent)}
+#next{width:100%;margin:.8rem 0}
+#next:hover:not(:disabled),#confirmReset:hover{color:var(--accent)}
+button:disabled{opacity:.65;cursor:default}
+.actions button{flex:1}
+#fileStatus{font-size:.87rem;margin:.6rem 0;color:var(--green)}
+#fileStatus:empty{display:none}
+#fileStatus[data-error]{color:var(--red)}
+#load{display:block;width:100%;margin-top:.6rem}
+#loadDialog .actions button{padding-inline:.35rem}
+.return{display:none}
+article .note{font-size:.87rem;margin-top:.9rem}
+#reset{background:none;border:none;margin:.35rem auto 0;text-decoration:underline;text-underline-offset:.2rem}
+dialog{width:min(90%,25rem)}
+dialog::backdrop{background:#06142588}
+dialog p{margin:.8rem 0 1.15rem}
+footer{font-size:.88rem;color:var(--body);padding:0 0 2rem}
+@media(max-width:69rem){legend+div{display:block}.choice{margin-top:.8rem}}
+@media(max-width:51rem),(max-height:38rem){main.wrap{display:flex;flex-direction:column;gap:1.1rem;padding:1.25rem 0}aside{position:static;width:100%}article{padding:1rem}#detail{min-height:0}.choice label{flex:1}label span{padding:.4rem .2rem;min-width:0}nav .wrap{justify-content:space-between;gap:.2rem}a span{display:none}section h2{padding:1rem}fieldset{margin:0 1rem}header .wrap{font-size:.77rem}}
+@media(max-width:51rem){.return{display:block;text-align:center;background:var(--wash);color:var(--accent);padding:.8rem;border-radius:.4rem;margin-top:1rem}article{scroll-margin-top:.25rem}}
+@media print{
+:root{color-scheme:light;--page:white;--panel:white;--ink:#14243a;--body:#24364b;--accent:#133d86;--line:#becada;--green:#075835;--red:#92212a}
+header{background:white;color:black}
+nav,button,.actions,dialog,progress,.note,.return,#fileStatus{display:none!important}
+body{background:white;color:black;font-size:10pt}
+main.wrap,legend+div{display:block;padding:0;width:100%}aside{position:static;margin:.5rem 0}
+header .wrap,article,section h2,fieldset{padding:.35rem}section,article{border-radius:0}
+fieldset,section h2{break-inside:avoid}section h2{break-after:avoid}
+fieldset{margin:0}fieldset p{font-size:10pt}label:not(:has(:checked)){display:none}label span{min-height:1.2em;padding:0;border:none}
+.choice{margin:.2rem 0}#detail{min-height:0}section+section{margin-top:.8rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b><svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="24" height="22" rx="5"/><path d="m8 14 4 4 8-9"/></svg>Autograde</b>Mac 실습실 · 현장 점검</div></header>
+<nav aria-label="점검 단계"><div class="wrap"><a href="#prepare"><span>01</span>준비</a><a href="#switch"><span>02</span>교대</a><a href="#restore"><span>03</span>복원</a><a href="#finish"><span>04</span>종료</a></div></nav>
+<main class="wrap">
+<div class="title"><div class="kicker">시험 계정 2개 · Mac 2대 · 오프라인 기록</div><h1 id="heading" tabindex="-1">공용 좌석 교대 점검</h1>
+<p>학생이 자리를 바꿔도 자기 코드와 점수만 보이는지 확인합니다. 별도 시험 수업에서 덧셈 과제를 사용하세요. 운영 중인 채점 서비스는 계속 가동하세요.</p>
+<noscript>점검 결과 계산과 파일 저장에는 JavaScript가 필요합니다.</noscript></div>
+<aside><article id="panel" aria-label="점검 결과">
+<div aria-live="polite" aria-atomic="true"><div class="line"><span id="count">0 / 12 확인</span><strong id="verdict">확인 중</strong></div>
+<progress aria-label="확인한 항목" id="bar" max="12" value="0"></progress><p id="detail"></p></div>
+<button id="next" type="button">첫 항목으로 이동</button>
+<div class="actions"><button id="save" type="button">JSON 저장</button><button id="print" type="button">인쇄</button></div>
+<button type="button" id="load">저장한 점검표 불러오기</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<p id="fileStatus" role="status" aria-live="polite"></p>
+<p class="note">창을 닫기 전에 JSON으로 저장하세요. 이 파일에는 항목별 판정만 담깁니다. 공용 PC에는 저장 파일을 남겨두지 마세요.</p>
+<button id="reset" type="button">점검 초기화</button>
+</article></aside>
+<form autocomplete="off" id="review" aria-label="점검 항목"><section id="prepare" aria-labelledby="prepareTitle"><h2 id="prepareTitle"><span>01</span>수업 전 준비</h2>
+<fieldset id="equipment" aria-describedby="equipmentText"><legend>두 좌석과 별도 시험 수업</legend><div><p id="equipmentText">실제 Mac 두 대와 시험 학생 A·B를 준비합니다. 두 자리 모두 학교가 검토한 앱과 서버 주소가 일치하고, 작업 폴더와 로그인 입력란이 비어 있는지 확인하세요.</p><div class="choice"><label><input name="equipment" value="pending" type="radio" checked><span>미확인</span></label><label><input name="equipment" value="pass" type="radio"><span>정상</span></label><label><input name="equipment" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">이전 사용자 정보가 남아 있으면 로그인하지 마세요. 담당자에게 두 좌석의 종료와 정리 상태를 확인해 달라고 요청하세요.</p></fieldset>
+<fieldset id="setup" aria-describedby="setupText"><legend>채점과 저장 경로</legend><div><p id="setupText">교수자가 시험용 덧셈 과제를 공개합니다. 입력문은 <code>x, y = map(int, input().split())</code>입니다. 채점 작업자와 작업 저장을 점검하고 시험 학생만 접근 가능한지 확인하세요.</p><div class="choice"><label><input name="setup" value="pending" type="radio" checked><span>미확인</span></label><label><input name="setup" value="pass" type="radio"><span>정상</span></label><label><input name="setup" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">시험 수업의 수강 명단, HTTPS 연결과 채점 작업자를 확인하고 다시 점검하세요.</p></fieldset>
+<fieldset id="baseline" aria-describedby="baselineText"><legend>첫 접수와 다른 작업본</legend><div><p id="baselineText">A가 1번 자리에서 실습을 수령해 <code>print(abs(x + y))</code>로 제출합니다. 60점과 접수번호를 대조한 뒤 <code>print(0)</code>으로 수정하고 <b>지금 작업 서버 저장</b>만 누릅니다. 제출은 1건이어야 합니다.</p><div class="choice"><label><input name="baseline" value="pending" type="radio" checked><span>미확인</span></label><label><input name="baseline" value="pass" type="radio"><span>정상</span></label><label><input name="baseline" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">실습의 입력문과 채점 기준을 확인하세요. 서버 저장이 확인될 때까지 창을 닫지 마세요.</p></fieldset>
+</section>
+<section id="switch" aria-labelledby="switchTitle"><h2 id="switchTitle"><span>02</span>1번 자리에서 A → B</h2>
+<fieldset id="clear" aria-describedby="clearText"><legend>A의 종료와 B의 시작</legend><div><p id="clearText">A가 실습을 종료하고 웹에서도 로그아웃합니다. B가 같은 자리에서 IDE와 브라우저를 다시 열었을 때 A의 로그인, 코드, 자료와 점수가 없어야 합니다.</p><div class="choice"><label><input name="clear" value="pending" type="radio" checked><span>미확인</span></label><label><input name="clear" value="pass" type="radio"><span>정상</span></label><label><input name="clear" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">즉시 사용을 멈추고 해당 좌석을 분리하세요. 담당자가 공용 세션과 브라우저 정리를 확인해야 합니다.</p></fieldset>
+<fieldset id="spent" aria-describedby="spentText"><legend>사용한 수령 코드 거절</legend><div><p id="spentText">시험용으로 한 번 사용한 A의 수령 코드가 거절되는지 확인합니다. 입력란이 비워진 같은 화면에서 B의 새 코드로 연결하세요.</p><div class="choice"><label><input name="spent" value="pending" type="radio" checked><span>미확인</span></label><label><input name="spent" value="pass" type="radio"><span>정상</span></label><label><input name="spent" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">A의 코드가 수락되면 다음 학생에게 자리를 넘기지 마세요. 수령 코드 상태와 서버 연결을 확인하세요.</p></fieldset>
+<fieldset id="peer" aria-describedby="peerText"><legend>B에게는 B의 결과만 표시</legend><div><p id="peerText">B가 새 기본 파일로 시작했는지 확인합니다. B의 첫 제출은 <code>print(x + y)</code>로 100점이며 이전 최고점이 없어야 합니다. A의 복원 안내나 파일이 보이면 중단하세요.</p><div class="choice"><label><input name="peer" value="pending" type="radio" checked><span>미확인</span></label><label><input name="peer" value="pass" type="radio"><span>정상</span></label><label><input name="peer" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">분반, 접수 학생과 사용 계정을 대조하세요. 다른 학생의 정보가 보이면 나머지 실습을 중단하세요.</p></fieldset>
+</section>
+<section id="restore" aria-labelledby="restoreTitle"><h2 id="restoreTitle"><span>03</span>2번 자리에서 A의 작업 복원</h2>
+<fieldset id="draft" aria-describedby="draftText"><legend>미제출 코드 복원</legend><div><p id="draftText">A가 2번 자리에서 새 수령 코드로 같은 실습을 엽니다. <b>서버 작업 저장본 복원</b>으로 새 폴더를 열면 <code>print(0)</code>이 보여야 합니다. 기본 파일과 첫 접수는 유지됩니다.</p><div class="choice"><label><input name="draft" value="pending" type="radio" checked><span>미확인</span></label><label><input name="draft" value="pass" type="radio"><span>정상</span></label><label><input name="draft" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">저장 시각과 버전을 확인하세요. 원본을 덮어쓰거나 같은 답안을 다시 제출하지 마세요.</p></fieldset>
+<fieldset id="retry" aria-describedby="retryText"><legend>중단된 웹 접수 확인</legend><div><p id="retryText">별도 시험 환경에서 A가 웹으로 제출한 <code>print(x + y)</code>의 채점이 중단된 경우를 확인합니다. IDE에서 같은 과제의 최신 상태를 확인한 뒤 제출 확인창에서 <b>기존 접수 확인</b>을 선택하세요. 교수자가 해당 접수로 채점을 재개한 뒤 100점, 이전 최고 60점과 총 2건을 대조하세요. 재현할 수 없다면 미확인으로 둡니다.</p><div class="choice"><label><input name="retry" value="pending" type="radio" checked><span>미확인</span></label><label><input name="retry" value="pass" type="radio"><span>정상</span></label><label><input name="retry" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">사용 중인 수업이나 채점 서비스를 중지하지 마세요. 승인된 시험 환경에서 복구를 재현할 수 없으면 미확인으로 두세요.</p></fieldset>
+<fieldset id="separate" aria-describedby="separateText"><legend>실제 0점과 이전 최고점 구분</legend><div><p id="separateText">A가 복원한 <code>print(0)</code>을 의도적으로 새로 제출합니다. 이번 0점과 이전 최고 100점이 보이는지 확인하세요. 교수자가 내려받은 두 번째 답안은 덧셈, 세 번째 답안은 0 출력이어야 합니다.</p><div class="choice"><label><input name="separate" value="pending" type="radio" checked><span>미확인</span></label><label><input name="separate" value="pass" type="radio"><span>정상</span></label><label><input name="separate" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">미확정 상태와 0점을 구분하세요. 학생과 교수자의 과제명, 접수번호, 답안, 공개 시각을 대조하세요.</p></fieldset>
+</section>
+<section id="finish" aria-labelledby="finishTitle"><h2 id="finishTitle"><span>04</span>확인 후 자리 비우기</h2>
+<fieldset id="scope" aria-describedby="scopeText"><legend>다른 학생의 점수와 저장본 유지</legend><div><p id="scopeText">B가 1번 자리에서 작업을 저장하고 종료합니다. 다시 실습을 수령한 뒤 B의 저장본과 제출 1건만 보이는지, A의 재제출이 B에게 영향을 주지 않았는지 확인하세요.</p><div class="choice"><label><input name="scope" value="pending" type="radio" checked><span>미확인</span></label><label><input name="scope" value="pass" type="radio"><span>정상</span></label><label><input name="scope" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">B의 제출이나 작업본이 달라졌으면 자리를 분리하고 담당자에게 알려 주세요.</p></fieldset>
+<fieldset id="count" aria-describedby="countText"><legend>교수자 화면에서 최종 집계 확인</legend><div><p id="countText">교수자의 실습 교실과 채점 결과에서 제출 학생 2명, A의 제출 3건, B의 제출 1건을 확인합니다. 조회와 복원은 제출 건수를 늘리지 않습니다.</p><div class="choice"><label><input name="count" value="pending" type="radio" checked><span>미확인</span></label><label><input name="count" value="pass" type="radio"><span>정상</span></label><label><input name="count" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">교수자 화면의 과제와 분반을 확인하고 새로고침한 뒤 서버의 접수 이력과 대조하세요.</p></fieldset>
+<fieldset id="end" aria-describedby="endText"><legend>두 자리에서 나가기</legend><div><p id="endText">두 자리 모두 서버 저장을 확인하고 실습을 종료합니다. 학생 웹을 로그아웃하고 직접 내보낸 파일을 회수하세요. 다음 사용자가 두 장비에서 이전 자료를 볼 수 없는지 확인합니다.</p><div class="choice"><label><input name="end" value="pending" type="radio" checked><span>미확인</span></label><label><input name="end" value="pass" type="radio"><span>정상</span></label><label><input name="end" value="fail" type="radio"><span>문제</span></label></div></div><p hidden class="reason">공용 폴더와 개인 보관 파일, 브라우저 세션을 각각 확인하세요. 확인되기 전에는 사용을 재개하지 마세요.</p></fieldset>
+</section><a class="return" href="#panel">점검 결과 보기</a></form>
+</main>
+<footer class="wrap">기관 담당자가 직접 확인한 결과를 기록하는 점검표입니다. 자동 검사나 제품 출하 승인으로 사용할 수 없습니다.</footer>
+<dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle">점검 결과를 지울까요?</h2><p>이 창의 선택 항목 12개가 모두 미확인으로 돌아갑니다. 저장해 둔 파일은 유지됩니다.</p><div class="actions"><button type="button" autofocus id="cancelReset">취소</button><button type="button" id="confirmReset">초기화</button></div></dialog>
+<dialog id="loadDialog" aria-labelledby="loadTitle"><h2 id="loadTitle">저장한 판정으로 바꿀까요?</h2><p id="preview"></p><p>현재 선택은 모두 교체됩니다. 기존 점검표의 학교와 좌석이 이번 점검 대상과 같은지 확인하세요.</p><div class="actions"><button type="button" autofocus id="cancelLoad">취소</button><button type="button" id="confirmLoad">불러오기</button></div></dialog>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const groups=[...document.querySelectorAll("fieldset")];
+const links=[...document.querySelectorAll("nav a")];
+const form=byId("review");
+const results=()=>groups.map(g=>({id:g.id,result:g.querySelector("input:checked").value}));
+function report(checks) {
+  const status=checks.some(c=>c.result==="fail")?"fail":checks.some(c=>c.result==="pending")?"pending":"pass";
+  return {schema:"autograde-seat-check-v1",manual:true,production_approved:false,status,checks};
+}
+function update() {
+  const checks=results();
+  const pending=checks.filter(c=>c.result==="pending").length;
+  const failed=checks.filter(c=>c.result==="fail").length;
+  const summary=report(checks);
+  const state=summary.status;
+  const target=checks.find(c=>c.result==="fail")||checks.find(c=>c.result==="pending");
+  const done=checks.length-pending;
+  byId("panel").dataset.state=state;
+  byId("count").textContent=done+" / "+checks.length+" 확인";
+  byId("bar").value=done;
+  byId("verdict").textContent=failed?"사용 보류":pending?"확인 중":"현장 점검 완료";
+  byId("detail").textContent=failed?"문제 "+failed+"건입니다. 해당 좌석 사용을 멈추고 조치 후 다시 확인하세요.":pending?
+    "남은 "+pending+"개 항목을 확인하세요. 문제가 발견되면 해당 항목부터 안내합니다.":"12개 항목을 모두 확인했습니다. 담당자 검토용으로 결과를 저장하세요.";
+  byId("next").disabled=!target;
+  byId("next").textContent=failed?"문제 항목으로 이동":pending?(done?"다음 미확인 항목":"첫 항목으로 이동"):"모두 확인했습니다";
+  checks.forEach((c,i)=>{groups[i].querySelector(".reason").hidden=c.result!=="fail"});
+  return summary;
+}
+const message=byId("fileStatus");
+function notify(text,error=false){
+  message.toggleAttribute("data-error",error);
+  message.textContent=text;
+}
+form.addEventListener("change",()=>{notify("");update()});
+form.addEventListener("submit",e=>e.preventDefault());
+byId("next").addEventListener("click",()=>{
+  const first=groups.find(g=>g.querySelector("input[value=fail]:checked"))||groups.find(g=>g.querySelector("input[value=pending]:checked"));
+  if(!first)return;
+  first.querySelector("input:checked").focus({preventScroll:true});
+  first.scrollIntoView({block:"center"});
+});
+byId("save").addEventListener("click",()=>{
+  const link=document.createElement("a");
+  const data=update();
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}));
+  link.href=url;
+  link.download="autograde-seat-"+data.status+".json";
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+});
+const picker=byId("file"), loadDialog=byId("loadDialog");
+let pending=null;
+byId("load").addEventListener("click",()=>{notify("");picker.click()});
+picker.addEventListener("change",async()=>{
+  const file=picker.files[0];
+  picker.value="";
+  if(!file)return;
+  notify("");
+  byId("load").disabled=true;
+  try{
+    if(!file.name.toLowerCase().endsWith(".json")||file.size>8192)throw Error();
+    const raw=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
+    const data=JSON.parse(raw);
+    if(!Array.isArray(data.checks)||data.checks.length!==groups.length)throw Error();
+    const checks=groups.map(({id},i)=>{
+      const row=data.checks[i];
+      if(row.id!==id||!["pending","fail","pass"].includes(row.result))throw Error();
+      return {id,result:row.result};
+    });
+    if(raw!==JSON.stringify(report(checks),null,2)+"\n")throw Error();
+    const counts=v=>checks.filter(c=>c.result===v).length;
+    byId("preview").textContent="정상 "+counts("pass")+"건 · 문제 "+counts("fail")+"건 · 미확인 "+counts("pending")+"건";
+    pending=checks;
+    loadDialog.showModal();
+  }catch{
+    pending=null;
+    notify("불러올 수 없습니다. 이 점검표에서 저장한 원본 JSON을 선택하세요. 기존 선택은 유지됩니다.",true);
+  }finally{
+    byId("load").disabled=false;
+  }
+});
+loadDialog.addEventListener("close",()=>{pending=null});
+byId("cancelLoad").addEventListener("click",()=>loadDialog.close());
+byId("confirmLoad").addEventListener("click",()=>{
+  if(!pending)return;
+  pending.forEach(({result},i)=>{groups[i].querySelector('input[value="'+result+'"]').checked=true});
+  update();loadDialog.close();
+  notify("점검 결과를 불러왔습니다. 바뀐 환경이 있으면 다시 확인하세요.");
+});
+byId("print").addEventListener("click",()=>window.print());
+const modal=byId("confirm");
+byId("reset").addEventListener("click",()=>modal.showModal());
+byId("cancelReset").addEventListener("click",()=>modal.close());
+byId("confirmReset").addEventListener("click",()=>{
+  form.reset();notify('');update();modal.close();
+  byId("heading").focus({preventScroll:true});window.scrollTo(0,0);
+});
+function highlight(){
+  let active=0;
+  links.forEach((a,i)=>{if(byId(a.hash.slice(1)).getBoundingClientRect().top<window.innerHeight*.32)active=i});
+  links.forEach((a,i)=>{if(i===active)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current")});
+}
+window.addEventListener("scroll",highlight,{passive:true});
+window.addEventListener("resize",highlight);
+window.addEventListener("pageshow",()=>{update();highlight()});
+update();highlight();
+</script>
+</body>
+</html>

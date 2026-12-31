@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "suites": [
+    "seat_polling",
+    "package_macos_seat",
+    "qa_run",
+    "verified_builds",
+    "portal_source_bundle",
+    "verified_seat_copies"
+  ],
+  "tests": 147
+}

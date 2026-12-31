@@ -4,6 +4,7 @@ from io import BytesIO
 import re
 
 from autograde.platform_auth import verify_browser_value
+from autograde.platform_state import PlatformAccessDenied
 from test_course_portal import portal, connect, csrf, request, SECRET, WEB
 from test_legacy_student_portal_api import login as member_login
 from test_student_browser_sessions import CookieBrowser
@@ -14,6 +15,25 @@ BASE = '/app/student?course_key=come3105&assignment='
 TARGET = 'asn_come3105'
 LOGIN = '/courses/come3105/login'
 CLAIMS = '/courses/come3105/claims'
+
+
+def test_revocation_while_picker_or_claim_reads_credentials_discards_private_html(portal, monkeypatch):
+    web, _, _, _, _ = portal
+    browser = CookieBrowser(web)
+    _, _, entry = browser.request(BASE + TARGET)
+    status, _, detail = browser.request(LOGIN, data={
+        'csrf': csrf(entry), 'student_key': '20260001', 'password': 'student-pass-2026'})
+    assert status == 200
+
+    def revoked(*args, **kwargs):
+        raise PlatformAccessDenied("unpublished_details")
+
+    monkeypatch.setattr('autograde.platform_portal.claim_choices', revoked)
+    for path, data in [('/courses/come3105', None), (CLAIMS, {'csrf': csrf(detail), 'assignment_id': TARGET})]:
+        status, headers, body = browser.request(path, data=data)
+        assert status == 403 and headers['Cache-Control'] == 'no-store'
+        assert '수강 상태' in body.decode() and 'come3105 실습' not in body.decode()
+        assert b'unpublished_details' not in body and b'AK1-' not in body
 
 
 def test_link_survives_course_login_and_retry_and_only_issues_on_explicit_post(portal):
@@ -92,7 +112,8 @@ def test_link_with_member_session_keeps_title_context_and_binds_the_claim(portal
     member_login(browser)
     status, _, page = browser.request(BASE + extra.assignment_id + '&view=course')
     assert status == 200 and b'name="password"' not in page and b'<code>AK1-' not in page
-    assert '과제 구분 ' + extra.assignment_id in page.decode() and TARGET.encode() not in page
+    assert '과제 02 · ' + original.title in page.decode() and TARGET.encode() not in page
+    assert '과제 구분' not in page.decode()
     assert browser.request(CLAIMS, data={'csrf': csrf(page), 'assignment_id': TARGET})[0] == 403
     assert browser.request(CLAIMS, data={'csrf': csrf(page), 'assignment_id': extra.assignment_id},
                            origin='https://other.invalid')[0] == 403

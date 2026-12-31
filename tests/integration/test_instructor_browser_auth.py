@@ -86,6 +86,7 @@ def test_actual_admin_enrollment_and_account_management(browser_http):
     assert request(server, '/instructor/api/v1/bootstrap', cookie=restricted)[0] == 403
     status, _, account = request(server, '/instructor/account', cookie=restricted)
     assert status == 200 and b'/instructor/account/mfa' in account
+    assert b'portal-navigation' not in account and b'come2201' not in account
     status, _, setup_page = request(server, '/instructor/account/mfa', method='POST', cookie=restricted, origin=WEB, data={'csrf':csrf(account)})
     assert status == 200 and b'otpauth:' in setup_page
     import re
@@ -97,6 +98,7 @@ def test_actual_admin_enrollment_and_account_management(browser_http):
     assert full != restricted
     status, _, manage_page = request(server, '/instructor/accounts', cookie=full)
     assert status == 200 and '교수자 계정 관리'.encode() in manage_page
+    assert b'nav class="portal-navigation"' in manage_page and b'nav class="ag-primary"' in manage_page
     recovery = re.search(rb'RC-[A-F0-9]{32}', codes_page)[0].decode()
     status, _, _ = request(server, '/instructor/accounts', method='POST', cookie=full, origin=WEB,
         data={'csrf':csrf(manage_page), 'current_password':PASSWORD, 'factor':recovery,

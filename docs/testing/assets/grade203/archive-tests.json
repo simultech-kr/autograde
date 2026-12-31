@@ -1,0 +1,9 @@
+{
+  "passed": 6,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_school_receiver_archive.py": "50757765214a36571b3f43148f911b95596704d1c9470124fc41755e880085c7"
+  }
+}

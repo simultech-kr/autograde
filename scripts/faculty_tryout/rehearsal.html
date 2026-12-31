@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src '@@CSS_HASH@@'; script-src '@@JS_HASH@@' '@@BRIDGE_HASH@@' 'wasm-unsafe-eval'; frame-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Python 수업 리허설 · Autograde</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M8 19l6 6L28 11" fill="none" stroke="white" stroke-width="4"/></svg>Autograde <span>Python 수업 리허설</span></div>
+  <div class="bar smallgap"><button id="open" class="plain">과제 바꾸기</button><button id="tools" class="plain">교수자 도구</button><button id="clear" class="plain">초기화</button></div>
+</div></header>
+<main class="wrap">
+  <noscript>Python 실행을 위해 JavaScript가 허용된 Chrome에서 파일을 열어 주세요.</noscript>
+  <div class="context"><span class="tag">교수자 전용</span><span>내 PC에서 실행 · 공식 성적에 반영되지 않습니다.</span></div>
+  <div class="bar heading"><h1 id="title" tabindex="-1">과제를 준비하고 있습니다</h1><button class="quiet" id="description">문제 전문 보기</button></div>
+  <p id="intro"></p>
+  <nav aria-label="시연 화면"><button id="work" aria-pressed="true">실습과 채점</button><button id="history" aria-pressed="false">제출 이력 <span id="count">0</span></button></nav>
+  <div id="live" aria-live="polite" role="status" class="sr"></div>
+  <section id="workspace" class="split" aria-label="실습과 채점">
+    <div>
+      <div class="panel">
+        <div class="bar pad"><h2><label for="code">main.py</label></h2><button id="samples" class="plain">코드 불러오기</button></div>
+        <div class="codebox"><div id="numbers" aria-hidden="true"></div><textarea id="code" aria-label="main.py 편집기" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" aria-describedby="limits" readonly></textarea></div>
+        <div class="bar pad actions">
+          <span id="state">실행 준비 중</span>
+          <div class="bar smallgap"><button id="examples" disabled>예제만 실행</button><button id="submit" class="primary" disabled>모의 제출</button><button id="stop" hidden>실행 중지</button></div>
+        </div>
+      </div>
+      <div class="tip" id="tip">
+        <h3 id="tip-title"></h3><p id="tip-body"></p>
+        <button id="revise" hidden>한 줄 수정 적용</button>
+      </div>
+      <p id="limits" class="small">Ctrl 또는 ⌘ + Enter로 공개 예제를 실행합니다. 코드와 기록은 이 탭에서만 유지됩니다.</p>
+    </div>
+    <div class="panel results" id="results" tabindex="-1">
+      <div class="bar pad"><h2 id="mode">채점 결과</h2><span id="scope"></span><button id="edit-again" class="quiet">코드로 돌아가기 ↑</button></div>
+      <div class="metrics" id="metrics">
+        <div><span id="current-label">이번 점수</span><strong id="current">—</strong></div>
+        <div><span id="previous-label">이전 최고</span><strong id="previous">—</strong></div>
+        <div><span>통과 항목</span><strong id="passed">—</strong></div>
+      </div>
+      <p id="status" class="summary"></p>
+      <div id="cases"></div>
+      <div class="after" id="compare-area" hidden><button id="compare" class="quiet">점수와 코드 비교하기 →</button></div>
+    </div>
+  </section>
+  <section id="timeline" aria-label="제출 이력" hidden>
+    <div id="empty" class="panel"><h2>아직 모의 제출이 없습니다</h2><p>실습과 채점에서 모의 제출을 누르면 코드와 점수가 함께 기록됩니다.</p><button id="back" class="primary">실습으로 돌아가기</button></div>
+    <div id="records" hidden>
+      <div class="bar panel basis"><div><h2>성적 반영 기준</h2><p class="small">동점이면 나중에 제출한 코드를 선택합니다.</p></div>
+        <div class="bar choices"><button id="latest" aria-pressed="true">최신 제출</button><button id="best" aria-pressed="false">최고점</button></div>
+        <strong id="graded"></strong>
+      </div>
+      <div class="split history-grid">
+        <div class="panel"><div class="pad"><h2>모의 제출 기록</h2><p class="small">선택한 제출본과 직전 코드를 비교합니다.</p></div><div id="list"></div></div>
+        <div class="panel"><div class="bar pad"><h2 id="version"></h2><button id="resume">이 버전으로 이어서</button></div>
+          <div id="changes"></div><div id="diff" tabindex="0" aria-label="코드 변경 내용"></div>
+          <div class="pad"><h3 id="breakdown-label">항목별 결과</h3></div><div id="breakdown"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer><span>Autograde · 오프라인 시연</span><button id="notices" class="plain">Python 실행 환경과 고지</button></footer>
+</main>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="bar"><h2 id="sheet-title"></h2><button id="close" class="plain">닫기</button></div>
+  <div id="content"></div>
+  <p id="problem" role="alert"></p>
+</dialog>
+<script type="application/json" id="runtime">@@DATA@@</script>
+<script>@@JS@@</script>
+</body></html>

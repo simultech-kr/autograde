@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{{css_hash}}'; script-src 'sha256-{{js_hash}}'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>설치 구성 확인 · Autograde</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <strong class="brand"><svg width="27" height="27" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1c5cd5"/><path d="m6 14 5 5L22 8" stroke="white" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>Autograde</strong>
+  <span>기관 평가용 <b id="release"></b></span>
+</div></header>
+<main class="wrap">
+  <div id="load" role="status">검토 자료를 확인하고 있습니다. 화면이 바뀌지 않으면 파일 지문과 브라우저의 JavaScript 설정을 확인하세요.</div>
+  <div id="ready" hidden>
+    <h1>설치 구성 확인</h1>
+    <div id="profile"></div>
+    <p>신청한 설치판과 서버 기종을 확인하세요. 설치 전후에 사용할 자료를 이 화면에서 대조할 수 있습니다.</p>
+    <div class="cards">
+      <section aria-labelledby="compare">
+        <h2 id="compare">설치 후 명세 대조</h2>
+        <p>설치한 서버에서 받은 <code>installed.cdx.json</code>을 선택하세요. 파일은 이 브라우저에서만 읽습니다.</p>
+        <label class="upload"><span>설치 명세 선택</span><input id="installed" type="file" accept=".json,application/json"></label>
+        <div id="result" data-state="idle" role="status" aria-live="polite">설치 전이라면 먼저 고지 원문과 설치 전 명세를 보관하세요.</div>
+        <details id="help"><summary>설치 명세를 만드는 방법</summary>
+          <p>설치 후 공급사에서 받은 설치 패키지 점검 도구의 지문을 확인하세요. 해당 도구의 폴더에서 일반 설치 계정으로 다음 명령을 실행합니다.</p>
+          <pre>(umask 077 &amp;&amp; set -C &amp;&amp; python3.12 -ISB Installed-Pack.pyz --cyclonedx &gt; installed.cdx.json)</pre>
+          <p>안내에 따라 설치 폴더의 절대 경로를 입력합니다. 종료 코드가 0일 때 생성한 새 파일을 선택하세요. 오류가 나면 점검 도구의 기본 검사로 차이를 먼저 확인합니다.</p>
+        </details>
+      </section>
+      <section aria-labelledby="resources">
+        <h2 id="resources">보관할 자료</h2>
+        <p id="counts"></p>
+        <button id="notices" type="button"><span>고지 원문과 출처</span><small>TXT</small></button>
+        <button id="bom" type="button"><span>설치 전 구성 명세</span><small>CycloneDX 1.6</small></button>
+        <button id="details" type="button"><span>검토 항목과 파일 지문</span><small>JSON</small></button>
+        <p id="exportStatus" role="status"></p>
+      </section>
+    </div>
+    <section aria-labelledby="remaining">
+      <div class="row"><h2 id="remaining">고지 확인이 필요한 패키지</h2><b class="tag">5개</b></div>
+      <p>패키지 안에 고지 전문이 없어 별도 확인이 필요합니다. 항목을 열면 확인한 출처와 남은 작업을 볼 수 있습니다.</p>
+      <div id="gaps"></div>
+      <p class="note">Next.js 16.4.6에 내장된 <code>client-only</code>와 <code>server-only</code>도 고지의 적용 범위를 확인해야 합니다.</p>
+    </section>
+    <section>
+      <details id="libs"><summary>이미지 처리 라이브러리 29개</summary>
+        <p id="native"></p><p>발행 자료의 버전 선언을 확인했습니다. 실제 서버에서 로드했는지는 조사하지 않습니다. <code>libnsgif</code>는 별도 버전이 표시되지 않았습니다.</p>
+        <label class="search">라이브러리 이름 검색<input id="filter" type="search" autocomplete="off" placeholder="예: libarchive"></label>
+        <p id="found" role="status"></p>
+        <table><thead><tr><th scope="col">이름</th><th scope="col">버전</th><th scope="col">발행 자료의 선언</th></tr></thead><tbody id="libraries"></tbody></table>
+      </details>
+    </section>
+    <section><details id="proof"><summary>설치 파일과 검토 자료의 SHA-256</summary>
+      <p>설치 ZIP은 같은 판에서 기종이 달라도 같습니다. 오프라인 설치 패키지와 설치 전 명세 지문을 함께 대조하세요.</p>
+      <dl id="hashes"></dl>
+    </details></section>
+    <footer>이 문서는 기관의 검토를 돕는 자료입니다. 명세가 일치해도 배포 권한과 운영 승인은 별도로 확인해야 합니다. 운영체제, 런타임, 채점 이미지, IDE와 전체 내장 코드는 대조 범위에 포함되지 않습니다.</footer>
+  </div>
+</main>
+<template id="packet">{{packet}}</template>
+<script>{{js}}</script>
+</body>
+</html>

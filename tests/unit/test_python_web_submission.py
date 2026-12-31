@@ -1,6 +1,7 @@
 """An authenticated portal may create one real receipt without issuing an IDE login."""
 import base64
 import hashlib
+from io import BytesIO
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from http.cookies import SimpleCookie
@@ -9,6 +10,7 @@ import re
 import tarfile
 from types import SimpleNamespace
 from urllib.parse import urlencode
+from zipfile import ZipFile
 
 import pytest
 
@@ -55,8 +57,9 @@ def open_session(portal, key):
 
 
 @pytest.fixture
-def classroom(publish):
-    admin, store, _ = publish(opens_at='2001-01-01T00:00:00Z', due_at='2099-01-01T00:00:00Z')
+def classroom(publish, request):
+    admin, store, _ = publish(opens_at='2001-01-01T00:00:00Z', due_at='2099-01-01T00:00:00Z',
+                              result_policy=getattr(request, 'param', 'immediate'))
     notifications = []
     service = StudentPlatformService(state=admin.state, course_key=COURSE, server_secret=b't' * 32,
                                      public_base_url=API, bundle_store=store,
@@ -143,6 +146,17 @@ def test_live_grant_creates_official_receipt_without_ide_or_exposing_private_dat
     assert overview['assignments'][0]['has_submission']
     assert overview['assignments'][0]['accepted_at'] is None
     assert overview['latest'][0]['submission_id'] == sid and overview['latest'][0]['score'] is None
+    # An answer received through the web has its own request envelope. It
+    # still belongs to this student, without any IDE session or activation.
+    source = submit(room, {
+        'csrf': fields['csrf'], 'assignment_id': RELEASE,
+        'code_version': overview['latest'][0]['code_version'],
+    }, path=COURSE_PATH + '/submissions/' + sid + '/source')
+    assert source.status == 200 and source.binary_download
+    assert source.headers['X-Autograde-Source'] == receipt.source_digest
+    with ZipFile(BytesIO(source.body)) as archive:
+        assert archive.namelist() == ['main.py'] and archive.read('main.py') == SOURCE
+    assert room.notifications == [sid]
     assert room.admin.state.list_student_sessions(student_id=receipt.student_id, course_key=COURSE) == []
     with room.admin.state._connection() as db:
         assert not db.execute('SELECT 1 FROM platform_sessions WHERE revoked_at IS NULL').fetchone()
@@ -411,7 +425,7 @@ def test_storage_error_rolls_back_receipt_and_same_request_can_retry(enabled, mo
         raise OSError('private path must not be echoed')
 
     with monkeypatch.context() as patch:
-        patch.setattr(room.service.bundle_store, 'ingest', unavailable)
+        patch.setattr(room.service.bundle_store, '_receive_bounded', unavailable)
         response = submit(room, fields)
         assert response.status == 503 and 'private path' not in str(response.body)
     assert_no_receipt(room)
@@ -469,3 +483,410 @@ def test_maximum_utf8_answer_reaches_receipt_through_real_form_parser(enabled):
     receipt = room.admin.state.get_bundle_receipt(json.loads(payload)['result']['submission_id'])
     with tarfile.open(receipt.source_path, 'r:gz') as archive:
         assert archive.extractfile('main.py').read() == raw
+
+
+@pytest.fixture
+def practice(enabled, monkeypatch):
+    from autograde import python_lab_browser as lab
+    from test_python_lab_browser import course_shell
+    from test_python_lab_sharing import permission
+
+    room = enabled
+    path = room.admin.paths.root / 'python-lab' / lab.PAGE
+    path.parent.mkdir()
+    page = course_shell()
+    path.write_bytes(page)
+    monkeypatch.setattr(lab, 'PAGE_SHA256', hashlib.sha256(page).hexdigest())
+    monkeypatch.setattr(lab, '_CLASS_ZIPS', {})
+    permission((room.admin, room.service.bundle_store))
+    assert read(room)['overview']['assignments'][0]['practice_zip']
+    return room
+
+
+def grade(room, sid, *, publish=True, score=3):
+    state = room.admin.state
+    state.transition_bundle_submission(sid, 'queued')
+    state.transition_bundle_submission(sid, 'running')
+    state.record_bundle_graded_result(sid, result_id='result_' + sid, score=score, max_score=4)
+    if publish:
+        state.publish_bundle_result(sid)
+
+
+def restore_form(room, sid):
+    page = read(room)
+    return {'action': 'restore', 'csrf': page['csrf'], 'submission_id': sid,
+            'revision': page['overview']['assignments'][0]['web_submission_revision']}
+
+
+def visible(room, expected):
+    for path in (COURSE_PATH, DETAIL):
+        data = read(room, path)
+        assert 'source' not in json.dumps(data['overview']) and encode(SOURCE) not in str(data)
+        assert data['overview']['assignments'][0].get('web_restore_available') is expected
+
+
+def test_restore_after_new_login_is_exact_read_only_and_uncached(practice, monkeypatch):
+    room = practice
+    fields = form(room)
+    sid = submit(room, fields).body['result']['submission_id']
+    grade(room, sid)
+    old_form = restore_form(room, sid)
+    room.portal._revoke_browser_sessions(room.cookies)
+    assert submit(room, old_form).status == 401
+    room.cookies = open_session(room.portal, KEY)
+    assert submit(room, old_form).status == 403
+    with monkeypatch.context() as patch:
+        patch.setattr(room.service.bundle_store, 'get', lambda *_: pytest.fail('GET must not read source'))
+        visible(room, True)
+        new_form = restore_form(room, sid)
+    headers = {'Content-Type': 'application/x-www-form-urlencoded', 'Origin': WEB,
+               'Cookie': COOKIE + '=' + room.cookies[COOKIE]}
+    with running_server(room.portal, public_base_url=WEB) as server:
+        status, response_headers, data = request(server, 'POST', SUBMIT,
+                                                body=urlencode(new_form).encode(), headers=headers)
+    assert status == 200, data
+    assert 'no-store' in response_headers['cache-control']
+    assert json.loads(data) == {'ok': True, 'result': {
+        'schema_version': 1, 'student_key': KEY, 'course_key': COURSE, 'assignment_id': RELEASE,
+        'revision': fields['revision'], 'submission_id': sid, 'source': encode(SOURCE),
+    }}
+    assert submit(room, new_form).body == json.loads(data)
+    assert room.notifications == [sid]
+    with room.admin.state._connection() as db:
+        for table in ('bundle_submission_requests', 'bundle_submission_receipts',
+                      'bundle_submission_idempotency_keys'):
+            assert db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0] == 1
+        assert db.execute('SELECT attempts FROM bundle_submission_admission_counters').fetchone()[0] == 1
+        for table in ('platform_assignment_grants', 'platform_assignment_acceptances', 'bundle_download_events'):
+            assert not db.execute(f'SELECT 1 FROM {table}').fetchone()
+        assert not db.execute('SELECT 1 FROM platform_sessions WHERE revoked_at IS NULL').fetchone()
+
+
+def deny_restore(room, fields, *, status=404, **kwargs):
+    response = submit(room, fields, **kwargs)
+    assert response.status == status
+    if status == 404:
+        assert response.body['error']['code'] == 'restore_not_available'
+    if status == 503:
+        assert response.body['error']['code'] == 'restore_unavailable'
+    assert all(value not in str(response.body) for value in (
+        'private', str(room.admin.paths.root), encode(SOURCE), 'main.py', 'bsub_'))
+
+
+def test_restore_after_deadline_extensions_uses_original_receipt_and_current_permission(practice):
+    room = practice
+    sid = submit(room, form(room)).body['result']['submission_id']
+    grade(room, sid)
+    original = room.admin.state.get_bundle_receipt(sid)
+    stale = restore_form(room, sid)
+    original_hash = hashlib.sha256(stale['revision'].encode() + SOURCE).hexdigest()
+    for date in ('2099-02-01', '2099-03-01'):
+        room.admin.extend_deadline(COURSE, RELEASE, date + 'T00:00:00Z', 'makeup')
+        visible(room, True)
+        current = restore_form(room, sid)
+        assert current['revision'] != stale['revision']
+        deny_restore(room, stale)
+        result = submit(room, current).body['result']
+        assert result['revision'] == current['revision']
+        assert result['submission_id'] == sid and result['source'] == encode(SOURCE)
+        stale = current
+    assert room.admin.state.get_bundle_receipt(sid) == original
+    with room.admin.state._connection() as db:
+        for table in ('bundle_submission_requests', 'bundle_submission_idempotency_keys'):
+            assert db.execute(f'SELECT request_hash FROM {table} WHERE submission_id=?', (sid,)).fetchone()[0] == original_hash
+    assert room.notifications == [sid]
+    grant(room, False)
+    grant(room)
+    visible(room, None)
+    deny_restore(room, restore_form(room, sid))
+
+
+@pytest.mark.parametrize('deadline', ['2098-12-01T00:00:00.000000Z', None])
+def test_restore_rejects_inconsistent_earlier_or_removed_deadline(practice, deadline):
+    room = practice
+    sid = submit(room, form(room)).body['result']['submission_id']
+    grade(room, sid)
+    # Simulate inconsistent release metadata in this isolated database. The
+    # normal release trigger permits only audited, strictly later deadlines.
+    with room.admin.state._write() as db:
+        db.execute('DROP TRIGGER trg_bundle_deadline_extension')
+        db.execute('UPDATE bundle_assignment_releases SET due_at=? WHERE assignment_id=?', (deadline, RELEASE))
+    visible(room, None)
+    deny_restore(room, restore_form(room, sid))
+
+
+def test_restore_authority_uses_browser_student_origin_and_exact_fields(practice, monkeypatch):
+    room = practice
+    sid = submit(room, form(room)).body['result']['submission_id']
+    grade(room, sid)
+    request_fields = restore_form(room, sid)
+    monkeypatch.setattr(room.service.bundle_store, 'get', lambda *_: pytest.fail('read submitted file before authorization'))
+    for fields in ({'source': encode(SOURCE)}, {'student_key': KEY}, {'submission_id': 'other'},
+                   {'submission_id': 1}, {'csrf': 4}, {'revision': 'xyz'}, {'request_id': 'a'*32}):
+        deny_restore(room, request_fields | fields, status=400)
+    for key in request_fields:
+        deny_restore(room, {k: v for k, v in request_fields.items() if k != key}, status=400)
+    deny_restore(room, request_fields, origin=API, status=403)
+    deny_restore(room, request_fields, cookies={}, status=401)
+    deny_restore(room, request_fields | {'csrf': 'invalid'}, status=403)
+    deny_restore(room, request_fields | {'revision': 'f'*64})
+    deny_restore(room, request_fields, path=SUBMIT.replace(RELEASE, 'other'))
+    assert room.portal.portal_request('GET', SUBMIT, request_fields, room.cookies).status == 405
+    room.cookies = login(room.portal, key='990002')
+    visible(room, None)
+    deny_restore(room, request_fields, status=403)
+    deny_restore(room, restore_form(room, sid))
+
+
+def test_restore_replaces_only_after_publication_and_never_returns_an_earlier_best(practice):
+    room = practice
+    fields = form(room)
+    first = submit(room, fields).body['result']['submission_id']
+    grade(room, first, score=4)
+    visible(room, True)
+    answer = b'print(-3)\r\n'.ljust(32768, b'#')
+    last = submit(room, fields | {'request_id': 'b' * 32, 'source': encode(answer)}).body['result']['submission_id']
+    visible(room, None)
+    deny_restore(room, restore_form(room, first))
+    deny_restore(room, restore_form(room, last))
+    grade(room, last, publish=False, score=0)
+    visible(room, None)
+    deny_restore(room, restore_form(room, last))
+    room.admin.state.publish_bundle_result(last)
+    visible(room, True)
+    deny_restore(room, restore_form(room, first))
+    assert submit(room, restore_form(room, last)).body['result']['source'] == encode(answer)
+
+
+def test_ide_receipt_supersedes_web_even_with_the_same_archive(practice):
+    room = practice
+    service = room.service
+    credential = service.state.get_student_password_credential(student_key=KEY, course_key=COURSE)
+    _, claim = service.create_authenticated_assignment_claim(credential, RELEASE)
+    device = service.create_device_authorization({'device_name': 'lab seat 01'})
+    code = {'device_code': device['device_code']}
+    service.redeem_assignment_claim({'claim_code': claim, **code})
+    token = service.exchange_device_authorization(code)['access_token']
+    sid = submit(room, form(room)).body['result']['submission_id']
+    grade(room, sid)
+    visible(room, True)
+    receipt = service.state.get_bundle_receipt(sid)
+    with open(receipt.source_path, 'rb') as stream:
+        ide = service.submit_bundle(token, 'b' * 32, RELEASE, stream, receipt.source_size_bytes)
+    last = ide['submission']['submission_id']
+    visible(room, None)
+    deny_restore(room, restore_form(room, sid))
+    grade(room, last)
+    visible(room, None)
+    deny_restore(room, restore_form(room, sid))
+    deny_restore(room, restore_form(room, last))
+
+
+@pytest.mark.parametrize('classroom', ['score_only', 'manual', 'after_deadline'], indirect=True)
+def test_no_restore_for_restricted_publication_policies(practice):
+    room = practice
+    sid = submit(room, form(room)).body['result']['submission_id']
+    grade(room, sid, publish=room.admin.state.get_bundle_receipt(sid).result_policy != 'after_deadline')
+    visible(room, None)
+    deny_restore(room, restore_form(room, sid))
+
+
+def test_submit_only_permission_cannot_leak_source(enabled):
+    room = enabled
+    sid = submit(room, form(room)).body['result']['submission_id']
+    grade(room, sid)
+    visible(room, None)
+    deny_restore(room, restore_form(room, sid))
+
+
+def test_reissued_web_grant_is_not_authorization_for_old_code(practice):
+    room = practice
+    sid = submit(room, form(room)).body['result']['submission_id']
+    grade(room, sid)
+    original = restore_form(room, sid)
+    grant(room, False)
+    visible(room, None)
+    deny_restore(room, original)
+    grant(room)
+    visible(room, None)
+    current = restore_form(room, sid)
+    assert original['revision'] != current['revision']
+    deny_restore(room, original)
+    deny_restore(room, current)
+
+
+@pytest.mark.parametrize('loss', ['logout', 'expired', 'withdrawn', 'course', 'archived', 'deadline', 'extension', 'runner',
+                                  'practice', 'practice_reissued', 'web', 'resubmitted'])
+def test_restore_checks_for_mid_read_authorization_and_receipt_changes(practice, monkeypatch, loss):
+    from test_python_lab_sharing import permission
+
+    room = practice
+    sid = submit(room, form(room)).body['result']['submission_id']
+    grade(room, sid)
+    attempt = restore_form(room, sid)
+    store = room.service.bundle_store
+    read_file = store.get
+
+    def change(digest):
+        artifact = read_file(digest)
+        monkeypatch.setattr(store, 'get', read_file)
+        if loss == 'logout':
+            room.portal._revoke_browser_sessions(room.cookies)
+        elif loss == 'expired':
+            stop = room.portal.clock() + 601
+            room.portal.clock = lambda: stop
+        elif loss == 'archived':
+            room.admin.archive_release(COURSE, RELEASE)
+        elif loss == 'deadline':
+            room.service._now = lambda: datetime(2099, 1, 1, tzinfo=timezone.utc)
+        elif loss == 'extension':
+            room.admin.extend_deadline(COURSE, RELEASE, '2099-02-01T00:00:00Z', 'makeup')
+        elif loss == 'runner':
+            room.admin.runner_image = None
+        elif loss.startswith('practice'):
+            permission((room.admin, store), False)
+            if loss == 'practice_reissued':
+                permission((room.admin, store))
+        elif loss == 'web':
+            grant(room, False)
+        elif loss == 'resubmitted':
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                newer = pool.submit(lambda: submit(room, form(room) | {'request_id': 'b'*32})).result(5)
+            assert newer.status == 202
+            assert room.notifications[1] != sid
+        else:
+            with room.admin.state._write() as db:
+                db.execute({'withdrawn': 'UPDATE platform_enrollments SET active=0',
+                            'course': 'UPDATE admin_courses SET auth_revision=auth_revision+1'}[loss])
+        return artifact
+
+    monkeypatch.setattr(store, 'get', change)
+    expected = 403 if loss in ('logout', 'expired', 'withdrawn', 'course') else 404
+    deny_restore(room, attempt, status=expected)
+
+
+@pytest.mark.parametrize('damage', ['missing', 'changed', 'replaced', 'hardlink', 'wrong_path',
+                                    'request_hash', 'request_binding', 'permission'])
+def test_restore_rejects_changed_storage_and_inconsistent_receipt(practice, damage, monkeypatch, tmp_path):
+    room = practice
+    sid = submit(room, form(room)).body['result']['submission_id']
+    grade(room, sid)
+    attempt = restore_form(room, sid)
+    artifact = room.service.bundle_store.get(room.admin.state.get_bundle_receipt(sid).source_digest)
+    if damage in ('changed', 'replaced'):
+        artifact.path.chmod(0o600)
+        artifact.path.write_bytes(b'x' * artifact.compressed_bytes)
+        if damage == 'replaced':
+            # Simulate a replacement between bundle verification and the final read.
+            monkeypatch.setattr(room.service.bundle_store, 'get', lambda *_: artifact)
+    elif damage == 'hardlink':
+        (tmp_path / 'other.tar.gz').hardlink_to(artifact.path)
+    elif damage == 'missing':
+        artifact.path.parent.chmod(0o700)
+        artifact.path.unlink()
+    elif damage == 'wrong_path':
+        from dataclasses import replace
+        monkeypatch.setattr(room.service.bundle_store, 'get', lambda *_: replace(artifact, path=room.admin.paths.root))
+    elif damage == 'permission':
+        def failure(*args):
+            raise PermissionError('/private/blocked')
+        monkeypatch.setattr(room.service.bundle_store, 'get', failure)
+    else:
+        with room.admin.state._write() as db:
+            db.execute('UPDATE bundle_submission_requests SET request_hash=?', ('f' * 64,))
+            if damage == 'request_hash':
+                db.execute('UPDATE bundle_submission_idempotency_keys SET request_hash=?', ('f' * 64,))
+    deny_restore(room, attempt, status=404 if damage.startswith('request') else 503)
+    assert room.notifications == [sid]
+
+
+def test_known_retry_invalid_credential_and_over_quota_do_not_prepare_files(enabled, monkeypatch):
+    room = enabled
+    fields = form(room)
+    room.service.submission_policy = SubmissionPolicy(max_daily_per_student=1)
+    saved = submit(room, fields).body['result']
+    monkeypatch.setattr(room.service.bundle_store, 'stage_ingest',
+                        lambda *a, **kw: pytest.fail('attempt should not stage any files'))
+    assert submit(room, fields).body['result'] == saved | {'replayed': True}
+    assert submit(room, fields | {'csrf': 'other'}).status == 403
+    assert submit(room, fields | {'source': encode(b'pass')}).status == 409
+    assert submit(room, fields | {'request_id': 'b' * 32}).status == 429
+    assert room.notifications == [saved['submission_id']]
+
+
+@pytest.mark.parametrize('change,expected', [('logout', 403), ('grant', 409), ('deadline', 409)])
+def test_file_preparation_releases_db_writer_but_retains_privacy_guard(enabled, monkeypatch, change, expected):
+    import sqlite3
+    from autograde.privacy_file_guard import PrivacyFileBusy, privacy_file_guard
+
+    room = enabled
+    fields = form(room)
+    store = room.service.bundle_store
+    database = room.service.state.database
+    initial = set((store.root / 'sha256').rglob('bundle.tar.gz'))
+    write = store._write_sidecar
+
+    def try_purge():
+        with pytest.raises(PrivacyFileBusy), privacy_file_guard(database.parent, exclusive=True):
+            pytest.fail('purge cannot overlap a private staging operation')
+
+    def prepare(*args, **kwargs):
+        write(*args, **kwargs)
+        # A competing writer succeeds while this request syncs private files.
+        writer = sqlite3.connect(database, timeout=0)
+        try:
+            writer.execute('BEGIN IMMEDIATE')
+            writer.rollback()
+        finally:
+            writer.close()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pool.submit(try_purge).result(timeout=2)
+        if change == 'logout':
+            room.portal._revoke_browser_sessions(room.cookies)
+        elif change == 'grant':
+            grant(room, False)
+        else:
+            monkeypatch.setattr(room.service, '_now', lambda: datetime(2099, 1, 1, tzinfo=timezone.utc))
+
+    monkeypatch.setattr(store, '_write_sidecar', prepare)
+    assert submit(room, fields).status == expected
+    assert set((store.root / 'sha256').rglob('bundle.tar.gz')) == initial
+    assert not list(store.root.glob('.incoming-*'))
+    assert_no_receipt(room)
+
+
+def test_two_concurrent_file_preparations_cannot_exceed_quota(enabled, monkeypatch):
+    from threading import Barrier
+
+    room = enabled
+    fields = form(room)
+    room.service.submission_policy = SubmissionPolicy(max_daily_per_student=1)
+    store = room.service.bundle_store
+    initial = set((store.root / 'sha256').rglob('bundle.tar.gz'))
+    rendezvous = Barrier(2, timeout=5)
+    write = store._write_sidecar
+
+    def prepare(*args, **kwargs):
+        write(*args, **kwargs)
+        rendezvous.wait()
+
+    monkeypatch.setattr(store, '_write_sidecar', prepare)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        attempts = (fields, fields | {'request_id': 'b' * 32, 'source': encode(b'pass')})
+        outcomes = list(pool.map(lambda attempt: submit(room, attempt), attempts))
+    assert sorted(outcome.status for outcome in outcomes) == [202, 429]
+    assert len(room.notifications) == 1
+    assert len(set((store.root / 'sha256').rglob('bundle.tar.gz')) - initial) == 1
+    assert not list(store.root.glob('.incoming-*'))
+
+
+def test_known_replay_returns_original_receipt_even_if_writer_is_busy(enabled, monkeypatch):
+    fields = form(enabled)
+    original = submit(enabled, fields).body['result']
+    state = enabled.service.state
+    monkeypatch.setattr(state, 'busy_timeout_ms', 200)
+    with ThreadPoolExecutor(max_workers=1) as pool, state._write():
+        replay = pool.submit(submit, enabled, fields).result(timeout=3)
+    assert replay.status == 202
+    assert replay.body['result'] == original | {'replayed': True}
+    assert enabled.notifications == [original['submission_id']]

@@ -48,7 +48,7 @@ test('native package contains runnable entry points, bundled Node, cleanup modul
   assert.equal(installed.desktopEntry(destination), desktopEntry(destination));
   for (const name of ['bin/autograde-ide', 'bin/install-autograde-desktop', 'runtime/bin/node']) fs.accessSync(path.join(destination, name), fs.constants.X_OK);
   for (const name of ['runtime/LICENSE', 'editor/electron/LICENSES.chromium.html', 'editor/app/LICENSE.txt',
-    'autograde/linux-launcher.mjs', 'autograde/shared-session.mjs', 'autograde/learning-profile.mjs',
+    'autograde/linux-launcher.mjs', 'autograde/linux-endpoints.mjs', 'autograde/shared-session.mjs', 'autograde/learning-profile.mjs',
     'autograde/linux-install-desktop.mjs', 'share/icons/autograde-ide.svg', 'INSTALL-LINUX.md']) assert.ok(fs.statSync(path.join(destination, name)).isFile(), name);
   assert.equal(fs.existsSync(path.join(destination, 'editor/app/.env')), false);
   assert.equal(fs.existsSync(path.join(destination, 'editor/app/student_roster.csv')), false);

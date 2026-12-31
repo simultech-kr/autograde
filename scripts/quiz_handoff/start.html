@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-__JS_PIN__'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 준비 · Autograde</title>
+<style>__CSS__</style>
+</head>
+<body id="top">
+<header><div class="wrap"><span class="brand">Autograde Python</span><small>기관 평가판 · R10.49.44</small></div></header>
+<main>
+<div class="row">
+<div>
+<p class="kicker">Python 프로그래밍 입문</p>
+<h1>첫 수업 준비</h1>
+<p>퀴즈 점수로 반복문을 연습하고, 첫 제출부터 재제출까지 확인합니다.</p>
+</div>
+<a class="primary" href="Python-Class.html">교수자 시연 화면 보기 →</a>
+</div>
+<nav aria-label="준비 순서"><a href="#setup">설치 파일 준비</a><a href="#course">수업 진행</a><a href="#lab">공용 실습실</a><a href="#recovery">원본 대조</a></nav>
+<section id="setup">
+<div class="row"><h2>새 시험 서버 준비</h2><span class="tag">전산 담당자 · 신규 설치 전용</span></div>
+<p>운영 환경과 분리한 장비를 사용하세요. 다른 경로로 전달받은 SHA-256과 ZIP을 대조한 뒤 새 비공개 폴더에 모두 풉니다. 기존 수업 폴더에는 덮어쓰지 마세요.</p>
+<fieldset disabled>
+<legend>1. 설치할 판 선택</legend>
+<div class="options">
+<label><input type="radio" name="edition" value="standard" checked><span><strong>표준판</strong> · 첫 수업 권장<small>포털 계정과 교수자가 올린 수강 허용 명단을 사용합니다. Google 계정이 필요 없습니다.</small></span></label>
+<label><input type="radio" name="edition" value="google"><span><strong>Google 연동판</strong><small>Google 로그인과 Classroom 연결을 기관별로 각각 선택합니다. 실제 연결에는 별도 설정과 인증 정보가 필요합니다.</small></span></label>
+</div>
+</fieldset>
+<div class="row"><h3>2. <span id="edition">표준판</span> 파일 확인과 압축 해제</h3><button id="copy" hidden>명령 복사</button></div>
+<p class="muted">이 페이지가 있는 폴더에서 일반 사용자로 Bash 터미널을 열어 실행하세요. 서버 설치, 실행, 기존 네트워크 설정 변경은 진행되지 않습니다.</p>
+<pre id="command" tabindex="0">bash prepare.sh standard</pre>
+<noscript>Google 연동판은 <code>bash prepare.sh google</code>을 사용하세요.</noscript>
+<span class="status" role="status"></span>
+<h3>3. 설치 안내서 열기</h3>
+<p>명령이 성공하면 출력된 <code>installation/Autograde-Institution-Python/START-HERE.md</code>를 엽니다. 이미 압축을 풀었으므로 1단계의 파일과 시험 장비 확인부터 시작하세요.</p>
+<p id="auth" class="muted">표준판에서는 Google 인증 설정을 추가하지 마세요.</p>
+<details><summary>별도로 준비할 항목과 실행 환경</summary>
+<p>Ubuntu 24.04에서 Python 3.12와 venv, Node.js 24.15 이상인 24.x 또는 26.x, npm, Git, OpenSSL, Nginx, Linux Docker 엔진이 필요합니다. 웹과 IDE API의 HTTPS 주소, TLS 인증서, 기관용 설정과 Python 3.12 격리 채점 이미지는 따로 준비하세요.</p>
+<p>인터넷이 차단된 장비에서는 해당 판과 장비에 맞는 의존성 묶음도 필요합니다. macOS와 Windows의 WSL2 Ubuntu에서는 설치 안내서가 연결하는 <code>source/docs/operations/deployment-installers.md</code>를 따릅니다.</p>
+</details>
+<details><summary>검증이 실패하거나 installation 폴더가 이미 있으면</summary>
+<p>현재 폴더는 그대로 두고 원래 ZIP과 별도 전달된 지문을 대조하세요. 기존 설치가 있다면 이 파일로 갱신할 수 없습니다. 새로 검증할 때는 다른 빈 폴더에 ZIP 전체를 풉니다.</p></details>
+</section>
+<section id="course">
+<div class="row"><h2>첫 수업 진행 순서</h2><a href="#top">처음으로 ↑</a></div>
+<p>모의 학생 한 명으로 진행합니다. 학생에게는 수강 안내 링크만 전달하세요. 정답과 비공개 테스트가 든 이 패키지는 교수자와 전산 담당자만 사용합니다.</p>
+<p><a href="Python-Class.html">점수 실습 6개 화면과 풀이 예시 보기 →</a></p>
+__GUIDE__
+</section>
+__LAB__
+<section id="recovery"><div class="row"><h2>설치 원본 복원과 대조</h2><a href="#top">처음으로 ↑</a></div>
+<p>표준판과 Google 연동판의 원본을 그대로 보관하세요. 두 설치 파일에 들어 있는 공통 코드와 빌드 입력을 <a href="recovery/RECOVER.md">복원 안내</a>에 따라 확인합니다. 학생 데이터와 성적은 설치 후 별도로 백업하세요.</p>
+</section>
+<footer>교수자·전산 담당자 전용 · 이 페이지는 오프라인으로 열리며 서버에 정보를 보내지 않습니다. 운영 배포는 승인되지 않았습니다.</footer>
+</main>
+<script>__JS__</script></body></html>

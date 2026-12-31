@@ -13,7 +13,7 @@ import sys
 from unittest.mock import patch
 
 
-def exercise(root, web, api, lab, tmp_path, *, rotate=False):
+def exercise(root, web, api, lab, tmp_path, *, rotate=False, release="R10.46"):
     # Build the executable from this checkout. Never accept an executable from
     # the test operator, a handout or the installer under test.
     scripts = Path(__file__).resolve().parents[2] / "scripts"
@@ -22,6 +22,12 @@ def exercise(root, web, api, lab, tmp_path, *, rotate=False):
     if room is not None and not re.fullmatch(r"[0-9a-f]{16}", room):
         raise ValueError("Invalid synthetic room id")
     metadata = runpy.run_path(str(scripts / "build_portal_station.py"))["build"](station, room=bool(room))
+    if release != "R10.46":
+        builder = runpy.run_path(str(scripts / "build_field_handoff.py"))
+        assert room and release in (builder["CURRENT"], *builder["ISOLATED"])
+        current = builder["_station"](station.read_bytes(), release)
+        station.write_bytes(current)
+        metadata["sha256"] = sha256(current).hexdigest()
     def run(folder, status):
         command = [sys.executable, "-IB", str(Path(__file__).resolve()), str(station),
                    str(folder / "leaf.pem"), web.public_base_url, api.public_base_url, str(lab), str(status)]
@@ -33,10 +39,10 @@ def exercise(root, web, api, lab, tmp_path, *, rotate=False):
     report = json.loads(original)
     if room:
         assert report["schema"] == "autograde.station.v2" and report["room"] == room
-        assert report["portal_release"] == "R10.46"
+        assert report["portal_release"] == release
     assert report["checks"]["certificate"] == "certificate_warning"
     assert not report["ok"] and not report["production_approved"]
-    assert report["checks"]["python_browser"] == "ok"
+    assert report["checks"]["python_browser"] == "ok", report["checks"]
     assert len(report["checks"]) == 11
     assert all(v == "ok" for k, v in report["checks"].items() if k != "certificate")
     print("Student workstation · 9 routes and Chrome Python passed, ephemeral TLS warning expected",

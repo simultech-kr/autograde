@@ -1,0 +1,384 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "receipt": {
+    "guest_result": {
+      "archive_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+      "backup_receipts": 4,
+      "bytes": 2003309392,
+      "certificate_reason": true,
+      "checked_exports": [
+        "latest",
+        "best"
+      ],
+      "deadline_grants": 1,
+      "deadline_private_reason": true,
+      "deadline_receipts_checked": 4,
+      "deadline_students_checked": 2,
+      "diagnostics": [
+        {
+          "code": "UPD-RECOVER",
+          "cpu": "arm64",
+          "elapsed_seconds": 0,
+          "message": "중단된 전환의 복구가 필요합니다.",
+          "next_action": "서버와 자동 재시작을 중지하고 전환 작업 종료를 확인하세요. 같은 도구와 ZIP으로 중단 복구 절차를 따르세요.",
+          "ok": false,
+          "operation": "upgrade-plan",
+          "platform": "linux",
+          "release": "3d1ca87cd4ba",
+          "signal": null,
+          "stage": "recovery",
+          "state": "recovery_required"
+        },
+        {
+          "code": "UPD-BACKUP-STALE",
+          "cpu": "arm64",
+          "elapsed_seconds": 0,
+          "message": "백업 이후 수업 내용이 바뀌었거나 최신 백업이 아닙니다.",
+          "next_action": "작업 종료 후 upgrade-plan으로 현재 상태를 먼저 확인하세요. 모든 쓰기를 멈추고 현재 판의 새 백업을 만들어 복원 연습을 반복하세요. 이전 백업은 보존하세요.",
+          "ok": false,
+          "operation": "upgrade",
+          "platform": "linux",
+          "release": "3d1ca87cd4ba",
+          "signal": null,
+          "stage": "backup",
+          "state": "unknown"
+        }
+      ],
+      "draft_preserved_and_published": true,
+      "external_certificate_warning": true,
+      "field_checks": {
+        "after_recovery": {
+          "edition": "google",
+          "https": null,
+          "installation": "release",
+          "internal": null,
+          "ok": false,
+          "production_approved": false,
+          "release": "3d1ca87cd4ba",
+          "routes": "not_checked"
+        },
+        "fresh": {
+          "edition": "google",
+          "https": [],
+          "installation": "verified",
+          "internal": [],
+          "ok": true,
+          "production_approved": false,
+          "release": "3d1ca87cd4ba",
+          "routes": "passed"
+        },
+        "stopped_files": {
+          "edition": "google",
+          "https": null,
+          "installation": "verified",
+          "internal": null,
+          "ok": true,
+          "production_approved": false,
+          "release": "3d1ca87cd4ba",
+          "routes": "not_checked"
+        },
+        "upgraded": {
+          "edition": "google",
+          "https": [],
+          "installation": "verified",
+          "internal": [],
+          "ok": true,
+          "production_approved": false,
+          "release": "3d1ca87cd4ba",
+          "routes": "passed"
+        },
+        "wrong_edition": {
+          "edition": "standard",
+          "https": null,
+          "installation": "edition",
+          "internal": null,
+          "ok": false,
+          "production_approved": false,
+          "release": "3d1ca87cd4ba",
+          "routes": "not_checked"
+        }
+      },
+      "fresh_install": {
+        "archive_sha256": "4a38359d18dce756dd69d6cbba6763a5361d24518468cbb47a9ce93e74609e41",
+        "backup_receipts": 2,
+        "certificate_reason": true,
+        "external_certificate_warning": true,
+        "google_available": true,
+        "google_connection": {
+          "both_callback_orders": true,
+          "disconnect": true,
+          "installed_wheel": true,
+          "scoped_cookies": true,
+          "scratch_removed": true,
+          "session_bound_courses": true,
+          "stale_callback_rejected": true,
+          "stale_disconnect_rejected": true,
+          "student_remains_active": true,
+          "synthetic_provider": true
+        },
+        "history_count": 2,
+        "history_download": true,
+        "history_read_only": true,
+        "history_scope_change": true,
+        "history_teacher_denied": true,
+        "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+        "latest": 60,
+        "mfa": true,
+        "modified": false,
+        "operator_zip": "google",
+        "platform": "ubuntu",
+        "previous_best": 100,
+        "privileged_status_denied": true,
+        "python_validation": [
+          100,
+          0
+        ],
+        "release_id": "classroom-5b6dce664de9ddc3",
+        "release_name_registered": false,
+        "report_progress": {
+          "enrolled": 2,
+          "filters_checked": true,
+          "linked_scores": [
+            100,
+            60
+          ],
+          "peer_isolated": true,
+          "saved": 1,
+          "submitted": 1,
+          "teacher_history": true,
+          "versions": 3
+        },
+        "routes": [
+          {
+            "https": {
+              "api": true,
+              "api_route": true,
+              "instructor_login": true,
+              "instructor_portal": true,
+              "next": true,
+              "student_bootstrap": true,
+              "student_portal": true,
+              "web": true
+            },
+            "internal": {
+              "api": true,
+              "api_route": true,
+              "instructor_login": true,
+              "instructor_portal": true,
+              "next": true,
+              "student_bootstrap": true,
+              "student_portal": true,
+              "web": true
+            }
+          }
+        ],
+        "source_commit": "3d1ca87cd4bab7af79e563882b7354489ce38dfb",
+        "source_files": 489,
+        "stopped": true,
+        "support_fingerprint": "5b6dce664de9ddc3",
+        "teacher_scoped": true,
+        "ttl_present": true,
+        "wheel_sha256": "76abdf0045f46de819a5085bb590146e1220fb19723d35ba1a9f360b1e5f4572",
+        "worker_card": "ok",
+        "worker_count": 2
+      },
+      "google_available": true,
+      "google_connection": {
+        "both_callback_orders": true,
+        "disconnect": true,
+        "installed_wheel": true,
+        "scoped_cookies": true,
+        "scratch_removed": true,
+        "session_bound_courses": true,
+        "stale_callback_rejected": true,
+        "stale_disconnect_rejected": true,
+        "student_remains_active": true,
+        "synthetic_provider": true
+      },
+      "guest": {
+        "architecture": "aarch64",
+        "boot_id": "a2681646-4e40-4e14-b602-f7df3009df96",
+        "checker_sha256": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+        "containers_remaining": 0,
+        "network_interfaces": [
+          "lo"
+        ],
+        "node": "v26.15.1",
+        "python": "3.12.3",
+        "ubuntu": "24.04"
+      },
+      "history_count": 1,
+      "history_download": true,
+      "history_read_only": true,
+      "history_teacher_denied": true,
+      "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "interruption": {
+        "after_source_move": true,
+        "data_config_unchanged": true,
+        "recovered": "previous-restored",
+        "repeat_no_pending": true,
+        "report_revisions": 2,
+        "restore_rehearsal": true,
+        "same_runtime": true,
+        "submission_receipts": 2
+      },
+      "latest": [
+        60,
+        100
+      ],
+      "local_https": true,
+      "maintenance_sha256": "929ab822bdd1945561f21bf8a1ce63cec1a523d128b2a9bc839d7b69c5739877",
+      "mfa": true,
+      "modified": false,
+      "operator_zip": "google",
+      "other_downloads_denied": true,
+      "passed": true,
+      "platform": "ubuntu",
+      "previous_best": [
+        100,
+        60
+      ],
+      "previous_student_cookies_rejected": true,
+      "privileged_status_denied": true,
+      "production_approved": false,
+      "python_validation": [
+        100,
+        0
+      ],
+      "release_id": "classroom-4f838f86eedd63ef",
+      "release_name_registered": false,
+      "report_score_after_resubmission": 100,
+      "reports_saved": 1,
+      "restart_preserved_migration": true,
+      "restart_schema": 29,
+      "restore_rehearsed_after_restart": true,
+      "routes": [
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        },
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        },
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        },
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        }
+      ],
+      "scratch_removed": true,
+      "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+      "source_files": 487,
+      "stopped": true,
+      "submitted": 2,
+      "support_fingerprint": "5b6dce664de9ddc3",
+      "synthetic": true,
+      "target_commit": "3d1ca87cd4bab7af79e563882b7354489ce38dfb",
+      "target_sha256": "4a38359d18dce756dd69d6cbba6763a5361d24518468cbb47a9ce93e74609e41",
+      "teacher_scoped": true,
+      "ttl_present": true,
+      "updater_sha256": "913257b525d742f64c3808f584e9bd81b3338cc5c0ca8d20bc6cffbdbd7bb6e6",
+      "upgrade": {
+        "backup_checks": 2,
+        "migration_rehearsal": {
+          "data_changed": false,
+          "from_schema": 28,
+          "to_schema": 29,
+          "verified": true
+        },
+        "no_pending_upgrade": true,
+        "proxy_changed": false,
+        "restore_rehearsal": true,
+        "rollback_supported": false,
+        "stale_backup_rejected": true,
+        "status": "upgraded",
+        "unchanged_files_before_start": 44
+      },
+      "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+      "worker_card": "ok",
+      "worker_count": 2
+    },
+    "inputs_sha256": "95bb6bfc809baa47e633f4e5a8e19fc2e4a669772fa5a767a2fe6d679d96f427",
+    "report_sha256": "b071394d6407899eabbce4ae1c9fd2f1552e13b4e7ed3e5d365f96897109f7b8"
+  },
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 17433484762
+}

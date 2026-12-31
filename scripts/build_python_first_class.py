@@ -29,7 +29,7 @@ TOPICS = {"01-functions": "함수", "02-validation": "예외 처리", "03-receip
 ROLES = ("starter", "negative", "solution")
 TERM = "instructor/Cafe-3-Instructor-Only.zip"
 ROOM = "student/Autograde-Cafe.html"
-SHELL_SHA256 = "560c076de7dad22c810c649193175e8ae9eee8f521db68dbd55c9094868f8b3c"
+SHELL_SHA256 = "ef796a6d58bcf6bc40a44512e74ebee8bb02bfd03b798c244560e31794295270"
 
 
 def check(ok):

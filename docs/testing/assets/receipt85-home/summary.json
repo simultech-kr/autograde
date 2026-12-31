@@ -1,0 +1,43 @@
+{
+  "errors": 0,
+  "external_requests": 0,
+  "images": {
+    "sending-light.png": "3751b33c4a3eb3eadad639478db8eb12b83ac76e067995033898778a6e8d5271",
+    "uncertain-dark.png": "af302fdcfcc5fb5d5824945e083ae897078ceecdbbc44d9f54eef705ccf41074",
+    "uncertain-light.png": "ac15152d6dbd9dbab35e0399dfdc4a5375e9c3c630270819a27a133c1f0f3399"
+  },
+  "layouts": 96,
+  "learning_home_sha256": "12b02c61911c0f75acdaabd872d5177efbb5b86e6a638c7bc33a6df3d728123f",
+  "lookup_messages": 36,
+  "minimum_receipt_button_contrast": 4.974,
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "scenarios": [
+    "sending",
+    "first",
+    "uncertain",
+    "first_check",
+    "no_folder",
+    "infra_failed",
+    "assessment_failed",
+    "published"
+  ],
+  "scratch_bytes": 2007396,
+  "scratch_removed": true,
+  "simulated_webview": true,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "version": "159.0.8154.113",
+  "widths": [
+    320,
+    390,
+    420,
+    421,
+    768,
+    1024
+  ]
+}

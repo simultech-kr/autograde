@@ -1,0 +1,47 @@
+{
+  "added": [
+    "src/autograde/operations_history.py",
+    "src/autograde/operations_reasons.py"
+  ],
+  "candidate_sha256": "d2d3d5ba48976f3e5da6998492efbe04291576ce3902dec3edf6d5e427296c3f",
+  "changed": [
+    "docs/operations/institution-operations.md",
+    "scripts/build_python_institution.py",
+    "src/autograde/instructor_design.py",
+    "src/autograde/instructor_reports.py",
+    "src/autograde/lab_reports.py",
+    "src/autograde/operations.py",
+    "src/autograde/operations_live_browser.py",
+    "src/autograde/operations_portal.py",
+    "src/autograde/operations_readiness.py",
+    "src/autograde/operations_readiness_browser.py",
+    "src/autograde/operations_readiness_view.py",
+    "src/autograde/operations_support.py",
+    "src/autograde/operations_web.py",
+    "src/autograde/platform_events.py",
+    "src/autograde/platform_http.py"
+  ],
+  "current_checked": true,
+  "editions": {
+    "google": {
+      "manifest_sha256": "6aa3fda84410695400a4daa9f4362626612856eace5eadc7ee2a883b72a1e23e",
+      "python_modules": 280,
+      "source_files": 482,
+      "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+      "zip_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63"
+    },
+    "standard": {
+      "manifest_sha256": "2f93f68f646a04003205fb6a99df9e25bb8dfdf9ee9870a94ad86aa025d02c2a",
+      "python_modules": 280,
+      "source_files": 482,
+      "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+      "zip_sha256": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b"
+    }
+  },
+  "inputs_sha256": "8c9dba771699a9d2999fb8445b706fc120205e559d7b8a9a4acc9225f2360a1c",
+  "installed_now": false,
+  "passed": true,
+  "previous": "e0d6c0c18db4c14b065286a0d9cf7e67683846bb",
+  "production_approved": false,
+  "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3"
+}

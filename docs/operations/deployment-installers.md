@@ -103,6 +103,29 @@ Mac은 `institution-macos.example.json`, Windows는 `institution-windows-wsl2.ex
 기존 `pilot-local`의 공개본과 제출 영수증을 격리 채점으로 몰래 변환하지 않는다. 기존 자료 이전은
 [격리 채점 안내](isolated-instructor-authoring.md)의 별도 검증·전환 절차를 따른다.
 
+### 교수자 루브릭 선택
+
+새 서버 소스에서 **교수자 전용 평가**가 필요한 경우에만 켭니다. 기본값은 꺼짐입니다. 개인 교수자 계정으로 과제별 기준을 만들고 제출본에 적용할 수 있습니다. 학생의 공식 점수는 바뀌지 않습니다. Google 연동 선택과는 별개입니다.
+
+1. 배포에 필요한 파일이 Git에 모두 포함된 동일한 버전을 준비합니다. 구형 설치 ZIP이나 설치 도구에는 이 옵션이 없습니다. 기존 서버의 `pilot.csv`만 바꾸면 기동 또는 복원 검사에서 설치 프로필과 일치하지 않을 수 있습니다.
+2. 새 Python 기관 서버는 아래 명령으로 오프라인 설정 화면을 생성할 수 있습니다. 저장소 루트에서 실행하고 표시된 파일을 Chrome에서 엽니다. 비밀번호나 개인키 내용은 입력하지 마세요.
+
+```sh
+setup_dir="$(mktemp -d)" &&
+python3 -B -m scripts.portal_setup.page > "$setup_dir/START.html" &&
+printf '%s\n' "$setup_dir/START.html"
+```
+
+3. **채점 환경 → 교수자 루브릭 평가 → 사용**을 선택하고 `classroom.json`을 저장합니다. 이 화면은 Python용입니다. C·C++를 포함하는 설치는 위 프로필에 `"instructor_rubric_web_enabled": true`를 추가하고 `instructor_assignment_languages`와 격리 이미지의 언어를 맞추세요. 따옴표로 감싼 `"true"`나 숫자는 허용하지 않습니다.
+4. 같은 소스의 `plan` 명령에 저장한 프로필을 지정합니다. `instructor_rubric_web_enabled`가 `true`인지 확인합니다. 설치 계획은 서버를 변경하지 않습니다. 실제 설치는 아래 운영체제별 사전 점검을 통과한 뒤 진행합니다.
+
+```sh
+python3 scripts/deploy/deploy.py plan --profile "$HOME/Downloads/classroom.json"
+```
+
+5. 서비스 시작 후 [개인 계정](instructor-personal-auth.md)으로 담당 분반의 **평가 기준·루브릭**을 확인합니다. 수업 웹의 `/readyz`는 이 기능을 켠 경우 기준 저장소와 개인 계정용 평가 저장소도 검사합니다. 기동 시 설정 불일치가 나오면 설치 당시 승인한 프로필과 설정 사본을 대조하세요. [합성 수업 검증 범위](../testing/rubric-oci.md)를 참고하세요.
+6. 복원 대상에서는 원래 설치와 같은 루브릭 사용 설정을 선택하세요. 교수자 평가만 바뀌어도 새 백업이 필요합니다. [운영 화면에서 이력 확인](institution-operations.md#루브릭-이력-확인)과 [복원 예제](../testing/rubric-restore.md)를 참고하세요.
+
 ### Python 수업용 ASGI 서버 선택
 
 새 설치라면 프로필에서 아래 두 항목을 지정하고 `plan`의 `http_server`를 확인한다.
@@ -122,12 +145,23 @@ Mac은 `institution-macos.example.json`, Windows는 `institution-windows-wsl2.ex
 
 저장소 루트에서 먼저 `plan`을 실행해 경로·주소·배포 유형을 확인한다. `plan`은 배포하지 않는다.
 
+이 소스로 만든 새 설치판에서는 `install` 뒤에 `setup-status`로 첫 관리자 등록 상태를 먼저 확인한다. 한 줄씩 실행하고 결과에 따라 다음 명령을 고른다. 이미 전달된 `2dd0e0b5835f`에서는 [별도 읽기 전용 점검 도구](first-start.md)를 사용한다.
+
+| `first_admin` | 다음 작업 |
+| --- | --- |
+| `create`, `resume` | `init-admin`을 실행한다. 비밀번호 입력이 중단됐다면 빈 계정 저장소를 유지한 채 같은 명령으로 이어간다. |
+| `ready` | 관리자 등록을 건너뛴다. 인증 설정과 `start`를 확인한다. 다중 인증은 첫 로그인에서 등록한다. |
+| `service-active` | `status`로 기동 상태를 확인한다. |
+| `restore-pending` | 복원 절차를 완료한다. |
+| `review` 또는 점검 오류 | 원본, 설치 경로와 설정을 확인한다. DB를 삭제하거나 계정 초기화를 반복하지 않는다. |
+
 Ubuntu:
 
 ```sh
 bash scripts/deploy/ubuntu.sh plan --profile config/deployment/classroom.local
 bash scripts/deploy/ubuntu.sh preflight --profile config/deployment/classroom.local
 bash scripts/deploy/ubuntu.sh install --profile config/deployment/classroom.local
+bash scripts/deploy/ubuntu.sh setup-status --profile config/deployment/classroom.local
 bash scripts/deploy/ubuntu.sh init-admin --profile config/deployment/classroom.local --username owner --name "기관 관리자"
 bash scripts/deploy/ubuntu.sh start --profile config/deployment/classroom.local
 bash scripts/deploy/ubuntu.sh status --profile config/deployment/classroom.local
@@ -139,6 +173,7 @@ macOS:
 bash scripts/deploy/macos.sh plan --profile config/deployment/classroom.local
 bash scripts/deploy/macos.sh preflight --profile config/deployment/classroom.local
 bash scripts/deploy/macos.sh install --profile config/deployment/classroom.local
+bash scripts/deploy/macos.sh setup-status --profile config/deployment/classroom.local
 bash scripts/deploy/macos.sh init-admin --profile config/deployment/classroom.local --username owner --name "기관 관리자"
 bash scripts/deploy/macos.sh start --profile config/deployment/classroom.local
 bash scripts/deploy/macos.sh status --profile config/deployment/classroom.local
@@ -150,6 +185,7 @@ Windows PowerShell:
 .\scripts\deploy\windows.ps1 -Command plan -Profile .\config\deployment\classroom.local -Distribution Ubuntu
 .\scripts\deploy\windows.ps1 -Command preflight -Profile .\config\deployment\classroom.local -Distribution Ubuntu
 .\scripts\deploy\windows.ps1 -Command install -Profile .\config\deployment\classroom.local -Distribution Ubuntu
+.\scripts\deploy\windows.ps1 -Command setup-status -Profile .\config\deployment\classroom.local -Distribution Ubuntu
 .\scripts\deploy\windows.ps1 -Command init-admin -Profile .\config\deployment\classroom.local -Distribution Ubuntu -Username owner -Name "기관 관리자"
 .\scripts\deploy\windows.ps1 -Command start -Profile .\config\deployment\classroom.local -Distribution Ubuntu
 .\scripts\deploy\windows.ps1 -Command status -Profile .\config\deployment\classroom.local -Distribution Ubuntu
@@ -318,6 +354,10 @@ ASGI를 선택한 설치에서는 수신을 중단하고 진행 중인 요청과
 대상은 기관용 Python 압축 파일에서 설치한 `institution`, `uvicorn-asgi`, `python` 조합이다. 일반 Git 설치, 기존 파일럿과 클라우드 설치에는 이 절차를 적용하지 않는다. **프로그램 갱신과 되돌리기 모두 서비스 중단 시간이 필요하다.** 수업 자료와 권한을 유지한 채 프로그램만 교체하며 학생 제출·채점 기록은 뒤로 돌리지 않는다.
 
 ### 준비와 호환성 판정
+
+**제출별 피드백을 저장하는 스키마 28**은 검증한 R10.49.11 기관 평가판에서 같은 판의 R10.49.12로 [전환](python-upgrade-1049-12.md)할 때 도입한다. 전환기는 중지된 DB의 사본에서 먼저 이전과 재시작을 확인한다. 프로그램 전환이 성공한 뒤 새 버전을 최초 기동할 때 원본 DB가 변경된다. 이전 프로그램은 변경된 DB를 읽을 수 없다. 최초 기동과 검증을 마친 뒤 새 백업을 생성한다.
+
+R10.49.13은 스키마 28을 유지한다. 기존 설치는 R10.49.12에서 첫 기동과 백업까지 마친 뒤 [기관용 안내](python-r1049-13.md)를 따라 같은 판으로 갱신한다. R10.49.11에서 바로 건너뛰지 않는다. 두 전환 모두 아래 일반 복귀 절차를 사용하지 않는다.
 
 1. 배포 담당자에게서 별도 경로로 받은 SHA-256과 **새 설치 압축 파일**의 해시를 비교한다. 기존 설치 밖에 새 폴더를 만들고 검증한 압축 파일을 푼다. 압축을 푼 `Autograde-Institution-Python` 폴더에서 Ubuntu·WSL2는 `sha256sum -c SHA256SUMS`, macOS는 `shasum -a 256 -c SHA256SUMS`로 파일을 확인한다. 실패하면 중단한다.
 2. **새로 푼 `source` 폴더**에서 설치 계정으로 실행한다. 아래 실행기는 그 안의 `scripts/deploy/deploy.py`를 호출한다. 기존 서버 안의 실행기나 가상환경으로 교체 작업을 실행하지 않는다. 프로필은 **기존 절대 설치 경로의 `deployment.json`**을 사용한다. 관리자 계정을 다시 만들지 않는다.

@@ -37,8 +37,8 @@ esac
 """
 
 
-def run(resources, env, target):
-    args = [sys.executable, "-IB", "-c", RUN, str(resources / "trial.py")]
+def run(resources, env, target, entry="trial.py"):
+    args = [sys.executable, "-IB", "-c", RUN, str(resources / entry)]
     if target == "PRACTICE":
         args.append("--offline")
     lines = []
@@ -60,7 +60,7 @@ def run(resources, env, target):
                     break
                 lines.append(line)
                 if line in ("PRACTICE", "READY"):
-                    child.stdin.write("show\nfinish\n")
+                    child.stdin.write("show-guide\nfinish\n" if entry == "live_entry.py" else "show\nfinish\n")
                     child.stdin.flush()
             code = child.wait(timeout=10)
         finally:
@@ -127,6 +127,9 @@ def check_private_runtime(prepared):
 
 def check(prepared, evidence, unshared_tmp=None):
     resources = prepared / "Autograde Python.app/Contents/Resources"
+    version = plistlib.loads((resources.parent / "Info.plist").read_bytes())["CFBundleShortVersionString"]
+    entry = "live_entry.py" if version == "10.49.14" else "trial.py"
+    assert (resources / entry).is_file()
     cfg = json.loads((resources / "settings.json").read_bytes())
     portable = cfg.get("layout") == "portable-v1"
     if portable:
@@ -146,7 +149,7 @@ def check(prepared, evidence, unshared_tmp=None):
         fake.write_text(DOCKER)
         fake.chmod(0o700)
         unavailable = dict(env, PATH=str(scratch) + os.pathsep + env["PATH"])
-        run(resources, unavailable, "failure")
+        run(resources, unavailable, "failure", entry)
         calls = scratch / "docker.calls"
         assert calls.read_text().splitlines() == ["context", "context", "info"]
         calls.unlink()
@@ -155,17 +158,18 @@ def check(prepared, evidence, unshared_tmp=None):
         if unshared_tmp is not None:
             # Use a separate host path deliberately not shared with the isolated test engine.
             with TemporaryDirectory(dir=unshared_tmp) as denied:
-                run(resources, dict(env, TMPDIR=denied), "grading_files")
+                run(resources, dict(env, TMPDIR=denied), "grading_files", entry)
                 assert not list(Path(denied).glob("autograde-trial-*"))
-        run(resources, env, "READY")
+        run(resources, env, "READY", entry)
         assert not calls.exists() and not list(scratch.glob("autograde-trial-*"))
+        assert not list(scratch.glob("faculty-*")) and not list(scratch.glob("autograde-static-*"))
     assert not scratch.exists()
-    report = dict(passed=True, synthetic=True, local=True, production_approved=False, release="R" + plistlib.loads((resources.parent / "Info.plist").read_bytes())["CFBundleShortVersionString"],
+    report = dict(passed=True, synthetic=True, local=True, production_approved=False, release="R" + version,
                   private_python_verified=portable,
                   simulated_engine_offline=True, error_then_exit=True, practice_without_docker=True,
                   denied_mount_checked=unshared_tmp is not None,
-                  live_grader_ready=True, commands=["show", "finish"], temporary_cleanup=True,
-                  application_sha256=sha256((resources / "trial.py").read_bytes()).hexdigest())
+                  live_grader_ready=True, commands=["show-guide" if entry == "live_entry.py" else "show", "finish"],
+                  temporary_cleanup=True, application_sha256=sha256((resources / entry).read_bytes()).hexdigest())
     (evidence / "startup.json").write_text(json.dumps(report, indent=2) + "\n")
 
 

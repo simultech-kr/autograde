@@ -1,0 +1,18 @@
+{
+  "modules": [
+    "portal_switch_status",
+    "build_switch_check",
+    "portal_browser_smoke",
+    "portal_checkout",
+    "ide_rehearsal",
+    "receipt_amd64",
+    "fresh_amd64",
+    "lookup_ubuntu",
+    "lookup_trace"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 5544731,
+  "tests": 369
+}

@@ -79,6 +79,21 @@
 .comparison { grid-column: 1 / -1; border-top: 1px dashed var(--border); padding-top: var(--space-2); }
 .comparison span { color: var(--muted); }
 
+.failures {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+  gap: var(--space-2);
+}
+.failures > strong { margin-right: var(--space-1); }
+.failures button { min-height: var(--control-target); max-width: 100%; }
+.hint { flex-basis: 100%; }
+.hint strong { color: var(--text); margin-right: var(--space-1); }
+
 .criterion strong { font-weight: 650; }
 .reason { color: var(--muted); }
 .longCriterion summary span { color: var(--text); font-weight: 400; }
@@ -148,6 +163,10 @@
   font-weight: 600;
 }
 
+.selection [role="status"] { flex: 1 1 16rem; }
+.selection .teach { background: var(--surface); }
+.batchScope { flex-basis: 100%; color: var(--muted); font-weight: 400; }
+
 @container (max-width: 44rem) {
   .intro { flex-direction: column; align-items: stretch; }
   .intro > div { flex: auto; }
@@ -158,7 +177,7 @@
 @container (max-width: 19rem) {
   .counts { gap: var(--space-1); }
   .counts button { padding-inline: 2px; }
-  .selection button { width: 100%; }
+  .selection :is(button, a) { width: 100%; }
 }
 
 @media (forced-colors: active) {

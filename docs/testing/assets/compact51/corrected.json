@@ -1,0 +1,26 @@
+{
+  "case_release": "R10.49.50",
+  "checked": true,
+  "counts": {
+    "extra": 12,
+    "missing": 6,
+    "source": 24,
+    "version": 8
+  },
+  "files": 618,
+  "full_sbom": false,
+  "legacy_case_release_mismatch": false,
+  "license_review_complete": false,
+  "live_host_inspected": false,
+  "packages": {
+    "npm": 74,
+    "wheel": 29
+  },
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.50",
+  "signed": false,
+  "supplier_contacted": false,
+  "warnings": [],
+  "zip_sha256": "3fd50eddb52a9c3e0a973ad2c24e41b660eeae33beb9e49b134e5eb74a1c59ea"
+}

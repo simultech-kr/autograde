@@ -19,6 +19,7 @@ PREFIX = 'Autograde-Cafe-Instructor/'
     ('R10.45', 'f1c06694f9648366a17122267886a5dadad930714e6ea0ae49820af50c5c5cb6'),
     ('R10.46', 'c3662ee87c1c0e6356a0ad049fee70c8cf4e015936dfce6c1ea9aeb4ff7736cd'),
     ('R10.47', 'dccd5453091d2789b2d7f4980bc50649ab2d4ea551b2444918bbce53ee3f5ed8'),
+    ('R10.48', '2753d4bc3a49df4c8718800c39f34a9d0c00da3109ad0edbe9918a7eb8980a5e'),
 ])
 def test_prior_reviewed_guides_are_byte_identical(release, pin):
     page = transfer['guide_html'](release)
@@ -34,14 +35,16 @@ def test_current_instructor_zip_contains_only_checked_course_guide_and_selected_
         (tmp_path / name).write_bytes(b'\x89PNG\r\n\x1a\n' + name.encode())
     (tmp_path / 'roster.csv').write_text('do not include')
     (tmp_path / 'result.json').write_text('do not include')
-    target = tmp_path / 'Autograde-Cafe-Transfer-R10.48-Instructor-Only.zip'
+    target = tmp_path / 'Autograde-Cafe-Transfer-Trial-Instructor-Only.zip'
     build = transfer['instructor_guide']
     build(target, course, tmp_path)
     with ZipFile(target) as handout:
         assert sorted(handout.namelist()) == sorted(PREFIX + n for n in {'START.html', COURSE, *screens})
         assert handout.read(PREFIX + COURSE) == course
         page = handout.read(PREFIX + 'START.html').decode()
-        assert re.findall(r'R10\.\d+', page) == ['R10.48'] * 3
+        assert 'R10.' not in page and page.count('Python 수업 시험판') == 3
+        assert '입력마다 새 Python 환경' in page and '서버 제출본으로 이어서 실습' in page
+        assert 'Python 답안 파일 다시 선택' in page and '접수번호만 조회' in page and '공식 제출 이력' in page
         assert '두 문제를 번갈아 풀 때' in page and '이 탭에서만 유지' in page
         assert '<!-- since' not in page and '<script' not in page
         assert set(re.findall(r'(?:href|src|srcset)="([^"]+)"', page)) == {COURSE, *screens}
@@ -66,11 +69,17 @@ def test_release_must_match_filename_and_loaded_server(tmp_path):
         check(tmp_path / 'Transfer-R10.49-Instructor-Only.zip', 'R10.49')
     with pytest.raises(ValueError, match='wheel'):
         check(tmp_path / 'Transfer-R10.45-Instructor-Only.zip', 'R10.45')
+    with pytest.raises(ValueError, match='name'):
+        check(tmp_path / 'Transfer-Trial-Instructor-Only.zip', 'R10.48')
+    with pytest.raises(ValueError, match='name'):
+        check(tmp_path / 'Transfer-R10.48-Instructor-Only.zip', 'trial')
 
 
-def test_matching_feedback_alone_cannot_enable_budget_recovery_guide(tmp_path, monkeypatch):
+@pytest.mark.parametrize('pin', ['FEEDBACK_TRIAL', 'BUDGET_TRIAL', 'TERM_TRIAL', 'RUNNER_TRIAL'])
+def test_matching_feedback_alone_cannot_enable_trial_guide(tmp_path, monkeypatch, pin):
     check = transfer['check_guide_version']
-    monkeypatch.setitem(check.__globals__, 'BUDGET_1048', '0' * 64)
-    check(tmp_path / 'Transfer-R10.47-Instructor-Only.zip', 'R10.47')
+    target = tmp_path / 'Transfer-Trial-Instructor-Only.zip'
+    check(target, 'trial')
+    monkeypatch.setitem(check.__globals__, pin, '0' * 64)
     with pytest.raises(ValueError, match='wheel'):
-        check(tmp_path / 'Transfer-R10.48-Instructor-Only.zip', 'R10.48')
+        check(target, 'trial')

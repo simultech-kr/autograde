@@ -1,0 +1,28 @@
+{
+  "chrome": "159.0.8154.113",
+  "offline": true,
+  "copy_and_denial": true,
+  "widths": [
+    320,
+    375,
+    560,
+    768,
+    820,
+    1024,
+    1366
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "production_approved": false,
+  "passed": true,
+  "starts": {
+    "standard-arm64": "498219be82669a910361ae0d2de8092a75c8fc3d5864da42ba5c5c8dea2e1b9b",
+    "standard-amd64": "f9ef5a8b8add1f5164e34ff152b99dfd692474936cdba78b336ec81e71679cfc",
+    "google-arm64": "e28fd8f4861d50475b13d2d2842f2f44d2604a0646832f76fcf9769cd7bff33c",
+    "google-amd64": "da0f05b867a65b4059d0c98f1f2c548faec42d0fe82ad08be50e93967b8875fd"
+  },
+  "views": 84,
+  "unexpected_requests": 0
+}

@@ -1,0 +1,16 @@
+{
+  "loopback": true,
+  "passed": 148,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_check_portal_snapshot.py": "0ebbccadd3a5018d80615d6f18dae71b65fbfe63a7bca670906cf49859560317",
+    "tests/unit/test_deferred_cleanup.py": "48b6abb91a97a9c42fffc8d89c6672bacca59ba9a29e09d447ba5f36ae616a57",
+    "tests/unit/test_portal_packages.py": "2220b9c5e24cb673088ea08c4b75854f7e2f640056cf97a560307eabd87ef802",
+    "tests/unit/test_portal_source_bundle.py": "3d490d929fd25b5facafc0b7e77035e6a5860924e54c045e5daa913dfdcf6c4a",
+    "tests/unit/test_qa_storage.py": "c714342cdf2979e4ec150f30826ad7dfdf6df32f19726d974cfdeddee3c02be3",
+    "tests/unit/test_stable_retry.py": "0016e2227efc58fdc625eb6dc5a794cceeb7dc367bfc5f20b796902a95bae300",
+    "tests/unit/test_stable_run.py": "3dd643c7284771112e31eb46759594f3f6a79d1540baea5a6d640e8c0f5a4a57"
+  }
+}

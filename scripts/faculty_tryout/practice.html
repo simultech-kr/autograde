@@ -1,0 +1,42 @@
+<section id="live" inert>
+<p class="kicker">01 / 05　학생 실습 · 이 탭에서만 실행</p>
+<h1>왜 40분은 맞고 41분은 틀릴까요?</h1>
+<p class="sub">자전거는 30분까지 무료입니다. 이후 10분당 500원이며, 1분만 남아도 한 구간을 더 셉니다. 최대 요금은 3,000원입니다.</p>
+<div class="grid">
+<article>
+<div class="row">
+<h2><label for="code">main.py</label> <small>Python 3.12</small></h2>
+<button id="original" class="shot"><img src="@@0@@" alt="자전거 대여료 실습 과제의 학생 화면" hidden>포털 화면 확대</button>
+</div>
+<textarea id="code" rows="6" readonly spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+  aria-describedby="source-note" aria-keyshortcuts="Control+Enter Meta+Enter" wrap="off"></textarea>
+<div class="row actions">
+  <button id="run" disabled>코드 실행 <span>⌘ / Ctrl + Enter</span></button>
+  <button id="stop" hidden>실행 중지</button>
+  <button id="apply" hidden>수정 예시 적용</button>
+  <button id="restart" disabled>처음 코드로</button>
+</div>
+<div class="row result"><h3>공개 예제</h3><strong id="status" role="status">실습 준비 중…</strong></div>
+<table aria-label="공개 예제 실행 결과">
+<thead><tr><th scope="col">시간</th><th scope="col">기대 요금</th><th scope="col">내 출력</th><th scope="col">결과</th></tr></thead>
+<tbody id="checks"></tbody></table>
+<p id="hint" aria-live="polite">먼저 코드를 실행해 보세요. 올림 처리가 빠진 줄을 찾아 수정할 수 있습니다.</p>
+</article>
+<aside>
+<h2>한 번 더 확인할 시간</h2>
+<div class="switch" id="minutes" role="group" aria-label="추가 입력">
+<button>30분</button><button>31분</button><button>40분</button><button>41분</button><button>50분</button></div>
+<label class="custom-time">직접 입력 (1~1,440분)<input id="duration" disabled type="text" inputmode="numeric"
+ autocomplete="off" aria-describedby="why"></label>
+<div id="calculation" aria-live="polite" aria-atomic="true">
+<div class="price"><div>기대 요금<b id="right"></b></div><div>내 출력<b id="custom">—</b></div></div>
+<p id="why"></p></div>
+<button type="button" id="mobile-run" disabled>이 시간으로 코드 실행</button>
+<div class="row"><h3>연습 기록</h3><small>공개 예제 3개 기준</small></div>
+<p id="progress">시간을 고른 뒤 코드를 실행하세요. 추가 입력은 통과 수에 포함되지 않습니다.</p>
+<p class="tip" id="source-note">연습 코드는 전송하거나 저장하지 않습니다. 다음 단계에서는 모의 학생이 서버에 제출한 답안과 점수를 봅니다.</p>
+</aside>
+</div>
+<details id="credits"><summary>실행 환경과 오픈소스 고지 14건</summary>
+<p>Python 3.12.7 · Pyodide 0.27.7 · 최대 12초 · 외부 패키지 설치 미지원</p></details>
+</section>

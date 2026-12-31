@@ -1,0 +1,11 @@
+{
+  "cases": {
+    "tests.integration.test_instructor_grading_recovery": 13,
+    "tests.isolated.test_worker_commit_recovery": 6,
+    "tests.unit.test_grading_recovery": 15,
+    "tests.unit.test_platform_bundle_worker": 38
+  },
+  "failed": 0,
+  "passed": 72,
+  "skipped": 0
+}

@@ -1,0 +1,49 @@
+{
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "html_sha256": "66ca3b08a0d9dcf3e7e680524d9025ce548136f85f5d2c4d19fce1fa5dc09c9f",
+  "images": {
+    "unsigned-1366-light.png": "71bdd2dc0e804c68b5d658f7fcf91534cbee7c19a980a1c8b9ca95c72c682667",
+    "unsigned-375-dark.png": "5a6b4a8988c6591b0a257b9092a113c971a193b981c2076984977ff6ca2c7fd7"
+  },
+  "keyboard": true,
+  "manifest_sha256": "8b82f8f632452dfaddd364b5f4d159ab47c0ea9bb95d41ec1b82c9c7cd0c7db3",
+  "offline": true,
+  "page_errors": 0,
+  "passed": true,
+  "production_approved": false,
+  "rejected": [
+    "changed_embedded_manifest",
+    "reselection_during_check",
+    "missing",
+    "changed_same_size",
+    "truncated",
+    "renamed",
+    "extra",
+    "duplicate",
+    "signature_only",
+    "wrong_fingerprint",
+    "another_namespace",
+    "another_manifest",
+    "fingerprint_only",
+    "downgrade_without_reset",
+    "reselection_after_success"
+  ],
+  "release": "R10.49.62",
+  "signed_delivery_issued": false,
+  "synthetic_key_removed": true,
+  "synthetic_signature_verified": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "unsigned_match": true,
+  "views": 10,
+  "widths": [
+    320,
+    375,
+    768,
+    1024,
+    1366
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "current_checked": true,
+  "gradebook_views_per_trial": 40,
+  "hardware_seats": 0,
+  "installed_now": false,
+  "passed": true,
+  "production_approved": false,
+  "release": "3405e7cc80d5",
+  "report_revisions_per_trial": 6,
+  "restored_receipts_per_trial": 80,
+  "trials": {
+    "google": "f7d1c6ad4f3889010baf5cfb62f1ae34b4c6dfe7d038962f27514eb1b0d3feec",
+    "standard": "32b94b08af25058b08190d7bd47d68a062631b6291ae52c9a4ed40b0d210589e"
+  }
+}

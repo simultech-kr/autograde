@@ -1,0 +1,39 @@
+{
+  "classroom_scenes": 6,
+  "classroom_tour_sha256": "294d6b7735398a1b88e72f5e42358e67bd4442297d44e0ec3624a1d2dccebe01",
+  "classroom_widths": [
+    1280,
+    375,
+    320
+  ],
+  "custom": {
+    "40": 500,
+    "41": 1000
+  },
+  "errors": [],
+  "external_requests": 0,
+  "fee_31": [
+    0,
+    500
+  ],
+  "guide_images": 10,
+  "guide_sha256": "4e9b8402dd0cdad41499c97072e7d085d88f02de07c12bbc26cd2b094b41afa9",
+  "guide_widths": [
+    1280,
+    320
+  ],
+  "offline_chrome": "159.0.8154.113",
+  "practice_matches_student_html": true,
+  "public_passes": [
+    2,
+    3
+  ],
+  "reset_checked": true,
+  "student_sha256": "6eaa5c454defae8c582da82529eb9f43625192f09165076be58cc386228147a3",
+  "workbook_downloads": {
+    "html": "e228f36ba92db199534712c37877ec4d80ebf75400dc21fa9c0e46b3e491e216",
+    "instructor": "da9eae00e3848ac32766549f33124277dc299f841d5b18ac5c714badc006352a",
+    "starter": "c46d16e50da79bbbb6ea2355f657df8a5cf8c35ff35db9a21f74011c3ab634c7"
+  },
+  "zoom_checked": true
+}

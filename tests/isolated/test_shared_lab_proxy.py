@@ -109,7 +109,8 @@ def proxy(request):
             # The image is a config placeholder only. _deploy renders and
             # validates the installation without starting any services.
             _deploy(folder, "fixture.invalid/lab@sha256:" + "f" * 64, upstreams, public,
-                    native=True, http_server="builtin-pilot")
+                    native=True, http_server="builtin-pilot",
+                    worker_count=request.config.getoption("--classroom-workers"))
             conf = folder / "config/nginx.conf"
             text = conf.read_text()
             both = text + (folder / "config/nginx-next.locations.conf").read_text()
@@ -176,9 +177,40 @@ def test_shared_ip_login_is_paced_and_course_traffic_is_independent(proxy):
     _burst(web, "/student/api/bootstrap", "web")
     decisions = _burst(web, "/student/api/login", "web", method="POST")
     assert "PASSED" in decisions and "DELAYED" in decisions
-    _saturate(web, "/student/api/register", "web", "POST")
+    # Password resets still charge the general portal_web limit.
+    _saturate(web, "/student/api/reset", "web", "POST")
     assert _burst(web, COURSE, "web") == ["PASSED"] * 60
     assert _burst(web, COURSE + "/claims", "web", method="POST") == ["PASSED"] * 60
+
+
+def test_first_class_registration_and_activation_leave_login_available(proxy):
+    web = proxy("web", 40)
+    for route in ("/student/api/register", "/student/api/enroll",
+                  "/courses/come2201/instructor/registrations/code",
+                  "/student/api/activate", "/student/api/logout"):
+        _burst(web, route, "web", method="POST")
+    decisions = _burst(web, "/student/api/login", "web", method="POST")
+    assert "PASSED" in decisions and "DELAYED" in decisions
+
+
+def test_signup_cannot_exhaust_activation_and_both_are_limited(proxy):
+    web = proxy("web")
+    for action in ("register", "activate"):
+        route = "/student/api/" + action
+        _burst(web, route, "web", method="POST")
+        _saturate(web, route, "web", "POST")
+    assert _burst(web, COURSE, "web") == ["PASSED"] * 60
+    decisions = _burst(web, "/student/api/login", "web", method="POST")
+    assert "DELAYED" in decisions
+
+
+def test_signup_and_activation_reject_reads_before_the_backend(proxy):
+    conn, = proxy("web", 1)
+    for action in ("register", "activate"):
+        conn.request("GET", "/student/api/" + action, headers={"X-Seat": "0"})
+        with conn.getresponse() as response:
+            response.read()
+            assert response.status == 403 and response.getheader("X-Upstream") is None
 
 
 def test_catalog_and_starter_do_not_share_the_device_budget(proxy):

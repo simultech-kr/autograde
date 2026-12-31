@@ -1,0 +1,104 @@
+{
+  "chrome": "159.0.8154.113",
+  "errors": 0,
+  "external_requests": 0,
+  "filter_restored": true,
+  "menu_stable": true,
+  "original": {
+    "checks_per_screen": 30,
+    "dialogs": 146,
+    "unique_local_links": 258,
+    "worklists": {
+      "captures": [
+        "first-party.png"
+      ],
+      "disabled_empty_lists": 3,
+      "downloads": 8,
+      "export_rows": {
+        "cases": {
+          "all": 43,
+          "empty": 0,
+          "own": 1,
+          "scoped_search": 2
+        },
+        "packages": {
+          "all": 96,
+          "empty": 0,
+          "scoped_search": 1
+        },
+        "profiles": {
+          "all": 7,
+          "empty": 0,
+          "scoped_search": 2,
+          "update": 1
+        }
+      },
+      "first_party_link": true,
+      "formula_like_cells": 0,
+      "private_values_in_csv": 0,
+      "utf8_bom": true
+    }
+  },
+  "private_sample": {
+    "checks_per_screen": 30,
+    "dialogs": 146,
+    "unique_local_links": 258,
+    "worklists": {
+      "captures": [
+        "response-filter.png"
+      ],
+      "disabled_empty_lists": 3,
+      "downloads": 11,
+      "export_rows": {
+        "cases": {
+          "all": 43,
+          "empty": 0,
+          "missing": 40,
+          "needs-info": 1,
+          "own": 1,
+          "received": 1,
+          "scoped_search": 2
+        },
+        "packages": {
+          "all": 96,
+          "empty": 0,
+          "scoped_search": 1
+        },
+        "profiles": {
+          "all": 7,
+          "empty": 0,
+          "scoped_search": 2,
+          "update": 1
+        }
+      },
+      "first_party_link": true,
+      "formula_like_cells": 0,
+      "private_values_in_csv": 0,
+      "utf8_bom": true
+    }
+  },
+  "production_approved": false,
+  "release": "R10.49.54",
+  "synthetic_responses": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    455,
+    456,
+    460,
+    461,
+    620,
+    621,
+    760,
+    761,
+    768,
+    900,
+    901,
+    1101,
+    1440
+  ]
+}

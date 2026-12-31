@@ -1,0 +1,39 @@
+{
+  "arch": "arm64",
+  "exercises": [
+    {
+      "checked_after_shutdown": true,
+      "duplicate_refused": true,
+      "exercise_passed": true,
+      "host_headers_verified": true,
+      "missing_cookie_rejected": true,
+      "no_cookie_replay": true,
+      "ports": "ephemeral",
+      "requests": 33,
+      "same_origin_refused_before_requests": true,
+      "topology": "two-hosts",
+      "wrong_ide_route_rejected": true
+    },
+    {
+      "checked_after_shutdown": true,
+      "duplicate_refused": true,
+      "exercise_passed": true,
+      "host_headers_verified": true,
+      "missing_cookie_rejected": true,
+      "no_cookie_replay": true,
+      "ports": "ephemeral",
+      "requests": 33,
+      "same_origin_refused_before_requests": true,
+      "topology": "two-ports",
+      "wrong_ide_route_rejected": true
+    }
+  ],
+  "local_container": false,
+  "physical_seats": false,
+  "platform": "darwin",
+  "production_approved": false,
+  "python": "3.12.7",
+  "release": "R10.49.60",
+  "sha256": "9eaf4c23887b5cf4a9d8c2873a57891b50b1b76b4d5179d118af505c7917bb6e",
+  "synthetic": true
+}

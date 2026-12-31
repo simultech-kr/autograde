@@ -1,0 +1,135 @@
+{
+  "comparisons": {
+    "arabic": {
+      "candidate": {
+        "sha256": "af16b7eb84ec17887926a6dedbdb19372548dad7d52e24931f785cd5e43f4142",
+        "url": "https://raw.githubusercontent.com/harfbuzz/harfbuzz/9002c27b2f54bb5135db92045c0d770b47317577/src/hb-ot-shape-complex-arabic.cc"
+      },
+      "candidate_notice": {
+        "sha256": "2a886915de4f296cdae5ed67064f86dba01d0c55286d86e8487f2a5caaf40216",
+        "url": "https://raw.githubusercontent.com/harfbuzz/harfbuzz/9002c27b2f54bb5135db92045c0d770b47317577/COPYING"
+      },
+      "comparison": {
+        "check": "joining_state_transitions",
+        "compared": 42,
+        "equal": 42
+      },
+      "file_header": {
+        "bytes": 1112,
+        "sha256": "14e468ee783b5bc97680ae833c80d5f278e46687ce17a31f64e346bdb36271f1"
+      },
+      "fontkit": {
+        "sha256": "68786fa28b8e6f96db4cf486181a08b6be7c755f8c2cd7675777fb022abac8ca",
+        "url": "https://raw.githubusercontent.com/foliojs/fontkit/bd386c393cbe7e247c382e2afb1bf25b39f4549b/src/opentype/shapers/ArabicShaper.js#L59"
+      },
+      "historical_reference": {
+        "sha256": "8a98665a334e0d033923b7674be599a72e1cea13e684b1e4b06224efc350f2cd",
+        "url": "https://raw.githubusercontent.com/foliojs/fontkit/44ac7ea7fae7dcee19349e8e18892531f936ee6b/src/opentype/shapers/ArabicShaper.coffee"
+      }
+    },
+    "base64": {
+      "candidate": {
+        "sha256": "de5d6002ea60ce936013c75e3633ffe13c55d6fb7f6feb12af64134097dadc56",
+        "url": "https://raw.githubusercontent.com/niklasvh/base64-arraybuffer/5339d8f0abed59c893e87116a785bf52acdc17aa/src/index.ts"
+      },
+      "candidate_notice": {
+        "sha256": "f3eca6ff762533fa5a77caf954a143e48afa204668cf97dce758c45a9e006be3",
+        "url": "https://raw.githubusercontent.com/niklasvh/base64-arraybuffer/5339d8f0abed59c893e87116a785bf52acdc17aa/LICENSE"
+      },
+      "comparison": {
+        "check": "base64_output_assignments",
+        "compared": 3,
+        "equal": 3
+      },
+      "fontkit": {
+        "sha256": "3924250ad3044efdb5f0d3c07b8061a95b4ffea99b024b66ff4dcf643d824aef",
+        "url": "https://raw.githubusercontent.com/foliojs/fontkit/bd386c393cbe7e247c382e2afb1bf25b39f4549b/src/utils.js#L30"
+      },
+      "historical_reference": {
+        "sha256": "3924250ad3044efdb5f0d3c07b8061a95b4ffea99b024b66ff4dcf643d824aef",
+        "url": "https://raw.githubusercontent.com/foliojs/fontkit/b893da4b7061ca651bad5934edbd397647c0ee89/src/utils.js"
+      }
+    },
+    "fallback": {
+      "candidate": {
+        "sha256": "49f5541c4cffca3a15982082610365f645eeef01922bddae4704584f80b1c969",
+        "url": "https://raw.githubusercontent.com/harfbuzz/harfbuzz/f724cc351640ee075a9867ef42df32cf5e0ef3b7/src/hb-ot-shape-fallback.cc"
+      },
+      "candidate_notice": {
+        "sha256": "2a886915de4f296cdae5ed67064f86dba01d0c55286d86e8487f2a5caaf40216",
+        "url": "https://raw.githubusercontent.com/harfbuzz/harfbuzz/f724cc351640ee075a9867ef42df32cf5e0ef3b7/COPYING"
+      },
+      "comparison": {
+        "candidate": "U+0E4D",
+        "check": "thai_lao_codepoint_sequence",
+        "compared": 18,
+        "equal": 17,
+        "fontkit_and_bundle": "U+0E3D"
+      },
+      "file_header": {
+        "bytes": 1112,
+        "sha256": "bb5cd066d777fcf974a299c1e6ff77b1f42e95691e0eb0d7dc1188e499566485"
+      },
+      "fontkit": {
+        "sha256": "95ca056848ad291a4136a8caea051324705ddba03bf8dcdb9c25134e83791c67",
+        "url": "https://raw.githubusercontent.com/foliojs/fontkit/bd386c393cbe7e247c382e2afb1bf25b39f4549b/src/layout/UnicodeLayoutEngine.js#L8"
+      },
+      "historical_reference": {
+        "sha256": "0db9267cbaee5e4a344a5c5b51ae6defe3495ecd27ff1a3f08630559809244ba",
+        "url": "https://raw.githubusercontent.com/foliojs/fontkit/799dc1e717708879d7ff445613ed89a18d6495df/src/layout/UnicodeLayoutEngine.coffee"
+      }
+    },
+    "indic": {
+      "candidate": {
+        "sha256": "8fd42fde574ebb25956b57aaa9d07f336d6f7d6211d6f5265d0ce70c66ec9923",
+        "url": "https://raw.githubusercontent.com/harfbuzz/harfbuzz/06cfe3f7369684fc05fa16da7f6778350f8bcba5/src/hb-ot-shape-complex-indic.cc"
+      },
+      "candidate_notice": {
+        "sha256": "2a886915de4f296cdae5ed67064f86dba01d0c55286d86e8487f2a5caaf40216",
+        "url": "https://raw.githubusercontent.com/harfbuzz/harfbuzz/06cfe3f7369684fc05fa16da7f6778350f8bcba5/COPYING"
+      },
+      "comparison": {
+        "check": "indic_feature_order",
+        "compared": 21,
+        "equal": 21
+      },
+      "file_header": {
+        "bytes": 1112,
+        "sha256": "bb5cd066d777fcf974a299c1e6ff77b1f42e95691e0eb0d7dc1188e499566485"
+      },
+      "fontkit": {
+        "sha256": "ad1c7595dc0f39d7b801e2cc9dcd60a7a79b6a6af0df825cb6f2c9aa3b34ea89",
+        "url": "https://raw.githubusercontent.com/foliojs/fontkit/bd386c393cbe7e247c382e2afb1bf25b39f4549b/src/opentype/shapers/IndicShaper.js#L25"
+      },
+      "historical_reference": {
+        "sha256": "a0e696c0cefe9ccddb925e1a136407a1b14d1dfecb62c71b48add3d78a62a382",
+        "url": "https://raw.githubusercontent.com/foliojs/fontkit/a904c095d6aeb0125c1b7c9f6ac1cdd48764ebdd/src/opentype/shapers/IndicShaper.js"
+      }
+    }
+  },
+  "compiled_sha256": "46d99b59b83287d148de5655cbaab3408e46d05a8b636db5f5fc65cd1c0caf4f",
+  "component": "@next/font",
+  "donor_revision_confirmed": false,
+  "evidence": "c99740a4da3ab17fdbfed0b601e2e8084a7a9463f62a13e5a7ed106648976586",
+  "files_checked": 57,
+  "fontkit_archive": {
+    "sha256": "f9f926e7399a1a2533fd72614a2b2cdfab07e34a1d849c77a132f03a581b1510",
+    "url": "https://registry.npmjs.org/fontkit/-/fontkit-2.0.2.tgz"
+  },
+  "next_root_notice": {
+    "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
+    "url": "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/license.md"
+  },
+  "production_approved": false,
+  "release": "R10.49.28",
+  "release_notice_confirmed": false,
+  "remaining": "주석에 명시한 프로젝트의 과거 파일과 일부 로직을 대조했습니다. 원본 버전과 적용할 고지는 별도 확인이 필요합니다. GSUB, GPOS, FreeType, 유니코드 자료 등 나머지 참조는 이 대조에 포함되지 않습니다.",
+  "review_required": true,
+  "review_sha256": "29377242c240d09e1375ed8c9f25ac2d8d6e331cbd01677755602a2ca804ce7c",
+  "schema": "autograde.fontkit-comparisons.v1",
+  "trace_sha256": "0fc49e10a86078c12fb1f60e2e951313beed06470bb37f2217d4041d47362502",
+  "upstream": {
+    "sha256": "2f42225c5455a41318fa97385a140887ac297ce3644aaab39a0e934638dab192",
+    "url": "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/packages/font/package.json"
+  }
+}

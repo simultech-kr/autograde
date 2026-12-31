@@ -1,0 +1,11 @@
+{
+  "modules": [
+    "publication_handoff",
+    "publication_install",
+    "publication_operations"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 50
+}

@@ -1,0 +1,21 @@
+{
+  "delivery_signature_checked": false,
+  "entries": {
+    "Lab.pyz": "ad1dc8429ff53a4abc21ac06e8ae1533dd44f70c857de411a5178baacc024acb",
+    "Offline-Intake.pyz": "97ee20c875076308a5444a001829745c3dc54be82fb9bcb20f94d1407c545656",
+    "SHA256SUMS": "a88ecdfaad83206e1d24b9172c4ceaf5462f43061501ed6bc1b4bb485face6de",
+    "START.html": "c7d600f4808284e2c565b4cbdf655037086d898d8a8cfe9538a35a7f5150f026",
+    "Seat.pyz": "5e6b8d15e8832b30674b167d5692fd7cfa790d96776177e38181084fb9fa622e"
+  },
+  "includes_server": false,
+  "installed": false,
+  "orders_created": 0,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "sums_sha256": "a88ecdfaad83206e1d24b9172c4ceaf5462f43061501ed6bc1b4bb485face6de",
+  "tool_files": 5,
+  "verified": true,
+  "zip_bytes": 354120,
+  "zip_sha256": "786669b14b334952e3793ce8a300115fee8607fd0f89319f1a757c076e533346"
+}

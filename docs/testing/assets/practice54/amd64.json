@@ -1,0 +1,33 @@
+{
+  "external_google_account_tested": false,
+  "guest_log_sha256": "9f97d03e369c7a65ef0c7f25645de1bdac118878ff91daaae40e56cde6b9124c",
+  "media_sha256": {
+    "media54/Autograde-Practice-R10.49.54-google-ubuntu-amd64.pyz": "f4a6aaf8d72c8eba5c6dd4e3c9d6118afe8a54b5030bc29b2ba537e6eb88242a",
+    "media54/Autograde-Practice-R10.49.54-standard-ubuntu-amd64.pyz": "62df139d1634b40832d674043080bc8b849b5fc5de15dfe02ad55267ae450bc9"
+  },
+  "native_hardware": false,
+  "preflights": {
+    "google": {
+      "code": "needs_grader",
+      "grader_created": false,
+      "ready": false,
+      "sha256": "3876e235b715f4b4d57b1313c4931b4e93ab4442e88ff71c1456849f4a1e7223"
+    },
+    "standard": {
+      "code": "needs_grader",
+      "grader_created": false,
+      "ready": false,
+      "sha256": "04f99266d327d8786b1085e5205b2114da2ffaf51a477b0b28d097fd80fb5016"
+    }
+  },
+  "production_approved": false,
+  "rehearsal_passed": false,
+  "release": "R10.49.54",
+  "staged_sha256": "c14d44e67bf39cea33673319b3c1faf2da9640414e069fbcd93decb59078d841",
+  "synthetic": true,
+  "target": "ubuntu-amd64",
+  "tcg": true,
+  "trial_script_sha256": "c3feafe7c22dcc9dabdd6831b0da304120b10269c684d56f56e7243ae482a322",
+  "trials": {},
+  "virtual_machine": true
+}

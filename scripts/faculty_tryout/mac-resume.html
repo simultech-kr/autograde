@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src @@STYLE@@; script-src @@SCRIPT@@">
+<title>Autograde · Python 수업 시작하기</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f9;--panel:#fff;--ink:#172844;--sub:#50627c;--line:#d4deeb;--brand:#154eae;--tint:#eaf1ff;--ok:#087361}
+@media(prefers-color-scheme:dark){:root{--bg:#101825;--panel:#172439;--ink:#f1f6ff;--sub:#becde0;--line:#40506b;--brand:#adcfff;--tint:#253d61;--ok:#87e5c8}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.66 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;margin:auto;width:min(1140px,92%)}
+header,footer,.actions,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:17px 0}
+header b{font-size:24px;letter-spacing:-1px}header span{font-size:14px;color:var(--sub)}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.28;text-wrap:balance}
+h1{font-size:clamp(30px,3.3vw,46px);margin:10px 0 16px;max-width:19ch}
+h2{font-size:clamp(22px,2.4vw,30px)}h3{font-size:21px;margin-bottom:10px}
+p,small,footer{color:var(--sub)}small,footer{font-size:14px}
+a,button{color:var(--brand);font:inherit;font-weight:650;cursor:pointer;text-underline-offset:4px}
+button,.cta{display:inline-flex;justify-content:center;align-items:center;min-height:44px;font-size:15px;border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:9px 16px;text-decoration:none}
+button:disabled{opacity:.55;cursor:default}.actions+p{margin-top:8px}button:hover:not(:disabled),.cta:hover{background:var(--tint);border-color:var(--brand)}
+.primary,.primary:hover{background:var(--brand);border-color:var(--brand);color:var(--panel)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+.intro{display:grid;grid-template-columns:1.18fr 1fr;align-items:center;gap:5%;padding:44px 0}
+.tag{font-size:14px;color:var(--brand);font-weight:700}
+.actions{justify-content:flex-start;margin-top:22px;gap:8px}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);padding:22px;border-radius:12px}
+figcaption{font-weight:700;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+figure p{font-size:15px;padding-top:15px;border-top:1px solid var(--line);margin:15px 0 12px}
+.graph{display:grid;gap:14px;padding:18px 0 4px}
+.score{display:grid;grid-template-columns:auto 1fr 3em;gap:12px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.score b{text-align:right}.track{border-radius:3px;overflow:hidden;background:var(--tint);height:13px}
+.track i{display:block;height:100%;width:60%;background:var(--brand)}
+.score:nth-child(2) i{width:100%;background:var(--ok)}
+.score:first-child i{opacity:.55}
+#runbook{padding:30px 0;border-block:1px solid var(--line);scroll-margin-top:10px}
+#runbook>.row{margin-bottom:12px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:20px 0 14px}
+nav a{font-size:15px;display:flex;min-height:46px;justify-content:center;align-items:center;gap:10px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:7px}
+nav a[aria-current]{background:var(--tint);border-color:var(--brand)}
+nav span{font-size:12px}
+article{background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+ol{margin:0 0 16px;padding-left:1.4rem}li{padding-left:4px;margin-top:6px}li::marker{color:var(--brand);font-weight:650}
+code{font-size:.92em;overflow-wrap:anywhere;white-space:pre-wrap}
+article p{padding:8px 14px;border-left:3px solid var(--brand);background:var(--tint);font-size:15px}
+article:focus{outline:none}#walk{margin-top:14px}
+details{padding:18px 0;border-bottom:1px solid var(--line)}summary{font-weight:650;cursor:pointer;min-height:44px;line-height:2}
+details p{margin:.7em 0}footer{padding:20px 0 30px}
+[hidden]{display:none!important}
+@media(max-width:790px){
+.intro{grid-template-columns:1fr;gap:26px;padding:28px 0}
+figure,article{padding:16px}
+nav a{flex-direction:column;gap:0;font-size:14px;text-align:center;padding:5px 2px}
+.actions a,.actions button{flex-grow:1}
+header{gap:4px 9px}
+#runbook{padding:22px 0}
+}
+@media print{
+@page{size:A4;margin:14mm}
+body{width:100%;background:white;color:black;font-size:10.5pt;line-height:1.5}
+header,.intro,nav,#walk,#print,footer,details,#runbook>.row>small{display:none}
+#runbook{border:0;padding:0}
+#runbook>.row:before{content:"Autograde 10.49.8 · 교수자 전용";font-size:10pt}
+body,article{background:white;color:black}article p{background:transparent}article,article[hidden]{display:block!important;break-inside:avoid;padding:0;margin:14pt 0 0;border:0}
+h2{font-size:16pt}h3{font-size:12pt;margin:0}
+article p,li{margin-top:2pt;font-size:10pt}article p{padding:2pt 8pt}
+ol{margin-bottom:3pt}
+p,small,li::marker,a{color:black}
+}
+</style>
+<header><div class="row"><b>autograde</b><span>Python 교수자 실습</span></div><span>Mac 10.49.8 · 내부 평가용</span></header>
+<main>
+<section class="intro">
+<div>
+<div class="tag">Python 3.12　/　캠퍼스 자전거 대여료</div>
+<h1>마지막 제출부터<br>이어서 실습하기</h1>
+<p>30분은 무료, 31분은 500원입니다. 1분 차이로 틀린 답안을 다시 열고, 학생이 어떻게 고쳤는지 확인해 보세요.</p>
+<div class="actions"><a class="cta primary" href="Autograde-Python-Resume.html" target="_blank" rel="noopener" id="demo">3분 실습 시작 ↗</a>
+<a class="cta" href="#step1" id="live">Mac에서 직접 채점 ↓</a></div>
+<p><small>Chrome에서 직접 코드를 실행합니다. 점수는 모의 수업 기록입니다.</small></p>
+</div>
+<figure>
+<figcaption>한 학생의 제출 기록 <small>모의 학생 990002</small></figcaption>
+<div class="graph">
+<div class="score">첫 제출<div class="track"><i></i></div><b>60점</b></div>
+<div class="score">최고점<div class="track"><i></i></div><b>100점</b></div>
+<div class="score">최신 제출<div class="track"><i></i></div><b>60점</b></div>
+</div>
+<p>학생이 다시 여는 코드는 세 번째 제출본입니다. 교수자는 정산 기준을 바꿔 두 번째 제출본과 비교할 수 있습니다.</p>
+<a href="settlement/START.html" target="_blank" rel="noopener" id="compare">두 기준의 점수표와 코드 비교 ↗</a>
+</figure>
+</section>
+<section id="runbook" aria-labelledby="runbook-title">
+<div class="row"><h2 id="runbook-title">Mac 모의 수업 진행표</h2><button type="button" id="print">진행표 인쇄</button></div>
+<p>Apple Silicon Mac · macOS 15 이상 · Chrome · Docker Desktop이 필요합니다. 앱을 종료하면 임시 수업과 학생 제출 기록이 삭제됩니다.</p>
+<nav aria-label="진행 단계"><a href="#step1"><span>01</span>설치</a><a href="#step2"><span>02</span>첫 제출</a><a href="#step3"><span>03</span>복원</a><a href="#step4"><span>04</span>재제출</a><a href="#step5"><span>05</span>정산</a></nav>
+<article id="step1" tabindex="-1">
+<h3>1. 이 Mac에서 시험 수업을 여세요</h3>
+<ol>
+<li>Docker Desktop을 실행합니다. 이미 10.49.8을 설치한 경우 <code>~/Applications/AutogradeTrial-1049-8/Autograde Python.app</code>을 여세요.</li>
+<li>처음이라면 <strong>mac</strong> 폴더 안의 설치 ZIP을 풀고 <strong>Autograde Python Setup</strong>을 엽니다. 채점 이미지 등록이 필요하면 안내를 확인한 뒤 설치합니다.</li>
+<li><strong>수업 시작</strong>을 누릅니다. Chrome에 열린 수업 안내에서 자전거 대여료 과제를 확인하세요.</li>
+</ol>
+<p>이 시험본은 Apple 공증 전입니다. Mac이 실행을 차단하면 보안 설정을 유지하고 위의 3분 실습을 사용하세요.</p>
+</article>
+<article id="step2" tabindex="-1">
+<h3>2. 31분 요금이 왜 0원인지 질문해 보세요</h3>
+<ol>
+<li>수업 안내에서 <strong>60점 예시로 실습</strong>을 누른 다음 학생 편집기에서 <strong>예제 실행</strong>을 누릅니다.</li>
+<li>공개 예제는 2/3 통과합니다. 31분일 때 예상값 500원과 실제 출력 0원을 비교하세요.</li>
+<li><strong>제출 전 확인하기 → 본인 작성 확인 → 이 코드로 공식 제출</strong>을 누릅니다. 점수 60점과 항목별 힌트를 확인하세요.</li>
+</ol>
+<p>이 수업은 Mac의 격리 채점기에서 실행됩니다. 학교 성적에는 반영되지 않습니다.</p>
+</article>
+<article id="step3" tabindex="-1">
+<h3>3. 학생만 로그아웃하고 최신 답안을 다시 여세요</h3>
+<ol>
+<li>수업 앱은 열어 두세요. 학생 포털에서 로그아웃하고 수업 안내 창으로 돌아갑니다.</li>
+<li><strong>목록 새로고침 → 실습 과제</strong>에서 자전거 대여료를 선택하고 <strong>학생 화면 열기</strong>를 누릅니다.</li>
+<li>학생 화면에서 <strong>서버 제출본으로 이어서 실습 · 버전 1</strong>을 누릅니다. 코드를 열어도 제출 횟수는 1회입니다.</li>
+</ol>
+<p>제출 전의 수정 사항은 복원되지 않습니다. 필요한 파일은 로그아웃 전에 main.py로 저장하세요.</p>
+</article>
+<article id="step4" tabindex="-1">
+<h3>4. 한 줄을 고쳐 100점으로 올려 보세요</h3>
+<ol>
+<li>구간 계산을 <code>blocks = (extra_minutes + 9) // 10</code>으로 바꾸세요. 다시 실행해 공개 예제 3개가 모두 통과하면 제출합니다.</li>
+<li>이번 점수 100점과 이전 최고 60점을 확인합니다. <strong>실습 과제</strong>에서 같은 문제를 다시 여세요.</li>
+<li>비교하려면 <code>blocks = extra_minutes // 10</code>으로 되돌리고 <code># 세 번째 제출</code>을 마지막 줄에 추가해 다시 제출합니다.</li>
+</ol>
+<p>학생 탭을 새로고침하고 같은 과제에서 버전 3을 다시 열어 보세요. 최신 점수는 60점, 이전 최고점은 100점입니다.</p>
+</article>
+<article id="step5" tabindex="-1">
+<h3>5. 교수자 화면에서 점수와 코드를 대조하세요</h3>
+<ol>
+<li>안내 창에서 <strong>분반 현황</strong>을 누르고 제출 인원과 미제출 인원을 확인합니다.</li>
+<li><strong>직전 제출과 비교</strong>로 변경한 줄을 찾습니다. <strong>학기 과제 정산 열기</strong>에서 기준별로 조회하고 점수 CSV와 전체 학생 제출물 ZIP을 받습니다.</li>
+<li>최신 제출은 버전 3의 60점, 공개 최고점은 버전 2의 100점입니다. 정산에 필요한 파일을 보관한 뒤 시연을 종료하세요.</li>
+</ol>
+<p>직접 저장한 파일은 남습니다. 전체 교수자 패키지에는 정답이 있으므로 학생에게 보내지 마세요.</p>
+</article>
+<div class="row" id="walk" hidden><button type="button" id="prev">이전</button><small id="progress"></small><button id="next" type="button" class="primary">다음</button></div>
+</section>
+<details><summary>직접 다른 과제를 등록하려면</summary>
+<p>수업 안내 창에서 <strong>과제 ZIP 가져오기</strong>를 누릅니다. <code>instructor-only/Autograde-Instructor-Python.zip</code>을 풀지 말고 선택하세요. 비공개 초안으로 가져와 검증한 뒤 <strong>학생 공개 → 브라우저 + IDE</strong>에서 세 항목을 확인해 공개합니다.</p>
+<p>정수 덧셈 문제의 출력문에 <code>print(abs(x + y))</code>를 입력하면 70점, <code>print(x + y)</code>로 수정하면 100점입니다. 새로 만든 과제를 다시 쓰려면 종료 전에 과제 ZIP을 별도로 보관하세요.</p>
+</details>
+<footer>교수자 전용 · 학생에게는 연습 ZIP만 전달하세요.<a href="student/Autograde-Python-Lab.zip" download>학생용 자전거 연습 ZIP 받기 ↓</a></footer>
+</main>
+<script>
+const steps = Array.from(document.querySelectorAll("article"));
+const links = Array.from(document.querySelectorAll("nav a"));
+let selected = 0;
+function show(i, move) {
+  selected=i;
+  steps.forEach((step,n)=> step.hidden=n!==i);
+  links.forEach((link,n)=> n===i ? link.setAttribute("aria-current","step") : link.removeAttribute("aria-current"));
+  document.querySelector("#prev").disabled = !i;
+  document.querySelector("#next").textContent = i===4 ? "처음으로" : "다음 · "+links[i+1].lastChild.textContent;
+  document.querySelector("#progress").textContent = (i+1)+" / "+steps.length;
+  if(move){
+    steps[i].focus({preventScroll:true});
+    document.querySelector("#runbook").scrollIntoView();
+  }
+}
+for(const link of [...links,document.querySelector("#live")]){
+  link.onclick=event=>{event.preventDefault();show(steps.findIndex(step=>step.id===link.hash.slice(1)),true);};
+}
+document.querySelector("#prev").onclick=()=>show(Math.max(0,selected-1),true);
+document.querySelector("#next").onclick=()=>show((selected+1)%steps.length,true);
+document.querySelector("#print").onclick=()=>window.print();
+document.querySelector("#walk").hidden=false;
+show(0,false);
+</script>
+</html>

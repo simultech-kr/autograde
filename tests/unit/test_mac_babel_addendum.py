@@ -15,7 +15,7 @@ finally:
 pytestmark = pytest.mark.skipif(os.name != "posix", reason="Mac release tooling")
 
 
-@pytest.fixture(params=["10.48.0", "10.48.1"])
+@pytest.fixture(params=["10.48.0", "10.48.1", "10.49.0", "10.49.2"])
 def setup(tmp_path, monkeypatch, request):
     release = request.param
     root = tmp_path.resolve()
@@ -114,7 +114,7 @@ def test_reject_swapped_parent_mutated_input_and_changed_external_file(setup, de
         stats["release"] = "10.47.0"
     elif defect in ("patch", "old-pin"):
         release = stats["release"]
-        other, = set(add.RELEASES) - {release}
+        other = {"10.48.0": "10.48.1", "10.48.1": "10.48.0", "10.49.0": "10.48.1", "10.49.2": "10.49.0"}[release]
         if defect == "patch":
             stats["release"] = other
         else:

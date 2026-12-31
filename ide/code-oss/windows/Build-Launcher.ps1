@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$OutputDirectory,
     [switch]$RunChecks,
-    [string]$ExtensionVersion
+    [string]$ExtensionVersion,
+    [ValidateNotNullOrEmpty()][string]$InstitutionProfileSha256
 )
 $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT') { throw 'Windows에서 실행해 주세요. 학생 PC에는 Node.js나 .NET SDK가 필요하지 않습니다.' }
@@ -12,14 +13,18 @@ $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) { $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
 if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) { throw 'Windows의 .NET Framework 컴파일러를 찾을 수 없습니다. 담당자가 .NET Framework 설치 상태를 확인해 주세요.' }
 . (Join-Path $PSScriptRoot 'Resolve-LauncherVersion.ps1')
-$ExtensionVersion = Resolve-AutogradeLauncherVersion -LauncherRoot $PSScriptRoot -ExtensionVersion $ExtensionVersion
+$info = Resolve-AutogradeLauncherInfo -LauncherRoot $PSScriptRoot -ExtensionVersion $ExtensionVersion -InstitutionProfileSha256 $InstitutionProfileSha256
+$ExtensionVersion = $info.extensionVersion
 if ($RunChecks) { & (Join-Path $PSScriptRoot 'LauncherVersionChecks.ps1') }
 $assemblyVersion = $ExtensionVersion + '.0'
 New-Item -ItemType Directory -Path $target | Out-Null
 $versionSource = Join-Path $target 'AssemblyInfo.cs'
 $versionText = "using System.Reflection;`n[assembly: AssemblyTitle(""Autograde IDE WSL2 Launcher"")]`n[assembly: AssemblyProduct(""Autograde IDE"")]`n[assembly: AssemblyVersion(""$assemblyVersion"")]`n[assembly: AssemblyFileVersion(""$assemblyVersion"")]`n[assembly: AssemblyInformationalVersion(""$ExtensionVersion"")]`n"
+if ($info.ContainsKey('institutionProfileSha256')) {
+    $versionText += "[assembly: AssemblyMetadata(""AutogradeInstitutionSha256"", ""$($info.institutionProfileSha256)"")]`n"
+}
 [IO.File]::WriteAllText($versionSource, $versionText, (New-Object Text.UTF8Encoding($false)))
-$versionJson = @{schema = 1; extensionVersion = $ExtensionVersion; assemblyVersion = $assemblyVersion} | ConvertTo-Json
+$versionJson = $info | ConvertTo-Json
 [IO.File]::WriteAllText((Join-Path $target 'launcher-version.json'), $versionJson, (New-Object Text.UTF8Encoding($false)))
 $common = @('/nologo', '/utf8output', '/codepage:65001', '/optimize+', '/platform:anycpu', '/reference:System.Web.Extensions.dll')
 $core = Join-Path $PSScriptRoot 'LauncherCore.cs'

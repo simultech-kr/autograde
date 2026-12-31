@@ -1,0 +1,68 @@
+{
+  "amd64_contract_examples": 2,
+  "amd64_emulated_single_file_trials": [
+    "google",
+    "standard"
+  ],
+  "arm64_recorded_reports": 2,
+  "arm64_single_file_trials": [
+    "google",
+    "standard"
+  ],
+  "chrome": "159.0.8154.113",
+  "clipboard": "mock success and denial",
+  "clipped_labels": 0,
+  "commands_executed": false,
+  "diagnostic_codes": 35,
+  "errors": 0,
+  "external_google_account_tested": false,
+  "external_requests": 0,
+  "filter_and_keyboard": true,
+  "guide_sha256": "11969ae5ebd3d62152eddd278c4fc88fcddbbaa706bb0317052db4c6a68ce5b3",
+  "horizontal_overflow": 0,
+  "keyboard": true,
+  "menu_shifts": 0,
+  "production_approved": false,
+  "registration_opt_in_reset": true,
+  "rehearsal_run": false,
+  "release": "R10.49.55",
+  "result_inputs_rejected": 50,
+  "screenshots": [
+    "guide-1100.png",
+    "guide-390.png",
+    "help-320.png",
+    "verified-file.png",
+    "verified-report.png"
+  ],
+  "sibling_archives_verified": 4,
+  "steps": [
+    "verify",
+    "preflight",
+    "rehearse",
+    "result"
+  ],
+  "syntax_checks": 48,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 1680,
+  "widths": [
+    320,
+    374,
+    375,
+    390,
+    620,
+    621,
+    680,
+    768,
+    880,
+    881,
+    1080,
+    1081,
+    1100,
+    1366
+  ],
+  "wrong_kit_inputs_rejected": 3
+}

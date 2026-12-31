@@ -1,0 +1,58 @@
+{
+  "approved_for_production": false,
+  "concurrent_jobs": true,
+  "free_space_inferred_from_files": false,
+  "includes_repeated_runs": true,
+  "mac_app_expansion_bytes": 3808762676,
+  "old_synthetic_fixtures": {
+    "concurrent_jobs": true,
+    "files": 30,
+    "generated_test_zip": 1,
+    "logical_bytes": 326686425,
+    "mode": "applied",
+    "observed_free_after_bytes": 416224108544,
+    "observed_free_before_bytes": 414346772480,
+    "observed_free_delta_bytes": 1877336064,
+    "seals": {
+      "fixture": "c4062d5c75bd5d7603c7e82a4a11a26cdceb146c31d83490b64855e06a29be17",
+      "lesson-isolation": "0ae10a2aa2509f612d237f67e4abda99bb696898eb76773dc03cdb2694b2200b",
+      "metadata": "d2cd798873720d791eb88ff836bcacd925e66a93a215423b4bb295bd4d01ebf3",
+      "ready-lesson": "235eeecae0cd3eff156b9b56f0943a57945730f30c9fa519332f1fa3086465f8",
+      "term-field-check": "00b7c1810078dbb87ec079131315303036854831807fc87656f77d1ed7fa32b5"
+    },
+    "verified_after_cleanup": {
+      "modules": [
+        "workspace_storage",
+        "institution_handoff"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 34477577,
+      "tests": 56
+    },
+    "webpack_packs": 29
+  },
+  "physical_space_saved_bytes": null,
+  "prior_trial_files_total_bytes": 4135449101,
+  "production_data_removed": false,
+  "release": "R10.49.62",
+  "server_test_run_regular_bytes": {
+    "agent_core": 13750,
+    "all01": 2949163788,
+    "all02": 2949164517,
+    "cli01": 340698,
+    "cli02": 341493,
+    "early_mac_google": 1467189784,
+    "early_mac_standard": 1450302640,
+    "mac_google": 1467191674,
+    "mac_standard": 1450303585,
+    "page01": 61612,
+    "page02": 61628,
+    "retire01": 819296,
+    "retire02": 34477577
+  },
+  "server_test_run_total_bytes": 11769432042,
+  "tool_sha256": "55a0c17beeafbf2a0c6504bb47a0a7f712fc2b77eb309fb929591a6d126ac292",
+  "total_regular_file_bytes": 15904881143
+}

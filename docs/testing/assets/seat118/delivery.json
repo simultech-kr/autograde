@@ -1,0 +1,10 @@
+{
+  "bytes": 28024,
+  "files": {
+    "Autograde-Queue-d833beb51633.pyz": "a2f0df31f021e0551a509dfb61252700796e9ae16a0a5bac5de25e8eb8c9ebd8",
+    "README.md": "1d59029174d51f835cc77e33d94f7ba396e25fb319de4d385c41e287bd7a4eeb",
+    "SHA256SUMS": "cd0d3ede0c154a429e82ffeb418dc0df788c9363ad955b04bbb70a476b846646"
+  },
+  "package": "Autograde-Queue-d833beb51633",
+  "production_approved": false
+}

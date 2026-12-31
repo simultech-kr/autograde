@@ -103,7 +103,7 @@ def _launch_next(stack, root, port):
     raise RuntimeError("Next.js did not bind the disposable loopback listener")
 
 
-def _deploy(folder, image, backend, public, *, native, http_server, worker_count):
+def _deploy(folder, image, backend, public, *, native, http_server, worker_count, rubrics=False, languages=("python",)):
     from autograde.pilot_config import load_pilot_config
     from autograde.pilot_portal_cli import _validate_mode
 
@@ -111,11 +111,16 @@ def _deploy(folder, image, backend, public, *, native, http_server, worker_count
     origin = lambda port: f"https://{LOOPBACK}:{port}"
     profile = dict(schema="autograde.deployment.v1", deployment="institution", platform="ubuntu",
                    installation_id="synthetic-https", install_dir=str(folder), runner_image=image,
-                   http_server=http_server, instructor_assignment_languages="python", worker_count=worker_count,
+                   http_server=http_server, instructor_assignment_languages="+".join(languages), worker_count=worker_count,
                    web_url=origin(public[0]), api_url=origin(public[1]), course_keys=["py101"],
                    tls_certificate=str(folder / "leaf.pem"), tls_key=str(folder / "leaf.key"),
                    allowed_cidrs=["127.0.0.1/32"] if native else ["192.168.0.0/16", "172.16.0.0/12", "10.0.0.0/8"])
-    files = render_installation(profile, ROOT, folder)
+    if rubrics:
+        from scripts.deploy.installation_profile import render_installation as render_candidate
+        profile["instructor_rubric_web_enabled"] = True
+        files = render_candidate(profile, ROOT, folder)
+    else:
+        files = render_installation(profile, ROOT, folder)
     for name in RUNTIME_DIRECTORIES:
         (folder / name).mkdir(mode=0o700, parents=True, exist_ok=True)
     # Validate the installer's actual CSV and the selected transport's runtime
@@ -125,7 +130,8 @@ def _deploy(folder, image, backend, public, *, native, http_server, worker_count
     values = load_pilot_config(config).values
     assert values["http_server"] == http_server
     assert values["bundle_worker_count"] == worker_count, "Rendered worker count differs from the requested capacity"
-    assert values["instructor_assignment_languages"] == ("python",)
+    assert values["instructor_assignment_languages"] == languages
+    assert values.get("instructor_rubric_web_enabled", False) is rubrics
     factory = _validate_mode(values, isolated=True)
     for name in ("config/nginx.conf", "config/nginx-next.locations.conf"):
         content = files[name]
@@ -163,12 +169,15 @@ def _docker_proxy(stack, image, folder, nginx, ports):
 
 
 class ClassroomHTTPS:
-    def __init__(self, image, nginx, next_dir, *, http_server="builtin-pilot", worker_count=4):
+    def __init__(self, image, nginx, next_dir, *, http_server="builtin-pilot", worker_count=4,
+                 rubrics=False, languages=("python",)):
         self.image = image
         self.nginx = nginx
         self.next_dir = Path(next_dir).resolve()
         self.http_server = http_server
         self.worker_count = worker_count
+        self.rubrics = rubrics
+        self.languages = languages
 
     @contextmanager
     def __call__(self, web, api):
@@ -186,7 +195,9 @@ class ClassroomHTTPS:
                 ports = [20010, 20000]
             self.configured_factory, self.configured_workers = _deploy(
                 folder, self.image, (web.server_port, api.server_port, next_port), ports,
-                native=native, http_server=self.http_server, worker_count=self.worker_count)
+                native=native, http_server=self.http_server, worker_count=self.worker_count,
+                rubrics=self.rubrics, languages=self.languages)
+            self.configured_rubrics = self.rubrics
             args = ["-p", str(folder) + "/", "-c", str(folder / "config/nginx.conf"), "-g", "daemon off;"]
             if native:
                 proc = subprocess.Popen(["nginx", *args])

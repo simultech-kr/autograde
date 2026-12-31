@@ -1,0 +1,51 @@
+{
+  "base_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "cache_release": "R10.49.60",
+  "editions": {
+    "google": {
+      "cached_wheels": 20,
+      "installed_modules_sha256": {
+        "backup_checkpoints": "93ff4a22817ca877c2a60c97be4cbbc2a8f6bd67e734a4b74dcf80cda9d52b00",
+        "backup_extensions": "e6ac54da20efb1a716ece710979bb00b8bce29e1b770b5d83d492a3af34a20f8"
+      },
+      "installed_only": true,
+      "offline_pip_check": true,
+      "pytest_passed": 60,
+      "required_packages_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+      "server_modules": 251,
+      "wheel_sha256": "7cb681c53c7a4932de483abd4ea8fa8bda41b0ecaae5bf78de6369956242470e"
+    },
+    "standard": {
+      "cached_wheels": 12,
+      "installed_modules_sha256": {
+        "backup_checkpoints": "93ff4a22817ca877c2a60c97be4cbbc2a8f6bd67e734a4b74dcf80cda9d52b00",
+        "backup_extensions": "e6ac54da20efb1a716ece710979bb00b8bce29e1b770b5d83d492a3af34a20f8"
+      },
+      "installed_only": true,
+      "offline_pip_check": true,
+      "pytest_passed": 60,
+      "required_packages_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+      "server_modules": 251,
+      "wheel_sha256": "7cb681c53c7a4932de483abd4ea8fa8bda41b0ecaae5bf78de6369956242470e"
+    }
+  },
+  "external_google": false,
+  "manifest_sha256": "d45d0187ae4e9bfced2ddf888b6fc1cd31684e8d0b5bc45eafa8ded9e1486487",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "source_files": 443,
+  "synthetic": true,
+  "temporary_file_bytes": 215338065,
+  "tests": [
+    "restore_extensions",
+    "restore_learning_checkpoints",
+    "recovery_report"
+  ],
+  "tests_sha256": {
+    "test_recovery_report.py": "d5ae19ec539cf0ca466c443a7ee8ba7dbe196d37094231c1e598d1390e29f9be",
+    "test_restore_extensions.py": "261c0f2c1c535722f1a907cc39f5a794331e50e70073115558eb20d117873994",
+    "test_restore_learning_checkpoints.py": "7beb8d3481867f6170a7a5a58b23e1b71263bbcacc0c77acdfe68e0e14a3130c"
+  },
+  "worktree_changes": true
+}

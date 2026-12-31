@@ -1,0 +1,203 @@
+{
+  "release": "R10.49.44",
+  "synthetic": true,
+  "production_approved": false,
+  "medium": "bootstrap",
+  "bootstrap_sha256": "7164f2dad8ba83fb67f3f6b47ee938b76d9a8bae7aaddb591b1bc6c952ba1d58",
+  "guest": "Apple Virtualization ARM64 · 8 vCPUs · 8 GiB RAM · isolated guest Docker · no external network",
+  "scope": "Synthetic web-only rehearsals, no physical lab seats or real Google sign-in",
+  "runs": [
+    {
+      "started_utc": "2026-12-26T13:50:58.241491+00:00",
+      "os": "Ubuntu 24.04.5 LTS",
+      "python": "3.12.3",
+      "passed": true,
+      "kit_sha256": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b",
+      "runner_sha256": "6e5bc6fee8c8f41ebf590828e793fdae34c8ca717fee31e9e749439fefa3331d",
+      "image_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "edition": "standard",
+      "report": "results/boot8/standard/report.json",
+      "sha256": "faa06494684deec9b0310f7ee41d1eae1806c60d4ce59f7aed1d5960810e765b",
+      "metrics": {
+        "students": 20,
+        "workers": 8,
+        "submissions": 40,
+        "web_submissions": 40,
+        "portal_results": 40,
+        "practice_downloads": 20,
+        "verified_exports": 2,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "improved": 10,
+        "regressed": 10,
+        "cross_student_denials": 1,
+        "ide_claims": 0,
+        "replays": 8,
+        "retries": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "first_receipt_seconds": {
+          "p95": 2.168,
+          "max": 2.268
+        },
+        "final_receipt_seconds": {
+          "p95": 2.043,
+          "max": 2.134
+        },
+        "first_visible_seconds": {
+          "p95": 29.196,
+          "max": 29.299
+        },
+        "final_visible_seconds": {
+          "p95": 26.066,
+          "max": 26.16
+        }
+      }
+    },
+    {
+      "started_utc": "2026-12-26T13:54:02.399470+00:00",
+      "os": "Ubuntu 24.04.5 LTS",
+      "python": "3.12.3",
+      "passed": true,
+      "kit_sha256": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+      "runner_sha256": "6e5bc6fee8c8f41ebf590828e793fdae34c8ca717fee31e9e749439fefa3331d",
+      "image_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "edition": "google",
+      "report": "results/boot8/google/report.json",
+      "sha256": "5959bd613ce8d46a568fc91b4a01eee3709248d95d8ea9beb73109506b106a0c",
+      "metrics": {
+        "students": 20,
+        "workers": 8,
+        "submissions": 40,
+        "web_submissions": 40,
+        "portal_results": 40,
+        "practice_downloads": 20,
+        "verified_exports": 2,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "improved": 10,
+        "regressed": 10,
+        "cross_student_denials": 1,
+        "ide_claims": 0,
+        "replays": 8,
+        "retries": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "first_receipt_seconds": {
+          "p95": 1.835,
+          "max": 1.951
+        },
+        "final_receipt_seconds": {
+          "p95": 1.733,
+          "max": 1.847
+        },
+        "first_visible_seconds": {
+          "p95": 25.861,
+          "max": 25.969
+        },
+        "final_visible_seconds": {
+          "p95": 25.771,
+          "max": 25.882
+        }
+      }
+    },
+    {
+      "started_utc": "2026-12-26T13:57:15.937968+00:00",
+      "os": "Ubuntu 24.04.5 LTS",
+      "python": "3.12.3",
+      "passed": true,
+      "kit_sha256": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b",
+      "runner_sha256": "6e5bc6fee8c8f41ebf590828e793fdae34c8ca717fee31e9e749439fefa3331d",
+      "image_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "edition": "standard",
+      "report": "results/boot4/standard/report.json",
+      "sha256": "02cbf7057e52b15906fb72f83fb19824ca749679e13b699a37f87852d56bceff",
+      "metrics": {
+        "students": 20,
+        "workers": 4,
+        "submissions": 40,
+        "web_submissions": 40,
+        "portal_results": 40,
+        "practice_downloads": 20,
+        "verified_exports": 2,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "improved": 10,
+        "regressed": 10,
+        "cross_student_denials": 1,
+        "ide_claims": 0,
+        "replays": 8,
+        "retries": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "first_receipt_seconds": {
+          "p95": 1.743,
+          "max": 1.968
+        },
+        "final_receipt_seconds": {
+          "p95": 1.533,
+          "max": 1.643
+        },
+        "first_visible_seconds": {
+          "p95": 28.787,
+          "max": 28.992
+        },
+        "final_visible_seconds": {
+          "p95": 28.573,
+          "max": 28.673
+        }
+      }
+    },
+    {
+      "started_utc": "2026-12-26T14:00:20.597388+00:00",
+      "os": "Ubuntu 24.04.5 LTS",
+      "python": "3.12.3",
+      "passed": true,
+      "kit_sha256": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+      "runner_sha256": "6e5bc6fee8c8f41ebf590828e793fdae34c8ca717fee31e9e749439fefa3331d",
+      "image_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "edition": "google",
+      "report": "results/boot4/google/report.json",
+      "sha256": "b6cc37fe2e676cb691f00eeb1fa1aa7bff11c6613ca853ca30c2ebb0ff55c42e",
+      "metrics": {
+        "students": 20,
+        "workers": 4,
+        "submissions": 40,
+        "web_submissions": 40,
+        "portal_results": 40,
+        "practice_downloads": 20,
+        "verified_exports": 2,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "improved": 10,
+        "regressed": 10,
+        "cross_student_denials": 1,
+        "ide_claims": 0,
+        "replays": 8,
+        "retries": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "first_receipt_seconds": {
+          "p95": 1.637,
+          "max": 1.765
+        },
+        "final_receipt_seconds": {
+          "p95": 1.428,
+          "max": 1.515
+        },
+        "first_visible_seconds": {
+          "p95": 28.67,
+          "max": 28.788
+        },
+        "final_visible_seconds": {
+          "p95": 28.454,
+          "max": 28.54
+        }
+      }
+    }
+  ]
+}

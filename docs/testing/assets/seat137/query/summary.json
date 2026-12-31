@@ -1,0 +1,51 @@
+{
+  "archive": "4cf4cc62d4844d0bfe2c1ff61224f38839a96284fd3b74e93c9d08e2ea6f726f",
+  "fixture_students": 40,
+  "initial_requests": 40,
+  "interval": 100,
+  "passed": true,
+  "previous": "9b90d3859623518e8f0a15300db250062701c05a03d83205263b5f3f566667de",
+  "production_approved": false,
+  "reads": [
+    {
+      "history": 0,
+      "previous": 10100,
+      "scope": "selected",
+      "updated": 8700
+    },
+    {
+      "history": 0,
+      "previous": 10100,
+      "scope": "board",
+      "updated": 8700
+    },
+    {
+      "history": 0,
+      "previous": 19600,
+      "scope": "progress",
+      "updated": 16500
+    },
+    {
+      "history": 11000,
+      "previous": 166800,
+      "scope": "selected",
+      "updated": 9100
+    },
+    {
+      "history": 11000,
+      "previous": 166800,
+      "scope": "board",
+      "updated": 9100
+    },
+    {
+      "history": 11000,
+      "previous": 329300,
+      "scope": "progress",
+      "updated": 17200
+    }
+  ],
+  "same_results": true,
+  "scratch_removed": true,
+  "sqlite": "3.45.3",
+  "updated": "f98abbac8e62d1275534200d711653ed6a44a438bc04a122a0fa2ce431c8e635"
+}

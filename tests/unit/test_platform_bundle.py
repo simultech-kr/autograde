@@ -655,3 +655,35 @@ def test_invalid_configuration_digest_kind_and_destination_are_rejected(
         store.export(artifact.digest, missing_parent)
     with pytest.raises(BundleStorageError, match="parent"):
         store.materialize_directory(artifact.digest, tmp_path / "missing" / "tree")
+
+
+def test_stage_only_publishes_once_inside_its_scope(tmp_path: Path) -> None:
+    store = BundleStore(tmp_path / "store")
+    content = _tar_bytes([_file("main.py", b"pass")], manifest=_manifest([("main.py", b"pass", False)]))
+    with store.stage_ingest(io.BytesIO(content)) as publish:
+        staged, = store.root.glob(".incoming-*")
+        assert stat.S_IMODE(staged.stat().st_mode) == 0o700
+        assert not list((store.root / "sha256").iterdir())
+    assert not staged.exists()
+    with pytest.raises(BundleStorageError):
+        publish()
+    with store.stage_ingest(io.BytesIO(content)) as publish:
+        saved = publish()
+        with pytest.raises(BundleStorageError):
+            publish()
+    assert store.get(saved.digest).path.read_bytes() == content
+    assert not list(store.root.glob(".incoming-*"))
+
+
+def test_staged_copy_replaced_during_admission_is_discarded(tmp_path: Path) -> None:
+    store = BundleStore(tmp_path / "store")
+    content = _tar_bytes([_file("main.py", b"pass")], manifest=_manifest([("main.py", b"pass", False)]))
+    with store.stage_ingest(io.BytesIO(content)) as publish:
+        staged, = store.root.glob(".incoming-*")
+        replacement = tmp_path / "other"
+        replacement.write_bytes(content[::-1])
+        replacement.replace(staged / "bundle.tar.gz")
+        with pytest.raises(BundleStorageError, match="staged bundle changed"):
+            publish()
+    assert not staged.exists()
+    assert not list((store.root / "sha256").iterdir())

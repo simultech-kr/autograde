@@ -1,0 +1,23 @@
+R10.49.57 · 기관용 수령 도구
+
+제작 환경의 합성 서명 시험이다. 실제 발행자 키나 학교 키는 쓰지 않는다. 수령 도구는 전달받은 파일을 검증할 때 사용한다. 실발행자 서명이 없는 파일을 외부에 전달해도 된다는 뜻으로 해석하지 않는다.
+
+저장소 루트에서 Python 3.12와 OpenSSH, Playwright, Chrome, 로컬 Docker가 준비된 Apple Silicon Mac의 일반 계정으로 실행한다. Ubuntu 기반 이미지는 사전 준비한다. Ubuntu는 도구가 들어오지 않은 준비용 컨테이너에서만 패키지를 받아 설치한다. ZIP, 공개키와 합성 증빙을 검사할 때는 네트워크와 호스트 마운트를 사용하지 않는다.
+
+set -eu
+umask 077
+media="$(cd ../output && pwd -P)"
+tool="$media/Autograde-Receipt-R10.49.57"
+run="$(mktemp -d)"
+run="$(cd "$run" && pwd -P)"
+python3.12 -ISB scripts/build_classroom55_receipt.py prepare --release 57 --media "$media" --output "$tool" --check
+python3.12 -ISB tests/isolated/check_classroom55_receipt_cli.py --release 57 --media "$media" --tool "$tool" \
+  --sha256 4628fb171f360cad0d9f0ea648856246a0419b885ba5550605f329634e27fa25 --output "$run/mac"
+python3.12 -IB tests/isolated/check_classroom55_receipt_browser.py --release 57 --media "$media" --tool "$tool" \
+  --sha256 c711eb71df5384824414b299ff9a84f840d4cc2af3a56714866a3c1a265c78fa --output "$run/browser"
+for cpu in arm64 amd64; do
+  python3.12 -ISB tests/isolated/check_classroom55_receipt_ubuntu.py --release 57 --media "$media" --tool "$tool" \
+    --arch "$cpu" --sha256 97ac43c44743cf97b0c88f12bc9a2bedd0986faeeafb36ec3763faeaa1b8e16c --output "$run/ubuntu-$cpu.json"
+done
+
+통합 설치 6종, 서버 전용 6종, 갱신 1종을 받았다. Mac 명령행에서 잘못된 지문과 복사 중 손상 등 71건을 거절했고 Chrome에서 17건을 거절했다. 두 Ubuntu 24.04 컨테이너에서 CPU별로 각 5개씩 대조했다. .56 원본에서 갱신용 도구로 재구성한 .57 내부 ZIP이 표준판과 Google 연동판 모두 각 신규 설치본과 일치했다. AMD64는 에뮬레이션이다. 이 시험에서 실제 수업을 갱신하지 않았다.

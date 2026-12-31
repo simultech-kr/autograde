@@ -1,0 +1,14 @@
+{
+  "bundle_sha256": "d2134958d0a791e5ce10e39fbb9c188538278fae07e64ffec17db1c6fbd10e91",
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "images": {},
+  "intake_release": "3d1ca87cd4ba",
+  "javascript": false,
+  "keyboard": true,
+  "layouts": 64,
+  "passed": true,
+  "print_selection": true,
+  "production_approved": false,
+  "sha256sums": "ae6c631c02e4582158f978c46c2bceddbc360d7e3867a0540eaa944615a6b2b1"
+}

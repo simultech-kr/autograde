@@ -1,0 +1,19 @@
+{
+  "modules": [
+    "deployment_runner",
+    "deployment_preparation",
+    "deployment_web_environment",
+    "deployment_config",
+    "deployment_backup",
+    "instructor_identity",
+    "instructor_trial",
+    "instructor_trial_ui",
+    "instructor_trial_files",
+    "first_admin",
+    "portal_source_bundle"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 571
+}

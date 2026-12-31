@@ -1,0 +1,11 @@
+{
+  "compact_sha256": "9e62b087b5d1d3a5ed382f5163fff3df3e9471b295ad0792abe116348883ac05",
+  "edition": "google",
+  "passed": true,
+  "preflight": "compression-only",
+  "production_approved": false,
+  "scratch_removed": true,
+  "server_sha256": "11e4937313d23b19ada9677b3142452a08a036ad5427dd6cd59df413f9e53dcb",
+  "temporary_file_bytes": 289239848,
+  "timer_checks": 72
+}

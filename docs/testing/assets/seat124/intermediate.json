@@ -1,0 +1,65 @@
+{
+  "available_after": 409751375872,
+  "available_before": 409750081536,
+  "final_zip": {
+    "bytes": 88110,
+    "files": 5,
+    "production_approved": false,
+    "sha256": "27f4c0fa0dc1cfc020d9a2e247fa60d7596ba70c6dfa84f73734587df319e7e9",
+    "sums": "072ad905d21306bd6ea9f436f372802d798aa288411cbe9804db4eebc6c8912a"
+  },
+  "production_approved": false,
+  "regression_count": 997,
+  "superseded_files": [
+    {
+      "file": "screen/review-1366.png",
+      "logical": 325341,
+      "sha256": "eea34bd51d0e2f434481020985af6df9593f76be4f940408f9db5fab60e6f3f1"
+    },
+    {
+      "file": "screen/review-390.png",
+      "logical": 306961,
+      "sha256": "4bf53ea99147a04d7602acdde02851b62a09acbef47f04ae625a1136a499c3a6"
+    },
+    {
+      "file": "preview.zip",
+      "logical": 85760,
+      "sha256": "b22c3460a7cb76428b9b21a2437a91fc7d81d0f48e62258dc40447d4897091a1"
+    },
+    {
+      "file": "print/review-1366.png",
+      "logical": 333728,
+      "sha256": "d9b9372fc39f2c026290a6d3f78f6e8d4373d0b34cf4b72fc917e8f258935a4a"
+    },
+    {
+      "file": "print/review-390.png",
+      "logical": 315810,
+      "sha256": "665337c2d002b4f5ad731e5b89e88e21db5bce30c1a19497bbcbcb1d49870f46"
+    },
+    {
+      "file": "print.zip",
+      "logical": 87905,
+      "sha256": "7c628f7100e34603f1bf8b7fd657a0d75257dbbec84e06142b650040592de985"
+    },
+    {
+      "file": "Autograde-Ubuntu-Reboot-Check.zip",
+      "logical": 88110,
+      "sha256": "27f4c0fa0dc1cfc020d9a2e247fa60d7596ba70c6dfa84f73734587df319e7e9"
+    }
+  ],
+  "superseded_logs_preserved": true,
+  "synthetic_vm_attempts": [
+    {
+      "allocated_bytes": 5773574144,
+      "passed": true,
+      "scratch_removed": true,
+      "temporary_file_bytes": 15274771859
+    },
+    {
+      "allocated_bytes": 7919177728,
+      "passed": true,
+      "scratch_removed": true,
+      "temporary_file_bytes": 15274823139
+    }
+  ]
+}

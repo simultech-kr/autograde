@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 
 import { isAssignmentDownloadable, isBundleAssignment } from "./helpers";
 import type { Assignment } from "./types";
+import { checkReceiptLabel, previousBestScore, receiptNotice } from "./learningHome";
 import { publicSubmissionScore, submissionLabel, submissionTime } from "./learningJourney";
 import { AssignmentDocumentState } from "./assignmentDocument";
 
@@ -9,8 +10,15 @@ export class AssignmentTreeItem extends vscode.TreeItem {
   public constructor(public readonly assignment: Assignment) {
     super(assignment.title, vscode.TreeItemCollapsibleState.Collapsed);
     this.id = assignment.id;
-    this.description = describeAssignment(assignment);
     this.tooltip = buildTooltip(assignment);
+    if (assignment.receiptCheck) {
+      this.description = receiptNotice[assignment.receiptCheck].title;
+      // Suppress the manifest's inline submit and last-result shortcuts for this upload.
+      this.contextValue = "autograde.receiptCheck";
+      this.iconPath = new vscode.ThemeIcon(assignment.receiptCheck === "sending" ? "loading~spin" : "warning");
+      return;
+    }
+    this.description = describeAssignment(assignment);
     this.contextValue = assignment.latestSubmission
       ? "autograde.assignmentWithSubmission"
       : "autograde.assignment";
@@ -61,8 +69,23 @@ export class AssignmentsTreeProvider implements vscode.TreeDataProvider<Assignme
       return [];
     }
 
-    const assignment = element.assignment;
+    // An expanded row can outlive a refresh. Never show the old receipt or route a
+    // check through a stale assignment after a submission or session change.
+    const expanded = element.assignment;
+    const assignment = this.assignments.find(item => item.id === expanded.id);
+    if (!assignment) return [];
+    if (element.assignment !== assignment) element = new AssignmentTreeItem(assignment);
     const details: DetailTreeItem[] = [];
+    if (assignment.receiptCheck) {
+      const notice = receiptNotice[assignment.receiptCheck];
+      if (assignment.receiptCheck === "uncertain") {
+        const check = new DetailTreeItem(checkReceiptLabel, "답안을 다시 보내지 않고 조회", "search");
+        check.command = {command: "autograde.viewLatestResult", title: checkReceiptLabel, arguments: [element]};
+        details.push(check);
+      } else {
+        details.push(new DetailTreeItem(notice.title, "접수 응답 대기", "loading~spin"));
+      }
+    }
     if (isBundleAssignment(assignment)) {
       const openItem = new DetailTreeItem("기존 과제 이어서 열기", "다운로드한 폴더 선택 · 코드 보존", "folder-opened");
       openItem.command = { command: "autograde.openAssignment", title: "기존 과제 이어서 열기", arguments: [element] };
@@ -71,7 +94,7 @@ export class AssignmentsTreeProvider implements vscode.TreeDataProvider<Assignme
       const documentItem = new DetailTreeItem("과제 설명", `v${status.revision}${status.unread ? " · 새 설명 있음" : " · 읽기 전용"}`, status.unread ? "bell-dot" : "book");
       documentItem.command = {command: "autograde.viewAssignmentDocument", title: "과제 설명 보기", arguments: [element]};
       details.push(documentItem);
-      const historyItem = new DetailTreeItem("제출 기록 / 이전 코드 복원", undefined, "history");
+      const historyItem = new DetailTreeItem("제출 이력 · 코드 복원", undefined, "history");
       historyItem.command = { command: "autograde.submissionHistory", title: "제출 기록", arguments: [element] };
       details.push(historyItem);
     }
@@ -99,15 +122,15 @@ export class AssignmentsTreeProvider implements vscode.TreeDataProvider<Assignme
     } else if (isBundleAssignment(assignment)) {
       details.push(new DetailTreeItem("배포 방식", "서버 starter bundle", "cloud-download"));
     }
-    if (assignment.latestSubmission) {
+    if (!assignment.receiptCheck && assignment.latestSubmission) {
       const submission = assignment.latestSubmission;
       const score = publicSubmissionScore(submission);
       const label = submissionLabel(submission.state, submission.gradingInterrupted);
       details.push(new DetailTreeItem("이번 공식 제출", score ? `${label} · ${score}` : label, "history"));
       details.push(new DetailTreeItem("접수번호", submission.id, "symbol-key"));
       if (submission.receivedAt) details.push(new DetailTreeItem("접수 시각", submissionTime(submission.receivedAt), "clock"));
-      const best = submission.previousBest;
-      if (best) details.push(new DetailTreeItem("이전 제출 중 최고점", publicSubmissionScore({state: "published", score: best.score, maxScore: best.maxScore}) ?? "공개 기록 없음", "history"));
+      const bestScore = previousBestScore(submission);
+      if (bestScore) details.push(new DetailTreeItem("이전 제출 중 최고점", bestScore, "history"));
       const resultItem = new DetailTreeItem("채점 결과 보기", undefined, "output");
       resultItem.command = {
         command: "autograde.viewLatestResult",
@@ -131,6 +154,7 @@ function describeAssignment(assignment: Assignment): string | undefined {
 
 function buildTooltip(assignment: Assignment): vscode.MarkdownString {
   const lines = [`**${assignment.title}**`];
+  if (assignment.receiptCheck) lines.push(receiptNotice[assignment.receiptCheck].detail);
   if (assignment.courseLabel) {
     lines.push(`수업: ${assignment.courseLabel}`);
   }

@@ -1,0 +1,25 @@
+{
+  "clone_and_input_bytes": 17432890907,
+  "first_trial": {
+    "clone_removed": true,
+    "counted": false,
+    "diagnostic_evidence_retained": true,
+    "reason": "unassigned follow-up validation after timed submissions",
+    "retained_input_tar_bytes": 173834240,
+    "temporary_clone_bytes": 17259056667
+  },
+  "host_work_base_bytes": 17259056667,
+  "physical_total_measured": false,
+  "removed": true,
+  "retained_preparation_helper_bytes": 10637,
+  "temporary_file_bytes": 52789148170,
+  "test_scratch_bytes": [
+    173834729,
+    220034078,
+    220039214,
+    224235908
+  ],
+  "virtual_machine": true,
+  "vm_only_observed_volume_free_delta_bytes": 10656579584,
+  "vm_temporary_file_bytes": 51951004241
+}

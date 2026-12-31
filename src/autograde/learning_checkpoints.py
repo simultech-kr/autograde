@@ -177,6 +177,10 @@ class LearningCheckpointStore:
             if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
                 raise BundleStorageError("checkpoint index is not a regular file")
             content = source.read(1024 * 1024 + 1)
+        return LearningCheckpointStore._decode_ledger(content, assignment_id)
+
+    @staticmethod
+    def _decode_ledger(content, assignment_id):
         if len(content) > 1024 * 1024:
             raise BundleStorageError("checkpoint index is too large")
         try:

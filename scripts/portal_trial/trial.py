@@ -23,6 +23,7 @@ if __package__:
     from .trial_drafts import DraftError, DraftShelf
     from .trial_examples import cafe_examples
     from .trial_insights import class_summary
+    from .trial_settlement import save_results
     from .trial_review import ACTIONS as REVIEW_ACTIONS, FacultyReview
     from .trial_term import ACTIONS as TERM_ACTIONS, TermArchive
     from .trial_recovery import Recovery
@@ -34,6 +35,7 @@ else:
         from trial_drafts import DraftError, DraftShelf
         from trial_examples import cafe_examples
         from trial_insights import class_summary
+        from trial_settlement import save_results
         from trial_review import ACTIONS as REVIEW_ACTIONS, FacultyReview
         from trial_term import ACTIONS as TERM_ACTIONS, TermArchive
         from trial_recovery import Recovery
@@ -42,11 +44,15 @@ else:
 
 IMAGE = "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6"
 STUDENT = "990002"
+STATIC_WEB = "fcc18c91fa053b65c4a1338155f25c3341314cd28915ce85813e3dea4dcd1b67"
 PINS = {
-    ".autograde-source-manifest.json": "cd66b111eb592e7f0d7fe431841d0886ae05be31b42ae519b907bd8b85a724fa",
-    "scripts/demo_python_class.py": "27565144f1cdcdaf4a651a962a55b0f8592454a96008535fa2ae7fe03d5ff11f",
+    ".autograde-source-manifest.json": "78e0d5245c81cd37e2b9cf67725bbdc88da86380449dfc86e48d510353487611",
+    "scripts/demo_python_class.py": "509a2c8d35c93cb85593d4d715af6b127956788fc600c3aec7a4bce69df648ec",
     "tests/isolated/classroom_https.py": "112ae27ed430c3974070c4432a139648c911a6d5012a28abeeab6fcfc82ba6f3",
 }
+# The compact trial can still be built with its original server. The newer
+# guide must only advertise the combined publish flow on the reviewed backend.
+COMBINED_PUBLICATION = PINS[".autograde-source-manifest.json"] == "192f3269c1d12b6f3d89bb31667ece425cbcf8fff2f00c14cc28caac55af6565"
 
 
 class TrialError(RuntimeError):
@@ -69,18 +75,52 @@ def verify_inputs(source):
         for name, expected in pins.items():
             path = source / name
             if not path.is_file() or path.resolve() != path or sha256(path.read_bytes()).hexdigest() != expected:
-                raise TrialError("수업 파일이 없거나 변경됐습니다. 10.48.1 원본으로 시연 폴더를 다시 준비하세요.")
+                raise TrialError("수업 파일이 없거나 변경됐습니다. 같은 버전의 원본으로 시연 폴더를 다시 준비하세요.")
     verify(PINS)
     verify(json.loads((source / ".autograde-source-manifest.json").read_bytes()))
 
 
 def verify_source(source):
     verify_inputs(source)
+    if _static_profile(source):
+        return
     if not (source / "web/.next/BUILD_ID").is_file():
         raise TrialError("학생 포털 빌드가 없습니다. 시연 폴더를 다시 준비하세요.")
 
 
+def _static_profile(source):
+    # Select only the pinned profile inside the signed application. A stray
+    # folder or a broken Next build must never select a different backend.
+    settings = RESOURCES / "settings.json"
+    try:
+        if not settings.is_file() or json.loads(settings.read_bytes()).get("web") != STATIC_WEB:
+            return False
+    except (OSError, ValueError, AttributeError) as exc:
+        raise TrialError("포털 실행 설정을 확인하세요.") from exc
+    if (not (source.parents[1] / "static-portal/inventory.json").is_file()
+            or any(os.path.lexists(source / "web" / folder) for folder in (".next", "node_modules"))):
+        raise TrialError("경량 포털과 이전 설치 파일을 분리하세요. 새 폴더에 다시 설치하세요.")
+    return True
+
+
+def _static_proxy(source, https=None):
+    sys.path.insert(0, str(RESOURCES))
+    try:
+        import mac_portal_static
+        from static_proxy import StaticProxy
+        pages = mac_portal_static.load(source.parents[1] / "static-portal", STATIC_WEB)
+        if https is not None:
+            return StaticProxy(https, mac_portal_static, pages, IMAGE)
+    except (ImportError, ValueError, OSError) as exc:
+        raise TrialError("경량 포털 파일이 없거나 변경됐습니다. 새 폴더에 다시 설치하세요.") from exc
+    finally:
+        sys.path.pop(0)
+
+
 def verify_web(source):
+    if _static_profile(source):
+        _static_proxy(source)
+        return
     settings = json.loads((RESOURCES / "settings.json").read_bytes())
     sys.path.insert(0, str(source / "scripts/deploy"))
     try:
@@ -255,6 +295,7 @@ def public_score(receipt):
 
 
 RECEIPT_ACTIONS = ("review-latest", "review-compare")
+COURSE_TOOLS = ("semester", "author", "drafts", "import-assignment")
 EXAMPLES = ("partial", "solution")
 ROSTER_FILTERS = {"class-submitted": "submitted", "class-missing": "unsubmitted"}
 CLASS_ACTIONS = ("class-results", "class-lesson", "class-start", *ROSTER_FILTERS)
@@ -311,7 +352,11 @@ class AssignmentPicker:
             title = item["title"]
             if item.get("title_context"):
                 context = item["title_context"].split(" · 과제 구분 ")[0]
-                title += f" · {context} · {list(self.tokens).index(key) + 1}번"
+                number, _, due = context.partition(" · ")
+                if re.fullmatch(r"과제 [0-9]{2,}", number) and due:
+                    title = f"{number} · {title} · {due}"
+                else:
+                    title += f" · {context} · {list(self.tokens).index(key) + 1}번"
             visible[key] = dict(token=self.tokens[key], title=title, ready=shared and allowed and not closed,
                                 closed=closed, hint=hint, sample=key == self.sample_id)
         # Revalidate even a choice from a previously valid dropdown. A vanished
@@ -382,7 +427,8 @@ def running_class(source):
     import demo_python_class as demo
     if classroom_https.ROOT != source:
         raise TrialError("시연 서버의 설치 경로를 확인하세요.")
-    proxy = classroom_https.ClassroomHTTPS(IMAGE, "native", source / "web", worker_count=2)
+    proxy = (_static_proxy(source, classroom_https) if _static_profile(source)
+             else classroom_https.ClassroomHTTPS(IMAGE, "native", source / "web", worker_count=2))
     with tempfile.TemporaryDirectory(prefix="autograde-trial-") as tmp, ExitStack() as stack:
         identities = InstructorIdentityStore(Path(tmp) / "accounts.sqlite3", browser_auth=True)
         identities.initialize()
@@ -502,7 +548,7 @@ class Portals:
         self.browser = browser
         self.pages, self.profiles, self.tabs = {}, {}, {}
         self._last_example = None
-        self.display = dict(stage="ready")
+        self.display = dict(stage="ready", combinedPublication=COMBINED_PUBLICATION)
         self.catalog_error = ""
         self.guide = None
         self.resumed = resume
@@ -596,6 +642,8 @@ class Portals:
               and event in self.picker.reviews):
             # Capture the receipt at click time. It never enters the guide DOM.
             self.commands.put((event, (self.picker.selected_id, self.picker.reviews[event])))
+        elif event == "settlement" and self.display.get("stage") == "ready" and token in ("latest", "best"):
+            self.commands.put(("settlement", token))
         elif event == "finish" and token is None:
             self.commands.put(("finish-guide", self.exit_warning()))
         elif event == "board" and self.display.get("stage") == "ready" and token is None:
@@ -614,8 +662,9 @@ class Portals:
               and token == [self.display["selected"], self.display["attempts"]]):
             # Bind the click to the visible exercise, never accept source text from the guide.
             self.commands.put((event, (self.picker.selected_id, self.display[event], token[1])))
-        elif token is None and event in ("student", "teacher", "semester",
-                                          "author", "downloads", "drafts", "refresh"):
+        elif event == "import-assignment" and (not COMBINED_PUBLICATION or self.display.get("stage") != "ready"):
+            raise ValueError("Unknown trial action")
+        elif token is None and event in ("student", "teacher", "downloads", "refresh", *COURSE_TOOLS):
             self.commands.put(event)
         else:
             raise ValueError("Unknown trial action")
@@ -786,6 +835,8 @@ class Portals:
 
     def destination(self, action):
         base = self.room["base"]
+        if action == "import-assignment":
+            return base + "/assignments/import", None
         if action == "author":
             return base + "/assignments/new", None
         if action == "drafts":
@@ -813,7 +864,8 @@ class Portals:
         return url, key
 
     def can_resume(self, page, action, url, key):
-        if (action in ("teacher", "semester", "drafts", "plan", *RECEIPT_ACTIONS, *CLASS_ACTIONS)
+        # The import page can hold an unsaved file and preview at its initial URL.
+        if (action in ("teacher", "semester", "drafts", "import-assignment", "plan", *RECEIPT_ACTIONS, *CLASS_ACTIONS)
                 or page.is_closed() or not page.url.startswith(self.room["origin"] + "/")):
             return False
         if page.locator('form input[name="student_key"], form input[name="username"]').first.is_visible():
@@ -966,10 +1018,10 @@ class Portals:
                 except Exception:
                     self.update(message="수업용 실험판을 열지 못했습니다. 창을 닫고 다시 열어 주세요.")
                     self.open_guide()
-            elif command in ("student", "teacher", "semester", "author", "drafts", "downloads",
+            elif command in ("student", "teacher", "downloads", *COURSE_TOOLS,
                              *EXAMPLES, *RECEIPT_ACTIONS, *CLASS_ACTIONS):
                 try:
-                    if command not in ("author", "semester", "drafts"):
+                    if command not in COURSE_TOOLS:
                         self.refresh()
                         if self.catalog_error:
                             raise TrialError(self.catalog_error)
@@ -1003,6 +1055,10 @@ class Portals:
                     else:
                         self.recovery.run(self, name)
                     self.refresh()
+                    continue
+                if status == "settlement":
+                    if self.guide and not self.guide.is_closed() and self.guide.url == self.guide_url:
+                        self.update(settlement=save_results(self, name))
                     continue
                 if status == "term":
                     result = self.term.run(name, self, export_stream)
@@ -1136,7 +1192,7 @@ def offline_page(source):
             raise ValueError
         return page
     except (BadZipFile, OSError, ValueError, RuntimeError) as exc:
-        raise StartupError("practice_files", "오프라인 실습 파일을 확인하지 못했습니다. 10.48.1 원본으로 시연 앱을 다시 준비하세요.") from exc
+        raise StartupError("practice_files", "오프라인 실습 파일을 확인하지 못했습니다. 같은 버전의 원본으로 다시 설치하세요.") from exc
 
 
 @contextmanager

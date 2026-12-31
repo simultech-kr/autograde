@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 import json
 from pathlib import Path
+import selectors
 import signal
 import tempfile
 import threading
@@ -56,8 +57,8 @@ def seed(fixture, *, scenario='basic'):
         activation = members.issue_token(pilot.COURSE, fresh, 'activate', actor='synthetic teacher',
                                          reason='synthetic identity check')
         return {**data, 'fresh_student': fresh, 'fresh_token': activation['token']}
-    if scenario in ('workbench', 'roles'):
-        if scenario == 'roles':
+    if scenario in ('workbench', 'roles', 'handoff'):
+        if scenario in ('roles', 'handoff'):
             from autograde.assignment_admin import AssignmentAdminService, initialize_assignment_admin
             from autograde.instructor_assignment_catalog import InstructorAssignmentCatalog
             from autograde.settings import AppPaths
@@ -67,6 +68,15 @@ def seed(fixture, *, scenario='basic'):
             fixture.instructor.catalog = InstructorAssignmentCatalog(fixture.state)
             for course, section in [(pilot.COURSE, '01분반'), (pilot.OTHER_COURSE, '02')]:
                 fixture.courses.update_course(course, name='설계 실습', year=2026, semester='2', section=section)
+        if scenario == 'handoff':
+            from autograde import lab_reports
+            fixture.release(1, environment_package='python-3.12')
+            assignment = fixture.assignment(1)
+            template = lab_reports.setting(fixture.state, pilot.COURSE, assignment)
+            lab_reports.configure(fixture.state, pilot.COURSE, assignment, enabled=True,
+                                  version=template['version'], actor='synthetic teacher',
+                                  blocks=[dict(title='실습 관찰', prompt='실행 결과를 설명하세요.', required=True)])
+            return {'report': assignment}
         return seed_workbench(fixture, same_named=scenario == 'roles')
     assignment = fixture.assignment(0)
     # Formal receipts exercise latest queued versus a previously published 95.
@@ -182,12 +192,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=18186)
     parser.add_argument('--next-port', type=int, default=18185)
-    parser.add_argument('--scenario', choices=('basic', 'workbench', 'roles', 'priorities'), default='basic')
+    parser.add_argument('--scenario', choices=('basic', 'workbench', 'roles', 'priorities', 'handoff'), default='basic')
+    parser.add_argument('--archived-peer', action='store_true',
+                        help='Show an archived second section in the synthetic roles fixture.')
     options = parser.parse_args()
     if not 1024 <= options.port <= 65535 or not 1024 <= options.next_port <= 65535:
         parser.error('loopback ports must be 1024..65535')
     if options.port == options.next_port:
         parser.error('proxy and Next must use different loopback ports')
+    if options.archived_peer and options.scenario != 'roles':
+        parser.error('--archived-peer requires --scenario roles')
     origin = f'http://127.0.0.1:{options.port}'
     pilot.WEB_ORIGIN = pilot.API_ORIGIN = origin
     stop = threading.Event()
@@ -196,6 +210,12 @@ def main():
     with tempfile.TemporaryDirectory(prefix='autograde-student-portal-') as root, ExitStack() as stack:
         fixture = pilot.PilotFixture(Path(root))
         metadata = seed(fixture, scenario=options.scenario)
+        if options.archived_peer:
+            # Only this disposable database. Do not invoke the privacy purge workflow.
+            with fixture.state._write() as db:
+                changed = db.execute("UPDATE admin_courses SET status='archived' WHERE course_key=?",
+                                     (pilot.OTHER_COURSE,))
+                assert changed.rowcount == 1
         backend = stack.enter_context(pilot.serving(fixture.portal, origin))
         ide_backend = stack.enter_context(pilot.serving(fixture.api, origin))
         class Proxy(BaseHTTPRequestHandler):
@@ -220,23 +240,56 @@ def main():
                     headers = {k: v for k, v in headers.items() if k.lower() not in {'cookie', 'authorization'}}
                 conn = http.client.HTTPConnection('127.0.0.1', target, timeout=30)
                 try:
-                    conn.request(self.command, self.path, self.rfile.read(length) if length else None, headers)
-                    response = conn.getresponse()
-                    body = response.read()
+                    try:
+                        conn.request(self.command, self.path, self.rfile.read(length) if length else None, headers)
+                        response = conn.getresponse()
+                        # Classroom snapshots arrive as an open SSE response. Do
+                        # not wait for the stream to end before sending headers.
+                        streaming = response.headers.get_content_type() == 'text/event-stream'
+                        body = b'' if streaming else response.read()
+                    except (OSError, http.client.HTTPException):
+                        self.send_error(502, 'Local demo upstream unavailable')
+                        return
                     self.send_response(response.status)
                     for name, value in response.getheaders():
                         if name.lower() not in {'connection', 'transfer-encoding', 'content-length', 'server', 'date', 'referrer-policy'}:
                             self.send_header(name, value)
-                    self.send_header('Content-Length', str(len(body)))
+                    if streaming:
+                        self.send_header('Connection', 'close')
+                        self.close_connection = True
+                    else:
+                        self.send_header('Content-Length', str(len(body)))
                     self.send_header('Referrer-Policy', 'same-origin')
                     self.end_headers()
-                    if self.command != 'HEAD':
+                    if streaming:
+                        try:
+                            # Waiting for the next heartbeat after a tab leaves
+                            # occupies a real classroom slot. Forward the first
+                            # buffered frame, then monitor both ends of the GET.
+                            with response, selectors.DefaultSelector() as watch:
+                                watch.register(self.connection, selectors.EVENT_READ, "browser")
+                                watch.register(response, selectors.EVENT_READ, "upstream")
+                                while chunk := response.read1(65536):
+                                    self.wfile.write(chunk)
+                                    ready = watch.select(30)
+                                    if not ready or any(key.data == "browser" for key, _ in ready):
+                                        return
+                        except (OSError, http.client.HTTPException):
+                            return  # The browser navigated away or the session ended.
+                    elif self.command != 'HEAD':
                         self.wfile.write(body)
-                except (OSError, http.client.HTTPException):
-                    self.send_error(502, 'Local demo upstream unavailable')
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                    # A closed Chrome tab cannot receive a second HTTP error.
+                    # Only upstream failures above should produce a 502.
+                    self.close_connection = True
                 finally:
                     conn.close()
-        proxy = ThreadingHTTPServer(('127.0.0.1', options.port), Proxy)
+        class PreviewServer(ThreadingHTTPServer):
+            # A cold Next.js load opens more concurrent asset connections than
+            # the default Python 3.12 listen backlog accepts on some machines.
+            request_queue_size = 64
+
+        proxy = PreviewServer(('127.0.0.1', options.port), Proxy)
         thread = threading.Thread(target=proxy.serve_forever, daemon=True)
         thread.start()
         print(json.dumps({'url': origin+'/app/student',

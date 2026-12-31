@@ -4,10 +4,12 @@ import json
 
 import pytest
 
-from autograde import operations_cli
+from autograde import deployment_backup, operations_cli
 from autograde.backup_integrity import _offline, SnapshotCheckError
 from autograde.course_admin import CourseAdminService, EnrollmentAdminService
+from autograde.course_deletion_runtime import configure_course_deletion
 from autograde.course_gradebook import CourseGradebook
+from autograde.course_runtime import CourseRuntimeRegistry
 from autograde.deployment_backup import create_snapshot
 from autograde.exam_papers import ExamPaperService
 from autograde.platform_auth import create_or_load_auth_secret
@@ -16,6 +18,7 @@ from autograde.restore_students import check_students
 from autograde.settings import AppPaths
 from autograde.student_materials import StudentMaterialService
 from test_gradebook_excel import excel
+from test_student_materials import ZIP
 
 
 COURSE = "come2201"
@@ -101,6 +104,46 @@ def test_gradebook_withdrawal_requires_fresh_snapshot(portal, capsys, change):
         assert restored["items"][0]["value"] == 87
 
 
+@pytest.mark.parametrize("before", ["no_table", "empty", "draft", "hidden"])
+def test_backup_before_publication_cannot_erase_student_grades(portal, capsys, before):
+    paths, state, credential, backups = portal
+    if before == "no_table":
+        stale = create_snapshot(paths, backups)
+    books = CourseGradebook(state)
+    if before == "hidden":
+        first = _grades(books, 32)
+        books.hide(COURSE, first["draft_id"], first["revision"])
+    if before in ("empty", "hidden"):
+        stale = create_snapshot(paths, backups)
+    draft = books.import_workbook(
+        COURSE, excel([["학번", "중간", "출석", "교수자 기록"], [STUDENT, 0, None, 87]]), "synthetic.xlsx")
+    if before == "draft":
+        stale = create_snapshot(paths, backups)
+    books.publish(COURSE, draft["draft_id"], draft["revision"], selected_columns=["column_2", "column_3"])
+    expected = books.student_view(COURSE, credential)
+    assert [item["value"] for item in expected["items"]] == [0, None]
+    _verify_change(paths, backups, stale, capsys)
+    restored = CourseGradebook(PlatformStateStore(paths.database))
+    assert restored.student_view(COURSE, credential) == expected
+
+
+def test_uninitialized_and_draft_only_gradebooks_agree_but_partial_schema_is_rejected(portal):
+    paths, state, _, _ = portal
+    snapshot = paths.root / "saved.sqlite3"
+    snapshot.write_bytes(paths.database.read_bytes())
+    books = CourseGradebook(state)
+    books.import_workbook(COURSE, excel([["학번", "기말"], [STUDENT, 65]]), "draft.xlsx")
+    with _offline(snapshot) as staged, _offline(paths.database) as current:
+        check_students(staged, current)
+        check_students(current, staged)
+    with state._write() as db:
+        db.execute("DROP TABLE course_gradebook_state")
+    with _offline(snapshot) as staged, _offline(paths.database) as current:
+        with pytest.raises(SnapshotCheckError) as caught:
+            check_students(staged, current)
+        assert caught.value.code == "reference_incomplete"
+
+
 @pytest.mark.parametrize("change", [
     "archive", "remove", "replace-file", "re-add-same-file", "new-edition", "open-later", "close-earlier", "edit",
 ])
@@ -140,6 +183,96 @@ def test_archived_exam_cannot_be_reopened(portal, capsys):
     _verify_change(paths, backups, stale, capsys)
 
 
+def _distributions(paths, state):
+    materials = StudentMaterialService(state, paths.root / "student-materials", clock=lambda: NOW)
+    original = _release(materials)
+    material = materials.upload(COURSE, original["material_id"], filename=STUDENT + ".zip", data=ZIP,
+                                revision=original["revision"], actor="teacher")
+    exams = ExamPaperService(state, paths.root / "exam-papers", clock=lambda: NOW)
+    paper = _release(exams, exam=True)
+    return materials, material, exams, paper["paper_id"]
+
+
+@pytest.mark.parametrize("damage", ["missing", "same-size"])
+@pytest.mark.parametrize("kind", ["current", "history", "exam"])
+def test_distribution_damage_prevents_verified_backup(portal, kind, damage):
+    paths, state, credential, backups = portal
+    materials, material, exams, paper = _distributions(paths, state)
+    key = (COURSE, material["material_id"], credential.student_id)
+    target = {
+        "current": materials.file_for_instructor(*key),
+        "history": materials.file_for_instructor_revision(*key, 1),
+        "exam": exams.file_for_instructor(COURSE, paper),
+    }[kind]
+    if damage == "missing":
+        target.unlink()
+    else:
+        target.write_bytes(b"x" * target.stat().st_size)
+    with pytest.raises(SnapshotCheckError) as error:
+        create_snapshot(paths, backups)
+    assert error.value.code == "distribution_mismatch"
+    assert all(secret not in str(error.value) for secret in (STUDENT, COURSE, target.name, str(paths.root)))
+    assert json.loads((paths.root / ".operations/backup-status.json").read_text())["status"] == "failed"
+    assert not list(backups.iterdir())
+
+
+def test_old_backup_missing_removed_recipient_history_fails_even_with_valid_archive_digest(portal, monkeypatch):
+    paths, state, credential, backups = portal
+    materials, material, _, _ = _distributions(paths, state)
+    key = (COURSE, material["material_id"], credential.student_id)
+    materials.remove_recipient(*key, revision=material["revision"], actor="teacher")
+    target = materials.file_for_instructor_revision(*key, 2)
+    # Simulate a pre-check backup writer. Its manifest matches the files on disk
+    # even though the last PDF/ZIP reference retained for the instructor is broken.
+    target.unlink()
+    with monkeypatch.context() as patch:
+        patch.setattr(deployment_backup, "verify_snapshot", lambda path: None)
+        snapshot = create_snapshot(paths, backups)
+    target.write_bytes(ZIP)
+    reference = paths.root.rename(paths.root.with_name("preserved"))
+    archive = snapshot["archive"]
+    options = dict(sha256=snapshot["sha256"], compare_data_root=reference)
+    for check in (lambda: deployment_backup.verify_snapshot(archive, sha256=snapshot["sha256"]),
+                  lambda: deployment_backup.rehearse_restore(archive, **options),
+                  lambda: deployment_backup.restore_snapshot(archive, paths.root, **options)):
+        with pytest.raises(SnapshotCheckError) as error:
+            check()
+        assert error.value.code == "distribution_mismatch"
+        assert not paths.root.exists()
+
+
+@pytest.mark.parametrize("closure", ["open", "archived", "deleted"])
+def test_snapshot_preserves_only_retained_downloads_after_course_closure(portal, closure):
+    paths, state, credential, backups = portal
+    materials, material, exams, paper = _distributions(paths, state)
+    exams.create(COURSE, title="Draft without an upload", opens_at=NOW, closes_at=LATER, actor="teacher")
+    if closure != "open":
+        courses = CourseAdminService(state)
+        configure_course_deletion(paths, courses, CourseRuntimeRegistry(courses, lambda _: pytest.fail()))
+        if closure == "archived":
+            courses.set_status(COURSE, "archived")
+        else:
+            plan = courses.deletion_preview(COURSE)
+            courses.delete_course(COURSE, confirm_course=COURSE, expected_state=plan["expected_state"])
+    snapshot = create_snapshot(paths, backups)
+    reference = paths.root.rename(paths.root.with_name("preserved"))
+    options = dict(sha256=snapshot["sha256"], compare_data_root=reference)
+    assert deployment_backup.rehearse_restore(snapshot["archive"], **options)["offline_checks_passed"]
+    assert deployment_backup.restore_snapshot(snapshot["archive"], paths.root, **options)["restored"]
+    restored = PlatformStateStore(paths.database)
+    if closure == "open":
+        downloads = StudentMaterialService(restored, materials.root, clock=lambda: NOW)
+        key = (COURSE, material["material_id"], credential.student_id)
+        assert downloads.download(*key).read_bytes() == ZIP
+        assert downloads.file_for_instructor_revision(*key, 1).read_bytes() == PDF
+    else:
+        assert not list(materials.root.glob("mat_*"))
+    if closure == "deleted":
+        assert not list(exams.root.glob("ep_*"))
+    else:
+        assert ExamPaperService(restored, exams.root).file_for_instructor(COURSE, paper).read_bytes() == PDF
+
+
 def test_new_drafts_receipts_and_broader_distribution_do_not_block_restore(portal, capsys):
     paths, state, credential, backups = portal
     books = CourseGradebook(state)
@@ -167,6 +300,7 @@ def test_new_drafts_receipts_and_broader_distribution_do_not_block_restore(porta
     "UPDATE course_gradebook_rows SET values_json='{}'",
     "UPDATE course_gradebook_rows SET student_id=NULL",
     "DELETE FROM course_gradebook_rows",
+    "INSERT INTO course_gradebook_rows SELECT course_key,draft_id,'990002',NULL,3,values_json FROM course_gradebook_rows",
 ])
 def test_unchanged_pointer_alone_is_not_authority_for_student_rows(portal, sql):
     paths, state, _, _ = portal

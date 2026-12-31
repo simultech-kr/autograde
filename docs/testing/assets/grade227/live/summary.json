@@ -1,0 +1,25 @@
+{
+  "external_provider": false,
+  "installations": 2,
+  "installed_boms": {
+    "google": "ea6bb9ebff197b3d16bd6cb00488ee58eaa8b8cd8fe8454ebf16404e26715bcb",
+    "standard": "6c4f71fa847fe11896b09897f9e7587f44d92fbd4ac3030f24fd6c142bc35470"
+  },
+  "lab_sha256": "ad1dc8429ff53a4abc21ac06e8ae1533dd44f70c857de411a5178baacc024acb",
+  "local_https": true,
+  "local_seats_checked": 4,
+  "physical_seats": false,
+  "production_approved": false,
+  "ready_cards": 14,
+  "release": "81c570880dc0",
+  "retained_empty_directories": 8,
+  "seat_sha256": "5e6b8d15e8832b30674b167d5692fd7cfa790d96776177e38181084fb9fa622e",
+  "submission_pairs": 2,
+  "synthetic": true,
+  "target": "macos-arm64",
+  "teacher_diagnostics_denied": 2,
+  "temporary_file_bytes": 1379213609,
+  "tls_recoveries": 2,
+  "verified": true,
+  "verified_backups": 4
+}

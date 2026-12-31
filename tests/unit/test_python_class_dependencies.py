@@ -185,5 +185,35 @@ def test_real_mac_wheel_selection(monkeypatch):
     import python_class_dependencies as module
     lock = module._wheel_lock()
     assert len(lock) == 9
+    assert lock[BASE + "offline/pycparser-3.12-py3-none-any.whl"] == (
+        62600, "sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e")
     assert all(name.startswith(BASE + "offline/") and name.endswith(".whl")
                and size > 0 and digest.startswith("sha256:") for name, (size, digest) in lock.items())
+
+
+@pytest.mark.parametrize("change", ["earlier-lock", "unreviewed", "duplicate", "wrong-cpu"])
+def test_mac_inventory_and_kit_agree_before_reading_wheels(monkeypatch, change):
+    tomllib = pytest.importorskip("tomllib")
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import python_class_dependencies as module
+
+    builder = runpy.run_path(str(ROOT / "examples/python-workshop/offline_kit.py"))
+    expected = module._wheel_lock()
+    data = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+    monkeypatch.setattr(tomllib, "loads", lambda text: data)
+    target, = [p for p in data["package"] if p["name"] == "pycparser" and p["version"] == "3.12"]
+    if change == "earlier-lock":
+        target["resolution-markers"] = ["python_full_version >= '3.11'"]
+        assert module._wheel_lock() == expected
+        assert {BASE + "offline/" + name: pin for name, pin in builder["mac_wheel_lock"]().items()} == expected
+        return
+    if change == "unreviewed":
+        target["resolution-markers"].append("python_full_version < '3.11'")
+    elif change == "duplicate":
+        data["package"].append(target)
+    else:
+        target, = [p for p in data["package"] if p["name"] == "cffi"]
+        target["wheels"] = [item for item in target["wheels"] if "arm64" not in item["url"]]
+    for select in (module._wheel_lock, builder["mac_wheel_lock"]):
+        with pytest.raises(ValueError, match=target["name"]):
+            select()

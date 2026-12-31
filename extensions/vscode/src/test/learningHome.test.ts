@@ -2,9 +2,69 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import * as path from "node:path";
 import test from "node:test";
-import { LEARNING_HOME_COMMAND, learningHomeAction, learningHomeBlockedReason, learningHomeCommand, renderLearningHome, shouldOpenLearningHome, type LearningHomeAction } from "../learningHome";
+import { LEARNING_HOME_COMMAND, learningHomeAction, learningHomeBlockedReason, learningHomeCommand, learningNextStep, renderLearningHome, shouldOpenLearningHome, type LearningHomeAction } from "../learningHome";
 
 const ready = { authenticated: true, trusted: true, hasWorkspace: true, serviceBaseUrl: "https://grade.example.test" };
+
+test("the student's activity report stays visible when window sharing is unavailable", () => {
+  const live = {...ready, screenShareSupported:true, classroomStatus:"sharing" as const};
+  const unavailable = {...live,screenShareUnavailable:"이 수업에서는 IDE 창 공유를 사용하지 않습니다."};
+  const html=renderLearningHome(unavailable,"n");
+  assert.match(html,/이 수업에서는 IDE 창 공유를 사용하지 않습니다/);
+  assert.match(html,/활동 공유/);
+  assert.doesNotMatch(html,/data-action="screenShare"/);
+  assert.equal(learningHomeBlockedReason("screenShare",unavailable),unavailable.screenShareUnavailable);
+  assert.match(renderLearningHome(live,"n"),/data-action="screenShare"/);
+});
+test("home waits for this upload's receipt even if a published submission is cached", () => {
+  const latest = {id: "old-ack", state: "published", score: 95, maxScore: 100,
+    previousBest: {submissionId: "older", receivedAt: "2026-12-01T00:00:00Z", score: 92, maxScore: 100}};
+  for (const latestSubmission of [latest, undefined]) {
+    const assignment = {id: "a", title: "A", deliveryMode: "bundle", latestSubmission};
+    const sending = {...ready, hasAssignmentFolder: true, assignment: {...assignment, receiptCheck: "sending" as const}};
+    const uncertain = {...sending, assignment: {...assignment, receiptCheck: "uncertain" as const}};
+    const waiting = renderLearningHome(sending, "n");
+    const check = renderLearningHome(uncertain, "n");
+    for (const html of [waiting, check]) {
+      assert.doesNotMatch(html, /old-ack|이번 제출 점수|이전 제출 중 최고점|공개 기록 없음|\/ 100점|공식 제출 전|이번 제출 결과 확인/);
+      assert.match(html, /data-action="history">제출 이력/);
+    }
+    assert.match(waiting, /답안 전송 중/);
+    assert.doesNotMatch(waiting, /data-action="(?:submit|result)"/);
+    for (const action of ["submit", "result"] as const) assert.match(learningHomeBlockedReason(action, sending)!, /접수 응답/);
+    assert.equal(learningNextStep(uncertain).action, "result");
+    assert.equal(learningHomeCommand("result"), "autograde.viewLatestResult");
+    assert.match(check, /접수 확인 필요/);
+    assert.match(check, /점검이 끝난 뒤 이 창에서 접수 여부를 확인하세요.*답안을 다시 보내지 않습니다/);
+    assert.match(check, /data-action="result" class="primary">접수 여부 확인<\/button><button type="button" data-action="submit">다시 제출 검토/);
+    assert.doesNotMatch(check, /data-action="submit" class="primary"/);
+    assert.equal(learningHomeBlockedReason("submit", uncertain), undefined);
+    for (const context of [{hasAssignmentFolder: false}, {hasWorkspace: false}, {trusted: false}]) {
+      const limited = renderLearningHome({...uncertain, ...context}, "n");
+      assert.doesNotMatch(limited, /data-action="submit"/);
+      assert.match(limited, /data-action="result" class="primary">접수 여부 확인/);
+    }
+  }
+});
+
+test("missing best information stays unclaimed and processing errors direct students to the receipt", () => {
+  const render = (state: string, hasAssignmentFolder = true) => renderLearningHome({...ready, hasAssignmentFolder,
+    assignment: {id: "a", title: "A", deliveryMode: "bundle",
+      latestSubmission: {id: "new-ack", state, score: 0, maxScore: 100}}}, "n");
+  for (const state of ["infra_failed", "assessment_failed", "failed", "rejected"]) {
+    for (const attached of [true, false]) {
+      const failed = render(state, attached);
+      assert.match(failed, /접수번호 <code>new-ack/);
+      assert.match(failed, /접수번호를 교수자에게/);
+      assert.match(failed, /이번 제출 점수<\/dt><dd>결과 확인 필요/);
+      assert.doesNotMatch(failed, /0 \/ 100점|공식 제출을 다시 진행|공개 기록 없음|이전 최고점|data-action="submit" class="primary"/);
+    }
+  }
+  const published = render("published");
+  assert.match(published, /이번 제출 점수<\/dt><dd>0 \/ 100점/);
+  assert.doesNotMatch(published, /공개 기록 없음|이전 제출 중 최고점|이전 최고점/);
+});
+
 test("local-only classrooms hide discovery even if the panel was open and keep manual settings", () => {
   const state = {...ready, authenticated: false, discoveryEnabled: false};
   const html = renderLearningHome(state, "safe", {discoveryOpen: true});

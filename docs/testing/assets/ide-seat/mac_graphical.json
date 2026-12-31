@@ -1,0 +1,11 @@
+{
+  "arch": "arm64",
+  "archiveSha256": "7216f021938cf31a6a7bbfbb6f927d7bdf7d4a33d969be06f73b2d4fcbb2d668",
+  "concurrent_launch_blocked": true,
+  "early_finish_blocked": true,
+  "loopback_launch": true,
+  "normal_exit_cleanup": true,
+  "signature": "ad-hoc",
+  "version": "0.5.38",
+  "workspace_trust_control": true
+}

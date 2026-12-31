@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "qa_run",
+    "workspace_storage",
+    "verified_builds"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 821610,
+  "tests": 64
+}

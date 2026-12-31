@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-7vJmDZwghqMQVDDQsEM+Zv/jB0e+jCNgUffoevyXGU8='; script-src 'sha256-L62SuKLThRN9AUmSDhqnva2bheskhxQp2znyiH6juJk='">
+<title>Python 수업 시연 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7fc;--ink:#142b49;--sub:#475f78;--line:#d5dfed;--paper:white;--soft:#eaf1fc;--blue:#164eac;--mint:#e3f5ee;--green:#116454;--warn:#884000;--tint:#fff3df;--focus:#0b63dc;--action:#1654bc;--hover:#103d8c}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1624;--ink:#eef4ff;--sub:#c2cfe3;--line:#42536c;--paper:#16243a;--soft:#223654;--blue:#accdff;--mint:#193b37;--green:#98e7c7;--warn:#ffd79e;--tint:#422e1e;--focus:#98caff;--action:#225db9;--hover:#2769c9}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main,footer{width:min(1090px,92%);margin-inline:auto}
+header,.heading,.meta,.button,.zip,footer{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+header,footer{justify-content:space-between;color:var(--sub);padding:1rem 0;font-size:.91rem}
+header{border-bottom:1px solid var(--line)}
+.brand{color:var(--ink);font-size:1.25rem;letter-spacing:-.05em}
+h1,h2,p,dl,dd{margin:0}
+h1,h2{line-height:1.35;letter-spacing:-.045em}
+h1{font-size:clamp(1.95rem,3vw,2.55rem)}
+h2{font-size:clamp(1.3rem,2vw,1.55rem)}
+.heading{margin-top:clamp(1.1rem,3vw,2.2rem);margin-bottom:.35rem}
+.tag,.step{font-weight:720;font-size:.9rem;color:var(--blue)}
+.tag{padding:.2rem .6rem;border-radius:.4rem;background:var(--soft)}
+p,dl,.meta{color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem;margin-top:1.45rem}
+section{background:var(--paper);border:1px solid var(--line);border-radius:1rem;display:flex;flex-direction:column;min-width:0;padding:clamp(1rem,2.3vw,1.65rem);gap:.8rem}
+.meta{justify-content:space-between;font-size:.92rem;font-weight:620}
+#coach .step{color:var(--green)}
+dl,.records{flex:1;display:grid;align-content:center;padding:.8rem 1rem;min-height:7.5rem;border-radius:.65rem;gap:.45rem;font-size:.93rem}
+dl{background:var(--soft);grid-template-columns:auto 1fr;align-items:center;column-gap:1.1rem}
+dt{font-weight:650}
+dd{font-size:1.13rem;letter-spacing:.04em;font-family:ui-monospace,monospace;color:var(--ink)}
+mark{display:inline-block;min-width:1.3em;text-align:center;background:var(--blue);color:var(--paper);border-radius:.22rem;font-weight:720}
+#diff{background:#b53d28;color:#fff}
+.records{list-style:none;margin:0;background:var(--mint)}
+.records li{display:grid;gap:.9rem;grid-template-columns:auto 1fr auto;align-items:center}
+.records strong{color:var(--green)}
+.records span{font-weight:680}
+p b{color:var(--ink)}
+.notice,.check{display:flex;align-items:center;gap:.55rem;min-height:3.25rem;padding:.52rem .7rem;border-radius:.55rem;font-size:.91rem;line-height:1.5}
+.notice{background:var(--bg);color:var(--sub)}
+.check{background:var(--tint);color:var(--warn);cursor:pointer;font-weight:640}
+.check input{flex:none;inline-size:1.22rem;block-size:1.22rem;accent-color:var(--action);margin:0}
+.check:has(input:checked){background:var(--mint);color:var(--green)}
+.button,.zip{min-height:46px;justify-content:center;text-decoration:none;font-weight:700;border-radius:.55rem;padding:.5rem .7rem;text-align:center}
+.button{background:var(--action);color:#fff}
+.zip{color:var(--blue);border:1px solid var(--line);font-size:.95rem}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap}
+.tools .zip{flex:1 1 11rem}
+.button:hover{background:var(--hover)}
+.zip:hover{border-color:var(--blue);background:var(--soft)}
+a:focus-visible,.check:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+#coach:not(:has(input:checked)) a,#coach a[inert]{background:var(--bg);color:var(--sub);border:1px dashed var(--line);pointer-events:none}
+section small{color:var(--sub);font-size:.9rem}
+footer{align-items:baseline}
+footer span{font-variant-numeric:tabular-nums;text-wrap:balance}
+.print{display:none}
+@media screen and (min-width:811px) and (max-height:835px){
+  header,footer{padding:.65rem 0}.heading{margin-top:1rem}.grid{margin-top:1rem}
+  section{gap:.63rem;padding:1.2rem}dl,.records{min-height:6.8rem;padding:.55rem .9rem}
+}
+@media(max-width:810px){.grid{grid-template-columns:1fr;margin-top:1rem}section{gap:.75rem}header,footer{gap:.25rem 1rem}dl,.records{min-height:0}header{padding:.8rem 0}}
+@media(max-width:400px){dl{padding:.75rem;column-gap:.65rem}dd{font-size:1rem}.heading{gap:.45rem}.button,.zip{padding-inline:.4rem;gap:.35rem}}
+@media print{
+  :root{color-scheme:light}*{background:white!important;color:#162d44!important}
+  header,main,footer{width:100%}body{font-size:11pt}.grid{grid-template-columns:1fr 1fr}
+  section{break-inside:avoid;padding:.8rem;gap:.7rem}.check,.button,.zip,.notice,noscript{display:none}
+  .print{display:block;font-size:10pt}.print code{word-break:break-all}mark{border:1px solid}
+}
+</style>
+</head>
+<body>
+<header><strong class="brand">Autograde</strong><span>교수자용 · 오프라인 시연</span></header>
+<main>
+  <div class="heading"><h1>Python 수업 시연</h1><span class="tag">약 5분</span></div>
+  <p>Chrome에서 설치나 로그인 없이 체험할 수 있습니다. 두 실습은 새 탭에서 열리며 성적에 반영되지 않습니다.</p>
+  <div class="grid">
+    <section aria-labelledby="student-title">
+      <div class="meta"><span class="step">01　학생과 함께 · 2분</span>문자열 출력</div>
+      <h2 id="student-title">한 글자만 다른 출력을 찾아보세요</h2>
+      <p><b>예제 실행</b>을 누르면 처음 다른 글자가 표시됩니다. 입력한 한 줄을 그대로 출력하도록 코드를 고쳐 보세요.</p>
+      <dl aria-label="첫 차이가 있는 410번째 글자 주변">
+        <dt>기대 출력</dt><dd>…가가<mark>가</mark>가가…</dd>
+        <dt>내 출력</dt><dd>…가가<mark id="diff">!</mark>가가…</dd>
+      </dl>
+      <p class="notice">실습 중 작성한 코드는 탭을 닫으면 사라집니다. 필요한 경우 실습실에서 먼저 저장하세요.</p>
+      <a class="button" href="professor/visit/TRY.html" target="_blank" rel="noopener noreferrer">Python 실습실 열기 <span aria-hidden="true">↗</span></a>
+      <a class="zip" href="student/Autograde-Python-Lab.zip" download>학생용 연습 ZIP 받기 <span aria-hidden="true">↓</span></a>
+      <p class="print">학생 배포용 파일<br><code>student/Autograde-Python-Lab.zip</code></p>
+      <small>학생에게는 이 ZIP 하나만 보내세요. 압축을 풀고 HTML 파일을 열면 학생이 직접 코드를 작성할 수 있습니다.</small>
+    </section>
+    <section id="coach" aria-labelledby="coach-title">
+      <div class="meta"><span class="step">02　교수자만 · 3분</span>자전거 대여료 계산</div>
+      <h2 id="coach-title">같은 0점에 어떤 설명이 필요할까요?</h2>
+      <p>모의 학생 세 명의 실제 채점 기록을 비교하세요. <b>재제출</b> 후 누구에게 어떤 도움이 더 필요한지 확인합니다.</p>
+      <ul class="records" aria-label="첫 테스트에서 확인한 원인">
+        <li><strong>학생 A</strong>출력 불일치<span>0점</span></li>
+        <li><strong>학생 B</strong>실행 오류<span>0점</span></li>
+        <li><strong>학생 C</strong>출력량 초과<span>0점</span></li>
+      </ul>
+      <label class="check"><input id="private" type="checkbox" autocomplete="off"><span>학생에게 정답이 보이지 않도록 프로젝터와 화면 공유를 껐습니다.</span></label>
+      <noscript>교수자 자료를 열려면 Chrome에서 JavaScript를 허용하세요.</noscript>
+      <a class="button" href="professor/Coaching.html" target="_blank" rel="noopener noreferrer" inert>채점 사례 열기 <span aria-hidden="true">↗</span></a>
+      <div class="tools">
+        <a class="zip" href="professor/MAKE-LESSON.html" target="_blank" rel="noopener noreferrer" inert>과제 편집기 열기 <span aria-hidden="true">↗</span></a>
+        <a class="zip" href="professor/Autograde-Instructor-Python.zip" download inert>과제 등록 ZIP 받기 <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="print">교수자 전용 · 프로젝터와 화면 공유를 끄고 여세요.<br><code>professor/Coaching.html</code><br><code>professor/MAKE-LESSON.html</code><br><code>professor/Autograde-Instructor-Python.zip</code></p>
+      <small>등록 ZIP은 <b>문자열 출력</b> 과제용입니다. 압축을 풀지 말고 교수자 포털의 <b>과제 가져오기</b>에 그대로 올리세요.</small>
+    </section>
+  </div>
+</main>
+<footer><b>시연 폴더 전체를 학생에게 전달하지 마세요.</b><span>기관 평가본 R10.49.32 · 문자열 실습 R10.49.31</span></footer>
+<script>
+const confirmPrivate = document.querySelector('#private');
+function setAccess(enabled) {
+  confirmPrivate.checked = enabled;
+  for (const link of document.querySelectorAll('#coach a')) link.inert = !enabled;
+}
+confirmPrivate.addEventListener('change', () => setAccess(confirmPrivate.checked));
+window.addEventListener('pageshow', () => setAccess(false));
+window.addEventListener('beforeprint', () => setAccess(false));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) setAccess(false);
+});
+</script>
+</body>
+</html>

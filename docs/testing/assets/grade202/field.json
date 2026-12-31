@@ -1,0 +1,18 @@
+{
+  "chrome": "159.0.8154.113",
+  "client_storage_empty": true,
+  "external_requests": 0,
+  "fifteen_minute_expiries": 4,
+  "five_minute_expiries": 4,
+  "invalid_route_recoveries": 4,
+  "layouts": 32,
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "profiles": 4,
+  "references": 4,
+  "rejected": 24,
+  "reviews": 4,
+  "screenshot_sha256": "4550a13378af20b00c7efe5468c0e2c78d31cbfb67c0d23fc119e207e19318cb",
+  "synthetic": true
+}

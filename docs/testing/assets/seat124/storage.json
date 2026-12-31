@@ -1,0 +1,25 @@
+{
+  "free_before": 409670565888,
+  "removed": [
+    {
+      "copy": "build/python-professor-check/save23/deps/standard/macos-arm64.zip",
+      "status": "removed",
+      "bytes": 106815701,
+      "sha256": "2583a79d99739eb6b4734ae0a42b1f465174ccda5e3986822ce67eaced1bf792",
+      "delivery": "Autograde-Python-R10.49.19/operations/offline/standard/macos-arm64.zip",
+      "files_verified": 26
+    },
+    {
+      "copy": "build/python-professor-check/save23/deps/google/macos-arm64.zip",
+      "status": "removed",
+      "bytes": 107845337,
+      "sha256": "0499cd2cfc02a2400d42e6fdd865e03d9470fe13f054a819c91651b7f657856a",
+      "delivery": "Autograde-Python-R10.49.19/operations/offline/google/macos-arm64.zip",
+      "files_verified": 26
+    }
+  ],
+  "free_after": 409885257728,
+  "logical_bytes": 214661038,
+  "originals_rechecked": true,
+  "remaining": []
+}

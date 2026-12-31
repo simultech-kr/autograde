@@ -1,0 +1,52 @@
+{
+  "browser": "159.0.8154.113",
+  "clean_exits": 3,
+  "current": [
+    [
+      60,
+      100,
+      0
+    ],
+    [
+      100
+    ]
+  ],
+  "downloads_compared": 4,
+  "empty_after_exit": 4,
+  "extension": "0.5.46",
+  "ide_posts": 3,
+  "inputs_sha256": "d64f24d1fd3d35e9db41891b0e19f2c7dda3a61e07b0f9dfa4733d5aa923b1fa",
+  "interrupted_exits": 1,
+  "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+  "mac_ide_sha256": "0ecfa4d7f97cd17a687711eda10fa2d625408dcd81b3ccc4f59ecacccde79e6a",
+  "official": 4,
+  "passed": true,
+  "previous_best": [
+    [
+      null,
+      60,
+      100
+    ],
+    [
+      null
+    ]
+  ],
+  "production_approved": false,
+  "recovered_while_peer_active": true,
+  "result_tabs_checked": 2,
+  "same_form_retry": true,
+  "scratch_bytes": 120590778,
+  "scratch_removed": true,
+  "seat_roots": 2,
+  "sessions": 4,
+  "spent_code_rejected": true,
+  "starter_checks": 4,
+  "student_drafts_verified": 2,
+  "students": 2,
+  "synthetic": true,
+  "tools_sha256": "72ee5c0b4b6c4d3b9ef7ad3707fbb4545bc5cf919addf532a323303ac9dbc4e4",
+  "unchanged_receipts": 2,
+  "vsix_sha256": "bc8ea4dd7a85dc590e404399ea17475e7d021c1ff25da6d7a597d0bc3f2e4684",
+  "web_posts": 1,
+  "workers": 4
+}

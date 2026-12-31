@@ -1,0 +1,17 @@
+{
+  "hosts": ["unix:///run/autograde-grader/docker.sock"],
+  "group": "autograde-engine",
+  "data-root": "/run/autograde-grader/data/docker",
+  "exec-root": "/run/autograde-grader/exec",
+  "pidfile": "/run/autograde-grader/engine.pid",
+  "features": {"containerd-snapshotter": true},
+  "exec-opts": ["native.cgroupdriver=cgroupfs"],
+  "labels": ["io.autograde.engine=classroom-62"],
+  "bridge": "none",
+  "iptables": false,
+  "ip6tables": false,
+  "ip-forward": false,
+  "ip-masq": false,
+  "userland-proxy": false,
+  "log-driver": "none"
+}

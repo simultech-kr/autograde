@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>실습실 자리 교대 검토 | Autograde IDE</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fa;--surface:#fff;--fg:#142945;--sub:#4d6077;--rule:#cad5df;--link:#124fae;--tint:#e6f0ff;--warn:#834000;--soft:#fff3db}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--surface:#172334;--fg:#eff6ff;--sub:#c1d1e1;--rule:#485a70;--link:#99c7ff;--tint:#19395b;--warn:#ffe0a4;--soft:#44351d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,footer{background:var(--surface);border-block:1px solid var(--rule)}
+.wrap{width:min(1080px,100%);margin:auto;padding-inline:clamp(16px,4vw,40px)}
+header .wrap,nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 22px}
+header .wrap{justify-content:space-between;padding-block:8px}
+.brand{font-size:18px;font-weight:800;letter-spacing:-.04em}
+.brand span{color:var(--link)}
+a{color:var(--link);text-underline-offset:4px}
+nav a,.records a{display:inline-flex;align-items:center;min-height:44px}
+nav a{font-weight:600;font-size:15px;text-decoration:none}
+nav a:hover{ text-decoration:underline}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+main{padding-block:36px}
+h1,h2{line-height:1.28;letter-spacing:-.04em}
+h1{font-size:clamp(29px,5vw,42px);margin:10px 0 16px}
+h2{font-size:clamp(21px,3.2vw,26px);margin-bottom:10px}
+h3{font-size:18px}
+p,footer{color:var(--sub)}
+.kicker{font-size:14px;font-weight:650;color:var(--link)}
+.note{margin-top:20px;padding:12px 16px;background:var(--soft);color:var(--warn);border-left:4px solid currentColor}
+section{margin-top:40px;scroll-margin-block:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+figure,article,form{padding:20px;background:var(--surface);border:1px solid var(--rule);border-radius:10px}
+figure{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+figcaption b{display:block;font-size:17px}
+figcaption span{color:var(--sub);font-size:15px}
+.shot{padding:14px;background:#131314;border-radius:6px}
+img{display:block;width:100%;height:auto;max-width:455px;margin:auto}
+article p{margin-top:6px}
+ol{padding-inline-start:1.35em}
+li+li{margin-top:8px}
+li::marker{color:var(--link);font-weight:700}
+form{margin-top:16px;padding-block:8px}
+label{display:flex;align-items:flex-start;gap:12px;cursor:pointer;padding:14px 0}
+label+label{border-top:1px solid var(--rule)}
+input{flex:none;accent-color:var(--link);width:21px;height:21px;margin:2px}
+label:has(:checked){color:var(--link)}
+code{font-size:13px;word-break:break-all}
+.records{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}
+details{margin-top:18px;padding:10px 18px;background:var(--tint);border-radius:8px}
+summary{padding:10px 0;font-weight:650;cursor:pointer}
+footer .wrap{padding-block:20px}
+@media(max-width:770px){.grid{grid-template-columns:1fr}header .wrap{display:block}nav{column-gap:16px}main{padding-block:24px}figure,article,form{padding:14px}.shot{padding:10px}}
+@media print{body{font-size:11pt;color:#111;background:white}header nav,footer,.records{display:none}section{margin-top:20px}figure,article,label{break-inside:avoid}.grid{grid-template-columns:1fr 1fr}.shot{print-color-adjust:exact}form{border:0;padding:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">Autograde <span>IDE</span></div>
+<nav aria-label="검토 순서"><a href="#scores">점수 확인</a><a href="#scope">검증 범위</a><a href="#site">현장 점검</a></nav></div></header>
+<main class="wrap">
+<p class="kicker">실습실 운영 검토 · 2026. 12. 27.</p>
+<h1>같은 PC, 두 학생의 제출 기록</h1>
+<p>학생 A가 세 번 제출한 뒤 실습을 종료했습니다. 같은 Mac에서 학생 B가 과제를 열었을 때 시작 파일은 처음 상태였고, 이전 최고점은 비어 있었습니다.</p>
+<p class="note"><strong>내부 시험 완료 · 기관 배포 보류</strong><br>이 Mac 시험 파일은 임시 서명 상태입니다. 정식 서명·공증과 기관 장비 확인이 남았습니다.</p>
+<section id="scores">
+<h2>이번 점수와 이전 최고점</h2>
+<p>압축을 푼 설치본의 실제 점수 영역입니다. 합성 수업에서 발급한 접수번호 네 개가 모두 달랐습니다.</p>
+<div class="grid">
+<figure><figcaption><b>학생 A · 첫 제출</b><span>이전 제출이 없어 비교할 점수가 없습니다.</span></figcaption>
+<div class="shot"><img width="455" height="62" src="score-1.png" alt="학생 A 첫 제출 60점, 이전 공개 기록 없음"></div></figure>
+<figure><figcaption><b>학생 A · 두 번째 제출</b><span>100점으로 올랐습니다. 이전 최고점은 60점입니다.</span></figcaption>
+<div class="shot"><img width="455" height="62" src="score-2.png" alt="학생 A 이번 점수 100점, 이전 최고점 60점"></div></figure>
+<figure><figcaption><b>학생 A · 세 번째 제출</b><span>이번에는 60점입니다. 이전 최고점 100점은 유지됩니다.</span></figcaption>
+<div class="shot"><img width="455" height="62" src="score-3.png" alt="학생 A 이번 점수 60점, 이전 최고점 100점"></div></figure>
+<figure><figcaption><b>학생 B · 교대 후 첫 제출</b><span>첫 제출 100점과 함께 학생 B의 기록만 표시됩니다.</span></figcaption>
+<div class="shot"><img width="455" height="62" src="score-4.png" alt="학생 B 첫 제출 100점, 이전 공개 기록 없음"></div></figure>
+</div></section>
+<section id="scope">
+<h2>운영체제별 확인 범위</h2>
+<div class="grid">
+<article><h3>Mac · 실제 IDE 창</h3><p>시험용 실행 경로로 앱과 통합 zsh를 열었습니다. 각 학생이 실습을 끝낸 뒤 관리 폴더가 비었고, 이전 터미널 기록은 새 홈에 들어오지 않았습니다.</p></article>
+<article><h3>Mac · 복구와 확장 설치</h3><p>별도 실행기 시험에서 강제 종료 후 서버 저장본을 복원했습니다. 학생의 직접 설치는 거부됐고, 관리 경로로 시험용 확장을 설치할 수 있었습니다.</p></article>
+<article><h3>Ubuntu · 가상 화면</h3><p>24.04.5의 격리된 X11 환경에서 두 번 교대하며 Bash와 작업 폴더 정리를 확인했습니다. 기존 런타임에 새 확장과 실행기를 적용했습니다. 실제 장비와 Wayland 점검이 남았습니다.</p></article>
+<article><h3>Windows · 실제 장비 대기</h3><p>실행기 컴파일과 설정 검사를 마쳤습니다. 네이티브와 WSL2 환경에서 PowerShell 기록, MSVC 설치 유무, 교대와 재부팅을 확인해야 합니다.</p></article>
+</div>
+<details><summary>시험 파일 식별 정보와 결과 원본</summary>
+<p>Apple Silicon · Code-OSS 1.143.0 · 확장 0.5.38 · 임시 서명</p>
+<p>ZIP SHA-256<br><code>7216f021938cf31a6a7bbfbb6f927d7bdf7d4a33d969be06f73b2d4fcbb2d668</code></p>
+<div class="records"><a href="desktop-results.json">제출 점수</a><a href="mac_graphical.json">앱 시작</a><a href="seat-rotation.json">복원</a><a href="policy.json">확장 정책</a><a href="mac-archive.json">파일 대조</a><a href="ubuntu.json">Ubuntu 시험</a></div>
+</details></section>
+<section id="site">
+<h2>실습실에서 두 시험 계정으로 확인하기</h2>
+<p>두 학생의 기록을 구분할 수 있도록 서로 다른 답안을 준비하세요. 이 점검표는 서버에 저장되지 않습니다. 점검이 끝나면 인쇄해 보관할 수 있습니다.</p>
+<form autocomplete="off" aria-label="실습실 교대 확인">
+<label><input type="checkbox">기기에서 승인된 설치본과 서버 주소를 확인하고 시험 계정 A로 과제를 받았습니다.</label>
+<label><input type="checkbox">A가 코드를 수정하고 공식 제출했습니다. 제출을 다시 하니 이번 점수와 이전 최고점이 구분됐습니다.</label>
+<label><input type="checkbox">A의 서버 저장 완료를 확인하고 공용 실습을 종료했습니다. 브라우저에서도 로그아웃했습니다.</label>
+<label><input type="checkbox">B로 새로 실행했을 때 A의 파일, 로그인, 터미널 기록과 점수가 보이지 않았습니다.</label>
+<label><input type="checkbox">B의 첫 제출 후 이전 공개 기록이 없었습니다. B의 실습을 종료하고 A가 다시 본인의 저장본을 복원했습니다.</label>
+<label><input type="checkbox">외부로 내보낸 파일을 회수하고 클립보드와 공용 다운로드 폴더를 기관 절차에 따라 확인했습니다.</label>
+</form>
+<p class="note"><strong>이전 학생 정보가 보이면 좌석 사용을 중지하세요.</strong><br>학번·코드·비밀번호가 담긴 화면은 공유하지 마세요. 기기 번호와 발생 시각, 어느 단계에서 문제가 생겼는지 운영자에게 알리세요.</p>
+</section></main>
+<footer><div class="wrap">Autograde · 내부 시험 자료 · 합성 계정 사용</div></footer>
+</body></html>

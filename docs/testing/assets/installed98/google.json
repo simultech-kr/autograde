@@ -1,0 +1,105 @@
+{
+  "archive_sha256": "0d7f567c3fcce677a03514111a96d2e9af115261badb22f7809bf124f8b87c23",
+  "blocked_after_closure": true,
+  "blocked_missing_catalog": true,
+  "blocked_old_backup": true,
+  "blocked_profile_drift": true,
+  "blocked_wrong_data_root": true,
+  "closed_private_assessments": 0,
+  "course_grant_checked": true,
+  "enrollment": "matched",
+  "google_available": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "mfa": true,
+  "modified": false,
+  "official": [
+    0.0,
+    60.0,
+    100.0
+  ],
+  "operator_zip": "google",
+  "passed": true,
+  "platform": "macos",
+  "previous_best": 100.0,
+  "private_assessments": 3,
+  "production_approved": false,
+  "release_id": "classroom-fe8691b948a53159",
+  "restored_scope": true,
+  "resubmission": 60.0,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": true,
+  "source_commit": "d4ee4e6a1a4d7e5a4b031ec33eba045fef0d83a0",
+  "source_files": 459,
+  "stale_sessions_denied": true,
+  "synthetic": true,
+  "temporary_file_bytes": 1247790536,
+  "wheel_sha256": "fdbb1333c43bb4a076333ef1b1ad721bf9572427631d2c213134785d36b7b9cd",
+  "worker_count": 2
+}

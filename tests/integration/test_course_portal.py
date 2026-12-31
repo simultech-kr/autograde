@@ -269,7 +269,8 @@ def test_twenty_five_students_across_both_courses(portal):
 
 
 def test_parallel_entry_and_login_rendering_keep_claim_consumption_atomic(portal, monkeypatch):
-    web, _, _, portal_web, _ = portal
+    web, _, services, portal_web, _ = portal
+    register_member(services[COURSES[1]].state, "20260002", [COURSES[1]])
     # Two independent course logins can reach each render together. Holding the
     # session lock while reading course details would block the second one.
     def synchronized(render):
@@ -285,7 +286,8 @@ def test_parallel_entry_and_login_rendering_keep_claim_consumption_atomic(portal
         for name in ("_entry", "_assignments"):
             patch.setattr(portal_web, name, synchronized(getattr(portal_web, name)))
         with ThreadPoolExecutor(max_workers=2) as pool:
-            tasks = [pool.submit(login, web, course) for course in COURSES]
+            tasks = [pool.submit(login, web, course, student=key)
+                     for course, key in zip(COURSES, ("20260001", "20260002"))]
             first, second = [f.result(timeout=10) for f in tasks]
     assert first[0] == second[0] == 200
     assert b"asn_come3105" in first[2] and b"asn_come2201" not in first[2]

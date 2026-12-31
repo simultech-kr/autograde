@@ -112,7 +112,8 @@ def test_unsubmitted_drafts_are_not_available_to_view_only_accounts(web, role):
     assert err.value.code == 'instructor_read_only'
 
 
-def test_draft_authorization_rechecked_before_write_and_after_read(web, monkeypatch):
+@pytest.mark.parametrize('operation', ['configure', 'list_reports', 'course_reports'])
+def test_draft_authorization_rechecked_before_write_and_after_read(web, monkeypatch, operation):
     site = web.site
     assigned = InstructorPrincipal('user', 'instructor', '교수자', 'instructor', 1, frozenset([COURSE]))
     revoked = InstructorPrincipal('user', 'instructor', '교수자', 'instructor', 2, frozenset())
@@ -120,16 +121,33 @@ def test_draft_authorization_rechecked_before_write_and_after_read(web, monkeypa
     session, cookie = site._session({}, required=False)
     web.cookies['autograde_instructor_web'] = cookie
     original = site._scoped
+    access = getattr(lab_reports, operation)
+    revoked_during_request = False
+    checks = []
+
+    def revoke(*args, **kwargs):
+        nonlocal revoked_during_request
+        # POST opens without touching the session until CSRF is checked.
+        # Revoke at the report operation, independent of session renewal.
+        if operation == 'configure':
+            revoked_during_request = True
+            return access(*args, **kwargs)
+        loaded = access(*args, **kwargs)
+        revoked_during_request = True
+        return loaded
 
     def changed(*args, touch_session=True):
-        site.principal = assigned if touch_session else revoked
+        site.principal = revoked if revoked_during_request else assigned
+        checks.append((revoked_during_request, touch_session))
         return original(*args, touch_session=touch_session)
 
     monkeypatch.setattr(site, '_scoped', changed)
-    assert web.post(csrf=session['csrf']).status == 403
+    monkeypatch.setattr(lab_reports, operation, revoke)
+    response = (web.post(csrf=session['csrf']) if operation == 'configure'
+                else web.get(_CATALOG if operation == 'course_reports' else _PATH))
+    assert response.status == 403
+    assert checks[0][0] is False and checks[-1] == (True, False)
     assert lab_reports.setting(web.state, COURSE, RELEASE)['version'] == 0
-    assert web.get().status == 403
-    assert web.get(_CATALOG).status == 403
 
 
 def test_non_python_release_cannot_be_configured(publish):

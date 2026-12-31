@@ -1,0 +1,46 @@
+{
+  "chrome": "159.0.8154.113",
+  "cleared_pending": true,
+  "comparisons": [
+    "matched",
+    "changed",
+    "scope",
+    "reused",
+    "reversed"
+  ],
+  "drop_checked": true,
+  "empty_warning": true,
+  "external_requests": 0,
+  "input_order_independent": true,
+  "layouts": 36,
+  "no_persistent_data": true,
+  "page_sha256": "d2b29d3aa7176d342913a5ae20b24eea81cc9807a1d8e29d3224e2f918c985ff",
+  "passed": true,
+  "print_button": true,
+  "print_layout": true,
+  "production_approved": false,
+  "rejected": [
+    "archive",
+    "grades",
+    "inventory",
+    "policies",
+    "scope",
+    "source"
+  ],
+  "reload_cleared": true,
+  "students": 40,
+  "synthetic": true,
+  "temporary_removed": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    680,
+    681,
+    960,
+    1366
+  ]
+}

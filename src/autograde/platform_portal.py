@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from contextlib import nullcontext
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import html
 import hmac
 import re
@@ -10,14 +10,17 @@ import threading
 import time
 from typing import Any, Mapping
 
+from . import maintenance
 from .course_labels import course_location_label
 from .institution_plugins import enabled_plugins
 from .platform_auth import InvalidSignedValue, new_api_token, secret_digest, sign_browser_value, verify_browser_value
 from .platform_service import PlatformAPIError, PlatformResponse, StudentPlatformService
 from .platform_state import PlatformAccessDenied, PlatformNotFound, utc_iso
 from .web_theme import THEME_CSS
-from .assignment_choice import add_choice_contexts
-from .student_browser import SCRIPT_TAG
+from .assignment_choice import display_title
+from .student_portal_data import claim_choices
+from .student_browser import SCRIPT_TAG, SEAT_PANEL, SEAT_STYLE, StudentNavigation
+from .maintenance_view import planned_check
 from .student_portal_view import STYLE, claim_body, deadline, urgency, navigation, role_landing
 
 COURSES = ("come3105", "come2201")
@@ -29,7 +32,7 @@ class CourseAPI:
 
     TOKEN_METHODS = frozenset({
         "get_me", "list_sessions", "revoke_current", "revoke_session", "list_assignments",
-        "get_bundle_starter", "submit_bundle", "get_submission", "get_result",
+        "get_bundle_starter", "submit_bundle", "get_submission", "get_result", "lookup_bundle_receipt",
         "get_bundle_history", "get_bundle_source", "list_accepted_assignments", "list_accepted_assignment_catalog",
         "report_download_diagnostic", "get_assignment_document", "report_classroom_event",
         "poll_classroom_commands", "respond_classroom_command",
@@ -140,10 +143,12 @@ class CourseAPI:
             if name in {"list_assignments", "list_accepted_assignments"}:
                 return service.list_accepted_assignments(token)
             if name not in {"get_me", "list_sessions", "revoke_current", "revoke_session", "report_classroom_event", "poll_classroom_commands", "respond_classroom_command"}:
-                service.require_assignment_acceptance(token, touch=name != "list_accepted_assignment_catalog")
+                service.require_assignment_acceptance(
+                    token, touch=name not in {"list_accepted_assignment_catalog", "lookup_bundle_receipt"}
+                )
             return getattr(service, name)(token, *args, **kwargs)
         if name in {"list_assignments", "list_accepted_assignments", "get_bundle_starter", "submit_bundle",
-                    "get_submission", "get_result"}:
+                    "get_submission", "get_result", "lookup_bundle_receipt"}:
             def scoped_call(token, *args, **kwargs):
                 with self.state.request_connections():
                     return call(token, *args, **kwargs)
@@ -160,6 +165,7 @@ class WebSession:
     # Claim forms are single-use even while the member login remains valid.
     claim_csrf: str = field(default_factory=new_api_token, repr=False)
     privacy_prompt_dismissed: str | None = None
+    member_provider: str | None = None  # Display only. Never grants access.
 
 
 class CoursePortal:
@@ -167,7 +173,7 @@ class CoursePortal:
 
     def __init__(self, services, secret: bytes, web_url: str, api_url: str, *, clock=time.monotonic,
                  courses=None, instructor=None, exam_papers=None, student_materials=None, google_provider=None,
-                 plugins=None):
+                 plugins=None, config_source=None):
         self.services = services
         self.courses = courses
         self.instructor = instructor
@@ -178,6 +184,7 @@ class CoursePortal:
         self.web_url = web_url.rstrip("/")
         self.api_url = api_url.rstrip("/")
         self.clock = clock
+        self.maintenance_utc = maintenance.load_schedule(config_source)
         self.sessions: dict[str, WebSession] = {}
         self.lock = threading.RLock()
         from .student_registration_web import StudentMembership
@@ -211,6 +218,8 @@ class CoursePortal:
     def _revoke_browser_sessions(self, cookies):
         """Invalidate every browser-present student grant before switching users."""
         with self.lock:
+            if getattr(self, 'google', None) is not None:
+                self.google.cancel_student_login(cookies)
             if self.members:
                 from .student_registration_web import COOKIE
                 raw = cookies.get(COOKIE, '')
@@ -223,6 +232,12 @@ class CoursePortal:
     @staticmethod
     def _page(title, body, *, status=200, cookie=None, enhanced=False, wide=False, navigation="", audience="student"):
         headers = {"Content-Type": "text/html; charset=utf-8"}
+        notice = planned_check() if audience == "student" else ""
+        private = isinstance(navigation, StudentNavigation)
+        enhanced = enhanced or private or bool(notice and navigation)
+        attributes = navigation.attributes() if private else ""
+        if private:
+            navigation = navigation.links
         if cookie:
             headers["Set-Cookie"] = cookie
         if not navigation and audience == 'student':
@@ -247,12 +262,12 @@ class CoursePortal:
             '.assignment-choice:has(input:checked){border-color:#2155ba;background:#eff6ff}'
             '.assignment-links{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}'
             '.error{color:#aa2434}small{color:#536173}code{font-size:1.2em;overflow-wrap:anywhere}'
-            f'{THEME_CSS}{STYLE}</style></head><body><a class="skip-link" href="#main-content">본문으로 건너뛰기</a>'
-            f'<main id="main-content" tabindex="-1" data-audience="{html.escape(audience, quote=True)}"' + (' class="portal-wide"' if wide else '') + '>'
+            f'{THEME_CSS}{STYLE}{SEAT_STYLE if private else ""}</style></head><body><a class="skip-link" href="#main-content">본문으로 건너뛰기</a>'
+            f'<main id="main-content" tabindex="-1" data-audience="{html.escape(audience, quote=True)}"{attributes}' + (' class="portal-wide"' if wide else '') + '>'
             f'<a class="student-brand" href="{("/" if audience == "public" else "/student")}">Autograde · {("수업 포털" if audience == "public" else "학생 포털")}</a>'
-            f'{navigation}<h1>{html.escape(title)}</h1>{body}'
+            f'{navigation}<h1>{html.escape(title)}</h1>{notice}{body}'
             '<footer class="portal-footer"><a href="/">포털 시작</a> · 공용 PC에서는 이용 후 로그아웃하세요.</footer>'
-            f'</main>{SCRIPT_TAG if enhanced else ""}</body></html>'
+            f'</main>{SEAT_PANEL if private else ""}{SCRIPT_TAG if enhanced else ""}</body></html>'
         )
         return PlatformResponse(status, document, headers)
 
@@ -301,10 +316,12 @@ class CoursePortal:
         if links:
             body += '<nav class="assignment-links">' + ''.join(links) + '</nav>'
         return self._page(title, body,
-                          status=status, cookie=self._cookie(course, signed), navigation=self._student_nav(course, destination or 'assignments'))
+                          status=status, cookie=self._cookie(course, signed))
 
-    def _student_nav(self, course, current):
-        return navigation(course, current, materials=self.student_materials is not None, exams=self.exam_papers is not None)
+    def _student_nav(self, course, current, session):
+        links = navigation(course, current, materials=self.student_materials is not None,
+                           exams=self.exam_papers is not None, provider=getattr(session, "member_provider", None))
+        return StudentNavigation.for_session(links, self.members, session, course)
 
     def _origin_denied(self, course, *, destination=None):
         # Rejected cross-site POSTs must not replace a valid login with an
@@ -337,10 +354,17 @@ class CoursePortal:
             self.members.course_credential(account, course)
             raw = self.members.start(account, cookies)
         except RegistrationError as exc:
+            if exc.status in (429, 503):
+                raise PlatformAPIError(exc.status, 'student_login_wait', str(exc),
+                                       headers={'Retry-After': str(exc.retry_after or 5)}) from exc
             raise PlatformAPIError(exc.status, 'assignment_claim_denied', '학번·비밀번호와 수강 상태를 확인하세요.') from exc
         with self.lock:
             _, session = self._session(course, {COOKIE: raw})
         return raw, session
+
+    def _login_wait(self, course, error, *, destination=None, target=None):
+        page = self._entry(course, error.safe_message, error.status, destination=destination, target=target)
+        return PlatformResponse(page.status, page.body, {**page.headers, 'Retry-After': error.headers['Retry-After']})
 
     def _course_label(self, course):
         if self.courses is None:
@@ -364,6 +388,14 @@ class CoursePortal:
                     or (self.courses is not None and not self.courses.is_active(course))):
                 raise PlatformAccessDenied("student session changed")
 
+    def _checked_student_page(self, course, cookies, key, session, response):
+        """Drop both private HTML and pending login cookies when the seat changes."""
+        try:
+            self._confirm_student_session(course, cookies, key, session)
+        except (PlatformAPIError, PlatformAccessDenied, PlatformNotFound, InvalidSignedValue):
+            return self._page('수업 접속 확인', '<p role="alert">로그인과 수강 상태를 다시 확인하세요.</p>', status=403)
+        return response
+
     def _linked_claim_csrf(self, course, session, target):
         # Bind the single-action button to its assignment without changing the
         # ordinary course picker or other open tabs in the same session.
@@ -383,7 +415,7 @@ class CoursePortal:
                     '<p>교수자에게 수업과 분반, 과제 공개 시각을 확인해 주세요.</p></section>'), 404 if status == 200 else status
         assignment, = overview['assignments']
         context = assignment.get('title_context')
-        title = assignment['title'] + (' · ' + context if context else '')
+        title = display_title(assignment['title'], context, include_due=False)
         due = assignment['due_at']
         now = utc_iso()
         python = assignment['environment_package'] == 'python-3.12'
@@ -413,7 +445,7 @@ class CoursePortal:
                      '<button type="submit">이 과제 수령 코드 발급</button></form>')
             if python:
                 from .python_lab_sharing import direct_forms
-                body += direct_forms(self, course, session, [assignment])
+                body += direct_forms(self, course, session, [assignment], student_id=session.credential.student_id)
         return body + '</section>', status
 
     @staticmethod
@@ -426,13 +458,7 @@ class CoursePortal:
     def _assignments(self, course, session, *, message="", status=200, target=None):
         state = self.services[course].state
         now = utc_iso()
-        assignments = (state.list_operator_bundle_assignments(course_key=course, ready_only=True, active_only=True)
-                       if target is None else [])
-        available = [assignment for assignment in assignments
-                     if (not assignment.opens_at or assignment.opens_at <= now)
-                     and (not assignment.due_at or now < assignment.due_at)]
-        available.sort(key=lambda item: (not bool(item.due_at), item.due_at or '',
-                                         item.title.casefold(), item.assignment_id))
+        available = claim_choices(state, session.credential, now) if target is None else []
         course_label = self._course_label(course)
         body = f'<p>교과목: {html.escape(course_label)}</p>'
         if message:
@@ -454,22 +480,17 @@ class CoursePortal:
                      f'<form data-assignment-picker method="post" action="/courses/{course}/claims">'
                      f'<input type="hidden" name="csrf" value="{session.claim_csrf}">'
                      '<fieldset aria-describedby="assignment-help"><legend>수락할 실습 선택 (필수)</legend>')
-            choices = [dict(assignment_id=item.assignment_id, title=item.title, due_at=item.due_at) for item in available]
-            add_choice_contexts(choices)
-            for assignment, choice in zip(available, choices):
-                context = choice.get('title_context')
-                name = assignment.title + (' · ' + context if context else '')
+            for choice in available:
+                name = display_title(choice['title'], choice.get('title_context'), include_due=False)
                 body += ('<label class="assignment-choice">'
-                         f'<input type="radio" name="assignment_id" value="{html.escape(assignment.assignment_id, quote=True)}" required>'
+                         f'<input type="radio" name="assignment_id" value="{html.escape(choice["assignment_id"], quote=True)}" required>'
                          f'<span><strong>{html.escape(name)}</strong>'
-                         f'<small>마감: {html.escape(deadline(assignment.due_at))}</small>'
-                         f'{urgency(assignment.due_at, now)}</span></label>')
+                         f'<small>마감: {html.escape(deadline(choice["due_at"]))}</small>'
+                         f'{urgency(choice["due_at"], now)}</span></label>')
             body += ('</fieldset><div class="claim-action"><p data-selected-assignment aria-live="polite">실습을 하나 선택하세요</p>'
                      '<button type="submit">선택한 실습 수령 코드 발급</button></div></form>')
             from .python_lab_sharing import direct_forms
-            for item, choice in zip(available, choices):
-                choice['environment_package'] = getattr(item, 'environment_package', None)
-            body += direct_forms(self, course, session, choices)
+            body += direct_forms(self, course, session, available, student_id=session.credential.student_id)
         else:
             body += ('<section role="status"><h2>지금 수령할 수 있는 과제가 없습니다.</h2>'
                      '<p>학생 인증은 완료되었습니다. 비밀번호를 다시 입력할 필요는 없습니다.</p>'
@@ -483,18 +504,29 @@ class CoursePortal:
         body += (f'<form method="post" action="/courses/{course}/logout">'
                  f'<input type="hidden" name="csrf" value="{session.csrf}"><button class="secondary">로그아웃</button></form>')
         body += '<p>'
-        body += '<a href="/student/password">회원 비밀번호 변경</a> · '
+        if session.member_provider == 'password':
+            body += '<a href="/student/password">회원 비밀번호 변경</a> · '
         body += f'<a class="portal-action" href="/courses/{course}/privacy">정보 활용 설정</a> · <a href="/student/account">내 수강 교과목</a></p>'
         from .student_privacy_web import prompt_html
         body += prompt_html(course, session, course_label)
-        return self._page("링크로 받은 실습 과제" if target else "과제 선택", body, status=status, enhanced=True,
-                          navigation=self._student_nav(course, 'assignments'))
+        return self._page("링크로 받은 실습 과제" if target else "과제 선택", body, status=status, enhanced=True, wide=True,
+                          navigation=self._student_nav(course, 'assignments', session))
 
     def portal_request(self, method, path, form, cookies, origin=None, authorization=None):
+        with maintenance.for_request(self.maintenance_utc):
+            return self._portal_request(method, path, form, cookies, origin, authorization)
+
+    def _portal_request(self, method, path, form, cookies, origin, authorization):
+        if path == maintenance.PATH:
+            if method != "GET":
+                raise PlatformAPIError(405, "method_not_allowed", "조회만 가능합니다.", headers={"Allow": "GET"})
+            if origin is not None and origin != self.web_url:
+                raise PlatformAPIError(403, "origin_denied", "포털 주소에서 다시 시도하세요.")
+            return PlatformResponse(200, {"server_now": int(time.time()), "daily_utc": maintenance.daily_utc()})
         if self.google and method == 'GET':
             from .google_auth_web import LOGIN, CALLBACK
             if path == LOGIN:
-                return self.google.login(form)
+                return self.google.login(form, cookies)
             if path == CALLBACK:
                 return self.google.callback(form, cookies)
         if self.instructor is not None:
@@ -616,14 +648,25 @@ class CoursePortal:
             return self._course_request(method, course, action, form, cookies, origin, authorization)
 
     def _course_request(self, method, course, action, form, cookies, origin, authorization, *, target=None):
+        # The roster or password can change between the initial session check
+        # and loading the picker, including when redisplaying a refused claim.
+        try:
+            return self._course_action(method, course, action, form, cookies, origin, authorization, target=target)
+        except PlatformAccessDenied:
+            if action == "instructor":
+                raise
+            return self._page('수업 접속 확인', '<p role="alert">로그인과 수강 상태를 다시 확인하세요.</p>', status=403)
+
+    def _course_action(self, method, course, action, form, cookies, origin, authorization, *, target=None):
         if self.courses is not None and action != "instructor" and not self.courses.is_active(course):
             return self._page("수업 이용 불가", "<p>현재 운영 중인 수업이 아닙니다. 교수자에게 문의하세요.</p>", status=403)
         service = self.services[course]
         if method == "GET" and action in {None, "login", "assignments"}:
             try:
                 with self.lock:
-                    _, session = self._session(course, cookies)
-                    return self._assignments(course, session, target=target)
+                    key, session = self._session(course, cookies)
+                page = self._assignments(course, session, target=target)
+                return self._checked_student_page(course, cookies, key, session, page)
             except PlatformAPIError:
                 return self._entry(course, target=target)
         if method == "GET" and action == "instructor":
@@ -650,9 +693,13 @@ class CoursePortal:
                     return PlatformResponse(303, None, {
                         **self._login_headers(course, raw), "Location": self._assignment_location(course, target),
                     })
-                # This new session isn't exposed until the cookie is returned.
+                # A second login may supersede this grant while the page renders.
+                from .student_registration_web import COOKIE
+                login_cookies = {COOKIE: raw}
+                key = self.members.course_session_key(course, login_cookies)
                 page = self._assignments(course, session, target=target)
-                return PlatformResponse(page.status, page.body, {**page.headers, **self._login_headers(course, raw)})
+                response = PlatformResponse(page.status, page.body, {**page.headers, **self._login_headers(course, raw)})
+                return self._checked_student_page(course, login_cookies, key, session, response)
             with self.lock:
                 key, session = self._session(course, cookies)
                 if method != "POST" or action not in {"claims", "logout"}:
@@ -675,25 +722,31 @@ class CoursePortal:
                     raise ValueError("assignment not available") from exc
                 if assignment.course_key != course:
                     raise ValueError("assignment not available")
+                choices = claim_choices(service.state, session.credential, utc_iso(), target=assignment.assignment_id)
                 grant, code = service.create_authenticated_assignment_claim(session.credential, form["assignment_id"])
                 self.sessions.pop(key)
+                if choices:
+                    assignment = replace(assignment, due_at=choices[0]['due_at'])
                 body = claim_body(self._course_label(course), assignment, code, self.api_url,
                                   grant.expires_at, course,
-                                  member_csrf=session.csrf)
-                return self._page("과제 수령 코드", body, cookie=self._cookie(course, "", clear=True), enhanced=True,
-                                  navigation=self._student_nav(course, 'assignments'))
+                                  member_csrf=session.csrf, context=choices[0].get('title_context') if choices else None)
+                return self._page("과제 수령 코드", body, cookie=self._cookie(course, "", clear=True), enhanced=True, wide=True,
+                                  navigation=self._student_nav(course, 'assignments', session))
         except (ValueError, InvalidSignedValue, PlatformAPIError) as exc:
             status = exc.status if isinstance(exc, PlatformAPIError) else 403
+            if isinstance(exc, PlatformAPIError) and exc.code == 'student_login_wait':
+                return self._login_wait(course, exc, target=target)
             if isinstance(exc, PlatformAPIError) and exc.code in {'assignment_claim_denied', 'assignment_claim_unavailable'}:
                 with self.lock:
                     try:
-                        _, session = self._session(course, cookies)
+                        key, session = self._session(course, cookies)
                     except PlatformAPIError:
                         pass
                     else:
                         message = ('선택한 실습을 지금 수령할 수 없습니다. 공개 여부와 마감 시간을 확인하고 목록에서 다시 선택하세요.'
                                    if exc.code == 'assignment_claim_denied' else '코드를 발급하지 못했습니다. 잠시 후 다시 시도하세요.')
-                        return self._assignments(course, session, message=message, status=status, target=target)
+                        page = self._assignments(course, session, message=message, status=status, target=target)
+                        return self._checked_student_page(course, cookies, key, session, page)
             if isinstance(exc, PlatformAPIError) and exc.code == 'login_required':
                 message = '인증이 만료되었거나 수업 정보가 변경되었습니다. 학번과 개인 비밀번호로 다시 인증하세요.'
             elif status == 503:

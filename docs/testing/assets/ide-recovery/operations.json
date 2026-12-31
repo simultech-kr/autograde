@@ -1,0 +1,21 @@
+{
+  "modules": [
+    "restore_rehearsal",
+    "restore_learning_checkpoints",
+    "restore_extensions",
+    "recovery_report",
+    "operations_cli",
+    "operations_monitor",
+    "operations_portal",
+    "closure_history",
+    "deployment_backup",
+    "backup_tree_completeness",
+    "upgrade_backup",
+    "build_bicycle_institution"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 171138346,
+  "tests": 242
+}

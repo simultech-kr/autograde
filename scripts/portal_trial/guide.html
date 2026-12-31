@@ -39,9 +39,17 @@ button:hover:enabled,select:hover:enabled{border-color:var(--brand);color:var(--
 .confirm>div{flex:1 0 100%;min-width:0}
 .confirm button{min-height:44px}
 #cancel-finish{margin-left:auto}
+.settlement{border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:12px 16px}
+.settlement>div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.settlement select{font-size:15px;min-height:44px;width:auto;max-width:100%}
+.settlement label{font-weight:650;margin-right:auto}
+#settlement-status{white-space:pre-line;overflow-wrap:anywhere;font-weight:600;color:var(--text)}
+#settlement-status:empty{display:none}
+@media(max-width:560px){.settlement select,.settlement button{width:100%}}
 #confirm-finish{background:#9d341c;color:white;border-color:#9d341c}
 #confirm-finish:hover:enabled{background:#812a16}
 .picker{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:10px;align-items:center;margin:24px auto 4px}
+body[data-combined] .picker{grid-template-columns:auto minmax(0,1fr) repeat(4,auto)}
 .picker label{font-weight:680;margin-right:4px}
 .picker button,select{min-height:48px;font-size:15px}
 select{width:100%;min-width:0;font-size:20px;letter-spacing:-.5px;text-overflow:ellipsis}
@@ -54,6 +62,11 @@ summary:hover,details[open] summary{color:var(--brand)}
 #workflow ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding:14px 18px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
 #workflow li{border:0;padding-block:0}
 #workflow li::before{top:0}
+body[data-combined] #workflow[open]{flex-basis:100%}
+body[data-combined] .guide-tools{flex-wrap:wrap;justify-content:flex-end}
+#addition-demo{margin-top:10px;background:var(--tint);border-radius:10px;padding:14px 18px}
+#addition-demo h3{font-size:16px}
+#addition-demo code{font-size:.95em;color:var(--text)}
 .guide-tools button{flex:none;display:flex;gap:7px;align-items:center}
 #review-toggle{background:var(--tint);color:var(--brand);border-color:transparent}
 .guide-tools button:hover:enabled,.guide-tools [aria-expanded=true]{border-color:var(--brand);color:var(--brand)}
@@ -198,6 +211,10 @@ footer{margin:14px auto 14px}
   .modes button{font-size:15px}
 }
 #lesson-area{container-type:inline-size;min-width:0}
+@media(min-width:761px) and (max-width:960px){
+  body[data-combined] .picker{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body[data-combined] .picker select{grid-column:2/-1}
+}
 @media(max-width:900px){
   section{padding:17px}
   .columns{gap:12px}
@@ -222,6 +239,8 @@ footer{margin:14px auto 14px}
   #refresh{grid-column:2;grid-row:1}
   #drafts{grid-row:3;grid-column:1}
   #author{grid-row:3;grid-column:2}
+  body[data-combined] .picker{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #import-assignment{grid-row:4;grid-column:1/-1}
   .guide-tools{flex-wrap:wrap}
   #workflow{flex-basis:100%}
   #workflow summary{padding-bottom:0}
@@ -271,7 +290,19 @@ footer{margin:14px auto 14px}
       <p id="published-warning" role="status" hidden></p>
       <p id="recovery-warning" role="status" hidden></p>
       <p id="review-warning" role="status" hidden>저장하지 않은 점검 기록이 삭제됩니다. 보관하려면 ‘계속 진행’ 후 ‘직접 해 보기’에서 기록을 저장하세요.</p>
-      <p class="note" id="end-note">종료하면 초안·과제·코드·성적이 바로 삭제됩니다. 학기 수업 보관에는 과제와 채점 자료만 들어갑니다. 성적표와 학생 답안은 정산 화면에서 별도로 저장하세요. 다운로드한 파일과 클립보드 내용은 남습니다.</p></div>
+      <p class="note" id="end-note">종료하면 초안·과제·코드·성적이 바로 삭제됩니다. 학기 수업 보관에는 과제와 채점 자료만 들어갑니다. 다운로드한 파일과 클립보드 내용은 남습니다.</p></div>
+    <div class="settlement">
+      <div>
+        <label for="settlement-policy">분반 전체 성적표와 답안 보관</label>
+        <select id="settlement-policy" aria-describedby="settlement-note" disabled>
+          <option value="latest">최신 제출</option>
+          <option value="best">공개 최고점</option>
+        </select>
+        <button type="button" id="save-results" class="primary" disabled>세 파일 한 번에 저장</button>
+      </div>
+      <p class="note" id="settlement-note">모든 과제의 마지막 제출을 반영합니다. 점수 CSV, 반영된 답안 ZIP, 대조 도구를 새 폴더에 함께 저장합니다.</p>
+      <p role="status" aria-live="polite" id="settlement-status" tabindex="-1"></p>
+    </div>
     <button type="button" id="backup-before-finish" aria-controls="term-panel" hidden>학기 수업 보관 열기</button>
     <button type="button" id="semester-before-finish" disabled>성적표·답안 정산 열기 <span aria-hidden="true">↗</span></button>
     <button type="button" id="cancel-finish">계속 진행</button>
@@ -284,16 +315,28 @@ footer{margin:14px auto 14px}
     <select id="assignment" aria-describedby="readiness" disabled></select>
     <button type="button" id="refresh" disabled>목록 새로고침</button>
     <button type="button" id="drafts" disabled>초안 목록 <span aria-hidden="true">↗</span></button>
+    <button type="button" id="import-assignment" hidden disabled>과제 ZIP 가져오기 <span aria-hidden="true">↗</span></button>
     <button type="button" class="primary" id="author" disabled><span aria-hidden="true">＋</span> 새 과제 출제</button>
   </div>
   <div class="guide-tools">
     <details id="workflow">
-      <summary>직접 만든 과제로 시연하는 방법</summary>
-      <ol>
+      <summary><span id="workflow-legacy">직접 만든 과제로 시연하는 방법</span><span id="workflow-current" hidden>과제 출제와 덧셈 ZIP 시연 방법</span></summary>
+      <ol id="separate-steps">
         <li><strong>초안 작성</strong><p>‘새 과제 출제’에서 캠퍼스 카페 실습이나 덧셈을 선택하세요. 교수자용 ZIP도 가져올 수 있습니다. 작성하던 문제는 ‘미공개 초안’에서 이어서 편집하세요.</p></li>
         <li><strong>검증과 공개</strong><p>정답과 오답을 검토하고 ‘현재 저장 버전 검증 시작’을 누르세요. 검증을 통과하면 ‘학생 공개’에서 직접 공개하세요.</p></li>
         <li><strong>실습 시작</strong><p>‘브라우저 실습 설정’에서 연습 ZIP 공유와 웹 제출 성적 반영을 모두 허용하세요(2/2). Dock에서 Autograde를 누르고 자동 갱신된 목록에서 새 과제를 선택하세요.</p></li>
       </ol>
+      <ol id="combined-steps" hidden>
+        <li><strong>초안 준비</strong><p>‘새 과제 출제’로 직접 만드세요. 교수자용 ZIP이 있으면 ‘과제 ZIP 가져오기 → 저장 전 확인 → 비공개 초안으로 가져오기’를 선택하세요. 바로 시작하려면 수령 시작을 비워 두세요.</p></li>
+        <li><strong>검증과 공개</strong><p>정답과 오답을 확인한 뒤 ‘현재 저장 버전 검증 시작’을 누르세요. 검증 후 ‘학생 공개 → 브라우저 + IDE’에서 연습 ZIP 공유, 웹 제출 성적 반영, 분반 공개를 확인하고 공개하세요.</p></li>
+        <li><strong>학생으로 실습</strong><p>Dock에서 Autograde를 누르고 ‘실습 과제’에서 새 과제를 선택하세요. 예약한 과제는 시작 시각 이후에만 목록에 나타납니다.</p></li>
+      </ol>
+      <div id="addition-demo" hidden>
+        <h3>실습 01 · 정수 덧셈으로 70점에서 100점까지</h3>
+        <p>시연 자료의 <code>instructor-only/Autograde-Instructor-Python.zip</code>을 풀지 말고 ‘과제 ZIP 가져오기’에서 선택하세요. 정답이 들어 있어 학생에게 공유하면 안 됩니다. 시연은 ‘마감 없음’을 선택하고 위 절차에 따라 공개하세요.</p>
+        <p><strong>첫 제출</strong>　‘학생 화면 열기 → 브라우저에서 실습’에서 시작 코드 끝에 <code>print(abs(x + y))</code>를 한 줄 추가하세요. ‘예제 실행 → 제출 전 확인하기 → 본인 작성 확인 → 이 코드로 공식 제출’ 후 70점과 수정 힌트를 확인하세요.</p>
+        <p><strong>재제출</strong>　‘과제로 돌아가기’에서 작성한 코드를 이어서 실습하세요. 음수의 부호가 유지되도록 출력문을 <code>print(x + y)</code> 한 줄로 교체하고 다시 제출하세요. 최신 100점과 이전 최고 70점을 비교하세요.</p>
+      </div>
     </details>
     <button type="button" id="recovery-shortcut" aria-controls="term-panel" hidden disabled>복구본 확인</button>
     <button type="button" id="term-toggle" aria-expanded="false" aria-controls="term-panel" disabled>학기 수업 보관</button>
@@ -584,8 +627,9 @@ const labels = {
 const emptyResult = {attempts:0, latest:null, best:null, maxScore:null, gradeLabel:"", resultHint:"", message:"",
                      canReview:false, canCompare:false, thirdExample:false};
 const state = {stage:"preparing", assignments:[], selected:null, partial:"", solution:"", drafts:[], draftNotice:"", review:null, ...emptyResult};
-const actions = ["student","teacher","semester","author","drafts","downloads","refresh","partial","solution"];
+const actions = ["student","teacher","semester","author","import-assignment","drafts","downloads","refresh","partial","solution"];
 const samples = ["partial","solution"];
+let savingResults = false;
 let opening = false;
 let pending = null;
 const picker = get("assignment");
@@ -1109,7 +1153,7 @@ function practiceSteps(sample, unpublished) {
 }
 function render() {
   const ready = state.stage === "ready";
-  const active = ready && !opening && !recoveryRequest && pending === null;
+  const active = ready && !opening && !savingResults && !recoveryRequest && pending === null;
   const current = state.assignments.find(task => task.token === (pending ?? state.selected));
   const task = ready && pending === null ? current : null;
   const playable = task?.ready === true;
@@ -1119,6 +1163,11 @@ function render() {
   text("feedback",pending === null ? state.message || "" : "과제를 전환하고 있습니다.");
   renderOptions(current);
   picker.disabled = !active || !state.assignments.length;
+  const combined = state.combinedPublication === true;
+  document.body.toggleAttribute("data-combined",combined);
+  for (const id of ["workflow-current","combined-steps","addition-demo","import-assignment"]) get(id).hidden = !combined;
+  for (const id of ["workflow-legacy","separate-steps"]) get(id).hidden = combined;
+  get("import-assignment").disabled = !active || !combined;
   for (const id of ["author","drafts","refresh","semester"]) get(id).disabled = !active;
   renderDrafts(active);
   renderTerm(active);
@@ -1128,9 +1177,11 @@ function render() {
   for (const id of ["teacher","downloads"]) get(id).disabled = !active || !task;
   get("student").disabled = !active || !playable;
   get("student").classList.toggle("primary",playable && !sample);
-  get("finish").disabled = state.stage === "closing";
+  get("finish").disabled = state.stage === "closing" || savingResults;
+  get("settlement-policy").disabled = get("save-results").disabled = !active || !!termRequest;
+  get("cancel-finish").disabled = savingResults;
   get("semester-before-finish").disabled = !active || !!termRequest;
-  get("confirm-finish").disabled = state.stage === "closing" || !!recoveryRequest;
+  get("confirm-finish").disabled = state.stage === "closing" || !!recoveryRequest || savingResults;
   text("readiness",task?.hint || (ready && pending === null && !task ?
     (state.assignments.length ? "위 목록에서 과제를 선택하세요." : "새 과제를 출제하고 공개하세요.") : ""));
   get("blocked").hidden = !task || playable || task.closed === true;
@@ -1170,6 +1221,11 @@ function render() {
 }
 window.updateTrial = patch => {
   const returnToPicker = pending !== null && document.activeElement === document.body;
+  const saved = savingResults && typeof patch.settlement === "string";
+  if (saved) {
+    text("settlement-status",patch.settlement);
+    savingResults = false;
+  }
   const previousStep = state.review?.index;
   const verb = reviewing;
   if ("review" in patch) reviewing = null;
@@ -1190,6 +1246,7 @@ window.updateTrial = patch => {
   Object.assign(state,patch);
   if ("term" in patch && termRequest) receiveTerm(termRequest,patch.term);
   render();
+  if (saved) get("settlement-status").focus({preventScroll:true});
   if (returnToPicker && !picker.disabled) picker.focus({preventScroll:true});
   if (classStarted && classMode) get("class-status").focus({preventScroll:true});
   if (verb && !reviewing && !get("review-panel").hidden && document.activeElement === document.body) {
@@ -1258,7 +1315,29 @@ for (const id of ["review-latest","review-compare"]) {
 }
 for (const id of actions) get(id).addEventListener("click",() =>
   invoke(id,samples.includes(id) ? [state.selected,state.attempts] : undefined));
+get("settlement-policy").addEventListener("change",() => {
+  text("settlement-status","");
+  const basis = get("settlement-policy").value === "best"
+    ? "과제마다 공개된 최고점의 답안을 반영합니다."
+    : "모든 과제의 마지막 제출을 반영합니다.";
+  text("settlement-note",basis+" 점수 CSV, 반영된 답안 ZIP, 대조 도구를 새 폴더에 함께 저장합니다.");
+});
+get("save-results").addEventListener("click",async () => {
+  if (get("ending").hidden || get("save-results").disabled || savingResults) return;
+  savingResults = true;
+  text("settlement-status","정산 기준과 답안을 확인하는 중입니다.");
+  render();
+  try {
+    await window.trialAction("settlement",get("settlement-policy").value);
+  } catch {
+    savingResults = false;
+    text("settlement-status","안내 창과 연결하지 못했습니다. 다시 시도하세요.");
+    render();
+  }
+});
 function confirmEnd(show) {
+  if (savingResults) return;
+  text("settlement-status","");
   if (show) {
     clearRecoveryInput();
     render();

@@ -34,10 +34,14 @@ enum SetupIssue: Error {
 // The installer is a separate, signed bundle. The UI never passes a file,
 // executable, tag or arbitrary argument selected by the user.
 struct SetupEngine {
+    static let version = "10.49.2"
+    static let build = "1049.2"
+    static let installDirectory = "Applications/AutogradeTrial-" + build.replacingOccurrences(of: ".", with: "-")
+
     let resources: URL
     let home: URL
     var temporaryDirectory = FileManager.default.temporaryDirectory
-    var root: URL { home.appendingPathComponent("Applications/AutogradeTrial-1048-1") }
+    var root: URL { home.appendingPathComponent(Self.installDirectory) }
     var app: URL { root.appendingPathComponent("Autograde Python.app") }
     private var payload: URL { resources.appendingPathComponent("Trial.pyz") }
 
@@ -288,8 +292,8 @@ struct SetupEngine {
               let info = NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist")),
               info["CFBundleIdentifier"] as? String == "kr.simultech.autograde.python.trial",
               info["CFBundleExecutable"] as? String == "AutogradeTrial",
-              info["CFBundleShortVersionString"] as? String == "10.48.1",
-              info["CFBundleVersion"] as? String == "1048.1",
+              info["CFBundleShortVersionString"] as? String == Self.version,
+              info["CFBundleVersion"] as? String == Self.build,
               try run("/usr/bin/codesign", ["--verify", "--strict", app.path], timeout: 45)
             else { throw SetupIssue.launch }
     }

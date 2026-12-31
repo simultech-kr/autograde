@@ -1,0 +1,404 @@
+{
+  "after_restore": {
+    "deadline_grants": 2,
+    "gradebook_preserved": true,
+    "other_downloads_denied": true,
+    "personal_material_verified": true,
+    "receipts": 4,
+    "report_evidence_preserved": true,
+    "report_revisions": 3,
+    "withdrawn_consent_preserved": true
+  },
+  "after_rollback": {
+    "deadline_grants": 2,
+    "gradebook_preserved": true,
+    "other_downloads_denied": true,
+    "personal_material_verified": true,
+    "receipts": 4,
+    "report_evidence_preserved": true,
+    "report_revisions": 3,
+    "withdrawn_consent_preserved": true
+  },
+  "archive_sha256": "4a38359d18dce756dd69d6cbba6763a5361d24518468cbb47a9ce93e74609e41",
+  "bytes": 2413244121,
+  "checker_sha256": "412ee19a757aa04c3c61dea2ada3ad00ad2e2b4d7d9c87aca95e104c4964151c",
+  "comparisons": [
+    {
+      "offline_match": true,
+      "receipts": 2,
+      "revisions": 2
+    },
+    {
+      "offline_match": true,
+      "receipts": 2,
+      "revisions": 2
+    },
+    {
+      "offline_match": true,
+      "receipts": 2,
+      "revisions": 3
+    },
+    {
+      "offline_match": true,
+      "receipts": 4,
+      "revisions": 3
+    },
+    {
+      "offline_match": true,
+      "receipts": 4,
+      "revisions": 3
+    },
+    {
+      "offline_match": true,
+      "receipts": 4,
+      "revisions": 3
+    },
+    {
+      "offline_match": true,
+      "receipts": 4,
+      "revisions": 3
+    },
+    {
+      "offline_match": true,
+      "receipts": 4,
+      "revisions": 3
+    }
+  ],
+  "diagnostics": [
+    {
+      "interrupted": 0,
+      "other_failures": 0,
+      "release": "3d1ca87cd4ba",
+      "running": 0,
+      "status": "clear",
+      "waiting": 0
+    },
+    {
+      "interrupted": 0,
+      "other_failures": 0,
+      "release": "81c570880dc0",
+      "running": 0,
+      "status": "clear",
+      "waiting": 0
+    },
+    {
+      "interrupted": 0,
+      "other_failures": 0,
+      "release": "81c570880dc0",
+      "running": 0,
+      "status": "clear",
+      "waiting": 0
+    },
+    {
+      "interrupted": 0,
+      "other_failures": 0,
+      "release": "3d1ca87cd4ba",
+      "running": 0,
+      "status": "clear",
+      "waiting": 0
+    },
+    {
+      "interrupted": 0,
+      "other_failures": 0,
+      "release": "3d1ca87cd4ba",
+      "running": 0,
+      "status": "clear",
+      "waiting": 0
+    },
+    {
+      "interrupted": 0,
+      "other_failures": 0,
+      "release": "81c570880dc0",
+      "running": 0,
+      "status": "clear",
+      "waiting": 0
+    },
+    {
+      "interrupted": 0,
+      "other_failures": 0,
+      "release": "81c570880dc0",
+      "running": 0,
+      "status": "clear",
+      "waiting": 0
+    }
+  ],
+  "external_certificate_warning": true,
+  "final_state": {
+    "deadline_grants": 2,
+    "integrity_checked": true,
+    "migration_verified": true,
+    "receipts": 4,
+    "report_revisions": 3,
+    "schema": 29
+  },
+  "google_available": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "initial": {
+    "deadline_grants": 1,
+    "integrity_checked": true,
+    "migration_verified": true,
+    "receipts": 2,
+    "report_revisions": 2,
+    "schema": 29
+  },
+  "local_https": true,
+  "maintenance": "Autograde-Portal-Maintenance-81c570880dc0.zip",
+  "maintenance_sha256": "5927684b7dde509e65de8ad0691d4963cde5df69cfaf09ce3512d311725b24a2",
+  "mfa": true,
+  "modified": false,
+  "operator_zip": "google",
+  "passed": true,
+  "platform": "macos",
+  "privileged_status_denied": true,
+  "production_approved": false,
+  "python_validation": [
+    100,
+    0
+  ],
+  "release_id": "classroom-5b6dce664de9ddc3",
+  "replacement_restore": true,
+  "report_state": {
+    "deadline_grants": 1,
+    "integrity_checked": true,
+    "migration_verified": true,
+    "receipts": 2,
+    "report_revisions": 3,
+    "schema": 29
+  },
+  "report_update": {
+    "preserved": {
+      "deadline_grants": 1,
+      "gradebook_preserved": true,
+      "other_downloads_denied": true,
+      "personal_material_verified": true,
+      "receipts": 2,
+      "report_evidence_preserved": true,
+      "report_revisions": 2,
+      "withdrawn_consent_preserved": true
+    },
+    "previous_student_cookies_rejected": true,
+    "readiness_checked": true,
+    "receipts": 2,
+    "report_only_warning": true,
+    "report_revisions": 3,
+    "submission_delta": 0
+  },
+  "restored_to_new_install": true,
+  "resubmissions": {
+    "checked_exports": [
+      "latest",
+      "best"
+    ],
+    "deadline_grants": 2,
+    "deadline_students_checked": 2,
+    "gradebook_preserved": true,
+    "latest": [
+      60,
+      100
+    ],
+    "other_downloads_denied": true,
+    "personal_material_verified": true,
+    "previous_best": [
+      100,
+      60
+    ],
+    "receipts": 4,
+    "report_evidence_preserved": true,
+    "report_revisions": 3,
+    "stale_archive_rejected": true,
+    "withdrawn_consent_preserved": true
+  },
+  "retained_empty_directories": 4,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "source_commit": "3d1ca87cd4bab7af79e563882b7354489ce38dfb",
+  "source_files": 489,
+  "stale_report_rejected": true,
+  "stopped": true,
+  "superseded_backup_rejected": true,
+  "switches": [
+    {
+      "action": "upgrade",
+      "backup_checks": 2,
+      "grading_at_switch": {
+        "interrupted": 0,
+        "other_failures": 0,
+        "running": 0,
+        "waiting": 0
+      },
+      "installed_tree_matched": true,
+      "no_pending": true,
+      "proxy_changed": false,
+      "schema_verification": {
+        "data_changed": false,
+        "from_schema": 29,
+        "to_schema": 29,
+        "verified": true
+      },
+      "status": "upgraded",
+      "unchanged_files": 44
+    },
+    {
+      "action": "rollback",
+      "backup_checks": 2,
+      "grading_at_switch": {
+        "interrupted": 0,
+        "other_failures": 0,
+        "running": 0,
+        "waiting": 0
+      },
+      "installed_tree_matched": true,
+      "no_pending": true,
+      "proxy_changed": false,
+      "schema_verification": {
+        "data_changed": false,
+        "from_schema": 29,
+        "to_schema": 29,
+        "verified": true
+      },
+      "status": "rolled-back",
+      "unchanged_files": 47
+    },
+    {
+      "action": "upgrade",
+      "backup_checks": 2,
+      "grading_at_switch": {
+        "interrupted": 0,
+        "other_failures": 0,
+        "running": 0,
+        "waiting": 0
+      },
+      "installed_tree_matched": true,
+      "no_pending": true,
+      "proxy_changed": false,
+      "schema_verification": {
+        "data_changed": false,
+        "from_schema": 29,
+        "to_schema": 29,
+        "verified": true
+      },
+      "status": "upgraded",
+      "unchanged_files": 49
+    }
+  ],
+  "synthetic": true,
+  "target_commit": "81c570880dc046dc3110f98dc56bb60676ad38b7",
+  "target_sha256": "8675cd6b61db8ddb2615450b74c4170377e5a2e81f97944a23e6be6265ab028f",
+  "teacher_scoped": true,
+  "ttl_present": true,
+  "updater_sha256": "cd0a73ccd9b29d4d8f0798d4c812f1445f87a6adf719eb1918a807341ea926d6",
+  "wheel_sha256": "76abdf0045f46de819a5085bb590146e1220fb19723d35ba1a9f360b1e5f4572",
+  "worker_card": "ok",
+  "worker_count": 2
+}

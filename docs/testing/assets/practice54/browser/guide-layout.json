@@ -1,0 +1,50 @@
+{
+  "chrome": "159.0.8154.113",
+  "clipboard": "mock success and denial",
+  "clipped_labels": 0,
+  "commands_executed": false,
+  "errors": 0,
+  "external_requests": 0,
+  "guide_sha256": "2ef6621ca25efe4fe0eaff59b58bff695d82777506ba3d1aaea967327b629ac7",
+  "horizontal_overflow": 0,
+  "keyboard": true,
+  "menu_shifts": 0,
+  "production_approved": false,
+  "profiles": 12,
+  "registration_opt_in_reset": true,
+  "rehearsal_run": false,
+  "release": "R10.49.54",
+  "screenshots": [
+    "guide-1100.png",
+    "guide-390.png"
+  ],
+  "sibling_archives_verified": 4,
+  "steps": [
+    "verify",
+    "preflight",
+    "rehearse",
+    "result"
+  ],
+  "syntax_checks": 48,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 1680,
+  "widths": [
+    320,
+    374,
+    375,
+    390,
+    620,
+    621,
+    680,
+    768,
+    880,
+    881,
+    1080,
+    1081,
+    1100,
+    1366
+  ]
+}

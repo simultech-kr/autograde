@@ -1,0 +1,14 @@
+{
+  "status": "removed",
+  "copy": "build/station55/diag-54/input.tar",
+  "bytes": 174069760,
+  "sha256": "b6a3f3fb07becfbdc13c7beb77f6fb31905d677b526612144572971afb0287e2",
+  "proof": "docs/testing/assets/practice55/prior-54-diagnostic.json",
+  "regenerated": true,
+  "retained_files": 9,
+  "members": {
+    "media54/Autograde-Practice-R10.49.54-standard-ubuntu-amd64.pyz": "../output/Autograde-Practice-R10.49.54/Autograde-Practice-R10.49.54-standard-ubuntu-amd64.pyz",
+    "fast_update_trial": "tests/isolated/classroom_vm/practice/diagnostic.sh",
+    "SHA256SUMS": "build/station55/diag-54/staged.sha256"
+  }
+}

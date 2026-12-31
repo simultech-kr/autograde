@@ -1,4 +1,5 @@
 """Mac guide evidence from real synthetic SQLite receipts and signed semester downloads."""
+from datetime import timedelta
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -8,6 +9,7 @@ import pytest
 
 from autograde import instructor_semester_web as semester
 from autograde.platform_auth import sign_browser_value
+from autograde.platform_state import utc_iso
 from autograde.semester_results import semester_report
 from test_bundle_platform_state import COURSE, NOW
 from test_instructor_submission_downloads import downloads
@@ -23,6 +25,7 @@ ASSIGNMENT = "bundle_asn_01"
 COOKIES = {"session": "private-session"}
 BASE = f"https://127.0.0.1:18081/courses/{COURSE}/instructor"
 CSV, ZIP = "grades.csv", "submissions.zip"
+SNAPSHOT = NOW + timedelta(days=2)
 
 
 @pytest.fixture
@@ -32,7 +35,7 @@ def desk(downloads, tmp_path, monkeypatch):
     with state._write() as db:
         db.execute("""INSERT INTO admin_courses(course_key,code,status,created_at,updated_at)
                       VALUES(?,?,'active',?,?)""", (COURSE, "cse101", NOW.isoformat(), NOW.isoformat()))
-    monkeypatch.setattr("autograde.semester_results.utc_iso", lambda: "2026-09-04T00:00:00Z")
+    monkeypatch.setattr("autograde.semester_results.utc_iso", lambda: utc_iso(SNAPSHOT))
     course = dict(course_key=COURSE, status="active")
     ui = SimpleNamespace(secret=b"e" * 32, principal=SimpleNamespace(role="instructor"),
                          assignments=SimpleNamespace(state=state, paths=SimpleNamespace(cache=tmp_path)),
@@ -51,12 +54,14 @@ def desk(downloads, tmp_path, monkeypatch):
     pairs = ReceiptPairs()
     key = fixture.student.student_key
 
-    def publish(points=10, code=b"print('synthetic answer')\n", filename="main.py"):
+    def publish(points=10, code=b"print('synthetic answer')\n", filename="main.py", *,
+                published_at=NOW + timedelta(minutes=4)):
         sid, artifact = submit({filename: code})
-        state.transition_bundle_submission(sid, "queued")
-        state.transition_bundle_submission(sid, "running")
-        state.record_bundle_graded_result(sid, result_id="result-" + sid, score=points, max_score=10)
-        state.publish_bundle_result(sid)
+        state.transition_bundle_submission(sid, "queued", at=NOW + timedelta(minutes=1))
+        state.transition_bundle_submission(sid, "running", at=NOW + timedelta(minutes=2))
+        state.record_bundle_graded_result(sid, result_id="result-" + sid, score=points, max_score=10,
+                                          at=NOW + timedelta(minutes=3))
+        state.publish_bundle_result(sid, at=published_at)
         return sid, artifact
 
     def preview(policy="latest", **extra):
@@ -105,6 +110,14 @@ def test_each_policy_proves_only_its_selected_receipt_even_with_identical_code(d
     assert desk.matched("") == ()
     assert "private-session" not in repr(vars(desk.pairs))
     assert "synthetic answer" not in repr(vars(desk.pairs))
+
+
+@pytest.mark.parametrize("delta,expected", [(0, ("latest", "best")), (1, ())])
+def test_only_scores_published_by_the_snapshot_are_receipts(desk, delta, expected):
+    sid, _ = desk.publish(published_at=SNAPSHOT + timedelta(microseconds=delta))
+    desk.remember(desk.preview("best"))
+    desk.remember(desk.preview("latest"))
+    assert desk.matched(sid) == expected
 
 
 def test_rechecks_session_role_and_live_snapshot_before_every_match(desk):

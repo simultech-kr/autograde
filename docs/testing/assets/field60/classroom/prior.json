@@ -1,0 +1,38 @@
+{
+  "R10.49.55": {
+    "classroom_sha256": "12f7d09464f604541be1798c880be759a579e402c018f32855d5bc06921e4da8",
+    "receipt_sha256": "7aea13f256d262540d402f3585d64de83d7399ae8f853bc7895936e7d27887e7",
+    "classroom_checked": true,
+    "receipt_checked": true
+  },
+  "R10.49.56": {
+    "classroom_sha256": "a3779e8449a491b42484994ef44f29fb26fbf1419332e520ff081aa55cdae75e",
+    "receipt_sha256": "a91b367c0659d0ed529f7c889da679d8ad83420791595a5d6604c944b553d670",
+    "classroom_checked": true,
+    "receipt_checked": true
+  },
+  "R10.49.57": {
+    "classroom_sha256": "fdf978c9756c917968194cf939c65e518a13fd0f43323b864f7a55517487fb24",
+    "receipt_sha256": "97ac43c44743cf97b0c88f12bc9a2bedd0986faeeafb36ec3763faeaa1b8e16c",
+    "classroom_checked": true,
+    "receipt_checked": true
+  },
+  "R10.49.58": {
+    "classroom_sha256": "75d9e723034c535995d1f8647e8096c6de119c31167024964c7c1719ddfab90b",
+    "receipt_sha256": "e2f525eec6df7e9f57ad9257e5cce7306b68e0cea50a289fd217c6ddcecce543",
+    "classroom_checked": true,
+    "receipt_checked": true
+  },
+  "R10.49.59": {
+    "classroom_sha256": "d606d92b3feef15b7210e59f687551b4f3d34b8f2046136809531b66c52195e8",
+    "receipt_sha256": "8b901f6fffef5246bcf56c24bc7abed9ed1a8f162c4c2c6a347eb76ab862fdb5",
+    "classroom_checked": true,
+    "receipt_checked": true
+  },
+  "R10.49.60": {
+    "classroom_sha256": "982e625b70d2a69b0a49410df8f2da703590cd326891b396f30f4fce95f2d7bd",
+    "receipt_sha256": "5257b3c0cf32d367747aec036a78bf03595adb82a8ddedd441fe554368c1133e",
+    "classroom_checked": true,
+    "receipt_checked": true
+  }
+}

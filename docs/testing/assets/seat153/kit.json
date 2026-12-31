@@ -1,0 +1,9 @@
+{
+  "modules": [
+    "python_institution_kit"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 390
+}

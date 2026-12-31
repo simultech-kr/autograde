@@ -91,7 +91,7 @@ def test_personal_session_required_without_redirect_or_cookie_renewal(operations
     assert payload['error']['code'] == 'instructor_login_required'
 
 
-@pytest.mark.parametrize('path', [STATUS, '/instructor/operations/readiness/status'])
+@pytest.mark.parametrize('path', [STATUS, '/instructor/operations/readiness/status', '/instructor/operations/status'])
 def test_background_polls_do_not_extend_server_side_idle_timeout(operations_http, monkeypatch, path):
     server, _, identities, session, _ = operations_http
     digest = identities.browser.session(session.split('=', 1)[1])['sid']
@@ -225,3 +225,55 @@ def test_shared_operator_authentication_also_requires_signed_browser_session(sig
         payload, _ = read_json(server, cookie=cookie, authorization=AUTH, status=403)
         assert payload['error']['code'] == 'instructor_csrf'
     read_json(server, cookie=session, status=401)
+
+
+BOARD = '/instructor/operations/status'
+
+
+def test_live_board_shares_one_observation_and_redacts_non_display_fields(operations_http, monkeypatch):
+    server, web, identities, session, secret = operations_http
+    seen = []
+    report = web.operations.snapshot()
+    report['grading']['unknown'] = 'private-code-marker'
+    report['backup']['reason'] = 'private-backup-marker'
+    report['alerts'] += ['database_unavailable', 'private-alert-marker', 'grading_running_long']
+    now = identities.browser.session(session.split('=', 1)[1])
+    monkeypatch.setattr(web.operations, 'snapshot', lambda: seen.append('read') or report)
+    packet, body = read_json(server, path=BOARD, cookie=session)
+    assert seen == ['read']
+    assert set(packet) == {'schema', 'scope', 'inventory', 'overview', 'readiness'}
+    assert packet['schema'] == 'autograde-operations-board-v1'
+    assert packet['scope'] == now['scope']
+    assert packet['inventory']['observed_at'] == report['observed_at']
+    assert packet['overview']['alerts'][0]['key'] == 'database_unavailable'
+    assert any(item['key'] == 'grading_running_long' for item in packet['overview']['alerts'])
+    assert packet['readiness'] == report['readiness']
+    assert all(needle.encode() not in body for needle in (secret, now['csrf'], now['sid'], session.split('=', 1)[1],
+               'private-code-marker', 'private-backup-marker', 'private-alert-marker', str(web.operations.paths.root)))
+    assert 'private-seat-01' not in json.dumps(packet['overview'])
+    # Only the protected seat sub-document holds seat labels. It is never a support export.
+    assert b'private-seat-01' in body
+
+
+@pytest.mark.parametrize('username', ['teacher', 'reader'])
+def test_live_board_forbidden_without_admin(operations_http, username):
+    server, _, identities, _, secret = operations_http
+    token, _ = identities.browser.login(username, PASSWORD)
+    data, body = read_json(server, cookie=f'{COOKIE}={token}', status=403, path=BOARD)
+    assert data['error']['code'] == 'operations_admin_required'
+    assert 'overview' not in data and 'inventory' not in data
+    assert b'private-seat' not in body and secret.encode() not in body
+
+
+def test_board_poll_never_starts_network_checks_or_writes(operations_http, monkeypatch):
+    server, web, _, session, _ = operations_http
+    before = web.operations.seats.list()
+    monkeypatch.setattr(web.operations.readiness, 'start', lambda **kw: pytest.fail('started a check'))
+    assert read_json(server, cookie=session, path=BOARD)[0]['readiness']['state'] == 'not_checked'
+    read_json(server, cookie=session, status=405, path=BOARD, method='POST', origin=WEB, data={'csrf':'ignored'})
+    assert web.operations.seats.list() == before
+    web.operations.seats = None
+    data = read_json(server, cookie=session, path=BOARD)[0]
+    assert not data['inventory']['available']
+    assert any(item['key'] == 'seat_registry_unavailable' for item in data['overview']['alerts'])
+    assert data['overview']['metrics'][0] == ['채점 대기', '0건']

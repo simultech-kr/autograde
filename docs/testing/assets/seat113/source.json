@@ -1,0 +1,9 @@
+{
+  "build_files": 18,
+  "bundle_sha256": "bac76e318d393aeb26118ef53a1eb5f3a3104bb2ce6fe273409b94d02b56dc7e",
+  "inputs_sha256": "e6e87ef5077043a3737201bc08a43ca5f2237004c07980583fcb8a23deba7ee2",
+  "installation_files": 456,
+  "production_approved": false,
+  "source_commit": "d833beb5163349046a0fce4bb3294c4e4b296036",
+  "synthetic_snapshot": true
+}

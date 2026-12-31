@@ -50,6 +50,8 @@ CATALOG_1046 = "3994605ff810333207dfbfb0268add03f9ee16faa3336664697156f21d2f11c5
 CATALOG_1046_1 = "aa15a6e4446d4263696f2729a38041a897b1a1c5662b5ea33bf8508adf1b02bb"
 CATALOG_1047 = "285d732655874cffadad7e2a53e3e486837c0777ba0922bbac27432fbf103b54"
 CATALOG_1048 = "71dae541dc8311c36d4760bc2b2c62b12df7ff3798149fc4d03d97bc6cc38e70"
+CATALOG_1049 = "61d464082a30cb2dc1b302e1c3dd0bcd3036972fee05fb6e3f9577072add46c9"
+CATALOG_1049_2 = "14e286b331e729095e9876889169524597bd5bad3179c18474139e506c0be819"
 CATALOG_1048_1 = "3d6bc127251dcb66909cd6f98ff33b3c7eb3703a8198c351164b032b14fafd30"
 FILES = {"fontkit": "fontkit-project-LICENSE.txt", "oss_template": "oss-ninja-MIT-template.txt"}
 NOTES = {
@@ -106,7 +108,8 @@ def collect():
 
 def manifest(catalog):
     catalog_pin = digest(catalog)
-    check(catalog_pin in (CATALOG, CATALOG_1046, CATALOG_1046_1, CATALOG_1047, CATALOG_1048, CATALOG_1048_1))
+    check(catalog_pin in (CATALOG, CATALOG_1046, CATALOG_1046_1, CATALOG_1047, CATALOG_1048, CATALOG_1048_1,
+                          CATALOG_1049, CATALOG_1049_2))
     rows = json.loads(catalog)["components"]
     entries = []
     for name, (version, _, commit, package, _) in PACKAGES.items():

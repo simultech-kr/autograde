@@ -1,0 +1,13 @@
+{
+  "modules": [
+    "portal_intake_access",
+    "portal_intake_ubuntu",
+    "portal_components",
+    "ide_update"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 65008700,
+  "tests": 68
+}

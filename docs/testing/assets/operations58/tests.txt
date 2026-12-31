@@ -1,0 +1,58 @@
+R10.49.58 포털과 운영 화면 검수
+macOS ARM64, Bash, Python 3.12, Node.js 26.13.0, Chrome 159.0.8154.113, Playwright.
+저장소 루트에서 실행한다. 내부 제작 자료와 이전 판의 원본을 포함한 ../output 기준이다.
+시험 Python에는 프로젝트 시험 의존성·pytest·Playwright가 필요하다. 실사용 계정과 강좌는 사용하지 않는다.
+
+set -eu
+umask 077
+media="$(cd ../output && pwd -P)"
+d="$(mktemp -d)"
+d="$(cd "$d" && pwd -P)"
+py="$PWD/.cache/asgi-acceptance/bin/python"
+export AUTOGRADE_SOURCE_TEST_KITS="$media" PYTHONPATH="$PWD:$PWD/src:$PWD/tests/integration"
+evidence="$PWD/docs/testing/assets/operations58"
+update="$media/Autograde-Portal-Update-R10.49.58"
+tour="$media/Autograde-Walkthrough-R10.49.58"
+
+기본 검사와 선택한 소스 대조
+python3.12 -ISB scripts/check_institution_release.py --release 58 --media "$media"
+python3.12 -ISB scripts/check_institution_release.py --release 58 --media "$media" --compare-source --rebuild
+python3.12 -ISB scripts/build_portal_trial.py --release 58 --check "$media" > "$d/issued.json"
+cmp "$d/issued.json" "$evidence/issued.json"
+python3.12 -ISB scripts/build_portal_walkthrough.py --release 58 --output "$tour" --check
+python3.12 -ISB scripts/build_portal_walkthrough.py --release 58 --doc-pages --output "$evidence/tour" --check
+python3.12 -ISB scripts/build_evaluation_start.py --media "$media" --release 58 --check
+
+화면과 인계서
+"$py" -IB tests/isolated/check_evaluation_start.py --media "$media" --release 58 --output "$d/start"
+"$py" -IB tests/isolated/check_start_walkthrough.py --release 58 --input "$tour" --output "$d/tour"
+"$py" -IB tests/isolated/check_start_walkthrough.py --release 58 --doc-pages --input "$evidence/tour" --output "$d/docs"
+"$py" -IB tests/isolated/check_start_handbook.py --page "$media/Autograde-Guide-R10.49.58/START.html" --output "$d/guide"
+"$py" -IB tests/isolated/check_operations_guide.py "$update/Autograde-Portal-Update-R10.49.58.zip" "$d/operations"
+
+내부 시험용 사본은 원본 밖의 새 로컬 경로에만 만든다. 파일 2,384개, 합계 약 1.80 GB.
+python3.12 -ISB scripts/check_institution_release.py --media "$media" --release 58 --compare-source --internal-copy "$d/copy"
+python3.12 -ISB scripts/check_institution_release.py --media "$d/copy" --release 58 --compare-source
+"$py" -IB tests/isolated/check_evaluation_start.py --media "$d/copy" --output "$d/copy-ui" --release 58
+cmp "$d/start/report.json" "$d/copy-ui/report.json"
+실제 사본 시험에서는 공백과 한글이 모두 들어간 경로를 사용했다. 별도 사본에서 메뉴 비교 HTML 누락·절단·다른 화면 교체,
+이전 판의 제작 자료가 없는 상태의 재조립을 각각 거부했다. 시험 후 생성한 임시 사본만 정리했다.
+
+설치본의 재료를 다시 빌드하는 경우
+같은 Git 기준 커밋과 수정 상태, 검증한 빌드 도구 캐시, uv 0.10.9가 필요하다.
+python3.12 -IB examples/python-workshop/browser/build_lab.py --zip --out "$d"
+python3.12 -IB scripts/build_python_institution.py --trial --python-lab "$d/Autograde-Python-Lab.zip" --output "$d/standard.tar.gz"
+python3.12 -IB scripts/build_python_institution.py --trial --with-google --python-lab "$d/Autograde-Python-Lab.zip" --output "$d/google.tar.gz"
+shasum -a 256 "$d/standard.tar.gz" "$d/google.tar.gz"
+표준 911a940ced2a1ff1ef06b0b785f09aef38082936bc8fcee1ea7f17ac80f8955f
+Google e0b1337148d2f8b082665d9e23f01adcc10466863a410eb3b9a4bf240eac6311
+서버 wheel 공통 fb13b40294a8e477bedf504c7aa79f893fb55506211d412e5362d33be2290f2a
+기준 커밋이 바뀌면 설치 기록과 tar의 지문도 달라질 수 있다. 과거 지문을 새 값으로 임의 교체하지 않는다.
+
+회귀 시험
+"$py" -B -m pytest --basetemp "$d/suite" -p no:cacheprovider -q -rs --tb=short tests/unit/test_{account_acceptance,account_handbook,account_release_probe,account_update,menu_release,portal_compact,portal_components,portal_intake,portal_intake_access,portal_intake_notices,portal_intake_ubuntu,portal_trial,portal_update,portal_reassemble,server_delivery,start_update,walkthrough_bundle,first_class_delivery,python_institution_kit,python_teacher_kit,evaluation_start,institution_release_check}.py
+"$py" -B -m pytest -q -p no:cacheprovider --basetemp "$d/copy-tests" --tb=short tests/unit/test_{evaluation_start,walkthrough_bundle,institution_release_check}.py
+설치·갱신·안내·포털 회귀 1,025건과 사본 기능 추가 후 검증 69건을 각각 통과했다. 개별 실행 결과에는 공통 시험이 있어 합산하지 않는다.
+
+Mac 및 Ubuntu 실설치, 통합판 수령 기록은 ../../operations-mac-58.md, ../../operations-linux-58.md, ../../classroom-58.md에 분리했다.
+공급자 검토와 기술 자료는 ../provenance58/tests.txt를 따른다.

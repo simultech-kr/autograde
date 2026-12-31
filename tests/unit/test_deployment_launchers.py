@@ -120,6 +120,13 @@ else:
     return invoke
 
 
+def test_windows_setup_status_checks_only_the_selected_installation(windows_launcher):
+    result, forwarded = windows_launcher('-Command', 'Setup-Status')
+    assert result.returncode == 0, result.stderr
+    assert forwarded == ['--distribution', 'Ubuntu-24.04', '--exec', 'python3', str(SCRIPTS / 'deploy.py'),
+                         'setup-status', '--profile', '/mnt/d/설정 폴더/기관.local']
+
+
 @pytest.mark.parametrize('history', [False, True])
 def test_windows_restore_forwards_each_path_and_digest_as_a_single_argument(windows_launcher, history):
     archive = r'D:\학기 보관\week 4; $(not-a-command).tar.gz'

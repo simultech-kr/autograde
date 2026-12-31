@@ -1,0 +1,8 @@
+room.zip standard verification OK · rehearsal blocked inside Docker
+check-lab.py standard verification OK · rehearsal blocked inside Docker
+{"edition": "standard", "mode": "verify-only", "npm_tarballs": 68, "production_approved": false, "release": "R10.49.49", "sha256": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d", "target": "ubuntu-amd64", "wheels": 17}
+room.zip google verification OK · rehearsal blocked inside Docker
+check-lab.py google verification OK · rehearsal blocked inside Docker
+{"edition": "google", "mode": "verify-only", "npm_tarballs": 68, "production_approved": false, "release": "R10.49.49", "sha256": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5", "target": "ubuntu-amd64", "wheels": 25}
+Rejected Google bundle in standard edition
+OK · 4 offline checks, 4 guarded refusals, 2 verified payloads · no live grading

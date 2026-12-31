@@ -1,0 +1,13 @@
+{
+  "catalog_sha256": "782cde951d0ea55686c7ea7c6ed38358cde2ca61652edbe4007bdd4982416ab1",
+  "delivery": 4,
+  "linux": 2,
+  "passed": true,
+  "production_approved": false,
+  "receiver_sha256": "bcd37f7dcdab93c7074421d9c79cfb8d283cd31ac68736ce3783f8c838a2b36f",
+  "rejected": 72,
+  "release": "2dd0e0b5835f",
+  "scratch_removed": true,
+  "tests": 761,
+  "views": 84
+}

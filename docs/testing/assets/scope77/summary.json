@@ -1,0 +1,1670 @@
+{
+  "baseline": {
+    "board": "3fd50eddb52a9c3e0a973ad2c24e41b660eeae33beb9e49b134e5eb74a1c59ea",
+    "index": "981c4068e963757a1ff46d094be79e73b6cbbeab74967dcc2fff4ae5a72b4ac6",
+    "server_media": {
+      "Autograde-Portal-Update-R10.49.61.zip": "e39865bde91041cf4c43ba6183154d20b68466dc70fcf21ccdabf5e80f4e0d46",
+      "Autograde-Server-R10.49.61-google-macos-arm64.zip": "21dd0ca053037a714e8ddb63784b828e7cb8c839b1c5cfad52938f23c815b7d4",
+      "Autograde-Server-R10.49.61-google-ubuntu-amd64.zip": "df1f0f0dd6d0ed24e2e21d0b6f4303081069bc9d3aab677c51410fde78be7b70",
+      "Autograde-Server-R10.49.61-google-ubuntu-arm64.zip": "9a20e6139d45f1b7701adaf37e859e4d67075266cff4dbd94a0d51316e34c778",
+      "Autograde-Server-R10.49.61-standard-macos-arm64.zip": "8732849cd181d291b4de05649f30a0c76d5240ac96b9b0687d308f751b086f42",
+      "Autograde-Server-R10.49.61-standard-ubuntu-amd64.zip": "c6ae370490ee133d419fedd9d2d32d4a7f4ba15acc8087c79ceb24914bedd9b9",
+      "Autograde-Server-R10.49.61-standard-ubuntu-arm64.zip": "54f63da9488c5909a7ebe91a44add7a84eb305bdbf567bb1105a7625f7a48d48"
+    },
+    "sources": "f7fada014c3ee57206bbda101064c7f587158d744dc874220e66ce3e7b40f2fc"
+  },
+  "cases": {
+    "component-0001": {
+      "archive_scope": "server",
+      "archive_sha256": null,
+      "basis": {
+        "kind": "notice-text",
+        "path": "notices/61c528dbcae262013d1408cd24e7f9e6ab224c34752049f65c2b8eff033d3d2c.txt",
+        "sha256": "61c528dbcae262013d1408cd24e7f9e6ab224c34752049f65c2b8eff033d3d2c",
+        "version_source": "unknown"
+      },
+      "evidence_changed": false,
+      "id": "component-0001",
+      "previous_sha256": "61c528dbcae262013d1408cd24e7f9e6ab224c34752049f65c2b8eff033d3d2c",
+      "remaining": "빌드 로그에서 실제 선택한 구현 파일과 적용한 패치를 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "BLAKE2 · 참조 구현",
+      "topic": "version",
+      "update": true,
+      "version": ""
+    },
+    "component-0006": {
+      "archive_scope": "server",
+      "archive_sha256": null,
+      "basis": {
+        "kind": "notice-text",
+        "path": "notices/998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c.txt",
+        "sha256": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c",
+        "version_source": "unknown"
+      },
+      "evidence_changed": false,
+      "id": "component-0006",
+      "previous_sha256": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c",
+      "remaining": "실제 빌드에 사용한 HACL* 커밋과 함께 컴파일한 다른 파일도 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "HACL*",
+      "topic": "version",
+      "update": true,
+      "version": ""
+    },
+    "component-0007": {
+      "archive_scope": "server",
+      "archive_sha256": null,
+      "basis": {
+        "kind": "notice-text",
+        "path": "notices/f2b3ad16a2033c21396032ff826d30b820979c1cec89bd36029edd74f1ad3779.txt",
+        "sha256": "f2b3ad16a2033c21396032ff826d30b820979c1cec89bd36029edd74f1ad3779",
+        "version_source": "unknown"
+      },
+      "evidence_changed": false,
+      "id": "component-0007",
+      "previous_sha256": "f2b3ad16a2033c21396032ff826d30b820979c1cec89bd36029edd74f1ad3779",
+      "remaining": "빌드에 포함한 헤더 목록과 KaRaMeL 원본 커밋, 변경 내역을 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "KaRaMeL · HACL* 지원 헤더",
+      "topic": "version",
+      "update": true,
+      "version": ""
+    },
+    "component-0008": {
+      "archive_scope": "server",
+      "archive_sha256": null,
+      "basis": {
+        "kind": "notice-text",
+        "path": "notices/1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d.txt",
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+        "version_source": "unknown"
+      },
+      "evidence_changed": false,
+      "id": "component-0008",
+      "previous_sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "remaining": "링크 기록에서 실제 사용한 객체와 소스 커밋을 확인하세요. 17.0.4는 SDK 설명 파일의 표기입니다.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "LLVM compiler-rt",
+      "topic": "version",
+      "update": true,
+      "version": ""
+    },
+    "component-0010": {
+      "archive_scope": "server",
+      "archive_sha256": null,
+      "basis": {
+        "kind": "notice-text",
+        "path": "notices/899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420.txt",
+        "sha256": "899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420",
+        "version_source": "unknown"
+      },
+      "evidence_changed": false,
+      "id": "component-0010",
+      "previous_sha256": "899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420",
+      "remaining": "실제 빌드에 사용한 이식본의 커밋과 추가 변경 내역을 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "Stackframe",
+      "topic": "version",
+      "update": true,
+      "version": ""
+    },
+    "component-0012": {
+      "archive_scope": "server",
+      "archive_sha256": null,
+      "basis": {
+        "kind": "notice-text",
+        "path": "notices/f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af.txt",
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+        "version_source": "unknown"
+      },
+      "evidence_changed": false,
+      "id": "component-0012",
+      "previous_sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "remaining": "비교용 1.2.5와 구분해 실제 링크한 libc의 소스와 SDK 변경 파일의 포함 여부를 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "musl",
+      "topic": "version",
+      "update": true,
+      "version": ""
+    },
+    "component-0027": {
+      "archive_scope": "package",
+      "archive_sha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f",
+      "basis": {
+        "kind": "package-archive",
+        "path": "npm/@img/sharp-libvips-darwin-arm64/sharp-libvips-darwin-arm64-1.3.4.tgz",
+        "sha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0027",
+      "previous_sha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f",
+      "remaining": "29개 라이브러리의 적용 범위와 제공할 소스, libnsgif의 별도 버전 여부를 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "google/macos-arm64"
+      ],
+      "title": "@img/sharp-libvips-darwin-arm64",
+      "topic": "source",
+      "update": false,
+      "version": "1.3.4"
+    },
+    "component-0028": {
+      "archive_scope": "package",
+      "archive_sha256": "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109",
+      "basis": {
+        "kind": "package-archive",
+        "path": "npm/@img/sharp-libvips-linux-x64/sharp-libvips-linux-x64-1.3.4.tgz",
+        "sha256": "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0028",
+      "previous_sha256": "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109",
+      "remaining": "29개 라이브러리의 적용 범위와 제공할 소스, libnsgif의 별도 버전 여부를 확인하세요.",
+      "targets": [
+        "standard/ubuntu-amd64",
+        "google/ubuntu-amd64"
+      ],
+      "title": "@img/sharp-libvips-linux-x64",
+      "topic": "source",
+      "update": false,
+      "version": "1.3.4"
+    },
+    "component-0031": {
+      "archive_scope": "package",
+      "archive_sha256": "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0",
+      "basis": {
+        "kind": "package-archive",
+        "path": "npm/@next/env/env-16.4.6.tgz",
+        "sha256": "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0031",
+      "previous_sha256": "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0",
+      "remaining": "@next/env 빌드에 포함된 코드에 이 고지가 적용되는지 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "@next/env",
+      "topic": "source",
+      "update": false,
+      "version": "16.4.6"
+    },
+    "component-0032": {
+      "archive_scope": "package",
+      "archive_sha256": "c8433695d1c2580d44caf1e99ff07b8b7c3928f810ebdcd9b2b0f38152a11e30",
+      "basis": {
+        "kind": "package-archive",
+        "path": "npm/@next/swc-darwin-arm64/swc-darwin-arm64-16.4.6.tgz",
+        "sha256": "c8433695d1c2580d44caf1e99ff07b8b7c3928f810ebdcd9b2b0f38152a11e30",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0032",
+      "previous_sha256": "c8433695d1c2580d44caf1e99ff07b8b7c3928f810ebdcd9b2b0f38152a11e30",
+      "remaining": "별도 원문이 없는 70건 중 버전 차이 11건과 원문 미확인 2건을 먼저 확인하세요. 실제 빌드에 포함된 코드와 소스 제공 범위도 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "google/macos-arm64"
+      ],
+      "title": "@next/swc-darwin-arm64",
+      "topic": "source",
+      "update": false,
+      "version": "16.4.6"
+    },
+    "component-0033": {
+      "archive_scope": "package",
+      "archive_sha256": "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d",
+      "basis": {
+        "kind": "package-archive",
+        "path": "npm/@next/swc-linux-x64-gnu/swc-linux-x64-gnu-16.4.6.tgz",
+        "sha256": "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0033",
+      "previous_sha256": "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d",
+      "remaining": "별도 원문이 없는 70건 중 버전 차이 11건과 원문 미확인 2건을 먼저 확인하세요. 실제 빌드에 포함된 코드와 소스 제공 범위도 확인하세요.",
+      "targets": [
+        "standard/ubuntu-amd64",
+        "google/ubuntu-amd64"
+      ],
+      "title": "@next/swc-linux-x64-gnu",
+      "topic": "source",
+      "update": false,
+      "version": "16.4.6"
+    },
+    "component-0043": {
+      "archive_scope": "package",
+      "archive_sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+      "basis": {
+        "kind": "package-archive",
+        "path": "npm/client-only/client-only-0.0.1.tgz",
+        "sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0043",
+      "previous_sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+      "remaining": "이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "client-only",
+      "topic": "missing",
+      "update": false,
+      "version": "0.0.1"
+    },
+    "component-0064": {
+      "archive_scope": "package",
+      "archive_sha256": "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db",
+      "basis": {
+        "kind": "package-archive",
+        "path": "npm/saxes/saxes-6.0.0.tgz",
+        "sha256": "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0064",
+      "previous_sha256": "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db",
+      "remaining": "개발 도구를 포함한 전달본에 저작자 목록과 고지문을 함께 제공할지 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "saxes",
+      "topic": "source",
+      "update": false,
+      "version": "6.0.0"
+    },
+    "component-0087": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/@edge-runtime/cookies/package.json",
+        "sha256": "84dec8086a6d6a1176ff52a54dbc4542aeca7241214a0cf7d5af2870ee422db2",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0087",
+      "previous_sha256": "84dec8086a6d6a1176ff52a54dbc4542aeca7241214a0cf7d5af2870ee422db2",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "@edge-runtime/cookies",
+      "topic": "source",
+      "update": false,
+      "version": "6.0.0"
+    },
+    "component-0088": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/@edge-runtime/ponyfill/package.json",
+        "sha256": "04d31884423b345e3abddc712adc85e10347ccf057630b23a930f1ba9af56708",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0088",
+      "previous_sha256": "04d31884423b345e3abddc712adc85e10347ccf057630b23a930f1ba9af56708",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "@edge-runtime/ponyfill",
+      "topic": "source",
+      "update": false,
+      "version": "4.0.0"
+    },
+    "component-0089": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/@edge-runtime/primitives/package.json",
+        "sha256": "ee5dfbcb78d0c753908a0643fc23d7486cf4478872789bca8722a88f71d5c213",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0089",
+      "previous_sha256": "ee5dfbcb78d0c753908a0643fc23d7486cf4478872789bca8722a88f71d5c213",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "@edge-runtime/primitives",
+      "topic": "source",
+      "update": false,
+      "version": "6.0.0"
+    },
+    "component-0093": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/@next/font/package.json",
+        "sha256": "c99740a4da3ab17fdbfed0b601e2e8084a7a9463f62a13e5a7ed106648976586",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0093",
+      "previous_sha256": "c99740a4da3ab17fdbfed0b601e2e8084a7a9463f62a13e5a7ed106648976586",
+      "remaining": "fontkit 2.0.2와 dfa 1.2.0의 고지 원문, brotli와 @swc/helpers의 적용 범위를 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "@next/font",
+      "topic": "missing",
+      "update": false,
+      "version": "16.4.6"
+    },
+    "component-0106": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/babel-packages/package.json",
+        "sha256": "828b12b4e497121b9a04735e1defeeb93dfde3c7531ce7b89b568ed520c86b4e",
+        "version_source": "unknown"
+      },
+      "evidence_changed": false,
+      "id": "component-0106",
+      "previous_sha256": "828b12b4e497121b9a04735e1defeeb93dfde3c7531ce7b89b568ed520c86b4e",
+      "remaining": "개별 입력에만 버전이 있습니다. 번들의 제작 근거와 외부 참조 14개, 고지 적용 범위를 검토하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "babel-packages",
+      "topic": "version",
+      "update": false,
+      "version": ""
+    },
+    "component-0114": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/client-only/package.json",
+        "sha256": "4d6342705767832f299b9a59c28e4275bcf02db19472732f93f67d979441df8f",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0114",
+      "previous_sha256": "4d6342705767832f299b9a59c28e4275bcf02db19472732f93f67d979441df8f",
+      "remaining": "이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "client-only",
+      "topic": "missing",
+      "update": false,
+      "version": "0.0.1"
+    },
+    "component-0119": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/constants-browserify/package.json",
+        "sha256": "57ff101ce1ee4f9ff1cd717424bfc9ba13db28c0ed99e7ce06ff8e4f080a56f2",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0119",
+      "previous_sha256": "57ff101ce1ee4f9ff1cd717424bfc9ba13db28c0ed99e7ce06ff8e4f080a56f2",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "constants-browserify",
+      "topic": "source",
+      "update": false,
+      "version": "1.0.0"
+    },
+    "component-0125": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/css.escape/package.json",
+        "sha256": "e3c39d2d316b2ab8279f5da3de0b4eea09a7965303bec13234bf52104698f23f",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0125",
+      "previous_sha256": "e3c39d2d316b2ab8279f5da3de0b4eea09a7965303bec13234bf52104698f23f",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "css.escape",
+      "topic": "source",
+      "update": false,
+      "version": "1.5.1"
+    },
+    "component-0126": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/data-uri-to-buffer/package.json",
+        "sha256": "7884ade4aa4ccd6fa4c15a37591172fccc6b543e3cc6c1a0fef7888f39d1b39e",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0126",
+      "previous_sha256": "7884ade4aa4ccd6fa4c15a37591172fccc6b543e3cc6c1a0fef7888f39d1b39e",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "data-uri-to-buffer",
+      "topic": "source",
+      "update": false,
+      "version": "3.0.1"
+    },
+    "component-0138": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/http-proxy-agent/package.json",
+        "sha256": "00884de8effb02adaab8ea8fce8d0ac9240dee19df517eb87dc35cdf5ba8ed79",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0138",
+      "previous_sha256": "00884de8effb02adaab8ea8fce8d0ac9240dee19df517eb87dc35cdf5ba8ed79",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "http-proxy-agent",
+      "topic": "source",
+      "update": false,
+      "version": "5.0.0"
+    },
+    "component-0140": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/https-proxy-agent/package.json",
+        "sha256": "144ceffc497b5f331153c9d291f682f5264595c7b8711baa1d93de5f53897c4e",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0140",
+      "previous_sha256": "144ceffc497b5f331153c9d291f682f5264595c7b8711baa1d93de5f53897c4e",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "https-proxy-agent",
+      "topic": "source",
+      "update": false,
+      "version": "5.0.1"
+    },
+    "component-0178": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/punycode/package.json",
+        "sha256": "4d69f3d2928226148fd39c2b9724d60c560ca13f01729937964ea3bfb4e2e19b",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0178",
+      "previous_sha256": "4d69f3d2928226148fd39c2b9724d60c560ca13f01729937964ea3bfb4e2e19b",
+      "remaining": "두 버전 표기의 차이와 2.1.1 원문의 적용 범위를 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "punycode",
+      "topic": "source",
+      "update": false,
+      "version": "2.1.1"
+    },
+    "component-0198": {
+      "archive_scope": "server",
+      "archive_sha256": null,
+      "basis": {
+        "kind": "source-file",
+        "path": "source/scripts/deploy/web_vendor/semver/index.js",
+        "sha256": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0198",
+      "previous_sha256": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+      "remaining": "변경한 내장 코드의 고지와 별도로 설치되는 semver의 고지를 함께 대조하고 납품본의 교체 기록을 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "semver",
+      "topic": "source",
+      "update": true,
+      "version": "7.8.6"
+    },
+    "component-0201": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/server-only/package.json",
+        "sha256": "e4b0cc01e2e0349c51c694fa97d8a642eb8322521ca1444b20bd1842594b4339",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "component-0201",
+      "previous_sha256": "e4b0cc01e2e0349c51c694fa97d8a642eb8322521ca1444b20bd1842594b4339",
+      "remaining": "이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "server-only",
+      "topic": "missing",
+      "update": false,
+      "version": "0.0.1"
+    },
+    "component-0202": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/setimmediate/package.json",
+        "sha256": "07c28ab21f75001cd3c5f0e49a2171bc5c55536b55296b4fc9425810a01bea8a",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0202",
+      "previous_sha256": "07c28ab21f75001cd3c5f0e49a2171bc5c55536b55296b4fc9425810a01bea8a",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "setimmediate",
+      "topic": "source",
+      "update": false,
+      "version": "1.0.5"
+    },
+    "component-0209": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/string-hash/package.json",
+        "sha256": "afb2563fe191f4e7eecc9e6bf1131f07da3f855e6e51b2d517206ae737b343b0",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0209",
+      "previous_sha256": "afb2563fe191f4e7eecc9e6bf1131f07da3f855e6e51b2d517206ae737b343b0",
+      "remaining": "배포본의 선언과 공식 참조문이 이 내장 코드에 적용되는지 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "string-hash",
+      "topic": "source",
+      "update": false,
+      "version": "1.1.3"
+    },
+    "component-0219": {
+      "archive_scope": "container",
+      "archive_sha256": "9819815615cee4bb63cdab40ae6cc46b5956970c001ba6b27670338de42c1979",
+      "basis": {
+        "kind": "license-file",
+        "path": "package/lib/milo/LICENSE.md",
+        "sha256": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0219",
+      "previous_sha256": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9",
+      "remaining": "undici와 별도로 Milo 고지문을 유지하고 배포본에 포함되는지 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "undici/lib/milo",
+      "topic": "source",
+      "update": false,
+      "version": "0.9.0"
+    },
+    "component-0220": {
+      "archive_scope": "container",
+      "archive_sha256": "9819815615cee4bb63cdab40ae6cc46b5956970c001ba6b27670338de42c1979",
+      "basis": {
+        "kind": "license-file",
+        "path": "package/lib/web/fetch/LICENSE",
+        "sha256": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88",
+        "version_source": "unknown"
+      },
+      "evidence_changed": false,
+      "id": "component-0220",
+      "previous_sha256": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88",
+      "remaining": "undici-fetch 1.0.0-rc.4는 비교용입니다. 내장 코드의 변경 이력과 고지 범위를 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "undici/lib/web/fetch",
+      "topic": "version",
+      "update": false,
+      "version": ""
+    },
+    "component-0221": {
+      "archive_scope": "container",
+      "archive_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "basis": {
+        "kind": "package.json",
+        "path": "package/dist/compiled/unistore/package.json",
+        "sha256": "e87b50fb2eb256e59fa61d95ff0fb4e93529edcbc261eafca05d8b78abd8d612",
+        "version_source": "prior-reference"
+      },
+      "evidence_changed": false,
+      "id": "component-0221",
+      "previous_sha256": "e87b50fb2eb256e59fa61d95ff0fb4e93529edcbc261eafca05d8b78abd8d612",
+      "remaining": "3.4.1에 적용할 원문을 요청하세요. 과거 고지는 이력을 대조할 때만 사용하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "unistore",
+      "topic": "missing",
+      "update": false,
+      "version": "3.4.1"
+    },
+    "component-0235": {
+      "archive_scope": "package",
+      "archive_sha256": "f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf",
+      "basis": {
+        "kind": "package-archive",
+        "path": "wheels/cffi-2.1.1-cp312-cp312-macosx_11_0_arm64.whl",
+        "sha256": "f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf",
+        "version_source": "METADATA"
+      },
+      "evidence_changed": false,
+      "id": "component-0235",
+      "previous_sha256": "f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf",
+      "remaining": "설치할 Mac의 시스템 libffi 버전과 별도로 포함된 코드가 있는지 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "google/macos-arm64"
+      ],
+      "title": "cffi",
+      "topic": "source",
+      "update": false,
+      "version": "2.1.1"
+    },
+    "component-0236": {
+      "archive_scope": "package",
+      "archive_sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+      "basis": {
+        "kind": "package-archive",
+        "path": "wheels/cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+        "version_source": "METADATA"
+      },
+      "evidence_changed": false,
+      "id": "component-0236",
+      "previous_sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+      "remaining": "제작자에게 실제 사용한 libffi 버전과 포함 파일을 확인하고 고지 후보 18건의 적용 범위를 검토하세요.",
+      "targets": [
+        "standard/ubuntu-amd64",
+        "google/ubuntu-amd64"
+      ],
+      "title": "cffi",
+      "topic": "source",
+      "update": false,
+      "version": "2.1.1"
+    },
+    "component-0239": {
+      "archive_scope": "package",
+      "archive_sha256": "fa8f5efb344d6908a1ce62f4a24e2e5780f825d6f53f5f50ec5ffacac72936cb",
+      "basis": {
+        "kind": "package-archive",
+        "path": "wheels/cryptography-50.0.2-cp311-abi3-macosx_11_0_arm64.whl",
+        "sha256": "fa8f5efb344d6908a1ce62f4a24e2e5780f825d6f53f5f50ec5ffacac72936cb",
+        "version_source": "METADATA"
+      },
+      "evidence_changed": false,
+      "id": "component-0239",
+      "previous_sha256": "fa8f5efb344d6908a1ce62f4a24e2e5780f825d6f53f5f50ec5ffacac72936cb",
+      "remaining": "소스 경로 표시만으로 포함 여부를 판정할 수 없습니다. 실제 링크 범위와 구성별 고지 조건을 확인하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "google/macos-arm64"
+      ],
+      "title": "cryptography",
+      "topic": "source",
+      "update": false,
+      "version": "50.0.2"
+    },
+    "component-0240": {
+      "archive_scope": "package",
+      "archive_sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "basis": {
+        "kind": "package-archive",
+        "path": "wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+        "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+        "version_source": "METADATA"
+      },
+      "evidence_changed": false,
+      "id": "component-0240",
+      "previous_sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "remaining": "소스 경로 표시만으로 포함 여부를 판정할 수 없습니다. 실제 링크 범위와 구성별 고지 조건을 확인하세요.",
+      "targets": [
+        "standard/ubuntu-amd64",
+        "google/ubuntu-amd64"
+      ],
+      "title": "cryptography",
+      "topic": "source",
+      "update": false,
+      "version": "50.0.2"
+    },
+    "component-0252": {
+      "archive_scope": "package",
+      "archive_sha256": "29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a",
+      "basis": {
+        "kind": "package-archive",
+        "path": "wheels/pyasn1_modules-0.4.2-py3-none-any.whl",
+        "sha256": "29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a",
+        "version_source": "METADATA"
+      },
+      "evidence_changed": false,
+      "id": "component-0252",
+      "previous_sha256": "29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a",
+      "remaining": "고지 원문을 대조해 BSD-2-Clause 분류와 실제 배포 형태에 따른 고지 위치를 확정하세요.",
+      "targets": [
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "pyasn1-modules",
+      "topic": "source",
+      "update": false,
+      "version": "0.4.2"
+    },
+    "component-0261": {
+      "archive_scope": "server",
+      "archive_sha256": null,
+      "basis": {
+        "kind": "server-wheel",
+        "path": "source/release/school_autograde-0.1.0-py3-none-any.whl",
+        "sha256": "b99b16f6a2a654a9558ce48d38f207f240cd3bc34be35e7147d0aabe3c06ee53",
+        "version_source": "METADATA"
+      },
+      "evidence_changed": true,
+      "id": "component-0261",
+      "previous_sha256": "f5ad7f4412416b3ecab150daf03904cb6341a9d2501ca5fe4b11bac820b2ac5a",
+      "remaining": "제품 책임자가 권리 주체와 기관의 설치·복제·갱신 범위를 확정하고 계약 문서와 대조하세요.",
+      "targets": [
+        "standard/macos-arm64",
+        "standard/ubuntu-amd64",
+        "standard/ubuntu-arm64",
+        "google/macos-arm64",
+        "google/ubuntu-amd64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "school-autograde",
+      "topic": "missing",
+      "update": true,
+      "version": "0.1.0"
+    },
+    "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d": {
+      "archive_scope": "package",
+      "archive_sha256": "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+      "basis": {
+        "kind": "package-archive",
+        "path": "npm/@img/sharp-linux-arm64/sharp-linux-arm64-0.35.5.tgz",
+        "sha256": "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+      "previous_sha256": "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+      "remaining": "CPU와 운영체제에 맞는 내장 라이브러리의 출처와 추가 고지를 확인하세요.",
+      "targets": [
+        "standard/ubuntu-arm64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "@img/sharp-linux-arm64",
+      "topic": "extra",
+      "update": false,
+      "version": "0.35.5"
+    },
+    "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845": {
+      "archive_scope": "package",
+      "archive_sha256": "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+      "basis": {
+        "kind": "package-archive",
+        "path": "npm/@img/sharp-libvips-linux-arm64/sharp-libvips-linux-arm64-1.3.4.tgz",
+        "sha256": "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+      "previous_sha256": "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+      "remaining": "ARM64 빌드에 실제로 포함한 라이브러리와 변경 내역, 함께 제공할 고지문 및 소스 범위를 확인하세요.",
+      "targets": [
+        "standard/ubuntu-arm64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "@img/sharp-libvips-linux-arm64",
+      "topic": "extra",
+      "update": false,
+      "version": "1.3.4"
+    },
+    "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890": {
+      "archive_scope": "package",
+      "archive_sha256": "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+      "basis": {
+        "kind": "package-archive",
+        "path": "wheels/cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+        "sha256": "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+        "version_source": "METADATA"
+      },
+      "evidence_changed": false,
+      "id": "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+      "previous_sha256": "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+      "remaining": "CPU와 운영체제에 맞는 내장 라이브러리의 출처와 추가 고지를 확인하세요.",
+      "targets": [
+        "standard/ubuntu-arm64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "cffi",
+      "topic": "extra",
+      "update": false,
+      "version": "2.1.1"
+    },
+    "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04": {
+      "archive_scope": "package",
+      "archive_sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "basis": {
+        "kind": "package-archive",
+        "path": "wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+        "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+        "version_source": "METADATA"
+      },
+      "evidence_changed": false,
+      "id": "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "previous_sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "remaining": "CPU와 운영체제에 맞는 내장 라이브러리의 출처와 추가 고지를 확인하세요.",
+      "targets": [
+        "standard/ubuntu-arm64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "cryptography",
+      "topic": "extra",
+      "update": false,
+      "version": "50.0.2"
+    },
+    "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f": {
+      "archive_scope": "package",
+      "archive_sha256": "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+      "basis": {
+        "kind": "package-archive",
+        "path": "npm/@next/swc-linux-arm64-gnu/swc-linux-arm64-gnu-16.4.6.tgz",
+        "sha256": "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+        "version_source": "package.json"
+      },
+      "evidence_changed": false,
+      "id": "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+      "previous_sha256": "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+      "remaining": "실제 링크 목록과 고지 적용 범위를 대조하세요. parcel_sourcemap-2.1.1, swc_sourcemap-10.0.2의 원문이 필요합니다.",
+      "targets": [
+        "standard/ubuntu-arm64",
+        "google/ubuntu-arm64"
+      ],
+      "title": "@next/swc-linux-arm64-gnu",
+      "topic": "extra",
+      "update": false,
+      "version": "16.4.6"
+    }
+  },
+  "full_sbom": false,
+  "issued": {
+    "Autograde-Portal-Update-R10.49.62.zip": "fb00ce12fae5086ccba31ccf1ebded7be6bb28facdcba2aa04fa37f4e675668a",
+    "Autograde-Replacement-R10.49.62.zip": "252461ff26c90ff6420b1281e828dbe6beca2818bdd8c4367d90e88a8e68e69c"
+  },
+  "license_review_complete": false,
+  "previous": "R10.49.61",
+  "production_approved": false,
+  "reconstructed": {
+    "google/macos-arm64": {
+      "cases": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0027",
+        "component-0031",
+        "component-0032",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0235",
+        "component-0239",
+        "component-0252",
+        "component-0261"
+      ],
+      "entries": 249,
+      "file": "Autograde-Compact-google-macos-arm64.zip",
+      "members": {
+        "NOTICES.txt": "b73c589f20f43296881c23e407f7015cd2a3644b628852e67ed6320cabaa27d8",
+        "README.md": "d8d25501d2d1bab90824bb6a54d7b2d850a82f944fa25ee594720278b0c8016c",
+        "SHA256SUMS": "3e466918ec626353a5dc7209053b80cf7de8903b6d066234fca60201cd05d9cb",
+        "START.html": "a987f85273eeda4efb1a66e95b7322a3966646abf8556127e6b86c1e87983fc7",
+        "manifest.json": "d8dedb42332a93fda36df0b585fc2cd6f78a47e859225abc118e643348d87ef4",
+        "packages.zip": "8383ab5769d088444308c20870d78c94e8eff3dd8c91786b09f13a5fabc9b235",
+        "prepare.py": "d27df02f497acd62af39156078d4f666329c2625c4043e7e91d5e6da593c393c",
+        "review.json": "ed6f591eb90105f8803bd87c339dcacd587b89eb83b6c5ed02d81b685da9c25a",
+        "server.tar.gz": "11e4937313d23b19ada9677b3142452a08a036ad5427dd6cd59df413f9e53dcb",
+        "tool.pyz": "9cd92a7420844c6f04e8c2a078952697653c1d4884b5f00fd1197268858e284a"
+      },
+      "notices": 189,
+      "packages": {
+        "counts": {
+          "npm": 66,
+          "wheel": 20
+        },
+        "inventory_sha256": "bb4c6ebbf1ea509362972724c72213d6edbdf562a50688a8b13a11d4e1881413",
+        "sha256": "8383ab5769d088444308c20870d78c94e8eff3dd8c91786b09f13a5fabc9b235",
+        "size": 102339281
+      },
+      "previous_sha256": "89dfeb13291988b6a3faf689a0873ee906170a57cc64a22e46e303f774f4ef5e",
+      "sha256": "7984fde1416eb03b7a1a98a44c45b9642dee19728742cf6db9301851a057a2a6"
+    },
+    "google/ubuntu-amd64": {
+      "cases": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0028",
+        "component-0031",
+        "component-0033",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0236",
+        "component-0240",
+        "component-0252",
+        "component-0261"
+      ],
+      "entries": 249,
+      "file": "Autograde-Compact-google-ubuntu-amd64.zip",
+      "members": {
+        "NOTICES.txt": "3adb414b07a7eb3b67c3302a610ac3cd1b77d76abe9a662ab3afad863103b79e",
+        "README.md": "d8d25501d2d1bab90824bb6a54d7b2d850a82f944fa25ee594720278b0c8016c",
+        "SHA256SUMS": "44ae93c00e7af91363f258895689fea8178c38c3a2c2f0d32f060dd9bbf8c253",
+        "START.html": "abb14bdd43c960e65befa71a2895f249aaef165f7d989460424ee354008cc026",
+        "manifest.json": "08e913270fc320c1f174af2618b569bb09b9f4b223f273eed9568063f54d86d7",
+        "packages.zip": "60143a29b27a6df88fba731581b033f9b0d874f09b8c3e89a6ef379d23423375",
+        "prepare.py": "c0cdf6f7572764a9c0c70729b563eb3987019f0f5943f68167bc05d33349e4ed",
+        "review.json": "2f76a67f7f03a4ea3ee346bee67997a68179529eac1a6b8df131f3543e783b4c",
+        "server.tar.gz": "11e4937313d23b19ada9677b3142452a08a036ad5427dd6cd59df413f9e53dcb",
+        "tool.pyz": "f1d96330cc1e58e569c6abac83e6bdb675921e55bf90eb8bf9be0439d3cce304"
+      },
+      "notices": 189,
+      "packages": {
+        "counts": {
+          "npm": 66,
+          "wheel": 20
+        },
+        "inventory_sha256": "3e3ee53941632eac2ca87be992af86a775ac7b2abb87b8adbfec99d8e3b37fbc",
+        "sha256": "60143a29b27a6df88fba731581b033f9b0d874f09b8c3e89a6ef379d23423375",
+        "size": 105929092
+      },
+      "previous_sha256": "f605d068c520ba3e206d1f08905e53f1923ebcf23784d33bd25b7b5a6cfe1cd5",
+      "sha256": "1a34086214b0d41952cbc532ea4b68a7b3ecf7c296bf16458463e7c31d3a50c0"
+    },
+    "google/ubuntu-arm64": {
+      "cases": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0031",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0252",
+        "component-0261",
+        "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+        "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+        "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+        "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+        "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f"
+      ],
+      "entries": 249,
+      "file": "Autograde-Compact-google-ubuntu-arm64.zip",
+      "members": {
+        "NOTICES.txt": "1122382977d831cd7d756636de84ba8038684dcc02a56ec65b53e435d2aaaf29",
+        "README.md": "d8d25501d2d1bab90824bb6a54d7b2d850a82f944fa25ee594720278b0c8016c",
+        "SHA256SUMS": "7200c6b0e97a40a4501f4d3cad631a8604edc52d54e731f9eaad8cb1100ddbf8",
+        "START.html": "2ab45edf2c37481796f4211fd53f676ed9e96bfa50a72b0920b1e989d58725fb",
+        "manifest.json": "1d176541c04816de000de578faf1598563f174679b4aec68700ac330c35f73ad",
+        "packages.zip": "7596995b673f609ef28bbc9bed68006823086dbf6be8c881b23813edacdb6b41",
+        "prepare.py": "744fd9910465574d91e43f9557ad168f51d1bc8708262b6dfcda65c6c4640a67",
+        "review.json": "185f014d4b8426e038596ccc1f32cbd6f7485e855bedea4919b767807a603dd8",
+        "server.tar.gz": "11e4937313d23b19ada9677b3142452a08a036ad5427dd6cd59df413f9e53dcb",
+        "tool.pyz": "dd600620b7bb3e73e42d8d0d65beab2ac08825d3fdbf6e75bff873d51567e515"
+      },
+      "notices": 184,
+      "packages": {
+        "counts": {
+          "npm": 66,
+          "wheel": 20
+        },
+        "inventory_sha256": "d236136aaf214e278b7449856a60e73b0b4f1791aff045c5ec571bb8b763dcee",
+        "sha256": "7596995b673f609ef28bbc9bed68006823086dbf6be8c881b23813edacdb6b41",
+        "size": 103696305
+      },
+      "previous_sha256": "9e62b087b5d1d3a5ed382f5163fff3df3e9471b295ad0792abe116348883ac05",
+      "sha256": "fd67b7fd360c600706fdedbe6a6fb096f1eea2861d3be590a0d66bffb7a80f20"
+    },
+    "standard/macos-arm64": {
+      "cases": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0027",
+        "component-0031",
+        "component-0032",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0235",
+        "component-0239",
+        "component-0261"
+      ],
+      "entries": 241,
+      "file": "Autograde-Compact-standard-macos-arm64.zip",
+      "members": {
+        "NOTICES.txt": "c00dd75fe45cebc55c6a3fc3e95b6335e1b9396200041911eeb592719a7c98c3",
+        "README.md": "d8d25501d2d1bab90824bb6a54d7b2d850a82f944fa25ee594720278b0c8016c",
+        "SHA256SUMS": "070eb0f87213bcea64b7c54cd5ee911b54b5fec7987f122fb79e2e0e1eeaa9c0",
+        "START.html": "c012d0327c2105561e1b7bfbb8e8728546ebb1e1f85c9ebe53ac3032ebd72533",
+        "manifest.json": "34858551b9fcc88547cf1adbb7ea02bb9b3173f3057445cbb07460475651a6e3",
+        "packages.zip": "255d2c3bcc07fd1a58c6030c0fc9d2465368ec84d392049136fa7a938c3961ca",
+        "prepare.py": "b7c4609f7907e09955e03da5c4b425808ba5cfd4abead68b00122dab06524257",
+        "review.json": "965d392c2ed3eccf75edd6c986e2e0a7fc27277f54302ecb112be00c68b6bbef",
+        "server.tar.gz": "99161842715997c323541643481bd20b2c91b84de30e67858b662f74ef2ca11c",
+        "tool.pyz": "6ae406b574bc36e6caeb2ab404ee616e3ca6c615d633f5a5e15390bc3b08c0e1"
+      },
+      "notices": 182,
+      "packages": {
+        "counts": {
+          "npm": 66,
+          "wheel": 12
+        },
+        "inventory_sha256": "ef5628930ea2358efd982a4a9aa6cc31fbbab2f7532a09c2011a4e532c12e1a8",
+        "sha256": "255d2c3bcc07fd1a58c6030c0fc9d2465368ec84d392049136fa7a938c3961ca",
+        "size": 101310628
+      },
+      "previous_sha256": "dc1513ed89d5d80667b9e7908d4fe45a45effb1c60c5d2e80925786444fe1fcb",
+      "sha256": "e6314488920e6bcade329467908698e4febaaf115af03793460ba9f35e52e4a8"
+    },
+    "standard/ubuntu-amd64": {
+      "cases": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0028",
+        "component-0031",
+        "component-0033",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0236",
+        "component-0240",
+        "component-0261"
+      ],
+      "entries": 241,
+      "file": "Autograde-Compact-standard-ubuntu-amd64.zip",
+      "members": {
+        "NOTICES.txt": "13dff48e00289cb9142e44c6e275351054ae8937079f2622cae8eaea0f9c2211",
+        "README.md": "d8d25501d2d1bab90824bb6a54d7b2d850a82f944fa25ee594720278b0c8016c",
+        "SHA256SUMS": "fbf9fac1e702244433f86af7d51375cabfa32b5a646aa5933d53c150df1e8e32",
+        "START.html": "ddf00405afc93b0620aae12794d9d0266ea7b035faca627e16668bdc547f67d5",
+        "manifest.json": "36b71b8aa6c47f7da5de3195b2bb9e93e563faf36334079ff46c6b8a25a579f6",
+        "packages.zip": "5c0f8d2e058118cab4c900d3d7b9ce56ecf0ad538d5bc0e010cb50e6896d9517",
+        "prepare.py": "6c67d822b31a1034f8585f64b8e63cf3c1d4b377d7bf0f5e003b79268829329b",
+        "review.json": "28a2ad5841aa8e7660357db6e273b23eab835c5839ab0dd65b6d80d7eb1207b2",
+        "server.tar.gz": "99161842715997c323541643481bd20b2c91b84de30e67858b662f74ef2ca11c",
+        "tool.pyz": "f8c8456b10753caae008ceed106c698874f4858d77cd57a9659e8bf638310860"
+      },
+      "notices": 182,
+      "packages": {
+        "counts": {
+          "npm": 66,
+          "wheel": 12
+        },
+        "inventory_sha256": "a75eb6ed8760f8aba3a22e3ed7c869c63a48d9db5ca13be64ef1cc601ad816d7",
+        "sha256": "5c0f8d2e058118cab4c900d3d7b9ce56ecf0ad538d5bc0e010cb50e6896d9517",
+        "size": 104900439
+      },
+      "previous_sha256": "c2fe0f213475b2fccd8593c32e1e514ba0d38ab750fef3731b714fdfaafd8f3a",
+      "sha256": "fa84836be9f0cbcda6ef473aa3f5a4f38559d80166981a968a05387dc99c0f7d"
+    },
+    "standard/ubuntu-arm64": {
+      "cases": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0031",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0261",
+        "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+        "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+        "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+        "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+        "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f"
+      ],
+      "entries": 241,
+      "file": "Autograde-Compact-standard-ubuntu-arm64.zip",
+      "members": {
+        "NOTICES.txt": "2ee3914f8edd65334319af200f075a4aa722891462572ec11930bc899d5a69fe",
+        "README.md": "d8d25501d2d1bab90824bb6a54d7b2d850a82f944fa25ee594720278b0c8016c",
+        "SHA256SUMS": "9b78e462f64aaefb60d5370f2523d7d88c35b53e9e22ced8e411cd2ede2b0a2b",
+        "START.html": "bffb6615fe01519358c69f096cf8297f509666408ceb766c42d514e72f9e7cb9",
+        "manifest.json": "838c82c43cb40c426a27bce8c85f30d8c7b21243fa3ed0e9c81e3a1874ca7f55",
+        "packages.zip": "7a0ede8a141e91df1919cb9d47f0cc23f8874747c39622c3defdf77e98e536a1",
+        "prepare.py": "99e749c906f631276a110ba899ad6b4466adcbbb3fcb098135a87bb4efefd557",
+        "review.json": "8d2579012d2869052c4ab781b67608c08d267c4697e7c9e0f666f9fe14a0a6f8",
+        "server.tar.gz": "99161842715997c323541643481bd20b2c91b84de30e67858b662f74ef2ca11c",
+        "tool.pyz": "9cf4dfd8d2a6d348fe8cff775da09c0c43c8bbab54c29eb5c09429b74b9b85f2"
+      },
+      "notices": 177,
+      "packages": {
+        "counts": {
+          "npm": 66,
+          "wheel": 12
+        },
+        "inventory_sha256": "f06bed36b96f218c934197b9fb0ee921a24c1fa2848f9b71fe989b2391150e60",
+        "sha256": "7a0ede8a141e91df1919cb9d47f0cc23f8874747c39622c3defdf77e98e536a1",
+        "size": 102667652
+      },
+      "previous_sha256": "7b90c59437811dde8c549429ab75dded3178ec3b78d0f7ec2eecc9b4281e58ce",
+      "sha256": "c7de2cb5ecc0c8aa783567c486e21a926cb5281f7624050ca3838e9bfa430233"
+    }
+  },
+  "redistribution_approved": false,
+  "release": "R10.49.62",
+  "replacement": {
+    "members": {
+      "Autograde-Replacement.pyz": "82015de45b9b232d42393a305dcafdebf8dcf75fec830132bf21b2011af22536",
+      "README.md": "416526775d6f40ec9a73af12f195b2520763e9e082cd681d5ccee210d6529a73",
+      "SHA256SUMS": "ad5119e76e26ffe05b970f05303dfe8c29f51b87f0cb55d9872d8aa6427c9543",
+      "START.html": "76d18f7882c2bf7e9a0cb9d8e373c8fd36c32071726b817c3583b3114a73ce1d"
+    },
+    "program": {
+      "Autograde-Compact-google-macos-arm64.zip.0": "8eb4bfd4cde144bb3307b4f31936b18d73c153fc795f57fc728e66a164172ec7",
+      "Autograde-Compact-google-macos-arm64.zip.1": "8ee4b308ed2067dd6234c4d974ce073f9c5194c34afe412e87180d8918a98e1d",
+      "Autograde-Compact-google-macos-arm64.zip.2": "2bf69fe4da5dc0e7455fce8b2feaec49246c1d305fbbe7eaee823eca59f48005",
+      "Autograde-Compact-google-ubuntu-amd64.zip.0": "d8ffac0167fa19eff9f3e863ac9c31f4351eb47e4a46a59bbb1b579b739e078a",
+      "Autograde-Compact-google-ubuntu-amd64.zip.1": "1331e4e54a5c0cf683d0378d669c2439508f4b63f5a5e49cdf5a6e5d2493afe8",
+      "Autograde-Compact-google-ubuntu-amd64.zip.2": "8c78fb5c6abec2a5f14eb1dd67b651069556dc72f461692a36202b589473f915",
+      "Autograde-Compact-google-ubuntu-arm64.zip.0": "d371c1feb8a745ec3c2acb64ffbb818623c8cbbf0e2ff719439aa8aaccb08702",
+      "Autograde-Compact-google-ubuntu-arm64.zip.1": "aad7e6e8d7c50e6ecd8d73f0bd3442cab172393de7917a12c0642c50d6a4f5a8",
+      "Autograde-Compact-google-ubuntu-arm64.zip.2": "08c9cd73fe2c785935680c842000c3d9a3c3194691ee8d8d11638eca626c843a",
+      "Autograde-Compact-standard-macos-arm64.zip.0": "0994fad11fc1bd3f0c2eea489eb18b6c8619f7936dd0f44bcbf26df4f3c8efc9",
+      "Autograde-Compact-standard-macos-arm64.zip.1": "1564e46afef35a023aa69034b728a43994ad0f1d5d0e50142f3cbe3a32716913",
+      "Autograde-Compact-standard-macos-arm64.zip.2": "a2986384ab749c33104b6790e61b8d51e0faf86cb618c0697d80e9f290403ad8",
+      "Autograde-Compact-standard-ubuntu-amd64.zip.0": "674240c477c707bb57d7b79c27896aa170cf7a2825e265d80297abc03b58e18e",
+      "Autograde-Compact-standard-ubuntu-amd64.zip.1": "6372680bb400d518db64c6461eeafbfbbeae560c93fcc60a32d38edbddf4456c",
+      "Autograde-Compact-standard-ubuntu-amd64.zip.2": "22270fa10f09cda583c3743524741cffbf163bb6cdcdef0eb936aff757a3c94e",
+      "Autograde-Compact-standard-ubuntu-arm64.zip.0": "5a7bbcfd53e04c9f9c0f44a2b7b3517f4fcf05534f0e36b111a7336e1871ab8f",
+      "Autograde-Compact-standard-ubuntu-arm64.zip.1": "c15a81498ff49b5d4839d57190fe0ed41ff6f765a33b6a1ade2f3b3a726e7a12",
+      "Autograde-Compact-standard-ubuntu-arm64.zip.2": "70cce979f0f69cfd7874aca25618944c624f24b6e49a583629fcb11088b9be35",
+      "Autograde-Operate.pyz": "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c",
+      "Autograde-Setup.pyz": "b114e7969aab5ca15b3d828b5ffe2616dbfd752827db86fd755bd382e2f1afa4",
+      "__main__.py": "8715226925a9488e60f1e5033471b6b14941b555a1c98fc811b21e76c1366e55",
+      "index.json": "e6efd45172badf045b7dc6abe56e1d8d7c9ddef1b84852f15d8479c98e97ed1a",
+      "reassemble.py": "77947d1bc44a6f03ba22b414861f59282ecc85ca4be094ec86dc5837c3486636",
+      "receive.py": "5b766cb6f41f2f429ecc99cc56ff167293316568736bf74f15f1dd58fee0680e",
+      "verifier.py": "ba77e11c893e4a2fbd9409a6688e538fb782360a09aed5eacb2a1804291bcfd4"
+    },
+    "separate_review_required": true,
+    "tools": {
+      "Autograde-Operate.pyz": {
+        "__main__.py": "b7e183d53492faede7b3f6707b8122eaa5dea07e55920c0f977fa308b12f7a54",
+        "archives.sha256": "f2d0b93a35e43e03283537fe071ca17fa4a30b0fac364d251128bcaf2fefecf6",
+        "scripts/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/delivery_signature/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/delivery_signature/verify.py": "ba77e11c893e4a2fbd9409a6688e538fb782360a09aed5eacb2a1804291bcfd4",
+        "scripts/deploy/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/deploy/deployment_config.py": "801a0b58fb92c2d85f08e2d42a59c4d3d180d07e0dc45ef8e89237b10e0c15ab",
+        "scripts/portal_setup/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/portal_setup/diagnose.py": "9543456f01bdbc46069e456ba5f166c0dfe31362336b11c492a030b5dc2529f7",
+        "scripts/portal_setup/driver.py": "55b1071e26cc783f624db27210428c819bcc0dc7bfbf842eb00e7710396518f8",
+        "scripts/portal_setup/host.py": "b9c672a191ebc6bbc2622045ff0dddbb68979229e1f84a88e77133c792b42fa2",
+        "scripts/portal_setup/ide_recovery.py": "e2c7c178fee777fe942b4d77c394e514877083fb3d8495ab55908ea80d56ea7c",
+        "scripts/portal_setup/operations.py": "2f4e8b9fc054e14a3a31c91795cdfb6f5bee456043d0fd7d3bf85792b357f37c"
+      },
+      "Autograde-Setup.pyz": {
+        "__main__.py": "2a49f182eb446f90c47353ee992a8edc0e8ededf89816e79758f8c1d3a6b1cd9",
+        "archives.sha256": "f2d0b93a35e43e03283537fe071ca17fa4a30b0fac364d251128bcaf2fefecf6",
+        "scripts/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/delivery_signature/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/delivery_signature/verify.py": "ba77e11c893e4a2fbd9409a6688e538fb782360a09aed5eacb2a1804291bcfd4",
+        "scripts/deploy/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/deploy/deployment_config.py": "801a0b58fb92c2d85f08e2d42a59c4d3d180d07e0dc45ef8e89237b10e0c15ab",
+        "scripts/portal_setup/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/portal_setup/driver.py": "55b1071e26cc783f624db27210428c819bcc0dc7bfbf842eb00e7710396518f8",
+        "scripts/portal_setup/host.py": "b9c672a191ebc6bbc2622045ff0dddbb68979229e1f84a88e77133c792b42fa2"
+      }
+    }
+  },
+  "review_decisions_inherited": 0,
+  "schema": "autograde.receipt-scope.v1",
+  "scopes": {
+    "container": 18,
+    "package": 17,
+    "server": 8
+  },
+  "signed": false,
+  "topics": {
+    "extra": 5,
+    "missing": 6,
+    "source": 24,
+    "version": 8
+  },
+  "unique_packages": 96,
+  "update": {
+    "cases": [
+      "component-0001",
+      "component-0006",
+      "component-0007",
+      "component-0008",
+      "component-0010",
+      "component-0012",
+      "component-0198",
+      "component-0261"
+    ],
+    "delta": {
+      "added": [],
+      "changed": [
+        "README.md",
+        "SHA256SUMS",
+        "START.html",
+        "classroom.py",
+        "maintain.py",
+        "scripts/deploy/upgrade_backup.py",
+        "scripts/deploy/upgrade_release.py",
+        "scripts/deploy/upgrade_web.py",
+        "server/google.tar.gz",
+        "server/standard.tar.gz"
+      ],
+      "removed": []
+    },
+    "members": {
+      "README.md": "f59e8d55f3444cfeccf0036460294acb5a91e72f94aae84894543dd6e41e4b06",
+      "SHA256SUMS": "cbd0d5c0e24634ea486c0c96f44012af8f17a94f81ed0432e9716cabfb6776fe",
+      "START.html": "cd7c98fb8a92f5ac680fb92016642d32e20a1733388480937e1e270f0b31b96f",
+      "classroom.py": "f09de7e4004d1fa306a8b13a2355e1d6816f2e7ec35657cc79f7dfc8f6df40f4",
+      "maintain.py": "28d14c5f4b3b0ba3ab1553e6ded835c889d8f8e3e392b9ab7cb5fa7343080ae0",
+      "scripts/deploy/upgrade_backup.py": "eed4e7295965bbbbf1eda475c34a3744a0c7c01041b68da5b70b2152dbbaf2c7",
+      "scripts/deploy/upgrade_compatibility.py": "f4b1298ec568fc084ca83e695bd240cfa6ead55a241f522762d9200b46e13938",
+      "scripts/deploy/upgrade_release.py": "2982077dca7223b041a8948021a434efcf0943a18e3ccd68126e96302ca4479e",
+      "scripts/deploy/upgrade_tree.py": "fbfade14b6e9f3f66e7f693a5c6312cb2984bfe18c6f7f871d96d00e1294eec0",
+      "scripts/deploy/upgrade_web.py": "e4b485bb196347f3c51b565cba783ff3af911cf17853a15f343841bbb12c29f7",
+      "server/google.tar.gz": "11e4937313d23b19ada9677b3142452a08a036ad5427dd6cd59df413f9e53dcb",
+      "server/standard.tar.gz": "99161842715997c323541643481bd20b2c91b84de30e67858b662f74ef2ca11c"
+    },
+    "server_changes": {
+      "google": {
+        "other": {
+          "added": [],
+          "changed": [
+            "source/docs/operations/asgi-portal.md",
+            "source/web/src/features/student/PythonSubmission.tsx",
+            "source/web/src/features/student/StudentPortal.tsx",
+            "source/web/tests/student-continuity.test.ts"
+          ],
+          "removed": []
+        },
+        "unchanged": {
+          "source/release/Autograde-Python-Lab.zip": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+          "source/release/server-requirements.txt": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+          "source/scripts/deploy/web_vendor/provenance.json": "0324ca5c4e4fd362a1d60db7d6003fcaedbfc439709813822a5d1a3229a55013",
+          "source/scripts/deploy/web_vendor/semver/LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+          "source/scripts/deploy/web_vendor/semver/index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+          "source/scripts/deploy/web_vendor/semver/package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf",
+          "source/uv.lock": "97c916449cb3af8b2a2fc52040917196273a63122f385d24d4d3336d75482e53",
+          "source/web/package-lock.json": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+          "source/web/package.json": "3c4b984eadc04ccb20a2fb3ddcfdcc0d1449a1744d70680f2401d0217323a9fc"
+        },
+        "wheel": {
+          "added": [],
+          "changed": [
+            "autograde/asgi_server.py",
+            "autograde/operations.py",
+            "autograde/operations_live_browser.py",
+            "autograde/operations_live_view.py",
+            "autograde/platform_http.py",
+            "school_autograde-0.1.0.dist-info/RECORD"
+          ],
+          "removed": []
+        }
+      },
+      "standard": {
+        "other": {
+          "added": [],
+          "changed": [
+            "source/docs/operations/asgi-portal.md",
+            "source/web/src/features/student/PythonSubmission.tsx",
+            "source/web/src/features/student/StudentPortal.tsx",
+            "source/web/tests/student-continuity.test.ts"
+          ],
+          "removed": []
+        },
+        "unchanged": {
+          "source/release/Autograde-Python-Lab.zip": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+          "source/release/server-requirements.txt": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+          "source/scripts/deploy/web_vendor/provenance.json": "0324ca5c4e4fd362a1d60db7d6003fcaedbfc439709813822a5d1a3229a55013",
+          "source/scripts/deploy/web_vendor/semver/LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+          "source/scripts/deploy/web_vendor/semver/index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+          "source/scripts/deploy/web_vendor/semver/package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf",
+          "source/uv.lock": "97c916449cb3af8b2a2fc52040917196273a63122f385d24d4d3336d75482e53",
+          "source/web/package-lock.json": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+          "source/web/package.json": "3c4b984eadc04ccb20a2fb3ddcfdcc0d1449a1744d70680f2401d0217323a9fc"
+        },
+        "wheel": {
+          "added": [],
+          "changed": [
+            "autograde/asgi_server.py",
+            "autograde/operations.py",
+            "autograde/operations_live_browser.py",
+            "autograde/operations_live_view.py",
+            "autograde/platform_http.py",
+            "school_autograde-0.1.0.dist-info/RECORD"
+          ],
+          "removed": []
+        }
+      }
+    }
+  }
+}

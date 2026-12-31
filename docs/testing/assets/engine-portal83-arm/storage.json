@@ -1,0 +1,20 @@
+{
+  "note": "Logical sizes of deleted temporary files after verification. Includes one disposable portal VM and the isolated 78-test run (36 new checks and 42 reruns). Does not measure changes in free disk space.",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 17586213839,
+  "trials": {
+    "run1": {
+      "operator_sha256": "89c9d55fd72bb43017c3a278aa3bab45941cc315010fd3ba26f4878dd86f2540",
+      "scratch_removed": true,
+      "summary_sha256": "3b63748b63d86c04448206efcdb234c7200a96555665248068534cb5f56f878a",
+      "temporary_file_bytes": 17586051931
+    },
+    "tests1": {
+      "scratch_removed": true,
+      "summary_sha256": "4c5bae9c162d721d4834d74261de9aa0589167dbda4e6b0cec25d4fd6244a901",
+      "temporary_file_bytes": 161908,
+      "tests": 78
+    }
+  }
+}

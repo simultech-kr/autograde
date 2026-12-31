@@ -7,6 +7,7 @@ import runpy
 import stat
 import subprocess
 import sys
+import tarfile
 from types import SimpleNamespace
 import zipfile
 
@@ -43,14 +44,15 @@ def test_offline_runner_is_reproducible_and_runs_outside_the_checkout(fixture):
     assert first.read_bytes() == second.read_bytes()
     assert receipt["archive"] == str(first)
     assert receipt["sha256"] == hashlib.sha256(first.read_bytes()).hexdigest()
-    assert receipt["files"] == 12
     assert subprocess.check_output([sys.executable, "-IB", first], cwd=root.parent).strip() == builder.LAUNCHER.encode()
     with zipfile.ZipFile(first) as archive:
         names = {"__main__.py", "qa-requirements.txt", "scripts/demo_python_class.py"}
         names.update(f"tests/isolated/{name}.py" for name in (
             "conftest", "test_python_institution_install", "classroom_https", "recovered_python_class",
-            "test_python_https_classroom", "python_class_load", "institution_handover",
-            "institution_capacity", "institution_capacity_export"))
+            "test_python_https_classroom", "python_class_load", "institution_handover", "institution_case_review",
+            "institution_capacity", "institution_capacity_export", "institution_web_capacity",
+            "test_institution_semester_upgrade", "python_web_classroom"))
+        assert receipt["files"] == len(names)
         assert archive.namelist() == sorted(names)
         for entry in archive.infolist():
             assert stat.S_ISREG(entry.external_attr >> 16)
@@ -64,6 +66,42 @@ def test_offline_runner_is_reproducible_and_runs_outside_the_checkout(fixture):
         pins = [f"{p['name']}=={p['version']} --hash={p['wheels'][0]['hash']}"
                 for p in packages if p["name"] in names]
         assert len(pins) == 5 and requirements.decode().splitlines() == sorted(pins)
+
+
+@pytest.mark.skipif(os.name != "posix" or sys.version_info[:2] != (3, 12),
+                    reason="The institution runner targets POSIX Python 3.12")
+def test_real_runner_loads_classroom_and_handover_without_checkout_helpers(tmp_path):
+    """Exercise the same extraction layout as the installation QA virtual environment."""
+    stage = tmp_path.resolve()
+    runner = stage / "check-python-institution.pyz"
+    builder.build(runner)
+    qa = runpy.run_path(str(runner))
+    kit = stage / "kit.tar.gz"
+    with tarfile.open(kit, "w:gz") as archive:
+        for script in sorted((ROOT / "scripts/deploy").glob("*.py")):
+            archive.add(script, f"{qa['ROOT']}/source/scripts/deploy/{script.name}")
+    source = qa["unpack"](kit, runner, stage)
+    # Only the server package is provided by the host. Run in isolated mode
+    # so a missing classroom helper cannot be found via PYTHONPATH or cwd.
+    subprocess.run([sys.executable, "-IB", "-c", """
+import runpy
+import sys
+from pathlib import Path
+
+sys.path[:0] = [str(Path("tests/isolated").resolve()), sys.argv[1]]
+from institution_handover import run_trial
+from institution_web_capacity import exercise_web_capacity
+from python_web_classroom import rehearse
+from test_institution_semester_upgrade import test_semester_schedule_round_trip
+from recovered_python_class import TrialClass, read_handover, write_handover
+
+demo = runpy.run_path("scripts/demo_python_class.py")
+assert callable(demo["seed_members"])
+sample = TrialClass("owner", "seed", 1, "password", "course", "assignment", "s1", "x", "s2", "y")
+path = Path("synthetic.json")
+write_handover(sample, path)
+assert read_handover(path) == sample and not path.exists()
+""", str(ROOT / "src")], cwd=source, check=True, timeout=30)
 
 
 @pytest.mark.parametrize("member", [builder.LAUNCHER, "uv.lock", "scripts/demo_python_class.py",
@@ -128,3 +166,15 @@ def test_missing_or_ambiguous_wheel_pins_stop_the_build(fixture, damage):
     with pytest.raises(ValueError, match="pytest"):
         builder.build(output, root=fixture)
     assert not output.exists()
+
+
+def test_issued_qa3_preserves_approved_install_check_and_never_masks_unknown_edits():
+    path = "tests/isolated/test_python_institution_install.py"
+    live = (ROOT / path).read_bytes()
+    assert b"with _running_installation(run, source):" in live
+    issued = builder.issued_files(ROOT)
+    assert hashlib.sha256(builder._archive(issued)).hexdigest() == builder._REVIEWED
+    assert b"_running_installation" not in issued[path]
+    assert builder._issued_install_test(issued[path]) == issued[path]
+    unreviewed = live + b"\n# unreviewed\n"
+    assert builder._issued_install_test(unreviewed) == unreviewed

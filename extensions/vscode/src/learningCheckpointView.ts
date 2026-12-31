@@ -31,7 +31,7 @@ export class LearningCheckpointView {
     this.statusBar.command = SAVE_LEARNING_CHECKPOINT_COMMAND;
     this.autosaver = new LearningCheckpointAutosaver({
       currentScope: () => this.scope(),
-      capture: async (scope, saveDirty, current) => {
+      capture: async (scope, saveDirty, current, beforeArchive) => {
         if (saveDirty && this.options.isBusy()) return undefined;
         const capture = async () => {
           if (!current()) return undefined;
@@ -49,6 +49,7 @@ export class LearningCheckpointView {
             if (!current() || !await saveAssignmentDocuments(scope.rootPath, () => vscode.workspace.textDocuments, async () => true, current, scope)) return undefined;
           }
           await this.validateRoot(scope); if (!current()) return undefined;
+          beforeArchive();
           const bundle = await createSubmissionBundle(scope.rootPath);
           await this.validateRoot(scope);
           if (saveDirty && vscode.workspace.textDocuments.some(document => document.isDirty && document.uri.scheme === scope.scheme
@@ -65,7 +66,8 @@ export class LearningCheckpointView {
         if (status.state === "inactive") this.statusBar.hide();
         else {
           const icon = status.state === "saved" ? "cloud" : status.state === "saving" ? "sync~spin" : ["failed", "unavailable", "retrying"].includes(status.state) ? "warning" : "clock";
-          this.statusBar.text = `$(${icon}) 작업 서버 저장${status.state === "saved" ? " 확인" : status.state === "saving" ? " 중" : status.state === "waiting" ? " 대기" : " 확인 필요"}`;
+          this.statusBar.text = status.state === "restored" ? "$(check) 서버 복원본과 일치" :
+            `$(${icon}) 작업 서버 저장${status.state === "saved" ? " 확인" : status.state === "saving" ? " 중" : status.state === "waiting" ? " 대기" : " 확인 필요"}`;
           this.statusBar.tooltip = `${learningCheckpointLabel(status)}\n현재 연결 과제의 변경 코드를 30초마다 저장합니다. 공식 제출·채점은 별도입니다. 클릭하면 지금 저장합니다.`;
           this.statusBar.show();
         }
@@ -104,10 +106,14 @@ export class LearningCheckpointView {
       await this.validateRoot(scope); if (!current()) return;
       const versions = await this.client.getLearningCheckpoints(scope, controller.signal); if (!current() || !versions.length) return;
       const latest = versions.reduce((first, item) => item.version > first.version ? item : first);
+      // A toast can be queued behind the lab, activity and download notices.
+      // The claim form awaits this choice, so it must stay visible until resolved.
+      const restore: vscode.MessageItem = {title: "서버 작업 저장본 복원"};
       const choice = await vscode.window.showInformationMessage(
-        `이 과제의 이전 서버 작업 저장본 ${versions.length}개가 있습니다. 최근 저장: ${new Date(latest.created_at).toLocaleString()} · v${latest.version}. 새 폴더로 복원하면 현재 템플릿과 작업은 그대로 보존됩니다.`,
-        "서버 작업 저장본 복원", "현재 폴더 계속 사용");
-      if (!current() || choice !== "서버 작업 저장본 복원") return;
+        `이전 서버 작업 저장본 ${versions.length}개가 있습니다. 이어서 실습할까요?`,
+        {modal: true, detail: `최근 저장  v${latest.version} · ${new Date(latest.created_at).toLocaleString()}\n저장본을 선택하면 새 폴더로 열립니다. 방금 받은 파일은 그대로 남습니다. 나중에 학습 홈에서도 복원할 수 있습니다.`},
+        restore, {title: "현재 폴더 계속 사용", isCloseAffordance: true});
+      if (!current() || choice?.title !== restore.title) return;
       // Release the discovery flight before the command re-enters offerRecovery.
       if (this.recoveryFlight === flight) this.recoveryFlight = undefined;
       if (this.options.restoreOffered) await this.options.restoreOffered(scope);
@@ -144,6 +150,7 @@ export class LearningCheckpointView {
   exitEvidence(): string {
     this.autosaver.reconcile();
     const status = this.autosaver.getStatus();
+    if (status.state === "restored") return learningCheckpointLabel(status);
     return `${learningCheckpointLabel(status)}. ${status.state === "saved" ? "이 응답 이후 새로 편집한 내용은 다시 저장해야 합니다." : "표시된 이전 저장본에 현재 변경이 포함되었다고 보장하지 않습니다."}`;
   }
   /** Capture this assignment now; never choose the newest history item from another upload. */

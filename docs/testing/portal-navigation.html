@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autograde · 포털 화면 비교</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#f3f6fa; color:#15233c; font:15px/1.55 system-ui,sans-serif; word-break:keep-all }
+main { width:min(1220px,92%); margin:auto; padding:24px 0 }
+header,nav,div { display:flex; flex-wrap:wrap; align-items:center; gap:6px }
+header { justify-content:space-between; gap:12px; padding-bottom:16px }
+h1 { margin:0; font-size:clamp(20px,2.5vw,26px); letter-spacing:-.04em }
+nav { border-top:1px solid #cbd5e3; padding-top:15px }
+button { background:white; border:1px solid #c5d0e2; border-radius:6px; font:inherit; font-weight:600; color:#334567; min-height:44px; padding:6px 12px; cursor:pointer }
+button:hover { border-color:#1b50ac }
+button[aria-pressed=true] { color:white; background:#214fa8; border-color:#214fa8 }
+:focus-visible { outline:3px solid #9c4900; outline-offset:3px }
+p { color:#455875; margin:12px 0 }
+figure { margin:0 }
+img { display:block; max-width:100%; margin:auto; outline:1px solid #cbd5e3; background:white }
+figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; padding:10px 0 }
+a { color:#164ba4 }
+#review a { display:inline-flex; align-items:center; min-height:44px }
+@media (prefers-color-scheme:dark) {
+  body { color:#f1f5fc; background:#101b2d }
+  p { color:#c0cede }
+  button { color:#eff4ff; background:#192537; border-color:#586981 }
+  a { color:#accdff }
+  :focus-visible { outline-color:#ffc58a }
+}
+@media (max-width:640px) { header>div, nav { width:100% } button { flex:1 auto; font-size:14px } }
+</style>
+<link rel="stylesheet" href="portal-review.css">
+<body>
+<nav class="review-tabs" aria-label="화면 비교 자료">
+  <strong>Autograde · 화면 검토</strong>
+  <a href="portal-navigation.html" aria-current="page">역할별 화면</a>
+  <a href="portal-section-menu.html">분반 전환</a>
+  <a href="portal-task-return.html">정렬과 복귀</a>
+</nav>
+<main>
+  <header>
+    <h1>역할별 포털 화면</h1>
+    <div role="group" aria-label="사용자" id="roles"></div>
+    <div role="group" aria-label="화면 너비" id="sizes"></div>
+  </header>
+  <nav aria-label="비교할 화면" id="screens"></nav>
+  <p id="review">R10.49.48 교수자 과제 관리 · <a href="#catalog">과제 목록</a> · <a href="#selected">전체 선택 후</a></p>
+  <p id="hint"></p>
+  <figure>
+    <img id="capture" alt="관리자 교과목 관리 화면" src="assets/portal-navigation/admin-1366.png">
+    <figcaption>
+      <strong aria-live="polite" id="name"></strong>
+      <a id="darkCatalog" href="assets/portal-classroom/catalog-320.png" target="_blank" rel="noopener" hidden>320px 다크 모드 보기 ↗</a>
+      <a id="original" href="assets/portal-navigation/admin-1366.png" target="_blank" rel="noopener">원본 크기로 열기 ↗</a>
+    </figcaption>
+  </figure>
+  <p>로컬 Chrome에서 시험용 데이터로 촬영했습니다. 관리자와 교수자는 권한이 다릅니다. 같은 역할 안에서 화면을 바꿔 메뉴 위치를 비교하세요.</p>
+</main>
+<script>
+const roles = {
+  '관리자': {hint:'상단의 교과목·분반 관리에서 분반을 열어도 공통 메뉴와 수업 선택 위치가 유지됩니다. 운영 메뉴는 사용 설정을 켠 예시입니다.', pages:{admin:'교과목 관리',sections:'분반 관리'}},
+  '교수자': {hint:'담당 수업에서 과제 관리를 누르면 대상 수업을 선택할 수 있습니다. 수업을 열면 왼쪽 메뉴의 순서와 위치는 그대로 두고 현재 업무를 강조합니다.',
+    pages:{home:'담당 수업',chooser:'수업 선택',catalog:'과제 목록',selected:'전체 선택 후',assignments:'이전 과제 관리 화면',results:'제출·채점 현황',classroom:'실습 교실',course:'수업 개요'}},
+  '학생': {hint:'상단은 계정과 수강 관련 메뉴입니다. 수업 제목 아래에 있는 세 탭으로 과제와 자료, 점수를 오갈 수 있습니다.', pages:{'student-practice':'실습 과제','student-materials':'학습 자료','student-scores':'내 점수'}}
+};
+const catalogHints = {
+  catalog:'R10.49.48에서 선택 상자와 과제 제목이 같은 줄에 놓이는지 확인하세요. 모바일에서는 과제 검색·필터가 접혀 있습니다.',
+  selected:'R10.49.48에서 과제 7개를 모두 선택하고 목록 끝까지 내린 화면입니다. 상단에 선택 개수와 일괄 작업 버튼이 보이고 마지막 과제가 가려지지 않는지 확인하세요.'
+};
+const el = id => document.getElementById(id);
+let role, width = window.innerWidth <= 640 ? '375' : '1366';
+function choices(id, entries, change) {
+  el(id).replaceChildren(...Object.entries(entries).map(([key, text]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.value = key;
+    button.textContent = text;
+    button.onclick = () => change(key);
+    return button;
+  }));
+}
+function render() {
+  const key = location.hash.slice(1);
+  const owner = Object.keys(roles).find(name => Object.hasOwn(roles[name].pages, key));
+  const page = owner ? key : 'admin';
+  const nextRole = owner || '관리자';
+  if (role !== nextRole) {
+    role = nextRole;
+    choices('screens', roles[role].pages, key => { location.hash = key; });
+  }
+  for (const [id, key] of Object.entries({roles:role, sizes:width, screens:page})) {
+    for (const btn of el(id).children) btn.setAttribute('aria-pressed', String(btn.value === key));
+  }
+  el('darkCatalog').hidden = page !== 'catalog';
+  el('hint').textContent = catalogHints[page] || roles[role].hint;
+  el('name').textContent = [role, roles[role].pages[page], width+'px'].join(' · ');
+  el('capture').alt = el('name').textContent;
+  const folder = catalogHints[page] ? 'portal-classroom' : 'portal-navigation';
+  el('capture').src = el('original').href = 'assets/'+folder+'/'+page+'-'+width+'.png';
+}
+choices('roles', Object.fromEntries(Object.keys(roles).map(key=>[key,key])), key => {
+  if (key !== role) location.hash = Object.keys(roles[key].pages)[0];
+});
+choices('sizes', {'1366':'데스크톱', '375':'모바일'}, key => { width = key; render(); });
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>

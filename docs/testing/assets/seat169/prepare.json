@@ -1,0 +1,18 @@
+{
+  "editions": {
+    "google": {
+      "existing_refused": true,
+      "guide_sha256": "7c72761d3182ef89faf7f2767d580dd1e5c001ae75daffd3024294ce2e3dc044",
+      "scratch_removed": true,
+      "zip_sha256": "d87a9f37f5ce44328570727a538603e289649bda4842a00ca03f01545fd742b4"
+    },
+    "standard": {
+      "existing_refused": true,
+      "guide_sha256": "6f2a9b9e59a0e31c767a91f32d01be31e2aa92e831b7f38f74eb8d44ed95dea8",
+      "scratch_removed": true,
+      "zip_sha256": "9560786e6dedd3cb54ee69d531b44bcbe7fda1194a294f9681a7687bd05e9d74"
+    }
+  },
+  "passed": true,
+  "production_approved": false
+}

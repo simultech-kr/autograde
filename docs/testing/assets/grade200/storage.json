@@ -1,0 +1,34 @@
+{
+  "changed_manifests": 0,
+  "copies": [
+    {
+      "bytes": 623495277,
+      "checked_entries": 12,
+      "copy": "institution-r8.6/verified/0.5.34/Autograde IDE.app.zip",
+      "manifest_sha256": "ed0f607a3d3199a89819698bb19cded73c4844e2a4a8e9c14e2c68c451610831",
+      "receipt": ".retired-trial-R8.6.json",
+      "release": "R8.6",
+      "retained_original": true,
+      "roundtrip": true,
+      "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+      "source": "0.5.34/Autograde IDE.app.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 623495277,
+      "checked_entries": 13,
+      "copy": "institution-r8.9/verified/0.5.34/Autograde IDE.app.zip",
+      "manifest_sha256": "da097b955f832748db025063853c3997fd9b238673eecb260baae0d7e0d2e716",
+      "receipt": ".retired-trial-R8.9.json",
+      "release": "R8.9",
+      "retained_original": true,
+      "roundtrip": true,
+      "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+      "source": "0.5.34/Autograde IDE.app.zip",
+      "status": "removed"
+    }
+  ],
+  "logical_bytes": 1246990554,
+  "passed": true,
+  "release_assets_removed": false
+}

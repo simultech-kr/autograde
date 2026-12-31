@@ -1,0 +1,33 @@
+{
+  "architecture": "amd64",
+  "diagnosis": "unclassified",
+  "edition": "google",
+  "emulated": true,
+  "error": "RuntimeError",
+  "failed_command": "install",
+  "guest_free_mib": 13741,
+  "host_trial_result": 1,
+  "input_sha256": "6b59e3c1e624067b48744f7556848e825a7d038648f8b356c505fa32e4a1dc7c",
+  "inputs": {
+    "check_progress_upgrade.py": "1ec4e6ad95cf7c56a792b079f729b2b3bdfd72ba31478903a7c05b98e6b25116",
+    "checker.pyz": "136a60cd5c5bde4b1d9d2a100276ca62b9d6d3070709e4791d94718627dae409",
+    "connection_release.py": "fb3154b93db3bbb13d04afe40a9ce7c0ea4850124a9f0243e0c0f54413885cf9",
+    "connection_update_ide.py": "f0a50fab5b09f5099564e131f1477e8abd7c2c904984aba14b441485493ba28a",
+    "installed_google_connection.py": "9c8c4ac0362c5f735fce180dce69b1aebee4f41a4f95fc1fe0c9ef4bb202ea95",
+    "new.zip": "d87a9f37f5ce44328570727a538603e289649bda4842a00ca03f01545fd742b4",
+    "old.zip": "fa9a29a4d92930e669e4575512c71324fa478eded845fc9a4ab471ae5c5b10a2",
+    "progress_release.py": "912888a5e3b779c59210d60689a0944ff22a951e13277282dda212d71f7ae412",
+    "seat_lesson.py": "8bb0f9fe598356b7b05c7933599a2e9bea861473824ed3b3ae06f528a02f993e",
+    "seat_publications.py": "1ad6380aa12daef8307792eb473de1ab9c8a5a23ced3250b47398a7f06a30f7a",
+    "seat_transfer_records.py": "50e6615fce068b0f2d60ebbb85c06236ca9f641511a6b49423898e2209ec3b99",
+    "seat_update_guest.py": "c7ac9b262f62044af15a5104cb6dcce688d5484e3ceec600a00a0d55d6b64100",
+    "update.pyz": "b8c7c8bd83d185aafa778936f33f05877a4ebc94eb19d4ed370c84b26f455638"
+  },
+  "passed": false,
+  "production_approved": false,
+  "service_checks_unknown": true,
+  "stage": "previous_release",
+  "synthetic": true,
+  "temporary_file_bytes": 238638603,
+  "transcript_sha256": "880401fb423355dbf50bb815c96dcd16e1bdbf6e14fff39c76c74e80b5722260"
+}

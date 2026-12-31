@@ -6,6 +6,7 @@ import re
 from .platform_auth import InvalidSignedValue
 from .platform_service import PlatformAPIError, PlatformFileResponse, PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound
+from .student_portal import course_recovery_page
 from .student_portal_view import deadline
 
 
@@ -45,7 +46,7 @@ def _listing(portal, course, session):
              f'<form method="post" action="{base}/logout">'
              f'<input type="hidden" name="csrf" value="{escape(session.csrf, quote=True)}">'
              '<button class="secondary">로그아웃</button></form>')
-    return portal._page('시험지 받기', body, navigation=portal._student_nav(course, 'exam-papers'))
+    return portal._page('시험지 받기', body, wide=True, navigation=portal._student_nav(course, 'exam-papers', session))
 
 
 def request(portal, method, path, form, cookies, origin):
@@ -61,6 +62,7 @@ def request(portal, method, path, form, cookies, origin):
         return portal._page('요청 방식 확인', '<p>시험지 목록의 버튼을 사용하세요.</p>', status=405)
     if method == 'POST' and origin != portal.web_url:
         return portal._page('접속 주소 확인', '<p>학교에서 안내한 웹 주소에서 다시 시도하세요.</p>', status=403)
+    verified_download = None
     try:
         if method == 'POST' and action == 'login' and not download:
             raw, session = portal._login_session(course, form, cookies, destination='exam-papers')
@@ -73,22 +75,28 @@ def request(portal, method, path, form, cookies, origin):
             except PlatformAPIError:
                 message = '인증이 만료되었습니다. 다시 로그인하세요.' if method == 'POST' else ''
                 return portal._entry(course, message, 403 if method == 'POST' else 200, destination='exam-papers')
-            if method == 'GET' and action in {None, 'login'}:
-                return _listing(portal, course, session)
-            if method == 'POST' and (download or action == 'logout'):
-                supplied = form.get('csrf')
-                if (set(form) != {'csrf'} or not isinstance(supplied, str)
-                        or not hmac.compare_digest(session.csrf.encode(), supplied.encode())):
-                    raise PlatformAPIError(403, 'invalid_csrf', '시험지 목록을 새로 열고 다시 시도하세요.')
-                if action == 'logout' and not download:
-                    return portal.members.request('POST', '/student/logout', form, cookies, origin)
-                if download and action.startswith('ep_'):
-                    artifact = portal.exam_papers.download(course, action, session.credential.student_id)
-                    return PlatformFileResponse(200, artifact, 'application/pdf', {
-                        'Content-Disposition': f'attachment; filename="{action}.pdf"'})
+        if method == 'GET' and action in {None, 'login'}:
+            response = _listing(portal, course, session)
+            portal._confirm_student_session(course, cookies, key, session)
+            return response
+        if method == 'POST' and (download or action == 'logout'):
+            supplied = form.get('csrf')
+            if (set(form) != {'csrf'} or not isinstance(supplied, str)
+                    or not hmac.compare_digest(session.csrf.encode(), supplied.encode())):
+                raise PlatformAPIError(403, 'invalid_csrf', '시험지 목록을 새로 열고 다시 시도하세요.')
+            if action == 'logout' and not download:
+                return portal.members.request('POST', '/student/logout', form, cookies, origin)
+            if download and action.startswith('ep_'):
+                verified_download = key, session
+                artifact = portal.exam_papers.download(course, action, session.credential.student_id)
+                portal._confirm_student_session(course, cookies, key, session)
+                return PlatformFileResponse(200, artifact, 'application/pdf', {
+                    'Content-Disposition': f'attachment; filename="{action}.pdf"'})
         return portal._page('페이지 없음', '<p>시험지 목록으로 돌아가세요.</p>', status=404)
     except (ValueError, InvalidSignedValue, PlatformAPIError) as exc:
         if action == 'login':
+            if isinstance(exc, PlatformAPIError) and exc.code == 'student_login_wait':
+                return portal._login_wait(course, exc, destination='exam-papers')
             status = exc.status if isinstance(exc, PlatformAPIError) else 403
             message = '서버가 잠시 바쁩니다. 잠시 후 다시 시도하세요.' if status == 503 else '학번·개인 비밀번호와 접속 주소를 확인하고 다시 로그인하세요.'
             return portal._entry(course, message, status, destination='exam-papers')
@@ -100,5 +108,8 @@ def request(portal, method, path, form, cookies, origin):
         status, message = 403, '시험지 배포가 중지되었거나 접근할 수 없습니다. 배포 기간과 수강 상태를 확인하세요.'
     except PlatformConflict:
         status, message = 409, '시험지 파일의 준비 상태를 확인할 수 없습니다. 교수자에게 문의한 뒤 다시 시도하세요.'
-    return portal._page('시험지 다운로드 확인', f'<p role="alert">{escape(message)}</p>'
-                        f'<p><a href="/courses/{course}/exam-papers">시험지 목록으로 돌아가기</a></p>', status=status)
+    if verified_download:
+        return course_recovery_page(portal, course, cookies, *verified_download,
+            section='exam-papers', status=status, title='시험지 다운로드 확인', message=message,
+            retry=f'/courses/{course}/exam-papers', label='시험지 목록으로 돌아가기')
+    return portal._page('시험지 다운로드 확인', f'<p role="alert">{escape(message)}</p>', status=status)

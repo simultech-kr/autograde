@@ -1,0 +1,16 @@
+{
+  "estimated_vm_work_kib": {
+    "after": 192,
+    "before": 9835116
+  },
+  "held_previous_trials_excluded": true,
+  "logical_bytes": {
+    "layouts": 110905,
+    "regression": 94059505,
+    "replaced_unit_attempt": 84480868,
+    "ubuntu": 17434236396,
+    "verified_zips": 1187377193
+  },
+  "originals_verified": true,
+  "total_run_bytes": 18800264867
+}

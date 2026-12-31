@@ -1,0 +1,21 @@
+{
+  "build_files": 19,
+  "bundle_sha256": "b56f96538b59888902c3ca2001b0e135d261eb7b0b090f8d737225539f3fcba5",
+  "bytes": 2618659,
+  "checked": [
+    "src/autograde/google_auth_web.py",
+    "src/autograde/google_classroom_plugin.py",
+    "src/autograde/google_login_plugin.py",
+    "src/autograde/google_classroom_web.py",
+    "src/autograde/instructor_sessions.py",
+    "src/autograde/instructor_account_web.py",
+    "src/autograde/instructor_web.py",
+    "docs/operations/google-classroom.md"
+  ],
+  "inputs_sha256": "95856d59f59b61140ed71174967a259d618c63d7599534ff247ed288144ff0b1",
+  "installation_files": 482,
+  "production_approved": false,
+  "source_commit": "6927bcf50145497f8bf3361589fae29e3a448e67",
+  "synthetic_snapshot": true,
+  "temporary_removed": true
+}

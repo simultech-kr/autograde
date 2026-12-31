@@ -1,0 +1,65 @@
+{
+  "chrome": "159.0.8154.113",
+  "offline": true,
+  "trials": [
+    {
+      "width": 1280,
+      "scheme": "light",
+      "extracted": false
+    },
+    {
+      "width": 1280,
+      "scheme": "dark",
+      "extracted": true
+    },
+    {
+      "width": 860,
+      "scheme": "light",
+      "extracted": false
+    },
+    {
+      "width": 860,
+      "scheme": "dark",
+      "extracted": true
+    },
+    {
+      "width": 768,
+      "scheme": "light",
+      "extracted": false
+    },
+    {
+      "width": 768,
+      "scheme": "dark",
+      "extracted": true
+    },
+    {
+      "width": 375,
+      "scheme": "light",
+      "extracted": false
+    },
+    {
+      "width": 375,
+      "scheme": "dark",
+      "extracted": true
+    },
+    {
+      "width": 320,
+      "scheme": "light",
+      "extracted": false
+    },
+    {
+      "width": 320,
+      "scheme": "dark",
+      "extracted": true
+    }
+  ],
+  "cases": 50,
+  "formats": [
+    "json",
+    "csv"
+  ],
+  "invalid_imports_per_trial": 6,
+  "network_requests": 0,
+  "production_approved": false,
+  "archive_sha256": "aa2241ce64cdf943c57fcc96aab3919ba85c41ecbe2a9e3dc5c1303128ed6b99"
+}

@@ -1,0 +1,21 @@
+{
+  "external_requests": 0,
+  "handouts": 4,
+  "passed": true,
+  "production_approved": false,
+  "release": "ac34029ae9c2",
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    560,
+    561,
+    780,
+    781,
+    1280
+  ]
+}

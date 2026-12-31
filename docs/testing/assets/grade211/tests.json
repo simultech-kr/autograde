@@ -1,0 +1,25 @@
+{
+  "modules": [
+    "deadlines_delivery",
+    "deadlines_inspect",
+    "deadlines_desk",
+    "deadlines_site",
+    "deadlines_ubuntu",
+    "history_ubuntu",
+    "history_site",
+    "gradebook_site",
+    "deadlines_update",
+    "deadlines_recovery",
+    "deadlines_guide",
+    "deadlines_release",
+    "deadline_lifecycle",
+    "portal_student_deadlines",
+    "upgrade_schema",
+    "operations_history_update"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 372
+}

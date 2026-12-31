@@ -1,0 +1,148 @@
+{
+  "fontkit_later_license": {
+    "ahead_by": 70,
+    "behind_by": 0,
+    "comment": "https://github.com/foliojs/fontkit/pull/300#issuecomment-7012715374",
+    "compare": "https://api.github.com/repos/foliojs/fontkit/compare/bd386c393cbe7e247c382e2afb1bf25b39f4549b...d65a577ea30bfce9ce84dc8045860b2abbc1968b?per_page=1",
+    "notice_added": true,
+    "release_specific_notice": false,
+    "sha256": "cf22b8198f0886a8d4626121579114f23141070e1fceab02ab3c1c361e163440",
+    "url": "https://raw.githubusercontent.com/foliojs/fontkit/d65a577ea30bfce9ce84dc8045860b2abbc1968b/LICENSE"
+  },
+  "input_sha256": "0fc49e10a86078c12fb1f60e2e951313beed06470bb37f2217d4041d47362502",
+  "institution_archives": {
+    "google": {
+      "archive_sha256": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+      "integrity": "sha512-QZJiYhaZLJMo2KpkQGQIwvmd79WVsAWeYIU554a8d7zArS3si/IRy3lBNV/rtYhE70oLwdLYhPAXLPx8HwcwtA==",
+      "package_lock_sha256": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+      "resolved": "https://registry.npmjs.org/next/-/next-16.4.6.tgz",
+      "version": "16.4.6"
+    },
+    "standard": {
+      "archive_sha256": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b",
+      "integrity": "sha512-QZJiYhaZLJMo2KpkQGQIwvmd79WVsAWeYIU554a8d7zArS3si/IRy3lBNV/rtYhE70oLwdLYhPAXLPx8HwcwtA==",
+      "package_lock_sha256": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+      "resolved": "https://registry.npmjs.org/next/-/next-16.4.6.tgz",
+      "version": "16.4.6"
+    }
+  },
+  "mac_files": {
+    "dist/constants.js": "a64d39c2c4e613f85a93aea2ff432725b4e4a59ea8db174f22c92949c9d916e7",
+    "dist/fontkit/index.js": "46d99b59b83287d148de5655cbaab3408e46d05a8b636db5f5fc65cd1c0caf4f",
+    "dist/format-available-values.js": "ab147db398ebd4e65cff8bf0272c5ba3209abef3bd5fc6fab794d6f4971f261a",
+    "dist/google/fetch-css-from-google-fonts.js": "7b279a573e0d7830c009de535e9289a8040fd37f22282b78373815a7b4eed95d",
+    "dist/google/fetch-font-file.js": "c9476e7ff5b1baf16b07262c1891e8c22da205638ac65ab552ee978d7b925539",
+    "dist/google/fetch-resource.js": "2aa946c7d175d3cffd5acb1beec308efdfc1cdf701605a4e782d88dcc7dabddf",
+    "dist/google/find-font-files-in-css.js": "42c1fd2f37ffde6cdcc4ab5484c1075c2e32ec4ad67a420c298f60f81a7279a7",
+    "dist/google/font-data.json": "38b02f8710e2541230b3810608a8a21de5813ee0c2ade7c5b6bc31fa4294e279",
+    "dist/google/get-fallback-font-override-metrics.js": "70dd4b48f502c8447e948f7903d15e1ed78c8c6cab931f7010d32a181c53bc74",
+    "dist/google/get-font-axes.js": "1b93cbd36a32f87080436151c51675d3a723ff1d3631a01c4c5fefc28fdd2188",
+    "dist/google/get-google-fonts-url.js": "256637af1238a792fa8ad55c4dd8d38e4ec895ce94946dac2250c97be0ea3008",
+    "dist/google/get-proxy-agent.js": "bcda6974f34469ed2614afc68a455b70e5ebe707ac5c9b65e9ae60b5e1ea3e38",
+    "dist/google/google-fonts-metadata.js": "b5c19cb9a2b12f0644bbe36107ff8dbfd1a73946465a6b1ed00d2a333e8a9c3c",
+    "dist/google/index.js": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230",
+    "dist/google/loader.js": "4543a03ce3505386ad1e2b3cbee93d7adb58f6420acff09af940d0733820e6f9",
+    "dist/google/retry.js": "c26beb7606ec68afbc6fdd97569810f1dfe159c1c11b08d75b3e5a1256d69734",
+    "dist/google/sort-fonts-variant-values.js": "f8cd7012d2961907743507d8722bf8a63d79af2c5756e4ebc6c7f88d13690801",
+    "dist/google/validate-google-font-function-call.js": "016f493cade5f06df1e1317da81882b0624153b2b037e9f73654d9892c8259ce",
+    "dist/local/get-fallback-metrics-from-font-file.js": "e7deb6c8446e2e01a29373d969f008d4bb529aadb13ebfa76a3894949788d4ec",
+    "dist/local/index.js": "c2fb0c5eab10e60a52ae751cba1049cb8f6b4bdf9da51d5d23b7d59a40cb69ac",
+    "dist/local/loader.js": "c913cfca1f96b037a11a4755f9b0dd894decb32751042ea5dcb2880d66d797c9",
+    "dist/local/pick-font-file-for-fallback-generation.js": "087242f8eac720f2f76b1a13526c30e3a75b1961c10424f750ac0fbc8a6fdb44",
+    "dist/local/validate-local-font-function-call.js": "a64d3542878a8fd2d34c43b99a672abfbf1df48d6888d3aa410871bb11b40654",
+    "dist/next-font-error.js": "65f1f637a4ca26c716ca86e096ccd1667897df276b31560a2d7e7f4b597067f9",
+    "dist/types.js": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230",
+    "google/index.js": "4f3176f9f9f3c3a2f13a58630cf78e02db5cece4b0670159af2bef5f20542c6e",
+    "google/loader.js": "1c5bfdd2669415b65f1bf8fd038a401b05db55e29dfa248379bae59a08be899e",
+    "local/index.js": "e1883a4fcd472e4fe815b6593c1f70e30ce6c0133d0d6e031a505e4ab71569ed",
+    "local/loader.js": "bbe53250146ec87f2115f1b448e6573bef4d2b3e19a8048adcd5cce45bfb6cb0",
+    "package.json": "c99740a4da3ab17fdbfed0b601e2e8084a7a9463f62a13e5a7ed106648976586"
+  },
+  "mac_path": "Autograde Python.app/Contents/Resources/Room/Autograde-Institution-Python/source/web/node_modules/next/dist/compiled/@next/font",
+  "next_npm_font_files": 57,
+  "next_npm_package_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+  "original": "1.12.0",
+  "packages": {
+    "@swc/helpers@0.4.14": {
+      "archive_sha256": "86114616bbdc26274bd7c0cab125ddc8f482b41f19a69b23df5d02962a9626c0",
+      "compiled_inputs": {
+        "src/_define_property.mjs": "9b84b3e32dadfd16987a483cc242b479116f1f05108e3f7dab541e0b0656b2c6"
+      },
+      "repository": "https://raw.githubusercontent.com/swc-project/swc/e59ccfc80077e38c28f5862baef4ec2fc33955b3/packages/swc-helpers/",
+      "url": "https://registry.npmjs.org/@swc/helpers/-/helpers-0.4.14.tgz"
+    },
+    "brotli@1.3.3": {
+      "apache_headers": [
+        "dec/bit_reader.js",
+        "dec/context.js",
+        "dec/decode.js",
+        "dec/dictionary-data.js",
+        "dec/dictionary.js",
+        "dec/prefix.js",
+        "dec/transform.js"
+      ],
+      "archive_sha256": "3c7c260f6263df95fee49a9119e9fd21227d628b6c9d99080a75edfd9e2bdb24",
+      "compiled_inputs": {
+        "dec/bit_reader.js": "1c7488ebdbcb2dba8a61965f5458452fe8cac38c06c3db0cc5184408a5aacf77",
+        "dec/context.js": "5cd72c7ce643693ff902cd9c1ada003b45f70b4daec1bfb1a6a4a842efca811e",
+        "dec/decode.js": "f66d1fd1ea9e54c843b7f5f4bc02cf028f28fed69404f279f86869b097dace5e",
+        "dec/dictionary-data.js": "e2a9bd8348d01afc08f49730d08b7f33fc5dbbc198cdea54da49afbeae45da4d",
+        "dec/dictionary.js": "f7bd7462acad204047edc609009dfeb28239f14fe6f06ca42661f1d751382946",
+        "dec/huffman.js": "69cb67902c20896c89ae679d7c71b1f2274b34c51d4b235865396187f6d7e572",
+        "dec/prefix.js": "e65fb2183d6fc1058020ba55939ea08334d39ae33bf4832d952d9acab5db2d8a",
+        "dec/streams.js": "90e23fca221adbfafd4cda38934920648781f4bb65d993fd6187fb7b270513ea",
+        "dec/transform.js": "56c0ebea0ce70b4d7afa7225eca2e5c9e0046dbdc9a4d6b568c5d5f4b47f170b",
+        "decompress.js": "a8aa73fda6d64d69ddc097d75b309322c190d1c733a2d4321c053b79c4a9cc9b"
+      },
+      "issue": "https://github.com/foliojs/brotli.js/issues/58",
+      "match_count": 10,
+      "repository": "https://raw.githubusercontent.com/devongovett/brotli.js/e36051345f6d27a56e5f39ea70d2f789b8574046/",
+      "tree_url": "https://api.github.com/repos/foliojs/brotli.js/git/trees/e36051345f6d27a56e5f39ea70d2f789b8574046?recursive=1",
+      "url": "https://registry.npmjs.org/brotli/-/brotli-1.3.3.tgz"
+    },
+    "dfa@1.2.0": {
+      "archive_sha256": "d781eb3a307ab6aa2d97028f695b17dbeadf6fd27788c333b1fb96d18d2a23ad",
+      "closed_unmerged": "https://github.com/foliojs/dfa/pull/8",
+      "compile_map_sources": [
+        "src/utils.js",
+        "src/nodes.js",
+        "src/grammar.js",
+        "src/SymbolTable.js",
+        "src/dfa.js",
+        "src/StateMachine.js",
+        "src/compile.js"
+      ],
+      "compiled_inputs": {
+        "index.js": "1781af74f714561763b2f405b6764d4141876acc167fb0c0aa7160374f97f5ab"
+      },
+      "issue": "https://github.com/foliojs/dfa/issues/7",
+      "map_sha256": "ee08a6bc4249c4d06e45f4584727d3a3718fe686cf610f7e3a61e6587ab21021",
+      "map_source": "src/StateMachine.js",
+      "repository": "https://raw.githubusercontent.com/devongovett/dfa/3f5e603e5082caedabefefdf53e8a6ca3111e966/",
+      "source_sha256": "0049905c38d580f471c5eabddfc7599c8b414d6dbc0c643c6ea918f1e1cac8f4",
+      "url": "https://registry.npmjs.org/dfa/-/dfa-1.2.0.tgz"
+    },
+    "fontkit@2.0.2": {
+      "archive_sha256": "f9f926e7399a1a2533fd72614a2b2cdfab07e34a1d849c77a132f03a581b1510",
+      "compiled_inputs": {
+        "dist/module.mjs": "2b4421f48a2e0339580bb647583c2b1fe92d671a978a8ede330c83f9da83c0fb"
+      },
+      "different": [
+        "src/opentype/shapers/indic.json",
+        "src/opentype/shapers/use.json"
+      ],
+      "map_files": 112,
+      "map_sha256": "341a423eb4850c09bfa956fb7975302e290c521e7fc77f253fc34d531bc26cec",
+      "matches": 110,
+      "repository": "https://raw.githubusercontent.com/foliojs/fontkit/bd386c393cbe7e247c382e2afb1bf25b39f4549b/",
+      "tree_url": "https://api.github.com/repos/foliojs/fontkit/git/trees/bd386c393cbe7e247c382e2afb1bf25b39f4549b?recursive=1",
+      "url": "https://registry.npmjs.org/fontkit/-/fontkit-2.0.2.tgz"
+    }
+  },
+  "production_approved": false,
+  "review_ids": [
+    "part-0091",
+    "part-0278"
+  ],
+  "review_required": true
+}

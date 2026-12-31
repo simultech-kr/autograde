@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { EventEmitter, once } from 'node:events';
 import test from 'node:test';
 import { learnerEnvironment, learnerLayout, prepareLearner } from './learning-profile.mjs';
-import { SESSION_MARKER, sharedSessionLayout, prepareSharedSession, markSessionLaunching,
+import { SESSION_MARKER, sharedSessionLayout, prepareSharedSession, prepareDesktopDirectories, desktopSessionPaths, markSessionLaunching,
   recordSessionProcess, cleanupSharedSession, superviseSharedChild, sharedSettings, processAlive } from './shared-session.mjs';
 
 const defaults = { 'editor.fontSize': 16, 'files.hotExit': 'onExit' };
@@ -25,6 +25,33 @@ function stale(a, phase = 'prepared', idePid = null) {
   const lockFile = path.join(a.base, '.autograde-shared-lock.json');
   json(lockFile, { ...JSON.parse(fs.readFileSync(lockFile, 'utf8')), launcherPid: 99999999 });
 }
+
+for (const ending of ['clean', 'crash']) test(`a late terminal write cannot target the next seat after ${ending}`, t => {
+  const f = fixture(t);
+  const a = prepareSharedSession(f.layout(), defaults);
+  prepareDesktopDirectories(a);
+  const first = desktopSessionPaths(a);
+  if (ending === 'clean') cleanupSharedSession(a);
+  else stale(a);
+  const b = prepareSharedSession(f.layout(), defaults, dead);
+  prepareDesktopDirectories(b);
+  const second = desktopSessionPaths(b);
+  assert.equal(a.workspace, b.workspace);
+  // A helper launched by a terminal may outlive the editor. Simulate a
+  // buffered write by the old path after the next student's launch.
+  for (const key of ['HISTFILE', 'PYTHON_HISTORY', 'LESSHISTFILE']) {
+    assert.throws(() => fs.writeFileSync(first[key], 'late synthetic marker'), { code: 'ENOENT' });
+    assert.equal(fs.existsSync(second[key]), false);
+  }
+  for (const key of ['HOME', 'TMPDIR', 'XDG_CACHE_HOME', 'XDG_STATE_HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME']) {
+    assert.notEqual(first[key], second[key]);
+    assert.equal(fs.statSync(second[key]).mode & 0o777, 0o700);
+    fs.mkdirSync(first[key], { recursive: true });
+    fs.writeFileSync(path.join(first[key], 'late'), 'synthetic');
+    assert.deepEqual(fs.readdirSync(second[key]), []);
+  }
+  cleanupSharedSession(b);
+});
 
 test('shared sessions use a fixed owned root with fresh identities and do not adopt persistent student profiles', t => {
   const f = fixture(t);
@@ -52,13 +79,15 @@ for (const ending of ['cleanup', 'stale recovery']) test(`bundled service addres
   const bundledDefaults = JSON.parse(fs.readFileSync(new URL('./runtime-settings.json', import.meta.url), 'utf8'));
   const serviceAddress = 'https://ai.cbchoi.info:20000';
   const a = prepareSharedSession(f.layout(), bundledDefaults);
+  prepareDesktopDirectories(a);
   const settingsPath = path.join(a.runtime, 'user-data/User/settings.json');
   const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
   assert.equal(settings['autograde.serviceBaseUrl'], serviceAddress);
   assert.equal(settings['autograde.studentPortalBaseUrl'], 'https://ai.cbchoi.info:20010');
 
   const privateFiles = ['workspace/20211001/assignment/answer.cpp', 'materials/20211001/slides.pdf',
-    '.autograde-auth-used',
+    '.autograde-auth-used', 'home/.python_history', 'home/.shell_history', 'home/.gitconfig',
+    'config/tool/prefs.json', 'cache/tool/recent', 'data/tool/private', 'state/tool/session',
     'r/user-data/User/globalStorage/autograde/session.json', 'r/user-data/Backups/unsaved-code'];
   for (const relative of privateFiles) {
     const file = path.join(a.root, relative);
@@ -71,6 +100,7 @@ for (const ending of ['cleanup', 'stale recovery']) test(`bundled service addres
   else stale(a, 'running', 99999998);
 
   const b = prepareSharedSession(f.layout(), bundledDefaults, dead);
+  prepareDesktopDirectories(b);
   assert.equal(b.root, a.root);
   assert.notEqual(b.sessionId, a.sessionId);
   assert.equal(JSON.parse(fs.readFileSync(path.join(b.runtime, 'user-data/User/settings.json'), 'utf8'))['autograde.serviceBaseUrl'], serviceAddress);

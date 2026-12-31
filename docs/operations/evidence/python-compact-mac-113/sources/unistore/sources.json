@@ -1,0 +1,74 @@
+{
+  "archived_rendered_text_obtained": false,
+  "candidate_sha256": "6c401a4e0f341ab21ccf22a25e8e3af17a5578583a80d12660fa09b6afc827a2",
+  "commit": "c266d1fb93b7c585d1a9110f4da35af0991a624c",
+  "compiled_unistore_js_sha256": "07778c2ade6946d68cf6ea692ee2fef915cb8c18019ef2158507e32fbf2d2a1c",
+  "component": "unistore@3.4.1",
+  "digests": "Decoded HTTPS response bytes, except npm, tag and versions which are compact JSON arrays of selected fields in recheck.py.",
+  "exact_license_file_obtained": false,
+  "ids": [
+    "part-0219",
+    "part-0404"
+  ],
+  "license_line": "[MIT License](https://oss.ninja/mit/developit) © [Jason Miller](https://jasonformat.com)",
+  "mac": "1.12.0",
+  "normalized_grant_sha256": "fe2a9817987f862eaced948f0468c7f51d2fedfc48c5c505b246a49a3870e9a5",
+  "production_approved": false,
+  "review_required": true,
+  "server": "R10.49.44",
+  "sources": {
+    "bundle": {
+      "sha256": "1e2092f74d638b6509bb29dfe3a243ecbf28e1f76032700dc8f28976422e2a24",
+      "url": "https://web.archive.org/web/20180830161814id_/https://oss.ninja/bundle.e0a79.js"
+    },
+    "dist": {
+      "sha256": "894e04593ba98d04f8225eb3f3a9505e232853b27a03ad7d84318a2cf2fbee83",
+      "url": "https://registry.npmjs.org/unistore/-/unistore-3.4.1.tgz"
+    },
+    "generator": {
+      "sha256": "8dfd67fa0f0061b6e5e704075902e3bbcf6488eec459e9aa5613809244eb9ee3",
+      "url": "https://raw.githubusercontent.com/developit/oss.ninja/92643be13a90935a93b0c51e4ebf54e24371de1e/package.json"
+    },
+    "npm": {
+      "sha256": "1fe730a1c00d19aa2c023d047bde3afd163f5bf6ee41168684f4cb9ae7140019",
+      "url": "https://registry.npmjs.org/unistore"
+    },
+    "page2018": {
+      "sha256": "77d4a41cc2e4185398787d1bf4028d7a7b205b4c29e060fe78602d13bec61072",
+      "url": "https://web.archive.org/web/20180830124523id_/https://oss.ninja/mit/developit"
+    },
+    "page2020": {
+      "sha256": "77d4a41cc2e4185398787d1bf4028d7a7b205b4c29e060fe78602d13bec61072",
+      "url": "https://web.archive.org/web/20200814143425id_/https://oss.ninja/mit/developit/"
+    },
+    "previous": {
+      "sha256": "df88246bd228fce9d1e476692e8ea2c3309101070652f9ad57fff8fb566e6790",
+      "url": "https://raw.githubusercontent.com/developit/unistore/d6c3830bbb300c051f20309345c647a97144aaca/LICENSE"
+    },
+    "readme": {
+      "sha256": "9e24224113e53a805fe76ed8084e13697a070061191f627c2053c0ea67f5c364",
+      "url": "https://raw.githubusercontent.com/developit/unistore/c266d1fb93b7c585d1a9110f4da35af0991a624c/README.md"
+    },
+    "route": {
+      "sha256": "2d92e7b9a72fd61f6d510f71fb39d5375441601d6fd2dcd52815e3e9a6932b70",
+      "url": "https://web.archive.org/web/20200529113236id_/https://oss.ninja/route-license.chunk.c8eeb.js"
+    },
+    "tag": {
+      "sha256": "28aa6ce67d0eea02ccc0e952ee0afdcbc7fb641eb1d67def3dbcf500e1b7a99d",
+      "url": "https://api.github.com/repos/developit/unistore/git/refs/tags/3.4.1"
+    },
+    "template": {
+      "sha256": "88848419a2b4808f65acff9a5fe04a2d9b5de5e0d554b60217339dd07fe6e0dc",
+      "url": "https://registry.npmjs.org/license.js/-/license.js-2.1.0.tgz"
+    },
+    "versions": {
+      "sha256": "1a508fc36f129037675fd053ff7e6f250b785fbca2c020387bac30f55dc324ed",
+      "url": "https://registry.npmjs.org/license.js"
+    },
+    "worker": {
+      "sha256": "f92d65d5965da133535246fcebed47ac7ea15871b1b7a9fc63c311072d5e7831",
+      "url": "https://web.archive.org/web/20200529113236id_/https://oss.ninja/ossninja.worker.js"
+    }
+  },
+  "year_added": false
+}

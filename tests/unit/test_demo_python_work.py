@@ -265,3 +265,19 @@ def test_invalid_attempt_or_source_cannot_send_a_submission(lesson):
         work.submit(b"pass", "")
     assert work.pending_digest is None and not lesson.uploads
     work.close()
+
+
+def test_demo_accepts_docker_desktop_repo_digest_without_relaxing_server_policy():
+    short = "autograde-fixed-stdio@sha256:" + "a" * 64
+    full = "docker.io/library/" + short
+    assert demo.demo_image_reference(short, "docker") == full
+    for runtime in ("docker", "podman"):
+        assert demo.demo_image_reference(full, runtime) == full
+        private = "registry.example.edu:5000/grading/" + short
+        assert demo.demo_image_reference(private, runtime) == private
+    with pytest.raises(demo.RunnerImageAvailabilityError):
+        demo.demo_image_reference(short, "podman")
+    for invalid in ("autograde-fixed-stdio:demo", "sha256:" + "a" * 64,
+                    "pilot-local:v1", short[:-1], short + " ", short + "@sha256:" + "b" * 64):
+        with pytest.raises(demo.RunnerImageAvailabilityError):
+            demo.demo_image_reference(invalid, "docker")

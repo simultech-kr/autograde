@@ -1,0 +1,17 @@
+{
+  "bash": 48,
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "guide_sha256": "55872f30f0c4a39489a262e34e3159a7248debc228aae24a705c76536f5d3601",
+  "javascript": false,
+  "links": 64,
+  "passed": true,
+  "production_approved": false,
+  "updater_sha256": "434552bb95a44cec317c8ef990213848c718244600629846e338c7c0bb4a5f67",
+  "widths": [
+    320,
+    390,
+    768,
+    1366
+  ]
+}

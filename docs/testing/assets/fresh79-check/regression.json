@@ -1,0 +1,35 @@
+{
+  "archives": {
+    "Autograde-Classroom-R10.49.62-google-macos-arm64.zip": "832d46233c264b0a555ef399886496fab95ec8ce5387cc613e5ff4dbf3a0d2bc",
+    "Autograde-Classroom-R10.49.62-google-ubuntu-amd64.zip": "b76b5c685bfa39d84e6c4330835a9077aec7d17568d7ac85de5da69bea300f0c",
+    "Autograde-Classroom-R10.49.62-google-ubuntu-arm64.zip": "2773dc999b097cd1d772f9394329ad42101d6d956f84088cad321b2d7fbae275",
+    "Autograde-Classroom-R10.49.62-standard-macos-arm64.zip": "dd242a45bebbf6421f41987f879dc65520a466f71b3d2bf9755f22cb3c847b99",
+    "Autograde-Classroom-R10.49.62-standard-ubuntu-amd64.zip": "ef1dc5274065126ff646f5c6991dfbea32f0bb3e386115cad5f683ff05912778",
+    "Autograde-Classroom-R10.49.62-standard-ubuntu-arm64.zip": "4ea00aac7a791d70898020cf25368607ba4444f3c439cc371b8a9cc845c86da8"
+  },
+  "manifest_sha256": "6944c73f9143d87c31e7c515bd8671e6326a7a91d4644980c95eaff2eaa78d59",
+  "modules": [
+    "classroom62_builder",
+    "classroom62_pages",
+    "classroom62_evidence",
+    "classroom61_builder",
+    "classroom61_evidence",
+    "classroom61_lesson",
+    "classroom61_start",
+    "admin_verifier",
+    "receipt_continuity",
+    "receipt_institution",
+    "institution_release_check",
+    "receipt_replacement",
+    "receipt_scope",
+    "receipt_source",
+    "qa_run"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "scratch_removed": true,
+  "screen_sha256": "0a41ffb2493566da9ce119f3a8d0aef0c9379abe4ee4ebe1662091de50000e0c",
+  "temporary_file_bytes": 239481024,
+  "tests": 251
+}

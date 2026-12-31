@@ -1,0 +1,93 @@
+{
+  "checked_on": "macos-arm64",
+  "installed": false,
+  "largest_order_bytes": 120709062,
+  "manifest_sha256": "0d46e1a9778b0f4ffad02fcc4efcc5d5dff8251f282f154f0eaf22d6ba1f5b8a",
+  "offline_manifest_sha256": "ca321d507b46a88cc40a3260e6faf6dc96ff4cba5e7631d4c3b7f1ee6693318f",
+  "passed": true,
+  "production_approved": false,
+  "profiles": {
+    "google-ubuntu-amd64": {
+      "artifact_bytes": 120708305,
+      "artifacts": {
+        "Autograde-Portal-Maintenance-81c570880dc0.zip": "5927684b7dde509e65de8ad0691d4963cde5df69cfaf09ce3512d311725b24a2",
+        "Autograde-Portal-google.zip": "8675cd6b61db8ddb2615450b74c4170377e5a2e81f97944a23e6be6265ab028f",
+        "Guide-google-ubuntu-amd64.html": "3df02fafa875ad9fa0583699f0451d18c5349e9f3b7b7fa46db03e6ed36d11d8",
+        "Portal-Offline-google-ubuntu-amd64.pyz": "4c9ded6d9371a4d9350888819f7fbbb55952317c0d55534837944b17c20ad60a"
+      },
+      "duplicate_refused": true,
+      "edition": "google",
+      "files": 7,
+      "header_bytes": 757,
+      "order_unchanged": true,
+      "prepare_refused": "target",
+      "prepared_files": 0,
+      "signatures": 2,
+      "target": "ubuntu-amd64"
+    },
+    "google-ubuntu-arm64": {
+      "artifact_bytes": 118475503,
+      "artifacts": {
+        "Autograde-Portal-Maintenance-81c570880dc0.zip": "5927684b7dde509e65de8ad0691d4963cde5df69cfaf09ce3512d311725b24a2",
+        "Autograde-Portal-google.zip": "8675cd6b61db8ddb2615450b74c4170377e5a2e81f97944a23e6be6265ab028f",
+        "Guide-google-ubuntu-arm64.html": "986c22a3338cb0ee18f304aee8346b195a0668925a81ab38da29b2e0662650e0",
+        "Portal-Offline-google-ubuntu-arm64.pyz": "d7b0775fcbc35b449c2869183a003b3642a7eefd384c79dc22a3cae11a984f57"
+      },
+      "duplicate_refused": true,
+      "edition": "google",
+      "files": 7,
+      "header_bytes": 757,
+      "order_unchanged": true,
+      "prepare_refused": "target",
+      "prepared_files": 0,
+      "signatures": 2,
+      "target": "ubuntu-arm64"
+    },
+    "standard-ubuntu-amd64": {
+      "artifact_bytes": 119663738,
+      "artifacts": {
+        "Autograde-Portal-Maintenance-81c570880dc0.zip": "5927684b7dde509e65de8ad0691d4963cde5df69cfaf09ce3512d311725b24a2",
+        "Autograde-Portal-standard.zip": "ed7474103015fe5553f1baff4b873ef4a903e53c8b063110a3353aaa7c2b1d66",
+        "Guide-standard-ubuntu-amd64.html": "52a0ac0768ad0f6446de1686fed24519f0204dc78af37eed295e18f307f98661",
+        "Portal-Offline-standard-ubuntu-amd64.pyz": "1125949b9dac2bc27fe02fbf531077af91c7b5d2fd2479168fd0aa4ea205b124"
+      },
+      "duplicate_refused": true,
+      "edition": "standard",
+      "files": 7,
+      "header_bytes": 757,
+      "order_unchanged": true,
+      "prepare_refused": "target",
+      "prepared_files": 0,
+      "signatures": 2,
+      "target": "ubuntu-amd64"
+    },
+    "standard-ubuntu-arm64": {
+      "artifact_bytes": 117430936,
+      "artifacts": {
+        "Autograde-Portal-Maintenance-81c570880dc0.zip": "5927684b7dde509e65de8ad0691d4963cde5df69cfaf09ce3512d311725b24a2",
+        "Autograde-Portal-standard.zip": "ed7474103015fe5553f1baff4b873ef4a903e53c8b063110a3353aaa7c2b1d66",
+        "Guide-standard-ubuntu-arm64.html": "c751ecef49f5d94fdaefd679d64aaf99fca940e779ffa3a636c319a0b2ea04aa",
+        "Portal-Offline-standard-ubuntu-arm64.pyz": "c9ffe7b5d58b9674d82b631a26045750aaaf15ea4eb2cdc5d37855de90313cfd"
+      },
+      "duplicate_refused": true,
+      "edition": "standard",
+      "files": 7,
+      "header_bytes": 757,
+      "order_unchanged": true,
+      "prepare_refused": "target",
+      "prepared_files": 0,
+      "signatures": 2,
+      "target": "ubuntu-arm64"
+    }
+  },
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "retained_media_unchanged": true,
+  "service_started": false,
+  "signed_test_orders": 4,
+  "synthetic_signer": true,
+  "temporary_removed": true,
+  "tool_sha256": "97ee20c875076308a5444a001829745c3dc54be82fb9bcb20f94d1407c545656",
+  "total_order_bytes": 476281510,
+  "ubuntu_execution": false
+}

@@ -1,0 +1,32 @@
+{
+  "base_bytes": 17259067346,
+  "clone_and_input_bytes": 17431815706,
+  "diagnosis_rechecked": true,
+  "diagnosis_sha256": "14a7e38890fff9b0744437c61bbd5f342d66dd9e60c235c871a46602bf9c52a9",
+  "edition": "standard",
+  "external_google_account_tested": false,
+  "grader_checks": [
+    "needs_grader",
+    "verified",
+    "installed",
+    "ready"
+  ],
+  "guest_log_sha256": "7a2fdcbdf3cc7b8018d6df021e41d7eaf80187273adba872dd69f1688c02b277",
+  "inputs_sha256": "5e912564b743b7a7a15ad0bd2eb394ee84775a77ae96e38cafb9271797c31a25",
+  "mode": "diagnose",
+  "original_result_rechecked": true,
+  "passed": true,
+  "physical_hardware_verified": false,
+  "production_approved": false,
+  "program_sha256": "820656c07a72f8ccf15beee07c43fa3c6361298a81d1a20867899439f73efea2",
+  "receipt_sha256": "4691b100a02af9f20a0859984f20230cc6bcd8d64df04d3260dc3ebf6ce1f8fa",
+  "release": "R10.49.62",
+  "report_disk_sha256": "1004cca461397e1a79a1f0772790de94ce0d7fc3cd752cccb3add15377fd4752",
+  "scratch_removed": true,
+  "signed": false,
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "temporary_file_bytes": 34690883052,
+  "tool_sha256": "29a28d8fc8ebdb15c8330b961f0c84bf111be994776fcdd8a00fa7a83889a494",
+  "virtual_machine": true
+}

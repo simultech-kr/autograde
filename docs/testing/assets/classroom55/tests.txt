@@ -1,0 +1,5 @@
+# Run from autograde with Python 3.12 and dependencies in an isolated test environment.
+export AUTOGRADE_SOURCE_TEST_KITS="$(cd ../output && pwd -P)" PYTHONPATH="$PWD:$PWD/src:$PWD/tests/integration"
+python3.12 -B -m pytest -p no:cacheprovider -q --tb=short tests/unit/test_{classroom55_vm,classroom55_full,classroom55_components,classroom55_builder,classroom55_guide,classroom55_check,classroom55_install,site55_builder,site55_receipt,site55_probe,site55_guide,site55_install,operations_probe,operations_portal,public_check_kit,public_tls_probe,account_release_probe,account_acceptance,station55_field,station55_builder,station55_guide,practice_vm55}.py
+
+771 passed in 33.69s

@@ -1,0 +1,29 @@
+<div class="field-bar">
+  <button type="button" id="trial-open">모의 수업 결과 열기</button>
+  <input id="trial-file" type="file" accept=".json,application/json" aria-label="Ubuntu 모의 수업 report.json" hidden>
+  <button type="button" id="trial-clear" hidden>기록 닫기</button>
+</div>
+<p id="trial-message" role="status" aria-live="polite"></p>
+<div id="trial-results" hidden>
+  <div id="trial-context"></div>
+  <div class="trial-grid">
+    <div><strong>첫 제출</strong><span id="trial-first"></span><small id="trial-first-receipt"></small></div>
+    <div><strong>재제출</strong><span id="trial-final"></span><small id="trial-final-receipt"></small></div>
+  </div>
+  <p id="trial-instructions"></p>
+  <p class="trial-note">모의 학생 20명이 웹으로 제출한 뒤 점수를 조회하기까지 걸린 최장 시간입니다. 브라우저 표시와 실제 교내망은 별도로 확인하세요.</p>
+</div>
+<div id="trial-other" hidden>
+  <button type="button" id="trial-add">다른 작업자 수와 비교</button>
+  <input id="trial-other-file" aria-label="다른 작업자 수의 report.json" type="file" accept=".json,application/json" hidden>
+  <p id="trial-comparison" role="status"></p>
+  <div id="trial-pair" hidden>
+    <table>
+      <caption>점수 조회까지 걸린 최장 시간</caption>
+      <thead><tr><th scope="col">작업자</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead>
+      <tbody id="trial-rows"></tbody>
+    </table>
+    <p id="trial-difference"></p>
+    <p class="trial-note">각 조건의 한 회차만 비교합니다. 두 기록이 같은 장비에서 측정됐는지 확인하고, 실제 수업 전에는 반복 시험하세요.</p>
+  </div>
+</div>

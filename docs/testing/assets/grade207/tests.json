@@ -1,0 +1,18 @@
+{
+  "passed": 256,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_classroom_accept_package.py": "6480316f8fc7bf6d664cc0176399e7d5f1215fa157fb7bc14d47759c6cb2527f",
+    "tests/unit/test_classroom_accept_seat.py": "4a224dc10e4e4777b648b71695fe8f80b701acee6d87fcc8e56e2bb0b75c83c9",
+    "tests/unit/test_classroom_accept_server.py": "48e5d41c5d99af40d770583a6e8a176418f518a764eccfd80f85a42acae6564e",
+    "tests/unit/test_inspection_cli.py": "21dc64f94c6bde48b514732f35a9f63b4d42ef112fd251ceb8a0891697e1f36c",
+    "tests/unit/test_inspection_routes.py": "bea8d92a6b633340a840c853f26a6f8e763117d220e022894ab00d1d34c17b89",
+    "tests/unit/test_opening_readiness.py": "e83a903a8b928d333c52093efc54614216544a4a3666c73785e9d6f05e886a4a",
+    "tests/unit/test_school_intake_desk.py": "9211141a37cbc2879bd927d102e624d57e0537bb8423cfc219cb7ec9a61bfc76",
+    "tests/unit/test_school_intake_package.py": "19f57248c79e2f219fe1b615dd79391ce3832f722a04095f49c2af0b6ebd2d7c",
+    "tests/unit/test_school_ledger_gate.py": "4a3c9cb90a51031cf77f08291a281e9c186379f77e960678ce420ce392ca598d",
+    "tests/unit/test_school_ledger_status.py": "496401572d73e01dace16d5844b2653484d2b98fbb0577eacac4364ad571517f"
+  }
+}

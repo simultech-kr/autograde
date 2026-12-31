@@ -1,0 +1,32 @@
+{
+  "modules": [
+    "operator_rehearsal",
+    "submission_connections",
+    "platform_asgi",
+    "platform_auth",
+    "platform_binary_response",
+    "platform_bundle",
+    "platform_bundle_worker",
+    "platform_cli",
+    "platform_events",
+    "platform_github",
+    "platform_github_app",
+    "platform_grader",
+    "platform_http",
+    "platform_http_bundle",
+    "platform_pilot_grader",
+    "platform_pinner",
+    "platform_repository",
+    "platform_runner_image",
+    "platform_service",
+    "platform_service_bundle",
+    "platform_state",
+    "platform_worker"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "release": "e9b6eb61eb647801f9cec1db2f2618dc6bfb3a93764b515dcf34e9efd7098619",
+  "scratch_removed": true,
+  "temporary_file_bytes": 164392368,
+  "tests": 526
+}

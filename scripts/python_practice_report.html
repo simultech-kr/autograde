@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-CdpMiNhBOUNIr6ru1ahP+Bnpui+/nc42IvYR7b+Yw+w='; base-uri 'none'; form-action 'none'">
+<title>20명 동시 제출 결과 · Autograde Python 수업</title>
+<style>
+:root{color-scheme:light dark;--ink:#10263d;--sub:#455d73;--link:#1356ae;--good:#12614f;--bg:#f3f6f8;--paper:#fff;--line:#d1dce4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(986px,92%);margin:auto}
+nav,.next{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+nav{padding-block:10px}
+nav strong{letter-spacing:-.04em;font-size:20px}
+nav strong span{margin-left:8px;letter-spacing:normal;font-size:15px;font-weight:500;color:var(--sub)}
+a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;color:var(--link);font-weight:650}
+a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+h1,h2,p,dl,dd{margin:0}
+h1,h2{letter-spacing:-.04em;line-height:1.35;margin-bottom:8px;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,38px)}
+h2{font-size:clamp(20px,2.2vw,24px)}
+section{margin-top:32px}
+p,dt,thead,footer{color:var(--sub)}
+dl,.tables{display:grid;gap:16px;margin-top:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+dl{grid-template-columns:repeat(3,minmax(0,1fr))}
+dl div,.panel,.next{background:var(--paper);padding:18px 22px;border-radius:12px;border:1px solid var(--line)}
+dt{font-weight:600}
+dd{font-size:clamp(26px,3vw,34px);line-height:1.35;font-weight:750;letter-spacing:-.04em}
+dl div:last-child dd{color:var(--good)}
+table{width:100%;border-collapse:collapse;text-align:right}
+caption{text-align:left;font-size:18px;font-weight:700;padding-bottom:8px;color:var(--link)}
+th,td{padding:9px 0 9px 4px}
+th{font-weight:600}
+tr>*:first-child{text-align:left;padding-left:0}
+tbody tr{border-top:1px solid var(--line)}
+tbody td:last-child{font-weight:700}
+.note,footer{font-size:15px}
+.note{margin-top:10px}
+.next{margin-top:22px}
+.next a{background:var(--link);color:var(--paper);padding:9px 15px;border-radius:8px;text-decoration:none}
+.next a:hover{text-decoration:underline}
+footer{padding-block:18px 34px}
+@media(prefers-color-scheme:dark){:root{--ink:#f0f5fd;--sub:#bdcde0;--link:#96c6ff;--good:#7be0c0;--bg:#0d1726;--paper:#17253a;--line:#43546c}}
+@media(max-width:700px){.tables{grid-template-columns:1fr;gap:10px}section{margin-top:24px}dl{gap:8px}dl div,.panel,.next{padding:14px}dt{font-size:15px}nav strong span{display:none}}
+@media(max-width:530px){dl{grid-template-columns:1fr;gap:5px}dl div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:9px 14px}dd{font-size:21px}.next a{width:100%;justify-content:center}}
+@media print{:root{color-scheme:light;--ink:#111;--sub:#333;--link:#222;--paper:white;--bg:white;--line:#aaa;--good:#111}a{display:none!important}section,.panel{break-inside:avoid}section{margin-top:18px}body{font-size:12pt}}
+</style>
+</head>
+<body>
+<header><nav aria-label="시연 안내"><strong>Autograde <span>Python 수업</span></strong><a href="START.html">← 시연으로 돌아가기</a></nav></header>
+<main>
+<section aria-labelledby="headline">
+<h1 id="headline">20명이 동시에 제출한 뒤, 모두 다시 제출했습니다</h1>
+<p>표준판과 Google 선택판에서 각각 같은 모의 수업을 진행했습니다. 두 판 모두 아래와 같은 결과를 확인했습니다.</p>
+<dl>
+<div><dt>모의 학생</dt><dd>20명</dd></div>
+<div><dt>포털에서 확인한 점수</dt><dd>40건 중 40건</dd></div>
+<div><dt>이전 최고점 확인</dt><dd>20명 전원</dd></div>
+</dl>
+</section>
+<section aria-labelledby="timing">
+<h2 id="timing">제출한 뒤 언제 점수를 볼 수 있었나요?</h2>
+<p>접수는 서버가 답안을 받았다는 뜻입니다. 점수 확인 시간은 제출 요청부터 채점 결과를 학생 포털에서 조회할 수 있을 때까지 잰 값으로, 접수 시간도 포함합니다.</p>
+<div class="tables">
+<div class="panel">
+<table>
+<caption>표준판</caption>
+<thead><tr><th scope="col">제출</th><th scope="col">접수</th><th scope="col">점수 확인</th></tr></thead>
+<tbody>
+<tr><th scope="row">첫 제출</th><td>0.196초</td><td>12.214초</td></tr>
+<tr><th scope="row">재제출</th><td>0.202초</td><td>12.227초</td></tr>
+</tbody>
+</table>
+</div>
+<div class="panel">
+<table>
+<caption>Google 선택판</caption>
+<thead><tr><th scope="col">제출</th><th scope="col">접수</th><th scope="col">점수 확인</th></tr></thead>
+<tbody>
+<tr><th scope="row">첫 제출</th><td>0.191초</td><td>12.231초</td></tr>
+<tr><th scope="row">재제출</th><td>0.221초</td><td>12.249초</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<p class="note">각 시간은 95백분위(P95)입니다. 각 판의 첫 제출과 재제출을 따로 집계해, 20건을 빠른 순서로 정렬했을 때 19번째에 해당하는 시간을 표시했습니다.</p>
+</section>
+<section class="next" aria-labelledby="review">
+<div>
+<h2 id="review">재제출 후 점수가 떨어진 학생도 찾을 수 있나요?</h2>
+<p>각 판에서 10명은 점수가 오르고 10명은 내려가도록 답안을 구성했습니다.<br>교수자는 최신 점수와 이전 최고점을 비교하고 두 제출의 코드를 확인할 수 있습니다.</p>
+</div>
+<a href="Feedback.html">학생·교수자 화면 보기 →</a>
+</section>
+</main>
+<footer><strong>측정 환경 · R10.49.31</strong>
+<p>Apple Silicon Mac 한 대에서 Chrome과 로컬 HTTPS, Docker 채점 작업자 4개를 사용했습니다. Google 선택판도 포털 계정으로 시험했고 외부 Google 서비스에 연결하지 않았습니다. 실제 실습실의 장비와 네트워크에 따라 시간은 달라질 수 있습니다. 서비스 보장 수치로 사용할 수 없습니다.</p>
+</footer>
+</body>
+</html>

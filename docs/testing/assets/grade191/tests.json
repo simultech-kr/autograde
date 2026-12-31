@@ -1,0 +1,28 @@
+{
+  "passed": 480,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_grade_storage.py": "2b8dd37baa0d73e886fc3fa651b27f121b5c068c151a815024c993cdbda128d8",
+    "tests/unit/test_gradebook_class_records.py": "95ca32fb53bd43a75777569734722f06577284c6d56c3c7932f6109112c8df86",
+    "tests/unit/test_history_class.py": "8b26ac0ba2148579185ef289da2808a2ffe57f149715ae42985aa582c18202db",
+    "tests/unit/test_history_release.py": "780d6e7fb47aec0cdcc0e8dc54120c5c927ee46ef36793c38e5023f76e37a572",
+    "tests/unit/test_history_ubuntu.py": "d927fbfbc0232856fbfb19c992b0e46990cc9f2180c35b8523445ef296aec747",
+    "tests/unit/test_operations_history.py": "01dd45b44f9c72deba86b1ba8583720e96af013eda7b2fb5b4d2c577c278e4e5",
+    "tests/unit/test_readiness_class.py": "a1298d664da3d2f3047439d4650c4a7c42e82d887b80b170084ae933be60a199",
+    "tests/unit/test_restore_check.py": "58547d0b65050fa29533bfd2c565018dc03da843e26f85eb823ac85d7643a9af",
+    "tests/unit/test_restore_lab_reports.py": "865a5ce3e62311ba46f12d4cc4c1585ba79dd0dabd1dc248801aa950f4f67d18",
+    "tests/unit/test_restore_rehearsal.py": "9982ca57845380e61204401bb5ac745856068e085efddf431d07ffce0e97c401",
+    "tests/unit/test_restore_students_publications.py": "5f5115cfdc519c49ff6c54e8b068adff7d8124a6d5135500d685514ead72aaea",
+    "tests/unit/test_restore_submission_history.py": "03059bcc24cb435955fb07540830d78fcc35e9f4608398437b0e2e3a90628920",
+    "tests/unit/test_semester_batch_checks.py": "4c7a986521023f79de970aa308e9a399cc94dc79b9ebd47e9a79ded7a9bee4fd",
+    "tests/unit/test_semester_check.py": "c1e5fa287c0e9c989df267e43c79f387a109358a277d29860d0759df15b78ca2",
+    "tests/unit/test_semester_downloads.py": "76f70c08f887d216a77c3fae8aff3e409b88c28175ac54e7930d8df50682ecea",
+    "tests/unit/test_semester_results.py": "54d6f72bdc9e86b6278c5f91c58a1e66c76553105bd2fb009104e70ac727066f",
+    "tests/unit/test_stable_run.py": "3dd643c7284771112e31eb46759594f3f6a79d1540baea5a6d640e8c0f5a4a57",
+    "tests/unit/test_stale_bytecode.py": "e56339c84d4fd5bac485148b4c49d9762c18c5030069c572704eba5c4138eba5",
+    "tests/unit/test_verified_builds.py": "39d04e6986a8256bae5b439b86742777e52376871179048403664618dd095c7d",
+    "tests/unit/test_workspace_storage.py": "c080c92dd7e2060c9f961594b60eb9ad1df73ac7121f8cb97f25d376f1a8f6ba"
+  }
+}

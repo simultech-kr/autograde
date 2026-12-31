@@ -1,0 +1,47 @@
+{
+  "archives_verified": [
+    "Autograde-Portal-Update-R10.49.54.zip",
+    "Autograde-Server-R10.49.54-google-macos-arm64.zip",
+    "Autograde-Server-R10.49.54-google-ubuntu-amd64.zip",
+    "Autograde-Server-R10.49.54-google-ubuntu-arm64.zip",
+    "Autograde-Server-R10.49.54-standard-macos-arm64.zip",
+    "Autograde-Server-R10.49.54-standard-ubuntu-amd64.zip",
+    "Autograde-Server-R10.49.54-standard-ubuntu-arm64.zip"
+  ],
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "fixed_top_menu": true,
+  "keyboard_navigation": true,
+  "manifest_sha256": "b5727e57e590384d8971572a7b28717eb77aebfcb2388e18c7fe309dc4042895",
+  "offline": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "rejected": [
+    "wrong_fingerprint",
+    "other_signer",
+    "practice_namespace",
+    "different_manifest",
+    "renamed",
+    "last_byte",
+    "wrong_size",
+    "install_for_update",
+    "previous_release_signature",
+    "wrong_edition",
+    "signature_replaced"
+  ],
+  "release": "R10.49.54",
+  "reset_during_verification": true,
+  "synthetic_signers": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "verifier_sha256": "7f2f27bf7c2a5388b7cf6ceceb4854dfdefa4d64ee2ecb42f9e712e4d367e0db",
+  "widths": [
+    320,
+    375,
+    768,
+    1024,
+    1366
+  ]
+}

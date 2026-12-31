@@ -1,0 +1,40 @@
+{
+  "all_requests_passed": true,
+  "baseline": false,
+  "counts": {
+    "login_page": {
+      "http_200": 60,
+      "http_429": 0,
+      "method": "GET",
+      "path": "/student/login"
+    },
+    "logout": {
+      "http_200": 60,
+      "http_429": 0,
+      "method": "POST",
+      "path": "/student/logout"
+    },
+    "results": {
+      "http_200": 60,
+      "http_429": 0,
+      "method": "GET",
+      "path": "/courses/py101/results"
+    },
+    "session": {
+      "http_200": 60,
+      "http_429": 0,
+      "method": "GET",
+      "path": "/student/api/session?course_key=py101"
+    }
+  },
+  "elapsed_ms": 52,
+  "loopback_tls": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "seats": 60,
+  "synthetic": true,
+  "template_sha256": {
+    "nginx-autograde-next.locations.conf.example": "f5571cd9b457499dd9bdd3d73187a194f84739f49a2c20d7e639c20ae6b6975a",
+    "nginx-autograde-portal.conf.example": "f3bdbf40b4921edbc13cd8dfa58118ba802c2bbff870483af618d264fb221b74"
+  }
+}

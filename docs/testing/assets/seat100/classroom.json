@@ -1,0 +1,36 @@
+{
+  "archiveSha256": "faa37c8a79a7525db48fa1535f0ecaca94f7da07dbf02733f23f8b883efc4fed",
+  "classroomSha256": "98bfcfb0cee37ce417ca6d98fd38b38c1259b8a9b4809111d8c252c77082b2b8",
+  "client": "Ubuntu 24.04.5 LTS Docker amd64",
+  "date": "2026-12-28",
+  "deployment_ready": false,
+  "httpRequests": 44,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "installation": "fresh-and-recheck",
+  "launch": "x11",
+  "portScope": "loopback-fixture",
+  "readyChecks": 3,
+  "result": {
+    "feedback": [
+      "main.py:1:8",
+      "main.py:3"
+    ],
+    "localRequests": 0,
+    "material": {
+      "downloaded": 1,
+      "reused": 1
+    },
+    "practiceExamples": true,
+    "previousBest": 60,
+    "scores": [
+      60,
+      100
+    ],
+    "syntheticSemesterExport": true,
+    "version": "0.5.40"
+  },
+  "status": "unsigned-trial",
+  "synthetic": true,
+  "ubuntuImage": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+  "vsixSha256": "71d92aeb31092d063ee9d8f8f8e30cb1a44aa37c36b206750cf53ac13ca8ef36"
+}

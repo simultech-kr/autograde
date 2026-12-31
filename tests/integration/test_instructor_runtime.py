@@ -140,6 +140,66 @@ def test_new_course_after_pool_started_real_http_acceptance_and_archive(runtime)
     assert 'unknown101' not in runtime.created
 
 
+def test_late_course_joins_the_next_refill_during_an_actual_grading_backlog(runtime, monkeypatch):
+    pool = runtime.worker
+    assert pool.stop(3)
+    for course in ('come2201', 'come3105'):
+        add_assignment(runtime, course)
+    source = runtime.paths.root / 'solution'
+    source.mkdir()
+    (source / 'answer.txt').write_text('solution', encoding='utf-8')
+    bundle = runtime.bundles.create_from_directory(source, kind='submission').path.read_bytes()
+
+    def submit(course, student):
+        register_member(runtime.state, student, [course])
+        _, tokens = connect(runtime.api, claim_assignment(runtime, course, student, 'student-pass-2026'))
+        status, _, body = request(runtime.api, f'/v1/assignments/asn_{course}/submissions',
+                                  method='POST', token=tokens['access_token'], raw=bundle)
+        assert status == 202, body
+        return json.loads(body)['submission']['submission_id']
+
+    # Recover durable SQLite receipts after a restart. Hold the first wave
+    # until the second course obtains an HTTP receipt, without holding a DB lock.
+    size = pool.worker_count
+    early = [submit('come2201', f'{i:06}') for i in range(2 * size + 1)]
+    started = threading.Barrier(size + 1, timeout=5)
+    proceed, finished = threading.Event(), threading.Event()
+    admitted, completed = [], []
+    notify, process = pool.notify, pool.processor.process
+
+    def admit(sid):
+        admitted.append(sid)
+        return notify(sid)
+
+    def grade(sid):
+        if sid in admitted[:size]:
+            started.wait()
+            assert proceed.wait(10)
+        outcome = process(sid)
+        completed.append(sid)
+        if len(completed) == len(early) + 1:
+            finished.set()
+        return outcome
+
+    monkeypatch.setattr(pool, 'notify', admit)
+    monkeypatch.setattr(pool.processor, 'process', grade)
+    pool.start()
+    try:
+        started.wait()
+        late = submit('come3105', '101010')
+        assert runtime.state.get_bundle_submission(late).state.value == 'accepted'
+        proceed.set()
+        assert finished.wait(15)
+    finally:
+        proceed.set()
+        assert pool.stop(5)
+    assert admitted[size] == late
+    assert sorted(admitted) == sorted(completed) == sorted([*early, late])
+    with runtime.state._connection() as db:
+        assert db.execute("SELECT count(*) FROM bundle_submission_requests WHERE state='published'").fetchone()[0] == len(admitted)
+        assert db.execute("SELECT count(*) FROM bundle_submission_results WHERE score=10").fetchone()[0] == len(admitted)
+
+
 def test_twenty_five_real_http_submissions_across_dynamic_courses_fixed_pool(runtime):
     keys = ['come2201', 'come3105']
     key = runtime.courses.create_course(code='extra', name='Third course', year=2026, semester='2')['course_key']
@@ -363,8 +423,12 @@ def test_feature_enabled_real_cli_process_launch_and_readiness(tmp_path, rubric_
         base = headers['Location']
         key = base.split('/')[2]
         assert request(web, '/courses/' + key)[0] == 403
+        status, _, page = request(web, base + '/settings', authorization=auth, cookie=instructor_cookie)
+        assert status == 200
+        review = re.search(rb'name="opening_review" value="([a-f0-9]{64})"', page)[1].decode()
         status, _, body = request(web, base + '/status', method='POST', authorization=auth, origin=origin,
-            cookie=instructor_cookie, data={'csrf': instructor_csrf, 'confirm': 'yes', 'status': 'active'})
+            cookie=instructor_cookie, data={'csrf': instructor_csrf, 'confirm': 'yes', 'status': 'active',
+                                            'opening_review': review})
         assert status == 303, body
         status, _, body = request(web, base + '/students', method='POST', authorization=auth, origin=origin,
             cookie=instructor_cookie, data={'csrf': instructor_csrf, 'student_key': '0001'})

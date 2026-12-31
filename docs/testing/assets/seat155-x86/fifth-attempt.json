@@ -1,0 +1,26 @@
+{
+  "bytes_before_retry": 288772390,
+  "complete": false,
+  "console_sha256": "c212892ce9bd09cbb3fe68614ed881b1f05b3912013fa938337c94e4978b1aad",
+  "edition": "standard",
+  "error": "SIGSEGV",
+  "exit": 1,
+  "markers": [
+    "[guest] Ubuntu 24.04 x86_64 linux/amd64 v24.18.0 systemd lo 2",
+    "[field] program-aaad4146f51287a32b1485965931811704c8e33565b1c315a8af6fd876c0772d",
+    "[boot] installing",
+    "[diagnostic] exit 1",
+    "[diagnostic] SIGSEGV",
+    "[diagnostic] RuntimeError",
+    "[diagnostic] next build",
+    "[diagnostic] Generating static pages",
+    "[diagnostic] Creating an optimized production build",
+    "[diagnostic] Collecting page data",
+    "[diagnostic] oom-kill 0 segfault 0",
+    "[diagnostic] free MiB 14023"
+  ],
+  "production_approved": false,
+  "release": "7b9bba1fb0d4",
+  "stopped_at": "install",
+  "trial": "dbus-readable-machine"
+}

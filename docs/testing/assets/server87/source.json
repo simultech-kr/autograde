@@ -1,0 +1,87 @@
+{
+  "changed_inputs": [
+    "src/autograde/platform_http.py",
+    "src/autograde/platform_portal.py",
+    "src/autograde/platform_service.py",
+    "src/autograde/platform_state.py"
+  ],
+  "changes": {
+    "src/autograde/platform_http.py": {
+      "previous_sha256": "81aea12cb398b2dbc1984743a6ac4f38a0b936123cf674454cd93d0c773a4c73",
+      "sha256": "4b0d19af79b30cb72bac796770224f5bcc6c59609069d181184f03536bf9cce0"
+    },
+    "src/autograde/platform_portal.py": {
+      "previous_sha256": "1c6ae13f63f7f16146cfc154cc7646558a3d46434c3947becb12e66da6d830ba",
+      "sha256": "642c93b91738fda201b2f07b3fdea06cc50e7c04a2627cfa794c02af4d2c144f"
+    },
+    "src/autograde/platform_service.py": {
+      "previous_sha256": "397d28281aff84517c3d2819e4c252c49e7fa20349c36bedf067ef15939c9cef",
+      "sha256": "3a14f5a5e96fb9723e847fc9c3b6867ea94ee49d58b30751199b4cc701591b7f"
+    },
+    "src/autograde/platform_state.py": {
+      "previous_sha256": "b7d344515d35b33e9f5b5b90ebb21ccd5cf81f96d26de66541b72f4e43d0bfd7",
+      "sha256": "e347b57f4b4c8445f68c79e762826b5a0ddfaedf4a0f2a6b33585bc72d7fea59"
+    }
+  },
+  "checkout_compared": true,
+  "delta_sha256": "bec49cf12bc9341c024515ab7d30a9e21acfb4ac8c8caff5ea1354a59cce78e7",
+  "editions": {
+    "google": {
+      "checkout_inputs": 444,
+      "requirements_unchanged": true,
+      "wheel_files_checked": 290,
+      "wheel_metadata": "6e38d5cb3cca37bfc7083cbe3f5f4ea174cf91eebd575203fc2c586d476089dc",
+      "wheel_sha256": "377cdf8d28567c2358cbab26f5f0b45a191dab37b109a9301b00b7a0c7cd5bc4",
+      "wheel_sources": 286
+    },
+    "standard": {
+      "checkout_inputs": 444,
+      "requirements_unchanged": true,
+      "wheel_files_checked": 290,
+      "wheel_metadata": "6e38d5cb3cca37bfc7083cbe3f5f4ea174cf91eebd575203fc2c586d476089dc",
+      "wheel_sha256": "377cdf8d28567c2358cbab26f5f0b45a191dab37b109a9301b00b7a0c7cd5bc4",
+      "wheel_sources": 286
+    }
+  },
+  "from_source": true,
+  "passed": true,
+  "previous": "R10.49.62",
+  "previous_update_sha256": "fb00ce12fae5086ccba31ccf1ebded7be6bb28facdcba2aa04fa37f4e675668a",
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.63",
+  "scratch_removed": true,
+  "servers": {
+    "google": {
+      "archive_sha256": "161dc4e3e9163261f3caea593c9d88cb02ff861190365378769e4104cfe6fb05",
+      "google_client_available": true,
+      "manifest_sha256": "f40de81662089c409436756ea22f595630bfa78dc52d49f7f8eb158b70671d13",
+      "modified": true,
+      "previous": "11e4937313d23b19ada9677b3142452a08a036ad5427dd6cd59df413f9e53dcb",
+      "production_approved": false,
+      "requirements_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+      "schema": "autograde.python-installation.v1",
+      "source_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+      "source_files": 447,
+      "trial": true,
+      "wheel_sha256": "377cdf8d28567c2358cbab26f5f0b45a191dab37b109a9301b00b7a0c7cd5bc4"
+    },
+    "standard": {
+      "archive_sha256": "75c2676191de56bd37830be504fbfdd39cb466f5686a98a3e2b6a4d950c645e6",
+      "manifest_sha256": "32c7366b3169188edb7c29bd629a4ffd8261103d8f09444017a5693a891e7c10",
+      "modified": true,
+      "previous": "99161842715997c323541643481bd20b2c91b84de30e67858b662f74ef2ca11c",
+      "production_approved": false,
+      "requirements_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+      "schema": "autograde.python-installation.v1",
+      "source_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+      "source_files": 447,
+      "trial": true,
+      "wheel_sha256": "377cdf8d28567c2358cbab26f5f0b45a191dab37b109a9301b00b7a0c7cd5bc4"
+    }
+  },
+  "signed": false,
+  "temporary_file_bytes": 48806250,
+  "update_bytes": 21090422,
+  "update_sha256": "bbe3d1ae72665f3075378a4da707b1ef2d6402d4c3630ef173d222e04bfb1513"
+}

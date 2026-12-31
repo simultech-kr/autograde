@@ -1,0 +1,25 @@
+{
+  "after_rerun_free_bytes_after": 439891755008,
+  "after_rerun_free_bytes_before": 439891750912,
+  "after_successful_reruns": 11096,
+  "automatic_cleanup": {
+    "api": 40445306,
+    "burst": 1607394,
+    "delta": 22867570,
+    "host": 68643936,
+    "initial_direct": 45776455,
+    "initial_lookup": 11666126,
+    "issued": 85724496,
+    "older_extension": 45770329,
+    "older_server": 60831265,
+    "preview": 135916881,
+    "server": 62987705,
+    "tools": 146551
+  },
+  "preflight_note": "QA collection needed the checkout root on sys.path in isolated mode. All 69 cases subsequently passed.",
+  "production_approved": false,
+  "retained_developer_delta": "5c43a585d77b8f87e02969da7683b50a057f124e74c049300962e898bc5ff206",
+  "retained_preview": "9524b700cdb764fae4ee6734b280695499db8a7ecbb41fc774e67fac30cd53e4",
+  "staged_cleanup_complete": true,
+  "temporary_file_bytes": 582395110
+}

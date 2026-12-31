@@ -1,8 +1,10 @@
 """Operator workflows with temporary installations; no external runtime required."""
 import json
 import os
+import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 import uuid
 
 import pytest
@@ -71,6 +73,34 @@ def test_public_check_reads_only_four_configured_routes(configured, capsys, monk
     ]
 
 
+@pytest.mark.parametrize('failure', [None, 'submission_initial', 'submission_guard'])
+def test_submission_check_is_separate_from_public_check(configured, capsys, monkeypatch, failure):
+    from autograde import operations_public
+    calls = []
+
+    def probe(url, kind, *, timeout):
+        calls.append((url, kind, timeout))
+        if kind == failure:
+            return dict(state='error', code='http_error', http_status=400, detail='private-response')
+        return dict(state='ok', code='ok', http_status=200, challenge='private-response')
+
+    monkeypatch.setattr(operations_public, 'probe_health', probe)
+    before = list(configured.parent.rglob('*'))
+    code, payload, printed = invoke(capsys, 'submission-check', '--config', str(configured))
+    assert list(configured.parent.rglob('*')) == before
+    assert code == (2 if failure else 0) and payload['ok'] == (not failure)
+    assert 'private-response' not in printed and 'grade.example.edu' not in printed
+    target = 'https://grade.example.edu:20000/v1/assignments/AutogradeReadiness/submissions'
+    assert calls == [(target, 'submission_initial', 3), (target, 'submission_guard', 3)]
+    report = payload['result']
+    assert report['schema'] == 'autograde-submission-check-v1'
+    assert report['state'] == ('error' if failure else 'ok')
+    assert set(report['checks']) == {'submission_initial', 'submission_guard'}
+    if failure:
+        assert report['checks'][failure]['http_status'] == 400
+        assert 'Autograde-Expected-Latest' in printed and '다시 점검' in printed
+
+
 def test_cli_sets_persistent_cleanup_policy_without_disclosing_token(configured, capsys):
     paths = initialize(configured)
     registry = SeatRegistry(paths.root)
@@ -100,6 +130,7 @@ def test_configuration_preflight_tracks_missing_database_and_backup_without_clai
     assert config.values['seed_pilot_courses'] is False
     code, payload, _ = invoke(capsys, 'preflight', '--config', str(configured))
     assert code == 2
+    assert payload['ok'] is False
     assert payload['result']['production_ready'] is False
     assert {'database_readable', 'backup_verified', 'private_storage'} <= set(payload['result']['blocking_checks'])
     paths = initialize(configured)
@@ -126,6 +157,7 @@ def test_configuration_preflight_tracks_missing_database_and_backup_without_clai
     image.update(code='ok', summary='이미지 일치', action='')
     code, payload, _ = invoke(capsys, 'preflight', '--config', str(configured))
     assert code == 0 and payload['result']['checks']['runtime_reachable']
+    assert payload['ok'] is True
     assert payload['result']['checks']['instructor_image_available']
     assert payload['result']['production_ready'] is False
 
@@ -221,8 +253,88 @@ def test_cli_diagnostics_never_include_device_credentials_or_labels(configured, 
     issued = SeatRegistry(paths.root).register('lab-secret-id', 'private institution label')
     code, payload, output = invoke(capsys, 'diagnostics', '--config', str(configured))
     assert code == 0 and payload['result']['seat_counts']['unreported'] == 1
+    assert payload['ok'] is True and payload['result']['status'] == 'attention'
+    assert payload['result']['workers'] == {'status': 'not_observed'}
+    assert 'workers_unavailable' not in payload['result']['alerts']
+    assert 'readiness' not in payload['result'] and 'workspace_check' not in payload['result']
     for secret in (issued['report_token'], 'private institution label', 'lab-secret-id', str(paths.root)):
         assert secret not in output
+
+
+@pytest.fixture
+def mock_runtime(monkeypatch):
+    monkeypatch.setattr(operations_cli, 'check_grading_engine', lambda _: {'code': 'ok'})
+    monkeypatch.setattr(operations_cli, 'check_instructor_image', lambda *_: {'code': 'ok'})
+    monkeypatch.setattr('autograde.operations_probe.probe_health',
+                        lambda *_a, **_kw: {'state': 'ok', 'code': 'ok', 'http_status': 200})
+    result = SimpleNamespace(status=200, read=lambda size: b'{"status":"ready"}')
+
+    class Listener:
+        def request(self, method, path):
+            assert (method, path) == ('GET', '/readyz')
+
+        def getresponse(self):
+            return result
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(operations_cli.http.client, 'HTTPConnection', lambda *_a, **_kw: Listener())
+    monkeypatch.setattr('autograde.operations.shutil.disk_usage',
+                        lambda _: SimpleNamespace(total=10 * 1024**3, free=2 * 1024**3))
+    return result
+
+
+def test_live_check_exit_and_json_agree_without_fake_cli_worker_failure(configured, capsys, mock_runtime):
+    paths = initialize(configured)
+    SeatRegistry(paths.root)
+    status = paths.root / '.operations' / 'backup-status.json'
+    status.parent.mkdir(exist_ok=True)
+    status.write_text(json.dumps({'status': 'verified', 'last_success_at': datetime.now(timezone.utc).isoformat()}))
+    code, payload, _ = invoke(capsys, 'diagnostics', '--config', str(configured))
+    assert code == 0 and payload['ok'] and payload['result']['status'] == 'unknown'
+    assert payload['result']['workers']['status'] == 'not_observed'
+    code, payload, _ = invoke(capsys, 'check', '--config', str(configured))
+    assert code == 0 and payload['ok'] and payload['result']['status'] == 'ok'
+    report = payload['result']
+    assert report['alerts'] == [] and report['workers']['status'] == 'observed_by_readiness'
+    assert 'readiness' not in report
+    mock_runtime.status = 503
+    code, payload, _ = invoke(capsys, 'check', '--config', str(configured))
+    assert code == 2 and payload['ok'] is False and payload['result']['status'] == 'attention'
+    report = payload['result']
+    assert report['alerts'] == ['listeners_unavailable']
+    assert report['workers']['status'] == 'not_observed'
+    assert 'readiness' not in report
+
+
+@pytest.mark.parametrize('existing', [False, True])
+def test_cli_inspection_neither_provisions_nor_migrates_registry(configured, capsys, mock_runtime, existing):
+    paths = initialize(configured)
+    registry = paths.root / 'operations.sqlite3'
+    marker = paths.root / '.operations-registry-created'
+    if existing:
+        db = sqlite3.connect(registry)
+        try:
+            db.execute("CREATE TABLE seats (seat_id TEXT PRIMARY KEY)")
+            db.commit()
+        finally:
+            db.close()
+        registry.chmod(0o640)
+        original = registry.read_bytes()
+        mode = registry.stat().st_mode
+    for command in ('preflight', 'diagnostics', 'check'):
+        code, payload, output = invoke(capsys, command, '--config', str(configured))
+        assert code == (0 if command == 'diagnostics' else 2)
+        assert payload['ok'] == (code == 0)
+        if command != 'preflight':
+            assert 'seat_registry_unavailable' in payload['result']['alerts']
+        assert str(paths.root) not in output
+        assert not marker.exists()
+        if existing:
+            assert registry.stat().st_mode == mode and registry.read_bytes() == original
+        else:
+            assert not registry.exists()
 
 
 def test_export_closure_history_uses_new_external_file_and_no_private_data(configured, capsys, tmp_path):

@@ -1,0 +1,22 @@
+{
+  "elapsed_seconds": 95,
+  "passed": true,
+  "production_approved": false,
+  "scratch_bytes": 5686430,
+  "scratch_removed": true,
+  "screen_groups": [
+    "assignment_navigation",
+    "catalog_controls",
+    "portal_admin_navigation",
+    "portal_menu_fit",
+    "portal_menu_loading",
+    "portal_navigation",
+    "portal_navigation_archived",
+    "student_attempts_next",
+    "student_handoff",
+    "student_navigation_return",
+    "student_records"
+  ],
+  "screenshots": 74,
+  "synthetic": true
+}

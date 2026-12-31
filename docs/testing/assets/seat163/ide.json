@@ -1,0 +1,21 @@
+{
+  "cancelled": 0,
+  "fail": 0,
+  "installed": false,
+  "node": "v26.13.0",
+  "pass": 231,
+  "skipped": 0,
+  "suites": [
+    "api",
+    "sharedLearningLifecycle",
+    "sharedLearningSession",
+    "receiptCheck",
+    "submissionAttempt",
+    "submissionHistory",
+    "submissionPreflight",
+    "submissionResultMonitor"
+  ],
+  "temporary_removed": true,
+  "tests": 231,
+  "todo": 0
+}

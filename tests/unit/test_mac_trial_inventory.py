@@ -171,6 +171,7 @@ def test_review_file_is_checked_against_the_complete_catalog(tmp_path, monkeypat
 @pytest.mark.parametrize("tag,release", [
     ("V13_", "10.41.13"), ("V13_SUPPLEMENT_", "10.41.13"),
     ("V1046_1_", "10.46.1"), ("V1046_1_SUPPLEMENT_", "10.46.1"),
+    ("V1049_", "10.49.0"), ("V1049_SUPPLEMENT_", "10.49.0"),
 ])
 def test_historical_versions_match_by_catalog_and_never_mix_sboms(tmp_path, monkeypatch, tag, release):
     current, current_sbom = export_pair(tmp_path, monkeypatch)

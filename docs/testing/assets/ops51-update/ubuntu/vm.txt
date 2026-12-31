@@ -1,0 +1,36 @@
+Update SHA-256 cebe92f6eb8830db40d3a01ffb51c1e276cec804bf4678c5884727dcb2b1d851
+Field kit SHA-256 63de301b78e5e848bcb7f7572302a3e9486339fed56b929073eba26cb1c2ceb4
+Linux 6.8.0-163-generic aarch64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+v26.15.1
+Python 3.12.3
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Linux 6.8.0-163-generic aarch64
+Python 25개와 npm 68개 오프라인 설치 및 모듈 점검 통과 · 현재 서버에 한정
+START standard
+Fresh installation · MFA, new course, registration, scoped Next.js enable/disable/re-enable
+Fresh installation · course claim, 60 -> 100, previous 60, export verified
+HTTPS · student private draft revision and exact source verified
+Incomplete .50 backup stopped before prepare receipt
+Preserved grants, private draft and 2 submissions. Stale backup and wrong pin rejected.
+HTTPS · student private draft revision and exact source verified
+Administrator readiness: {'next': 'ok', 'external': 'warning', 'portal': 'ok', 'workers': 'ok', 'backup': 'ok', 'validation': 'ok', 'exports': 'ok'}
+Recovered installation · MFA, gradebook, 3 verified sources, 60 -> 100 -> 60, previous 100, logout
+HTTPS · student private draft revision and exact source verified
+Rollback verified on HTTPS: 3 original sources, scores 60/100/60, draft, MFA and materials.
+ac2ecb94d7eaef37f051001bc79e3622d650ed339e9ade0cb33049b38566a597  standard.json
+START google
+Fresh installation · MFA, new course, registration, scoped Next.js enable/disable/re-enable
+Fresh installation · course claim, 60 -> 100, previous 60, export verified
+HTTPS · student private draft revision and exact source verified
+Incomplete .50 backup stopped before prepare receipt
+Preserved grants, private draft and 2 submissions. Stale backup and wrong pin rejected.
+HTTPS · student private draft revision and exact source verified
+Administrator readiness: {'next': 'ok', 'external': 'warning', 'portal': 'ok', 'workers': 'ok', 'backup': 'ok', 'validation': 'ok', 'exports': 'ok'}
+Recovered installation · MFA, gradebook, 3 verified sources, 60 -> 100 -> 60, previous 100, logout
+HTTPS · student private draft revision and exact source verified
+Rollback verified on HTTPS: 3 original sources, scores 60/100/60, draft, MFA and materials.
+26dfd8da5153f70e452d3f5783fc4fedc481ba4af28dd62f0ca12a220c07752e  google.json
+FINISHED
+[VM] trial result 0
+STOP

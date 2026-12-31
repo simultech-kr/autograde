@@ -1,0 +1,22 @@
+{
+  "kit_sha256": "38ee9d0f4db1630770e36e826a67dd218b5f21c2fca438e3ae47a115cb82f917",
+  "workers": 4,
+  "web_students": 20,
+  "additional_ide_student": 1,
+  "receipts": 42,
+  "results": 42,
+  "unpublished_at_interruption": 20,
+  "unpublished_after_drain": 16,
+  "drain_seconds": 2.64,
+  "restart_and_fresh_restore": true,
+  "latest_and_best_exports": true,
+  "old_web_sessions_rejected": true,
+  "private_answers_verified": 20,
+  "same_request_replays_per_phase": 20,
+  "foreign_lookups_denied_per_phase": 20,
+  "foreign_restores_denied_per_phase": 20,
+  "routes_per_phase": {
+    "internal": 8,
+    "https": 8
+  }
+}

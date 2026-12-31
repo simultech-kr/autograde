@@ -1,0 +1,45 @@
+{
+  "chrome": "159.0.8154.113",
+  "fallback": {
+    "errors": 0,
+    "excluded_older": 1,
+    "external_requests": 0,
+    "interrupted_again": 1,
+    "original_receipts": true,
+    "posts": 1,
+    "published": 1,
+    "selected": 2,
+    "status_polls": 0
+  },
+  "images": {
+    "progress-1366.png": "a1503574ddf1573bcf1bc28401158dc6a2a8e389741fe4250eff7a827c8e604b",
+    "progress-390.png": "a071535da09ed552df1fcff7ed6a7b78d14ff3e6dfc9434c9a64e353a567e234",
+    "selection-1366.png": "4bb94a2a65b40e45979221f4bfeaddf5edba4af388bba36018d034e29e1cac19",
+    "selection-390.png": "f49ffc39a2123f5cfabdf6c9b006ece0f2664a32e2eab986e13ce906960358f7"
+  },
+  "javascript": {
+    "errors": 0,
+    "excluded_older": 1,
+    "external_requests": 0,
+    "interrupted_again": 1,
+    "original_receipts": true,
+    "posts": 1,
+    "published": 1,
+    "selected": 2,
+    "status_polls": 1
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "simulated_worker": true,
+  "synthetic": true,
+  "temporary_file_bytes": 2665920,
+  "widths": [
+    320,
+    390,
+    768,
+    1100,
+    1101,
+    1366
+  ]
+}

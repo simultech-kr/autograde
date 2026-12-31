@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "code": "stopped",
+      "report_sha256": "468ca649343959153723453987844e98bdc4a396dbda012b00006361facd0a95",
+      "scenario": "offline"
+    },
+    {
+      "code": "https",
+      "failed": [
+        "api_route"
+      ],
+      "https": 7,
+      "internal": 8,
+      "report_sha256": "a5ed8ccf369b94c71163080ddf0c8ec0ba04afc77a13fce53b2313befb2f18ad",
+      "scenario": "wrong-upstream"
+    },
+    {
+      "code": "https",
+      "failed": [
+        "instructor_portal",
+        "student_portal"
+      ],
+      "https": 6,
+      "internal": 8,
+      "report_sha256": "38edd340152ca6eb8d5d2d7739947a5c1c0c2eaf7a409b3b8eec7625d701b9a3",
+      "scenario": "missing-css"
+    },
+    {
+      "code": "ready",
+      "failed": [],
+      "https": 8,
+      "internal": 8,
+      "report_sha256": "3547c35aad2ab3cbd505717dad1a7538e57f833ca7634b131b688d4e0c32264b",
+      "scenario": "restored"
+    },
+    {
+      "code": "stopped",
+      "report_sha256": "468ca649343959153723453987844e98bdc4a396dbda012b00006361facd0a95",
+      "scenario": "shutdown"
+    }
+  ],
+  "chrome": "159.0.8154.113",
+  "edition": "standard",
+  "html_sha256": "924fab7c69fbbd69feabed5d0abc975ef6cee4f666e8183c05f056b193473d23",
+  "kit_sha256": "ee943c7212a66714e7156f215a8110ead8c7425c5fbaafa1aadf7ff4c6fec45d",
+  "loopback": true,
+  "ok": true,
+  "operations_sha256": "d2885de738e8730b1f02ffc3da02779ac124cda597532b856258c0c8fbd9b7a9",
+  "production_approved": false,
+  "synthetic": true,
+  "target": "macos-arm64",
+  "viewer_remote_requests": 0
+}

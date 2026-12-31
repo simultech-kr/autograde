@@ -1,0 +1,21 @@
+{
+  "browser_tested": false,
+  "external_google_account_tested": false,
+  "guest_log_sha256": "eea4f055d5dcfc14df94a09d17340717fb0a2b5134e69b1408dbc57a4269c9c2",
+  "inputs_sha256": "fc18acbeceded40ffc6fb4c126148aa3358302353a95390572688302df36b081",
+  "interruption_recovery_tested": false,
+  "mode": "capacity40",
+  "ok": true,
+  "physical_seats": false,
+  "production_approved": false,
+  "receipts": {
+    "google.json": "0c2130ea2201134d58588f687a8708531d10152b43634e44d88e6bd1b11de960",
+    "standard.json": "35e2d3e6e38b0644dc06febf017cd831df43304be8b16d3c8e2351260a3dd073"
+  },
+  "release": "R10.49.62",
+  "students_per_edition": 40,
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "virtual_machine": true,
+  "waves_per_edition": 2
+}

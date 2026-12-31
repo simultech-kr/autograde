@@ -123,6 +123,44 @@ def _python_test_statuses(rubric, count):
     return None
 
 
+def python_scores_match(actual, expected, maximum):
+    """Allow decimal addition noise without collapsing a tiny positive scale to zero."""
+    return math.isclose(actual, expected, rel_tol=0, abs_tol=min(1.0, maximum) * 1e-9)
+
+
+def python_negative_matches(actual, expected, maximum):
+    return (type(actual) in (int, float) and type(expected) in (int, float)
+            and 0 <= actual < maximum and 0 <= expected < maximum
+            and not python_scores_match(expected, maximum, maximum)
+            and python_scores_match(actual, expected, maximum))
+
+
+def python_score_warning(document):
+    """Check only at review time so older drafts can still be opened and repaired."""
+    if document.get("language") != "python" or document.get("mode") != "direct" or not document.get("tests"):
+        return ""
+    weights = [test["weight"] for test in document["tests"]]
+    maximum = sum(weights)
+    expected = document.get("negative_score", 0)
+    if expected >= maximum or python_scores_match(expected, maximum, maximum):
+        return "오답 기대 점수가 만점과 구별되지 않습니다. 오답이 틀릴 테스트를 확인하고 배점 합계보다 낮은 점수를 입력하세요."
+    if maximum - min(weights) == maximum:
+        return "만점에서 차감할 수 없을 정도로 작은 배점이 있습니다. 테스트별 배점의 차이를 줄여 주세요."
+    return ""
+
+
+def _discard_validation_copies(builder, prepared):
+    # Only capabilities returned to this check, never an ID or a directory scan.
+    for workspace in prepared:
+        try:
+            removed = builder.discard_prepared(workspace)
+        except Exception:
+            # Cleanup must not change the check verdict or expose paths or code.
+            removed = False
+        if not removed:
+            emit_operator_event("validation_workspace_cleanup_failed", component="validation", level="warning")
+
+
 def _check_bundle_assignment_guarded(args, paths, state, course_key, *, grader=None, include_preview=False):
     from .fixed_stdio_grader import FixedStdioContainerGrader, RECIPE_FILE
 
@@ -134,20 +172,24 @@ def _check_bundle_assignment_guarded(args, paths, state, course_key, *, grader=N
     check_id = state.begin_bundle_release_check(assignment.assignment_id, course_key=course_key)
     details = {"cases": []}
     preview = None
+    prepared = []
+    verdict_saved = False
     try:
         _validate_bundle_assignment(paths, assignment)
         _check_runner_images(args, (assignment.runner_image,))
         grader = grader or _new_grader(args, paths, course_key)
         store = _bundle_store(paths)
+        builder = WorkspaceBuilder(paths.workspaces)
         python_fixed = assignment.environment_package == "python-3.12" and assignment.rubric_version == "fixed-stdio-oci-v1"
         for label, source, expected in (("solution", args.solution, assignment.max_score),
                                         ("negative", args.negative_solution, args.negative_score)):
             artifact = store.create_from_directory(source, kind="submission")
-            workspace = WorkspaceBuilder(paths.workspaces).prepare(
+            workspace = builder.prepare(
                 new_public_id("validation"), artifact.path, assignment.assessment_path, assignment.data_path,
                 expected_source_sha256=artifact.digest, expected_assessment_sha256=assignment.assessment_digest,
                 expected_data_sha256=assignment.dataset_digest or None,
             )
+            prepared.append(workspace)
             request = dict(workspace=workspace, runner_image=assignment.runner_image, max_score=assignment.max_score)
             issue = {}
             fixed_example = (python_fixed and isinstance(grader, FixedStdioContainerGrader)
@@ -156,7 +198,17 @@ def _check_bundle_assignment_guarded(args, paths, state, course_key, *, grader=N
                 result, issue = grader.check_python_example(**request)
             else:
                 result = grader.grade(**request)
-            passed = math.isclose(result.score, expected, rel_tol=0, abs_tol=1e-9) and result.max_score == assignment.max_score
+            if python_fixed:
+                # Full marks are a categorical result, independent of the
+                # tolerance used for a teacher's decimal partial-score input.
+                all_passed = all(item.get("status") == "passed" for item in result.rubric.values())
+                if label == "solution":
+                    passed = all_passed and result.score == assignment.max_score
+                else:
+                    passed = not all_passed and python_negative_matches(result.score, expected, assignment.max_score)
+            else:
+                passed = math.isclose(result.score, expected, rel_tol=0, abs_tol=1e-9)
+            passed = passed and result.max_score == assignment.max_score
             case = {"case": label, "source_sha256": artifact.digest, "expected_score": expected,
                     "score": result.score, "passed": passed}
             # A syntax error or an incomplete run can also earn the expected
@@ -186,6 +238,7 @@ def _check_bundle_assignment_guarded(args, paths, state, course_key, *, grader=N
                     and assignment.result_policy in (ResultPolicy.IMMEDIATE, ResultPolicy.AFTER_DEADLINE)):
                 preview = _python_feedback_preview(result)
         state.finish_bundle_release_check(check_id, passed=True, details=details)
+        verdict_saved = True
         # Keep the release audit and CLI output unchanged. Only the instructor
         # job receives the negative example's public rubric.
         cases = [dict(case, preview=preview) if preview and case["case"] == "negative" else case
@@ -194,10 +247,22 @@ def _check_bundle_assignment_guarded(args, paths, state, course_key, *, grader=N
     except BaseException as exc:
         details["error_type"] = type(exc).__name__
         state.finish_bundle_release_check(check_id, passed=False, details=details)
+        # A recorded mismatch is a completed evaluation. A grader exception
+        # (even on the second case) leaves the whole check available for review.
+        verdict_saved = bool(details["cases"] and not details["cases"][-1]["passed"])
         raise
     finally:
-        if grader is not None:
-            grader.close()
+        closed = False
+        try:
+            if grader is not None:
+                grader.close()
+                closed = True
+        finally:
+            if prepared:
+                if verdict_saved and closed:
+                    _discard_validation_copies(builder, prepared)
+                else:
+                    emit_operator_event("validation_workspace_retained", component="validation", level="warning")
 
 
 def _bundle_store(

@@ -1,0 +1,89 @@
+{
+  "browser": {
+    "chrome": "159.0.8154.113",
+    "extension": "0.5.40",
+    "external_requests": 0,
+    "faculty_check": true,
+    "institution_match": true,
+    "keyboard": true,
+    "margins_aligned": true,
+    "mismatched_seat_printed": true,
+    "network_requests": 0,
+    "old_report_refused": true,
+    "print_all": true,
+    "production_approved": false,
+    "rejected_files": 15,
+    "restoration_observation_required": true,
+    "revision": "R10.49.94",
+    "round_address_fingerprint": true,
+    "sha256": "f19eb55d1dc0a3bc2f7ff0624b2134da7891098457768243fa9c9a48edc9a1b8",
+    "stale_and_conflict": true,
+    "synthetic": true,
+    "target_change_suspends_prior_pass": true,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "v2_not_promoted": true,
+    "widths": [
+      1366,
+      768,
+      375,
+      320
+    ],
+    "windows_seats": 6,
+    "wsl2_seats": 120
+  },
+  "browser_sha256": {
+    "tests/isolated/check_windows_field_results.py": "32036a85778d54a20dd2cf4ba012ada80371c10ccdc48ec669c53f5b1d5114f3"
+  },
+  "kit": {
+    "entry_sha256": "ce2611cbe33ee8aa510ecc477f329fb4434c46a14c404ec6a0bd3dadca6f2793",
+    "extension": "0.5.40",
+    "files": 22,
+    "production_approved": false,
+    "sums_sha256": "2e3ca14ffd21a279c3450c103284720ba1a6f5b45cac7b165271e8f2d14dbb94"
+  },
+  "old_ui": {
+    "chrome": "159.0.8154.113",
+    "extension": "0.5.38",
+    "external_requests": 0,
+    "faculty_check": true,
+    "institution_match": true,
+    "keyboard": true,
+    "margins_aligned": true,
+    "mismatched_seat_printed": true,
+    "network_requests": 0,
+    "old_report_refused": true,
+    "print_all": true,
+    "production_approved": false,
+    "rejected_files": 15,
+    "revision": "R10.49.62",
+    "round_address_fingerprint": true,
+    "sha256": "50f34e463e59d0064035d12427e1f39234008199c1313e74b2cf57f5c758ef5a",
+    "stale_and_conflict": true,
+    "synthetic": true,
+    "target_change_suspends_prior_pass": true,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "widths": [
+      1366,
+      768,
+      375,
+      320
+    ],
+    "windows_seats": 6,
+    "wsl2_seats": 120
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "source_sha256": "e456dfb60c97c993ed5a97c3a936de45e1c20adc79f4786ff4c212cc1d780505",
+  "temporary_file_bytes": 204521,
+  "tests": {
+    "package-windows-classroom-check": 6,
+    "windows-field-guide": 26
+  }
+}

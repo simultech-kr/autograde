@@ -22,15 +22,20 @@ const bridge = String.raw`"use strict";
         event.data !== "ag-python-v1" || event.ports.length !== 1) return;
     removeEventListener("message", connect);
     const port = event.ports[0];
-    let job, url, reply;
+    let job, url, reply, closed = false;
+    function release() {
+      if (job) { job.onerror = null; job.terminate(); job = null; }
+      if (reply) { reply.onmessage = reply.onmessageerror = null; reply.close(); reply = null; }
+    }
     function close() {
-      job?.terminate();
+      if (closed) return;
+      closed = true;
+      release();
       if (url) URL.revokeObjectURL(url);
-      reply?.close();
       port.close();
     }
     function finish(value) {
-      try { port.postMessage(value); } finally { close(); }
+      if (!closed) try { port.postMessage(value); } finally { close(); }
     }
     addEventListener("pagehide", close, {once: true});
     port.onmessageerror = () => finish(null);
@@ -48,14 +53,34 @@ const bridge = String.raw`"use strict";
           await verify(value, length, pin);
           payload.assets[name] = value;
         }
+        if (closed) return;
+        // Verify the public runtime once. Reusing an interpreter would let a
+        // previous case change module state or decimal precision in the next.
         url = URL.createObjectURL(new Blob([worker], {type: "text/javascript"}));
-        job = new Worker(url);
-        job.onerror = () => finish(null);
-        const channel = new MessageChannel();
-        reply = channel.port1;
-        reply.onmessageerror = () => finish(null);
-        reply.onmessage = event => finish(event.data);
-        job.postMessage({payload, code, inputs}, [channel.port2]);
+        const results = [];
+        function startCase() {
+          if (closed) return;
+          try {
+            const current = job = new Worker(url);
+            const channel = new MessageChannel();
+            reply = channel.port1;
+            current.onerror = reply.onmessageerror = () => {
+              if (current === job) finish(null);
+            };
+            reply.onmessage = ({data:row}) => {
+              if (current !== job) return;
+              release();
+              if (row?.version !== "3.12.7" || !Array.isArray(row.results) || row.results.length !== 1) {
+                return finish(null);
+              }
+              results.push(row.results[0]);
+              if (results.length === inputs.length) finish({version:"3.12.7", results});
+              else startCase();
+            };
+            current.postMessage({payload, code, inputs:[inputs[results.length]]}, [channel.port2]);
+          } catch { finish(null); }
+        }
+        startCase();
       } catch { finish(null); }
     };
     port.postMessage("ag-python-ready-v1");

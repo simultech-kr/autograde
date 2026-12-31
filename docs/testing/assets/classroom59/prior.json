@@ -1,0 +1,76 @@
+{
+  "compared_as_json": true,
+  "production_approved": false,
+  "rechecks": 12,
+  "records": {
+    "R10.49.55": {
+      "classroom": {
+        "result_matched": true,
+        "reviewed_record": "classroom55/compared.json",
+        "reviewed_sha256": "6f8994a60443bd77611df78799fd31413ef2b8b744ba2b2d536ac0896658a37f"
+      },
+      "receipt": {
+        "result_matched": true,
+        "reviewed_record": "receipt55/check.json",
+        "reviewed_sha256": "c269bd2c128b19a81aee09a1e72866b38c3a772deddfc425c76e9ee9640dcc05"
+      },
+      "site": {
+        "result_matched": true,
+        "reviewed_record": "site55/rebuild.json",
+        "reviewed_sha256": "c33bfee47e7a271cce4806ce5524e6028887bab5e2c618dd4c56c5eb7b2fb30b"
+      }
+    },
+    "R10.49.56": {
+      "classroom": {
+        "result_matched": true,
+        "reviewed_record": "classroom56/checked.json",
+        "reviewed_sha256": "e805e99361982400d5b334e05150ecca734c85e6d44f61257f1dda69e94b831e"
+      },
+      "receipt": {
+        "result_matched": true,
+        "reviewed_record": "receipt56/check.json",
+        "reviewed_sha256": "22624d218fdf1e8ec287216f98ae47cb8a46fe87d4f4dbdf3ffe8f149b1b2482"
+      },
+      "site": {
+        "result_matched": true,
+        "reviewed_record": "site56/rebuild.json",
+        "reviewed_sha256": "130bc1c01ec8e75a852e4097e26b8099a91f1c9455b875d678ae404ab883dd4d"
+      }
+    },
+    "R10.49.57": {
+      "classroom": {
+        "result_matched": true,
+        "reviewed_record": "classroom57/checked.json",
+        "reviewed_sha256": "a669787c4703d93b0e7f67c102f822020e9d6df6d6b797c47a6e1eb7145fc9eb"
+      },
+      "receipt": {
+        "result_matched": true,
+        "reviewed_record": "receipt57/check.json",
+        "reviewed_sha256": "bbb4a768f5b1707554fab8b2b67a3718e7a925d9ac7b281b6f1463640581103c"
+      },
+      "site": {
+        "result_matched": true,
+        "reviewed_record": "site57/rebuild.json",
+        "reviewed_sha256": "70010345368810693b1130f8f2615d36feb483e69a1038ba46605d7c6724e949"
+      }
+    },
+    "R10.49.58": {
+      "classroom": {
+        "result_matched": true,
+        "reviewed_record": "classroom58/checked.json",
+        "reviewed_sha256": "2a86f4d698ace872084d70808145de8649667040fe208271820f22df96803e73"
+      },
+      "receipt": {
+        "result_matched": true,
+        "reviewed_record": "receipt58/check.json",
+        "reviewed_sha256": "be4f7f1636e66f475483a9843f16776b4624ca3439ef567c4b6ba5eaef650139"
+      },
+      "site": {
+        "result_matched": true,
+        "reviewed_record": "site58/rebuild.json",
+        "reviewed_sha256": "a1302a501cd0fa668fa3eee21a125c0e419838023ccc5f4abde19c7f54936775"
+      }
+    }
+  },
+  "release": "R10.49.59"
+}

@@ -21,7 +21,10 @@
 bash scripts/deploy/ubuntu.sh plan --profile config/deployment/classroom.local
 bash scripts/deploy/ubuntu.sh preflight --profile config/deployment/classroom.local
 bash scripts/deploy/ubuntu.sh install --profile config/deployment/classroom.local
+bash scripts/deploy/ubuntu.sh setup-status --profile config/deployment/classroom.local
 ```
+
+`first_admin`이 `create` 또는 `resume`일 때만 `init-admin`으로 첫 관리자를 등록한다. `ready`는 기존 계정을 사용한다. `service-active`는 `status`를, `restore-pending`은 복원 절차를 확인한다. `review`는 기존 파일을 보존하고 담당자와 설정을 확인한다. 첫 관리자 등록을 끝내기 전에 서비스를 시작하면 시작 기록을 남기기 전에 중단한다.
 
 `plan`은 설정을 검증하고 작업 계획을 보여 준다. `install`은 새 설치 경로만 사용한다.
 기존 설치·학생 데이터·계정·소스 변경을 덮어쓰지 않는다. 상세한 전제 조건, 관리자 MFA,

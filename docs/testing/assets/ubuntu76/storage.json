@@ -1,0 +1,25 @@
+{
+  "archives_bytes": {
+    "capacity40": 428820480,
+    "update": 428800000
+  },
+  "base_bytes": 17259067264,
+  "base_removal_free_after": 440936427520,
+  "base_removal_free_before": 434292072448,
+  "clones": 2,
+  "clones_bytes_each": 17259056604,
+  "logical_bytes": 71100845668,
+  "other_qa_bytes": 48854458,
+  "passed": true,
+  "previous": {
+    "additional": 510797914,
+    "auto": 9253107071,
+    "free_after": 430699610112,
+    "free_before": 430169620480,
+    "passed": true,
+    "production_approved": false
+  },
+  "production_approved": false,
+  "recheck_temporary_bytes": 6477984910,
+  "regression_bytes": 2175300363
+}

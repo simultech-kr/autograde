@@ -1,0 +1,69 @@
+{
+  "account_history_restored": true,
+  "artifacts_sha256": {
+    "Autograde-Portal-Update-R10.49.57.zip": "cdb2ee93fcb662a130ce3a267c739d3e2b3b8f0ac85af88771ee0f975167cc8f",
+    "Autograde-Server-R10.49.57-google-macos-arm64.zip": "88cfb20a607a8a43c0ad52f0e709eda9d1412aa1778fd888728ee0c4c960b11d",
+    "Autograde-Server-R10.49.57-google-ubuntu-amd64.zip": "a8195e707f30056d2f1a0e2cef6acc6392a42bd54a47a60e7d362dfefd78ce49",
+    "Autograde-Server-R10.49.57-google-ubuntu-arm64.zip": "db2b7473cb58a5aaae4f030861e34f9d4bbd60c0a99cb9aa78f33b437615baf3",
+    "Autograde-Server-R10.49.57-standard-macos-arm64.zip": "229c4cf9a4d53bee591d3d62271746d4e57925cca57dcc687c5446474efe9692",
+    "Autograde-Server-R10.49.57-standard-ubuntu-amd64.zip": "cc2121b106937d82a191e5bc8f3721b89de19d9f20878d94909a41319761aae5",
+    "Autograde-Server-R10.49.57-standard-ubuntu-arm64.zip": "fa79bce0ee59d8f61b6228b01c29894a6d577b0aea766ba8f01d5128dd11ec51"
+  },
+  "chrome": "159.0.8154.113",
+  "evidence_sha256": {
+    "mac-install/google.json": "1603624dc30792878457954c38f13b7188e5e4ae195e4a5d9a6ee6d30b70d72b",
+    "mac-install/standard.json": "059e38046f0729d3e12a145142043af15055edc3822d3d2fde14944a68f6b3fb",
+    "mac-update/google.json": "ef44b43d5d24c4eb75f6466e84bd60553a5286443d87f9ad60a8e2e217b9c718",
+    "mac-update/standard.json": "49a3330b15b83cdbd4e5eef7f6ee0513ba02a7592b38a6a0884268187726400b"
+  },
+  "external_google_account_tested": false,
+  "external_network_tested": false,
+  "faculty_history_denied": 403,
+  "first_course_receipts": [
+    0,
+    1,
+    1
+  ],
+  "first_course_widths": [
+    320,
+    375,
+    600,
+    601,
+    768,
+    800,
+    801,
+    1100,
+    1101,
+    1366
+  ],
+  "fresh_installs": 2,
+  "html_logout_trials": 4,
+  "installed_targets": [
+    "macos-arm64"
+  ],
+  "interruption_recovery_trials": 2,
+  "local_nginx_https": true,
+  "mac_browser_trials": 4,
+  "missing_css_recovery_trials": 2,
+  "next_logout_trials": 4,
+  "nonrenewing_dashboard_trials": 4,
+  "offline_classroom_recoveries": 4,
+  "ok": true,
+  "physical_seats": false,
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best": 100,
+  "production_approved": false,
+  "program_rollbacks": 2,
+  "redistribution_approved": false,
+  "rejected_prior_scope_trials": 4,
+  "release": "R10.49.57",
+  "rollback": "portal-r10.49.57-r10.49.56",
+  "synthetic": true,
+  "transition": "portal-r10.49.56-r10.49.57",
+  "upgrades": 2,
+  "verified_restores": 2
+}

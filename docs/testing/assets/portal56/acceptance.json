@@ -1,0 +1,62 @@
+{
+  "account_history_restored": true,
+  "artifacts_sha256": {
+    "Autograde-Portal-Update-R10.49.56.zip": "984e550494ba5138b61a5f1457d4b3d5bf555a5aabbb543a3106c992e5b0814e",
+    "Autograde-Server-R10.49.56-google-macos-arm64.zip": "091c97ec27043a55a8eb0dbeb8a9b1f0fca9a6bf6b0232cd5fe6ae8707de25b8",
+    "Autograde-Server-R10.49.56-google-ubuntu-amd64.zip": "21da464c55ab76d3eab214c1bb7f27d0ea79bc236d52885270e12f103e7d3239",
+    "Autograde-Server-R10.49.56-google-ubuntu-arm64.zip": "780b1ff535289b66554df5e7cc4ac6d21b9bac609dc8a755ddc7007d0b524a4d",
+    "Autograde-Server-R10.49.56-standard-macos-arm64.zip": "bb66a2c5b6e08c4ca1a316b1b5e97589914296ee1cff792868d8deaa270d79d0",
+    "Autograde-Server-R10.49.56-standard-ubuntu-amd64.zip": "3f57c91d860532dcb76fccdda7768dbbc8931052788991ad5188ae07d4723d3e",
+    "Autograde-Server-R10.49.56-standard-ubuntu-arm64.zip": "39887fb060fa65fc860516623fb6e154a0ab688cffdf67778f2a2760c79c3882"
+  },
+  "chrome": "159.0.8154.113",
+  "evidence_sha256": {
+    "mac-install/google.json": "08291b4bd7e2f86ba320c8fbc4c49af7fed8c0bfce6bc740ec8924300c757352",
+    "mac-install/standard.json": "4a9c359256b1dbebf8d088e142bee89d6a51d2f86c2765ce612ed0c219126d6a",
+    "mac-update/google.json": "c6759ff6675185da79f7f48f1579f9ee114fccecd5e15c548114173c9a4a5eb4",
+    "mac-update/standard.json": "51947056985416686429d4672a90ddd37da24b70b037522375d66f1777455747"
+  },
+  "external_google_account_tested": false,
+  "external_network_tested": false,
+  "faculty_history_denied": 403,
+  "first_course_receipts": [
+    0,
+    1,
+    1
+  ],
+  "first_course_widths": [
+    320,
+    375,
+    600,
+    601,
+    768,
+    800,
+    801,
+    1100,
+    1101,
+    1366
+  ],
+  "fresh_installs": 2,
+  "installed_targets": [
+    "macos-arm64"
+  ],
+  "interruption_recovery_trials": 2,
+  "mac_browser_trials": 4,
+  "missing_css_recovery_trials": 2,
+  "ok": true,
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best": 100,
+  "production_approved": false,
+  "program_rollbacks": 2,
+  "redistribution_approved": false,
+  "release": "R10.49.56",
+  "rollback": "portal-r10.49.56-r10.49.55",
+  "synthetic": true,
+  "transition": "portal-r10.49.55-r10.49.56",
+  "upgrades": 2,
+  "verified_restores": 2
+}

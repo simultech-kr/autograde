@@ -1,0 +1,53 @@
+{
+  "apt_network": true,
+  "architecture": "amd64",
+  "cases": {
+    "install": {
+      "archive": "Autograde-Server-R10.49.53-standard-ubuntu-amd64.zip",
+      "copy_reverified": true,
+      "invalid_signature_refused": true,
+      "overwrite_refused": true,
+      "previous_release_signature_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "ed5e6e5a906f15e00caf35ee1a7621b2d6b59ce7198dd508a138f0cd968b2c57",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    },
+    "update": {
+      "archive": "Autograde-Portal-Update-R10.49.53.zip",
+      "copy_reverified": true,
+      "invalid_signature_refused": true,
+      "overwrite_refused": true,
+      "previous_release_signature_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "6bbfbab22bc9372856997e8a7dfb5d37ab9ed4912fad5d236b3fd3c4be1526e7",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    }
+  },
+  "cli_sha256": "7a58c7aae6012de791219e181b9e6a5e1748292e64ae59b60f05a7e399b340ce",
+  "host_mounts": false,
+  "intake_network": false,
+  "machine": "x86_64",
+  "manifest_sha256": "2e0bb89a5cb0c592405d2bdfcadc3fce9f32ec0fcae6220bd7ac266a22a33cf2",
+  "ok": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "python": "3.12.3",
+  "reconstruction": {
+    "input_sha256": "ceb1e91ab6492c3875ca2c04c1c578f9b20c38d8a0c8d0927fd8a575071b20d8",
+    "install_zip_matched": true,
+    "original_inputs_unchanged": true,
+    "output_sha256": "c920379f73a4467c7535d0aadcb47bd7fe0d49c95fc1339058cd933bf06ed5a5",
+    "overwrite_refused": true,
+    "tool_sha256": "292f657ac2423ad061af68c81d124c150ffd30ff0192e2a94b61bb12da563a7c"
+  },
+  "redistribution_approved": false,
+  "release": "R10.49.53",
+  "synthetic_signer": true,
+  "ubuntu": "24.04",
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2",
+  "unprivileged": true
+}

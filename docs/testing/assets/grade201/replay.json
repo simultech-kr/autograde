@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "ran_browser": true,
+  "ran_servers": false,
+  "recorded_mac_only": true,
+  "recorded_profiles": 4,
+  "recorded_tests": 243,
+  "release": "3405e7cc80d5",
+  "revision": 2,
+  "zip_sha256": "9364c04cd21b075ad9fd7a3f0ff37827a79e3b26557049fb6c096c4ec9b9a27e"
+}

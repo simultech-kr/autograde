@@ -1,0 +1,107 @@
+{
+  "files": {
+    "Autograde-Windows-Check-0.5.41.zip": "efdaebcf2dca0418c29439a430bb860c5ef3787578390b41aec8536732e424ae",
+    "Autograde-Windows-Lab-0.5.41-7eb5a8e7.zip": "6052783eb1dc375352689d6a39c48266ab5f7a64a53fe2f7e77ab2c49b260cbd",
+    "RESULTS.html": "6cfc47b3c6c97631c0a870d8c7c0365cce2d0ca273aaf756c9f478ea6fdc45d7",
+    "START.html": "88fcfac2555b11e53b846cb61bc87f257737b7c57d4411e35436c4230d5c00da"
+  },
+  "internal": {
+    "Autograde-WSL2-0.5.41-x64.tar.gz": "7eb5a8e77f0d2c17007ab22ea079535f69f34edaccafad345ea5f56e5708165c",
+    "Autograde-WSL2-Launcher-0.5.41.zip": "46e3efa9be6728a6d379b1ae35e9a9e537eb3b817019a216723bb4460ff51a7b",
+    "Autograde-Windows-Check-0.5.41.zip": "efdaebcf2dca0418c29439a430bb860c5ef3787578390b41aec8536732e424ae",
+    "RESULTS.html": "6cfc47b3c6c97631c0a870d8c7c0365cce2d0ca273aaf756c9f478ea6fdc45d7",
+    "START.html": "88fcfac2555b11e53b846cb61bc87f257737b7c57d4411e35436c4230d5c00da"
+  },
+  "observations": {
+    "interrupted": [
+      {
+        "event": "archive-verified",
+        "image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+        "sha256": "7eb5a8e77f0d2c17007ab22ea079535f69f34edaccafad345ea5f56e5708165c"
+      },
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 1,
+        "terminal": true,
+        "version": "0.5.41"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 1
+      },
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 2,
+        "terminal": true,
+        "version": "0.5.41"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 2
+      },
+      {
+        "concurrentLaunch": "blocked",
+        "display": "ubuntu-x11",
+        "event": "rotation-verified",
+        "firstEditorExit": "SIGKILL",
+        "lateHistoryWrite": "rejected",
+        "localStudentBindings": 2,
+        "outsideFile": "preserved",
+        "payload": "wsl2",
+        "seats": 2,
+        "staleBinding": "rejected",
+        "wslg": false
+      }
+    ],
+    "normal": [
+      {
+        "event": "archive-verified",
+        "image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+        "sha256": "7eb5a8e77f0d2c17007ab22ea079535f69f34edaccafad345ea5f56e5708165c"
+      },
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 1,
+        "terminal": true,
+        "version": "0.5.41"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 1
+      },
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 2,
+        "terminal": true,
+        "version": "0.5.41"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 2
+      },
+      {
+        "display": "ubuntu-x11",
+        "event": "rotation-verified",
+        "lateHistoryWrite": "rejected",
+        "outsideFile": "preserved",
+        "payload": "wsl2",
+        "seats": 2,
+        "wslg": false
+      }
+    ]
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 251192,
+  "windows_native_included": false,
+  "wslg_tested": false
+}

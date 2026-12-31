@@ -1,0 +1,11 @@
+{
+  "delivery_signature_checked": false,
+  "includes_server": false,
+  "installed": false,
+  "production_approved": false,
+  "release": "e0d6c0c18db4",
+  "sums_sha256": "6090cb824ac1dcb2da50eda082bff053194816e9db0179193d312f2354c676a2",
+  "tool_files": 9,
+  "verified": true,
+  "zip_sha256": "37706ecaa34000f5d6617ff5b49d42137d03c5dd7ca821b82366de54a445abf1"
+}

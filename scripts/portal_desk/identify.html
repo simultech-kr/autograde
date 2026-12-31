@@ -1,0 +1,11 @@
+        <div id="identify" hidden>
+          <label for="fingerprint">현재 설치본 지문 <small>선택 입력</small></label>
+          <p id="lookupHint" class="caption">판 이름 미등록이 보이면 관리자 화면의 <b>서버·실습실 운영 → 설치·지원</b>에서 16자리를 복사하세요. 입력값은 이 화면에서만 대조합니다.</p>
+          <div class="lookup">
+            <input type="text" id="fingerprint" autocomplete="off" autocapitalize="off" spellcheck="false"
+              aria-describedby="lookupHint matched" placeholder="설치본 지문 16자리">
+            <button type="button" class="secondary" id="clearFingerprint" hidden>지우기</button>
+          </div>
+          <p id="matched" role="status"></p>
+          <button id="openCurrent" class="secondary" type="button" hidden>현장 점검으로 이동 →</button>
+        </div>

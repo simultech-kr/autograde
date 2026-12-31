@@ -1,0 +1,13 @@
+{
+  "extracted_zip": 65720,
+  "final_staging_only_free_delta": 376832,
+  "intermediate_test_keys_retained": false,
+  "linux_preparation_images_removed": 2,
+  "measured_temporary_bytes": 122498931,
+  "physical_total_measured": false,
+  "preview_tool": 58724,
+  "prior_capture": 305061,
+  "production_approved": false,
+  "qa_runs": 122069426,
+  "release": "R10.49.62"
+}

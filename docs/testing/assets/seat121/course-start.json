@@ -1,0 +1,1121 @@
+{
+  "passed": true,
+  "mocked_bootstrap": true,
+  "production_approved": false,
+  "browser": "159.0.8154.113",
+  "screen_checks": 44,
+  "checks": [
+    {
+      "screen": "results",
+      "case": "admin",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ],
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "admin",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ],
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "admin",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          140,
+          440,
+          44
+        ],
+        [
+          448,
+          139,
+          587,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "admin",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          140,
+          440,
+          44
+        ],
+        [
+          448,
+          139,
+          587,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "unassigned",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "unassigned",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "unassigned",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "unassigned",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "classic-only",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "classic-only",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "classic-only",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "classic-only",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "bad-course",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "bad-course",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "bad-course",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          157,
+          457,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "bad-course",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          157,
+          457,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "bad-assignment",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ],
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "bad-assignment",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ],
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "bad-assignment",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          174,
+          474,
+          44
+        ],
+        [
+          482,
+          157,
+          639,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "bad-assignment",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          174,
+          474,
+          44
+        ],
+        [
+          482,
+          157,
+          639,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "denied",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "denied",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "denied",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "results",
+      "case": "denied",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "admin",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ],
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "admin",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ],
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "admin",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          140,
+          440,
+          44
+        ],
+        [
+          448,
+          139,
+          587,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "admin",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          140,
+          440,
+          44
+        ],
+        [
+          448,
+          139,
+          587,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "unassigned",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "unassigned",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "unassigned",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "unassigned",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "bad-course",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "bad-course",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "bad-course",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          157,
+          457,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "bad-course",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          157,
+          457,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "bad-assignment",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ],
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "bad-assignment",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ],
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "bad-assignment",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ],
+        [
+          433,
+          157,
+          589,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "bad-assignment",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ],
+        [
+          433,
+          157,
+          589,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "denied",
+      "width": 320,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "denied",
+      "width": 320,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        0,
+        320
+      ],
+      "panel": [
+        16,
+        288
+      ],
+      "actions": [
+        [
+          36,
+          251,
+          287,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "denied",
+      "width": 1366,
+      "theme": "light",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ]
+      ]
+    },
+    {
+      "screen": "classroom",
+      "case": "denied",
+      "width": 1366,
+      "theme": "dark",
+      "overflow": 0,
+      "main": [
+        248,
+        1118
+      ],
+      "panel": [
+        272,
+        1070
+      ],
+      "actions": [
+        [
+          300,
+          125,
+          425,
+          44
+        ]
+      ]
+    }
+  ],
+  "images": {
+    "results-admin-1366-light.png": "d29516bc2ce55550905610df24c24cac038b044a7489576810a983fd87dafa10",
+    "classroom-bad-assignment-320-dark.png": "697d77ff4b03f8c3a3a2cea16ee151af35800e46dec3e31647e85af456a91681"
+  }
+}

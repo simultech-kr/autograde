@@ -16,11 +16,15 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import tarfile
 import tempfile
+import threading
 import unicodedata
+import weakref
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -116,6 +120,98 @@ class _ArchivePlan:
     unpacked_bytes: int
 
 
+_BUNDLE_COPY = re.compile(r"(?:bsub|bretry|validation)_[A-Za-z0-9_-]{24}")
+
+
+def is_bundle_workspace_key(name: str) -> bool:
+    """Classify a generated working-copy name, not authority to remove it."""
+    return _BUNDLE_COPY.fullmatch(name) is not None
+
+
+def _identity(info):
+    """Use the opened object's identity. Reading files must not invalidate it."""
+    if info.st_uid != os.geteuid():
+        raise WorkspaceError("unexpected owner")
+    key = (info.st_dev, info.st_ino, info.st_mode)
+    if stat.S_ISDIR(info.st_mode):
+        # Grading may create and remove its own temporary directory at the root.
+        return key
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise WorkspaceError("unexpected kind or link count")
+    return key + (info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+@contextmanager
+def _opened_directory(name, *, parent=None):
+    fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+    try:
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def _inventory(fd, depth=0):
+    """Record metadata only, never follow links or cross a mounted directory."""
+    if depth > 64:
+        raise WorkspaceError("too deep for automatic disposal")
+    root = _identity(os.fstat(fd))
+    entries = {}
+    for name in os.listdir(fd):
+        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        key = _identity(info)
+        if info.st_dev != root[0]:
+            raise WorkspaceError("unexpected filesystem")
+        if stat.S_ISDIR(info.st_mode):
+            with _opened_directory(name, parent=fd) as child:
+                if _identity(os.fstat(child)) != key:
+                    raise WorkspaceError("changed directory")
+                entries[name] = _inventory(child, depth + 1)
+        else:
+            entries[name] = (key, None)
+    return root, entries
+
+
+def _originals(archive, *trees):
+    snapshot = {archive: _identity(archive.lstat())}
+    for tree in trees:
+        if tree is not None:
+            with _opened_directory(tree) as fd:
+                snapshot[tree] = _inventory(fd)
+    return snapshot
+
+
+def _remove_inventory(parent, name, inventory):
+    """Remove only known entries relative to verified directories, never by glob."""
+    key, entries = inventory
+    if _identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != key:
+        raise WorkspaceError("workspace entry changed")
+    if entries is None:
+        os.unlink(name, dir_fd=parent)
+        return
+    with _opened_directory(name, parent=parent) as fd:
+        if _identity(os.fstat(fd)) != key or set(os.listdir(fd)) != entries.keys():
+            raise WorkspaceError("workspace contents changed")
+        # The immutable instructor copy has 0500 directories. Never chmod a file.
+        if not key[2] & stat.S_IWUSR:
+            os.fchmod(fd, 0o700)
+        for entry, child in entries.items():
+            _remove_inventory(fd, entry, child)
+        if not os.path.samestat(os.fstat(fd), os.stat(name, dir_fd=parent, follow_symlinks=False)):
+            raise WorkspaceError("workspace directory changed")
+        os.rmdir(name, dir_fd=parent)
+
+
+@dataclass(frozen=True)
+class _CopyClaim:
+    instance: int
+    root: tuple
+    lock: tuple
+    created_lock: bool
+    sources: tuple
+    originals: dict
+    inventory: tuple
+
+
 class WorkspaceBuilder:
     """Prepare one immutable workspace via staging and atomic publication."""
 
@@ -142,6 +238,46 @@ class WorkspaceBuilder:
         self.root = Path(root).expanduser().absolute()
         self.max_files = max_files
         self.max_unpacked_bytes = max_unpacked_bytes
+        # No persisted deletion authority. Failed and interrupted attempts, other
+        # builders and earlier starts cannot be adopted based on a directory name.
+        self._claims = weakref.WeakKeyDictionary()
+        self._claims_lock = threading.Lock()
+
+    def discard_prepared(self, workspace: PreparedWorkspace) -> bool:
+        """Best effort after successful grading and durable result storage only."""
+        if not isinstance(workspace, PreparedWorkspace):
+            return False
+        try:
+            with self._claims_lock:
+                claim = self._claims.get(workspace)
+                if claim is None or claim.instance != id(workspace):
+                    return False
+                del self._claims[workspace]
+            key = workspace.workspace_key
+            if not is_bundle_workspace_key(key) or workspace.path != self.root / key:
+                return False
+            lock = f".prepare-{hashlib.sha256(key.encode()).hexdigest()}.lock"
+            with _opened_directory(self.root) as root:
+                if _identity(os.fstat(root)) != claim.root:
+                    return False
+                fd = os.open(lock, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=root)
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    if (_identity(os.fstat(fd)) != claim.lock or
+                            _originals(*claim.sources) != claim.originals):
+                        return False
+                    with _opened_directory(key, parent=root) as copy:
+                        if _inventory(copy) != claim.inventory:
+                            return False
+                    _remove_inventory(root, key, claim.inventory)
+                    if claim.created_lock and _identity(os.stat(
+                            lock, dir_fd=root, follow_symlinks=False)) == claim.lock:
+                        os.unlink(lock, dir_fd=root)
+                    return True
+                finally:
+                    os.close(fd)
+        except (OSError, WorkspaceError, TypeError, ValueError, RecursionError):
+            return False
 
     def _ensure_root(self) -> None:
         if self.root.is_symlink():
@@ -253,16 +389,27 @@ class WorkspaceBuilder:
         lock_fd: Optional[int] = None
         staging_path: Optional[Path] = None
         published = False
+        created_lock = False
+        track = (is_bundle_workspace_key(key) and expected_digest is not None
+                 and (assessment_source is None or expected_assessment_digest is not None)
+                 and (data_source is None or expected_data_digest is not None))
         try:
             flags = os.O_RDWR | os.O_CREAT
             flags |= getattr(os, "O_CLOEXEC", 0)
             flags |= getattr(os, "O_NOFOLLOW", 0)
             try:
-                lock_fd = os.open(lock_path, flags, 0o600)
+                try:
+                    lock_fd = os.open(lock_path, flags | os.O_EXCL, 0o600)
+                    created_lock = True
+                except FileExistsError:
+                    lock_fd = os.open(lock_path, flags & ~os.O_CREAT, 0o600)
                 info = os.fstat(lock_fd)
                 if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != os.geteuid():
                     raise WorkspaceError("unsafe workspace preparation lock")
                 fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                # Another attempt may have retired its lock between open and flock.
+                if not os.path.samestat(os.fstat(lock_fd), lock_path.lstat()):
+                    raise WorkspaceError("workspace preparation lock changed")
                 os.fchmod(lock_fd, 0o600)
             except BlockingIOError as exc:
                 raise WorkspaceExistsError(
@@ -277,6 +424,15 @@ class WorkspaceBuilder:
             # builder race between the first existence check and publication.
             if os.path.lexists(final_path):
                 raise WorkspaceExistsError(f"workspace already exists: {key!r}")
+
+            if track:
+                sources = (archive_path, assessment_source, data_source)
+                try:
+                    root_stamp = _identity(self.root.lstat())
+                    lock_stamp = _identity(os.fstat(lock_fd))
+                    originals = _originals(*sources)
+                except (WorkspaceError, OSError):
+                    track = False
 
             # Never adopt or remove a previous attempt's staging tree. Only a
             # directory created by this invocation belongs to our finally block.
@@ -387,6 +543,14 @@ class WorkspaceBuilder:
                 output.write("\n")
             manifest_path.chmod(0o400)
 
+            if track:
+                try:
+                    with _opened_directory(staging_path) as fd:
+                        inventory = _inventory(fd)
+                except (WorkspaceError, OSError):
+                    # e.g. a supported source link is not eligible for disposal
+                    track = False
+
             try:
                 # Source and destination share ``root``, so this is one
                 # filesystem atomic directory rename.  We deliberately avoid
@@ -402,7 +566,7 @@ class WorkspaceBuilder:
                 raise
             published = True
 
-            return PreparedWorkspace(
+            result = PreparedWorkspace(
                 workspace_key=key,
                 path=final_path,
                 submission_path=final_path / "submission",
@@ -416,6 +580,12 @@ class WorkspaceBuilder:
                 assessment_sha256=assessment_sha256,
                 data_sha256=data_sha256,
             )
+            if track:
+                with self._claims_lock:
+                    self._claims[result] = _CopyClaim(
+                        id(result), root_stamp, lock_stamp, created_lock, sources, originals, inventory
+                    )
+            return result
         finally:
             if lock_fd is not None:
                 fcntl.flock(lock_fd, fcntl.LOCK_UN)

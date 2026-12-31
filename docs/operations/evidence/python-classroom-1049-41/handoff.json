@@ -1,0 +1,28 @@
+{
+  "files": {
+    "Autograde-Python-Setup-R10.49.41.zip": "1eabfec5b0dde08b0589fb272d1966b3d3a64e8707af240d6837fe09616b71ac",
+    "Autograde-Python-Update-R10.49.41.zip": "50fc12179f7b2eb7ce0a53c88f9abcfb3184dcb12a8f3e80ed6617135bd7d9e2",
+    "Python-Class.html": "294d6b7735398a1b88e72f5e42358e67bd4442297d44e0ec3624a1d2dccebe01",
+    "START.html": "ef3dc9491257e0f436c86dd16f2a789c482a6b3314cc1cd5cad7306d649fa3cc"
+  },
+  "offline_chrome": [
+    "PASS 1280 light",
+    "PASS 375 dark",
+    "PASS 320 light",
+    "PASS archive --output 422",
+    "PASS archive --check 422"
+  ],
+  "production_approved": false,
+  "screens": {
+    "setup-1280.png": "7abdc58a66216353b69ccfb7245c15c98f386500e2ed919ee14d5772b8794423",
+    "setup-320.png": "f6d5827742546e7285e9d0b8a82b9509fb1227254b1b9feea983b6322e039c54",
+    "setup-375.png": "44df0734bc3a3bb46b865d6daa3ce7bc101480c7d2fb6cff9eb6c69eb88c18e7"
+  },
+  "tests": {
+    "delivery": 160,
+    "update": 41
+  },
+  "trial": true,
+  "update_record": "../python-practice-update/upgrade.json",
+  "version": "R10.49.41"
+}

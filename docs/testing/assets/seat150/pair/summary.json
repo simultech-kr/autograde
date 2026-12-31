@@ -1,0 +1,14 @@
+{
+  "busy_scratch": true,
+  "disks_removed": true,
+  "passed": true,
+  "preparation_bytes": 10670,
+  "production_approved": false,
+  "receipts": {
+    "google": "66a8c414792d0b03e01afa1696eb2436144c180b3d95263861295ec9c4c567f3",
+    "standard": "73710a3a8119c7d35e392ed4719c1b185b20ede2b4cb6cfd0fdbeade725fb470"
+  },
+  "scratch_removed": false,
+  "synthetic": true,
+  "temporary_file_bytes": 52125462500
+}

@@ -1,0 +1,133 @@
+{
+  "artifacts": {
+    "google": "7a22c9cc2fa82b675193226d376016119d4cb93ddac70496a270c1cb707ec7ed",
+    "mac-app": "d96b8e77259e9eed4d7c7c78defc7eafc03f89ae4766d83280e145ee93e3e499",
+    "standard": "66ca31be089478b4b0a36db47f71b83ae8431fcd62f36918d2d779edc5a39ebf"
+  },
+  "checks": {
+    "browser": {
+      "chrome": "159.0.8154.113",
+      "views": [
+        {
+          "exceptions": 0,
+          "external_requests": 0,
+          "scheme": "light",
+          "width": 1366
+        },
+        {
+          "exceptions": 0,
+          "external_requests": 0,
+          "scheme": "dark",
+          "width": 320
+        },
+        {
+          "exceptions": 0,
+          "external_requests": 0,
+          "scheme": "light",
+          "width": 375
+        },
+        {
+          "exceptions": 0,
+          "external_requests": 0,
+          "scheme": "dark",
+          "width": 768
+        }
+      ]
+    },
+    "cyclonedx_1_6_schema_passed": true,
+    "offline_readback": {
+      "app_files": 7820,
+      "matched": true,
+      "production_approved": false,
+      "review_files": 360,
+      "server_editions": 2
+    },
+    "python": "3.12.7",
+    "schemas_sha256": {
+      "bom-1.6.schema.json": "3e92dddbc30cf7f6a02b80f0942b1a4cfd4fb1c26f1dfc4310afa9d613cafb93",
+      "jsf-0.82.schema.json": "8bae002c25e723db7ee1f26afde680ae1a2b1a8f6b4b4b0fd65dc3becb090aae",
+      "spdx.schema.json": "baa9d3bd1ed57b6751b0887edead6b5063ff53ff7429cf85d476c6c94af0166e"
+    },
+    "tests_passed": 146
+  },
+  "complete_sbom": false,
+  "counts": {
+    "combined": {
+      "notice": 11,
+      "review": 243,
+      "rows": 628,
+      "version": 15
+    },
+    "google/macos-arm64": {
+      "notice": 6,
+      "review": 34,
+      "rows": 249,
+      "version": 8
+    },
+    "google/ubuntu-amd64": {
+      "notice": 6,
+      "review": 34,
+      "rows": 249,
+      "version": 8
+    },
+    "mac-app": {
+      "notice": 5,
+      "review": 205,
+      "rows": 374,
+      "version": 7
+    },
+    "standard/macos-arm64": {
+      "notice": 6,
+      "review": 33,
+      "rows": 241,
+      "version": 8
+    },
+    "standard/ubuntu-amd64": {
+      "notice": 6,
+      "review": 33,
+      "rows": 241,
+      "version": 8
+    }
+  },
+  "file_counts": {
+    "google": 435,
+    "mac-app": 7820,
+    "standard": 434
+  },
+  "files": 361,
+  "inputs": {
+    "institution": "7a995de93feda5238c4b7a2b29fa7c4201822c62de5f129b8daccbd656fbc104",
+    "mac": "966ffeb672a7a5992217a7ee70b1ed1b8d477392d3edce90380d24a9acfc43f2",
+    "mac-trial-setup": "dc4af797609e215212506bd5cde57762015ab9ebbc460322c2c45a6da7eb4452",
+    "mac-web-offline": "2583a79d99739eb6b4734ae0a42b1f465174ccda5e3986822ce67eaced1bf792",
+    "reference": "2fed9660006d6b55ec001e0a940590e4f6c9ffb8fd85db2b8d983f83dff83f4e"
+  },
+  "kit": "Autograde-Python-Delivery-Review-1.5-R10.49.36",
+  "license_review_complete": false,
+  "limits": [
+    "partial_inventory",
+    "no_distribution_approval",
+    "no_notarization",
+    "no_institution_field_test",
+    "no_live_deploy"
+  ],
+  "mac": "1.5.0",
+  "manifest_sha256": "6f35719e1d3a2f127eca9cfd5f4ccf606f3129484331541c89b77b78907bfecd",
+  "missing_text_groups": [
+    "@next/font",
+    "client-only",
+    "school-autograde",
+    "server-only",
+    "unistore"
+  ],
+  "notice_texts": 349,
+  "production_approved": false,
+  "release": "R10.49.36",
+  "repeat_identical_builds": 3,
+  "schema": "autograde.python-delivery-review.check.v1",
+  "verified_lab_notices": {
+    "설치용 템플릿": 9,
+    "학생용 보충": 5
+  },
+  "zip_sha256": "4408bfc156ead3465581392fecfa839f80cc7d81b1ce7aca0ae5765cb02aa688"
+}

@@ -1,0 +1,24 @@
+{
+  "changed_refusals": 24,
+  "chrome": "159.0.8154.113",
+  "client_storage_empty": true,
+  "controls_locked": true,
+  "external_requests": 0,
+  "guide_sha256": {
+    "google-macos-arm64": "5020ee747bb21347ec2045a0c89a8af5f31f669a4a557c9a5cd3a33d7ecaf246",
+    "google-ubuntu-amd64": "3df02fafa875ad9fa0583699f0451d18c5349e9f3b7b7fa46db03e6ed36d11d8",
+    "google-ubuntu-arm64": "986c22a3338cb0ee18f304aee8346b195a0668925a81ab38da29b2e0662650e0",
+    "standard-macos-arm64": "d2da8c509c327a40677375d0a0b1725f993452682cb7ddbe545f45969a1c5b2e",
+    "standard-ubuntu-amd64": "52a0ac0768ad0f6446de1686fed24519f0204dc78af37eed295e18f307f98661",
+    "standard-ubuntu-arm64": "c751ecef49f5d94fdaefd679d64aaf99fca940e779ffa3a636c319a0b2ea04aa"
+  },
+  "installer_invocations": 0,
+  "layouts": 240,
+  "missing_refusals": 24,
+  "passed": true,
+  "production_approved": false,
+  "profiles_sha256": "d4a66e4de88e75fea79ae62e858eeb2e7de14684b2998345e06d7eddf7567985",
+  "release": "81c570880dc0",
+  "symlink_refusals": 24,
+  "temporary_removed": true
+}

@@ -9,6 +9,12 @@ test("bootstrap accepts only current version and explicit server capabilities", 
   assert.throws(() => parseBootstrap({ ...sampleBootstrap, courses: [sampleBootstrap.courses[0], sampleBootstrap.courses[0]] }), ContractError);
 });
 
+test("instructor role caption is optional and text only", () => {
+  const principal = { ...sampleBootstrap.principal, caption: "실습 담당 · 조교 · 조회 전용" };
+  assert.deepEqual(parseBootstrap({ ...sampleBootstrap, principal }).principal, principal);
+  assert.throws(() => parseBootstrap({ ...sampleBootstrap, principal: { ...principal, caption: {} } }), ContractError);
+});
+
 test("navigation contract rejects cross-course, remote, duplicate and action destinations", () => {
   const item = { id: "materials", label: "학생별 자료 배포", href: "/courses/come2201/instructor/materials" };
   const payload = (items: object[]) => ({ ...sampleBootstrap, courses: [{ ...sampleBootstrap.courses[0], navigation: [{ label: "학습자료", items }] }] });
@@ -46,6 +52,25 @@ test("case insights project only published counts and evaluation text for one as
     { cases: [{ ...entry, evaluation: null }] }, { cases: Array.from({ length: 51 }, (_, i) => ({ ...entry, index: i + 1 })) },
     { improved: 2 }, { perfect: 4 }, { total: 5, cases: [{ ...entry, failed: 3 }] },
   ]) assert.throws(() => parse(invalid), ContractError);
+});
+
+test("Python failure reasons strictly partition the failed group without exposing raw feedback", () => {
+  const failure_reasons = { mismatch: 1, runtime: 0, timeout: 1, overflow: 0, unknown: 1 };
+  const entry = { index: 1, evaluation: "반복문", failed: 3, passed: 0, blocked: 1 };
+  const parse = (reasons: unknown, patch = {}, summary = {}) => parseResults({ ...sampleResults,
+    summary: { ...sampleResults.summary, scope: "assignment" }, case_insights: { total: 4, perfect: 0, improved: 0,
+      cases: [{ ...entry, failure_reasons: reasons, ...patch }], ...summary } }).case_insights!.cases[0];
+  assert.deepEqual(parse(undefined), entry);
+  assert.deepEqual(parse(failure_reasons), { ...entry, failure_reasons });
+  for (const invalid of [null, {}, "failure", { ...failure_reasons, unknown: undefined },
+    { ...failure_reasons, extra: "private" }, { ...failure_reasons, runtime: -1, mismatch: 2 },
+    { ...failure_reasons, mismatch: .5, runtime: .5 }, { ...failure_reasons, timeout: "1" },
+    { ...failure_reasons, runtime: 1 }, { ...failure_reasons, unknown: 0 }]) {
+    assert.throws(() => parse(invalid), ContractError);
+  }
+  assert.throws(() => parse({ mismatch: 0, runtime: 0, timeout: 0, overflow: 0, unknown: 0 },
+    { failed: 0, passed: 3 }), ContractError);
+  assert.throws(() => parse(failure_reasons, {}, { precheck_language: "cpp", precheck_failed: 1 }), ContractError);
 });
 
 test("test comparisons require complete, feasible latest and previous outcome pairs for every case", () => {
@@ -104,4 +129,28 @@ test("screen sharing is enabled only on explicitly marked courses", () => {
   const payload = {...sampleBootstrap, courses: [course, {...course, course_key: "other", navigation: undefined, screen_share: true}]};
   assert.deepEqual(parseBootstrap(payload).courses.map(c => c.screen_share === true), [false, true]);
   assert.throws(() => parseBootstrap({...payload, courses: [{...course, screen_share:"yes"}]}), ContractError);
+});
+
+test("results keep feedback status only and require explicit write access and safe receipt metadata", () => {
+  const entry = { ...sampleResults.rows[0], state: "published", submission_id: "bsub_current",
+    detail_url: "/courses/come2201/instructor/submissions/bsub_current" };
+  const parse = (patch: object) => parseResults({ ...sampleResults, rows: [{ ...entry, ...patch }] }).rows[0];
+  const status = { revision: 2, updated_at: "2026-10-10T04:52:00Z", acknowledged_at: null };
+  assert.deepEqual(parse({ instructor_guidance: { ...status, message: "private", actor: "private" } }).instructor_guidance, status);
+  const checked = { ...status, acknowledged_at: "2026-10-10T04:55:00Z" };
+  assert.deepEqual(parse({ instructor_guidance: checked }).instructor_guidance, checked);
+  assert.equal(parse({ can_write_guidance: true }).can_write_guidance, true);
+  assert.equal(parse({ can_write_guidance: false }).can_write_guidance, undefined);
+  assert.equal(parse({}).instructor_guidance, undefined);
+  for (const invalid of [null, 1, "true", {}]) {
+    assert.throws(() => parse({ can_write_guidance: invalid }), ContractError);
+  }
+  for (const invalid of [{ revision: 0 }, { revision: 1.2 }, { revision: Number.MAX_SAFE_INTEGER + 1 },
+    { updated_at: "yesterday" }, { acknowledged_at: undefined }, { acknowledged_at: "now" }]) {
+    assert.throws(() => parse({ instructor_guidance: { ...status, ...invalid } }), ContractError);
+  }
+  for (const detail_url of ["https://example.org", "/courses/other/instructor/submissions/bsub_current",
+    "/courses/come2201/instructor/submissions/%2E%2E/logout"]) {
+    assert.throws(() => parse({ detail_url, instructor_guidance: status }), ContractError);
+  }
 });

@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 
 WAVES = {"first": "첫 제출", "final": "재제출"}
+WEB_RETRY_STAGES = {"login": "로그인·수업 열기", "practice": "실습 ZIP", "first": "첫 제출·점수 확인",
+                    "final": "재제출·점수 확인", "export": "결과 대조", "logout": "로그아웃·세션 확인"}
 STAGES = {"receipt_to_running_seconds": "채점 대기",
           "running_to_graded_seconds": "과제 준비와 채점",
           "graded_to_publication_seconds": "점수 공개 처리"}
@@ -85,11 +87,35 @@ def _validate(report):
     if web:
         counts.update(practice_downloads=n, web_submissions=2*n, ide_claims=0, cross_student_denials=1)
         times.update({"practice_seconds", "first_visible_seconds", "final_visible_seconds"})
-    _require(set(m) == {"students", "workers", "retries", *counts, *times}
+    expected = {"students", "workers", "retries", *counts, *times}
+    if web and "retry_stages" in m:
+        expected.add("retry_stages")
+    if web and "guidance" in m:
+        expected.add("guidance")
+        notes = m["guidance"]
+        checked = dict(messages=n, acknowledged=n, retained=n, other_student_denied=1,
+                       stale_denied=1, replay_verified=1)
+        _require(notes == checked and all(type(count) is int for count in notes.values()))
+    if web and "restore" in m:
+        expected.add("restore")
+        restored = m["restore"]
+        recovered = dict(verified_latest=n, stale_denied=1, other_student_denied=1)
+        _require(type(restored) is dict and set(restored) == {*recovered, "restore_seconds"}
+                 and all(type(restored[k]) is int and restored[k] == v for k, v in recovered.items()))
+        _time(restored["restore_seconds"])
+    _require(set(m) == expected
              and all(type(m[k]) is int and m[k] == v for k, v in counts.items()))
     retry_keys = {"web_429", "web_busy"} if web else {"web_429", "api_429", "api_busy", "result", "catalog"}
     _require(type(m["retries"]) is dict and set(m["retries"]) == retry_keys
              and all(type(v) is int and 0 <= v <= 100*n for v in m["retries"].values()))
+    if "retry_stages" in m:
+        stages = m["retry_stages"]
+        _require(type(stages) is dict and stages.keys() == WEB_RETRY_STAGES.keys())
+        for stage, values in stages.items():
+            _require(type(values) is dict and values.keys() == retry_keys
+                     and all(type(v) is int and 0 <= v <= 100*n for v in values.values())
+                     and (stage in WAVES or values["web_busy"] == 0))
+        _require(all(sum(values[k] for values in stages.values()) == m["retries"][k] for k in retry_keys))
     for key in times:
         _time(m[key])
     phases = run["phases"]

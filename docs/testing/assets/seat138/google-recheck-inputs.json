@@ -1,0 +1,15 @@
+{
+  "arch": "amd64",
+  "edition": "google",
+  "emulated": true,
+  "initial_sha256": "fbd8c4074038778df1da42ff3cec530e87e0493fc08daddddf59149b8a778492",
+  "production_approved": false,
+  "raw_inputs": {
+    "ag-init": "3df70daacb36c92b30876d84835c5ce8bada0ab8f7c71cfef127463d68e821de",
+    "ag-trial": "b11660a131059d5120fd6659a441e27ff7e80a482424e9c0932a1e976e6ca220",
+    "assemble": "180569baa23edb349723bc4b5ae3e50ba9c867cc2942ac1c19d9232740d95c8a",
+    "input.tar": "645cb5279731c97751ae5180b2633707211d0cae26a0d61b392575fad782c7dc",
+    "node.tgz": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8"
+  },
+  "release": "f199b2ad85c3"
+}

@@ -1,0 +1,13 @@
+{
+  "modules": [
+    "tests/integration/test_codeoss_api_failure_scenarios.py",
+    "tests/integration/test_codeoss_receipt_recovery.py",
+    "tests/integration/test_codeoss_receipt_lookup.py",
+    "tests/integration/test_codeoss_receipt_asgi.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 40445306,
+  "tests": 31
+}

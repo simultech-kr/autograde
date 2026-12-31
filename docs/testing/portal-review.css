@@ -1,0 +1,36 @@
+/* Keep the review tabs at the same coordinates across all three captures. */
+.review-tabs {
+  --review-accent: #174eb0;
+  display: grid;
+  grid-template-columns: 1fr repeat(3, 124px);
+  gap: 0;
+  align-items: center;
+  width: min(1220px, 92%);
+  margin: auto;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid #cad5e4;
+  font: 600 16px/1.5 system-ui, sans-serif;
+}
+.review-tabs strong { font-size: 18px; }
+.review-tabs a {
+  display: grid;
+  align-items: center;
+  min-height: 46px;
+  padding: 4px;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+  text-align: center;
+  color: inherit;
+}
+.review-tabs a[aria-current] { color: var(--review-accent); border-color: currentColor; }
+.review-tabs a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.review-tabs a:focus-visible { outline: 2px solid var(--review-accent); outline-offset: -2px; }
+@media (max-width: 700px) {
+  .review-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 14px; gap: 8px 0; }
+  .review-tabs strong { grid-column: 1 / -1; font-size: 16px; }
+}
+@media (prefers-color-scheme: dark) {
+  .review-tabs { --review-accent: #a9caff; border-color: #44536c; }
+}
+@media print { .review-tabs { display: none; } }

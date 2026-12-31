@@ -5,9 +5,10 @@ import { ApiError, AutogradeClient, RequestCancelledError } from "./api";
 import { extractSubmissionBundle } from "./bundle";
 import { ContentApi } from "./contentApi";
 import { exportContent, syncContent, type ContentManifest, type ContentContext } from "./contentSync";
-import { collectLearningCode, learningExportDirectory, MAX_LEARNING_EXPORT_BYTES, MAX_LEARNING_EXPORT_FILES, saveLearningExport, type LearningExportGroup } from "./learningExport";
+import { collectLearningCode, learningExportDirectory, MAX_LEARNING_EXPORT_BYTES, MAX_LEARNING_EXPORT_FILES, MAX_LEARNING_EXPORT_GROUPS, saveLearningExport, type LearningExportGroup } from "./learningExport";
 import { studentMaterialFilename, verifyStudentMaterial, type StudentMaterial } from "./studentMaterials";
 import type { SubmissionVersion } from "./submissionHistory";
+import { pickSubmissionVersions, versionLabel } from "./submissionHistoryPicker";
 import type { Assignment } from "./types";
 import { confirmExportPrivacy } from "./exportPrivacy";
 import { sharedSessionCleanupNotice, type SharedSessionCleanupMode } from "./sharedLearningSession";
@@ -87,13 +88,14 @@ export class LearningExportView implements vscode.Disposable {
         const assignmentChoices = await pick(assignments.map(assignment => ({label: plain(assignment.title), description: assignment.id, assignment})), {title: "제출본을 가져올 과제"});
         if (!assignmentChoices?.length) return;
         for (const {assignment} of assignmentChoices) {
-          const history = await this.client.getSubmissionHistory(assignment.id); guard();
-          if (!history.submissions.length) throw new Error(`${plain(assignment.title)}: 서버가 접수한 제출본이 없습니다.`);
-          const choices = await pick(history.submissions.map(version => ({label: new Date(version.receivedAt).toLocaleString(),
-            description: `${version.state} · ${version.sourceDigest.slice(0, 12)}`, version})),
-          {title: `${plain(assignment.title)} · 제출본 선택${history.hasMore ? " (최근 100건)" : ""}`, placeHolder: "여러 버전을 선택할 수 있습니다. 현재 제출 대상으로 연결하지 않습니다."});
-          if (!choices?.length) return;
-          versions.push(...choices.map(({version}) => ({assignment, version})));
+          const remaining = MAX_LEARNING_EXPORT_GROUPS - versions.length - Number(chosen.has("current"));
+          if (remaining < 1) throw new Error("항목을 더 선택하려면 나누어 내보내세요.");
+          const choices = await pickSubmissionVersions(this.client,
+            {assignment, multiple:true, guard, signal:controller.signal, selectionLimit:remaining});
+          guard();
+          if (!choices) return;
+          if (!choices.length) throw new Error(`${plain(assignment.title)}에 서버가 접수한 제출본이 없습니다.`);
+          versions.push(...choices.map(version => ({assignment, version})));
         }
       }
       if (chosen.has("content")) {
@@ -110,6 +112,9 @@ export class LearningExportView implements vscode.Disposable {
         if (!available.length) throw new Error("현재 받을 수 있는 개인 배포 자료가 없습니다. 항목 선택에서 개인 배포 자료를 제외하세요.");
         const choices = await pick(available.map(material => ({label: plain(material.title), description: `${material.format.toUpperCase()} · v${material.fileRevision}`, material})), {title: "내보낼 개인 배포 자료 선택"});
         if (!choices?.length) return; materials.push(...choices.map(item => item.material));
+      }
+      if (versions.length + manifests.length + materials.length + Number(chosen.has("current")) > MAX_LEARNING_EXPORT_GROUPS) {
+        throw new Error(`한 번에 최대 ${MAX_LEARNING_EXPORT_GROUPS}개 항목을 내보낼 수 있습니다. 선택한 항목을 나누어 내보내세요.`);
       }
       const format = await pickOne([{label: "ZIP 압축 파일", format: "zip" as const}, {label: "새 폴더", format: "folder" as const}],
         {title: "저장 형식", placeHolder: "ZIP 또는 폴더 중 하나를 선택하세요."});
@@ -155,7 +160,7 @@ export class LearningExportView implements vscode.Disposable {
           const groups: LearningExportGroup[] = []; let fileCount = 0, byteCount = 0;
           const addGroup = (group: LearningExportGroup) => {
             fileCount += group.files.length; byteCount += group.files.reduce((sum, file) => sum + file.bytes.byteLength, 0);
-            if (groups.length >= 100 || fileCount > MAX_LEARNING_EXPORT_FILES || byteCount > MAX_LEARNING_EXPORT_BYTES) throw new Error("선택한 항목의 합계가 파일 5,000개 또는 100 MiB를 초과합니다. 나누어 내보내세요.");
+            if (groups.length >= MAX_LEARNING_EXPORT_GROUPS || fileCount > MAX_LEARNING_EXPORT_FILES || byteCount > MAX_LEARNING_EXPORT_BYTES) throw new Error("선택한 항목의 합계가 파일 5,000개 또는 100 MiB를 초과합니다. 나누어 내보내세요.");
             groups.push(group);
           };
           if (chosen.has("current") && workspace) {
@@ -176,7 +181,7 @@ export class LearningExportView implements vscode.Disposable {
             await this.options.validateCacheRoot?.(); guard();
             const target = path.join(staging!, safeId(version.id)); await extractSubmissionBundle(bytes, target); guard();
             const code = await collectLearningCode(target, guard); skipped += code.skipped;
-            addGroup({directory: `submissions/${safeId(assignment.id)}/${safeId(version.id)}`, title: `${assignment.title} · ${version.receivedAt}`, files: code.files, skipped: code.skipped});
+            addGroup({directory: `submissions/${safeId(assignment.id)}/${safeId(version.id)}`, title: `${assignment.title} · ${versionLabel(version)}`, files: code.files, skipped: code.skipped});
           }
           for (const manifest of manifests) {
             progress.report({message: "강의자료 변경분 수신·검증"}); guard();

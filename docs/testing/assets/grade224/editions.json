@@ -1,0 +1,48 @@
+{
+  "actual_google_signin": false,
+  "candidate_sha256": "c220895186e8927dcec5e66f1710de9c1df75cb3f1d256c4c09f1890d8a06c27",
+  "editions": {
+    "google": {
+      "archive_sha256": "d19c3647e997706b3940f52530ecdb216569ed1789b30b8364845c60c3806f37",
+      "edition": "google",
+      "server_sha256": "36c0d5ceb94300c7ffd977e4ee91706c369d48eb299ab04e7a724f4458aed6a1",
+      "source_commit": "1f6b3a7eeeec055cf261101a221def6087d58787",
+      "tests": 619,
+      "wheel_files": 315,
+      "wheel_sha256": "31c14f585c52bcb8583c0059941ff7e0ec1a0348b731f8931d76b5a1985e1519"
+    },
+    "standard": {
+      "archive_sha256": "d4b89e633254500cf7b24281783fce71dd5d8077ace26d211598f5ed703af37e",
+      "edition": "standard",
+      "server_sha256": "9baa26dae37b1e730e54f631e6fc5c03055ef6dba5dbb29af1b2cd8554f28f60",
+      "source_commit": "1f6b3a7eeeec055cf261101a221def6087d58787",
+      "tests": 619,
+      "wheel_files": 315,
+      "wheel_sha256": "31c14f585c52bcb8583c0059941ff7e0ec1a0348b731f8931d76b5a1985e1519"
+    }
+  },
+  "modules": [
+    "unit/test_backup_report_health.py",
+    "unit/test_report_backup_panel.py",
+    "unit/test_restore_lab_reports.py",
+    "unit/test_deadline_lifecycle.py",
+    "integration/test_archive_extensions.py",
+    "integration/test_archive_extension_receipt.py",
+    "integration/test_instructor_student_deadlines.py",
+    "integration/test_individual_deadline_submission.py",
+    "integration/test_instructor_assignment_bulk.py",
+    "integration/test_instructor_assignment_deletion.py",
+    "unit/test_operations_interruptions.py",
+    "unit/test_interruption_board.py",
+    "unit/test_operations_queue.py",
+    "unit/test_operations_readiness.py",
+    "unit/test_grading_recovery.py",
+    "unit/test_fixed_stdio_grader.py",
+    "unit/test_platform_bundle_worker.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "synthetic": true
+}

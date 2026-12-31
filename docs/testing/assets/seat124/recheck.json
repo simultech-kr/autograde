@@ -1,0 +1,24 @@
+{
+  "compared_with_original": true,
+  "altered_results_denied": {
+    "server": [
+      "score",
+      "boot",
+      "prior",
+      "order",
+      "missing",
+      "controller",
+      "corrupt"
+    ],
+    "x86": [
+      "score",
+      "boot",
+      "prior",
+      "order",
+      "missing",
+      "controller",
+      "corrupt"
+    ]
+  },
+  "production_approved": false
+}

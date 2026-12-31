@@ -1,0 +1,24 @@
+{
+  "component_runs": {
+    "batch-smoke": 15618,
+    "batches01": 2950019689,
+    "batches02": 2950021471,
+    "batches03": 2950026271,
+    "browser01": 162036205,
+    "browser02": 162036205,
+    "browser03": 162052652,
+    "browser04": 162052652,
+    "diagnose-unit2": 1703353731,
+    "publish-smoke": 54385
+  },
+  "earlier_tool_retained": true,
+  "entire_volume_delta_measured": false,
+  "failed_unit_log_and_xml_retained": true,
+  "node_archive_retained": true,
+  "observed_free_change_small_copies_only_bytes": 4784128,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "scratch_copies_retired": 7,
+  "temporary_file_bytes": 11202980650,
+  "verified_fixture_and_intermediate_file_bytes": 1311771
+}

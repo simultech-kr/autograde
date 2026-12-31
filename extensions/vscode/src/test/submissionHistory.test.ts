@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { createSubmissionBundle, extractSubmissionBundle, extractStarterBundle, sha256Hex } from "../bundle";
-import { parseSubmissionHistory, verifySubmissionSource } from "../submissionHistory";
+import { historyPath, parseSubmissionHistory, verifySubmissionSource } from "../submissionHistory";
 
 const bytes = Buffer.from("submitted archive");
 const row = { submission_id: "bsub_test", assignment_id: "asn_test", state: "queued",
@@ -28,6 +28,28 @@ test("history rejects other assignments, duplicate IDs and malformed metadata", 
   assert.throws(() => parseSubmissionHistory({ submissions: [row, row], has_more: false }, "asn_test"));
   assert.throws(() => parseSubmissionHistory({ submissions: Array(101).fill(row), has_more: true }, "asn_test"));
   assert.throws(() => parseSubmissionHistory({ submissions: [row] }, "asn_test"));
+});
+
+test("version numbers follow the snapshot even for equally timed receipts", () => {
+  const first = {limit:100, page:1, total:101, version:"f".repeat(64), has_more:true,
+    submissions:Array.from({length:100},(_,i)=>({...row,submission_id:"bsub_"+(101-i)}))};
+  const initial = parseSubmissionHistory(first, "asn_test");
+  assert.equal(initial.submissions[0]?.ordinal,101);
+  assert.equal(initial.submissions[99]?.ordinal,2);
+  const cursor = {...initial.pagination!,page:2};
+  const last = {...first,page:2,submissions:[row],has_more:false};
+  assert.equal(parseSubmissionHistory(last,"asn_test",cursor).submissions[0]?.ordinal,1);
+  assert.equal(historyPath("asn_test",cursor),"/v1/assignments/asn_test/history?page=2&version="+cursor.version);
+  assert.equal(parseSubmissionHistory({submissions:[row],has_more:true},"asn_test").submissions[0]?.ordinal,undefined);
+  for (const patch of [{page:1},{page:2.5},{total:100},{total:102},{version:"d".repeat(64)},
+    {has_more:true},{limit:50},{submissions:[]},{submissions:[row,{...row,submission_id:"bsub_another"}]}]) {
+    assert.throws(()=>parseSubmissionHistory({...last,...patch},"asn_test",cursor));
+  }
+  assert.throws(()=>parseSubmissionHistory(last,"asn_test"));
+  assert.throws(()=>parseSubmissionHistory({submissions:[row],has_more:false},"asn_test",cursor));
+  for (const patch of [{page:-1},{page:1e9},{page:3},{version:"a".repeat(64)+"&extra=1"},{total:Infinity}]) {
+    assert.throws(()=>historyPath("asn_test",{...cursor,...patch}));
+  }
 });
 
 test("submission restoration preserves original code and never overwrites current work", async () => {

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-@@JSHASH@@'; style-src 'sha256-@@CSSHASH@@'; base-uri 'none'; form-action 'none'">
+<title>최장 연속 통과 · Autograde Python 교수자 안내</title>
+<style>@@CSS@@</style>
+</head><body>
+<header><div class="frame row"><strong class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3 24 14 5q2-3 4 0l11 19q1 3-2 3H5q-3 0-2-3Z" fill="currentColor"/><path d="m11 18 4 4 7-8" stroke="var(--paper)" stroke-width="3"/></svg>Autograde</strong><span class="edition">Python 수업</span><b class="badge">교수자 전용</b></div></header>
+<main class="frame">
+<div class="intro row">
+<div><p class="category">5분 시연 · 반복문과 조건문</p><h1>70점 이상 최장 연속 통과</h1>
+<p>한 학생의 첫 풀이부터 수정 결과까지 같은 과제로 살펴봅니다.</p></div>
+<a class="primary" href="student/Autograde-Python-Streak.html" target="_blank" rel="noopener">학생 실습 열기 ↗</a>
+</div>
+<nav aria-label="수업 진행 순서" hidden>
+<button aria-controls="part-1" aria-current="step">1. 과제 준비</button><button aria-controls="part-2">2. 예측과 실행</button><button aria-controls="part-3">3. 첫 제출</button><button aria-controls="part-4">4. 재제출</button><button aria-controls="part-5">5. 성적 확인</button>
+</nav>
+<article id="part-1">
+<div class="copy"><p class="role">교수자 · 출제</p>
+<h2>채점 기준부터 확인합니다</h2>
+<p>공개 예제 3개와 비공개 테스트 2개가 각각 20점입니다. 정답과 예시 오답을 서버에서 실행해 예상한 점수가 나오는지 확인합니다.</p>
+<p>지금 바로 시연할 때는 <strong>학생 실습 열기</strong>를 누르세요. 별도 계정 없이 새 탭에서 Python 코드를 실행합니다.</p>
+<details><summary>포털에 실제 과제 등록하기</summary>
+<ol><li>시험 분반의 <b>새 과제 등록 → 이전 과제 가져오기</b>에서 <code>faculty/instructor.zip</code>을 그대로 선택합니다.</li>
+<li><b>저장 전 확인</b>에서 마감과 공개 방식을 확인한 뒤 <b>비공개 초안으로 가져오기</b>를 누릅니다.</li>
+<li>코드와 테스트를 검토합니다. 실행을 승인한 후 <b>현재 저장 버전 검증 시작</b>을 누릅니다.</li>
+<li>정답 100점과 오답 60점이 맞는지 확인합니다. 학생 미리보기와 대상 분반을 확인하고 <b>브라우저 + IDE</b>를 선택합니다. 확인 항목을 읽고 <b>과제와 브라우저 실습 함께 공개</b>를 누릅니다.</li></ol>
+<a class="file" href="faculty/instructor.zip" download>교수자용 과제 ZIP 받기 ↓</a>
+</details></div>
+<div class="screens">
+@@import-summary@@
+@@validated@@
+</div></article>
+<article id="part-2">
+<div class="copy"><p class="role">학생 · 오프라인 연습</p><h2>69점을 만나면 무엇이 바뀔까요?</h2>
+<p>학생 실습에서 최장 기록을 예상하게 합니다. 세 번째 점수까지 한 단계씩 확인하고, <strong>현재 0회와 최장 2회</strong>가 다른 이유를 묻습니다.</p>
+<p>69를 70으로 바꾸면 어떻게 될까요? 다시 예상한 뒤 <b>처음 점수로</b> 돌아갑니다.</p>
+<p><b>Python으로 풀기</b>에서 첫 풀이로 편집기 전체를 바꾼 뒤 <b>예제 실행</b>을 누르세요.</p>
+<button class="example" data-example="attempt" hidden>첫 풀이 열기 · main.py</button></div>
+<div class="screens">@@break@@</div></article>
+<article id="part-3">
+<div class="copy"><p class="role">학생 · 공식 채점</p><h2>5회와 3회의 차이를 찾습니다</h2>
+<p>첫 풀이는 통과한 점수를 모두 셉니다. 공개 예제는 3개 중 2개가 맞습니다. 예제 3의 내 출력은 5이고 기대 출력은 3입니다.</p>
+<p>학생 파일은 연습 전용입니다. 실제 수업에서는 <b>저장 → 파일 저장</b>으로 받은 <code>main.py</code>를 같은 과제에 제출합니다.</p>
+<p>포털의 <b>평가 항목·수정 힌트 보기</b>에서 실패한 항목을 열어 보세요. 미통과 직후에는 연속 횟수를 1부터 다시 셉니다.</p>
+<details><summary>저장한 풀이를 포털에 제출하기</summary>
+<p>학생 포털에서 해당 분반과 과제를 열고 <b>웹에서 공식 제출</b>을 선택합니다. 수정본을 낼 때는 <b>웹에서 다시 제출</b>을 선택하세요. 가장 최근에 저장한 .py 파일을 선택하고 미리보기와 본인 작성 여부를 확인합니다. <b>이 코드로 공식 제출</b>을 한 번 누르고 접수와 채점 결과를 차례로 확인하세요.</p></details>
+</div><div class="screens">@@score-60@@</div></article>
+<article id="part-4">
+<div class="copy"><p class="role">학생 · 수정 후 재제출</p><h2>이전 기록과 함께 비교합니다</h2>
+<p>현재 구간의 횟수와 최장 기록을 따로 관리합니다. 학생 실습에서 수정한 코드를 실행하면 <strong>3 / 3 통과</strong>와 이전 최고 2 / 3을 확인할 수 있습니다.</p>
+<p>모의 수업에서는 수정본을 공식 제출해 100점을 받았습니다. 이전 최고점 60점은 이번 제출을 제외한 기록입니다.</p>
+<p class="warning">수정 코드에는 정답이 포함됩니다. 화면 공유를 멈춘 뒤 열어 주세요.</p>
+<button class="example" data-example="revision" hidden>수정 코드 열기 · main.py</button></div>
+<div class="screens">@@score-100@@
+@@comparison@@</div></article>
+<article id="part-5">
+<div class="copy"><p class="role">교수자 · 수업 마무리</p><h2>어느 부분에서 40점이 올랐을까요?</h2>
+<p>첫 풀이에서 놓쳤던 두 항목을 다시 확인합니다. 테스트 3은 끊어진 구간의 처리, 테스트 5는 앞 구간의 최장 기록 유지입니다.</p>
+<p>학기 정산의 <b>학생별 과제 결과</b>에서 학생을 고르고 <b>과제별 점수·제출본 → 코드 변화 보기</b>로 두 버전을 비교합니다.</p>
+<p>전체 학생 점수 CSV에서 제출 학생은 100점, 미제출 학생 두 명은 빈칸입니다.</p>
+<details><summary>20명이 함께 제출하면 얼마나 기다릴까요?</summary>
+<p>별도 부하 시험에서 모의 학생 20명 전원이 첫 점수와 재제출 점수를 확인했습니다. 각 칸은 제출부터 점수 조회까지 가장 오래 걸린 시간입니다.</p>
+<table><thead><tr><th scope="col">서버 판</th><th scope="col">작업자</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead><tbody>@@MEASURE@@</tbody></table>
+<p>Ubuntu 24.04 ARM64 가상머신 8 vCPU, 메모리 8 GiB에서 각 설정을 한 번씩 측정했습니다. 30초를 넘긴 회차가 있습니다. 교내망, 브라우저 표시 시간과 실제 Google 인증은 포함하지 않았습니다.</p></details>
+</div><div class="screens split">@@case-changes@@@@semester@@</div></article>
+<div id="paging" class="row" hidden><button id="prev">← 이전</button><span role="status" id="progress"></span><button id="next" class="primary">다음 →</button></div>
+<aside>
+<div><h2>학생에게 전달할 파일</h2><p><strong>student 폴더만</strong> 공유합니다. Chrome에서 HTML을 열면 인터넷 없이 연습할 수 있습니다. IDE를 쓰는 학생에게는 시작 ZIP을 안내하세요.</p></div>
+<a class="file" href="student/starter.zip" download>IDE 시작 ZIP ↓</a>
+</aside>
+<footer>Autograde Python · R10.49.45 평가판 · 점수와 화면은 로컬 시험 분반의 실제 기록입니다. 화면을 누르면 확대됩니다. 이 안내서에서 과제나 점수가 등록되지는 않습니다.</footer>
+</main>
+<dialog id="zoom" aria-labelledby="zoom-label"><div class="row"><h2 id="zoom-label"></h2><button id="close-zoom">닫기</button></div><div id="visual"></div></dialog>
+<dialog id="example" aria-labelledby="example-title"><div class="row"><h2 id="example-title"></h2><button id="close-code">닫기</button></div>
+<p>학생 실습에서 편집기 전체를 선택하고 붙여 넣으세요. 기존 코드는 먼저 저장하세요.</p>
+<textarea id="code" spellcheck="false" wrap="off" readonly aria-label="main.py 전체 코드"></textarea>
+<div class="row"><button class="primary" id="copy">전체 코드 복사</button><small role="status" id="copied"></small></div>
+<small>다른 창으로 이동하면 이 창은 닫힙니다. 복사한 코드는 클립보드에 남습니다.</small></dialog>
+<script type="application/json" id="samples">@@SAMPLES@@</script><script>@@JS@@</script>
+</body></html>

@@ -40,14 +40,47 @@ def _source(name):
     return data
 
 
-def build(output: Path) -> str:
+def _r1011_semester(data: bytes) -> bytes:
+    """Reproduce the reviewed R10.11 CSV and login assertions for that kit alone."""
+    current = "502da1ef8bf1539381a8364b04f02973c319a051d4ae7b425f61966a90216642"
+    issued = "d842645c2ce0e1221be990d612463ce73bb680bdbfa219cdbae5e18cb5756f6a"
+    digest = hashlib.sha256(data).hexdigest()
+    if digest == issued:
+        return data
+    if digest != current:
+        raise ValueError("Unreviewed recovery helper for R10.11")
+    lines = data.decode("utf-8").splitlines(keepends=True)
+    lines[150] = '    _require(auth["result"]["auth_method"] == "course", "student login")\n'
+    lines[68] = '    _require(row.pop("기준 시각 (UTC)") == report.pop("as_of"), "preview time")\n'
+    lines[54:62] = ['''        _require(row["수업 식별자"] == report["course_key"] == state.course
+                 and cell["assignment_id"] == state.assignment and report["policy"] == policy
+                 and row["반영 기준"] == {"best": "공개 최고점", "latest": "최신 제출"}[policy]
+                 and row["기준 ID"] == report["snapshot_id"], "selection")
+        _require(float(row["총점"]) == student["total"] == score
+                 and [v for k, v in row.items() if k.endswith(" 제출 ID")] == [sid]
+                 and [v for k, v in row.items() if k.endswith(" 최신 접수 ID")] == [latest_id],
+                 "CSV grade and receipts")
+''']
+    original = "".join(lines).encode("utf-8")
+    if hashlib.sha256(original).hexdigest() != issued:
+        raise ValueError("Could not reproduce the issued R10.11 recovery helper")
+    return original
+
+
+def build(output: Path, *, r1011_checker: bytes | None = None) -> str:
     output = output.absolute()
     if (output.suffix != ".pyz" or os.path.lexists(output)
             or output.parent.resolve() != output.parent or not output.parent.is_dir()):
         raise ValueError("Choose a new .pyz file in an existing directory without links")
     files = {"__main__.py": ENTRY}
     for name in SOURCES:
-        files[name.removeprefix("scripts/")] = _source(name)
+        if r1011_checker is not None and name == "scripts/check_python_institution.py":
+            data = r1011_checker
+        else:
+            data = _source(name)
+        if r1011_checker is not None and name == "tests/isolated/semester_recovery.py":
+            data = _r1011_semester(data)
+        files[name.removeprefix("scripts/")] = data
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_STORED) as archive:
         for name, data in sorted(files.items()):

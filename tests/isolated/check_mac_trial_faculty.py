@@ -125,6 +125,25 @@ def reconfirm(ui, evidence):
 
 def reconcile(ui, evidence, partial, revised):
     earlier = partial.read_bytes()
+    if ui.guide.locator("#save-results").count():
+        guide = ui.guide
+        guide.locator("#finish").click()
+        guide.locator("#settlement-policy").select_option("latest")
+        guide.locator("#save-results").click()
+        assert ui.step()
+        expect(guide.locator("#settlement-status")).to_contain_text("최신 제출 저장 완료")
+        guide.locator("#cancel-finish").click()
+        review = ui.review
+        cookies, _ = ui.faculty_context()
+        args = (ui.room, cookies, review.assignment, review.student, review.receipt)
+        assert tuple(review.pairs.matched(*args)) == ("latest",)
+        assert not review.verified[3] and review.outcomes[3] is None
+        # Changing one file in this test's own temporary export invalidates the pair.
+        folder, = ui.downloads.glob("Autograde-latest-*")
+        (folder / "grades.csv").rename(folder / "moved.csv")
+        assert not review.pairs.matched(*args)
+        assert not command(ui, "check")["verified"]
+        print("Verified exit export binding and rejected a moved file before review", flush=True)
     page = lesson.show(ui, "semester")
     download(ui, page, "grades.csv", "latest")
     assert not command(ui, "check")["verified"]

@@ -1,0 +1,19 @@
+{
+  "changes": {
+    "build": [
+      "scripts/build_python_institution.py"
+    ],
+    "installation": [
+      "src/autograde/grading_recovery.py",
+      "src/autograde/instructor_grading_recovery.py",
+      "src/autograde/instructor_navigation.py",
+      "src/autograde/instructor_recovery_browser.py",
+      "src/autograde/instructor_recovery_progress.py",
+      "src/autograde/instructor_web.py",
+      "src/autograde/platform_http.py"
+    ]
+  },
+  "current": "b39746ed56c41e1edcd09da43dcb2d0a304b007d675d34c0daf662cbad348585",
+  "previous": "e6e87ef5077043a3737201bc08a43ca5f2237004c07980583fcb8a23deba7ee2",
+  "removed": []
+}

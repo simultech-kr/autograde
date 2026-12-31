@@ -1,0 +1,35 @@
+{
+  "checks": [
+    "private-dialog-restore",
+    "receipt-after-switch",
+    "offline-retry",
+    "rapid-switch",
+    "next-logout-clears-four-tabs",
+    "next-user-stays-out",
+    "stale-guest-form",
+    "no-channel-account-replaced",
+    "same-account-new-login",
+    "logout-connection-failure",
+    "stale-retry-rejected",
+    "active-tab-expiry",
+    "native-logout-no-script",
+    "draft-warn-cancel",
+    "draft-preserved",
+    "confirmed-logout-once",
+    "python-logout-clears-next",
+    "history-back",
+    "history-forward"
+  ],
+  "chrome": "159.0.8154.113",
+  "images": {
+    "draft.png": "00090634955e4dcdb285e1e79efb4305c44aad2ba6e836cf8b070af13e660967",
+    "ended.png": "a1ebc46df16ad40b7810b0c72d90709b77e467bb316fec2e990c3dfb22d65923",
+    "offline.png": "86815e8264266a0726f725dfec0f5cbc773be91cd977b4973cbf644e1ac63fd4"
+  },
+  "installation_files": 474,
+  "passed": true,
+  "production_approved": false,
+  "scratch_bytes": 116430224,
+  "source": "a9b32d3a5f3f99e4f5998c87672c3d68e8fff7e5e60d1b7137c2c2bad6431517",
+  "synthetic": true
+}

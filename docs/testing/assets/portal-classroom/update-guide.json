@@ -1,0 +1,45 @@
+{
+  "sha256": "dac601f07e90bb407db33159505a402d2d210e4bc533312af6146f260a7cec9c",
+  "layouts": [
+    [
+      1366,
+      850,
+      "light"
+    ],
+    [
+      375,
+      812,
+      "light"
+    ],
+    [
+      320,
+      800,
+      "dark"
+    ]
+  ],
+  "external_requests": 0,
+  "persistent_storage": false,
+  "clipboard_test": "simulated success and denied, no system clipboard access",
+  "installation_used": false,
+  "checks": 7,
+  "transition": "R10.49.47 → R10.49.48",
+  "manual_sha256": "f0628c5f0fbc012c0490da5d75889581b48c2c9bc54a74b87634d10cc00d456f",
+  "chrome": "159.0.8154.113",
+  "command_blocks": [
+    "verify",
+    "plan",
+    "stop",
+    "backup",
+    "apply",
+    "recover",
+    "google",
+    "start",
+    "finish"
+  ],
+  "mock_python_argv_checks": 13,
+  "a4_pages": {
+    "guide": 4,
+    "checklist": 1
+  },
+  "javascript_disabled": "commands and checklist visible"
+}

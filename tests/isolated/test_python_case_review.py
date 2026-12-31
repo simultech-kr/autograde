@@ -214,7 +214,8 @@ def _project_precheck(page, release, screenshot):
 
 
 def _case_link(listing, base, receipt):
-    return listing.locator(f'a[href="{base}/submissions/{receipt}#review-case-3"]')
+    target = f'{base}/submissions/{receipt}'
+    return listing.locator(f'a[href="{target}#review-case-3"], a[href^="{target}?assignment_id="][href$="#review-case-3"]')
 
 
 def _follow_case_link(page, listing, base, receipt, status):
@@ -230,6 +231,12 @@ def _follow_case_link(page, listing, base, receipt, status):
     destination = urlsplit(page.url)
     assert destination.path == f"{base}/submissions/{receipt}"
     assert destination.fragment == "review-case-3"
+    source = urlsplit(origin)
+    if source.path == "/app":
+        expected = parse_qs(source.query)
+        expected.pop("course_key")
+        assert parse_qs(destination.query) == expected
+        expect(page.locator("[data-parent-link]")).to_have_attribute("href", source.path + "?" + source.query)
     item = page.locator("details.review-item[open]").filter(has=page.locator("#review-case-3"))
     expect(item.locator("summary")).to_contain_text("테스트 3")
     expect(item.locator("summary .review-tag")).to_have_text(status)
@@ -317,7 +324,7 @@ def test_instructor_case_review(classroom_tls, request):
                 panel.screenshot(path=str(Path(screenshot) / "mobile-cases.png"))
             page.get_by_test_id("case-filter-clear").click()
             expect(row).to_have_count(3)
-            expect(row.locator(f'a[href="{base}/submissions/{sid}"]')).to_be_visible()
+            expect(row.locator(f'a[href="{base}/submissions/{sid}?assignment_id={assignment}"]')).to_be_visible()
             fallback = page.locator('footer details a[href*="legacy=1"]').get_attribute("href")
             assert parse_qs(urlsplit(fallback).query) == {"assignment_id": [assignment], "legacy": ["1"]}
             page.get_by_test_id("case-failed-3").click()
@@ -356,7 +363,7 @@ def test_instructor_case_review(classroom_tls, request):
                 dict(assignment_id=assignment, case_filter="precheck")))
             expect(page.get_by_test_id("case-precheck")).to_have_attribute("aria-pressed", "true")
             expect(row).to_have_count(1)
-            expect(row.locator(f'a[href="{base}/submissions/{stop}"]')).to_be_visible()
+            expect(row.locator(f'a[href="{base}/submissions/{stop}?assignment_id={assignment}&case_filter=precheck"]')).to_be_visible()
             page.set_viewport_size({"width": 1320, "height": 960})
             page.emulate_media(color_scheme="light")
             _project_precheck(page, release, screenshot)

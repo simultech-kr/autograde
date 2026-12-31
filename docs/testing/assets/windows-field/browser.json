@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "production_approved": false,
+  "sha256": "1c2c7070cdd032decbba9c22ef2900f6249932778fecbed91cb951bc4107306c",
+  "widths": [
+    1366,
+    768,
+    375,
+    320
+  ],
+  "extension": "0.5.38",
+  "revision": "R8.5",
+  "chrome": "159.0.8154.113",
+  "windows_seats": 6,
+  "wsl2_seats": 120,
+  "keyboard": true,
+  "stale_and_conflict": true,
+  "rejected_files": 13,
+  "print_all": true,
+  "external_requests": 0
+}

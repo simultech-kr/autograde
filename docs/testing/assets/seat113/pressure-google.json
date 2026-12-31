@@ -1,0 +1,48 @@
+{
+  "baseline": false,
+  "edition": "google",
+  "measurements": {
+    "failures_charged": 0,
+    "first_after_release": 200,
+    "login_counts": {
+      "auth_busy": 5,
+      "failed": 0,
+      "limited": 0,
+      "rejected": 0,
+      "service_busy": 0,
+      "succeeded": 81
+    },
+    "minimum_350ms_per_password": {
+      "max_seconds": 3.622,
+      "outcomes": {
+        "200 ok": 40
+      },
+      "p95_seconds": 3.612,
+      "retry_after_sent": 0
+    },
+    "normal": {
+      "max_seconds": 0.358,
+      "outcomes": {
+        "200 ok": 40
+      },
+      "p95_seconds": 0.35,
+      "retry_after_sent": 0
+    },
+    "slots_full": {
+      "max_seconds": 5.023,
+      "outcomes": {
+        "503 student_auth_busy": 5
+      },
+      "p95_seconds": 5.023,
+      "retry_after_sent": 5
+    }
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "seats": 40,
+  "synthetic": true,
+  "temporary_file_bytes": 6712332,
+  "wheel_sha256": "5f730fda1ade2a10bf34ff2b34a7a7939c0d98c466ec5b1c9fd0e432566e7fb5",
+  "zip_sha256": "285d56598852ed42044f7e3f44eecae08fed4c2fb241ef2385d492c8638bfb02"
+}

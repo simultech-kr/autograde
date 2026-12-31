@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "suites": [
+    {
+      "modules": [
+        "relocation_vm",
+        "relocation_inspection",
+        "practice_vm",
+        "practice_vm55",
+        "classroom55_vm",
+        "ide_rehearsal",
+        "operator_rehearsal",
+        "first_class_delivery",
+        "qa_run",
+        "relocation_handover"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 421224486,
+      "tests": 411
+    }
+  ],
+  "tests": 411
+}

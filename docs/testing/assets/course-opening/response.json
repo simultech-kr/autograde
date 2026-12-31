@@ -1,0 +1,19 @@
+{
+  "modules": [
+    "test_asgi_server",
+    "test_platform_asgi",
+    "test_platform_http",
+    "test_platform_http_bundle",
+    "test_instructor_browser_auth",
+    "test_instructor_login_tabs",
+    "test_course_opening",
+    "test_instructor_session_activity"
+  ],
+  "passed": true,
+  "portal_sha256": "8b7f37c8bc00016bbd0c541087de1d52e4d88bb42b7e3294a3c12eb89c176408",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 62497686,
+  "test_files_sha256": "6d33d84baa704d724df782821f751029404a86372309e2fc6f1759390b63da6d",
+  "tests": 142
+}

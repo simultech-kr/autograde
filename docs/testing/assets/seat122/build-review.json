@@ -1,0 +1,22 @@
+{
+  "candidate_sha256": "b8195aba4da626554aef8e7316d50bca63fb9bfb884c03a2b0a1e4dc6aafc4d8",
+  "distinct_build_directories": true,
+  "duplicate_bytes": 23727460,
+  "expected_inputs": "33918e08114bc7d9bd8c42b0119ece9879b29481cd0920009522fea212917270",
+  "identical_files": 11,
+  "independent_builds": 2,
+  "mac_retained_empty_directories_per_edition": 2,
+  "passed": true,
+  "production_approved": false,
+  "source_commit": "6e6e9655ee8810c1a2f76a904a47f194b71c20b0",
+  "synthetic": true,
+  "temporary_first_lesson_bytes": 489224515,
+  "tools": {
+    "scripts/build_portal_candidate.py": "feff866d6e6d8db5faf5eea5b33f1d507632f67c9e6c1760e3ee42db0c5a78a8",
+    "scripts/build_python_institution.py": "74eb74862095911be10c96654370b80ad6fedcb91a0c42f2e1fa6aa8977d33c8",
+    "scripts/maintenance/qa_run.py": "42b518d07f3137189c19183f62b96a488be522b4632bb90feabe884207135295",
+    "scripts/maintenance/verified_builds.py": "ab8c52bcc746c450c9db2a7910277130c7b6646b733580c903884c1b8e283282",
+    "scripts/portal_source_bundle.py": "01f777f731c79497e3f95181952a2799d65bdbc47b7c5389ef88db30b85d0fdb",
+    "tests/isolated/check_first_release.py": "3da44e15ae81676197d2ddc05cd05e9b53b3b675f61c06755c2a48a852fbbbb2"
+  }
+}

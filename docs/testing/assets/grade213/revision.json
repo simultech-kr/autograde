@@ -1,0 +1,26 @@
+{
+  "changed": [
+    "tool/SHA256SUMS",
+    "tool/lab/START.html"
+  ],
+  "current": "077bdcec6a38a16b5b3c46bc3f901dd9bbd0e1c351b09c85919741663a1f29c8",
+  "current_files": {
+    "tool/SHA256SUMS": "e2a9db82e3c8e542a1fcc7bf806ef571a7f45fc9c813d7cb864d793285423924",
+    "tool/START.html": "eacf1998100c3f9bde444c2ee29fcb54c438eb021043ab3b3cff75ee9161009e",
+    "tool/School-Intake.pyz": "4117b8b2ad69c2a9e5e2ee2382bf6f63cb7df715fed456f2aeafd6ef3863fbdb",
+    "tool/lab/Lab.pyz": "3beab9df9b9d497b8651e6a367af1078dc6d60581e7abbc08a6f343b4dcffbc8",
+    "tool/lab/START.html": "c080ed35d0e5028b64bf899d679b73f4fcf4d197a53366523a98d19ec3233930",
+    "tool/lab/Seat.pyz": "8d15c50350d1df737169526d1fc1d9dd9ed7b53dc1d62b6c75be40d29f655b7b"
+  },
+  "previous": "ac54191d7175ea0894411ffcfafb53975a0acff8fc8454666ee907fcf7a89330",
+  "previous_files": {
+    "tool/SHA256SUMS": "ae664980ded9b773b81d749f7c949b64b655c643968f15d0c4eb619b0108361f",
+    "tool/START.html": "eacf1998100c3f9bde444c2ee29fcb54c438eb021043ab3b3cff75ee9161009e",
+    "tool/School-Intake.pyz": "4117b8b2ad69c2a9e5e2ee2382bf6f63cb7df715fed456f2aeafd6ef3863fbdb",
+    "tool/lab/Lab.pyz": "3beab9df9b9d497b8651e6a367af1078dc6d60581e7abbc08a6f343b4dcffbc8",
+    "tool/lab/START.html": "f99aae713e1b6c0d7d33eea60611ba112ce17c0f8c64331386e058680a71fed0",
+    "tool/lab/Seat.pyz": "8d15c50350d1df737169526d1fc1d9dd9ed7b53dc1d62b6c75be40d29f655b7b"
+  },
+  "production_approved": false,
+  "reused_executables": true
+}

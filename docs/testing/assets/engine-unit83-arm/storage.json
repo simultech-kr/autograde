@@ -1,0 +1,38 @@
+{
+  "note": "Logical sizes of verified, removed temporary files. Includes two separate VM preparations. The v2 service trial is run2. The final regression is tests3. These are not measured changes in free disk space.",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 22281729931,
+  "trials": {
+    "run1": {
+      "operator_sha256": "8adf682439dbec01824eddc6e69f787e3426697d6a921a19e6a79460ebfc9c60",
+      "scratch_removed": true,
+      "summary_sha256": "d76d6b6709bca84487f4947aaed22ded6314b3cadde4ca12f7b469679587522f",
+      "temporary_file_bytes": 11140746712
+    },
+    "run2": {
+      "operator_sha256": "89c9d55fd72bb43017c3a278aa3bab45941cc315010fd3ba26f4878dd86f2540",
+      "scratch_removed": true,
+      "summary_sha256": "304843affc3ee1f5bdd7b7016eaf77bb77966a937594606b0695ff3790a17133",
+      "temporary_file_bytes": 11140747540
+    },
+    "tests1": {
+      "scratch_removed": true,
+      "summary_sha256": "5a2fd559d2a2a1350549d63f10c8d8fefd2ea84433e347db1d5624a185a563a8",
+      "temporary_file_bytes": 77045,
+      "tests": 38
+    },
+    "tests2": {
+      "scratch_removed": true,
+      "summary_sha256": "ba0d58d43e16e09e9d15fc3f4a0a1c14162d91f711f74cb81daacdeea29ffc36",
+      "temporary_file_bytes": 77671,
+      "tests": 41
+    },
+    "tests3": {
+      "scratch_removed": true,
+      "summary_sha256": "29b42b2ceccca6b78ffbf5fa526b0c96372ed9f3d1d813b68779baad2152c471",
+      "temporary_file_bytes": 80963,
+      "tests": 42
+    }
+  }
+}

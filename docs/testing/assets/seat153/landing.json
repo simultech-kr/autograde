@@ -1,0 +1,32 @@
+{
+  "chrome": "159.0.8154.113",
+  "downloads": 16,
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "external_requests": 0,
+  "keyboard": true,
+  "passed": true,
+  "production_approved": false,
+  "purposes": [
+    "fresh",
+    "replacement"
+  ],
+  "sha256": {
+    "Autograde-Portal-google.zip": "fa9a29a4d92930e669e4575512c71324fa478eded845fc9a4ab471ae5c5b10a2",
+    "Autograde-Portal-standard.zip": "965d7ed935bb3b5a9f96301b6cf826d966ff7a23088bdc4f767cc4c22f95ee0b",
+    "START.html": "55db79da58fc0c9c7dd005e931725819c67aab7dca52237de28a57a92b3e779b",
+    "release.json": "e66531706cf2e534542404553419721dbb585b51591fb64fec5e3690b6ffe37f"
+  },
+  "source_commit": "7b9bba1fb0d4bc338b3d550fa9dc98d0f45dd409",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 16,
+  "widths": [
+    375,
+    1366
+  ]
+}

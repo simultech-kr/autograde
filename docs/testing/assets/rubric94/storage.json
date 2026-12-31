@@ -1,0 +1,56 @@
+{
+  "failure_log_retained": true,
+  "physical_reclaim_measured": false,
+  "production_approved": false,
+  "retired_regenerable_inputs_bytes": 122290821,
+  "successful_scratch": {
+    "first-display": {
+      "bytes": 4332051,
+      "summary_sha256": "1025ea3bd63757c148594490f60b53dcfb38121a6e83ee970343a6db3783315e"
+    },
+    "first-regression": {
+      "bytes": 71665208,
+      "summary_sha256": "1545c1488f9bb44112779943cb9ad832ebf4259b94293cd6c761d094444086b9"
+    },
+    "ide": {
+      "bytes": 131385668,
+      "summary_sha256": "30d2207cfc92c7ef5bab18e9d98bf3a1318e25d39fdb4988fd8939198ecf949c"
+    },
+    "ide-before-turnover": {
+      "bytes": 131375299,
+      "summary_sha256": "be005981521ab126cd3439540ba6dc2937506920f9f79d9ae8fb87d194515d01"
+    },
+    "ide-browser": {
+      "bytes": 204521,
+      "summary_sha256": "6f53d041c93197833217eadc2a1e039ea91096a29ae7a72e582ea9fa8432d846"
+    },
+    "ide-browser-control": {
+      "bytes": 204266,
+      "summary_sha256": "360266117dd57b726c40cd7f1b3ffff5c3a2810f5940ec32e57da4f5e74a040d"
+    },
+    "ide-control": {
+      "bytes": 234628,
+      "summary_sha256": "b14c8986e90a585574ffaba46ada155e7930f70ad71c61477392ad8c40ea1fab"
+    },
+    "navigation": {
+      "bytes": 72752694,
+      "summary_sha256": "1ee70af15f9e54df0034b352f60f9997628ab652cd96164b145b211830b7a485"
+    },
+    "recheck-display": {
+      "bytes": 4332051,
+      "summary_sha256": "4add4ad1e99467baeefbf6be4a42ded3d6e20abd973361171af41f3a6e6d63d5"
+    },
+    "review": {
+      "bytes": 152729839,
+      "summary_sha256": "01a0cdb06937a6b0893bb61c7b1a0381a2543d1798f69e61b85cdd204188b219"
+    },
+    "second-regression": {
+      "bytes": 72840078,
+      "summary_sha256": "ae354dab8aeef99447061ce2d8298a24376488a302c6570aa268f8dc9ea549c2"
+    }
+  },
+  "successful_scratch_total_bytes": 642056303,
+  "synthetic": true,
+  "total_logical_bytes": 764347124,
+  "unverified_or_interrupted_runs_included": false
+}

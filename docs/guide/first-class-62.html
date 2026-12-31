@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'; style-src 'sha256-M3B21CavqTCNnnYC3oYtGga0EHU/pspEy7nN3IL7VY0='; script-src 'sha256-l/4i1sfggfb/y3rOOW8Ki4kcpDfkDVeTyQ5n0SY99tw='">
+<title>첫 수업 안내 · Autograde</title>
+<style>*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:light;--bg:#fff;--ink:#14243c;--muted:#455970;--line:#d6e0e9;--border:#8494a9;
+ --soft:#f4f7fb;--accent:#1556bc;--hover:#104697;--light:#eaf2ff;--bad:#b1282a}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--bg:#111c2b;--ink:#eff5ff;--muted:#bdcde1;--line:#354d68;--border:#8299b4;
+ --soft:#1b2a40;--accent:#9ac6ff;--hover:#b8d7ff;--light:#1d395e;--bad:#ffa5ab}}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ol{margin:0}
+h1,h2,h3,.brand{line-height:1.36;letter-spacing:-.035em}
+h1{font-size:clamp(1.55rem,3vw,2rem);margin:28px 0 18px}
+h2{font-size:1.35rem}
+h3{font-size:1.1rem}
+p{margin-top:6px;color:var(--muted)}
+b{color:var(--ink);font-weight:660}
+code{font:.94em/1.6 ui-monospace,"SFMono-Regular",Consolas,monospace;word-break:break-all}
+.edition,.small,footer,.route,#ide-instructions{font-size:.91rem;color:var(--muted)}
+a{color:var(--accent);font-weight:630;text-underline-offset:4px}
+a:hover{color:var(--hover)}
+.wrap{width:min(1104px,91%);margin-inline:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,.brand,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.bar{min-height:68px;padding-block:10px}
+.brand{gap:9px;font-size:1.25rem;font-weight:720}
+.brand span{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--bg)}
+.edition{border-left:1px solid var(--line);padding-left:14px}
+.back-to-kit{margin-left:auto;font-size:.91rem;text-decoration:none;padding-block:10px}
+.back-to-kit:hover{text-decoration:underline}
+nav{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+nav a{text-align:center;padding:12px 0;color:var(--muted);text-decoration:none;min-width:0;margin-bottom:-1px;border-bottom:3px solid transparent}
+nav [aria-current]{color:var(--accent);border-color:currentColor}
+nav a:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+h2:focus{outline:none}
+#config{margin-top:22px}
+.options{display:grid;grid-template-columns:minmax(150px,.55fr) minmax(0,1.35fr) minmax(0,1fr) auto;align-items:end;gap:14px;margin-bottom:10px}
+label{display:block;font-weight:630;font-size:.94rem}
+button,input,select{color:inherit;font:inherit;max-width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;height:46px;padding:8px 12px}
+input,select{display:block;width:100%;margin-top:6px;font-weight:450}
+input::placeholder{color:var(--muted);opacity:1}
+input[aria-invalid=true]{border-color:var(--bad)}
+button{cursor:pointer;font-weight:630;font-size:.95rem}
+button:hover{background:var(--light);color:var(--accent);border-color:var(--accent)}
+.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);padding-inline:18px}
+.primary:hover{background:var(--hover);border-color:var(--hover);color:var(--bg)}
+#status[data-error]{color:var(--bad)}
+article{margin:20px 0;scroll-margin-top:100vh}
+.banner{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:14px;background:var(--soft);border-radius:10px;padding:20px 24px}
+.tag{color:var(--accent);font-size:.91rem;margin:0 0 3px;font-weight:680}
+.route a{overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
+#ide-instructions code{display:inline-block;max-width:100%;user-select:all;color:var(--ink)}
+.buttons{gap:8px}
+ol{counter-reset:task;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;column-gap:44px}
+li{position:relative;padding:22px 0 22px 46px;border-bottom:1px solid var(--line)}
+li:before{position:absolute;left:0;top:21px;counter-increment:task;content:counter(task,decimal-leading-zero);display:grid;place-items:center;
+ width:34px;height:28px;background:var(--light);color:var(--accent);font-size:.9rem;font-weight:660;border-radius:6px}
+aside{margin-top:24px;background:var(--soft);border-radius:10px;padding:18px 24px}
+footer{padding-bottom:28px}
+@media(max-width:940px){
+ .options{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .options label:first-child{grid-column:1/3;display:flex;align-items:center;gap:14px}
+ select{width:auto;margin-top:0}
+ #apply{grid-column:1/3}}
+@media(max-width:760px){
+ .banner,ol{grid-template-columns:minmax(0,1fr)}
+ .banner,aside{padding:16px}
+ li{padding:17px 0 17px 42px}
+ li:before{top:16px}
+ .buttons{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .buttons button{height:auto;min-height:46px;padding-inline:10px}}
+@media(max-width:590px){
+ .wrap{width:calc(100% - 32px)}
+ .bar{gap:8px}
+ .brand{font-size:1.08rem;gap:6px}
+ .brand span{height:27px;width:27px}
+ .back-to-kit,.edition{font-size:.82rem}
+ .bar:has(.back-to-kit) .edition{display:none}
+ .edition{padding-left:8px}
+ h1{margin:20px 0 10px}
+ h2{font-size:1.2rem}
+ nav a{font-size:.91rem}
+ .options{grid-template-columns:minmax(0,1fr);gap:10px}
+ .options label:first-child,#apply{grid-column:1}
+ select{flex:1}}
+@page{size:A4;margin:13mm}
+@media print{
+ :root{--ink:#14243c;--muted:#233a52;--bg:#fff;--line:#becad7;--accent:#134b9a;--soft:#eef4fa;color-scheme:light}
+ nav,#config,.buttons,noscript,.back-to-kit{display:none!important}
+ body{font-size:10pt;line-height:1.45}
+ .wrap{width:100%}.bar{padding:0;min-height:0}.brand span{display:none}
+ h1{font-size:16pt;margin:8px 0}h2{font-size:14pt}h3{font-size:11pt}
+ article{margin:8px 0}.banner,aside{padding:7px 10px}
+ .banner,ol{display:block}
+ li{padding:6px 0 6px 39px;break-inside:avoid}li:before{top:5px}
+ p{margin-top:2px}aside{margin-top:10px}footer{padding:0}
+ .edition,.route,#ide-instructions,.tag,footer{font-size:9pt}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <span class="brand"><span aria-hidden="true">A</span>Autograde</span>
+  <span class="edition">기관 평가판 · <span id="release">R10.49.62</span></span>
+</div></header>
+<main class="wrap">
+  <h1>첫 수업 안내</h1>
+  <nav aria-label="역할별 안내">
+    <a href="#teacher">교수자</a>
+    <a href="#student">학생</a>
+    <a href="#operator">전산 담당자</a>
+  </nav>
+  <noscript>아래는 학번·비밀번호로 참여하는 모의 수업 안내입니다. 역할별 안내와 주소 설정을 사용하려면 JavaScript를 켜세요.</noscript>
+  <form id="config" autocomplete="off" novalidate hidden>
+    <div class="options">
+      <label>학생 로그인
+        <select id="method" aria-describedby="hint">
+          <option value="portal">학번·비밀번호</option>
+          <option value="google">Google 계정</option>
+        </select>
+      </label>
+      <label>포털 주소 또는 초대 링크
+        <input id="portal" type="text" inputmode="url" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="https://학교의 포털 주소" aria-describedby="hint status">
+      </label>
+      <label>IDE용 API 주소 (선택)
+        <input id="ide" type="text" inputmode="url" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="웹 실습만 하면 비워 두세요" aria-describedby="hint status">
+      </label>
+      <button id="apply">주소 적용</button>
+    </div>
+    <p class="small" id="hint">실제 분반에 설정한 로그인 방식을 고르세요. 수업 개요의 <b>링크만 복사</b>로 초대 주소를 가져오세요. 비밀번호와 개인 코드는 입력하지 마세요.</p>
+    <p class="small" id="status" role="status"></p>
+  </form>
+  <article id="teacher" aria-labelledby="teacher-title">
+    <div class="banner">
+      <div>
+        <p class="tag">교수자 · <span class="method-name">학번·비밀번호</span> 수업</p>
+        <h2 id="teacher-title" tabindex="-1">과제 공개부터 재제출 확인까지</h2>
+        <p class="route" data-path="/instructor">교수자 포털 · /instructor</p>
+      </div>
+    </div>
+    <ol>
+      <li><h3>담당 분반 확인</h3>
+        <p>개인 교수자 계정으로 로그인하고 등록한 인증 앱의 코드를 입력하세요. <b>담당 수업 → 수업 열기</b>에서 수업명·학기·분반을 확인하세요. 좁은 화면에서는 <b>수업 메뉴</b>를 펼치세요.</p>
+      </li>
+      <li><h3>수강 명단 등록</h3>
+        <p data-mode="portal"><b>수강생 → 명단·본인 확인 → 수강 명단 등록</b>에서 UTF-8 CSV를 올리세요. 첫 행은 <code>학번</code>입니다. 학번 열을 텍스트로 지정해 앞자리 0을 유지하세요. 추가·제외 인원을 확인한 뒤 반영하세요.</p>
+        <p data-mode="google" hidden>Classroom 명단 대조를 쓸 때만 먼저 분반을 연결하세요. <b>수강생 → 명단·본인 확인 → Google 수강 명단 관리</b>에서 첫 행이 <code>학번,이메일</code>인 UTF-8 CSV를 올리고 계정과 학번을 확인한 뒤 반영하세요.</p>
+      </li>
+      <li><h3>수업 운영 시작</h3>
+        <p><b>수업 개요 → 수업 운영 시작하기</b>에서 분반·인원·학생 로그인 방식을 확인하세요. <b>이 분반과 명단을 확인했습니다 → 수업 운영 시작</b>을 누르면 준비 상태로 돌아갈 수 없습니다. 변경 안내가 뜨면 <b>운영 상태 다시 확인</b>을 누르세요.</p>
+      </li>
+      <li><h3>초대와 본인 확인</h3>
+        <p data-mode="portal">수업 개요에서 초대 링크를 전달하세요. <b>수강 상태 새로고침 → 발급 대기</b>에서 본인 확인 후 화면 공유를 멈추고 활성화 코드를 개인별로 전달하세요. <b>입력 대기</b>는 학생이 아직 코드를 입력하지 않은 상태입니다.</p>
+        <p data-mode="google" hidden>수업 개요에서 초대 링크를 전달하고 등록한 이메일로 로그인하도록 안내하세요. <b>Google 명단·연결 상태</b>에서 연결된 계정을 확인하세요. 별도 활성화 코드는 필요 없습니다.</p>
+      </li>
+      <li><h3>Python 덧셈 과제 공개</h3>
+        <p><b>과제 관리 → 새 과제 등록 → 덧셈 초안 만들기</b>에서 대상과 마감을 확인하세요. 모의 수업은 <b>채점 완료 즉시 점수와 피드백 공개</b>를 선택하세요. 저장 버전을 검증해 정답 100점·오답 60점을 확인하고 학생 화면을 미리 보세요.</p>
+        <p><b>공개 단계로 돌아가기 → 브라우저 + IDE</b>에서 세 항목을 확인하고 <b>과제와 브라우저 실습 함께 공개</b>를 누르세요.</p>
+      </li>
+      <li><h3>제출 이력 대조</h3><p>웹 제출 응답이 끊겼다면 학생에게 자동 조회가 끝날 때까지 같은 탭을 열어 두도록 안내하세요. <b>접수번호만 조회</b>로도 확인되지 않으면 해당 과제의 제출 시각과 접수번호를 함께 대조하세요. 지난 제출 건과 구분하고 이미 접수된 답안은 다시 받지 마세요.</p>
+        <p>모의 학생이 첫 답안을 제출하고 고친 뒤 다시 제출하게 하세요. <b>수업 개요 → 최근 제출 결과 확인</b>에서 접수번호, 제출 시각과 코드의 차이를 확인하고 학생의 <b>내 점수</b>와 대조하세요.</p>
+        <p>예를 들어 60점, 100점, 60점 순으로 공개됐다면 이번 점수는 60점, 이전 최고점은 100점입니다.</p>
+      </li>
+    </ol>
+    <aside><h3>학생에게는 학생 안내만 전달하세요</h3>
+      <p>상단 <b>학생</b>에서 분반 링크와 로그인 방식을 확인한 뒤 <b>학생 안내 저장</b>을 누르세요. 명단과 설치 ZIP은 공유하지 마세요. 수업 후 <b>계정·포털 → 로그아웃</b>을 누르고 다른 탭에서도 학생 정보가 사라졌는지 확인하세요.</p>
+    </aside>
+  </article>
+  <article id="student" aria-labelledby="student-title">
+    <div class="banner">
+      <div>
+        <p class="tag">학생 · <span class="method-name">학번·비밀번호</span></p>
+        <h2 id="student-title" tabindex="-1">수업 참여와 공식 제출</h2>
+        <p class="route" data-path="/app/student">학생 포털 · /app/student</p>
+        <p id="ide-instructions" hidden>IDE 서버 주소 <code></code><br>해당 과제의 <b>수령 코드 발급</b>을 누르고 IDE에 코드를 입력하세요. 이전에 받은 과제는 <b>이 실습 연결 코드 발급</b>을 사용하세요.</p>
+      </div>
+    </div>
+    <ol>
+      <li><h3>학생 포털 로그인</h3>
+        <p data-mode="portal">위 학생 포털을 여세요. 처음이라면 <b>회원가입</b>에서 실습용 학번과 개인 비밀번호를 입력하고 <b>가입하고 수업 선택</b>을 누르세요. 이미 가입했다면 로그인하세요.</p>
+        <p data-mode="google" hidden>위 학생 포털에서 <b>Google 계정으로 계속</b>을 누르세요. 교수자에게 제출한 이메일과 같은 계정을 선택하세요.</p>
+      </li>
+      <li><h3>내 분반 확인</h3>
+        <p data-mode="portal">수업명과 학기·분반을 확인하고 <b>이 수업 수강 신청</b>을 누르세요. 직접 접속했다면 <b>수강 선택</b>에서 신청하세요. <b>명단 확인 대기</b>라면 교수자에게 분반과 학번을 확인한 뒤 <b>수강 상태 다시 확인</b>을 누르세요.</p>
+        <p data-mode="portal"><b>계정 활성화 대기</b>라면 본인 확인 후 개별로 받은 활성화 코드를 15분 안에 입력하세요. IDE용 과제 수령 코드는 별도로 발급합니다.</p>
+        <p data-mode="google" hidden>이메일이 명단과 일치하면 수강 신청과 본인 확인이 함께 처리됩니다. <b>내 수업</b>에서 수업명과 학기·분반을 확인하세요. 수업이 없다면 <b>수업 연결</b>에서 현재 계정을 확인하고 교수자에게 등록 이메일 대조를 요청하세요.</p>
+      </li>
+      <li><h3>과제 열기와 예제 실행</h3>
+        <p><b>내 수업 → 수업 열기 → 실습 과제</b>에서 마감과 제출 방식을 확인하세요. <b>브라우저에서 실습</b>을 열어 코드를 작성하고 예제 실행 결과를 예상한 출력과 비교하세요.</p>
+      </li>
+      <li><h3>보고서가 있으면 마감 전에 저장</h3>
+        <p><b>보고서용 결과 선택</b>을 누르고 실습을 닫으세요. 같은 탭의 <b>실습 보고서 → 근거 연결 → 실행 결과 연결</b>에서 결과를 붙이고 작성하세요. <b>Git 저장 완료</b>와 버전을 확인하세요. 대기 중이면 <b>지금 저장</b>을 누르세요.</p>
+        <p>마감으로 읽기 전용이 되면 닫거나 새로고침하기 전에 필요한 문장을 개인 저장소에 복사하세요.</p>
+      </li>
+      <li><h3>공식 제출과 접수 확인</h3>
+        <p>예제 실행이나 보고서 저장만으로 과제가 제출되지는 않습니다. 실습 창의 <b>제출 전 확인하기</b>에서 과제명과 <code>main.py</code>를 확인하고 본인 작성 확인란을 선택한 뒤 <b>이 코드로 공식 제출</b>을 누르세요.</p>
+        <p>웹 답안을 제출하고 <b>접수번호를 한 번 자동으로 조회합니다</b>가 보이면 이 탭을 열어 두세요. 조회할 때는 답안을 다시 보내지 않습니다. 대기가 끝나도 번호가 보이지 않으면 <b>접수번호만 조회</b>를 누르세요.</p>
+        <p>접수번호가 있으면 다시 보내지 마세요. 조회해도 기록이 없으면 교수자와 접수 여부를 확인하고 필요한 경우에만 마감 전에 직접 제출하세요. 조회 중에도 마감 시각은 바뀌지 않습니다.</p>
+      </li>
+      <li><h3>점수 확인과 재제출</h3>
+        <p><b>내 점수</b>에서 이번 점수를 확인하세요. 채점 중이거나 공개 전이면 접수번호를 보관하세요. 이전 최고점은 이번 제출을 제외한 점수입니다.</p>
+        <p>공개된 <b>평가 항목·수정 힌트 보기</b>를 읽고 <b>과제로 돌아가기 → 작성한 코드 이어서 실습</b>에서 수정한 뒤 마감 전에 다시 제출하세요.</p>
+      </li>
+    </ol>
+    <aside><h3>공용 PC를 떠나기 전에</h3>
+      <p>모든 탭에서 저장 상태와 접수번호를 확인하세요. 경고가 뜨면 <b>계속 작업하기</b>로 돌아가 저장하세요. 로그아웃 후 로그인 화면을 확인하세요. 실패하면 <b>로그아웃 다시 시도</b>를 누르세요. <span data-mode="google" hidden>Google 계정에서도 로그아웃하세요. </span>IDE를 종료하고 내려받은 사본과 클립보드 기록을 정리한 뒤 창을 모두 닫으세요.</p>
+    </aside>
+  </article>
+  <article id="operator" aria-labelledby="operator-title">
+    <div class="banner">
+      <div>
+        <p class="tag">전산 담당자</p>
+        <h2 id="operator-title" tabindex="-1">첫 수업 전 실습실 점검</h2>
+        <p class="route" data-path="/instructor">기관 관리자 로그인 · /instructor</p>
+      </div>
+    </div>
+    <ol>
+      <li><h3>기관 관리자 로그인</h3>
+        <p>새 설치의 첫 로그인은 인증 코드 칸을 비워 두세요. <b>인증 앱 등록 시작</b>을 누르고 설정 키를 앱에 입력하세요. 6자리 코드로 등록을 마친 뒤 일회용 복구 코드를 따로 보관하세요.</p>
+      </li>
+      <li><h3>분반과 교수자 배정</h3>
+        <p><b>교과목·분반 관리 → 교과목·분반 등록</b>에서 수업을 만드세요. <b>계정·포털 → 교수자 계정 관리</b>에서 교수자를 등록한 뒤 <b>담당 분반 추가</b>로 배정하세요.</p>
+      </li>
+      <li><h3>서비스 확인</h3>
+        <p><b>서버·실습실 운영 → 수업 시작 준비 점검</b>에서 포털·채점 API 연결과 채점 작업자, 백업 상태를 확인하세요.</p>
+        <p data-mode="google" hidden>Google 로그인 설정을 확인하고 등록한 테스트 계정으로 로그인하세요. Classroom은 별도로 설정합니다.</p>
+      </li>
+      <li><h3>학생 좌석 확인</h3>
+        <p>통합 ZIP의 좌석 점검 도구 <code>Autograde-Seats-R10.49.61.pyz</code>로 포털과 채점 API를 확인하세요. 좌석별 결과에서 확인 필요와 미수집을 구분하고 조치 후 해당 좌석을 다시 점검하세요.</p>
+      </li>
+      <li><h3>모의 제출과 채점</h3>
+        <p>테스트 학생으로 과제 수령부터 제출과 재제출까지 진행하세요. 접수번호와 공개된 이번 점수·이전 최고점을 대조하세요. 지연되면 <b>채점 현황</b>에서 대기와 실제 채점 시간을 구분하세요.</p><p>웹 답안 응답이 늦으면 <b>서버·실습실 운영 → 웹·IDE 요청 처리 → 웹 답안 요청</b>에서 대기와 거절을 확인하세요. 관련 지연이나 오류가 관찰된 경우에만 표시됩니다. 요청 수에는 접수번호 조회도 포함됩니다.</p>
+      </li>
+      <li><h3>공용 좌석 교대</h3>
+        <p>한 탭에서 실습 보고서를 작성한 뒤 다른 탭에서 로그아웃을 시도하세요. 경고가 뜨면 <b>계속 작업하기</b>로 돌아가 저장하세요. 로그아웃하고 IDE를 종료한 뒤 다음 모의 학생에게 이전 계정과 답안이 보이지 않는지 확인하세요.</p>
+      </li>
+    </ol>
+    <aside><h3>실습 자료를 보관할 때</h3>
+      <p>접수와 채점을 마친 뒤 서비스를 중지하고 원본 밖에 백업하세요. 격리된 새 설치에서 복원과 재제출을 확인할 때까지 원본을 보존하세요.</p><p>장비를 반납할 예정이면 원본을 읽을 수 있을 때 별도 최종 백업 도구 <code>Autograde-Continuity-R10.49.62.zip</code>의 안내를 확인하세요. 이 도구는 통합 설치 ZIP에 들어 있지 않습니다. 원본을 중지하고 마지막 변경까지 대조한 뒤 발급한 기록과 독립 대장이 있어야 합니다. 발급 뒤 서버를 다시 시작했거나 변경 여부가 불분명하면 이전 기록을 사용하지 마세요.</p>
+    </aside>
+  </article>
+  <div class="buttons" hidden>
+    <button type="button" id="save" class="primary">안내 저장</button>
+    <button type="button" id="print">인쇄</button>
+  </div>
+</main>
+<footer class="wrap">미서명 내부 시험용 · 시험 분반과 모의 계정을 사용하세요.</footer>
+<script>'use strict';
+const byId = id => document.getElementById(id);
+const tabs = Array.from(document.querySelectorAll("nav a"));
+const articles = Array.from(document.querySelectorAll("article"));
+const routes = articles.map(article => article.querySelector('.route'));
+const labels = routes.map(route => route.textContent);
+const method = byId('method'), portal = byId('portal'), ide = byId('ide');
+const notice = byId('status'), instructions = byId('ide-instructions');
+const buttons = document.querySelector('.buttons');
+let applied = null, current;
+
+function chooseRole(move=false) {
+  const index = Math.max(0,tabs.findIndex(tab => tab.hash === location.hash));
+  current = articles[index];
+  tabs.forEach((tab,i) => {
+    articles[i].hidden = i !== index;
+    if (i === index) tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  });
+  const role = tabs[index].textContent;
+  document.title = role + ' · 첫 수업 안내 · Autograde';
+  byId('save').textContent = role + ' 안내 저장';
+  current.querySelector('.banner').append(buttons);
+  buttons.hidden = false;
+  if (move) {
+    if (applied) statusText(current.id === 'student'
+      ? '분반 링크와 로그인 방식을 확인한 뒤 학생 안내를 저장하세요.'
+      : '학생에게는 학생 탭에서 저장한 안내 파일만 전달하세요.');
+    window.scrollTo(0,0);
+    current.querySelector("h2").focus({preventScroll:true});
+  }
+}
+
+function chooseMethod() {
+  for (const entry of document.querySelectorAll('[data-mode]')) entry.hidden = entry.dataset.mode !== method.value;
+  for (const label of document.querySelectorAll('.method-name')) label.textContent = method.selectedOptions[0].textContent;
+}
+function statusText(message,error=false) {
+  notice.toggleAttribute('data-error',error);
+  notice.textContent = message;
+}
+function reset() {
+  applied = null;
+  routes.forEach((route,i) => {route.textContent = labels[i];});
+  instructions.hidden = true;
+  instructions.querySelector('code').textContent = '';
+  for (const input of [portal, ide]) input.removeAttribute('aria-invalid');
+  statusText('학생에게는 학생 탭에서 저장한 안내 파일만 전달하세요.');
+}
+function invalid(input,message) {
+  statusText(message,true);
+  input.setAttribute('aria-invalid','true');
+  input.focus();
+  return false;
+}
+
+function canonical(value){
+ if(typeof value!=='string'||value.length>270||/[^\x21-\x7e]/.test(value))return null;
+ const match=/^https:\/\/([a-z0-9.-]+)(?::([1-9][0-9]{0,4}))?\/?$/.exec(value.toLowerCase());
+ if(!match||match[1].length>253||Number(match[2])>65535)return null;
+ if(match[1].endsWith('.example.edu')||['18080','18081','18082'].includes(match[2]))return null;
+ const labels=match[1].split('.');
+ if(labels.some(s=>!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(s)))return null;
+ if(labels.every(s=>/^(?:[0-9]+|0x[a-f0-9]+)$/.test(s))){
+  if(labels.length!==4||labels.some(s=>!/^(?:0|[1-9][0-9]{0,2})$/.test(s)||Number(s)>255))return null;
+  const [a,b]=labels.map(Number);
+  if(match[1]==='0.0.0.0'||(a===169&&b===254)||(a>=224&&a<=239))return null;
+ }
+ return 'https://'+match[1]+(match[2]&&match[2]!=='443'?':'+match[2]:'');
+}
+
+function classroomOrigin(raw) {
+  const origin = canonical(raw);
+  if (!origin) return null;
+  try {
+    const url = new URL(origin);
+    const name = url.hostname;
+    if (url.origin!==origin || name==='localhost' || name.endsWith('.localhost')) return null;
+    if (/^[0-9.]+$/.test(name) && /^(?:0|127)\./.test(name)) return null;
+    return origin;
+  } catch { return null; }
+}
+
+function configure() {
+  reset();
+  const raw = portal.value.trim();
+  const invite = /^(https:\/\/[^/?#]+)(\/app\/student(?:\?course_key=[a-z0-9][a-z0-9_-]{0,95})?)$/.exec(raw);
+  const web = classroomOrigin(invite ? invite[1] : raw);
+  const api = classroomOrigin(ide.value.trim());
+  if (!web) return invalid(portal,'학생 PC에서 접속할 HTTPS 기본 주소 또는 수업 초대 링크를 넣으세요. 예시·로컬 주소와 개인 코드는 사용할 수 없습니다.');
+  if (ide.value.trim() && !api) return invalid(ide,'IDE에서 접속할 API의 HTTPS 기본 주소를 확인하세요. 브라우저 실습만 하면 비워 두세요.');
+  if (api === web) return invalid(ide,'포털과 API의 호스트 또는 포트가 달라야 합니다.');
+  portal.value = web + (invite ? invite[2] : '');
+  ide.value = api || '';
+  applied = [portal.value,ide.value];
+  routes.forEach((route,i) => {
+    const a = document.createElement('a');
+    a.href = invite && articles[i].id==='student' ? portal.value : web+route.dataset.path;
+    a.textContent = a.href;
+    a.rel = 'noopener noreferrer';
+    a.target = '_blank';
+    route.replaceChildren(a);
+  });
+  instructions.hidden = !api;
+  instructions.querySelector('code').textContent = api || '';
+  statusText('주소를 적용했습니다. 학생 탭에서 링크와 로그인 방식을 확인하세요.');
+  return true;
+}
+
+function ready() {
+  if (applied && applied[0] === portal.value && applied[1] === ide.value) return true;
+  if (configure()) statusText('주소를 적용했습니다. 링크를 확인한 뒤 다시 눌러 주세요.');
+  return false;
+}
+
+function saveGuide() {
+  if (!ready()) return;
+  const doc = document.implementation.createHTMLDocument(document.title);
+  doc.documentElement.lang = 'ko';
+  const meta = document.querySelectorAll('head > meta,head > title,head > style');
+  doc.head.replaceChildren(...Array.from(meta,element => element.cloneNode(true)));
+  const policy = doc.head.querySelector('[http-equiv]');
+  policy.content = policy.content.replace(/script-src [^;]+/,"script-src 'none'");
+  // Build from the selected role, never from the entire worksheet.
+  const header = document.querySelector('header').cloneNode(true);
+  const main = doc.createElement('main');
+  main.className = 'wrap';
+  const part = current.cloneNode(true);
+  for (const node of part.querySelectorAll('.buttons,[hidden]')) node.remove();
+  for (const element of part.querySelectorAll('[data-mode],[data-path]')) {
+    element.removeAttribute('data-mode');
+    element.removeAttribute('data-path');
+  }
+  main.append(document.querySelector('h1').cloneNode(true),part);
+  doc.body.append(header,main,document.querySelector('footer').cloneNode(true));
+  const file = new Blob(['<!doctype html>\n',doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.download = ['Autograde',current.id,method.value,byId('release').textContent].join('-') + '.html';
+  a.href = URL.createObjectURL(file);
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href),30000);
+  statusText('다운로드 폴더에서 '+a.download+' 파일을 확인하세요.');
+}
+
+const form = byId('config');
+form.hidden = false;
+method.disabled = method.options.length === 1;
+form.addEventListener('submit',event => {event.preventDefault(); configure();});
+method.addEventListener('change',() => {
+  chooseMethod();
+  statusText('안내의 로그인 방식이 바뀌었습니다. 서버 설정은 유지됩니다.');
+});
+for (const input of [portal,ide]) input.addEventListener('input', reset);
+byId('save').addEventListener('click',saveGuide);
+byId('print').addEventListener('click',() => { if (ready()) window.print(); });
+window.addEventListener('hashchange',() => chooseRole(true));
+function clear() {
+  form.reset();
+  chooseMethod();
+  reset();
+  chooseRole();
+}
+window.addEventListener('pagehide',clear);
+window.addEventListener('pageshow',clear);
+clear();
+</script>
+</body>
+</html>

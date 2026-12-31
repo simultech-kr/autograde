@@ -1,5 +1,6 @@
 "use client";
 
+import {assignmentLabel} from "../results/assignmentLabels.ts";
 import {useEffect, useRef, useState} from "react";
 import {StudentApiError} from "./client.ts";
 import {StudentContractError, type Assignment} from "./model.ts";
@@ -36,7 +37,7 @@ export function PracticeDownload({course, assignment, csrf, disabled, refresh}: 
     try {
       const blob = await fetchPracticeZip(course, assignment.assignment_id, csrf, controller.signal);
       if (!button.current?.isConnected || !document.hasFocus() || document.visibilityState !== "visible") return;
-      const title = assignment.title.replace(/[^가-힣A-Za-z0-9 _-]/gu,"_").slice(0,64).trim() || "Python";
+      const title = assignmentLabel(assignment).heading.replace(/[^가-힣A-Za-z0-9 _-]/gu,"_").slice(0,64).trim() || "Python";
       const link = document.createElement("a");
       const url = URL.createObjectURL(blob);
       urls.current.set(url, setTimeout(() => {URL.revokeObjectURL(url); urls.current.delete(url);}, 60000));
@@ -65,7 +66,7 @@ export function PracticeDownload({course, assignment, csrf, disabled, refresh}: 
   const description = `practice-guide-${assignment.assignment_id}`;
   return <div className={s.practiceDownload}>
     <button type="button" data-testid="practice-download" className={s.secondary} ref={button}
-      aria-label={[assignment.title, assignment.title_context, label].filter(Boolean).join(" · ")}
+      aria-label={assignmentLabel(assignment).label + " · " + label}
       aria-describedby={description} disabled={disabled || busy} aria-busy={busy || undefined}
       onClick={() => void download()}>{label}</button>
     <p id={description}>오프라인에서 설치 없이 연습하려면 압축을 풀고 Chrome에서 HTML 파일을 여세요.

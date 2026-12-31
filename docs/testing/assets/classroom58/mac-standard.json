@@ -1,0 +1,151 @@
+{
+  "account_layouts": 30,
+  "account_menu_stable": true,
+  "check_sha256": "b6376e6ced3232c84dae0f83758a5729c6cdb179eda9ab6bb28ea1df9f5e6b84",
+  "clean_stops": 2,
+  "commands": {
+    "check": "ready",
+    "install-grader": "ready",
+    "verify-only": "verified"
+  },
+  "compact_sha256": "10fe6009ac5c328648b4d773043bfcd3a1a1803b3e0b847016ded796054e72a5",
+  "edition": "standard",
+  "elapsed_seconds": 282.4,
+  "external_google_account_tested": false,
+  "faculty_admin_history_status": 403,
+  "faculty_seat": {
+    "anonymous_status": 401,
+    "authenticated_status": 200,
+    "bootstrap_scope_matched": true,
+    "browser": {
+      "chrome": "159.0.8154.113",
+      "classroom_dialog": true,
+      "delayed_status_returns": 4,
+      "focus": "Chrome foreground transitions with focus emulation disabled",
+      "hidden_under_curtain": true,
+      "history_after_logout": true,
+      "login_control_desktop_and_phone": true,
+      "logout_from_html": true,
+      "logout_from_next": true,
+      "offline_retry": true,
+      "online_recovery": true,
+      "pages": [
+        "results",
+        "classroom",
+        "students",
+        "account"
+      ],
+      "paused_results": true,
+      "repeated_escape_covered": true,
+      "roster_filter": true,
+      "same_account_new_scope_refused": true,
+      "shielded_page_titles": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "widths": [
+        375,
+        1366
+      ]
+    },
+    "installed_guard_matched": true,
+    "no_store": true,
+    "nonrenewing_reads": true,
+    "old_scope_rejected": true,
+    "renewal_csrf_required": true,
+    "stale_session": 401
+  },
+  "grader_installed": false,
+  "grader_reused": true,
+  "grader_sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+  "kit_sha256": "3c99a32c13737f3973f52cad44231b2c44bfae8cf66bf67bc6144998ffda850c",
+  "loopback": true,
+  "menu_layouts": 36,
+  "mfa_login": true,
+  "ok": true,
+  "operations_board": {
+    "administrator": 200,
+    "anonymous": 401,
+    "browser": {
+      "admin_layouts": 5,
+      "same_student_menu": true,
+      "scheduled_refresh": true,
+      "student_layouts": 15,
+      "widths": [
+        1366,
+        1100,
+        768,
+        375,
+        320
+      ]
+    },
+    "logged_out": 401,
+    "no_store": true,
+    "nonrenewing": true,
+    "read_only": true,
+    "session_scope": true,
+    "student_navigation": true,
+    "student_scores": [
+      60,
+      100
+    ],
+    "teacher": 403
+  },
+  "operations_sha256": "22bbab1fb56caa833de8f4ea5e3af6a1a64c390b1643901320578032596f84ea",
+  "page_sha256": "49744fdfe5fb4b542625703b62f9bd2f63cf4834bac71239ce880ab646b7243b",
+  "physical_seats": false,
+  "previous_best": 100,
+  "previous_ide_session_revoked": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.58",
+  "restored": true,
+  "runner_image_locked": true,
+  "runner_image_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "same_path_fresh_install": true,
+  "score_history": [
+    60,
+    100,
+    60
+  ],
+  "seat_checks": [
+    {
+      "checks": {
+        "ide_api": "ok",
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "public_api": "ok",
+        "public_next": "ok",
+        "public_web": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "phase": "first_start",
+      "receipt_sha256": "8693ca26241851df1fd170ce6c370f64cd25f33e735019b5f766bf175d7e8637"
+    },
+    {
+      "checks": {
+        "ide_api": "ok",
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "public_api": "ok",
+        "public_next": "ok",
+        "public_web": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "phase": "after_restore",
+      "receipt_sha256": "2ee7f76df41001b48738746b2fbae611936cf77c355c66b73e741a560f55c6a1"
+    }
+  ],
+  "seat_tool_sha256": "9dd42fa2389f392df2d14a1eae4364f6505043664ac6875bfc3e6d1d268fc723",
+  "setup_sha256": "d4bc6e6d9329fc25c3876a8a99345813a975bec13d5151598b8c070f0fc89f96",
+  "synthetic": true,
+  "target": "macos-arm64",
+  "trial_sha256": "7d2d77cabec1d96da8cd77f1d3a1382c092ec56c65aed4989c2175bf4c58e588"
+}

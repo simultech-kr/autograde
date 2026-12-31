@@ -1,0 +1,22 @@
+{
+  "schema": "operations-chrome-loopback-v1",
+  "chrome": "159.0.8154.113",
+  "layouts": 34,
+  "seats": 8,
+  "submissions": 2,
+  "admin_page_loads": 1,
+  "operations_writes": 0,
+  "page_errors": 0,
+  "passed": [
+    "navigation",
+    "idle_refresh",
+    "alerts",
+    "selection_and_focus",
+    "graded_pending_publication",
+    "registry_outage",
+    "offline_return",
+    "invalid_response",
+    "login_change",
+    "no_js"
+  ]
+}

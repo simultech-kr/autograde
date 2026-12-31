@@ -1,0 +1,9 @@
+{
+  "blank_disk_bytes": 4194304,
+  "current_disk_free_delta": 322953216,
+  "earlier_input_tar_bytes": 318453760,
+  "final_disk_free": 444229677056,
+  "initial_disk_free": 443906723840,
+  "prior_checked": true,
+  "retry_checked": true
+}

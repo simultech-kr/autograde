@@ -497,13 +497,17 @@ function editControls(data) {
 // The file picker and file read can outlive the selection or a receipt.
 // Keep the file entirely local and bind the review to the exact draft.
 let picking,preview;
+function lessonLabel(item) {
+  if(item.heading)return [item.heading,item.deadline].filter(Boolean).join(' · ');
+  return [item.title,item.title_context].filter(Boolean).join(' · ');
+}
 function importContext() {
   const draft=drafts.get(editing);
   if(!draft||closed||busy||sending||!state?.editable||editing!==selected||editing!==state.assignment||
      $('panel1').hidden||state.selected.availability!=='수령 가능'||state.work?.attempt!==draft.attempt||
      awaiting(state)||state.work?.pending||['received','accepted','queued','running'].includes(state.students[2].state))return;
   return {draft,source:draft.source,attempt:draft.attempt,assignment:editing,submitted:state.students[2].submitted,
-    title:[state.selected.title,state.selected.title_context].filter(Boolean).join(' · ')};
+    title:lessonLabel(state.selected)};
 }
 function matchesDraft(snapshot) {
   const current=importContext();
@@ -729,7 +733,7 @@ function render(data,position) {
   state=data;
   const select=$('lesson');
   const choices=data.choices.map(item=>[item.assignment_id,
-    [item.sample?'기본 예제':'',item.title,item.title_context,item.availability==='수령 가능'?'':item.availability].filter(Boolean).join(' · ')]);
+    [item.sample?'기본 예제':'',lessonLabel(item),item.availability==='수령 가능'?'':item.availability].filter(Boolean).join(' · ')]);
   if(!data.assignment)choices.unshift(['','시연할 과제를 선택하세요']);
   if(select.dataset.options!==JSON.stringify(choices)) {
     select.replaceChildren(...choices.map(([id,label])=>new Option(label,id)));
@@ -758,7 +762,7 @@ function render(data,position) {
     step(String(data.step??0),position&&position!=='select');
   }
   const item=data.selected, guided=item.guided&&!data.editable, available=item.availability==='수령 가능';
-  text('title',item.title);
+  text('title',item.heading||item.title);
   text('summary',[item.guided?'무료 30분을 넘기면 10분 단위로 올림해 500원씩, 최대 3,000원을 부과합니다.':'',item.maximum+'점 만점',item.deadline,item.availability].filter(Boolean).join(' · '));
   text('introTitle',guided?'어떤 답안을 만점으로 볼까요?':'공개한 과제를 학생 입장에서 확인하세요');
   text('purpose',guided?'31분에는 500원, 40분에도 500원, 41분에는 1,000원입니다. 학생이 경계값을 처리하는 방법을 테스트 5개로 확인합니다.':'학생용 파일, 실행 환경, 마감과 공개한 평가 기준을 확인하세요.');
@@ -1036,7 +1040,7 @@ async function act(action,button) {
       const draft=drafts.get(selected);
       draft.attempt=data.work.attempt;draft.initial=draft.source;draft.confirming=false;
     } else if(data.value&&privateActionCurrent(epoch)){
-      if(action==='claim')showValue('990003 · '+state.selected.title+' · 과제 수령 코드',data.value,epoch);
+      if(action==='claim')showValue('990003 · '+lessonLabel(state.selected)+' · 과제 수령 코드',data.value,epoch);
       else {
         try {
           await navigator.clipboard.writeText(data.value);
@@ -1080,9 +1084,6 @@ for(const [id,action] of Object.entries({launch:'launch',claim:'claim',first:'su
   $(id).onclick=()=>act(action,$(id));
 // Drafts only live in this tab. Even an assignment that has since closed
 // or disappeared from the catalog can have a local edit to rescue.
-function lessonLabel(item) {
-  return [item.title,item.title_context].filter(Boolean).join(' · ');
-}
 function localEdits() {
   return Array.from(drafts).filter(([,draft])=>draft.source.trim()&&
     (draft.source!==draft.initial||draft.confirming));

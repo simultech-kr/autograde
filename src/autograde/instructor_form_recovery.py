@@ -5,8 +5,9 @@ import re
 
 
 class FormRecovery(HTMLParser):
-    def __init__(self, action, values):
+    def __init__(self, action, values, *, kind=None):
         super().__init__(convert_charrefs=False)
+        self.kind = kind
         self.action, self.values = action, values
         self.output = []
         self.active = False
@@ -18,7 +19,9 @@ class FormRecovery(HTMLParser):
         attributes = dict(attrs)
         if tag == 'form':
             self.active = attributes.get('action') == self.action and attributes.get('method') == 'post'
-            if self.active and attributes.get('data-form-kind'):
+            if self.active and self.kind:
+                self.active = attributes.get('data-form-kind') == self.kind
+            elif self.active and attributes.get('data-form-kind'):
                 submitted_kind = 'tests' if self.values.get('tests_present') == 'yes' else 'problem'
                 self.active = attributes['data-form-kind'] == submitted_kind
             self.found |= self.active
@@ -35,7 +38,7 @@ class FormRecovery(HTMLParser):
         # A replacement ZIP must be reviewed again. An approval for a file
         # that the browser cannot restore does not apply to its replacement.
         safe = isinstance(value, str) and name not in {
-            'password', 'csrf', 'token', 'secret', 'expected_name', 'starter_confirm', 'grading_confirm',
+            'password', 'csrf', 'token', 'secret', 'expected_name', 'starter_confirm', 'grading_confirm', 'template_confirm',
         }
         if self.active and tag == 'input':
             kind = attributes.get('type', 'text')
@@ -82,7 +85,7 @@ class FormRecovery(HTMLParser):
         self.handle_data('&#' + name + ';')
 
     @classmethod
-    def restore(cls, body, action, values):
-        parser = cls(action, values)
+    def restore(cls, body, action, values, *, kind=None):
+        parser = cls(action, values, kind=kind)
         parser.feed(body)
         return ''.join(parser.output) if parser.found else None

@@ -1,0 +1,18 @@
+{
+  "catalog_sha256": "0d46e1a9778b0f4ffad02fcc4efcc5d5dff8251f282f154f0eaf22d6ba1f5b8a",
+  "guide_sha256": "8ebf209a630fc178bab884e5d2446940e242ce1b677537500fb58dcc6aa3f6bb",
+  "includes_ledger": false,
+  "includes_order": false,
+  "installed": false,
+  "offline_sha256": "ca321d507b46a88cc40a3260e6faf6dc96ff4cba5e7631d4c3b7f1ee6693318f",
+  "ok": true,
+  "orders_created": 0,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "reviewed_sources": true,
+  "service_started": false,
+  "tool_sha256": "e9dcc3ef620369c717c2b58baca2f1a332e6459f2cd3f0e72235eb0bdab1a295",
+  "zip_bytes": 125899,
+  "zip_sha256": "905f122e19473e86583f504703d6d04ef37afff5b093b0e67ce356d677283bf6"
+}

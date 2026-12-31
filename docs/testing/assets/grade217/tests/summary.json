@@ -1,0 +1,28 @@
+{
+  "modules": [
+    "school_review_markers",
+    "school_review_continuity",
+    "school_review_swc",
+    "school_review_images",
+    "supplier_review",
+    "school_evidence",
+    "school_evidence_env",
+    "school_evidence_grader",
+    "school_evidence_vips",
+    "school_installed",
+    "school_installed_command",
+    "installed_pack",
+    "installed_pack_wheels",
+    "supplemental_sources",
+    "vips_inventory",
+    "deadlines_components",
+    "portal_candidate",
+    "portal_components",
+    "ubuntu_portal_components"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 409
+}

@@ -1,0 +1,156 @@
+{
+  "guest_result": {
+    "archive_sha256": "4b3ec0e6cf3aa4a34f8faaa216f11e53e1b0837419215363e7c3002aed200e66",
+    "cli_help": true,
+    "cross_student_denials": 40,
+    "final_backup_receipts": 80,
+    "google_available": false,
+    "guest": {
+      "architecture": "aarch64",
+      "boot_id": "7341de67-3e7b-4fea-8c1d-26d1c9fb54bb",
+      "checker_sha256": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+      "containers_remaining": 0,
+      "instructor_status_denials": 3,
+      "network_interfaces": [
+        "lo"
+      ],
+      "node": "v26.15.1",
+      "python": "3.12.3",
+      "ubuntu": "24.04"
+    },
+    "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+    "improved": 20,
+    "instructor_exports": [
+      "latest",
+      "best"
+    ],
+    "login_panel": [
+      true,
+      true,
+      true
+    ],
+    "login_successes": [
+      40,
+      40,
+      40
+    ],
+    "modified": false,
+    "operator_zip": "standard",
+    "originals_matched": true,
+    "passed": true,
+    "platform": "ubuntu",
+    "production_approved": false,
+    "recovery": {
+      "duplicate_rejected": true,
+      "fault": "temporary_local_socket_alias_unavailable",
+      "interrupted": 40,
+      "published": 40,
+      "receipt_checks": 40,
+      "rollback_audits": 40,
+      "snapshots": 26,
+      "stale_rejected": true
+    },
+    "regressed": 20,
+    "release_id": "classroom-17251deeb2f8ea41",
+    "rollback": {
+      "backup_checks": 2,
+      "configuration_and_databases_unchanged": true,
+      "receipts": 80,
+      "runtime_verified": true,
+      "status": "rolled-back"
+    },
+    "routes": [
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      },
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      },
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      }
+    ],
+    "scratch_removed": true,
+    "source_commit": "d833beb5163349046a0fce4bb3294c4e4b296036",
+    "source_files": 459,
+    "stale_backup_rejected": true,
+    "stopped": true,
+    "student_source_downloads": 120,
+    "students": 40,
+    "submissions": 80,
+    "synthetic": true,
+    "target_sha256": "b389b41a3d08af8e53c346ded28de9fa444825afbf91029ea9bcf4db326fb102",
+    "target_wheel_sha256": "36162376565246adf73be929d889c98c27b87b146c8b37650d7233ed6a9b98f6",
+    "temporary_file_bytes": 1249417006,
+    "up_to_date_verified": true,
+    "updater_sha256": "434552bb95a44cec317c8ef990213848c718244600629846e338c7c0bb4a5f67",
+    "upgrade": {
+      "backup_checks": 2,
+      "configuration_and_databases_unchanged": true,
+      "receipts": 40,
+      "runtime_verified": true,
+      "status": "upgraded"
+    },
+    "wheel_sha256": "5f730fda1ade2a10bf34ff2b34a7a7939c0d98c466ec5b1c9fd0e432566e7fb5",
+    "worker_count": 2
+  },
+  "inputs_sha256": "f64c4282bcbaa529b4099f8d5c50cb1970cd229c9efe275fc518c7953def000c",
+  "report_sha256": "e4fe1a1dca05026f0b14929907b7ddc4e29e847a597795eac982725c4fab2b9e"
+}

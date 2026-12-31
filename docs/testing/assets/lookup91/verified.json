@@ -1,0 +1,29 @@
+{
+  "assembler_sha256": "180569baa23edb349723bc4b5ae3e50ba9c867cc2942ac1c19d9232740d95c8a",
+  "browser_tested": false,
+  "cpu_model": "Nehalem-v1",
+  "edition": "standard",
+  "external_google_account_tested": false,
+  "grader_sha256": "4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+  "guest_log_sha256": "b4199508ebce20b649504fadf7e9d81e98107aa5bfb316ca7635738ecd492e98",
+  "init_sha256": "0773adde9249fffb3b0c9c5e830d177432c7b143cd3cd60ee78ca9166abce7f8",
+  "inputs_sha256": "0117dd3d0c6d6b052ad415a4aca27f9e45799fe9ead5b5ea35b6d67da429f410",
+  "interruption_recovery_tested": false,
+  "mode": "update",
+  "native_hardware": false,
+  "node": "24.18.0",
+  "node_archive_sha256": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+  "ok": true,
+  "production_approved": false,
+  "receipts": {
+    "standard.json": "2c617ae82533c1a8e6da81eb7c0ca1134a7c2589d4695af63c3bb3d0532b5494"
+  },
+  "release": "R10.49.63",
+  "synthetic": true,
+  "target": "ubuntu-amd64",
+  "tcg": true,
+  "tcg_thread": "multi",
+  "vcpu": 2,
+  "virtual_machine": true,
+  "x86_64_v2_verified": true
+}

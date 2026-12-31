@@ -145,13 +145,18 @@ def _snapshot(db, course):
     flags = persisted_flags(db)
     revision = flags.revision if flags else 0
     old = dict(db.execute('SELECT student_key,email FROM google_roster_students WHERE course_key=?', (course,)))
-    sync = db.execute('SELECT synced_at FROM google_classrooms WHERE course_key=?', (course,)).fetchone()
+    # Opening a prepared section lets CSV confirmation enroll known Google accounts.
+    # Require a fresh review whenever the section or its status changes.
+    status, course_revision, synced_at = db.execute(
+        'SELECT c.status,c.revision,g.synced_at FROM admin_courses c '
+        'LEFT JOIN google_classrooms g USING(course_key) WHERE c.course_key=?', (course,)).fetchone()
     if flags:
-        if not flags.google_login and not (flags.classroom and sync):
+        if not flags.google_login and not (flags.classroom and synced_at is not None):
             raise RegistrationError('먼저 Classroom 분반을 연결하세요. 연결한 수업의 명단과 CSV를 함께 대조합니다.', 403)
-        if sync and not flags.classroom:
+        if synced_at is not None and not flags.classroom:
             raise RegistrationError('Classroom 연결을 다시 켜야 이 분반의 명단을 변경할 수 있습니다.', 403)
-    return old, hashlib.sha256(json.dumps([sorted(old.items()), sync[0] if sync else '', revision]).encode()).hexdigest()
+    snapshot = [sorted(old.items()), synced_at, revision, status, course_revision]
+    return old, hashlib.sha256(json.dumps(snapshot).encode()).hexdigest()
 
 
 def _check_plugin(db, plugin, expected_revision):
@@ -347,12 +352,27 @@ class GoogleMembership:
         if self.members._match_rows(db, course, rows, reviewer='google-roster') != len(rows):
             raise RegistrationError('수강 상태가 변경되었습니다. 수강 명단을 다시 확인하세요.', 409)
 
-    def authenticate(self, *, sub, email, email_verified, hd=None, expected_revision=None):
-        """Accept only a verified identity from the provider, never form data."""
+    @staticmethod
+    def _verified_address(sub, email, email_verified, hd):
         address = _email(email)
         if (not isinstance(sub, str) or not re.fullmatch(r'[!-~]{1,255}', sub) or email_verified is not True
                 or (not address.endswith('@gmail.com') and not (isinstance(hd, str) and _DOMAIN.fullmatch(hd.lower())))):
             raise RegistrationError('개인 Gmail 또는 본인 확인된 Google Workspace 계정을 사용하세요.', 403)
+        return address
+
+    def check_renewal(self, student_key, identity, *, expected_revision):
+        # Renewal is read-only. A different account must never be registered
+        # or matched to a new course just because it was picked in a second tab.
+        address = self._verified_address(identity.sub, identity.email, identity.email_verified, identity.hd)
+        with self.state._connection() as db:
+            _check_plugin(db, 'google_login', expected_revision)
+            if not db.execute('SELECT 1 FROM google_student_links WHERE student_key=? AND sub=? AND email=?',
+                              (student_key, identity.sub, address)).fetchone():
+                raise RegistrationError('실습 중인 계정과 다릅니다. 이 탭을 닫고 같은 Google 계정으로 다시 확인하세요.', 403)
+
+    def authenticate(self, *, sub, email, email_verified, hd=None, expected_revision=None):
+        """Accept only a verified identity from the provider, never form data."""
+        address = self._verified_address(sub, email, email_verified, hd)
         error = 'Google 계정과 수강 명단이 일치하지 않습니다. 계정을 확인하거나 담당 교수자에게 문의하세요.'
         with self.state._connection() as db:
             _check_plugin(db, 'google_login', expected_revision)

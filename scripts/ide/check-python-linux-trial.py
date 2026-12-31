@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from contextlib import ExitStack
 from datetime import date
 import hashlib
 from html import unescape
@@ -29,10 +30,27 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-VERSION = json.loads((ROOT / "extensions/vscode/package.json").read_bytes())["version"]
-ARCHIVE = f"Autograde-IDE-{VERSION}-linux-x64.tar.gz"
-FILES = {ARCHIVE, ARCHIVE + ".sha256", "install-python-demo.sh", "START-HERE.md",
-         "check-ubuntu-classroom.mjs", "check-linux-workbench.mjs", "trial.json"}
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
+
+# A Mac or standalone extension revision must not select a new Ubuntu kit.
+from scripts.ide.package_linux_seat import VERSION
+
+
+def archive_name(version):
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise ValueError("invalid extension version")
+    return f"Autograde-IDE-{version}-linux-x64.tar.gz"
+
+
+def kit_files(version):
+    archive = archive_name(version)
+    return {archive, archive + ".sha256", "install-python-demo.sh", "START-HERE.md",
+            "check-ubuntu-classroom.mjs", "check-linux-workbench.mjs", "trial.json"}
+
+
+ARCHIVE = archive_name(VERSION)
+FILES = kit_files(VERSION)
 QA_PROFILE = runpy.run_path(str(HERE / "check-linux-workbench-container.py"))["QA_PROFILE"]
 STUDENT = "990003"
 QUESTIONS = ROOT / "src/autograde/workshops/python_bicycle/instructor"
@@ -42,12 +60,15 @@ set -euo pipefail
 . /etc/os-release
 test "$ID" = ubuntu && test "$(uname -m)" = x86_64 && test "$(id -u)" = 1000 || exit 1
 export HOME="$(mktemp -d)" XDG_RUNTIME_DIR="$(mktemp -d)" NODE_EXTRA_CA_CERTS=/qa/test.pem
-cd /trial
+mkdir -m 700 "$HOME/trial"
+cd "$HOME/trial"
+cp /qa/trial/* .
+name="Autograde-IDE-$1-linux-x64"
+timeout 180s head -c "$3" > "$name.tar.gz"
 printf '%s  SHA256SUMS\n' "$2" | sha256sum --check --quiet -
 sha256sum --check --quiet SHA256SUMS
 cd "$HOME"
-name="Autograde-IDE-$1-linux-x64"
-tar -xzOf "/trial/$name.tar.gz" "$name/runtime/bin/node" > ./node
+tar -xzOf "trial/$name.tar.gz" "$name/runtime/bin/node" > ./node
 chmod 700 ./node
 printf 'AG_SEAT {"ubuntu":"%s"}\n' "$PRETTY_NAME"
 exec dbus-run-session -- xvfb-run -a -s '-screen 0 1440x900x24 -nolisten tcp' \
@@ -70,20 +91,93 @@ def sha(file):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def inspect_inputs(folder, pin):
-    sums = folder / "SHA256SUMS"
-    require(sha(sums) == pin and sums.stat().st_size < 4096, "installer manifest")
+def stream_archive(path, length, expected, channel, *, member=None):
+    """Send exactly one binary frame before the interactive student protocol.
+
+    A host bind mount can outlive the guest on Docker Desktop. Do not close
+    stdin to delimit the archive as the next frame will be a JSON response.
+    """
+    require(0 < length < 1 << 30 and path.resolve(strict=True) == path.absolute(), "archive path or size")
+    digest = hashlib.sha256()
+    remaining = length
+    with ExitStack() as stack:
+        stream = stack.enter_context(path.open("rb"))
+        info = os.fstat(stream.fileno())
+        require(stat.S_ISREG(info.st_mode), "archive type changed")
+        if member is None:
+            require(info.st_size == length, "archive length changed")
+        else:
+            bundle = stack.enter_context(zipfile.ZipFile(stream))
+            entry = bundle.getinfo(member)
+            require(entry.file_size == length and entry.compress_type == zipfile.ZIP_STORED, "ZIP entry changed")
+            stream = stack.enter_context(bundle.open(entry))
+        while remaining:
+            block = stream.read(min(remaining, 1 << 20))
+            require(block and channel.write(block) == len(block), "short archive frame")
+            remaining -= len(block)
+            digest.update(block)
+        require(not stream.read(1) and digest.hexdigest() == expected, "archive changed")
+    channel.flush()
+
+
+def manifest_rows(raw, version):
+    files = kit_files(version)
     rows = {}
-    for row in sums.read_text(encoding="ascii").splitlines():
+    for row in raw.decode("ascii").splitlines():
         value, _, name = row.partition("  ")
-        require(name in FILES and name not in rows and re.fullmatch("[a-f0-9]{64}", value), "manifest entry")
+        require(name in files and name not in rows and re.fullmatch("[a-f0-9]{64}", value), "manifest entry")
         rows[name] = value
-    require(set(rows) == FILES and all(sha(folder / f) == h for f, h in rows.items()), "installer files")
-    trial = json.loads((folder / "trial.json").read_bytes())
+    require(set(rows) == files, "installer files")
+    return rows
+
+
+def kit_identity(raw, rows, version):
+    trial = json.loads(raw)
     require(trial["status"] == "unsigned-trial" and trial["platform"] == "linux-x64" and
-            trial["archiveSha256"] == rows[ARCHIVE] and trial["extensionVersion"] == VERSION and
+            trial["archiveSha256"] == rows[archive_name(version)] and trial["extensionVersion"] == version and
             re.fullmatch("[a-f0-9]{64}", trial["vsixSha256"]), "package identity")
     return trial
+
+
+def inspect_inputs(folder, pin, *, version=VERSION):
+    # A historical desktop rehearsal can pin its own version. Building and
+    # publishing the current trial still require the current source version.
+    sums = folder / "SHA256SUMS"
+    require(sums.stat().st_size < 4096 and not sums.is_symlink() and sums.is_file(), "installer manifest")
+    raw = sums.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == pin, "installer manifest")
+    rows = manifest_rows(raw, version)
+    require(all(sha(folder / f) == h for f, h in rows.items()), "installer files")
+    return kit_identity((folder / "trial.json").read_bytes(), rows, version)
+
+
+def inspect_delivery(path, pin, *, version=VERSION):
+    """Verify an unmodified student ZIP without creating a second host copy."""
+    require(path.resolve(strict=True) == path.absolute() and path.is_file()
+            and 0 < path.stat().st_size < (1 << 30) and path.suffix == ".zip", "student ZIP")
+    name = archive_name(version)
+    with path.open("rb") as src:
+        require(hashlib.file_digest(src, "sha256").hexdigest() == pin, "student ZIP digest")
+        with zipfile.ZipFile(src) as z:
+            prefix = path.stem + "/"
+            expected = kit_files(version) | {"SHA256SUMS"}
+            require(len(z.infolist()) == len(expected) and
+                    set(z.namelist()) == {prefix + key for key in expected}, "student ZIP inventory")
+            for item in z.infolist():
+                key = item.filename[len(prefix):]
+                mode = 0o755 if key == "install-python-demo.sh" else 0o644
+                limit = 4096 if key == "SHA256SUMS" else (1 << 30 if key == name else 1 << 20)
+                require(item.compress_type == zipfile.ZIP_STORED and 0 < item.file_size < limit and
+                        item.external_attr >> 16 == stat.S_IFREG | mode, "student ZIP entry")
+            raw = z.read(prefix + "SHA256SUMS")
+            rows = manifest_rows(raw, version)
+            for key, digest in rows.items():
+                with z.open(prefix + key) as file:
+                    require(hashlib.file_digest(file, "sha256").hexdigest() == digest, "student ZIP content")
+            require(path.stem == f"Autograde-Ubuntu-{version}-{rows[name][:8]}" and
+                    z.read(prefix + name + ".sha256") == f"{rows[name]}  {name}\n".encode(), "archive checksum file")
+            identity = kit_identity(z.read(prefix + "trial.json"), rows, version)
+            return identity, hashlib.sha256(raw).hexdigest(), z.getinfo(prefix + name).file_size
 
 
 def write_trial_zip(folder, pin, output):
@@ -147,15 +241,17 @@ def test_files(folder):
         file.chmod(0o755 if file.is_dir() else 0o644)
 
 
-def student_request(port, message):
+def student_request(port, message, *, tls=None):
     # The client cannot choose the upstream host or port; do not follow redirects.
     url, method = message["path"], message["method"]
-    require(url.startswith("/v1/") and len(url) <= 4096 and method in {"GET", "POST", "PUT", "DELETE"},
+    health = tls is not None and method == "GET" and url in {"/healthz", "/readyz"} and not message["body"]
+    require(health or (url.startswith("/v1/") and len(url) <= 4096 and method in {"GET", "POST", "PUT", "DELETE"}),
             "unexpected API route")
     body = base64.b64decode(message["body"], validate=True)
     blocked = {"host", "connection", "content-length", "transfer-encoding", "upgrade", "expect", "proxy-authorization"}
     headers = {k: v for k, v in message["headers"].items() if k.lower() not in blocked}
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+    conn = (http.client.HTTPConnection("127.0.0.1", port, timeout=30) if tls is None else
+            http.client.HTTPSConnection("127.0.0.1", port, timeout=30, context=tls))
     try:
         conn.request(method, url, body or None, headers=headers)
         reply = conn.getresponse()
@@ -209,6 +305,12 @@ def read_frame(stream):
                 info = {k: v for k, v in message.items()
                         if k in ("line", "code", "opened", "cleaned", "installed", "desktop")
                         and type(v) in (int, bool)}
+                # Never log arbitrary guest strings, paths, selector text or server responses.
+                if message.get("step") in ("trust", "fresh claim input", "starter editor", "typing",
+                                            "local output", "published score", "working copy receipt",
+                                            "classroom polling before restore", "classroom polling before exit",
+                                            "restore", "confirmed working copy", "end session"):
+                    info["step"] = message["step"]
                 print("Seat check failure", info, flush=True)
                 raise TrialFailure("student client check")
             return message
@@ -296,18 +398,25 @@ def main(argv=None):
             qa = Path(tmp) / "qa"
             qa.mkdir()
             test_files(qa)
-            mounts = [(qa, "/qa")] + [(args.kit / f, "/trial/" + f) for f in sorted(FILES | {"SHA256SUMS"})]
-            for src, target in mounts:
-                require("," not in str(src), "bind path")
-                flags += ["--mount", f"type=bind,src={src.resolve(strict=True)},dst={target},ro"]
+            tools = qa / "trial"
+            tools.mkdir()
+            tools.chmod(0o755)
+            for name in sorted((FILES | {"SHA256SUMS"}) - {ARCHIVE}):
+                shutil.copyfile(args.kit / name, tools / name)
+                (tools / name).chmod(0o644)
+            require("," not in str(qa), "bind path")
+            flags += ["--mount", f"type=bind,src={qa.resolve(strict=True)},dst=/qa,ro"]
+            archive = args.kit / ARCHIVE
+            length = archive.stat().st_size
             command = ["docker", "run", "-i", "--pull=never", "--rm", "--init", "--platform=linux/amd64",
                        "--network=none", "--user=1000:1000", "--security-opt=no-new-privileges", *flags,
                        "--memory=4g", "--shm-size=512m", "--pids-limit=512", "--entrypoint=/bin/bash",
-                       args.ubuntu_image, "-ec", BOOT, "seat", VERSION, args.sha256]
+                       args.ubuntu_image, "-ec", BOOT, "seat", VERSION, args.sha256, str(length)]
             stage = "packaged Ubuntu installer, recheck and classroom"
             demo = runpy.run_path(str(HERE.parent / "demo_python_class.py"))
             with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
                 try:
+                    stream_archive(archive, length, trial["archiveSha256"], child.stdin)
                     report = exercise(child, demo, image)
                 finally:
                     if child.poll() is None:
@@ -316,7 +425,7 @@ def main(argv=None):
                             child.wait(timeout=10)
                         except subprocess.TimeoutExpired:
                             child.terminate()
-            require(sha(args.kit / "SHA256SUMS") == args.sha256, "installer changed")
+            require(inspect_inputs(args.kit, args.sha256) == trial, "installer changed")
         payload = {**report, "date": date.today().isoformat(), "status": trial["status"],
                    "archiveSha256": trial["archiveSha256"], "vsixSha256": trial["vsixSha256"],
                    "classroomSha256": args.sha256, "ubuntuImage": args.ubuntu_image, "image": image,

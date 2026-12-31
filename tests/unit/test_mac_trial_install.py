@@ -4,6 +4,7 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import plistlib
 import sys
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -96,6 +97,49 @@ def location(monkeypatch, tmp_path):
     return tmp_path.resolve() / "trial"
 
 
+@pytest.mark.skipif(os.name != "posix", reason="Mac private application directory")
+def test_default_destination_preserves_the_previous_release_and_refuses_reinstall(location, monkeypatch):
+    home = location.parent
+    apps = home / "Applications"
+    previous = apps / "AutogradeTrial-1049-0"
+    previous.mkdir(parents=True)
+    (previous / "keep").write_text("earlier release")
+    archive, pin = package()
+    path = home / "trial.pyz"
+    with archive:
+        path.write_bytes(archive.fp.getvalue())
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setattr(installer, "INDEX", pin)
+    monkeypatch.setattr(installer, "check_host", Mock())
+    monkeypatch.setattr(installer.os, "umask", Mock())
+    monkeypatch.setattr(sys, "argv", [str(path), "--install"])
+    target = apps / "AutogradeTrial-1049-2"
+    assert installer.main() == 0
+    (target / "keep").write_text("current release")
+    assert installer.main() == 1
+    installer.provision.assert_called_once_with(target, False)
+    assert (target / "keep").read_text() == "current release"
+    assert (previous / "keep").read_text() == "earlier release"
+    assert set(apps.iterdir()) == {previous, target}
+
+
+def write_release(root, version=installer.VERSION, build=installer.BUILD):
+    info = root / installer.APP / "Contents/Info.plist"
+    info.parent.mkdir(parents=True)
+    info.write_bytes(plistlib.dumps(dict(CFBundleShortVersionString=version, CFBundleVersion=build)))
+
+
+@pytest.mark.parametrize("old", [{"version": "10.49.0"}, {"build": "1049.0"}])
+def test_stale_installed_version_rejected_before_any_runtime_or_grader_change(tmp_path, monkeypatch, old):
+    write_release(tmp_path, **old)
+    monkeypatch.setattr(installer, "execute", Mock())
+    monkeypatch.setattr(installer, "check_grader", Mock(side_effect=AssertionError))
+    with pytest.raises(installer.InstallationError, match="버전"):
+        installer.provision(tmp_path, True)
+    assert [call.args[0][0] for call in installer.execute.call_args_list] == ["/usr/bin/codesign"]
+    installer.check_grader.assert_not_called()
+
+
 @pytest.mark.skipif(os.name != "posix", reason="Mac permission and symlink semantics")
 @pytest.mark.parametrize("kind", ["existing", "linked", "linked-parent", "dangling", "missing-parent"])
 def test_install_never_replaces_an_existing_folder_or_follows_aliases(location, kind):
@@ -158,6 +202,7 @@ def test_partial_install_is_removed_without_affecting_siblings(location, stage):
 @pytest.mark.parametrize("register", [False, True])
 def test_provision_uses_only_local_sources_and_explicit_grader_registration(tmp_path, monkeypatch, register):
     root = tmp_path.resolve()
+    write_release(root)
     local = root / ".local"
     venv = local / "venv"
     private = local / "python/bin/python3.12"

@@ -1,0 +1,30 @@
+{
+  "browser_replayed": false,
+  "current_checked": true,
+  "delivery_signature_checked": false,
+  "full_sbom": false,
+  "installed_environment_checked": false,
+  "license_review_complete": false,
+  "live_installations": 0,
+  "media_checked": true,
+  "orders_created": 0,
+  "passed": true,
+  "production_approved": false,
+  "profiles": [
+    "google-macos-arm64",
+    "google-ubuntu-amd64",
+    "google-ubuntu-arm64",
+    "standard-macos-arm64",
+    "standard-ubuntu-amd64",
+    "standard-ubuntu-arm64"
+  ],
+  "recorded_layouts": 228,
+  "recorded_mismatches": 18,
+  "redistribution_approved": false,
+  "release": "3405e7cc80d5",
+  "request_sent": false,
+  "seat_binaries_checked": false,
+  "without_supplement": [
+    "client-only"
+  ]
+}

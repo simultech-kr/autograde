@@ -1,0 +1,32 @@
+{
+  "chrome": "159.0.8154.113",
+  "cleared_after_selection": true,
+  "combinations": 36,
+  "download_matches": true,
+  "js": [
+    true,
+    false
+  ],
+  "network_requests": 0,
+  "production_approved": false,
+  "same_size_corruption_rejected": true,
+  "stable_navigation": true,
+  "start_sha256": "0ec0a94e48aa3997f56b371d0967bd33dfeb80dca25a4f119c0e14d0f518f248",
+  "tested_file": "Autograde-Server-R10.49.54-standard-ubuntu-amd64.zip",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "valid_zip": true,
+  "widths": [
+    320,
+    375,
+    670,
+    671,
+    780,
+    781,
+    940,
+    941,
+    1280
+  ]
+}

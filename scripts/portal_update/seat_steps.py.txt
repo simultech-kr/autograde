@@ -1,0 +1,12 @@
+    result["proxy_changed"] = False
+    if result.get("status") in ("upgrade-available", "upgraded", "switch-completed", "up-to-date"):
+        result["next_steps"].append(
+            "Nginx는 자동 변경되지 않습니다. 수업 전 설치본의 config/nginx-autograde-portal.conf.example과 "
+            "현재 프록시에서 세션 확인·수업 조회·로그아웃 제한을 대조하세요."
+        )
+    if after == 1:
+        result["next_steps"].append(
+            "이전 판에서는 다른 탭의 학생 정보가 남을 수 있습니다. 공용 좌석을 다시 열기 전에 "
+            "학생 브라우저를 완전히 종료하고 전용 프로필을 정리하세요."
+        )
+    return reply

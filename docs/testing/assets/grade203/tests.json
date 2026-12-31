@@ -1,0 +1,18 @@
+{
+  "passed": 234,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_delivery_graders.py": "b938472a4fb54fbb1400a2477392eab84ee697543db8349ddcfb029167da5902",
+    "tests/unit/test_history_delivery.py": "e415202985f9efe36728e12ff1531e4b6d1d29a2c9451564946f3884b403fdf6",
+    "tests/unit/test_institution_grader_review.py": "e7495b4b718f6da62d1499715763a8019882967c8d28adf6edc6c8699ed2cb55",
+    "tests/unit/test_offline_disclosure.py": "aefca5ffc7452be00acc9e81830179113c9efd21ca93e3483605b29fa1e9a2f9",
+    "tests/unit/test_offline_order.py": "37285fc6dc580d45a23953ea3f2a82d69782570e301001deb6fc0defc6f25a6a",
+    "tests/unit/test_opening_desk.py": "1a3ca1f4f401ba900a494d9575ddb47c365b3243d3847e0ea42c3a574a7809e5",
+    "tests/unit/test_opening_readiness.py": "e83a903a8b928d333c52093efc54614216544a4a3666c73785e9d6f05e886a4a",
+    "tests/unit/test_prepare_grading_runtime.py": "42d28f0ef889cf84405acb04b17dde02d8a14b6a6e7f015f459ecad156f71682",
+    "tests/unit/test_school_dispatch.py": "6f749d0acf5719ece71204be707f328cfd6c65df83d25e361f43e0ff8b97ac77",
+    "tests/unit/test_school_grader.py": "ec3704187a0c40e2b6fa23ec80fea28b05b7df9a2bb04bcf157cc91e90e574b3"
+  }
+}

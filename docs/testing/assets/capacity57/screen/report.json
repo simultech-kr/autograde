@@ -1,0 +1,29 @@
+{
+  "chrome": "159.0.8154.113",
+  "errors": 0,
+  "external_requests": 0,
+  "keyboard": true,
+  "menu_shifts": 0,
+  "no_script": true,
+  "page_sha256": "3443de1a091ba880ed7b4c36919e4ae9346314e7e892ebbbc5ad7bffac830336",
+  "print_all": true,
+  "production_approved": false,
+  "release": "R10.49.57",
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 72,
+  "widths": [
+    320,
+    375,
+    640,
+    735,
+    736,
+    737,
+    768,
+    1024,
+    1366
+  ]
+}

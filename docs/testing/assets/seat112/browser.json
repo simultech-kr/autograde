@@ -1,0 +1,47 @@
+{
+  "browser": "Chrome",
+  "checks": [
+    {
+      "color_mode": "light",
+      "commands": 12,
+      "external_requests": 0,
+      "height": 680,
+      "print_sections": 7,
+      "sections": 7,
+      "width": 320
+    },
+    {
+      "color_mode": "dark",
+      "commands": 12,
+      "external_requests": 0,
+      "height": 844,
+      "print_sections": 7,
+      "sections": 7,
+      "width": 390
+    },
+    {
+      "color_mode": "light",
+      "commands": 12,
+      "external_requests": 0,
+      "height": 760,
+      "print_sections": 7,
+      "sections": 7,
+      "width": 840
+    },
+    {
+      "color_mode": "light",
+      "commands": 12,
+      "external_requests": 0,
+      "height": 870,
+      "print_sections": 7,
+      "sections": 7,
+      "width": 1366
+    }
+  ],
+  "guide_sha256": "85dd74c42f3a533cca2a908df858b73fb3a7f8f22d36d3c9de083f2ed6052eb3",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 0,
+  "version": "159.0.8154.113"
+}

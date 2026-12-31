@@ -1,0 +1,48 @@
+R10.49.57 · 통합 설치와 수업 갱신
+
+화면 사용
+장비와 설치판은 ‘새 설치’에서 받을 ZIP을 정한다. 다른 탭으로 이동해도 선택은 남아 있다. ‘수업 갱신’에서는 .56의 원래 설치판을 그대로 유지한다. 장비나 설치판 선택을 바꾸어도 두 판 공통 갱신 ZIP과 수령 도구만 표시된다. Git 서버나 클라우드에는 이 파일을 적용하지 않는다.
+
+학생에게는 ‘학생 안내 저장’으로 만든 파일만 제공한다. 설치용 ZIP에는 정답과 채점 자료가 들어 있다. 학교 서버에 관한 지문과 인증서의 신뢰 여부는 이 연습에서 판정하지 않는다.
+
+실행 환경
+저장소 루트의 Bash에서 Python 3.12, pytest와 Playwright, Chrome, Node.js 26, Git, Nginx, Docker를 사용한다. 원본 .55와 .56, .57의 각 설치본과 도구를 기존 이름으로 보관한 전용 평가 환경에서만 실행한다. 브라우저는 합성 자료를 쓴다. 학교 계정이나 실제 수업에 접속하지 않는다.
+
+공통 준비
+set -eu
+umask 077
+media="$(cd ../output && pwd -P)"
+kits="$media/Autograde-Classroom-R10.49.57"
+run="$(mktemp -d)"
+run="$(cd "$run" && pwd -P)"
+pin="fdf978c9756c917968194cf939c65e518a13fd0f43323b864f7a55517487fb24"
+
+배포 파일과 시험 기록 대조
+python3.12 -ISB scripts/classroom55/verify.py --media "$media" --release 57
+
+이 명령은 매체 파일을 읽고 조립 결과를 대조한다. 실제 설치·복구와 브라우저 동작은 기록을 대조하며 다시 실행하지 않는다. 성공한 경우에도 발행자 신원이나 배포 권리를 승인하지 않는다. 도구의 기준값은 제작 환경에서 고정했다. 실제 외부 수령 시 신뢰할 수 있는 별도 경로로 지문과 발행자 키를 확인한다.
+
+개별 실행
+python3.12 -ISB scripts/build_classroom55.py --release 57 --with-update --media "$media" --output "$kits" --check
+python3.12 -ISB scripts/check_classroom55_components.py --release 57 --media "$media" --kits "$kits" --sha256 "$pin"
+python3.12 -ISB tests/isolated/check_classroom55_media.py --release 57 --media "$media" --kits "$kits" --sha256 "$pin" --output "$run/media"
+python3.12 -IB tests/isolated/check_classroom55_flow.py --release 57 --media "$media" --kits "$kits" --sha256 "$pin" --output "$run/flow"
+python3.12 -IB tests/isolated/check_classroom55_guide.py --release 57 --kits "$kits" --output "$run/layout"
+
+검사 범위
+통합 ZIP 6개의 파일과 지문, ZIP 메타데이터와 서버·채점기 구성을 대조했다. 설치판과 다른 CPU의 채점기, 원본 변경 등 매체 점검 58건을 통과했다. 이 58건에서 서버를 기동하거나 채점하지 않았다. 구성 검토에 43개의 서버 항목이 남았다. 컨테이너에 관한 별도 검토도 필요하다.
+
+설치 안내 화면 6종을 Chrome에서 두 가지 테마, 14개 폭의 1,344개 상태로 확인했다. 첫 화면과 역할 안내에서는 16개 폭에서 메뉴 128건, 설정 96건, 역할별 화면 192건을 살폈다. ‘수업 갱신’에서 장비와 판을 각각 바꾸고 뒤로 가기를 이용한 6건을 별도로 대조했다. 다운로드 8개의 지문이 원본과 같았고 학생·교수자·전산 담당자 파일 저장 18건을 확인했다. 학생에게 교수자 로그인과 개인 계정 메뉴 안내가 노출되지 않았다.
+
+추가 기록
+../site57/tests.txt에 실습실 점검과 Mac 실설치의 재현 방법이 있다.
+../receipt57/tests.txt에 원본 수령과 Ubuntu 재구성의 재현 방법이 있다.
+
+자동 회귀 시험
+저장소에 정리한 결과와 원본 매체를 같은 환경에 준비한 뒤 실행한다. .55 및 .56의 도구와 통합판도 --check로 재조립 결과를 대조했다. 기존 ZIP은 교체하지 않았다.
+
+export AUTOGRADE_SOURCE_TEST_KITS="$media" PYTHONPATH="$PWD:$PWD/src:$PWD/tests/integration"
+python3.12 -B -m pytest -p no:cacheprovider -q --tb=short \
+  tests/unit/test_site55_{summary,builder,receipt,probe,guide,install}.py \
+  tests/unit/test_classroom55_{builder,components,check,full,guide,install,vm,session,receipt,receipt_ubuntu}.py
+490 passed in 25.74s

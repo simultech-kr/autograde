@@ -1,0 +1,46 @@
+{
+  "version": "1.13.0",
+  "build": "14",
+  "archive": "71d8643950d0f72bdde9f928e255a5dd07abbf9f443426552d434df3f27b7580",
+  "release": "R10.49.44",
+  "zip_manifest_sha256": "2b40188a294aa2bda7df5c1b16e7dce612a098ac6e487b3ec69d5d56bf08ceaf",
+  "tests": {
+    "mac_and_institution": 797,
+    "compact_comparison": 8,
+    "failures": 0,
+    "skipped": 0
+  },
+  "changes": {
+    "size_bytes": {
+      "before": 187914614,
+      "after": 166777533,
+      "decrease": 21137081
+    },
+    "application_files": {
+      "before": 7847,
+      "after": 2875,
+      "decrease": 4972
+    },
+    "prepared_files_bytes": {
+      "before": 463454031,
+      "after": 377379740,
+      "decrease": 86074291
+    }
+  },
+  "launcher_states": 168,
+  "launcher_images": 46,
+  "synthetic": true,
+  "cli": {
+    "observed_modules": 410,
+    "routes": 24,
+    "assets": 33,
+    "matches_original": true
+  },
+  "exited_cleanly": true,
+  "notarized": false,
+  "distribution_signature": false,
+  "external_google_login_tested": false,
+  "independent_mac_tested": false,
+  "production_approved": false,
+  "license_review_complete": false
+}

@@ -1,9 +1,9 @@
-"""Derive a smaller internal Mac runtime from the reviewed 10.48.1 installer.
+"""Derive a smaller internal Mac runtime from the reviewed 10.49.2 installer.
 
 No npm, input execution, rewriting Next code, or modification of installed apps.
 The normal installer and all original source/notice bytes are retained. Only the
 dependency tree can shrink. Recheck the exact selection against the parent
-before producing a Finder installer. The archived 10.48.0, 10.47.0 and 10.46.1 pairs
+before producing a Finder installer. The archived pairs
 can still be verified, but may not be used for new packages.
 """
 from __future__ import annotations
@@ -34,10 +34,10 @@ else:
     finally:
         sys.path.pop(0)
 
-RELEASE = "10.48.1"
-ORIGINAL = "3381c8882d719750ba0530a61115bd0f43331afc3e3f2b6c6ec854eb5e78bb4e"
-CLASSROOM = "e45ff6d214c6af33d719aa18117388c2f6b01faf6b5fb6d86db927ef07c512c5"
-SCOPE_PIN = "49d3d36a60872d98686634b653cf7e8a0d27646ed2af05a4cddfcf99152824f9"
+RELEASE = "10.49.2"
+ORIGINAL = "fd6a0f1c02e6cf3a0e5fbd27bb6e6f06edf47806ffc0ed76184f08fb9e8fd62d"
+CLASSROOM = "367a807937955a43fbd6edf621b4e65c104a7e238ae64a7ada17a6dfafb0fc53"
+SCOPE_PIN = "2ec0cee8f61f394909c5e234d7342cb4f99a7c3fc0aee40ba64c8504835b0936"
 
 
 @dataclass(frozen=True)
@@ -53,6 +53,20 @@ class ArchivePins:
 # modes to its exact full PYZ. Do not regenerate historical documents from
 # the current release's build inputs or execute archived code.
 ARCHIVED = {
+    "10.49.0": ArchivePins(
+        original="0daedece939f2c5efa9c3d8d21e49640181a1fc1fabd3c4779991153f4fb4a55",
+        classroom="6946c609204e0aec61a6174f68c536d53c8497a46ece91e3b32605e25a450eb6",
+        scope="3b2bb931b1e7390a563f041e4bd9ece535a46fbe8c1d04adfa1462755507796b",
+        entry="4f235494299cb2e43db1cc9e055d7deea85234ea4cc537a926fdedd61514bab9",
+        notices="1ae28acddbe85616975e9062dc0a3ee8092f286b3325c61dd53ce7a48c75cd16",
+    ),
+    "10.48.1": ArchivePins(
+        original="3381c8882d719750ba0530a61115bd0f43331afc3e3f2b6c6ec854eb5e78bb4e",
+        classroom="e45ff6d214c6af33d719aa18117388c2f6b01faf6b5fb6d86db927ef07c512c5",
+        scope="49d3d36a60872d98686634b653cf7e8a0d27646ed2af05a4cddfcf99152824f9",
+        entry="792df55f343ddd5d202dfa439dd9f69e1ffef9c70b233a43a371bf048f04869e",
+        notices="55696e3b53eb33f9721e0a2be2b24feccca9bb3d7ee654ba5160ecdecf399e28",
+    ),
     "10.48.0": ArchivePins(
         original="7a6787589e3fd00ba7904b9bbe60a6abb8ac1696c29c3744ff85095d31c8253e",
         classroom="822212d640a6c30feb036f3584afc5c98ce479681178611491fc4cae3261ee55",

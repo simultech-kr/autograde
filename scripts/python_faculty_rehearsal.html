@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-@@style@@'; @@policy@@base-uri 'none'; form-action 'none'">
+<title>첫 Python 수업 리허설 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#f5f7f8;--paper:#fff;--ink:#142e39;--sub:#465d69;--line:#d0dce1;--accent:#006557;--tint:#e3f5ef;--focus:#1663bb}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1120px;margin:auto;padding:0 4% 2rem}
+header,.intro,.meter,.task,footer{display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+header,footer{padding:1.1rem 0;color:var(--sub);font-size:.88rem;flex-wrap:wrap;gap:.4rem}
+header{border-bottom:1px solid var(--line)}
+header b{font-size:1.16rem;color:var(--accent);letter-spacing:-.03em}
+header span{margin-left:.75rem;padding-left:.75rem;border-left:1px solid var(--line)}
+.intro{padding:2rem 0}
+h1,h2,p,fieldset{margin:0}
+h1{font-size:clamp(1.8rem,3vw,2.5rem);line-height:1.28;letter-spacing:-.045em}
+h2{font-size:1.12rem;line-height:1.4;letter-spacing:-.02em}
+p{color:var(--sub);margin-top:.42rem}
+.kicker{font-weight:700;letter-spacing:.04em;color:var(--accent);font-size:.84rem;display:block;margin-bottom:.5rem}
+.intro p{max-width:38em}
+.chart{display:flex;align-items:flex-end;gap:.55rem;flex-shrink:0;padding-inline:.8rem}
+.chart span{display:grid;text-align:center;gap:.2rem;font-size:.78rem;color:var(--sub)}
+.chart b{width:4.3rem;padding-top:.35rem;height:2.35rem;background:var(--tint);color:var(--accent);font-size:1rem;border-radius:5px 5px 0 0}
+.chart .high{height:4.25rem;color:#fff;background:#006557}
+form{counter-reset:done;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.meter,.task{padding:1.15rem 1.5rem}
+.meter{background:var(--tint);color:var(--accent);font-size:.94rem;flex-wrap:wrap;gap:.5rem}
+.meter span{font-size:.87rem}
+.task{border-bottom:1px solid var(--line);align-items:flex-start}
+.task:last-child{border-bottom:0}
+.task p{font-size:.94rem;max-width:40em}
+.task .number{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:.65rem}
+.task a{display:inline-block;color:var(--accent);font-weight:650;min-height:44px;padding:.6rem 0;text-decoration-thickness:1px;text-underline-offset:4px;font-size:.94rem}
+.task:first-of-type a{background:#006557;color:white;border-radius:7px;padding:.6rem 1.1rem;margin-top:.65rem;text-decoration:none}
+.task a:hover{text-decoration:underline;text-decoration-thickness:2px}
+fieldset{border:none;padding:0;min-width:0;flex-shrink:0}
+legend{color:var(--sub);font-size:.83rem;margin-bottom:.4rem;padding:0}
+.choices{display:flex;gap:.35rem;flex-wrap:wrap}
+label,button{font:inherit;font-size:.88rem;display:inline-flex;align-items:center;gap:.32rem;border:1px solid var(--line);min-height:44px;border-radius:7px;padding:.48rem .65rem;cursor:pointer}
+input{accent-color:var(--accent);margin:0;width:1rem;height:1rem;flex:none}
+label:has(:checked){background:var(--tint);border-color:var(--accent);color:var(--accent);font-weight:bold}
+label:hover,button:hover{border-color:var(--accent)}
+a:focus-visible,label:has(:focus-visible),button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.task:has(:checked){counter-increment:done}
+.tally{color:var(--accent);font-variant-numeric:tabular-nums}
+.tally::before{content:counter(done) " / 4 "}
+.end{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:1rem 1.5rem}
+button{background:transparent;color:var(--ink)}
+footer div{max-width:58em}
+@media(prefers-color-scheme:dark){
+:root{--bg:#111b22;--paper:#192730;--ink:#f1f7fa;--sub:#c0d0d8;--line:#455d69;--accent:#88e5ce;--tint:#153f3b;--focus:#ffc273}
+}
+@media(max-width:940px){
+.task{flex-direction:column;gap:.55rem}
+.task p{max-width:none}
+}
+@media(max-width:700px){
+.intro{padding:1.2rem 0}.chart{display:none}
+header span{font-size:.84rem;margin-left:.5rem;padding-left:.5rem}
+.meter,.task,.end{padding:1rem}
+label{padding:.44rem .52rem}.end{flex-wrap:wrap}
+}
+@page{size:A4;margin:14mm}
+@media print{
+:root{color-scheme:light;--bg:#fff;--paper:#fff;--ink:#111;--sub:#222;--accent:#134a41;--line:#aaa;--tint:#fff}
+main{max-width:none;padding:0}body,.task p,.meter,.meter span,footer,header,label{font-size:10pt}
+.intro{padding:12pt 0}h1{font-size:21pt}h2{font-size:13pt}
+header,footer,.meter,.task,.end{padding:8pt 0}
+form{border:0}fieldset{margin-top:4pt}
+.chart,button,.task a,legend,.meter span,footer .tip{display:none!important}
+.task{display:block;break-inside:avoid}
+label{min-height:0;border:0;padding:0 1rem 0 0}
+input{display:none}label::before{content:"□"}label:has(:checked)::before{content:"■"}
+label:has(:checked){font-weight:bold;color:black}
+}
+@@extra@@</style>
+</head>
+<body><main>
+<header><div><b>Autograde</b><span>교수자용</span></div>@@release@@ · 기관 평가판</header>
+<div class="intro">
+<div><span class="kicker">PYTHON　/　수업 리허설</span>
+<h1>만점 뒤 다시 제출하면 몇 점일까요?</h1>
+<p>점수를 비교하고, 학생처럼 코드를 수정한 뒤 직접 채점 기준을 바꿔 보세요. 인터넷 연결 없이 진행하며 실제 성적은 바뀌지 않습니다.</p></div>
+<div class="chart" aria-label="첫 제출 60점, 두 번째 120점, 세 번째 60점">
+<span><b>60점</b>1차</span><span><b class="high">120점</b>2차</span><span><b>60점</b>3차</span>
+</div>
+</div>
+<form autocomplete="off">
+<div class="meter"><strong>직접 해 보고 단계별로 표시하세요</strong><span>실습은 새 탭에서 열립니다. 마치면 이 탭으로 돌아오세요.</span>@@hint@@</div>
+@@tasks@@
+<div class="end">@@summary@@<button type="reset">표시 초기화</button></div>
+</form>
+<footer><div><strong>이 화면은 기록을 저장하거나 전송하지 않습니다.</strong> <span class="tip">표시를 남기려면 탭을 닫기 전에 브라우저에서 인쇄하세요.</span>
+<p>교수자 폴더에는 정답이 포함됩니다. 학생에게는 확인한 연습 ZIP만 전달하세요. 기관 평가용 미서명 자료입니다.</p></div></footer>
+</main>@@controller@@</body>
+</html>

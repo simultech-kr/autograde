@@ -6,7 +6,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire, syncBuiltinESMExports } from 'node:module';
 import test from 'node:test';
-import { checkSource, extensionBundle, launchSpec, main, prepare, prepareRuntime, productOverlay, readJson, repoRoot, validateRuntimePath, verify, walk } from './manage.mjs';
+import { checkSource, extensionBundle, launchSpec, main, prepare, prepareRuntime, productOverlay, readJson, repoRoot, sourceLaunchEnvironment, validateRuntimePath, verify, walk } from './manage.mjs';
+import { sharedSessionLayout } from './shared-session.mjs';
 import { nodeCompatibilityPath } from './node-compatibility.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -369,6 +370,9 @@ test('launch executable naming follows upstream on macOS, Linux and Windows with
     assert.ok(spec.args.includes('--disable-extension=GitHub.copilot'));
     assert.ok(spec.args.includes('--disable-extension=GitHub.copilot-chat'));
     assert.ok(spec.args.includes('--disable-extension=vscode.vscode-api-tests'));
+    assert.equal(spec.args.includes('--use-inmemory-secretstorage'), false);
+    assert.ok(launchSpec(f.source, runtime, workspace, platform, 'shared').args.includes('--use-inmemory-secretstorage'));
+    assert.ok(!launchSpec(f.source, runtime, workspace, platform, 'persistent').args.includes('--use-inmemory-secretstorage'));
     assert.equal(spec.args.at(-1), workspace);
     assert.equal(spec.args.includes('--no-sandbox'), false);
     assert.equal(launchSpec(f.source, runtime, undefined, platform).args.includes(undefined), false);
@@ -539,6 +543,25 @@ test('run validates learner and policy before checking source or creating runtim
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Learner|Learning policy|requires --learner/);
     assert.doesNotMatch(result.stderr, /ENOENT/);
+  }
+});
+
+test('source launch isolates only shared learners and retains WSLg and explicit desktop settings', () => {
+  const layout = sharedSessionLayout(path.join(os.tmpdir(), 'synthetic-seat'), 'seat');
+  const inherited = { HOME: '/synthetic/home', GITHUB_TOKEN: 'synthetic', PYTHONSTARTUP: '/old/start.py',
+    SSL_CERT_FILE: '/etc/ssl/cert.pem', WSL_DISTRO_NAME: 'Ubuntu', WAYLAND_DISPLAY: 'wayland-0' };
+  const shared = sourceLaunchEnvironment(layout, inherited, 'linux');
+  assert.equal(shared.HOME, path.join(layout.root, 'home', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
+  assert.equal(shared.GITHUB_TOKEN, undefined);
+  assert.equal(shared.PYTHONSTARTUP, undefined);
+  assert.equal(shared.SSL_CERT_FILE, inherited.SSL_CERT_FILE);
+  assert.equal(shared.WSL_DISTRO_NAME, inherited.WSL_DISTRO_NAME);
+  assert.equal(shared.WAYLAND_DISPLAY, inherited.WAYLAND_DISPLAY);
+  assert.equal(shared.VSCODE_DEV, '1');
+  for (const mode of [undefined, {lifetime: 'persistent'}]) {
+    const env = sourceLaunchEnvironment(mode, inherited, 'darwin');
+    assert.equal(env.HOME, inherited.HOME);
+    assert.equal(env.PYTHONSTARTUP, inherited.PYTHONSTARTUP);
   }
 });
 

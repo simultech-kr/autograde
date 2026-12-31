@@ -1,0 +1,819 @@
+{
+  "bytes": 27743,
+  "cause_confirmed": false,
+  "class_size": 40,
+  "completed_runs": 4,
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "file": "Autograde-Classroom-Wait-e27cbae6b282.html",
+  "installed_now": false,
+  "interrupted_before_submission": 1,
+  "physical_seats": 0,
+  "production_approved": false,
+  "recorded_temporary_bytes": 5011743496,
+  "replays": 32,
+  "restored_submissions": 320,
+  "retained_empty_directories": 16,
+  "sha256": "e53e8d85d9fa3711c2fbc8c759a5110f135c98c6af3ff8711acb853c0db006ca",
+  "timings": {
+    "2": {
+      "google": {
+        "first": {
+          "all": {
+            "grade": {
+              "max": 6.813,
+              "p95": 4.663
+            },
+            "published": {
+              "max": 50.365,
+              "p95": 48.987
+            },
+            "read": {
+              "max": 2.903,
+              "p95": 2.666
+            },
+            "receipt": {
+              "max": 0.775,
+              "p95": 0.653
+            },
+            "release": {
+              "max": 0.008,
+              "p95": 0.005
+            },
+            "visible": {
+              "max": 52.988,
+              "p95": 52.018
+            },
+            "wait": {
+              "max": 48.772,
+              "p95": 45.66
+            }
+          },
+          "finish": {
+            "max_margin_us": 89955632,
+            "min_margin_us": 89221274,
+            "published_after_deadline": 0,
+            "visible_after_deadline": 0
+          },
+          "ide": {
+            "grade": {
+              "max": 4.002,
+              "p95": 3.365
+            },
+            "published": {
+              "max": 50.365,
+              "p95": 49.801
+            },
+            "read": {
+              "max": 2.584,
+              "p95": 2.573
+            },
+            "receipt": {
+              "max": 0.775,
+              "p95": 0.683
+            },
+            "release": {
+              "max": 0.006,
+              "p95": 0.004
+            },
+            "visible": {
+              "max": 52.988,
+              "p95": 52.746
+            },
+            "wait": {
+              "max": 48.772,
+              "p95": 48.155
+            }
+          },
+          "web": {
+            "grade": {
+              "max": 6.813,
+              "p95": 6.719
+            },
+            "published": {
+              "max": 48.987,
+              "p95": 40.995
+            },
+            "read": {
+              "max": 2.903,
+              "p95": 2.669
+            },
+            "receipt": {
+              "max": 0.562,
+              "p95": 0.336
+            },
+            "release": {
+              "max": 0.008,
+              "p95": 0.005
+            },
+            "visible": {
+              "max": 52.018,
+              "p95": 42.919
+            },
+            "wait": {
+              "max": 45.66,
+              "p95": 39.291
+            }
+          }
+        },
+        "second": {
+          "all": {
+            "grade": {
+              "max": 4.072,
+              "p95": 3.249
+            },
+            "published": {
+              "max": 52.091,
+              "p95": 49.455
+            },
+            "read": {
+              "max": 3.085,
+              "p95": 3.039
+            },
+            "receipt": {
+              "max": 0.496,
+              "p95": 0.448
+            },
+            "release": {
+              "max": 0.022,
+              "p95": 0.007
+            },
+            "visible": {
+              "max": 55.48,
+              "p95": 52.54
+            },
+            "wait": {
+              "max": 49.334,
+              "p95": 46.132
+            }
+          },
+          "finish": {
+            "max_margin_us": 24772536,
+            "min_margin_us": 24328540,
+            "published_after_deadline": 22,
+            "visible_after_deadline": 25
+          },
+          "ide": {
+            "grade": {
+              "max": 3.319,
+              "p95": 3.249
+            },
+            "published": {
+              "max": 50.749,
+              "p95": 49.455
+            },
+            "read": {
+              "max": 3.085,
+              "p95": 3.045
+            },
+            "receipt": {
+              "max": 0.476,
+              "p95": 0.448
+            },
+            "release": {
+              "max": 0.022,
+              "p95": 0.006
+            },
+            "visible": {
+              "max": 52.796,
+              "p95": 52.54
+            },
+            "wait": {
+              "max": 48.772,
+              "p95": 46.132
+            }
+          },
+          "web": {
+            "grade": {
+              "max": 4.072,
+              "p95": 3.22
+            },
+            "published": {
+              "max": 52.091,
+              "p95": 48.853
+            },
+            "read": {
+              "max": 3.039,
+              "p95": 3.009
+            },
+            "receipt": {
+              "max": 0.496,
+              "p95": 0.342
+            },
+            "release": {
+              "max": 0.008,
+              "p95": 0.007
+            },
+            "visible": {
+              "max": 55.48,
+              "p95": 49.406
+            },
+            "wait": {
+              "max": 49.334,
+              "p95": 45.902
+            }
+          }
+        }
+      },
+      "standard": {
+        "first": {
+          "all": {
+            "grade": {
+              "max": 7.739,
+              "p95": 5.938
+            },
+            "published": {
+              "max": 61.322,
+              "p95": 58.929
+            },
+            "read": {
+              "max": 3.112,
+              "p95": 2.906
+            },
+            "receipt": {
+              "max": 0.875,
+              "p95": 0.82
+            },
+            "release": {
+              "max": 0.014,
+              "p95": 0.007
+            },
+            "visible": {
+              "max": 62.845,
+              "p95": 62.488
+            },
+            "wait": {
+              "max": 58.935,
+              "p95": 51.185
+            }
+          },
+          "finish": {
+            "max_margin_us": 84559906,
+            "min_margin_us": 83773740,
+            "published_after_deadline": 0,
+            "visible_after_deadline": 0
+          },
+          "ide": {
+            "grade": {
+              "max": 7.362,
+              "p95": 3.374
+            },
+            "published": {
+              "max": 61.322,
+              "p95": 60.427
+            },
+            "read": {
+              "max": 3.112,
+              "p95": 2.88
+            },
+            "receipt": {
+              "max": 0.875,
+              "p95": 0.834
+            },
+            "release": {
+              "max": 0.014,
+              "p95": 0.009
+            },
+            "visible": {
+              "max": 62.845,
+              "p95": 62.766
+            },
+            "wait": {
+              "max": 58.935,
+              "p95": 53.057
+            }
+          },
+          "web": {
+            "grade": {
+              "max": 7.739,
+              "p95": 5.938
+            },
+            "published": {
+              "max": 58.929,
+              "p95": 53.068
+            },
+            "read": {
+              "max": 2.977,
+              "p95": 2.906
+            },
+            "receipt": {
+              "max": 0.82,
+              "p95": 0.794
+            },
+            "release": {
+              "max": 0.006,
+              "p95": 0.006
+            },
+            "visible": {
+              "max": 62.488,
+              "p95": 55.977
+            },
+            "wait": {
+              "max": 51.185,
+              "p95": 49.923
+            }
+          }
+        },
+        "second": {
+          "all": {
+            "grade": {
+              "max": 8.758,
+              "p95": 5.473
+            },
+            "published": {
+              "max": 64.383,
+              "p95": 62.592
+            },
+            "read": {
+              "max": 2.817,
+              "p95": 2.612
+            },
+            "receipt": {
+              "max": 0.601,
+              "p95": 0.493
+            },
+            "release": {
+              "max": 0.007,
+              "p95": 0.006
+            },
+            "visible": {
+              "max": 67.112,
+              "p95": 64.05
+            },
+            "wait": {
+              "max": 62.487,
+              "p95": 59.639
+            }
+          },
+          "finish": {
+            "max_margin_us": 24734966,
+            "min_margin_us": 24216012,
+            "published_after_deadline": 24,
+            "visible_after_deadline": 26
+          },
+          "ide": {
+            "grade": {
+              "max": 8.758,
+              "p95": 7.932
+            },
+            "published": {
+              "max": 60.451,
+              "p95": 59.648
+            },
+            "read": {
+              "max": 2.817,
+              "p95": 2.612
+            },
+            "receipt": {
+              "max": 0.48,
+              "p95": 0.463
+            },
+            "release": {
+              "max": 0.007,
+              "p95": 0.006
+            },
+            "visible": {
+              "max": 62.43,
+              "p95": 61.883
+            },
+            "wait": {
+              "max": 57.879,
+              "p95": 57.537
+            }
+          },
+          "web": {
+            "grade": {
+              "max": 5.473,
+              "p95": 5.026
+            },
+            "published": {
+              "max": 64.383,
+              "p95": 62.76
+            },
+            "read": {
+              "max": 2.645,
+              "p95": 2.134
+            },
+            "receipt": {
+              "max": 0.601,
+              "p95": 0.501
+            },
+            "release": {
+              "max": 0.005,
+              "p95": 0.005
+            },
+            "visible": {
+              "max": 67.112,
+              "p95": 64.096
+            },
+            "wait": {
+              "max": 62.487,
+              "p95": 60.421
+            }
+          }
+        }
+      }
+    },
+    "4": {
+      "google": {
+        "first": {
+          "all": {
+            "grade": {
+              "max": 3.758,
+              "p95": 3.719
+            },
+            "published": {
+              "max": 25.788,
+              "p95": 25.202
+            },
+            "read": {
+              "max": 3.0,
+              "p95": 2.907
+            },
+            "receipt": {
+              "max": 0.725,
+              "p95": 0.583
+            },
+            "release": {
+              "max": 0.015,
+              "p95": 0.009
+            },
+            "visible": {
+              "max": 28.68,
+              "p95": 28.024
+            },
+            "wait": {
+              "max": 23.274,
+              "p95": 22.896
+            }
+          },
+          "finish": {
+            "max_margin_us": 89908092,
+            "min_margin_us": 89295816,
+            "published_after_deadline": 0,
+            "visible_after_deadline": 0
+          },
+          "ide": {
+            "grade": {
+              "max": 3.758,
+              "p95": 3.752
+            },
+            "published": {
+              "max": 25.532,
+              "p95": 25.202
+            },
+            "read": {
+              "max": 2.952,
+              "p95": 2.907
+            },
+            "receipt": {
+              "max": 0.593,
+              "p95": 0.583
+            },
+            "release": {
+              "max": 0.008,
+              "p95": 0.008
+            },
+            "visible": {
+              "max": 28.68,
+              "p95": 28.504
+            },
+            "wait": {
+              "max": 22.95,
+              "p95": 22.896
+            }
+          },
+          "web": {
+            "grade": {
+              "max": 3.719,
+              "p95": 3.695
+            },
+            "published": {
+              "max": 25.788,
+              "p95": 23.145
+            },
+            "read": {
+              "max": 3.0,
+              "p95": 2.734
+            },
+            "receipt": {
+              "max": 0.725,
+              "p95": 0.421
+            },
+            "release": {
+              "max": 0.015,
+              "p95": 0.01
+            },
+            "visible": {
+              "max": 28.024,
+              "p95": 24.856
+            },
+            "wait": {
+              "max": 23.274,
+              "p95": 20.267
+            }
+          }
+        },
+        "second": {
+          "all": {
+            "grade": {
+              "max": 4.923,
+              "p95": 4.206
+            },
+            "published": {
+              "max": 33.695,
+              "p95": 32.247
+            },
+            "read": {
+              "max": 3.165,
+              "p95": 2.996
+            },
+            "receipt": {
+              "max": 0.823,
+              "p95": 0.721
+            },
+            "release": {
+              "max": 0.078,
+              "p95": 0.026
+            },
+            "visible": {
+              "max": 35.236,
+              "p95": 35.071
+            },
+            "wait": {
+              "max": 29.894,
+              "p95": 28.947
+            }
+          },
+          "finish": {
+            "max_margin_us": 24664883,
+            "min_margin_us": 23939647,
+            "published_after_deadline": 12,
+            "visible_after_deadline": 15
+          },
+          "ide": {
+            "grade": {
+              "max": 4.923,
+              "p95": 4.174
+            },
+            "published": {
+              "max": 32.537,
+              "p95": 32.247
+            },
+            "read": {
+              "max": 3.165,
+              "p95": 3.028
+            },
+            "receipt": {
+              "max": 0.727,
+              "p95": 0.721
+            },
+            "release": {
+              "max": 0.078,
+              "p95": 0.028
+            },
+            "visible": {
+              "max": 35.236,
+              "p95": 35.134
+            },
+            "wait": {
+              "max": 29.615,
+              "p95": 28.947
+            }
+          },
+          "web": {
+            "grade": {
+              "max": 4.363,
+              "p95": 4.206
+            },
+            "published": {
+              "max": 33.695,
+              "p95": 30.923
+            },
+            "read": {
+              "max": 2.793,
+              "p95": 2.776
+            },
+            "receipt": {
+              "max": 0.823,
+              "p95": 0.503
+            },
+            "release": {
+              "max": 0.023,
+              "p95": 0.015
+            },
+            "visible": {
+              "max": 35.071,
+              "p95": 31.962
+            },
+            "wait": {
+              "max": 29.894,
+              "p95": 27.777
+            }
+          }
+        }
+      },
+      "standard": {
+        "first": {
+          "all": {
+            "grade": {
+              "max": 6.397,
+              "p95": 5.405
+            },
+            "published": {
+              "max": 33.061,
+              "p95": 31.804
+            },
+            "read": {
+              "max": 3.005,
+              "p95": 2.74
+            },
+            "receipt": {
+              "max": 1.378,
+              "p95": 1.207
+            },
+            "release": {
+              "max": 0.06,
+              "p95": 0.014
+            },
+            "visible": {
+              "max": 35.151,
+              "p95": 34.722
+            },
+            "wait": {
+              "max": 31.29,
+              "p95": 28.983
+            }
+          },
+          "finish": {
+            "max_margin_us": 88363089,
+            "min_margin_us": 87190788,
+            "published_after_deadline": 0,
+            "visible_after_deadline": 0
+          },
+          "ide": {
+            "grade": {
+              "max": 5.55,
+              "p95": 5.405
+            },
+            "published": {
+              "max": 33.061,
+              "p95": 32.068
+            },
+            "read": {
+              "max": 2.74,
+              "p95": 2.499
+            },
+            "receipt": {
+              "max": 1.378,
+              "p95": 1.258
+            },
+            "release": {
+              "max": 0.021,
+              "p95": 0.014
+            },
+            "visible": {
+              "max": 35.151,
+              "p95": 35.069
+            },
+            "wait": {
+              "max": 31.29,
+              "p95": 29.128
+            }
+          },
+          "web": {
+            "grade": {
+              "max": 6.397,
+              "p95": 4.52
+            },
+            "published": {
+              "max": 31.804,
+              "p95": 31.749
+            },
+            "read": {
+              "max": 3.005,
+              "p95": 2.817
+            },
+            "receipt": {
+              "max": 1.171,
+              "p95": 1.096
+            },
+            "release": {
+              "max": 0.06,
+              "p95": 0.012
+            },
+            "visible": {
+              "max": 34.722,
+              "p95": 34.72
+            },
+            "wait": {
+              "max": 28.983,
+              "p95": 28.345
+            }
+          }
+        },
+        "second": {
+          "all": {
+            "grade": {
+              "max": 11.554,
+              "p95": 11.448
+            },
+            "published": {
+              "max": 41.299,
+              "p95": 40.739
+            },
+            "read": {
+              "max": 2.926,
+              "p95": 2.894
+            },
+            "receipt": {
+              "max": 0.522,
+              "p95": 0.471
+            },
+            "release": {
+              "max": 0.013,
+              "p95": 0.009
+            },
+            "visible": {
+              "max": 44.09,
+              "p95": 43.06
+            },
+            "wait": {
+              "max": 38.307,
+              "p95": 37.996
+            }
+          },
+          "finish": {
+            "max_margin_us": 24713469,
+            "min_margin_us": 24259380,
+            "published_after_deadline": 19,
+            "visible_after_deadline": 20
+          },
+          "ide": {
+            "grade": {
+              "max": 11.554,
+              "p95": 11.458
+            },
+            "published": {
+              "max": 41.299,
+              "p95": 40.739
+            },
+            "read": {
+              "max": 2.914,
+              "p95": 2.894
+            },
+            "receipt": {
+              "max": 0.483,
+              "p95": 0.471
+            },
+            "release": {
+              "max": 0.013,
+              "p95": 0.012
+            },
+            "visible": {
+              "max": 44.09,
+              "p95": 43.238
+            },
+            "wait": {
+              "max": 38.202,
+              "p95": 37.996
+            }
+          },
+          "web": {
+            "grade": {
+              "max": 11.023,
+              "p95": 5.387
+            },
+            "published": {
+              "max": 41.266,
+              "p95": 39.205
+            },
+            "read": {
+              "max": 2.926,
+              "p95": 2.455
+            },
+            "receipt": {
+              "max": 0.522,
+              "p95": 0.409
+            },
+            "release": {
+              "max": 0.007,
+              "p95": 0.005
+            },
+            "visible": {
+              "max": 43.06,
+              "p95": 40.031
+            },
+            "wait": {
+              "max": 38.307,
+              "p95": 35.874
+            }
+          }
+        }
+      }
+    }
+  },
+  "version": "e27cbae6b282"
+}

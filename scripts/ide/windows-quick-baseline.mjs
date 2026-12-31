@@ -145,6 +145,18 @@ function validateRecords(report, state, source, buildOutput, pin, host) {
     stage(name);
     if (!equal(sorted(Object.keys(state.steps[name].dependencies)), sorted(stageDependencies[name]))) fail(`Missing baseline dependency edges: ${name}`);
   }
+  const profile = report.institutionProfileSha256, packaged = state.steps['package-windows'].value;
+  if (profile !== undefined || packaged.institutionProfileSha256 !== undefined || state.steps['institution-profile'] ||
+      checks.some(check => check.name.endsWith('institution-profile'))) {
+    stage('institution-profile');
+    if (typeof profile !== 'string' || !/^[a-f0-9]{64}$/.test(profile) ||
+        profile !== state.steps['institution-profile'].value.institutionProfileSha256 ||
+        profile !== packaged.institutionProfileSha256 ||
+        !['institution-profile', 'windows-institution-profile'].every(name => checks.some(check => check.name === name)) ||
+        !Array.isArray(packaged.checks) || !packaged.checks.includes('windows-institution-profile')) {
+      fail('The full build and its package checkpoint have different institution profiles');
+    }
+  }
   if (!Array.isArray(report.artifacts) || report.artifacts.length !== 1 || report.artifacts[0]?.target !== 'windows-native'
       || !report.artifacts[0].file?.endsWith('.zip')
       || !equal(state.steps['package-windows'].value.artifact, report.artifacts[0])

@@ -110,6 +110,10 @@ set -eu
 umask 077
 base="$PWD/build/python-class-demo"
 trial="$base/semester-institution-r1020"
+# 중복 작업 사본을 정리한 장비에서는 보관 ZIP에서 해당 판만 복원합니다.
+if [ -f "$base/.retired-trial-R10.20.json" ]; then
+  python3.12 -ISB scripts/maintenance/semester_staging.py R10.20 --restore
+fi
 records="$base/python-handoff-038/checks"
 dest=$(mktemp -d "$base/rebuild-XXXXXXXX")
 name="Autograde-Class-Mac-Review-R10.20"
@@ -193,6 +197,10 @@ set -eu
 umask 077
 base="$PWD/build/python-class-demo"
 trial="$base/semester-institution-r1019"
+# 중복 작업 사본을 정리한 장비에서는 보관 ZIP에서 해당 판만 복원합니다.
+if [ -f "$base/.retired-trial-R10.19.json" ]; then
+  python3.12 -ISB scripts/maintenance/semester_staging.py R10.19 --restore
+fi
 qa=$(mktemp -d)
 qa=$(cd "$qa" && pwd -P)
 python3.12 -IB scripts/build_semester_review.py --release R10.19 \

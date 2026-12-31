@@ -1,0 +1,26 @@
+{
+  "archive_review_pending": 43,
+  "artifacts": 7,
+  "core_folders_reproduced": 5,
+  "internal_media_verified": true,
+  "kits": 11,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.58",
+  "review_index_sha256": "a06ef8e1929b0e6a1eac8f1c6286cea34f47b213aa19413727c97b802910f333",
+  "runtime": {
+    "build_base": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+    "build_modified": true,
+    "checkout_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+    "checkout_compared": true,
+    "checkout_inputs": 437,
+    "checkout_modified": true,
+    "python_modules": 245,
+    "server_installers": 6,
+    "wheel_payload": 279,
+    "wheel_sha256": "fb13b40294a8e477bedf504c7aa79f893fb55506211d412e5362d33be2290f2a"
+  },
+  "signed": false,
+  "start_sha256": "de359a7e69f57e355dba7a7259c023e01c7265a8c188d494334546af95cfac06",
+  "targets": 32
+}

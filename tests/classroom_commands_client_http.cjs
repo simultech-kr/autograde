@@ -1,8 +1,10 @@
 // Real compiled extension protocol against the temporary Python HTTP service.
 // UI confirmation is synthetic; this does not control a real student's IDE.
 const assert = require('node:assert/strict');
-const {AutogradeClient, HttpTransport, TokenManager} = require('../extensions/vscode/out/api.js');
-const {ClassroomCommands} = require('../extensions/vscode/out/classroomCommands.js');
+const path = require('node:path');
+const compiled = process.argv[2] || path.resolve(__dirname, '../extensions/vscode/out');
+const {AutogradeClient, HttpTransport, TokenManager} = require(path.join(compiled, 'api.js'));
+const {ClassroomCommands} = require(path.join(compiled, 'classroomCommands.js'));
 
 (async () => {
   let raw = '';
@@ -14,6 +16,7 @@ const {ClassroomCommands} = require('../extensions/vscode/out/classroomCommands.
   const client = new AutogradeClient(transport, tokens);
   const context = {baseUrl: input.url, generation: tokens.getSessionGeneration(), assignmentId: 'asn_come3105', clientSessionId: 'synthetic-macos-001'};
   let confirmed = 0, executed = 0, controller;
+  const policies = [];
   await new Promise((resolve, reject) => {
     const deadline = setTimeout(() => {controller.dispose(); reject(new Error('IDE request did not finish'));}, 8000);
     controller = new ClassroomCommands(client, () => context, async command => {
@@ -30,10 +33,16 @@ const {ClassroomCommands} = require('../extensions/vscode/out/classroomCommands.
         setImmediate(() => {controller.dispose(); resolve();});
       }
     });
+    controller.onScreenSharePolicy = (ctx, policy) => {
+      assert.deepEqual(ctx, context);
+      policies.push(policy);
+    };
     controller.reconcile();
   });
   assert.equal(confirmed, 1);
   assert.equal(executed, input.approve ? 1 : 0);
-  assert.deepEqual(await client.pollClassroomCommands(context, new AbortController().signal), []);
+  assert.deepEqual(policies, ['disabled']);
+  assert.deepEqual(await client.pollClassroomCommands(context, new AbortController().signal),
+    {commands: [], screenShare: 'disabled'});
   process.stdout.write(JSON.stringify({confirmed, executed}));
 })().catch(() => {process.stderr.write('Compiled IDE client HTTP interoperability failed\n'); process.exitCode = 1;});

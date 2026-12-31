@@ -1,0 +1,24 @@
+{
+  "cleanup_tests": 87,
+  "grader_inputs": [
+    "amd64",
+    "arm64"
+  ],
+  "institution_orders": 0,
+  "local_layouts": 976,
+  "offline_receipts_on_mac": 2,
+  "production_approved": false,
+  "receipt_signatures_each": 4,
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "retired_bytes": 202266898,
+  "retired_files": 53,
+  "server_installed": false,
+  "support_profiles": 6,
+  "synthetic_ledger_orders": 26,
+  "tests": 201,
+  "trial_temporary_bytes_removed": 683235836,
+  "ubuntu_receipts": 0,
+  "verified": true,
+  "zip_sha256": "905f122e19473e86583f504703d6d04ef37afff5b093b0e67ce356d677283bf6"
+}

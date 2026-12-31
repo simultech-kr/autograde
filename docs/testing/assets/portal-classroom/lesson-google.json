@@ -1,0 +1,73 @@
+{
+  "synthetic": true,
+  "https_loopback": true,
+  "title": "02 · 70점 이상 최장 연속 통과",
+  "version": "portal-trial-e098544f463f",
+  "backend": "wheel",
+  "next_built": true,
+  "readiness": {
+    "next": true,
+    "instructor_portal": true,
+    "student_portal": true,
+    "student_bootstrap": true
+  },
+  "grader": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "chrome": "159.0.8154.113",
+  "instructor_sha256": "1812a7819b142c1ad8f80d7f9b167c19b489d80d252976b8bce2a913f07196c6",
+  "starter_sha256": "9ba95f39249716bb8efa3225dacf9e6633fb50ed079e6ac8da6754c32ecbdd24",
+  "practice_download_sha256": "2c1d8d4278db51744ce23504e3ded71d6ba8acaf3f4f7e41396f4404e7b6e00b",
+  "single_draft": true,
+  "validated_scores": [
+    100,
+    60
+  ],
+  "explicit_publications": 1,
+  "browser_practice": [
+    2,
+    3
+  ],
+  "submissions": [
+    60,
+    100
+  ],
+  "previous_best": 60,
+  "two_hints": true,
+  "private_io_visible": false,
+  "csv_graded": 1,
+  "csv_non_submitters_blank": 2,
+  "teacher_code_comparison": true,
+  "score_change": 40,
+  "external_requests": 0,
+  "production_approved": false,
+  "google_sha256": "e098544f463f53faeb90993f61cc5854d65f5001686bf635674881fcb8c55429",
+  "navigation": {
+    "course_tasks": 13,
+    "student_tabs": 3,
+    "keyboard": true,
+    "live_classroom": true
+  },
+  "edition": "google",
+  "google_login_exercised": false,
+  "temporary_class_removed": true,
+  "screenshots": {
+    "case-changes.png": "ffeccf42d15cccbcd5d1dd6f08bea25e4d4e8b0bc5e605822e87ec89bff102e1",
+    "comparison.png": "d1c96da662cdcd789010ea79982f8efa203c62d79e738e3660ef00cd04dfe028",
+    "diff.png": "e9019134e325411cd242774991af574e41c2e9458dd4ffdf6c7725ada56326dc",
+    "draft.png": "b0b6f32a015b20218e46f2d7bddb1f8d974568cbdab4ea02ad9417bff4ae1d54",
+    "feedback.png": "31ff18f0647440e2ed743197f40e93f274e3195b29e4650a491a5177008cef57",
+    "hint-private.png": "b086e1a3749d90ba1dbf40f34d136df96de237440cb67b8f579335ec5736d49f",
+    "hint-public.png": "fdc9b56ef1bd527a323406babe9a36b360bdd6ba22ef8e92d8057ec2212bfb1c",
+    "history.png": "32f7f3550dead54630da31b031433bf9ee592ac7ca7863db98989a603fcaef8d",
+    "import-summary.png": "694065a81d6e963a77ed7eddf3df0d7c07271da473847804cebaebe19a34f858",
+    "import.png": "d9c629864b1400df561490cc4900c4c5ca09534af5ee5bb4724d6786fb5d1d86",
+    "practice.png": "55ed71e2ba84963dc501320b71bfe363c7a33f198d9231b12742bfd4ed45a444",
+    "preview-feedback.png": "84dc3b765d95ff89ca7c677466616cfaa4fa7aaa8005070320da43774de6bf4e",
+    "progress.png": "4fc85421ea6345ea65c5e3ecb3572d084703468c1ff1f4bdee836157ac44b2c8",
+    "publish.png": "c1c6afa5fbeacb279bd2c2b0e14ac2612fb18b094f4e4638382e4f4b06a98959",
+    "published.png": "ef189c94eb36f165d73584a8e22a528b3feb13b85ecc702340ad8076bfa630cd",
+    "score-100.png": "f343ddd72b5b34869046e37274b6957e8238b75b0383e4726474144241e4eb3a",
+    "score-60.png": "96286add98b84af333b17d701ce43342aa3e503593ca209c1ad81bd4033168e0",
+    "semester.png": "47b4195d2c9bdb8e3197d3bc003b2a83ca2a84f52993a14dbe80812e9df82414",
+    "validated.png": "ddac904daaeab543d2b5aa3357fc724c8bc51f1a1ba39a564685fd58c33c01f0"
+  }
+}

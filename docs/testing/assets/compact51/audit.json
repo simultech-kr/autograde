@@ -1,0 +1,25 @@
+{
+  "approved_cases": 0,
+  "browser_checks": 74,
+  "case_headers_corrected": 50,
+  "common_cases": 29,
+  "corrected_sha256": "3fd50eddb52a9c3e0a973ad2c24e41b660eeae33beb9e49b134e5eb74a1c59ea",
+  "external_services_tested": false,
+  "in_any_compact_kit": 43,
+  "kits": 6,
+  "original_sha256": "f05d257f380dda78798ad876fa18cec21ec5c708636c8cdf51c65b813f1a38c3",
+  "outside_all_kits": [
+    "@emnapi/runtime",
+    "@img/sharp-wasm32",
+    "iniconfig",
+    "packaging",
+    "pluggy",
+    "pygments",
+    "pytest"
+  ],
+  "production_approved": false,
+  "reference_paths_checked": 354,
+  "release": "R10.49.51",
+  "signed": false,
+  "total_open_prior_cases": 50
+}

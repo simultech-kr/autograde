@@ -29,7 +29,18 @@ def submit(server, browser, fields):
 
 def schedule_fields(page):
     assert 'data-term-schedule' in page and 'data-term-confirm' in page
-    return {k: v['value'] for k, v in Fields(page).inputs.items() if k and v.get("type") in ("hidden", "datetime-local")}
+
+    class ScheduleForms(Forms):
+        def handle_starttag(self, tag, attrs):
+            super().handle_starttag(tag, attrs)
+            control = dict(attrs)
+            if tag == 'input' and self.form is not None and control.get('type') == 'datetime-local':
+                self.form['fields'][control['name']] = control['value']
+
+    # A real browser submits only this form, not the course switcher's task.
+    review, = (entry for entry in ScheduleForms(page).forms if entry['action'] == PATH)
+    assert 'task' not in review['fields']
+    return review['fields']
 
 
 def test_schedule_review_recover_and_retry_all_ten_without_javascript(isolated):

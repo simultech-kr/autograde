@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>교체 설치 준비 · Autograde R10.49.62</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--sheet:white;--ink:#14263d;--dim:#485d73;--line:#d5deea;--brand:#124caf;--subtle:#eaf1ff;--warn:#80401b;--note:#fff3df}
+@media(prefers-color-scheme:dark){:root{--bg:#101720;--sheet:#162232;--ink:#edf4fc;--dim:#bbcbdb;--line:#384b60;--brand:#a2c7ff;--subtle:#203753;--warn:#ffd9a4;--note:#422e1a}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.65 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--sheet);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1080px,92%);margin:auto}
+nav,nav div,.line{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{justify-content:space-between;min-height:68px;padding:8px 0}
+nav b{font-size:21px;letter-spacing:-.5px}
+nav b:before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;border:4px solid var(--brand);border-top-width:9px;border-radius:5px;vertical-align:-3px}
+nav a,summary{font-weight:650}
+a{color:var(--brand);text-underline-offset:4px}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:15px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.3;letter-spacing:-.04em;margin:9px 0}
+h2{font-size:21px;letter-spacing:-.03em;margin:0 0 12px}
+p{margin:5px 0;color:var(--dim)}
+main{padding:38px 0 4px}
+.line{gap:10px;color:var(--dim);font-size:14px}
+.tag{background:var(--subtle);color:var(--brand);border-radius:5px;padding:3px 10px;font-weight:700}
+aside{color:var(--warn);background:var(--note);border-left:4px solid currentColor;padding:13px 18px;margin:22px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article,section{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:22px;scroll-margin-top:16px}
+small{color:var(--brand);font-size:14px;font-weight:700}
+article h2{margin-top:6px}
+section{margin-top:18px}
+label{border-top:1px solid var(--line);padding:11px 0;min-height:48px;display:flex;gap:12px;cursor:pointer;align-items:flex-start}
+input{flex-shrink:0;width:20px;height:20px;margin:3px 0 0;accent-color:var(--brand)}
+label:has(:checked){color:var(--brand)}
+details{border-top:1px solid var(--line);margin-top:12px}
+summary{color:var(--brand);cursor:pointer;padding:13px 0}
+pre{background:var(--bg);padding:14px;font:14px/1.75 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+footer{padding:17px 0 32px;color:var(--dim);font-size:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}article,section{padding:16px}main{padding-top:22px}nav{gap:3px}nav div{gap:14px}}
+</style>
+</head>
+<body>
+<header><nav aria-label="교체 설치"><b>Autograde</b><div><a href="#prepare">설치 파일</a><a href="#restore">복원 점검</a><a href="README.md">전체 절차 ↗</a></div></nav></header>
+<main>
+<div class="line"><span class="tag">기관 전산 담당자</span> R10.49.62 · 미서명 시험판</div>
+<h1>교체할 서버의 설치 파일 준비</h1>
+<p>기존 설치 ZIP과 갱신 ZIP으로 같은 환경의 설치 파일 3개를 만듭니다. 이 단계에서 서버나 수업 데이터는 변경되지 않습니다.</p>
+<aside><strong>모의 수업에만 사용하세요.</strong> 원본과 대조할 수 있는 .62 최신 백업이 필요합니다. 복원을 확인할 때까지 원본 장비와 자료를 그대로 보존하세요.</aside>
+<div class="grid" id="prepare">
+<article><small>01 · 원본 확인</small><h2>설치 환경 맞추기</h2><p>.61 서버 ZIP 또는 내부 Compact ZIP과 .62 갱신 ZIP을 준비하세요. 운영체제·CPU·계정 방식을 확인하세요.</p></article>
+<article><small>02 · 새 장비</small><h2>새 폴더에 만들기</h2><p>아래 명령으로 설치 ZIP과 설치·운영 도구를 만듭니다. 일반 계정과 Python 3.12를 사용하세요.</p></article>
+<article><small>03 · 사용 전</small><h2>출력 검사하기</h2><p>검사 결과가 <code>ok=true</code>이고 <code>edition</code>과 <code>target</code>이 맞아야 합니다. 수업 복원은 별도로 진행합니다.</p></article>
+</div>
+<section><h2>설치 파일 만들기</h2>
+<p>먼저 <a href="README.md">전체 절차 1~2절</a>에서 지문을 대조하세요. 아래는 Ubuntu x86-64 표준판 예시입니다. 경로 네 개를 실제 절대 경로로 바꾸세요.</p>
+<details><summary>입력 경로와 생성 명령 보기</summary>
+<pre>helper=/srv/media/replacement-62
+previous=/srv/media/61/Autograde-Server-R10.49.61-standard-ubuntu-amd64.zip
+update=/srv/media/updates/Autograde-Portal-Update-R10.49.62.zip
+kit=/srv/media/kit-62
+
+python3.12 -ISB "$helper/Autograde-Replacement.pyz" --previous "$previous" --update "$update" --output "$kit"
+python3.12 -ISB "$helper/Autograde-Replacement.pyz" --verify "$kit"</pre>
+<p>기존 폴더는 덮어쓰지 않습니다. 오류가 나면 원본 파일명, 판과 지문을 확인하세요. 출력 폴더에는 다른 파일을 추가하지 마세요.</p>
+</details></section>
+<section id="restore"><h2>수업 복원 전후 점검</h2>
+<label><input type="checkbox">원본 서버를 중지하고 갱신 후 마지막 백업과 최신 데이터 사본을 별도로 보관했습니다.</label>
+<label><input type="checkbox">새 서버를 기존 설치 ID와 같은 절대 경로에 설치했습니다. 아직 서비스를 시작하지 않았습니다.</label>
+<label><input type="checkbox">복원 연습에서 제출·채점·공개 건수, IDE 코드와 확장 이력, 수강 기록을 확인했습니다.</label>
+<label><input type="checkbox">복원한 서버에서 새 백업을 검사하고 모의 학생의 재로그인·재제출과 점수를 확인했습니다.</label>
+<p>점검 표시가 저장되지 않습니다. <a href="README.md">3~6절의 복원 명령과 중단 조건</a>을 확인하고 결과는 별도 대장에 남기세요.</p>
+</section></main>
+<footer>비공개 채점 자료 포함 · 학생 배포 금지 · 이 페이지는 오프라인에서 동작합니다.</footer>
+</body></html>

@@ -1,0 +1,13 @@
+{
+  "internal_links": 329,
+  "log_sha256": "3321c9b2c0fc768e12879f6094a7af1b7aa32f0f606471d13e15841e7ac001cc",
+  "logical_bytes": 628102573,
+  "owner_only_directories_unlocked": 372,
+  "passed": 538,
+  "regular_files": 3646,
+  "removed": "build/shared-turnover/suite-final",
+  "retained_log": "build/shared-turnover/suite-final.log",
+  "retained_report": "docs/testing/shared-turnover.md",
+  "synthetic": true,
+  "tracked_files_removed": 0
+}

@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, BinaryIO, Callable, Mapping, MutableMapping, Optional, Protocol
 from urllib.parse import quote, urlencode, urlsplit
 
-from .assignment_choice import add_choice_contexts
+from .assignment_choice import add_choice_contexts, display_title
 from .domain import git_oid, utc_iso
 from .platform_auth import (
     hash_student_password,
@@ -74,7 +74,9 @@ from .platform_state import (
     PlatformNotFound,
     PlatformSession,
     PlatformSessionLimitExceeded,
+    PlatformStateError,
     PlatformStateStore,
+    PlatformSubmissionChanged,
     PlatformSubmissionLimitExceeded,
     RefreshTokenReuseDetected,
     RefreshRotationLimitExceeded,
@@ -134,6 +136,7 @@ class PlatformFileResponse:
     headers: Mapping[str, str] = field(default_factory=dict)
     retained_checkpoint: bool = False
     public_ide_update: bool = False
+    expected_sha256: str | None = None
 
 
 class SubmissionNotifier(Protocol):
@@ -327,6 +330,14 @@ def _strict_object(
     missing = required - set(payload)
     if unexpected or missing:
         raise PlatformAPIError(400, "invalid_request", "request fields are invalid")
+
+
+def _bundle_request_hash(assignment_id: str, release_id: str, digest: str, size: int) -> str:
+    canonical = {"assignment_id": assignment_id, "release_id": release_id,
+                 "source_digest": digest, "source_size_bytes": size}
+    return hashlib.sha256(
+        json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
 
 
 class StudentPlatformService:
@@ -810,10 +821,15 @@ class StudentPlatformService:
         except PlatformConflict as exc:
             raise PlatformAPIError(409, "classroom_event_conflict", "이전 세션 또는 중복 보고입니다. 연결을 다시 확인해 주세요.") from exc
 
-    def poll_classroom_commands(self, access_token: str, payload: Mapping[str, Any]) -> Mapping[str, Any]:
+    def poll_classroom_commands(
+        self, access_token: str, payload: Mapping[str, Any], *, screen_share_courses: frozenset[str] = frozenset(),
+    ) -> Mapping[str, Any]:
         if not isinstance(payload, dict) or set(payload) != {'client_session_id'}:
             raise PlatformAPIError(400, 'invalid_classroom_request', 'IDE 연결 정보를 확인해 주세요.')
-        return self._classroom_command_action(access_token, 'poll', client_session_id=payload['client_session_id'])
+        result = self._classroom_command_action(access_token, 'poll', client_session_id=payload['client_session_id'])
+        # The existing poll authenticates this course and verifies ownership of the IDE client.
+        # Signal only course configuration. Network and sharing consent checks stay on the separate route.
+        return {**result, 'screen_share_enabled': self.course_key in screen_share_courses}
 
     def respond_classroom_command(self, access_token: str, command_id: str, payload: Mapping[str, Any]) -> Mapping[str, Any]:
         return self._classroom_command_action(access_token, 'respond', command_id=command_id, payload=payload)
@@ -941,15 +957,26 @@ class StudentPlatformService:
             item = dict(self._bundle_assignment_projection(
                 assignment, remote_practice_enabled, accepted=assignment_scope is not None))
             item["course_name"] = course_name
-            latest = self.state.get_latest_owned_bundle_submission(
-                access_token_hash=verifier,
-                course_key=self.course_key,
-                assignment_id=assignment.assignment_id,
-                at=self._aware_now(),
-            )
+            if assignment_scope is not None:
+                latest, marks = self._ide_snapshot(session, verifier, assignment.assignment_id)
+            else:
+                latest = self.state.get_latest_owned_bundle_submission(
+                    access_token_hash=verifier,
+                    course_key=self.course_key,
+                    assignment_id=assignment.assignment_id,
+                    at=self._aware_now(),
+                )
+                marks = {}
             if latest is not None:
-                item["latest_submission"] = self._bundle_submission_projection(latest)
+                summary = dict(self._bundle_submission_projection(latest))
+                if summary["state"] == "published":
+                    summary.update(marks)
+                item["latest_submission"] = summary
             projected.append(item)
+        if len(bundle_assignments) > 1:
+            with self.state._connection() as db:
+                db.execute("BEGIN")
+                self.state._label_ide_bundles(db, session, utc_iso(self._aware_now()), projected)
         projected.sort(
             key=lambda item: (
                 str(item["assignment_key"]),
@@ -1052,6 +1079,8 @@ class StudentPlatformService:
         assignment_id: str,
         upload: BinaryIO,
         content_length: int,
+        *,
+        expected_latest: Optional[str] = None,
     ) -> Mapping[str, Any]:
         """Persist one bounded source bundle before acknowledging admission."""
 
@@ -1097,6 +1126,7 @@ class StudentPlatformService:
                 assignment=assignment,
                 upload=upload,
                 content_length=content_length,
+                expected_latest=expected_latest,
             )
         if not response["replayed"]:
             self._notify_accepted_bundle(response["submission"]["submission_id"])
@@ -1129,10 +1159,43 @@ class StudentPlatformService:
         assignment: BundleAssignmentRelease,
         upload: BinaryIO,
         content_length: int,
+        expected_latest: Optional[str],
     ) -> Mapping[str, Any]:
         assert self.bundle_store is not None
         try:
-            artifact = self.bundle_store.ingest(upload, expected_kind="submission")
+            # Validate privately outside the SQLite writer. Only a new receipt
+            # publishes the bytes, without waiting for a busy digest lock.
+            with self.bundle_store.stage_ingest(
+                upload, expected_kind="submission", wait_for_digest=False
+            ) as staged:
+                if staged.compressed_bytes != content_length:
+                    raise PlatformAPIError(
+                        400, "invalid_request", "submission bundle size changed during upload"
+                    )
+                request_hash = _bundle_request_hash(
+                    assignment.assignment_id, assignment.release_id,
+                    staged.archive_sha256, staged.compressed_bytes,
+                )
+                outcome = self.state.create_accepted_bundle_submission(
+                    submission_id=new_public_id("bsub"),
+                    receipt_id=new_public_id("brcp"),
+                    access_token_hash=self._access_verifier(access_token),
+                    course_key=self.course_key,
+                    assignment_id=assignment.assignment_id,
+                    idempotency_key=idempotency_key,
+                    request_hash=request_hash,
+                    source_path=str(staged.destination),
+                    source_digest=staged.archive_sha256,
+                    source_size_bytes=staged.compressed_bytes,
+                    publish_source=staged,
+                    endpoint=f"/v1/assignments/{assignment.assignment_id}/submissions",
+                    expected_latest=expected_latest,
+                    max_outstanding_per_student=(
+                        self.submission_policy.max_outstanding_per_student
+                    ),
+                    max_daily_per_student=self.submission_policy.max_daily_per_student,
+                    at=self._aware_now(),
+                )
         except BundleLimitError as exc:
             raise PlatformAPIError(
                 413, "payload_too_large", "submission bundle exceeds service limits"
@@ -1147,41 +1210,13 @@ class StudentPlatformService:
                 "bundle_submission_unavailable",
                 "submission upload is temporarily unavailable",
             ) from exc
-        if artifact.compressed_bytes != content_length:
-            raise PlatformAPIError(
-                400, "invalid_request", "submission bundle size changed during upload"
-            )
-        canonical = {
-            "assignment_id": assignment.assignment_id,
-            "release_id": assignment.release_id,
-            "source_digest": artifact.archive_sha256,
-            "source_size_bytes": artifact.compressed_bytes,
-        }
-        request_hash = hashlib.sha256(
-            json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        ).hexdigest()
-        try:
-            outcome = self.state.create_accepted_bundle_submission(
-                submission_id=new_public_id("bsub"),
-                receipt_id=new_public_id("brcp"),
-                access_token_hash=self._access_verifier(access_token),
-                course_key=self.course_key,
-                assignment_id=assignment.assignment_id,
-                idempotency_key=idempotency_key,
-                request_hash=request_hash,
-                source_path=str(artifact.path),
-                source_digest=artifact.archive_sha256,
-                source_size_bytes=artifact.compressed_bytes,
-                endpoint=f"/v1/assignments/{assignment.assignment_id}/submissions",
-                max_outstanding_per_student=(
-                    self.submission_policy.max_outstanding_per_student
-                ),
-                max_daily_per_student=self.submission_policy.max_daily_per_student,
-                at=self._aware_now(),
-            )
         except PlatformIdempotencyConflict as exc:
             raise PlatformAPIError(
                 409, "idempotency_conflict", "idempotency key was reused"
+            ) from exc
+        except PlatformSubmissionChanged as exc:
+            raise PlatformAPIError(
+                409, "submission_changed", "The latest submission changed. Review it before submitting again."
             ) from exc
         except PlatformSubmissionLimitExceeded as exc:
             raise PlatformAPIError(
@@ -1200,7 +1235,7 @@ class StudentPlatformService:
                 403, "access_denied", "submission is not allowed"
             ) from exc
         projection = dict(self._bundle_submission_projection(outcome.request))
-        projection['previous_best'] = self.state.get_bundle_previous_best(outcome.request.submission_id)
+        projection['previous_best'] = self.state.get_bundle_previous_best(outcome.request.submission_id, at=self._aware_now())
         return {
             "submission": projection,
             "replayed": outcome.replayed,
@@ -1225,7 +1260,9 @@ class StudentPlatformService:
             else 0
         )
         lock = self._submission_locks[stripe_key % len(self._submission_locks)]
-        with lock:
+        # Reuse the connection and record activity once. Each authorization
+        # still sees fresh state, with no transaction held during Git pinning.
+        with lock, self.state.request_connections():
             response = self._submit_unlocked(access_token, idempotency_key, payload)
         if self.notify_submission is not None and not bool(response["replayed"]):
             submission_id = response["submission"]["submission_id"]
@@ -1431,38 +1468,56 @@ class StudentPlatformService:
 
         return {"submission": self._submission_projection(outcome.request), "replayed": outcome.replayed}
 
-    def get_bundle_history(self, access_token: str, assignment_id: str) -> Mapping[str, Any]:
-        assignment = self._owned_bundle_assignment(access_token, assignment_id)
-        requests = self.state.list_owned_bundle_submissions(
-            access_token_hash=self._access_verifier(access_token), course_key=self.course_key,
-            assignment_id=assignment.assignment_id, at=self._aware_now(),
-        )
-        # Grades remain behind get_result's disclosure policy.
-        return {"submissions": [self._bundle_submission_projection(row) for row in requests[:100]],
-                "has_more": len(requests) > 100, "limit": 100}
+    def lookup_bundle_receipt(
+        self, access_token: str, assignment_id: str, idempotency_key: str
+    ) -> Mapping[str, Any]:
+        """Confirm a lost upload acknowledgement without replaying a submission."""
+        session, _ = self._authorize(access_token, touch=False)
+        assignment_id = self._safe_identifier(assignment_id, "assignment_id")
+        self._enforce_session_assignment_scope(session, "bundle", assignment_id)
+        if not isinstance(idempotency_key, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{7,127}", idempotency_key):
+            raise PlatformAPIError(400, "invalid_idempotency_key", "A valid Idempotency-Key is required")
+        submission = latest_id = None
+        try:
+            match = self.state.lookup_owned_bundle_receipt(
+                session=session, access_token_hash=self._access_verifier(access_token),
+                assignment_id=assignment_id, idempotency_key=idempotency_key, at=self._aware_now(),
+            )
+            if match:
+                request, release, latest_id = match
+                if request.request_hash != _bundle_request_hash(
+                    assignment_id, release, request.source_digest, request.source_size_bytes
+                ):
+                    raise PlatformStateError("receipt does not match original upload")
+                # Scores and previous best stay behind the existing result policy.
+                submission = self._bundle_submission_projection(request)
+        except PlatformAccessDenied as exc:
+            raise PlatformAPIError(403, "access_denied", "receipt is not available") from exc
+        except PlatformStateError as exc:
+            raise PlatformAPIError(503, "receipt_unavailable", "receipt cannot be confirmed") from exc
+        return {
+            "lookup": "bundle-receipt-v1",
+            "key_sha256": hashlib.sha256(idempotency_key.encode("ascii")).hexdigest(),
+            "submission": submission, "latest_submission_id": latest_id,
+        }
+
+    def get_bundle_history(
+        self, access_token: str, assignment_id: str, *, query: Mapping[str, str] | None = None,
+    ) -> Mapping[str, Any]:
+        from .submission_history import history
+        return history(self, access_token, assignment_id, query)
 
     def get_bundle_source(self, access_token: str, submission_id: str) -> PlatformFileResponse:
-        submission = self.get_submission(access_token, submission_id)["submission"]
-        if submission.get("delivery_mode") != "bundle":
-            raise PlatformAPIError(404, "not_found", "submission source was not found")
+        from .submission_history import source_download
+        return source_download(self, access_token, submission_id)
+
+    def _ide_snapshot(self, session, verifier, assignment_id, *, receipt=None, result=None):
+        from .student_portal_data import ide_receipt_snapshot
         try:
-            self.state.get_owned_bundle_receipt(
-                access_token_hash=self._access_verifier(access_token), course_key=self.course_key,
-                submission_id=submission["submission_id"], at=self._aware_now(),
-            )
-        except PlatformNotFound as exc:
-            raise PlatformAPIError(404, "not_found", "accepted source was not found") from exc
-        if self.bundle_store is None:
-            raise PlatformAPIError(503, "bundle_delivery_unavailable", "submission source is unavailable")
-        try:
-            artifact = self.bundle_store.get(submission["source_sha256"])
-        except (BundleStorageError, OSError) as exc:
-            raise PlatformAPIError(503, "bundle_delivery_unavailable", "submission source is unavailable") from exc
-        return PlatformFileResponse(200, artifact.path, "application/gzip", {
-            "Content-Disposition": f'attachment; filename="{submission["submission_id"]}.tar.gz"',
-            "ETag": f'"{artifact.archive_sha256}"',
-            "X-Autograde-SHA256": artifact.archive_sha256,
-        })
+            return ide_receipt_snapshot(self.state, session, verifier, assignment_id, utc_iso(self._aware_now()),
+                                        receipt=receipt, result=result)
+        except PlatformAccessDenied as exc:
+            raise PlatformAPIError(401, "invalid_token", "access token is invalid or expired") from exc
 
     def get_submission(self, access_token: str, submission_id: str) -> Mapping[str, Any]:
         session, _student = self._authorize(access_token)
@@ -1483,7 +1538,12 @@ class StudentPlatformService:
                 session, "bundle", request.assignment_id
             )
             projection = dict(self._bundle_submission_projection(request))
-            projection['previous_best'] = self.state.get_bundle_previous_best(safe_id)
+            if projection["state"] == "published":
+                _, marks = self._ide_snapshot(session, self._access_verifier(access_token),
+                                              request.assignment_id, receipt=request)
+                projection.update(marks)
+            else:
+                projection['previous_best'] = self.state.get_bundle_previous_best(safe_id, at=self._aware_now())
             return {"submission": projection}
         try:
             request = self.state.get_owned_submission(
@@ -1524,8 +1584,12 @@ class StudentPlatformService:
             self._enforce_session_assignment_scope(
                 session, "bundle", receipt.assignment_id
             )
+            self._require_released(result)
+            _, marks = self._ide_snapshot(session, verifier, receipt.assignment_id, receipt=receipt, result=result)
+            if not marks:
+                raise PlatformAPIError(404, "result_not_available", "published result is not available")
             projection = self._bundle_result_projection(result)
-            projection['previous_best'] = self.state.get_bundle_previous_best(safe_id)
+            projection.update(marks)
             if receipt.result_policy == ResultPolicy.SCORE_ONLY:
                 projection["rubric"] = {}
                 projection["diagnostics"] = []
@@ -1555,6 +1619,7 @@ class StudentPlatformService:
         self._enforce_session_assignment_scope(
             session, "git", request.assignment_id
         )
+        self._require_released(result)
         projection = self._result_projection(result)
         if assignment.result_policy == ResultPolicy.SCORE_ONLY:
             projection["rubric"] = {}
@@ -1567,7 +1632,7 @@ class StudentPlatformService:
                                        file_index: int | None = None) -> PlatformFileResponse:
         self._authorize_instructor(authorization)
         from .instructor_submission_downloads import (InstructorSubmissionDownloads,
-            InstructorDownloadUnavailable, InstructorDownloadLimitError)
+            InstructorDownloadUnavailable, InstructorDownloadLimitError, InstructorExportCacheError)
         from .instructor_download_web import file_response
         if self.bundle_store is None:
             raise PlatformAPIError(503, 'submission_source_unavailable', '제출 원본 저장소를 확인해 주세요.')
@@ -1581,18 +1646,28 @@ class StudentPlatformService:
             raise PlatformAPIError(404, 'submission_not_found', '현재 수업에서 제출물 또는 파일을 찾을 수 없습니다.') from exc
         except InstructorDownloadLimitError as exc:
             raise PlatformAPIError(413, 'submission_download_limit', str(exc)) from exc
+        except InstructorExportCacheError as exc:
+            self._authorize_instructor(authorization)
+            raise PlatformAPIError(503, exc.code, str(exc)) from None
+        except PlatformConflict:
+            self._authorize_instructor(authorization)
+            raise PlatformAPIError(409, 'submission_download_conflict',
+                '개인정보 보호 잠금을 확인할 수 없습니다. 파일 정리가 끝난 뒤 다시 시도하세요.') from None
         except InstructorDownloadUnavailable as exc:
             raise PlatformAPIError(503, 'submission_source_unavailable', '제출 원본의 보관 상태와 서버 저장 공간·권한을 확인해 주세요.') from exc
 
     def instructor_submission_page(self, authorization: str, submission_id: str,
                                    file_index: int | None = None, *, history_offset: int = 0,
-                                   compare_id: str | None = None, fragment: bool = False) -> PlatformResponse | InstructorPageFragment:
+                                   compare_id: str | None = None, fragment: bool = False,
+                                   review_query: str = '') -> PlatformResponse | InstructorPageFragment:
         self._authorize_instructor(authorization)
         try:
             if compare_id is not None:
-                rendered = render_comparison(self.state, self.bundle_store, self.course_key, submission_id, compare_id, file_index, fragment=fragment)
+                rendered = render_comparison(self.state, self.bundle_store, self.course_key, submission_id,
+                                             compare_id, file_index, fragment=fragment, review_query=review_query)
             else:
-                rendered = render_review(self.state, self.bundle_store, self.course_key, submission_id, file_index, history_offset, fragment=fragment)
+                rendered = render_review(self.state, self.bundle_store, self.course_key, submission_id,
+                                         file_index, history_offset, fragment=fragment, review_query=review_query)
         except PlatformNotFound as exc:
             if fragment:
                 # The instructor controller keeps its scoped parent navigation
@@ -1649,7 +1724,8 @@ class StudentPlatformService:
         for item in rows:
             if item.assignment_id not in catalog:
                 catalog[item.assignment_id] = {'assignment_id': item.assignment_id, 'title': item.title, 'due_at': item.due_at}
-        add_choice_contexts(list(catalog.values()))
+        with self.state._connection() as db:
+            add_choice_contexts(list(catalog.values()), db, self.course_key)
         ready_ids = {assignment.assignment_id for assignment in claim_assignments}
         for row in projected_rows:
             row['assignment_ready'] = row['assignment_id'] in ready_ids
@@ -1662,6 +1738,8 @@ class StudentPlatformService:
                 "assignment_key": assignment.assignment_key,
                 "release_id": assignment.release_id,
                 "title": assignment.title,
+                **({"title_context": catalog[assignment.assignment_id]["title_context"]}
+                   if "title_context" in catalog[assignment.assignment_id] else {}),
                 "claim_url": self._assignment_claim_url(assignment.assignment_id),
             }
             for assignment in claim_assignments
@@ -1677,22 +1755,31 @@ class StudentPlatformService:
             "rows_truncated": len(rows) >= 10_000,
         }
 
-    def _instructor_results_fragment(self, dashboard, *, portal):
-        from .instructor_results import fragment
-        return fragment(dashboard, portal=portal,
+    def _instructor_results_fragment(self, dashboard, *, portal, can_write_guidance=None):
+        from .instructor_results import dashboard_guidance, fragment
+        # Only the course portal with a connected submission review supports
+        # private feedback. False permits reading an existing note, None disables it.
+        guidance = (dashboard_guidance(self.state, dashboard, can_write_guidance)
+                    if portal and can_write_guidance is not None else None)
+        followup = set()
+        if portal and can_write_guidance:
+            from .guidance_followup import available_assignments
+            with self.state._connection() as db:
+                followup = available_assignments(db, dashboard['course_key'], dashboard['generated_at'])
+        return fragment(dashboard, portal=portal, guidance=guidance, followup=followup,
                         diagnostics=lambda attempts: self._download_diagnostic_details(attempts, self._aware_now()))
 
     def instructor_dashboard_updates(self, authorization: str, *, portal: bool = True,
-                                     include_semester_student=False) -> PlatformResponse:
+                                     include_semester_student=False, can_write_guidance=None) -> PlatformResponse:
         dashboard = (self._dashboard_data(authorization, include_semester_student=True)
                      if portal and include_semester_student else self.instructor_dashboard(authorization))
         return PlatformResponse(200, {
             'course_key': self.course_key, 'generated_at': dashboard['generated_at'],
-            'html': self._instructor_results_fragment(dashboard, portal=portal),
+            'html': self._instructor_results_fragment(dashboard, portal=portal, can_write_guidance=can_write_guidance),
         }, {'Content-Type': 'application/json; charset=utf-8'})
 
     def instructor_dashboard_page(self, authorization: str, *, portal: bool = False, fragment: bool = False,
-                                  include_semester_student=False) -> PlatformResponse | InstructorPageFragment:
+                                  include_semester_student=False, can_write_guidance=None) -> PlatformResponse | InstructorPageFragment:
         from .instructor_navigation import student_results_url
         from .instructor_results import STYLE, checked_time
         from .instructor_results_browser import SCRIPT_TAG
@@ -1721,11 +1808,9 @@ class StudentPlatformService:
         assignment_links = []
         for assignment in dashboard["assignments"]:
             claim_url = str(assignment["claim_url"])
-            title = str(assignment["title"])
+            title = display_title(assignment["title"], assignment.get("title_context"))
             assignment_links.append(
-                f'<li><a href="{html.escape(claim_url, quote=True)}">{html.escape(title)}</a> '
-                f"({html.escape(str(assignment['assignment_key']))} · "
-                f"{html.escape(str(assignment['release_id']))})</li>"
+                f'<li><a href="{html.escape(claim_url, quote=True)}">{html.escape(title)}</a></li>'
             )
         course_base = '/courses/' + quote(self.course_key, safe='') + '/instructor'
         dashboard_url = course_base + '/submissions' if portal else '/instructor'
@@ -1733,6 +1818,8 @@ class StudentPlatformService:
         management_url = course_base if portal else '/instructor'
         student_results = (f'<a href="{html.escape(student_results_url(course_base))}">학생별 과제 결과</a>'
                            if portal and include_semester_student else '')
+        guidance_filter = ('<option value="guidance_pending">피드백 확인 대기</option>'
+                           if portal and can_write_guidance is not None else '')
         document_start = (
             "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
@@ -1765,6 +1852,7 @@ class StudentPlatformService:
             '<option value="all">전체 · 제출 우선</option><option value="submitted">제출한 학생</option>'
             '<option value="pending">접수·채점 중</option><option value="completed">채점 완료 전체</option>'
             '<option value="awaiting_publication">채점 완료 · 공개 대기</option><option value="published">결과 공개</option><option value="attention">확인 필요</option>'
+            f'{guidance_filter}'
             '<option value="unsubmitted">미제출</option></select></label></div>'
             '<div class="results-refresh-actions">'
             f'<a data-results-refresh href="{dashboard_url}">결과 새로 고침</a>'
@@ -1772,7 +1860,8 @@ class StudentPlatformService:
             '<div class="results-live-bar">'
             '<p data-results-message role="status" aria-live="polite">자동 갱신 준비 중 · 동작하지 않으면 결과 새로 고침을 눌러 주세요.</p>'
             f'<p><time data-results-time>{html.escape(checked_time(dashboard["generated_at"]))}</time></p></div>'
-            '<div data-results-content>' + self._instructor_results_fragment(dashboard, portal=portal) + '</div></section>'
+            '<div data-results-content>' + self._instructor_results_fragment(
+                dashboard, portal=portal, can_write_guidance=can_write_guidance) + '</div></section>'
             + '<section class="results-management" aria-labelledby="student-management">'
             '<h2 id="student-management">학생 관리 · 수강·접속 정보</h2><p class="result-hint">수강 인원과 아래 접속 정보는 화면을 연 시점 기준입니다. 최신 정보는 화면을 새로 고쳐 확인하세요.</p>'
             + result_table(student_columns,
@@ -2916,12 +3005,25 @@ class StudentPlatformService:
             },
         }
 
-    @staticmethod
-    def _submission_projection(request: SubmissionRequest) -> Mapping[str, Any]:
+    def _released(self, published_at: Optional[str]) -> bool:
+        # Worker and web clocks may briefly disagree. The IDE must observe
+        # the same release boundary for the result, history and previous best.
+        return bool(published_at and len(published_at) == 27 and published_at <= utc_iso(self._aware_now()))
+
+    def _require_released(self, result: SubmissionResult | BundleSubmissionResult) -> None:
+        if not self._released(result.published_at):
+            raise PlatformAPIError(404, "result_not_available", "published result is not available")
+
+    def _student_state(self, request: SubmissionRequest | BundleSubmissionRequest) -> str:
+        if request.state.value == "published" and not self._released(request.updated_at):
+            return "graded"
+        return request.state.value
+
+    def _submission_projection(self, request: SubmissionRequest) -> Mapping[str, Any]:
         value: MutableMapping[str, Any] = {
             "submission_id": request.submission_id,
             "assignment_id": request.assignment_id,
-            "state": request.state.value,
+            "state": self._student_state(request),
             "head_sha": request.requested_sha,
             "received_at": request.received_at,
             "updated_at": request.updated_at,
@@ -2935,15 +3037,14 @@ class StudentPlatformService:
             }
         return value
 
-    @staticmethod
     def _bundle_submission_projection(
-        request: BundleSubmissionRequest,
+        self, request: BundleSubmissionRequest,
     ) -> Mapping[str, Any]:
         value: MutableMapping[str, Any] = {
             "submission_id": request.submission_id,
             "assignment_id": request.assignment_id,
             "delivery_mode": "bundle",
-            "state": request.state.value,
+            "state": self._student_state(request),
             "source_sha256": request.source_digest,
             "source_size_bytes": request.source_size_bytes,
             "received_at": request.received_at,

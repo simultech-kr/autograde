@@ -108,6 +108,21 @@ def release(tmp_path, monkeypatch):
     return state
 
 
+def test_verify_before_submit_has_no_keychain_or_network_step(release, capsys):
+    args = ["verify", "--archive", str(release.src), "--sha256", release.pin, "--team-id", TEAM]
+    assert tool.main(args) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "Verified" and result["sha256"] == release.pin
+    assert not result["production_approved"] and not result["submitted"] and not result["notarization_checked"]
+    assert release.events == ["verify"] and not release.receipt.exists()
+    release.fail = "verify"
+    with pytest.raises(SystemExit):
+        tool.main(args)
+    with pytest.raises(SystemExit):
+        tool.main(args + ["--submit-to-apple"])
+    assert release.events == ["verify", "verify"] and not release.receipt.exists()
+
+
 def test_upload_once_and_recheck_before_publish(release, capsys):
     r = release
     assert not r.invoke("submit", "--submit-to-apple")

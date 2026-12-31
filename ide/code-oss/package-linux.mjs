@@ -13,7 +13,7 @@ import { runtimePlan, isInside } from './package-macos.mjs';
 import { linuxNodePreflight } from './linux-node-preflight.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const runtimeFiles = ['linux-launcher.mjs', 'shared-session.mjs', 'learning-profile.mjs', 'seat-reporter.mjs', 'runtime-settings.json'];
+const runtimeFiles = ['linux-launcher.mjs', 'linux-endpoints.mjs', 'shared-session.mjs', 'learning-profile.mjs', 'seat-reporter.mjs', 'runtime-settings.json'];
 const versionPattern = /^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/;
 function present(file) { try { return fs.lstatSync(file); } catch (error) { if (error.code === 'ENOENT') return undefined; throw error; } }
 function regular(file) {

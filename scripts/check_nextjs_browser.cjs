@@ -153,10 +153,12 @@ async function main() {
     assert.equal(scoped.status(), 200);
     assert.equal((await scoped.json()).rows.length, 0);
     await page.getByTestId('course-select').selectOption('come3105');
+    await page.getByTestId('course-switch').click();
     await page.waitForFunction(() => document.querySelector('[data-testid="course-navigation"] a')?.getAttribute('href') === '/courses/come3105/instructor');
     await page.waitForFunction(() => document.querySelectorAll('[data-testid="result-row"]').length === 0);
     assert.equal(await page.getByTestId('student-search').inputValue(), '');
     await page.getByTestId('course-select').selectOption('come2201');
+    await page.getByTestId('course-switch').click();
     await page.getByTestId('result-row').first().waitFor();
     check('Real course switch clears the old roster and resets filter inputs');
 
@@ -200,6 +202,7 @@ async function main() {
     await delayedStarted;
     const otherResponse = page.waitForResponse(r => r.url().includes('/courses/come3105/results'));
     await page.getByTestId('course-select').selectOption('come3105');
+    await page.getByTestId('course-switch').click();
     const otherResults = await otherResponse;
     assert.equal(otherResults.status(), 200);
     releaseDelayed();
@@ -208,6 +211,7 @@ async function main() {
     assert.equal(await page.getByTestId('result-row').count(), 0);
     await page.unroute(delayedPattern);
     await page.getByTestId('course-select').selectOption('come2201');
+    await page.getByTestId('course-switch').click();
     await page.getByTestId('result-row').first().waitFor();
     check('A delayed previous-course response cannot restore the previous roster');
 

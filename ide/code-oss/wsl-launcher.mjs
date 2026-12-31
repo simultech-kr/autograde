@@ -1,4 +1,5 @@
 import { createSeatReporter } from './seat-reporter.mjs';
+import { loadInstitutionDefaults, verifyPackagedExtension } from './institution-endpoint.mjs';
 // WSLg entry point, executed by the Windows icon through the bundled Linux Node.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -7,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { learnerEnvironment, verifyRestrictedLaunch } from './learning-profile.mjs';
 import { sharedSessionLayout, prepareSharedSession, markSessionLaunching, recordSessionProcess,
+  cleanDesktopEnvironment, desktopSessionPaths, prepareDesktopDirectories,
   cleanupSharedSession, superviseSharedChild } from './shared-session.mjs';
 
 export class WslLaunchError extends Error {
@@ -56,16 +58,17 @@ export function loadWslBundle(root, { platform = process.platform, arch = proces
   const node = contained(root, manifest.node);
   fs.accessSync(executable, fs.constants.X_OK); fs.accessSync(node, fs.constants.X_OK);
   contained(root, `${manifest.editorRoot}/out/main.js`);
-  const defaults = JSON.parse(fs.readFileSync(contained(root, 'autograde/runtime-settings.json'), 'utf8'));
-  if (!defaults || typeof defaults !== 'object' || Array.isArray(defaults)) fail('bundle_invalid', '앱 기본 설정이 올바르지 않습니다.');
+  try { verifyPackagedExtension(contained(root, manifest.editorRoot + '/extensions/autograde/package.json'), manifest.extensionVersion); }
+  catch { fail('extension_mismatch', '설치된 확장 버전이 IDE와 맞지 않습니다. 같은 버전의 전체 설치본을 다시 준비하세요.'); }
+  const settings = contained(root, 'autograde/runtime-settings.json');
+  let defaults;
+  try { defaults = loadInstitutionDefaults(settings, manifest.institutionProfileSha256); }
+  catch (error) { fail(error.code, error.message); }
   return { root, manifest, source, executable, defaults };
 }
 
 export function cleanWslEnvironment(inherited = process.env) {
-  return Object.fromEntries(Object.entries(inherited).filter(([name]) =>
-    !/^(NODE_|ELECTRON_|VSCODE_|AUTOGRADE_|LD_|DYLD_)/.test(name) &&
-    !['CHROME_DEVEL_SANDBOX', 'CHROME_USER_DATA_DIR', 'WSLENV', 'BASH_ENV', 'ENV',
-      'SSH_AUTH_SOCK', 'GPG_AGENT_INFO'].includes(name)));
+  return cleanDesktopEnvironment(inherited, 'wsl');
 }
 
 function isWslgSocket(file) {
@@ -118,7 +121,29 @@ export function checkWslSandbox(bundle, { env = process.env, probe = spawnSync, 
 export function preflightWsl(bundle, { environment = inspectWslEnvironment(), sandbox = checkWslSandbox(bundle) } = {}) {
   return { event: 'ready', schema: 1, platform: 'wsl2', architecture: bundle.manifest.arch,
     extensionVersion: bundle.manifest.extensionVersion, ...environment, sandbox: sandbox.sandbox,
+    ...(bundle.manifest.institutionProfileSha256 ? { institutionProfileSha256: bundle.manifest.institutionProfileSha256 } : {}),
     lifetime: 'shared', noSandbox: false };
+}
+
+// The Windows shortcut supplies its own release identity for every launch,
+// including launches after a WSL package has been replaced. Check it in the
+// same process before creating a seat, opening a device profile or starting UI.
+export function parseWslInvocation(args) {
+  if (!args.length) return { check: false };
+  if (args.length === 1 && args[0] === '--check') return { check: true };
+  if ((args.length !== 2 && args.length !== 4) || args[0] !== '--expect-extension' ||
+      !/^\d+\.\d+\.\d+$/.test(args[1]) ||
+      (args.length === 4 && (args[2] !== '--expect-institution' || !/^[a-f0-9]{64}$/.test(args[3])))) {
+    fail('bundle_invalid', '지원하지 않는 실행 옵션입니다. 설치된 아이콘으로 실행해 주세요.');
+  }
+  return { check: false, extensionVersion: args[1], institutionProfileSha256: args[3] ?? null };
+}
+
+export function verifyWslInvocation(request, manifest) {
+  if (request.extensionVersion !== undefined && (request.extensionVersion !== manifest.extensionVersion ||
+      request.institutionProfileSha256 !== (manifest.institutionProfileSha256 ?? null))) {
+    fail('shortcut_mismatch', 'Windows 바로가기와 WSL2의 확장 버전 또는 기관이 다릅니다. 같은 배포본으로 갱신해 주세요.');
+  }
 }
 
 export function wslRuntimeBase(uid = process.getuid()) {
@@ -131,17 +156,10 @@ export function wslLaunchSpec(bundle, layout, environment, sandbox, inherited = 
     fail('unsafe_install', '임시 실습 폴더 경로가 너무 깁니다. 담당자에게 경로 확인을 요청해 주세요.');
   }
   if (!['x11', 'wayland'].includes(environment.gui)) fail('gui_unavailable', 'WSLg 그래픽 환경을 확인할 수 없습니다.');
-  const temp = path.join(layout.root, 'tmp');
-  const home = path.join(layout.root, 'home');
   const env = { ...learnerEnvironment(layout, cleanWslEnvironment(inherited)),
     // Only this launcher advertises the local WSL2 desktop after WSLg preflight.
     AUTOGRADE_WSLG: '1',
-    TMPDIR: temp, TMP: temp, TEMP: temp,
-    HOME: home, ZDOTDIR: home, HISTFILE: path.join(home, '.shell_history'),
-    PYTHON_HISTORY: path.join(home, '.python_history'), PYTHONHISTFILE: path.join(home, '.python_history'),
-    LESSHISTFILE: path.join(home, '.lesshst'),
-    XDG_CONFIG_HOME: path.join(layout.root, 'config'), XDG_CACHE_HOME: path.join(layout.root, 'cache'),
-    XDG_DATA_HOME: path.join(layout.root, 'data'), XDG_STATE_HOME: path.join(layout.root, 'state'),
+    ...desktopSessionPaths(layout),
     VSCODE_CLI: '1', NODE_ENV: 'production',
   };
   if (sandbox.sandbox === 'setuid-helper') env.CHROME_DEVEL_SANDBOX = sandbox.helper;
@@ -149,7 +167,7 @@ export function wslLaunchSpec(bundle, layout, environment, sandbox, inherited = 
     args: [bundle.source, '--user-data-dir', path.join(layout.runtime, 'user-data'),
       '--extensions-dir', path.join(layout.runtime, 'extensions'), '--new-window',
       '--shared-data-dir', path.join(layout.runtime, 'shared-data'), `--ozone-platform=${environment.gui}`,
-      '--disable-updates', '--disable-telemetry', '--disable-crash-reporter',
+      '--disable-updates', '--disable-telemetry', '--disable-crash-reporter', '--use-inmemory-secretstorage',
       '--disable-extension=GitHub.copilot', '--disable-extension=GitHub.copilot-chat',
       '--disable-extension=vscode.vscode-api-tests', layout.workspace],
     options: { cwd: bundle.source, env, stdio: 'ignore', detached: true, shell: false },
@@ -170,7 +188,7 @@ export async function runWslSession(bundle, { environment = inspectWslEnvironmen
   try {
     if (layout.preservedLegacyProfiles) fail('session_failed', '이전 개인 실습 폴더가 남아 있습니다. 담당자가 보관 위치를 정리해야 새 실습을 시작할 수 있습니다.');
     verifyRestrictedLaunch(layout, bundle.source, new Set(bundle.manifest.approvedBuiltins));
-    for (const name of ['tmp', 'home', 'config', 'cache', 'data', 'state']) fs.mkdirSync(path.join(layout.root, name), { mode: 0o700 });
+    prepareDesktopDirectories(layout);
   } catch (error) { cleanupSharedSession(layout); throw error; }
   markSessionLaunching(layout);
   let child;
@@ -204,13 +222,14 @@ if (isWslLauncherEntry(process.argv[1])) {
   let seatReporter;
   const report = event => { seatReporter?.event(event); process.stdout.write(`${JSON.stringify(event)}\n`); };
   try {
-    if (process.argv.length > 3 || (process.argv[2] && process.argv[2] !== '--check')) fail('bundle_invalid', '지원하지 않는 실행 옵션입니다. 설치된 아이콘으로 실행해 주세요.');
+    const invocation = parseWslInvocation(process.argv.slice(2));
     const environment = inspectWslEnvironment();
     const bundle = loadWslBundle(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
-    seatReporter = createSeatReporter({ version: bundle.manifest.version, extensionVersion: bundle.manifest.extensionVersion ?? bundle.manifest.version });
+    verifyWslInvocation(invocation, bundle.manifest);
     const sandbox = checkWslSandbox(bundle);
-    if (process.argv[2] === '--check') report(preflightWsl(bundle, { environment, sandbox }));
+    if (invocation.check) report(preflightWsl(bundle, { environment, sandbox }));
     else {
+      seatReporter = createSeatReporter({ version: bundle.manifest.version, extensionVersion: bundle.manifest.extensionVersion });
       const result = await runWslSession(bundle, { environment, sandbox, report });
       if (result.code) fail('session_failed', 'IDE가 정상적으로 종료되지 않았습니다. 임시 실습 파일은 정리했습니다. 담당자에게 WSLg·Linux 라이브러리·Chromium 보안 실행 환경을 확인해 달라고 요청해 주세요.');
     }

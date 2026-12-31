@@ -1,0 +1,50 @@
+{
+  "checks": {
+    "1440": {
+      "instructor": [
+        "room",
+        "legacy",
+        "room",
+        "results",
+        "room",
+        "other-section-cleared"
+      ],
+      "student": [
+        "login-scoped",
+        "latest-35-best-95",
+        "back",
+        "tabs",
+        "all",
+        "missing",
+        "duplicate"
+      ]
+    },
+    "390": {
+      "instructor": [
+        "room",
+        "legacy",
+        "room",
+        "results",
+        "room",
+        "other-section-cleared"
+      ],
+      "student": [
+        "login-scoped",
+        "latest-35-best-95",
+        "back",
+        "tabs",
+        "all",
+        "missing",
+        "duplicate"
+      ]
+    }
+  },
+  "chrome": "159.0.8154.113",
+  "passed": true,
+  "production_approved": false,
+  "screenshots": {
+    "instructor-1440.png": "bb02c9a77f398b038915cfb98bc0363e551e2d688ffaa380d4a885181585be20",
+    "student-390.png": "9e6707329c91e8644ae94a482c0bba28c6647d8743736179693240ff5e0271ee"
+  },
+  "synthetic": true
+}

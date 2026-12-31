@@ -1,0 +1,24 @@
+{
+  "artifacts": 13,
+  "checked": true,
+  "files": {
+    "Autograde-Notices-R10.49.55.zip": "57a70e52276c54d1a640cbdfd0eed806bbb426f671c620191dd09145b7175008",
+    "Autograde-Rebuild.pyz": "65b47689b992b8b131cd1e9df785883fde3de0318e3c55c13c6ed45404c3316f",
+    "Autograde-Receipt-R10.49.55.zip": "7aea13f256d262540d402f3585d64de83d7399ae8f853bc7895936e7d27887e7",
+    "Autograde-Receive.pyz": "793cd471c9c6bad77f5fd4bf3a16a1625aa68f75da30c4e600888f5f3c188763",
+    "Autograde-Server-Operations-R10.49.55.zip": "e15d8c8197f4be7037d471f169b8c60101c19240f7f9055771a1bb98aaa53e44",
+    "README.md": "7b208fa60d0f23a7ceb4016f19fd39e50dedd722188d335b4184b31faec4143b",
+    "SHA256SUMS": "6587277f2cffcf38652cf50867a1fcd0e5ee296e81b3f573c6362ee5d8868f7e",
+    "VERIFY.html": "f5d2c05c69963437907ab536d24f700e3702a3e814d73defb05d0ab202679d20",
+    "manifests/classroom/delivery.json": "ab7cd962c4c49dd283e65d9e06c150cef2fcbd98d887e22970d64a74a4fef099",
+    "manifests/server/delivery.json": "701138d54830ae4d29732d863beefdc8303427cad3b10ce24a5ee0257eca2f9a"
+  },
+  "manifests": {
+    "classroom": "ab7cd962c4c49dd283e65d9e06c150cef2fcbd98d887e22970d64a74a4fef099",
+    "server": "701138d54830ae4d29732d863beefdc8303427cad3b10ce24a5ee0257eca2f9a"
+  },
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.55",
+  "signed": false
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{{css_hash}}'; script-src 'sha256-{{js_hash}}'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>학교 수령본 대조 · Autograde</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header><div class="wrap">
+<strong><svg width="27" height="27" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#205ed7"/><path d="m6 14 5 5L22 8" stroke="white" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>Autograde</strong>
+<span>기관 평가용</span></div></header>
+<main class="wrap">
+  <div class="top"><b>학교 설치 자료</b><code id="release"></code></div>
+  <h1>포털과 채점기 구성 확인</h1>
+  <p>학교 수령 도구에서 서명 확인을 마친 뒤 진행하세요. 파일을 대조해 설치판과 기종에 맞는 명세와 고지문을 한 번에 받습니다.</p>
+  <div class="columns">
+    <section aria-labelledby="pickTitle" id="box">
+      <div class="line"><h2 id="pickTitle">수령한 파일 선택</h2><span id="count">0 / 3</span></div>
+      <p id="help">같은 <code>verified/classroom</code> 폴더에서 아래 파일을 한 번에 선택하거나 하나씩 추가하세요.</p>
+      <ul id="list">
+        <li><div><b>포털 구성 안내</b><code>components.html</code></div><span>대기</span></li>
+        <li><div><b>Python 채점기</b><code id="binary">Autograde-Python-Grader-linux-*.pyz</code></div><span>대기</span></li>
+        <li><div><b>채점기 고지</b><code>grader-notices.txt</code></div><span>대기</span></li>
+      </ul>
+      <div class="actions">
+        <input type="file" multiple id="files" hidden accept=".txt,.pyz,.html">
+        <button type="button" id="pick" aria-describedby="help" disabled>파일 선택</button>
+        <button type="button" class="light" id="reset" disabled>초기화</button>
+      </div>
+      <p class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>브라우저에서만 읽습니다. 파일을 전송하거나 실행하지 않습니다.</p>
+    </section>
+    <section aria-labelledby="resultTitle" id="panel">
+      <h2 id="resultTitle">대조 결과</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <h3 id="title">확인 준비 중</h3>
+        <p id="status">화면이 바뀌지 않으면 최신 Chrome 또는 Edge에서 JavaScript를 허용한 뒤 다시 여세요.</p>
+      </div>
+      <div id="overview">
+        <p><b>ZIP에 포함되는 자료</b></p>
+        <ul>
+          <li>포털과 채점기 구성 명세 각 1개</li>
+          <li>수령본의 고지문과 소스에서 찾은 보충 자료</li>
+          <li>항목별 검색과 원문 확인을 위한 화면</li>
+        </ul>
+      </div>
+      <div id="summary" hidden>
+        <dl><dt>포털 설치 입력</dt><dd id="portal"></dd><dt>채점 구성 요소</dt><dd id="grader"></dd><dt>보충 자료 원문</dt><dd id="supplement"></dd></dl>
+        <details><summary>검토 ZIP 지문 보기</summary><code id="zipHash"></code></details>
+      </div>
+      <button type="button" id="save" disabled>검토 자료 받기 · ZIP</button>
+      <p id="tip" role="status"></p>
+    </section>
+  </div>
+  <details id="about"><summary>이 검사로 확인할 수 있는 범위</summary>
+    <p>선택한 세 파일의 크기와 SHA-256을 학교용 배포 원본과 비교합니다. 발급 상태와 공급사 서명은 학교 수령 도구에서 별도로 확인하세요. 실습실 PC와 운영 중인 서버의 설치 상태는 검사하지 않습니다.</p>
+    <p>기종별 포털 패키지 5개에는 직접 고지가 없습니다. 소스 고지와 비교용 문서는 패키지에 들어 있던 고지와 구분해 제공합니다. 재배포와 운영 승인은 별도 검토가 필요합니다.</p>
+  </details>
+</main>
+<script id="packet" type="application/octet-stream">{{packet}}</script>
+<script>{{js}}</script>
+</body></html>

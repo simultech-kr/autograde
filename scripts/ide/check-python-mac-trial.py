@@ -253,7 +253,8 @@ def main(argv=None):
     parser.add_argument("--archive", type=Path, required=True, help="macOS arm64 IDE ZIP")
     parser.add_argument("--sha256", required=True, help="Separately approved SHA-256 of that ZIP")
     parser.add_argument("--image", required=True, help="Local Docker repository@sha256:digest")
-    parser.add_argument("--output", required=True, type=Path, help="New directory in an existing parent")
+    parser.add_argument("--output", required=True, type=Path, help="New directory in an existing parent. "
+                        "Under build/ide-trials/NAME use qa beside the ZIP to reclaim its verified expanded app.")
     args = parser.parse_args(argv)
     stage = "preflight"
     try:
@@ -282,7 +283,23 @@ def main(argv=None):
                 print("Synthetic session retained for manual review:", folder, file=sys.stderr)
         stage = "write trial records"
         publish(args.output, version, args.sha256, rotation)
-        print(json.dumps(dict(version=version, archiveSha256=args.sha256, deployment_ready=False)))
+        result = dict(version=version, archiveSha256=args.sha256, deployment_ready=False)
+        if args.archive.absolute().parent.parent == ROOT / "build/ide-trials":
+            try:
+                import runpy
+                cleanup = runpy.run_path(str(ROOT / "scripts/maintenance/verified_builds.py"))
+                size = cleanup["after_trial"](ROOT, args.archive, args.output, args.sha256)
+                if size is not None:
+                    result["retired_app_bytes"] = size
+            except Exception as error:
+                # Keep the signed archive and trial results even if the directory
+                # is busy or was changed after validation.
+                result["cleanup_pending"] = type(error).__name__
+                if type(error).__name__ == "ReviewRequired":
+                    result["review_folder"] = str(error)
+                elif type(error) is ValueError:
+                    result["cleanup_reason"] = str(error)
+        print(json.dumps(result))
         return 0
     except Exception as error:
         print(json.dumps({"valid": False, "deployment_ready": False, "stage": stage,

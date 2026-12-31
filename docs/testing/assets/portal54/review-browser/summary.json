@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "offline": true,
+  "chrome": "159.0.8154.113",
+  "release": "R10.49.54",
+  "index_sha256": "fd30b4655ffed4b65ee645ce085adb7213c63f58d40766bab98b26890cfdf293",
+  "page_sha256": "f8d247acab75c74ecacd9029fa2b5d666d597bb0addab67c62b799da19f7adca",
+  "screens": [
+    [
+      1440,
+      940,
+      "light"
+    ],
+    [
+      768,
+      900,
+      "light"
+    ],
+    [
+      320,
+      760,
+      "dark"
+    ],
+    [
+      390,
+      844,
+      "dark"
+    ]
+  ],
+  "profiles": 6,
+  "cases": 43,
+  "topics": [
+    "all",
+    "missing",
+    "version",
+    "source",
+    "extra"
+  ],
+  "bom_files": {
+    "standard-macos-arm64.cdx.json": "new-tab",
+    "standard-ubuntu-amd64.cdx.json": "new-tab",
+    "standard-ubuntu-arm64.cdx.json": "new-tab",
+    "google-macos-arm64.cdx.json": "new-tab",
+    "google-ubuntu-amd64.cdx.json": "new-tab",
+    "google-ubuntu-arm64.cdx.json": "new-tab",
+    "update.cdx.json": "new-tab"
+  },
+  "rejected": [
+    "invalid-json",
+    "duplicate-key",
+    "oversized",
+    "wrong-schema",
+    "wrong-release",
+    "wrong-index",
+    "missing-id",
+    "extra-id",
+    "invalid-state"
+  ],
+  "errors": [],
+  "production_approved": false
+}

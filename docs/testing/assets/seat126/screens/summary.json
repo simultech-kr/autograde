@@ -1,0 +1,26 @@
+{
+  "widths": [
+    1366,
+    1101,
+    1100,
+    901,
+    900,
+    768,
+    375,
+    320
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "states": [
+    "publication_changed",
+    "publication_unknown",
+    "current"
+  ],
+  "offline": true,
+  "synthetic": true,
+  "real_gradebook": true,
+  "real_backup": true,
+  "production_approved": false
+}

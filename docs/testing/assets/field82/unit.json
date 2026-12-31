@@ -1,0 +1,31 @@
+{
+  "batch-smoke": {
+    "modules": [
+      "lab_regression62",
+      "qa_run"
+    ],
+    "passed": true,
+    "production_approved": false,
+    "scratch_removed": true,
+    "temporary_file_bytes": 15618,
+    "tests": 46
+  },
+  "diagnose-unit2": {
+    "modules": [
+      "station_diagnose",
+      "qa_run",
+      "workspace_storage",
+      "verified_builds",
+      "station62_builder",
+      "station62_review",
+      "station62_capacity",
+      "station62_review_page",
+      "institution_station62"
+    ],
+    "passed": true,
+    "production_approved": false,
+    "scratch_removed": true,
+    "temporary_file_bytes": 1703353731,
+    "tests": 236
+  }
+}

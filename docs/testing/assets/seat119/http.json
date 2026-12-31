@@ -1,0 +1,16 @@
+{
+  "modules": [
+    "tests/integration/test_instructor_grading_recovery.py",
+    "tests/integration/test_instructor_session_activity.py",
+    "tests/integration/test_instructor_task_navigation.py",
+    "tests/integration/test_portal_ui_navigation.py",
+    "tests/integration/test_session_touch_counts.py",
+    "tests/unit/test_grading_recovery.py",
+    "tests/unit/test_recovery_progress.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 70156245,
+  "tests": 61
+}

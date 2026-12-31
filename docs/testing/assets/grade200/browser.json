@@ -1,0 +1,68 @@
+{
+  "chrome": "159.0.8154.113",
+  "client_storage_empty": true,
+  "disclosure_widths": [
+    320,
+    390,
+    768,
+    1280
+  ],
+  "external_requests": 0,
+  "layouts": 288,
+  "matched_counts": {
+    "google-ubuntu-amd64": 87,
+    "google-ubuntu-arm64": 87,
+    "standard-ubuntu-amd64": 79,
+    "standard-ubuntu-arm64": 79
+  },
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "profiles": 4,
+  "recoveries": 16,
+  "rejections": 16,
+  "review_widths": [
+    320,
+    375,
+    640,
+    641,
+    768,
+    961,
+    1100,
+    1101,
+    1366,
+    1440
+  ],
+  "screenshot_sha256": "58ddb4b3c2fcbddbb504d5b487b1ee0cae3edfb92caf094d711929c9a7362574",
+  "sha256": {
+    "google-ubuntu-amd64": {
+      "installed": "00b77bbd06459d33b663d8133771ce2ea8dd7702b36b0493b7abef73d45c2dfb",
+      "page": "b8a25864ec1147580ccf040090e863ff65b75f778e8bd850eac602916739676a",
+      "summary": "40e7801d4260fe961cf05b067f6eefd9a708e70b4e2ea81ca0addf220271b330"
+    },
+    "google-ubuntu-arm64": {
+      "installed": "dadae71f64afc514073a165a22dbba26cc9b21c169c8e6194283b9f72830ce3d",
+      "page": "9139e7f0299d0f6aaa5ad7df39da9fbb88dad6af2261bd92871799c6cb0e0b82",
+      "summary": "9f6ea72f1874662d51e732a6454c679b61f5fe800116ba621cb652bcd61b714d"
+    },
+    "standard-ubuntu-amd64": {
+      "installed": "318b6fece24345f82cb3790ab28920536ee610e3d3ea1b5cf436f7c553f62853",
+      "page": "7b18912c16f3be9a85ebb6410cd8bc65dd4fdbc527706c9ba42d11908c3204b1",
+      "summary": "a564b7397891ba8afd87847055834bd302a5304042a58f2af6bb469069672f63"
+    },
+    "standard-ubuntu-arm64": {
+      "installed": "d3274c4fb34494432fd86ef5d5150cc01d4604e6b0deca1b3e453575b98d1022",
+      "page": "420fa8255e3723b66803045e457d955f771f4589e990b190889a4b2ea577b819",
+      "summary": "8311d1e3da2b5a7caae8f383d4f6c305759cc64885de42c1688172a65a4aea87"
+    }
+  },
+  "start_sha256": "0fe55a095d75e4e3f2d70436dd714ba72ebebe5c62a872425aaf7132f8d5177a",
+  "temporary_removed": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "wrong_cpu": 4,
+  "wrong_edition": 4,
+  "wrong_file": 8
+}

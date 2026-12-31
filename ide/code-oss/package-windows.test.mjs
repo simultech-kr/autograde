@@ -226,7 +226,7 @@ test('Windows assembly materializes aliases and bundles only explicit runtime in
   write(source, 'out/main.js', 'main'); write(source, 'node_modules/real/index.js', 'runtime'); write(source, '.env', 'not shipped');
   const node = write(root, 'runtime/node.exe', pe()), nodeLicense = write(root, 'runtime/LICENSE', 'node license');
   write(electron, 'Autograde IDE.exe', pe());
-  for (const name of ['windows-native-bootstrap.mjs', 'seat-reporter.mjs', 'runtime-settings.json', 'windows/INSTALL-NATIVE-WINDOWS.md']) write(launchers, name, '{}');
+  for (const name of ['windows-native-bootstrap.mjs', 'institution-endpoint.mjs', 'seat-reporter.mjs', 'runtime-settings.json', 'windows/INSTALL-NATIVE-WINDOWS.md']) write(launchers, name, '{}');
   const plan = { files: ['out/main.js', 'node_modules/real/index.js'], links: { 'node_modules\\alias': 'real' } };
   assembleWindowsPackage({ source, node, nodeLicense, editorPlan: plan, electronRoot: electron, electronFiles: ['Autograde IDE.exe'], destination, manifest: windowsManifest(metadata), launcherRoot: launchers });
   const alias = path.join(destination, 'editor/app/node_modules/alias');
@@ -261,6 +261,23 @@ function wslFixture(t) {
     }};
   return {root, options, calls};
 }
+
+test('Windows sends the public digest to the WSL compiler and rejects an unpaired launcher', t => {
+  const {options, calls} = wslFixture(t);
+  const profilePin = '1'.repeat(64);
+  assert.throws(() => bundleWindowsWslLauncher({...options, profilePin: '../test'}), /institution pin/);
+  assert.equal(calls.length, 0);
+  assert.throws(() => bundleWindowsWslLauncher({...options, profilePin}), /institution profiles differ/);
+  assert.deepEqual(calls[0].args.slice(-3), ['-InstitutionProfileSha256', profilePin, '-RunChecks']);
+  assert.ok(!fs.existsSync(path.join(options.destination, 'wsl')));
+  const paired = wslFixture(t).options;
+  bundleWindowsWslLauncher({...paired, profilePin, run(...args) {
+    paired.run(...args);
+    const file = path.join(paired.stage, 'wsl-launcher/launcher-version.json');
+    fs.writeFileSync(file, JSON.stringify({...JSON.parse(fs.readFileSync(file)), institutionProfileSha256: profilePin}));
+  }});
+  assert.equal(JSON.parse(fs.readFileSync(path.join(paired.destination, 'wsl/launcher-version.json'))).institutionProfileSha256, profilePin);
+});
 
 test('Windows packages always build and check a matching WSL launcher with only explicit installer inputs', t => {
   const {options, calls} = wslFixture(t);

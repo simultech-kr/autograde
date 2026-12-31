@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Autograde · 수업 포털 화면 검토</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fb;color:#182846;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}
+main{max-width:1450px;margin:auto;padding:clamp(12px,2.3vw,36px)}
+header,nav,footer,.strip,#widths{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+header,.strip,footer{justify-content:space-between;gap:12px}
+h1{font-size:clamp(21px,2.2vw,28px);letter-spacing:-.035em;margin:0}
+h1 span{color:#2255b1;margin-right:.5em}
+small{color:#56667e;font-weight:550}
+nav{border-block:1px solid #ccd6e6;padding:8px 0;margin:14px 0}
+button,a{font:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:8px 12px;color:#224d9b;border-radius:5px}
+button{background:transparent;border:1px solid transparent}
+button:hover{background:#e2ebf8}
+button[aria-pressed=true]{background:#204f9e;color:white}
+button:disabled{color:#58667a;background:#e6ebf3;cursor:default}
+#widths button{border-color:#b6c3d6}
+:focus-visible{outline:3px solid #ad4e08;outline-offset:2px}
+h2{margin:0;font-size:19px}
+p{color:#435671;margin:6px 0 16px}
+figure{margin:0}
+img{display:block;max-width:100%;height:auto;background:white;border:1px solid #bccada;margin:auto}
+footer{margin-top:10px}
+#choice{display:none}
+@media(max-width:900px){
+  nav button{display:none}
+  #choice{display:block;width:100%;min-height:44px;font:inherit;padding:6px 10px;background:white;color:#182846;border:1px solid #9baec7;border-radius:5px}
+  nav,header>div,#widths{width:100%}
+  button{font-size:14px;flex:1 auto;padding:6px 8px}footer{gap:4px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><span>Autograde</span>수업 포털 화면 검토</h1>
+  <small>기관 평가판 R10.49.49 · 모의 수업</small>
+</header>
+<nav id="pages" aria-label="화면 선택">
+  <select id="choice" aria-label="비교할 화면"></select>
+</nav>
+<div class="strip">
+  <h2 id="heading" aria-live="polite">교수자 · 과제 관리</h2>
+  <div id="widths" role="group" aria-label="캡처 너비"></div>
+</div>
+<p id="tip">같은 위치에서 과제 목록과 제출 현황을 비교하세요.</p>
+<figure>
+  <img id="screen" src="assets/portal49/assignments-1366.png" alt="교수자 과제 관리">
+  <footer>
+    <small id="caption">Chrome 화면 캡처 · 실제 학생 정보 없음</small>
+    <a id="original" target="_blank" rel="noopener" href="assets/portal49/assignments-1366.png">원본 크기로 열기 ↗</a>
+    <a href="portal-navigation.html#catalog">이전 화면 비교</a>
+  </footer>
+</figure>
+</main>
+<script>
+const teacher = '상단에서 수업과 포털을 바꿉니다. 교수자 화면을 오가며 수업 메뉴의 위치와 순서가 유지되는지 확인하세요.';
+const student = '상단에 계정과 수강 메뉴가 있습니다. 같은 수업 안에서 실습 과제, 학습 자료, 내 점수 탭의 위치를 비교하세요.';
+const rows = [
+  ['home','교수자','담당 수업',teacher],
+  ['chooser','교수자','수업 선택',teacher],
+  ['course','교수자','수업 개요',teacher],
+  ['assignments','교수자','과제 관리','검색창과 필터, 선택 상자와 과제 제목이 정렬되는지 확인하세요. 모바일에서는 검색 도구를 접어 목록을 먼저 보여 줍니다.'],
+  ['results','교수자','제출 현황',teacher],
+  ['classroom','교수자','실습 교실',teacher],
+  ['student-practice','학생','실습 과제',student],
+  ['student-materials','학생','학습 자료',student],
+  ['student-scores','학생','내 점수',student],
+  ['queued','채점 흐름','채점 대기','이번 제출의 점수는 아직 없습니다. 첫 1분 동안은 접수 상태를 3초 간격으로 확인합니다.'],
+  ['running','채점 흐름','채점 중','같은 접수번호의 채점이 시작되면 첫 1분 이내에는 1초 간격으로 조회합니다.'],
+  ['published','채점 흐름','결과 공개','이번 제출 0점과 이전 최고점 80점이 함께 표시됩니다. 공개 후에는 15초 간격으로 돌아갑니다.'],
+  ['operator','전산 담당자','설치 안내','신규 설치와 기존 수업 갱신, 좌석 접속 점검을 구분합니다. .48 전용 설정 도구는 기존 서버만 검토합니다.']
+];
+const el = id => document.getElementById(id);
+let preferred = innerWidth <= 640 ? '375' : '1366';
+function option(group,value,label,action) {
+  const control = document.createElement('button');
+  control.type='button'; control.textContent=label; control.value=value;
+  control.onclick=action; el(group).append(control);
+  return control;
+}
+for (const [name,role,label] of rows) {
+  option('pages',name,label,()=>{location.hash=name}).setAttribute('aria-label',role+' '+label);
+  el('choice').add(new Option(role+' · '+label,name));
+}
+el('choice').onchange=()=>{location.hash=el('choice').value};
+for (const width of ['1366','375','320']) {
+  option('widths',width,width+'px',()=>{preferred=width;render()});
+}
+function render() {
+  const [key,role,title,tip] = rows.find(row=>row[0]===location.hash.slice(1)) || rows[3];
+  const detail = role==='채점 흐름';
+  const width = detail ? '1366' : preferred;
+  el('choice').value=key;
+  for(const node of el('pages').querySelectorAll('button')) node.setAttribute('aria-pressed',String(key===node.value));
+  for(const node of el('widths').children) {
+    node.disabled=detail && node.value!=='1366';
+    node.setAttribute('aria-pressed',String(node.value===width));
+  }
+  el('heading').textContent=role+' · '+title;
+  el('tip').textContent=tip;
+  el('caption').textContent=detail ? '1366px · 모의 응답으로 확인한 상태 변화 · 채점 소요 시간과 별개' : width+'px · Chrome 화면 캡처 · 모의 수업';
+  const source='assets/portal49/'+key+(detail?'':'-'+width)+'.png';
+  el('screen').alt=role+' '+title+' 화면 '+width+'px';
+  el('screen').src=el('original').href=source;
+}
+window.addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>

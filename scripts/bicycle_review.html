@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-%%CSP%%'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>배포 구성 검토 · Autograde Python</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--page:#f4f7f8;--solid:#fff;--ink:#142943;--sub:#4c6276;--border:#d4dee4;--accent:#00685c;--tint:#e3f3ef;--alert:#8a4308;--cream:#fff2dc;--active:#00574e;--focus:#275bd5}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0e1822;--solid:#182636;--ink:#ebf3ff;--sub:#b2c5d8;--border:#3e5364;--accent:#84dec7;--tint:#173d3b;--alert:#ffd497;--cream:#45331e;--active:#095e56;--focus:#a3b9ff}}
+body{margin:0;color:var(--ink);background:var(--page);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,.bar,footer{max-width:1220px;padding-inline:clamp(16px,4vw,52px);margin:auto}
+header{background:var(--solid);border-bottom:1px solid var(--border)}
+.bar,.between,nav,.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.bar,.between,nav{justify-content:space-between}
+.bar{padding-block:18px}.brand{font-size:20px;letter-spacing:-.5px;display:flex;gap:11px;align-items:center}
+.brand b{display:grid;place-items:center;background:var(--active);color:white;width:33px;height:33px;border-radius:9px}
+.tag{font-size:14px;font-weight:700;display:inline-block;border-radius:6px;padding:5px 9px;line-height:1.4;color:var(--sub);background:var(--page)}
+.attn{color:var(--alert);background:var(--cream)}
+section{margin-block:32px}
+h1,h2,p,dl,dd{margin:0}h1,h2{line-height:1.28;letter-spacing:-.04em}h1{font-size:clamp(28px,4vw,39px);margin:6px 0 12px}h2{font-size:22px}
+.kicker{font-size:14px;color:var(--accent);font-weight:650}
+p,small,dt,footer{color:var(--sub)}
+p{max-width:52em}small{display:block;font-size:14px}
+input,select,button,.action{font:inherit;min-height:44px;border:1px solid var(--border);background:var(--solid);color:var(--ink);border-radius:8px;padding:9px 14px;max-width:100%}
+button,.action{font-weight:620;cursor:pointer;line-height:1.4}
+a{color:var(--accent);text-underline-offset:4px}
+.action{display:inline-flex;align-items:center;text-decoration:none}
+button.primary{background:var(--active);color:white;border-color:transparent}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}button:disabled{opacity:.55;cursor:default}
+button:not(:disabled):hover,.action:hover{border-color:var(--accent)}
+.fields{margin:20px 0 16px;display:grid;grid-template-columns:minmax(250px,.9fr) minmax(225px,1.35fr) auto;align-items:end;gap:14px}
+label,select,input{display:block;width:100%}label{font-size:14px;font-weight:630}select,input{font-weight:400;margin-top:5px;font-size:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tiles button{text-align:left;padding:14px 19px;color:var(--sub);font-size:15px}
+.tiles b{display:block;font-size:30px;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:4px}
+.tiles [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--tint)}
+.tiles [aria-pressed=true] b{color:var(--accent)}
+.help{margin-top:10px;font-size:14px}
+#missing{margin-top:18px;border-left:3px solid var(--alert);background:var(--solid);border-radius:5px;padding:15px 18px}
+#missing p{margin:6px 0 10px;font-size:15px}
+#groups{gap:8px}#groups button{font-size:14px;min-height:40px}
+#groups [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--tint)}
+#catalog{scroll-margin:18px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin:16px 0;background:var(--solid);border:1px solid var(--border)}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--border)}
+th{font-size:14px;color:var(--sub);background:var(--page)}th:nth-child(1){width:34%}th:nth-child(2){width:19%}th:nth-child(3){width:21%}th:nth-child(4){width:26%}
+td{font-size:15px}td button{font-size:16px;text-align:left;padding:4px 0;border:0;color:var(--accent);background:none;min-height:42px}
+td button:hover{text-decoration:underline;text-underline-offset:4px}
+td .tag{margin:3px 4px 3px 0}nav span{font-variant-numeric:tabular-nums}
+#empty{padding:28px 0}#empty p{margin-bottom:12px}
+details{border-top:1px solid var(--border);padding:15px 0}summary{font-weight:670;cursor:pointer;padding-block:9px}
+details p{margin-block:10px}
+[hidden]{display:none!important}
+code{font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+dialog{width:min(620px,94vw);max-height:88dvh;border:1px solid var(--border);background:var(--solid);color:var(--ink);padding:0;border-radius:14px}
+dialog::backdrop{background:#08162480}
+.top{background:var(--solid);padding:15px 22px;position:sticky;top:0;border-bottom:1px solid var(--border)}
+.inner{padding:22px}dt{font-size:14px;margin-top:17px}dd{margin-top:3px}
+#notices a{display:block;padding-block:10px}
+footer{font-size:14px;padding-bottom:36px}
+@media(max-width:760px){
+section{margin-block:24px}.fields{grid-template-columns:1fr auto;gap:12px 6px}.fields label:first-child{grid-column:1/-1}
+.tiles{grid-template-columns:1fr 1fr;gap:8px}.tiles button{padding:10px 13px;font-size:14px}.tiles b{font-size:24px}
+table,tbody{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+tr{display:grid;grid-template-columns:1fr 1fr;padding:12px 16px;border-bottom:1px solid var(--border);gap:8px 12px}
+td{display:block;padding:0;border:0}td:nth-child(1),td:nth-child(4){grid-column:1/-1}td:nth-child(1) small{display:inline-block;margin-left:8px}
+td:nth-child(2)::before,td:nth-child(3)::before{content:attr(data-label);display:block;color:var(--sub);font-size:13px}
+.tools{gap:8px}.tools .action{font-size:14px;padding:10px}nav button{padding-inline:12px}
+}
+</style></head>
+<body>
+<header><div class="bar"><strong class="brand"><b aria-hidden="true">A</b>Autograde Python</strong><span class="tag attn">내부 검토용 · 판매 승인 전</span></div></header>
+<main>
+<noscript>목록을 검색하려면 JavaScript가 필요합니다. 압축을 푼 폴더의 components.csv에서도 전체 목록을 확인할 수 있습니다.</noscript>
+<section aria-labelledby="title">
+<div class="kicker">기관 평가판 %%SERVER%% &nbsp; / &nbsp; Mac 시연 앱 %%MAC%%</div>
+<h1 id="title">배포 구성 검토</h1>
+<p>사용할 설치 환경을 고르세요. 구성품 이름을 누르면 해당 파일의 출처, 검토 사유와 고지 원문을 확인할 수 있습니다.</p>
+<div class="fields">
+<label>검토할 환경<select id="target"><option value="">전체 배포본</option></select></label>
+<label>구성품 검색<input id="query" type="search" maxlength="140" placeholder="이름, 버전, 파일 경로, 검토 사유" autocomplete="off"></label>
+<button id="clear">초기화</button>
+</div>
+<div role="group" aria-label="확인할 항목 선택" class="tiles">
+<button data-filter="all" aria-pressed="true">전체 항목<b>–</b></button>
+<button data-filter="notice" aria-pressed="false">고지 원문 없음<b>–</b></button>
+<button data-filter="version" aria-pressed="false">버전 미확인<b>–</b></button>
+<button data-filter="review" aria-pressed="false">추가 검토<b>–</b></button>
+</div>
+<p class="help">위 항목은 서로 겹칠 수 있습니다. 같은 구성품이라도 배포 위치나 버전이 다르면 각각 표시합니다.</p>
+<div id="missing" hidden>
+<strong id="pending"></strong>
+<p>같은 이름을 묶었습니다. 외부 구성품은 표기와 실제 원문을 대조하고, 자체 서버는 기관에 제공할 수 있는 범위를 확인하세요.</p>
+<div id="groups" class="tools" role="group" aria-label="원문이 없는 구성품별로 보기"></div>
+<p><a href="follow-up.csv" download>전체 배포본 검토 목록 받기 · 담당자와 처리 결과 기록용 CSV</a></p>
+</div>
+</section>
+<section id="catalog" aria-labelledby="resultTitle">
+<div class="between"><div><h2 id="resultTitle" tabindex="-1">구성품 목록</h2><small id="status" role="status"></small></div>
+<button id="download" class="primary">현재 목록 CSV 저장</button></div>
+<table aria-label="배포 구성품"><thead><tr><th>구성품</th><th>버전</th><th>적용 환경</th><th>근거 확인</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="empty" hidden><p>일치하는 항목이 없습니다. 다른 이름으로 검색하거나 필터를 초기화하세요.</p><button id="again">전체 목록 보기</button></div>
+<nav aria-label="구성품 목록 페이지"><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></nav>
+</section>
+<details id="lab"><summary>학생에게 전달할 Python 실습 ZIP 구분</summary>
+<p>학생에게는 과제 페이지에서 생성한 실습 ZIP을 전달하세요. 설치용 템플릿에는 고지 9개가 있고, 서버가 5개를 더해 학생용 14개를 구성합니다. Mac 시연 앱의 학생용 ZIP에서도 같은 14개를 확인했습니다.</p>
+<a class="action" href="lab-notices.txt" target="_blank" rel="noopener noreferrer">실습 고지 14개와 출처 보기 · 새 창</a>
+</details>
+<details id="proof"><summary>원본 파일 대조 및 검토 범위</summary>
+<p id="totals"></p><dl id="archives"></dl>
+<p>서버 설치 기준에는 설치 시 준비하는 의존성도 포함됩니다. 실제 기관에서 실행 중인 서버는 점검하지 않았습니다. 고지 파일이 연결돼 있어도 적용 조건과 재배포 범위는 따로 검토해야 합니다.</p>
+<div class="tools"><a class="action" href="components.csv" download>전체 목록 CSV</a><a class="action" href="software.cdx.json" download>CycloneDX 1.6</a><a class="action" href="README.md" download>검토 절차</a></div>
+</details></main>
+<footer>오프라인 자료 · 선택과 검색은 현재 창에서만 유지됩니다. 검토 결과는 외부로 전송되지 않습니다.</footer>
+<dialog id="detail" aria-labelledby="component"><div class="top between"><span id="ref" class="kicker"></span><button id="close" autofocus>닫기</button></div>
+<div class="inner"><h2 id="component"></h2><p id="note"></p><dl id="metadata"></dl><div id="notices"></div></div></dialog>
+<script>%%APP%%</script>
+</body></html>

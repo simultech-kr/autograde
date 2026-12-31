@@ -14,6 +14,7 @@ from autograde.operations import OperationsService
 from autograde.operations_readiness import ClassroomReadiness
 from autograde.platform_state import PlatformStateStore
 from autograde.settings import AppPaths
+from autograde.submission_guard import GUARD_PATH, parse_submission, probe_result
 
 
 OK = {'state': 'ok', 'code': 'ok', 'http_status': 200}
@@ -91,6 +92,128 @@ def finish(service, report):
     pytest.fail('bounded readiness job did not finish')
 
 
+@pytest.fixture
+def measured(healthy):
+    return {**healthy, 'schema': 'autograde-operations-v1', 'alerts': [], 'database': 'readable',
+            'storage': {'free_bytes': 1024**3, 'total_bytes': 10 * 1024**3},
+            'grading': {'queued': 1, 'oldest_wait_seconds': 300, 'running': 0}}
+
+
+@pytest.mark.parametrize('change,level,message', [
+    ({'database': 'unavailable'}, 'error', '제출 기록 DB'),
+    ({'storage': None}, 'warning', '남은 저장 공간'),
+    ({'storage': {'total_bytes': 0, 'free_bytes': 0}}, 'warning', '남은 저장 공간'),
+    ({'storage': {'total_bytes': 10**12, 'free_bytes': True}}, 'warning', '남은 저장 공간'),
+    ({'storage': {'total_bytes': 10**12, 'free_bytes': 2**100}}, 'warning', '남은 저장 공간'),
+    ({'storage': {'total_bytes': 2 * 1024**3, 'free_bytes': 1024**3 - 1}}, 'error', '저장 공간이 부족'),
+    ({'storage': {'total_bytes': 20 * 1024**3, 'free_bytes': 2 * 1024**3 - 1}}, 'error', '저장 공간이 부족'),
+    ({'grading': {'queued': 1, 'oldest_wait_seconds': 301}}, 'warning', '5분 넘게'),
+    ({'grading': {'queued': 1, 'oldest_wait_seconds': None}}, 'warning', '채점 대기 상태'),
+    ({'grading': {'queued': False, 'oldest_wait_seconds': 0}}, 'warning', '채점 대기 상태'),
+    ({'grading': {'queued': 1, 'oldest_wait_seconds': 'private-value'}}, 'warning', '채점 대기 상태'),
+    ({'alerts': ['database_unavailable']}, 'error', '제출 기록 DB'),
+    ({'alerts': ['storage_low']}, 'error', '저장 공간이 부족'),
+    ({'alerts': ['storage_unknown']}, 'warning', '남은 저장 공간'),
+    ({'alerts': ['queue_wait_high']}, 'warning', '5분 넘게'),
+])
+def test_acceptance_risk_overrides_healthy_workers_during_cached_network_check(clock, measured, change, level, message):
+    calls = []
+    service = readiness(clock, lambda *args, **kwargs: calls.append(args) or OK)
+    assert service.start()
+    initial = finish(service, measured)
+    assert initial['state'] == 'ready'  # Exactly 1 GiB, 10% and 300 seconds.
+    bad = service.snapshot({**measured, **change})
+    assert bad['state'] == 'attention' and tuple(cards(bad)) == tuple(cards(initial))
+    worker = cards(bad)['workers']
+    assert worker['state'] == level and message in worker['summary']
+    assert worker['actions'] and 'private-value' not in json.dumps(bad)
+    if change.get('storage') and change['storage']['total_bytes'] == 20 * 1024**3:
+        assert '9.9%' in ' '.join(worker['details'])
+    recovered = service.snapshot({**measured, 'alerts': ['grading_failures', 'seat_reporting_attention']})
+    assert recovered['state'] == 'ready' and len(calls) == 7
+
+
+@pytest.mark.parametrize('field', ['database', 'storage', 'grading'])
+def test_missing_operational_observations_block_ready(clock, measured, field):
+    service = readiness(clock)
+    measured.pop(field)
+    assert service.start()
+    result = finish(service, measured)
+    assert result['state'] == 'attention'
+    assert cards(result)['workers']['state'] in {'warning', 'error'}
+
+
+@pytest.mark.parametrize('changes', [
+    {'running': 1}, {'running': 1, 'oldest_running_seconds': 301},
+    {'running': 2, 'oldest_running_seconds': 18, 'running_time_unavailable': 1},
+    {'running': 1, 'oldest_running_seconds': 'private-value'},
+    {'running': 1, 'oldest_running_seconds': True},
+    {'running': 1, 'oldest_running_seconds': -1},
+    {'running': 1, 'oldest_running_seconds': 2**63},
+    {'running': 1, 'oldest_running_seconds': 12, 'running_time_unavailable': False},
+    {'running': 0, 'oldest_running_seconds': 30},
+    {'running': 'private-value'}, {'running': False}, {'running': -1},
+    {'wait_time_unavailable': 1}, {'wait_time_unavailable': 'private-value'},
+])
+def test_unobserved_and_long_running_jobs_cannot_appear_ready(clock, measured, changes):
+    service = readiness(clock)
+    assert service.start()
+    assert finish(service, measured)['state'] == 'ready'
+    measured['grading'].update(changes)
+    result = service.snapshot(measured)
+    worker = cards(result)['workers']
+    assert result['state'] == 'attention' and worker['state'] == 'warning'
+    assert worker['actions'] and 'private-value' not in json.dumps(result)
+
+
+@pytest.mark.parametrize('alert', ['grading_running_long', 'grading_time_unknown'])
+def test_running_alerts_survive_normal_counts_and_clear_after_recovery(clock, measured, alert):
+    service = readiness(clock)
+    measured['grading'].update(running=1, oldest_running_seconds=300)
+    assert service.start()
+    assert finish(service, measured)['state'] == 'ready'
+    worker = cards(service.snapshot({**measured, 'alerts': [alert]}))['workers']
+    assert worker['state'] == 'warning' and worker['actions']
+    assert service.snapshot(measured)['state'] == 'ready'
+
+
+def test_storage_and_queue_problems_do_not_hide_a_failed_engine(clock, measured, monkeypatch):
+    service = readiness(clock, grading_runtime='docker')
+    failure = dict(code='unavailable', summary='엔진 확인 실패', action='엔진 확인 필요')
+    monkeypatch.setattr('autograde.operations_readiness.check_grading_engine', lambda _: failure)
+    measured.update(database='unavailable', storage=None, grading=None,
+                    alerts=['database_unavailable', 'queue_wait_high', 'storage_unknown', 'private-value'])
+    assert service.start()
+    result = finish(service, measured)
+    worker = cards(result)['workers']
+    assert result['state'] == 'attention' and worker['state'] == 'error'
+    assert worker['summary'] == failure['summary'] and failure['action'] in worker['actions']
+    assert all(s in ' '.join(worker['details']) for s in ('제출 기록 DB', '저장 공간', '5분 넘게'))
+    assert 'private-value' not in json.dumps(worker)
+
+
+def test_readiness_consumes_real_db_and_disk_observations(tmp_path, clock, healthy, monkeypatch):
+    paths = AppPaths(tmp_path / 'data').ensure()
+    PlatformStateStore(paths.database)
+    service = readiness(clock)
+    operations = OperationsService(paths, workers=[SimpleNamespace(healthy=True)], cache_seconds=0, readiness=service)
+    monkeypatch.setattr('autograde.operations.shutil.disk_usage',
+                        lambda _: SimpleNamespace(total=10 * 1024**3, free=2 * 1024**3))
+    assert service.start()
+    live = operations.snapshot()
+    assert finish(service, {**live, 'backup': healthy['backup']})['state'] == 'ready'
+    paths.database.rename(tmp_path / 'stopped.sqlite3')
+    monkeypatch.setattr('autograde.operations.shutil.disk_usage',
+                        lambda _: SimpleNamespace(total=10 * 1024**3, free=512))
+    failed = operations.snapshot()
+    assert {'database_unavailable', 'storage_low'} <= set(failed['alerts'])
+    assert failed['readiness']['state'] == 'attention'
+    worker = cards(failed['readiness'])['workers']
+    assert worker['state'] == 'error' and '제출 기록 DB' in worker['summary']
+    assert '저장 공간이 부족' in ' '.join(worker['details'])
+    assert 'stopped.sqlite3' not in json.dumps(failed['readiness'])
+
+
 @pytest.mark.parametrize(('seconds', 'expected'), [
     (14 * 86400 + 1, 'ok'), (14 * 86400, 'warning'), (1, 'warning'), (0, 'error'), (-1, 'error'),
 ])
@@ -129,7 +252,7 @@ def test_checked_certificate_can_expire_while_observation_is_cached(clock, healt
     clock.advance(6)
     card = cards(service.snapshot(healthy))['external']
     assert card['state'] == 'error' and '만료' in card['summary']
-    assert len(calls) == 5
+    assert len(calls) == 7
 
 
 def test_initial_views_do_not_start_a_probe(clock, healthy):
@@ -203,6 +326,54 @@ def test_python_check_is_opt_in_and_an_image_check_cannot_clear_a_failed_run(clo
     assert not service.snapshot(healthy)['python_available']
     with pytest.raises(ValueError):
         service.start(with_python=True)
+
+
+@pytest.mark.parametrize('previous_failure', [False, True])
+def test_python_check_skips_busy_slots_without_changing_previous_result(clock, healthy, monkeypatch, previous_failure):
+    from autograde.grading_slots import GradingSlots
+
+    slots = GradingSlots(1)
+    pin = 'private.example/fixed-stdio@sha256:' + 'a' * 64
+    worker = SimpleNamespace(healthy=True, grading_runtime='docker', runner_image=pin,
+                             python_enabled=True, grading_slots=slots)
+    service = readiness(clock, grading_runtime='docker')
+    service.register_validation_worker(worker, runner_image=pin)
+    normal = dict(code='ok', summary='이미지 확인', action='')
+    monkeypatch.setattr('autograde.operations_readiness.check_grading_engine', lambda _: normal)
+    monkeypatch.setattr('autograde.operations_readiness.check_instructor_image', lambda *_: normal)
+    runs = []
+
+    def exercise(runtime, image):
+        runs.append(slots.snapshot())
+        if previous_failure and len(runs) == 1:
+            return dict(code='python_score_mismatch', summary='결과 불일치', action='예제 확인')
+        return dict(code='ok', summary='채점 성공', elapsed_ms=1000)
+
+    monkeypatch.setattr('autograde.operations_readiness.exercise_python', exercise)
+    if previous_failure:
+        assert service.start(with_python=True)
+        assert cards(finish(service, healthy))['validation']['state'] == 'error'
+        clock.advance(31)
+    with slots.acquire() as admitted:
+        assert admitted
+        assert service.start(with_python=True)
+        result = finish(service, healthy)
+        card = cards(result)['validation']
+        assert card['state'] == 'warning' and '진행 중' in card['summary']
+        assert '다시 시도' in card['actions'][0] and pin not in str(result)
+        assert cards(result)['workers']['state'] == 'ok'
+        assert len(runs) == int(previous_failure)
+        assert slots.snapshot() == dict(limit=1, in_use=1, waiting=0)
+
+    # Image-only checks must retain a real failure, but a busy slot does not create one.
+    clock.advance(31)
+    assert service.start()
+    assert cards(finish(service, healthy))['validation']['state'] == ('warning' if previous_failure else 'ok')
+    clock.advance(31)
+    assert service.start(with_python=True)
+    assert finish(service, healthy)['state'] == 'ready'
+    assert runs == [dict(limit=1, in_use=1, waiting=0)] * (1 + int(previous_failure))
+    assert slots.snapshot() == dict(limit=1, in_use=0, waiting=0)
 
 
 @pytest.mark.parametrize('runtime', ['docker', 'podman', 'pilot-local'])
@@ -345,6 +516,8 @@ def test_concurrent_starts_are_single_flight_and_live_state_is_still_visible(clo
         ('https://web.example:20010/readyz', 'ready', 3.0),
         ('https://api.example:20000/readyz', 'ready', 3.0),
         ('https://api.example:20000/v1/healthz', 'ide_api', 3.0),
+        ('https://api.example:20000' + GUARD_PATH, 'submission_initial', 3.0),
+        ('https://api.example:20000' + GUARD_PATH, 'submission_guard', 3.0),
     ]
 
 
@@ -375,12 +548,12 @@ def test_cooldown_freshness_expiry_and_manual_refresh_use_deterministic_clock(cl
     stale = service.snapshot(healthy)
     assert stale['state'] == 'stale' and stale['stale']
     assert stale['fresh_for_seconds'] == stale['retry_after_seconds'] == 0
-    assert len(calls) == 10  # Reading expired results does not perform outbound work.
+    assert len(calls) == 14  # Reading expired results does not perform outbound work.
     assert service.start()
     refreshed = finish(service, healthy)
     assert refreshed['state'] == 'ready' and not refreshed['stale']
     assert refreshed['fresh_for_seconds'] == 300
-    assert len(calls) == 15
+    assert len(calls) == 21
 
 
 @pytest.mark.parametrize('local_failure', [False, True])
@@ -403,6 +576,11 @@ def test_local_and_public_next_failures_provide_distinct_recovery_steps(clock, h
     assert any('Nginx' in action for action in by_id['external']['actions'])
     assert any('먼저 Next.js' in action for action in by_id['external']['actions']) is local_failure
     assert any('npm start' in action for action in by_id['next']['actions']) is local_failure
+    if local_failure:
+        steps = by_id['next']['actions']
+        assert any('기관 설치판' in step and '직접 다시 설치' in step and '복원' in step for step in steps)
+        assert any('Git' in step and '--check' in step and '--build' in step for step in steps)
+        assert all('npm ci' not in step and 'npm run build' not in step for step in steps)
 
 
 @pytest.mark.parametrize('response', [
@@ -439,7 +617,7 @@ def test_probe_exceptions_and_extra_fields_are_sanitized_and_other_checks_contin
     service = readiness(clock, probe)
     assert service.start()
     result = finish(service, healthy)
-    assert len(calls) == 5
+    assert len(calls) == 7
     assert cards(result)['next']['state'] == 'ok'
     assert cards(result)['external']['state'] == 'error'
     encoded = json.dumps(result)
@@ -462,6 +640,35 @@ def test_absent_failed_and_invalid_workers_are_not_healthy(clock, healthy, worke
     assert cards(service.snapshot(healthy))['workers']['state'] == state
     assert service.start()
     assert finish(service, healthy)['state'] == 'attention'
+
+
+@pytest.mark.parametrize("delta", [
+    None, "private-student", {}, dict(status="unknown", receipts=None, results=None, published=None),
+    dict(status="same", receipts=1, results=0, published=0),
+    dict(status="changed", receipts=0, results=0, published=0),
+    dict(status="changed", receipts=False, results=1, published=0),
+    dict(status="changed", receipts=0, results=0, published="private-student"),
+    dict(status="changed", receipts=0, results=-1, published=0),
+    dict(status="changed", receipts=2**63, results=0, published=0),
+])
+def test_unknown_backup_changes_do_not_claim_zero_or_echo_private_data(clock, healthy, delta):
+    healthy["backup"].update(coverage="current", submission_delta=delta)
+    card = cards(readiness(clock).snapshot(healthy))["backup"]
+    assert card["state"] == "ok"  # the existing freshness check is separate
+    assert "비교할 수 없습니다" in card["summary"]
+    assert "접수 0건" not in str(card) and "private-student" not in str(card)
+
+
+def test_post_backup_publication_is_shown_separately_from_new_receipts(clock, healthy):
+    healthy["backup"].update(coverage="current", submission_delta=dict(
+        status="changed", receipts=0, results=0, published=1, private="hidden-path"))
+    service = readiness(clock)
+    card = cards(service.snapshot(healthy))["backup"]
+    assert "접수 0건 · 채점 0건 · 공개 1건" in card["summary"]
+    assert "hidden-path" not in str(card) and card["state"] == "ok"
+    healthy["backup"].update(coverage="closure_changed")
+    closed = cards(service.snapshot(healthy))["backup"]
+    assert closed["state"] == "error" and "공개 1건" not in str(closed)
 
 
 @pytest.mark.parametrize(('backup', 'state'), [
@@ -519,7 +726,7 @@ def test_report_inputs_cannot_override_targets_and_snapshot_mutations_do_not_per
     repeated = service.snapshot(healthy)
     assert 'injected display text' not in json.dumps(repeated)
     assert cards(repeated)['next']['state'] == 'error'
-    assert len(calls) == 5
+    assert len(calls) == 7
 
 
 def test_operations_views_diagnostics_and_cache_expiry_never_trigger_network(tmp_path, clock):
@@ -539,7 +746,7 @@ def test_operations_views_diagnostics_and_cache_expiry_never_trigger_network(tmp
     assert calls == []
     assert operations.check_readiness()
     finish(service, operations.snapshot())
-    assert len(calls) == 5
+    assert len(calls) == 7
     clock.advance(301)
     for _ in range(3):
         assert operations.snapshot(force=True)['readiness']['state'] == 'stale'
@@ -548,7 +755,7 @@ def test_operations_views_diagnostics_and_cache_expiry_never_trigger_network(tmp
         encoded = json.dumps(diagnostics)
         assert 'private-response' not in encoded
         assert 'web.example' not in encoded and 'api.example' not in encoded
-    assert len(calls) == 5
+    assert len(calls) == 7
 
 
 @contextmanager
@@ -556,12 +763,24 @@ def health_server():
     requests = []
 
     class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            requests.append(self.path)
+            assert self.path == GUARD_PATH and self.headers.get_all('Content-Length') == ['0']
+            assert self.headers.get_all('Content-Type') == ['application/gzip']
+            assert not any(k in self.headers for k in ('Cookie', 'Authorization', 'Proxy-Authorization'))
+            key, baseline = parse_submission(self.headers, probe=True)
+            assert (baseline == 'none') == (requests.count(GUARD_PATH) == 1)
+            self.respond(probe_result(key, baseline))
+
         def do_GET(self):
             requests.append(self.path)
             payload = ({'ok': True, 'service': 'autograde-instructor-web', 'contract_version': '1'}
                        if self.path == '/app/healthz' else {'status': 'ready'})
             if self.path == '/v1/healthz':
                 payload = {'status': 'ok', 'service': 'autograde-ide-api', 'contract_version': '1'}
+            self.respond(payload)
+
+        def respond(self, payload):
             body = json.dumps(payload).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
@@ -597,4 +816,29 @@ def test_real_loopback_next_web_and_api_services_are_checked(clock, healthy):
         assert result['state'] == 'ready'
         assert all(card['state'] == 'ok' for card in result['checks'])
         assert web_requests == ['/app/healthz', '/app/healthz', '/readyz']
-        assert api_requests == ['/readyz', '/v1/healthz']
+        assert api_requests == ['/readyz', '/v1/healthz', GUARD_PATH, GUARD_PATH]
+        assert '헤더 전달' in cards(result)['external']['summary']
+
+
+def test_explicit_export_check_preserves_cached_result_until_rechecked(clock, healthy, tmp_path):
+    root = tmp_path.resolve() / 'data' / 'cache' / 'restricted'
+    root.parent.mkdir(parents=True)
+    root.touch()
+    service = readiness(clock, export_cache=root)
+    initial = service.snapshot(healthy)
+    assert cards(initial)['exports']['state'] == 'unknown'
+    assert service.start()
+    report = finish(service, healthy)
+    assert report['state'] == 'attention'
+    notice = cards(report)['exports']
+    assert notice['state'] == 'error' and notice['actions']
+    assert str(tmp_path) not in str(report)
+    root.unlink()
+    assert not service.start()
+    assert cards(service.snapshot(healthy))['exports'] == notice
+    clock.advance(31)
+    assert service.start()
+    recovered = finish(service, healthy)
+    assert recovered['state'] == 'ready'
+    assert cards(recovered)['exports']['state'] == 'ok'
+    assert not root.exists()

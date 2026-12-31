@@ -1,0 +1,50 @@
+{
+  "removed": [
+    {
+      "release": "R10.15",
+      "source": "build/python-class-demo/mac-class-r1015/delivery/Autograde-Class-Mac-arm64.zip",
+      "sha256": "1eff75250b9eca21cb2caeed8ffcb830bb1a09e65cc59bf7d601b7f46cf536fe",
+      "copy": "build/python-class-demo/mac-class-r1015/시연/Autograde Class.app",
+      "qa_sha256": "29a8e708294775d4c5130d20729bfb84dbad71f7a65e341132d9f36990951594",
+      "status": "removed",
+      "bytes": 720283619,
+      "entries": 22
+    },
+    {
+      "release": "R10.16",
+      "source": "build/python-class-demo/mac-class-r1016/delivery/Autograde-Class-Mac-arm64.zip",
+      "sha256": "dbccb53cc5a21bacb2f80dad5a10b37506df547bddb40d3253392883bbc6c022",
+      "copy": "build/python-class-demo/mac-class-r1016/시연/Autograde Class.app",
+      "qa_sha256": "19922ce64be353a8b07569c01bb9f81703df90a8c3ac75eb61e3776acd5f90d2",
+      "status": "removed",
+      "bytes": 720384357,
+      "entries": 23
+    },
+    {
+      "release": "R10.17",
+      "source": "build/python-class-demo/python-semester-r1017/delivery/mac/Autograde-Class-Mac-arm64.zip",
+      "sha256": "56b48a303c054a0001f489184575f30ca0eb72f6bde917aac26115635481416f",
+      "copy": "build/python-class-demo/python-semester-r1017/시연/Autograde Class.app",
+      "qa_sha256": "6b8b0e973e8ffd36631244794ac84bbec91ee1b4077ad14a71c35fe32463657a",
+      "status": "removed",
+      "bytes": 720436769,
+      "entries": 23
+    },
+    {
+      "release": "R10.18",
+      "source": "build/python-class-demo/python-semester-r1018/delivery/mac/Autograde-Class-Mac-arm64.zip",
+      "sha256": "6e4838fe6d4fe3f1fd127fe5ce88712aaf46cb3acc77002d8529f2df6ba7d4c2",
+      "copy": "build/python-class-demo/python-semester-r1018/시연/Autograde Class.app",
+      "qa_sha256": "b4558f1cdb9500debafc3428142e19d044ee2e53cabd192f7e44e01300c2852b",
+      "status": "removed",
+      "bytes": 761717226,
+      "entries": 43
+    }
+  ],
+  "logical_bytes": 2922821971,
+  "free_before": 395000541184,
+  "free_after": 397927628800,
+  "free_delta": 2927087616,
+  "originals_checked": true,
+  "restored_and_matched": true
+}

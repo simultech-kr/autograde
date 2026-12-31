@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src '@@STYLE@@'; script-src '@@SCRIPT@@'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 서버 갱신 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f8;--paper:#fff;--ink:#182e44;--muted:#496279;--line:#c5d3db;--primary:#00655f;--tint:#e0f2ec;--alert:#91450a}
+@media(prefers-color-scheme:dark){:root{--bg:#101d29;--paper:#192c3b;--ink:#f1f6fb;--muted:#c4d3df;--line:#3c5467;--primary:#85eed5;--tint:#133c37;--alert:#ffd393}}
+*{box-sizing:border-box;min-width:0}body{background:var(--bg);color:var(--ink);margin:0;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main,footer{width:min(1080px,100% - 40px);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:14px 0;border-bottom:1px solid var(--line)}header strong{color:var(--primary);font-size:20px}header small,footer,.row span{color:var(--muted);font-size:.91rem}
+a{color:var(--primary);text-underline-offset:.25em}button,header a,footer a{cursor:pointer;text-decoration:none;font:inherit;font-size:.94rem;font-weight:650;min-height:42px;padding:8px 15px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--primary)}
+button:hover,a:hover,nav a[aria-current]{background:var(--tint)}:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+main{display:grid;grid-template-columns:210px minmax(0,1fr);gap:34px;padding-top:32px}
+nav{position:sticky;top:24px;align-self:start}nav a{display:block;padding:10px;border-radius:7px;text-decoration:none;margin:4px 0}nav b{display:block;font-size:.9rem;padding:7px 10px;color:var(--muted)}
+h1{margin:0;font-size:clamp(1.65rem,4vw,2.18rem);line-height:1.25;letter-spacing:-.03em}h2{margin:0;font-size:1.28rem}h2 span{color:var(--primary);padding-right:.7em}
+p{margin:12px 0}ul,ol{padding-left:24px}li+li{margin-top:7px}strong{color:var(--alert)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(15px,3vw,26px);margin:25px 0;scroll-margin-top:12px}
+table{border-spacing:0;width:100%;margin:20px 0;background:var(--paper);border:1px solid var(--line);border-radius:9px;table-layout:fixed}
+td,th{font-size:.95rem;text-align:left;padding:10px 13px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:var(--tint)}td:first-child,th:first-child{width:34%}tr:last-child td{border-bottom:0}
+code{font: .93em/1.6 ui-monospace,Menlo,monospace}pre{color:var(--ink);margin:16px 0 8px;padding:14px;border:1px solid var(--line);border-radius:7px;background:var(--bg);white-space:pre-wrap;word-break:break-all;font-size:.93rem;line-height:1.65}
+.row span{flex:1;min-width:125px}footer{padding:3px 0 40px}
+@media(max-width:760px){main{display:block;padding-top:10px}nav{position:static;display:grid;grid-template-columns:1fr 1fr;margin-bottom:22px;gap:4px}nav b{display:none}nav a{background:var(--paper);margin:0;padding:8px;font-size:.91rem}header small{display:none}main,header,footer{width:calc(100% - 26px)}td,th{padding:8px}td:first-child,th:first-child{width:40%}}
+@media(max-width:540px){table,tbody,tr,td,td:first-child{display:block;width:100%}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}td:first-child{background:var(--tint);font-weight:630;border-bottom:0}td,td:first-child{padding:10px 12px}}
+@media print{header,footer,nav,.row{display:none}main{display:block;width:100%}section{border:none;padding:0}pre,tr,h2{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<header id="top"><strong>Autograde</strong><small>전산 담당자용 · 기관 내부 평가</small><a href="CHECK.html">설치 파일 대조 →</a></header>
+<main>
+<nav aria-label="갱신 순서"><b>갱신 순서</b>
+<a href="#step1">01　계획 확인</a>
+<a href="#step2">02　중지와 백업</a>
+<a href="#step3">03　전환과 복구</a>
+<a href="#step4">04　기동과 대조</a>@@EXTRA_NAV@@
+</nav>
+<article>@@STEPS@@</article>
+</main>
+<footer class="row"><a href="#top">맨 위로 ↑</a><span>명령 복사는 서버를 변경하지 않습니다.</span><a href="CHECK.html">설치 파일 대조 →</a></footer>
+<script>
+const sections=[...document.querySelectorAll('section')];
+function highlight(){
+  const current=sections.filter(s=>s.getBoundingClientRect().top<innerHeight*.35).pop();
+  for(const link of document.querySelectorAll('nav a')){
+    if(current && link.hash==='#'+current.id)link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+}
+highlight();addEventListener('scroll',highlight,{passive:true});
+const labels=['파일 대조','계획 확인','서버 중지','백업 생성','프로그램 전환','전환 확인','중단 시 복구','기동 및 점검','복원 예행연습'@@INSTALL_LABEL@@];
+document.querySelectorAll('pre').forEach((box,i)=>{
+  const row=document.createElement('div'),out=document.createElement('span'),button=document.createElement('button');
+  row.className='row';out.setAttribute('role','status');
+  button.type='button';button.textContent=labels[i]+' 명령 복사';
+  button.addEventListener('click',async()=>{
+    try{
+      await navigator.clipboard.writeText(box.textContent);
+      out.textContent='복사했습니다. 실행할 서버와 경로를 확인하세요.';
+    }catch{
+      const r=document.createRange();r.selectNodeContents(box);
+      const s=getSelection();s.removeAllRanges();s.addRange(r);
+      out.textContent='선택된 명령을 Ctrl+C 또는 ⌘C로 복사하세요.';
+    }
+  });
+  row.append(out,button);box.after(row);
+});
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
-"""Failed Python example checks keep verdicts, never the raw test or its output."""
+"""Ordered, instructor-only evidence for successful and failed Python example checks."""
+from copy import deepcopy
 import json
 
 import pytest
@@ -6,7 +7,8 @@ import pytest
 from autograde import assignment_admin_operations as operations
 from autograde.assignment_admin import AssignmentAdminService
 from autograde.fixed_stdio_grader import FixedStdioContainerGrader
-from autograde.instructor_check_feedback import score_breakdown
+from autograde.instructor_check_feedback import score_breakdown, validated_examples
+from autograde.instructor_web import InstructorWeb
 from autograde.platform_state import PlatformStateStore
 from autograde.settings import AppPaths
 
@@ -24,7 +26,7 @@ def run_check(tmp_path, monkeypatch):
     admin = AssignmentAdminService(PlatformStateStore(paths.database), paths,
         grading_runtime="docker", runner_image="registry.example.edu/autograde/course@sha256:" + "a" * 64)
 
-    def check(*, role="negative", expected=0, issue=None, policy="immediate", tests=None):
+    def check(*, role="negative", expected=0, issue=None, policy="immediate", tests=None, with_draft=False):
         def run_case(self, image, language, source, stdin, stage, seconds, *, work):
             selected = b"NEVER_SAVE_" + role.encode() in source
             syntax = selected and issue == "syntax"
@@ -36,7 +38,7 @@ def run_check(tmp_path, monkeypatch):
                            stdout=b"NEVER_SAVE_ACTUAL\n" if wrong else b"NEVER_SAVE_EXPECTED\n")
                 if wrong and issue in {"time_limit", "output_limit"}:
                     run["failure"] = issue
-            return {"compile": compiled, "run": run}
+            return {"compile": None if stage == "run" else compiled, "run": run}
 
         monkeypatch.setattr(FixedStdioContainerGrader, "_run_case", run_case)
         if tests is None:
@@ -53,11 +55,12 @@ def run_check(tmp_path, monkeypatch):
         job = admin.queue_check(COURSE, draft["draft_id"], draft["revision"], True)
         assert admin.run_one()
         result = admin.get_check(COURSE, job["job_id"])
-        assert admin.get_draft(COURSE, draft["draft_id"])["latest_check"] == result
+        draft = admin.get_draft(COURSE, draft["draft_id"])
+        assert draft["latest_check"] == result
         if result["status"] == "failed":
             history = admin.state.bundle_operation_history(result["assignment_id"], course_key=COURSE)
             assert "NEVER_SAVE" not in json.dumps([history["checks"], result["details"]])
-        return result
+        return (draft, result) if with_draft else result
 
     return check
 
@@ -96,6 +99,46 @@ def test_success_preserves_the_separate_student_preview(run_check):
     assert job["status"] == "succeeded"
     assert all("test_statuses" not in case for case in job["details"]["cases"])
     assert job["details"]["cases"][-1]["preview"]["case_2"]["status"] == "failed"
+
+
+@pytest.mark.parametrize("policy", ["immediate", "after_deadline"])
+def test_prepublication_confirms_the_specific_cases_not_just_the_total(run_check, policy):
+    # Swapping equal-weight cases leaves the aggregate grade unchanged.
+    for public_failed in (False, True):
+        tests = [dict(title=f"<조건 {n}>", input=f"NEVER_SAVE_INPUT_{n}\n",
+                      output="NEVER_SAVE_EXPECTED\n", weight=weight, public=(n == 2 if public_failed else n == 1),
+                      hint="PRIVATE_HINT") for n, weight in enumerate((40, 40, 20), 1)]
+        draft, job = run_check(expected=60, tests=tests, policy=policy, with_draft=True)
+        panel = validated_examples(draft, job)
+        assert "정답은 3개 모두 통과" in panel and "<strong>2번</strong>" in panel
+        groups = "공개 0 / 40점 · 비공개 60 / 60점" if public_failed else "공개 40 / 40점 · 비공개 20 / 60점"
+        assert groups in panel and panel.count('class="verdict mismatch"') == 1
+        assert '&lt;조건 2&gt;' in panel and '<조건' not in panel
+        assert 'href="#test_1_output" data-check-edit' in panel
+        assert "NEVER_SAVE" not in panel and "PRIVATE_HINT" not in panel
+        assert panel in InstructorWeb._check_result(None, job, draft, "/drafts/example", editable=True)
+        assert "data-check-passed" not in InstructorWeb._check_result(None, job, draft, "/drafts/example")
+
+
+def test_comparison_never_infers_results_for_score_only_or_a_different_check(run_check):
+    private, restricted = run_check(expected=60, policy="score_only", with_draft=True)
+    assert not validated_examples(private, restricted)
+    draft, job = run_check(expected=60, with_draft=True)
+    assert validated_examples(draft, job)
+    for change in (dict(mode="template"), dict(result_policy="score_only"), dict(language="cpp"),
+                   dict(revision=draft["revision"] + 1), dict(latest_check=None),
+                   dict(validation_outdated=True), dict(published_assignment_id="released")):
+        assert not validated_examples(dict(draft, **change), job)
+    for change in (dict(status="failed"), dict(job_id="older"), dict(details={}), dict(revision=0)):
+        assert not validated_examples(draft, dict(job, **change))
+    for case_change in (dict(preview={}), dict(score=80), dict(expected_score=50), dict(passed=False),
+                        dict(reason="incomplete_tests")):
+        changed = deepcopy(job)
+        changed["details"]["cases"][1].update(case_change)
+        assert not validated_examples(draft, changed)
+    missing = deepcopy(job)
+    del missing["details"]["cases"][1]["preview"]["case_1"]
+    assert not validated_examples(draft, missing)
 
 
 def test_matching_total_cannot_validate_a_partial_grade(run_check, monkeypatch):

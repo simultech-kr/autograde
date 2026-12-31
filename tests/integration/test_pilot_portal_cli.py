@@ -118,6 +118,15 @@ def test_launcher_lifecycle(tmp_path, blocked_web, admin_enabled):
                         assert time.monotonic() < deadline
                         time.sleep(.05)
                     cards = {card['id']: card for card in readiness['checks']}
+                    assert cards['portal']['state'] == 'error'
+                    assert readiness['state'] == 'attention'
+                    # The direct Python port returns a 404 for the dashboard,
+                    # but a legacy HTML fallback with HTTP 200 for students.
+                    details = cards['portal']['details']
+                    assert '교수자 포털 /app · 경로 없음 (404)' in details
+                    assert '학생 포털 /app/student · 다른 화면이 열림' in details
+                    assert '학생 로그인 준비 /student/api/bootstrap · 정상' in details
+                    assert any('Nginx' in note for note in cards['portal']['actions'])
                     assert cards['validation']['state'] == 'warning'
                     assert 'Python 과제를 검증할 수 없습니다' in cards['validation']['summary']
                     assert 'instructor_runner_image' in ' '.join(cards['validation']['actions'])

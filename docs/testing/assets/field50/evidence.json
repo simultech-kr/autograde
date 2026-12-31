@@ -1,0 +1,23 @@
+{
+  "checked": true,
+  "counts": {
+    "extra": 12,
+    "missing": 6,
+    "source": 24,
+    "version": 8
+  },
+  "files": 618,
+  "full_sbom": false,
+  "license_review_complete": false,
+  "live_host_inspected": false,
+  "packages": {
+    "npm": 74,
+    "wheel": 29
+  },
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.50",
+  "signed": false,
+  "supplier_contacted": false,
+  "zip_sha256": "f05d257f380dda78798ad876fa18cec21ec5c708636c8cdf51c65b813f1a38c3"
+}

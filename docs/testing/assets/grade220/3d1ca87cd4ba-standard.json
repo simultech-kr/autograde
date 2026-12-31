@@ -1,0 +1,82 @@
+{
+  "archive_sha256": "5d11b00cb410b6abd0233bfde02c485758548e666c554ee837210f1307a3897e",
+  "bytes": 685259859,
+  "google_available": false,
+  "grading_rows_unchanged": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "integrity_checked": true,
+  "local_https": true,
+  "modified": false,
+  "operator_zip": "standard",
+  "passed": true,
+  "platform": "macos",
+  "probes": [
+    {
+      "published": 0,
+      "scope": "institution",
+      "status": "clear"
+    },
+    {
+      "published": 0,
+      "scope": "course",
+      "status": "clear"
+    },
+    {
+      "published": 1,
+      "scope": "receipt",
+      "status": "clear"
+    }
+  ],
+  "production_approved": false,
+  "published": 1,
+  "receipts": 1,
+  "recovery": {
+    "duplicate_denied": true,
+    "duplicate_status": 409,
+    "earlier_score_absent": true,
+    "instructor_confirmed": true,
+    "interrupted_exit": 1,
+    "phase": "sandbox_execution_failed",
+    "receipt_location_verified": true,
+    "same_receipt": true,
+    "sandbox_unavailable": true
+  },
+  "release_id": "classroom-3448a0899a955335",
+  "retained_empty_directories": 4,
+  "retries": 1,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "schema": 29,
+  "scratch_removed": false,
+  "source_commit": "3d1ca87cd4bab7af79e563882b7354489ce38dfb",
+  "source_files": 489,
+  "stopped": true,
+  "student_result_verified": true,
+  "synthetic": true,
+  "synthetic_result": 100,
+  "tool_sha256": "af92b95cd67b624bcdd418a15907f30606431170440db8497fd773e15105044c",
+  "wheel_sha256": "76abdf0045f46de819a5085bb590146e1220fb19723d35ba1a9f360b1e5f4572",
+  "worker_count": 2
+}

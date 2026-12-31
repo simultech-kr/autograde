@@ -1,0 +1,11 @@
+{
+  "modules": [
+    "tests/integration/test_student_source.py",
+    "tests/integration/test_student_attempt_feedback.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 32412146,
+  "tests": 24
+}

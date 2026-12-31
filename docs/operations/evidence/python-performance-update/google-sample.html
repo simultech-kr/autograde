@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'none'; connect-src 'none'; style-src 'sha256-8v7XWWbbogpEA6pqX6YYWLw3hgiq/cKIVLmW/JEHv8I='">
+<title>설치 버전 및 복원 연습 결과 대조 · Autograde R10.49.39</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --base:#eff4f9;--paper:#fff;--ink:#142d48;--muted:#4b627c;--rule:#cbd7e3;
+  --accent:#184e9f;--tint:#edf4ff;--good:#006049;--wash:#e9f8f1;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --base:#101827;--paper:#182639;--ink:#e9f0fa;--muted:#b9cce2;--rule:#425675;
+    --accent:#aacbff;--tint:#213c61;--good:#90efd0;--wash:#163b36;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);font:16px/1.55 system-ui,-apple-system,sans-serif;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink)}
+article{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:clamp(20px,4vw,42px);max-width:920px;width:calc(100% - 40px);margin:24px auto}
+h1,h2,p,dl,ol,dd{margin:0}
+.byline,.metadata,footer{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+.byline{border-bottom:1px solid var(--rule);padding-bottom:15px;font-size:14px;color:var(--muted)}
+.byline strong{color:var(--accent);font-size:22px;letter-spacing:-.04em}
+.stage{margin-left:auto;color:var(--accent);background:var(--tint);border-radius:5px;padding:5px 10px;font-weight:650}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.3;letter-spacing:-.047em;margin-top:22px;text-wrap:balance}
+.metadata{margin-top:10px;color:var(--muted);font-size:14px;justify-content:space-between}
+time,dd{font-variant-numeric:tabular-nums;letter-spacing:normal}
+.summary{margin-top:22px;padding:16px 20px;background:var(--wash);border-left:4px solid var(--good);border-radius:5px;color:var(--good)}
+.summary b{font-size:clamp(17px,2.6vw,20px)}
+.summary p{font-size:15px;margin-top:4px}
+section{margin-top:22px}
+h2{font-size:18px;letter-spacing:-.025em;margin-bottom:10px;line-height:1.42}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;padding:14px 0}
+.strip>*{min-width:0;padding-inline:18px}
+.strip>*+*{border-left:1px solid var(--rule)}
+ol{list-style:none}
+ol span,dt{color:var(--muted);font-size:14px}
+ol b{display:block;margin-top:3px;font-size:16px}
+ol p{color:var(--muted);font-size:14px;margin-top:4px}
+ol span{color:var(--accent);font-weight:650}
+dl.strip{display:flex;flex-wrap:wrap;padding:0;gap:1px;background:var(--rule);overflow:hidden}
+dl.strip>div{flex:1 1 max-content;max-width:100%;border:0;padding-block:14px;background:var(--paper)}
+dd{font-size:clamp(15px,4.7vw,30px);line-height:1.35;font-weight:700;margin-top:2px}
+dd span{font-size:15px;font-weight:500;margin-left:4px}
+.review{border-top:1px solid var(--rule);padding-top:18px}
+.review div{display:grid;grid-template-columns:7em 1fr;gap:12px;font-size:15px}
+.review div+div{margin-top:8px}
+.review b{color:var(--accent)}
+footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
+@media screen and (max-width:740px) {
+  article{width:100%;margin:0;border:0;border-radius:0;padding-inline:clamp(16px,5vw,28px)}
+  .strip{grid-template-columns:1fr;padding:0}
+  .strip>*{padding:13px 16px}
+  .strip>*+*{border-left:0;border-top:1px solid var(--rule)}
+  dl.strip>div{flex-basis:100%;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;justify-content:space-between}
+  dd{margin:0}
+  .byline{gap:8px;font-size:13px}
+  .summary{padding:14px}
+}
+@media screen and (max-width:510px) {
+  .byline span:first-of-type{order:1;width:100%}
+  .review div{grid-template-columns:1fr;gap:3px}
+  .review div+div{margin-top:13px}
+}
+@page{size:A4;margin:14mm 13mm}
+@media print {
+  :root{color-scheme:light;--ink:#132a40;--muted:#364e66;--rule:#aebdca;--accent:#164075;--good:#00503b;--wash:#fff;--tint:#fff}
+  body{background:#fff;font-size:11pt}
+  article{background:#fff;border:0;margin:0;padding:0;width:100%;max-width:none}
+  .byline{padding-bottom:10px}
+  h1{font-size:22pt;margin-top:15px}
+  .metadata{margin-top:6px}
+  .summary,section,footer{margin-top:15px;break-inside:avoid}
+  .summary{padding:10px 14px;border-radius:0}
+  .strip{padding:12px 0}
+  .strip>*{padding-inline:12px}
+  ol b{font-size:11pt}
+  dl.strip>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:#fff;border-bottom:1px solid var(--rule);padding-block:10px}
+  dd{font-size:17pt}
+  .review,footer{padding-top:12px}
+}
+</style>
+</head>
+<body>
+<article aria-labelledby="title">
+  <header>
+    <div class="byline"><strong>Autograde</strong><span>Python 수업 서버 · Google 연동판</span><span class="stage">실제 기동 전</span></div>
+    <h1 id="title">설치 버전 및 복원 연습 결과 대조</h1>
+    <div class="metadata">
+      <span>R10.49.38 → R10.49.39</span>
+      <span>보고서 작성 시각 (UTC)　<time>2026-12-26 07:30</time></span>
+    </div>
+  </header>
+  <div class="summary">
+    <b>같은 백업으로 확인한 세 항목의 수치가 일치합니다.</b>
+    <p>전환 전후의 복원 연습 결과를 비교했습니다. 복원 연습은 임시 공간에서 진행되며 설치된 수업 데이터를 교체하지 않습니다.</p>
+  </div>
+  <section>
+    <h2>저장된 명령 실행 결과 3건</h2>
+    <ol class="strip">
+      <li><span>01　전환 전</span><b>R10.49.38 복원 연습</b><p>백업을 임시로 복원해 기존 수업 기록과 대조했습니다.</p></li>
+      <li><span>02　설치 전환</span><b>R10.49.39 설치 확인</b><p>같은 배포판에서 새 버전으로 전환한 결과를 확인했습니다.</p></li>
+      <li><span>03　전환 후</span><b>R10.49.39 복원 연습</b><p>새 버전에서 동일한 백업을 다시 대조했습니다.</p></li>
+    </ol>
+  </section>
+  <section>
+    <h2>전환 전후에 동일한 수치</h2>
+    <dl class="strip">
+      <div><dt>과제</dt><dd>3<span>개</span></dd></div>
+      <div><dt>제출 접수</dt><dd>5<span>건</span></dd></div>
+      <div><dt>자료 객체</dt><dd>0<span>개</span></dd></div>
+    </dl>
+  </section>
+  <section class="review">
+    <h2>수업을 다시 열기 전에</h2>
+    <div><b>전산 담당자</b><p>접속을 시험 장비로 제한하고 프록시 설정을 확인한 뒤 서버를 기동하세요. 웹과 채점 서비스가 정상 응답하는지 확인하세요.</p></div>
+    <div><b>담당 교수자</b><p>모의 학생으로 로그인해 이전 제출과 이번 점수를 확인하세요. 성적 공개 전후에 학생 본인의 공개 항목만 보이는지 점검하세요.</p></div>
+  </section>
+  <footer>
+    <p>저장된 명령 실행 결과만 대조했습니다. 결과의 진위나 현재 서버 상태를 보증하지 않으며, 실제 기동·학생 로그인·성적 공개 점검은 별도로 필요합니다.</p>
+    <p>이 문서에는 학번·개별 점수·백업 경로가 포함되지 않습니다.</p>
+  </footer>
+</article>
+</body>
+</html>

@@ -7,6 +7,7 @@ The identity revision remains the authority for every authenticated request.
 import base64
 import hashlib
 import hmac
+import math
 import re
 import secrets
 import sqlite3
@@ -24,6 +25,14 @@ COOKIE = 'autograde_instructor_session'
 MAX_AGE = 8 * 3600
 IDLE_AGE = 30 * 60
 TOKEN = re.compile(r'[A-Za-z0-9_-]{43}')
+AUDIT_PAGE_SIZE = 20
+AUDIT_GROUPS = {
+    'access': ('web_login', 'mfa_setup_login', 'sessions_revoked'),
+    'account': ('created', 'password_changed', 'enabled', 'disabled'),
+    'grants': ('course_granted', 'course_revoked'),
+    'mfa': ('mfa_enrolled', 'mfa_recovery_used', 'mfa_reset'),
+    'settings': ('results_screen_enable', 'results_screen_disable'),
+}
 
 
 def totp(secret, counter):
@@ -108,10 +117,8 @@ class InstructorBrowserAuth:
                    (_digest(token), principal.user_id, principal.revision, csrf, level, now, now+lifetime, now))
         return token
 
-    def _session(self, db, token, *, allow_enrollment=False, touch=True):
-        if not isinstance(token, str) or not TOKEN.fullmatch(token):
-            raise self._denied()
-        row = db.execute('SELECT * FROM instructor_browser_sessions WHERE digest=?', (_digest(token),)).fetchone()
+    def _session_record(self, db, sid, *, allow_enrollment=False):
+        row = db.execute('SELECT * FROM instructor_browser_sessions WHERE digest=?', (sid,)).fetchone()
         now = self.clock()
         if not row or row['expires'] <= now or row['touched'] <= now-IDLE_AGE:
             raise self._denied()
@@ -120,9 +127,39 @@ class InstructorBrowserAuth:
             raise self._denied()
         if row['level'] != 'full' and not allow_enrollment:
             raise PlatformAPIError(403, 'instructor_mfa_enrollment_required', '관리자 2단계 인증 등록을 완료하세요.')
-        if touch and row['touched'] <= now-60:
-            db.execute('UPDATE instructor_browser_sessions SET touched=? WHERE digest=?', (now, row['digest']))
-        return {'principal': self.identities._principal(db, account), 'csrf': row['csrf'], 'level': row['level'], 'sid': row['digest']}
+        return row, account, now
+
+    def active_session_id(self, sid):
+        """Check a server-held grant binding without touching the instructor's session."""
+        if not isinstance(sid, str) or not re.fullmatch(r'[0-9a-f]{64}', sid):
+            return False
+        try:
+            with self.identities._connect(read_only=True) as db:
+                db.execute('BEGIN')
+                self._session_record(db, sid)
+            return True
+        except (PlatformAPIError, sqlite3.Error, OSError, TypeError, ValueError):
+            return False
+
+    def _session(self, db, token, *, allow_enrollment=False, touch=True):
+        if not isinstance(token, str) or not TOKEN.fullmatch(token):
+            raise self._denied()
+        row, account, now = self._session_record(db, _digest(token), allow_enrollment=allow_enrollment)
+        touched = row['touched']
+        if touch and touched <= now-60:
+            # Concurrent explicit activity cannot move the deadline backwards.
+            # A logout or a grant change may have revoked this token mid-read.
+            changed = db.execute('UPDATE instructor_browser_sessions SET touched=MAX(touched, ?) WHERE digest=?',
+                                 (now, row['digest']))
+            if not changed.rowcount:
+                raise self._denied()
+            touched = now
+        remaining = math.ceil(min(row['expires'], touched + IDLE_AGE) - now)
+        # A per-login comparison label only. Never give a browser the internal
+        # digest, which is also used to bind private instructor work to a login.
+        scope = hashlib.sha256(('instructor-display-v1:' + row['digest']).encode('ascii')).hexdigest()
+        return {'principal': self.identities._principal(db, account), 'csrf': row['csrf'],
+                'level': row['level'], 'sid': row['digest'], 'scope': scope, 'remaining_seconds': remaining}
 
     def session(self, token, *, allow_enrollment=False, touch=True):
         try:
@@ -147,7 +184,8 @@ class InstructorBrowserAuth:
             started, attempts = (row['started'], row['attempts']+1) if row and row['started'] > now-60 else (now, 1)
             db.execute('INSERT OR REPLACE INTO instructor_factor_failures VALUES(?,?,?)', (user_id, started, attempts))
 
-    def _consume_factor(self, db, user_id, supplied, *, pending=False):
+    def _consume_factor(self, db, principal, supplied, *, pending=False):
+        user_id = principal.user_id
         row = db.execute('SELECT * FROM instructor_mfa WHERE user_id=?', (user_id,)).fetchone()
         encrypted = row['pending' if pending else 'secret'] if row else None
         if not encrypted or (pending and (row['pending_expires'] or 0) <= self.clock()):
@@ -164,7 +202,7 @@ class InstructorBrowserAuth:
             changed = db.execute('DELETE FROM instructor_recovery_codes WHERE user_id=? AND digest=?', (user_id, _digest(user_id+':'+supplied))).rowcount
             if not changed:
                 raise self._denied()
-            self.identities._audit(db, 'mfa_recovery_used', user_id)
+            self.identities._audit(db, 'mfa_recovery_used', user_id, actor=principal)
         else:
             raise self._denied()
         db.execute('DELETE FROM instructor_factor_failures WHERE user_id=?', (user_id,))
@@ -180,7 +218,7 @@ class InstructorBrowserAuth:
                 raise self._denied() from None
             raise
 
-    def login(self, username, password, factor=''):
+    def login(self, username, password, factor='', *, replace_token=None, on_replaced=None):
         principal = self.verify_credentials(username, password)
         with self.identities._connect() as db:
             row = db.execute('SELECT secret FROM instructor_mfa WHERE user_id=?', (principal.user_id,)).fetchone()
@@ -195,10 +233,20 @@ class InstructorBrowserAuth:
             if bool(row and row['secret']) != has_mfa:
                 raise self._denied()
             if has_mfa:
-                self._consume_factor(db, principal.user_id, factor)
+                self._consume_factor(db, principal, factor)
             level = 'enroll' if principal.role == 'admin' and not has_mfa else 'full'
+            # Rotate only the incoming cookie. Removing it before enforcing
+            # the session limit avoids evicting an unrelated browser.
+            replaced = None
+            if isinstance(replace_token, str) and TOKEN.fullmatch(replace_token):
+                sid = _digest(replace_token)
+                if db.execute('DELETE FROM instructor_browser_sessions WHERE digest=?', (sid,)).rowcount:
+                    replaced = sid
             token = self._new_session(db, principal, level)
             self.identities._audit(db, 'web_login' if level == 'full' else 'mfa_setup_login', principal.user_id, actor=principal)
+        # Never revoke a live external grant if issuing the new session rolled back.
+        if replaced is not None and on_replaced is not None:
+            on_replaced(replaced)
         return token, level
 
     def mfa_status(self, principal):
@@ -233,7 +281,7 @@ class InstructorBrowserAuth:
             existing = db.execute('SELECT secret FROM instructor_mfa WHERE user_id=?', (principal.user_id,)).fetchone()
             if existing and existing['secret']:
                 raise self._denied()
-            self._consume_factor(db, principal.user_id, factor, pending=True)
+            self._consume_factor(db, principal, factor, pending=True)
             db.execute('UPDATE instructor_mfa SET secret=pending,pending=NULL,pending_expires=NULL WHERE user_id=?', (principal.user_id,))
             codes = ['RC-'+secrets.token_hex(16).upper() for _ in range(8)]
             db.execute('DELETE FROM instructor_recovery_codes WHERE user_id=?', (principal.user_id,))
@@ -256,7 +304,7 @@ class InstructorBrowserAuth:
             with self.identities._connect() as db:
                 db.execute('BEGIN IMMEDIATE')
                 self._session(db, token)
-                self._consume_factor(db, principal.user_id, factor)
+                self._consume_factor(db, principal, factor)
         return principal
 
     def revoke(self, username, *, actor=None, reset_mfa=False):
@@ -274,3 +322,45 @@ class InstructorBrowserAuth:
     def audit(self, limit=100):
         with self.identities._connect(read_only=True) as db:
             return [dict(row) for row in db.execute('SELECT action,user_id,course_key,actor,occurred_at FROM instructor_identity_audit ORDER BY sequence DESC LIMIT ?', (min(100, max(1, limit)),))]
+
+    def audit_page(self, *, account='', group='', before=None, after=None):
+        """Return a newest-first page and exclusive cursors within the same filtered history."""
+        if (before is not None and after is not None) or any(
+                type(seq) is not int or not 1 <= seq < 2**63 for seq in (before, after) if seq is not None):
+            raise ValueError('계정 이력의 페이지 위치를 다시 확인하세요.')
+        if not isinstance(group, str) or (group and group not in AUDIT_GROUPS):
+            raise ValueError('계정 이력의 작업 종류를 다시 선택하세요.')
+        if account != '':
+            self.identities._username(account)
+        with self.identities._connect(read_only=True) as db:
+            # Resolve the account, events and page boundaries in one read snapshot.
+            db.execute('BEGIN')
+            where, params = [], []
+            if account:
+                user_id = self.identities._user(db, account)['user_id']
+                where.append('(user_id=? OR actor=?)')
+                params.extend((user_id, user_id))
+            if group:
+                actions = AUDIT_GROUPS[group]
+                where.append('action IN (' + ','.join('?' for _ in actions) + ')')
+                params.extend(actions)
+            source = ' FROM instructor_identity_audit WHERE ' + (' AND '.join(where) or '1')
+            bound, order, args = '', 'DESC', params
+            if before is not None:
+                bound, args = ' AND sequence<?', [*params, before]
+            elif after is not None:
+                # The closest newer events form the previous page, even after new logins.
+                bound, order, args = ' AND sequence>?', 'ASC', [*params, after]
+            rows = db.execute('SELECT sequence,action,user_id,course_key,actor,occurred_at'
+                              + source + bound + ' ORDER BY sequence ' + order + ' LIMIT ?',
+                              [*args, AUDIT_PAGE_SIZE]).fetchall()
+            if after is not None:
+                rows.reverse()
+            older = newer = None
+            if rows:
+                first, last = rows[0]['sequence'], rows[-1]['sequence']
+                if db.execute('SELECT 1' + source + ' AND sequence<? LIMIT 1', [*params, last]).fetchone():
+                    older = last
+                if db.execute('SELECT 1' + source + ' AND sequence>? LIMIT 1', [*params, first]).fetchone():
+                    newer = first
+            return {'events': [dict(row) for row in rows], 'older': older, 'newer': newer}

@@ -1,0 +1,34 @@
+{
+  "archive_sha256": "ef1dc5274065126ff646f5c6991dfbea32f0bb3e386115cad5f683ff05912778",
+  "chrome": "159.0.8154.113",
+  "errors": 0,
+  "external_requests": 0,
+  "images": {
+    "select-1366.png": "ec148424cb4b241956a407db5e6a101ef5f16587714ca59421fb9c814b63fce6",
+    "select-375.png": "ad6a06d01ac3394d5ab0255aa910fb79c5bdf6759ea4f94085426b5d6f32496e"
+  },
+  "manifest_sha256": "6944c73f9143d87c31e7c515bd8671e6326a7a91d4644980c95eaff2eaa78d59",
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "rejected": [
+    "edition",
+    "length",
+    "last_byte",
+    "missing_pin",
+    "wrong_pin",
+    "other_list",
+    "implicit_downgrade",
+    "old_selection"
+  ],
+  "release": "R10.49.62",
+  "reload_clears": true,
+  "scratch_removed": true,
+  "screen_sha256": "0a41ffb2493566da9ce119f3a8d0aef0c9379abe4ee4ebe1662091de50000e0c",
+  "selections": 6,
+  "temporary_file_bytes": 164690889,
+  "temporary_signature_verified": true,
+  "unsigned_checked": true,
+  "views": 10
+}

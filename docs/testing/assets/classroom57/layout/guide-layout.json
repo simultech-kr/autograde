@@ -1,0 +1,61 @@
+{
+  "before_confirmation_locked": true,
+  "chrome": "159.0.8154.113",
+  "clipboard": "mock success and denial",
+  "clipped_labels": 0,
+  "commands_executed": false,
+  "copy_pairs": 60,
+  "errors": 0,
+  "external_requests": 0,
+  "guides": 6,
+  "history": true,
+  "horizontal_overflow": 0,
+  "keyboard": true,
+  "menu_shifts": 0,
+  "missing_opt_in_reset": true,
+  "production_approved": false,
+  "proxy_scope": true,
+  "release": "R10.49.57",
+  "screenshots": [
+    "classroom-390.png",
+    "install-390.png",
+    "operate-1100.png",
+    "prepare-1100.png"
+  ],
+  "server_tested": false,
+  "start_sha256": {
+    "google-macos-arm64": "6764addbed6ccc0ef621095a1c1b30807c00e5ebb5a168b2c4e7667fcfb79138",
+    "google-ubuntu-amd64": "3c9dcc2150c268070a52c4e62241e052035f6c65e830e29ca084afb177799e9d",
+    "google-ubuntu-arm64": "f2bd8df227c7202b6cc98bb5028defdde46edcc71db05c8bcdaffa85b99f3b5a",
+    "standard-macos-arm64": "583dfdbd64d451263d20624a90316ecaac2d893f293dcd33352721c6c92c9d34",
+    "standard-ubuntu-amd64": "a19cbe4d0652e9abb2f52f478ec188346bf86bd3b1675ca0dee28cc211c59c44",
+    "standard-ubuntu-arm64": "ac55e49b31ffcd9eee471565834f4c154988dc5ae909d5af0d71dab0cad6c816"
+  },
+  "steps": [
+    "prepare",
+    "install",
+    "classroom",
+    "operate"
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 1344,
+  "widths": [
+    320,
+    374,
+    375,
+    390,
+    620,
+    621,
+    680,
+    768,
+    880,
+    881,
+    1080,
+    1081,
+    1100,
+    1366
+  ]
+}

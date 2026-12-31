@@ -1,0 +1,17 @@
+{
+  "disclosures": 16,
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "simulated_webview": true,
+  "synthetic": true,
+  "temporary_file_bytes": 1315184,
+  "vsix_sha256": "3caecae7837dbb7debc5f076b0b8fa58a0e299b9d21115fb0fbca2fd5e148b79",
+  "widths": [
+    320,
+    390,
+    768,
+    1280
+  ]
+}

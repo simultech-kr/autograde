@@ -1,0 +1,22 @@
+{
+  "archive_bytes": 70483,
+  "archive_sha256": "b55c62a43560ab3b5b282cd588088ea599ed6836877ca69b3a43b99fb2c01915",
+  "commit": "07688e832d27f04628f77793ad21b35021cd4efb",
+  "license_bytes": 1099,
+  "license_sha256": "e620971c29d750df627f71f4e629618ef8fcbbea134ab95b344fc0c1a757cad1",
+  "license_url": "https://raw.githubusercontent.com/vercel-labs/mdxjs-rs-turbopack/07688e832d27f04628f77793ad21b35021cd4efb/license",
+  "linked_code_verified": false,
+  "production_approved": false,
+  "publication_manifest_checked": true,
+  "redistribution_approved": false,
+  "source": "https://codeload.github.com/vercel-labs/mdxjs-rs-turbopack/tar.gz/07688e832d27f04628f77793ad21b35021cd4efb",
+  "source_paths": {
+    "src/hast_util_to_swc.rs": "4406683f62ae8df766329fcc096c21b0561fbdc102c7e45ead114c14965aef01",
+    "src/mdast_util_to_hast.rs": "d65ad53896966eb344343427964e2bd0612f6761f97ec78d331003970ec30cc8",
+    "src/mdx_plugin_recma_document.rs": "011831105eb75d7ae3c5c34f463471654565dee0b2401983d2aa06f5436cc65e",
+    "src/mdx_plugin_recma_jsx_rewrite.rs": "eeb0113c78ea59b1f0e71a9cf0f38e0708067a3d39b91f472acad3a7fc046228",
+    "src/swc.rs": "3baeb95be5e2d614d2b66f9506625a4177430874a913419b7f2d51cc65f38b94",
+    "src/swc_util_build_jsx.rs": "34c273096b1bd15b306e34f43a3e87d3777ff8ef50414bc1c1bc9f00ed2b8412",
+    "src/swc_utils.rs": "7ffda683b16bf760d3d95c1ee7ad87ebd90a6d38d2e57689cfded5fa063e10ac"
+  }
+}

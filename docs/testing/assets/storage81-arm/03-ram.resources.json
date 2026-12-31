@@ -1,0 +1,21 @@
+{
+  "cpu_busy_pct": 16.735,
+  "cpu_count": 8,
+  "cpu_iowait_pct": 3.714,
+  "cpu_pressure_some_us": 4337871,
+  "duration_ms": 130231,
+  "end_monotonic_ms": 523400,
+  "index": 3,
+  "interval_ms": 1000,
+  "memory_available_end_kib": 7500460,
+  "memory_available_min_kib": 5856480,
+  "memory_available_start_kib": 7788024,
+  "memory_pressure_full_us": 2,
+  "memory_pressure_some_us": 2,
+  "memory_total_kib": 8113904,
+  "oom_kills": 0,
+  "peak_runnable": 27,
+  "samples": 131,
+  "start_monotonic_ms": 393169,
+  "workers": 8
+}

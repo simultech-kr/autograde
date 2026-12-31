@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BC3K6ITW8+fAHhD0dtaFImNR8/FKLLWaEyt1taihUq8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>40명 동시 제출 시험 · Autograde R10.49.62</title>
+<style>
+:root{color-scheme:light dark;--ink:#142b43;--muted:#4a6075;--edge:#ccd7e2;--bg:#fff;--track:#eff4f8;--disk:#566e86;--ram:#067a70;--over:#ab441e}
+@media(prefers-color-scheme:dark){:root{--ink:#f4f8ff;--muted:#bdcde0;--bg:#111e2e;--edge:#415774;--track:#21354f;--disk:#93abbf;--ram:#62dcd2;--over:#ffb38a}}
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;margin:0 auto;padding:26px 20px 35px;background:var(--bg);color:var(--ink);max-width:980px;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);border-bottom:1px solid var(--edge);padding-bottom:10px}header b{color:var(--ink)}
+h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.04em;margin:18px 0 0}h2{font-size:20px;margin:24px 0 8px}p{margin:5px 0 10px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:36px;align-items:start}.control{background:var(--track);border-radius:8px;padding:18px;margin-top:24px}
+.control p,.note{font-size:14px}output{display:block;font-size:21px;font-weight:700;color:var(--ram)}input{display:block;width:100%;margin:6px 0 2px;min-height:34px;accent-color:var(--ram)}
+.chart{position:relative}.bar{display:grid;grid-template-columns:94px auto 84px;align-items:center;margin:6px 0;gap:12px;font-size:15px}.bar strong{text-align:right}
+.track{background:var(--track);height:16px}.fill{display:block;background:var(--disk);height:100%}.ram .fill{background:var(--ram)}
+.marker{position:absolute;border-left:2px dashed var(--over);height:100%;top:0}.axis{position:absolute;top:0;bottom:0;left:106px;right:96px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--edge);padding:8px 10px;text-align:right}
+thead th{background:var(--track);color:var(--muted);font-size:14px}th:first-child,td:nth-child(2),thead th:nth-child(2){text-align:left}
+th[scope=row]{font-weight:600}.ok,.late{font-weight:700;color:var(--ram)}.late{color:var(--over)}
+footer{font-size:14px;border-top:1px solid var(--edge);margin-top:16px;padding-top:10px;color:var(--muted)}footer b{color:var(--ink)}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:0}.control{margin-top:10px}td,th{padding:7px 5px}.phase{display:none}}
+@media(max-width:530px){body{padding:16px 10px}table,thead th,header{font-size:12px}th,td{padding:8px 2px}.bar{font-size:14px;grid-template-columns:78px auto 66px;gap:6px}.axis{left:84px;right:72px}h2{font-size:18px}p{font-size:14px}}
+@media print{body{font-size:10pt;max-width:none;padding:0;print-color-adjust:exact}.layout{grid-template-columns:1fr 235px;gap:14px}th,td{padding:5px 4px}input{display:none}.phase{display:table-cell}.control{padding:10px}h2{margin-top:15px}h1{font-size:22pt}table,thead th,footer,.note,.control p{font-size:9pt}}
+</style></head><body>
+<header><b>Autograde · R10.49.62</b><span>기관 내부 평가용</span></header>
+<h1>40명이 함께 제출할 때의 대기 시간</h1>
+<p>Ubuntu ARM64 가상 서버 · 8 vCPU · 8 GiB · 작업자 8개 · 모의 답안 320건</p>
+<div class="layout"><section>
+<h2>제출 후 점수를 볼 때까지</h2>
+<p class="note">학생 40명 중 38번째로 빠른 시간(P95)을 구한 뒤 같은 조건 두 회의 중앙값을 표시했습니다. 점선은 선택한 P95 기준입니다.</p>
+<div class="chart"><div class="bar disk"><span>최초 · 디스크</span><span class="track"><i class="fill" style="width:80.4475%"></i></span><strong>48.269초</strong></div><div class="bar ram"><span>최초 · 임시</span><span class="track"><i class="fill" style="width:12.9042%"></i></span><strong>7.742초</strong></div><div class="bar disk"><span>재제출 · 디스크</span><span class="track"><i class="fill" style="width:80.0242%"></i></span><strong>48.014초</strong></div><div class="bar ram"><span>재제출 · 임시</span><span class="track"><i class="fill" style="width:12.8283%"></i></span><strong>7.697초</strong></div><div class="axis" aria-hidden="true"><div class="marker" style="left:75.0000%"></div></div></div>
+</section><section class="control">
+<label for="goal">P95 허용 시간 조정</label>
+<input id="goal" type="range" value="45" min="1" max="60" step="1" data-scale="60">
+<output for="goal" aria-live="polite">45초 · 4 / 8회 이내</output>
+<p>각 회차에서 P95와 최장 60초 조건을 함께 봅니다. 설정은 저장되지 않습니다.</p></section></div>
+<h2 id="runs">회차별 측정값 <small>· 초</small></h2>
+<table aria-labelledby="runs"><thead><tr><th>저장소</th><th>제출</th><th class="phase">대기 P95</th><th class="phase">채점 P95</th><th>결과 P95</th><th>최장</th><th>기준</th></tr></thead>
+<tbody><tr data-p95="48.303" data-max="48.524"><th scope="row">1 · 디스크</th><td>최초</td><td class="phase">35.923</td><td class="phase">9.837</td><td>48.303</td><td>48.524</td><td class="late">P95 초과</td></tr><tr data-p95="48.421" data-max="48.599"><th scope="row">1 · 디스크</th><td>재제출</td><td class="phase">36.051</td><td class="phase">9.685</td><td>48.421</td><td>48.599</td><td class="late">P95 초과</td></tr><tr data-p95="6.952" data-max="7.355"><th scope="row">2 · 임시</th><td>최초</td><td class="phase">2.641</td><td class="phase">1.026</td><td>6.952</td><td>7.355</td><td class="ok">이내</td></tr><tr data-p95="7.209" data-max="7.39"><th scope="row">2 · 임시</th><td>재제출</td><td class="phase">2.462</td><td class="phase">1.013</td><td>7.209</td><td>7.390</td><td class="ok">이내</td></tr><tr data-p95="8.533" data-max="8.833"><th scope="row">3 · 임시</th><td>최초</td><td class="phase">3.387</td><td class="phase">1.030</td><td>8.533</td><td>8.833</td><td class="ok">이내</td></tr><tr data-p95="8.185" data-max="8.67"><th scope="row">3 · 임시</th><td>재제출</td><td class="phase">3.476</td><td class="phase">1.025</td><td>8.185</td><td>8.670</td><td class="ok">이내</td></tr><tr data-p95="48.234" data-max="48.441"><th scope="row">4 · 디스크</th><td>최초</td><td class="phase">36.083</td><td class="phase">9.525</td><td>48.234</td><td>48.441</td><td class="late">P95 초과</td></tr><tr data-p95="47.608" data-max="48.936"><th scope="row">4 · 디스크</th><td>재제출</td><td class="phase">35.709</td><td class="phase">9.554</td><td>47.608</td><td>48.936</td><td class="late">P95 초과</td></tr></tbody></table>
+<p class="note">대기는 접수부터 채점 시작까지, 채점은 시작부터 완료까지입니다. 구간마다 해당 학생이 달라 P95를 더할 수 없습니다.</p>
+<footer><b>확인 범위</b> · 개발 장비 한 대의 합성 시험입니다. 임시 저장소는 전용 도구를 사용했고 디스크는 같은 설정의 엔진에 직접 연결했습니다. 학생 자료는 두 조건 모두 일반 디스크에 뒀습니다. 별도 표준판에서 systemd 기동과 종료를 두 번 확인했습니다. 실제 교실 성능이나 판매 승인 여부는 이 표로 판단할 수 없습니다.</footer>
+<script>const limit = document.querySelector("input");
+const caption = document.querySelector("output");
+function compare(){
+ const rows = [...document.querySelectorAll("tr[data-p95]")];
+ const criteria = Number(limit.value);
+ let within = 0;
+ for (const row of rows) {
+   const p95 = Number(row.dataset.p95), max = Number(row.dataset.max);
+   const ok = p95 <= criteria && max <= 60;
+   if (ok) within++;
+   row.lastElementChild.textContent = ok ? "이내" : max>60 ? "최장 초과" : "P95 초과";
+   row.lastElementChild.className = ok ? "ok" : "late";
+ }
+ caption.textContent = criteria + "초 · " + within + " / 8회 이내";
+ document.querySelector(".marker").style.left = (criteria / Number(limit.dataset.scale) * 100) + "%";
+}
+limit.addEventListener("input",compare);
+compare();</script></body></html>

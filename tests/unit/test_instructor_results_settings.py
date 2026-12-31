@@ -79,6 +79,29 @@ def change(web, cookies, key, expected='enable'):
     assert result.status == 303 and result.headers['Location'] == settings(key) + '#results-screen'
 
 
+def test_preparation_leads_to_roster_and_explicit_activation_before_results(portal):
+    web, cookies, config, _, _, key = portal
+    original = config.read_bytes()
+    base = f'/courses/{key}/instructor'
+    page = web.request('GET', settings(key), {}, cookies)
+    assert page.status == 200 and 'id="course-status"' in page.body
+    section = page.body.split('id="results-screen"', 1)[1].split('</section>', 1)[0]
+    assert action(key) not in section and '되돌릴 수 없습니다' in section
+    assert 'href="#course-status"' in section and f'href="{base}/students"' in section
+    assert web.request('GET', base + '/students', {}, cookies).status == 200
+    assert web.courses.get_course(key)['status'] == 'preparation'
+
+    status = base + '/status'
+    start = re.search(r'<form [^>]*action="' + re.escape(status) + r'"[^>]*>(.*?)</form>', page.body, re.S)
+    assert start and '수업 운영 시작' in start[1]
+    fields = dict(re.findall(r'name="(\w+)" value="([^"]*)"', start[1]))
+    assert fields['confirm'] == 'yes' and fields['status'] == 'active'
+    assert web.request('POST', status, fields, cookies, WEB).status == 303
+    assert config.read_bytes() == original and not web.next_ui_policy()
+    change(web, cookies, key)
+    assert web.next_ui_policy() == {key}
+
+
 def test_admin_connects_one_section_at_a_time_and_can_revert_immediately(portal):
     web, cookies, config, a, b, _ = portal
     original = config.read_bytes()

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseClassroom, parseClassroomDetail, parseClassroomCommand } from "../src/lib/contracts/classroom.ts";
 import { classroomURL, createClassroomCommand } from "../src/lib/api/classroom.ts";
-import { connectionLabels, stableStudents, submissionLabel, submissionScore, commandStatusLabel, commandResultLabel, checkLabel, attentionReasons, needsAttention } from "../src/features/classroom/presentation.ts";
+import { connectionLabels, stableStudents, submissionLabel, submissionScore, commandStatusLabel, commandResultLabel, checkLabel, attentionReasons, needsAttention, receiptGroup, rosterTotals, noMatch } from "../src/features/classroom/presentation.ts";
 
 const attempt = { submission_id: "sub-new", received_at: "2026-10-25T10:00:00Z", state: "received", score: null, max_score: null, code_version: "a".repeat(64), delivery_mode: "bundle" };
 const student = { student_key: "TEST-001", student_name: "Test <script>", connection: { state: "online", last_seen_at: "2026-10-25T10:00:00Z", environment: { os: "macos", remote_name: "none", ide: "vscode" } }, activity: { kind: "file_saved", received_at: "2026-10-25T10:00:00Z", assignment_id: "a1" }, submission: { state: "received", submitted: true, latest: attempt, previous_best: { submission_id: "sub-old", received_at: "2026-10-24T10:00:00Z", score: 90, max_score: 100 } } };
@@ -49,6 +49,26 @@ test("classroom card names the official receipt and its current server-confirmed
   }
 });
 
+test("the missing list and counts use the same official recipients even for personal Git exercises", () => {
+  const student = () => parseClassroom(fixture()).students[0];
+  const other = student(), pending = student(), assigned = student(), browsing = student();
+  other.submission = { state: "not_assigned", submitted: false, latest: null, previous_best: null };
+  browsing.submission = { ...other.submission, state: "assignment_required" };
+  pending.submission = { ...pending.submission, state: "verifying", submitted: false };
+  const rows = [assigned, other, browsing, pending];
+  const totals = rosterTotals(rows);
+  assert.deepEqual(totals, { assigned: 2, submitted: 1, missing: 1 });
+  assert.deepEqual(rows.filter(row => receiptGroup(row) === "unsubmitted"), [pending]);
+  assert.deepEqual(rows.filter(row => receiptGroup(row) === "submitted"), [assigned]);
+  pending.submission.submitted = true;
+  const updated = rosterTotals(rows);
+  assert.deepEqual(updated, { assigned: 2, submitted: 2, missing: 0 });
+  assert.match(noMatch("unsubmitted", updated, false)[0], /전원/);
+  assert.doesNotMatch(noMatch("unsubmitted", updated, true)[0], /전원/);
+  assert.doesNotMatch(noMatch("unsubmitted", rosterTotals([other]), false)[0], /전원/);
+  assert.match(noMatch("submitted", { assigned: 4, submitted: 0, missing: 4 }, false)[0], /아직/);
+});
+
 test("unselected assignment is never falsely labeled unsubmitted", () => {
   const row = parseClassroom(fixture()).students[0];
   row.submission = { state: "assignment_required", submitted: false, latest: null, previous_best: null };
@@ -83,6 +103,7 @@ test("IDE receipt, student acceptance, completion and uncertain expiry remain di
   assert.match(commandStatusLabel(expired), /처리 결과 미확인/);
   assert.match(commandResultLabel(expired), /취소되었다는 뜻은 아닙니다/);
   assert.match(commandResultLabel({ ...queued, result_code: "submission_received" }), /채점 완료와는 다릅니다/);
+  assert.match(commandResultLabel({ ...queued, result_code: "submission_unconfirmed" }), /다시 요청하기 전에.*제출 이력.*접수 시각/);
   assert.equal(checkLabel("compiler", "not_checked"), "컴파일러: 점검하지 않음");
 });
 test("command parsing rejects unknown actions, status and raw environment data", () => {

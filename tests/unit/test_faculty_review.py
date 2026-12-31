@@ -1,5 +1,6 @@
 """The observer chooses an outcome. A recorded machine check never chooses for them."""
 import json
+import os
 from pathlib import Path
 import queue
 import sys
@@ -10,6 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 try:
+    from scripts import faculty_review as bicycle
     from scripts.portal_trial import trial, trial_review as review
 finally:
     sys.path.pop(0)
@@ -252,3 +254,123 @@ def test_check_and_write_errors_are_redacted_and_observations_survive_retry(ui, 
         assert "private" not in repr(ui.display) and ui.review.dirty
     run("save")
     assert not ui.review.dirty and ui.review.outcomes[0] == "incomplete"
+
+
+def bicycle_rows():
+    return {
+        "a": dict(ack=True, version=1, latest=2, status="improved", delta=40, resolved3=True),
+        "b": dict(ack=False, version=1, latest=None, status="waiting", delta=None, resolved3=False),
+        "c": None,
+    }
+
+
+def test_no_notes_is_distinct_from_an_unavailable_lesson():
+    empty = dict.fromkeys("abc")
+    choices = ["incomplete", "unanswered", "unanswered", "unanswered"]
+    assert bicycle.flags(empty) == [False] * 4
+    assert bicycle.build_record(empty, choices)["counts"]["incomplete"] == 1
+    with pytest.raises(ValueError):
+        bicycle.build_record(None, choices)
+
+
+@pytest.mark.parametrize("seat,change,verified", [
+    ("a", None, 0),
+    ("b", None, 0),
+    ("c", {}, 0),
+    ("a", {"version": 2, "latest": 3}, 0),
+    ("b", {"version": 2}, 0),
+    ("a", {"ack": False}, 1),
+    ("b", {"ack": True}, 1),
+    ("a", {"resolved3": False}, 2),
+    ("a", {"status": "same", "delta": 0}, 2),
+    ("a", {"status": "declined", "delta": -10}, 2),
+    ("a", {"status": "pending", "delta": None, "resolved3": False}, 2),
+    ("b", {"status": "pending", "latest": 2}, 3),
+    ("b", {"status": "attention"}, 3),
+])
+def test_current_bicycle_conditions_gate_completion_but_allow_partial_observations(seat, change, verified):
+    rows = bicycle_rows()
+    rows[seat] = None if change is None else (rows[seat] or rows["b"]) | change
+    assert bicycle.flags(rows) == [i < verified for i in range(4)]
+    choices = ["independent"] * verified + ["incomplete"] * (4 - verified)
+    assert bicycle.build_record(rows, choices)["counts"]["independent"] == verified
+    for choice in ("independent", "assisted"):
+        choices[verified] = choice
+        with pytest.raises(ValueError):
+            bicycle.build_record(rows, choices)
+
+
+@pytest.mark.parametrize("change", [
+    {"raw": "private"}, {"ack": 1}, {"resolved3": 1}, {"version": True}, {"version": 0},
+    {"latest": None}, {"latest": 1}, {"latest": True}, {"latest": 2**53}, {"delta": True},
+    {"delta": 0}, {"delta": float("nan")}, {"delta": -1}, {"delta": 101}, {"status": "other"},
+    {"status": "waiting", "delta": None, "resolved3": False},
+])
+def test_bicycle_rejects_ambiguous_projections(change):
+    rows = bicycle_rows()
+    rows["a"].update(change)
+    with pytest.raises(ValueError):
+        bicycle.flags(rows)
+
+
+@pytest.mark.parametrize("choices", [
+    None, True, ["independent"] * 3, ["assisted"] * 5, ["unanswered"] * 4, ["free text"] * 4,
+    ["independent", "independent", "independent", {}],
+])
+def test_bicycle_choices_are_fixed_and_explicit(choices):
+    with pytest.raises(ValueError):
+        bicycle.build_record(bicycle_rows(), choices)
+
+
+def observed():
+    return bicycle.build_record(bicycle_rows(), ["independent", "assisted", "incomplete", "unanswered"])
+
+
+def test_waiting_student_does_not_prove_the_instructor_interpreted_the_result():
+    report = observed()
+    assert report["schema"] == "autograde.bicycle-faculty-review.v1"
+    assert report["synthetic_class"] is True and report["production_approved"] is False
+    assert report["counts"] == dict(independent=1, assisted=1, incomplete=1, unanswered=1)
+    assert report["tasks"][-1] == dict(task="followup", verified_at_check=True, observation="unanswered")
+    assert "진행자가 관찰" in report["scope"]
+    text = json.dumps(report, ensure_ascii=False)
+    assert not any(s in text for s in ("40", "delta", "latest", "student", "version"))
+
+
+def test_bicycle_does_not_save_injected_data(tmp_path):
+    report = observed()
+    report["tasks"][0]["message"] = "do not save this message"
+    with pytest.raises(ValueError):
+        bicycle.save_record(tmp_path.resolve(), report)
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Mac presenter only")
+class TestBicycleDownloads:
+    def test_private_non_overwriting_files(self, tmp_path):
+        material = tmp_path.resolve()
+        for _ in range(2):
+            assert bicycle.save_record(material, observed()) is None
+        saved = list((material / "받은 파일/교수자").glob("faculty-review-*.json"))
+        assert len(saved) == 2
+        for file in saved:
+            assert file.stat().st_mode & 0o777 == 0o600
+            assert json.loads(file.read_text(encoding="utf-8")) == observed()
+
+    @pytest.mark.parametrize("depth", range(4))
+    def test_no_links_in_any_ancestor(self, tmp_path, depth):
+        outside = tmp_path.resolve() / "unrelated"
+        outside.mkdir()
+        materials = tmp_path.resolve() / "room/materials"
+        alias = (materials.parent, materials, materials / "받은 파일", materials / "받은 파일/교수자")[depth]
+        alias.parent.mkdir(parents=True, exist_ok=True)
+        alias.symlink_to(outside, target_is_directory=True)
+        with pytest.raises(OSError):
+            bicycle.save_record(materials, observed())
+        assert not list(outside.iterdir())
+
+    def test_failure_does_not_leave_a_report(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(bicycle.os, "fsync", Mock(side_effect=OSError("disk error")))
+        with pytest.raises(OSError):
+            bicycle.save_record(tmp_path.resolve(), observed())
+        assert not list(tmp_path.rglob("*.json"))

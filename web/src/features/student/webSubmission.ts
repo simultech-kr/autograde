@@ -12,6 +12,16 @@ export async function readPythonFile(file: File): Promise<PythonSource> {
   if (file.size > 32768) throw new Error("32 KiB를 초과했습니다. 답안 코드만 담은 .py 파일을 선택하세요.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (bytes.length !== file.size || bytes.length > 32768) throw new Error("파일을 저장한 뒤 다시 선택하세요.");
+  return pythonSource(file.name, bytes);
+}
+
+// Only previously validated, unmodified UTF-8 text from this tab. Do not use
+// a textarea to rebuild the upload: browsers normalize its line endings.
+export function reviewPythonSource(preview: string): PythonSource {
+  return pythonSource("main.py", new TextEncoder().encode(preview));
+}
+
+function pythonSource(name: string, bytes: Uint8Array): PythonSource {
   let preview: string;
   try { preview = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true}).decode(bytes); }
   catch { throw new Error("파일을 UTF-8로 저장한 뒤 다시 선택하세요."); }
@@ -20,7 +30,31 @@ export async function readPythonFile(file: File): Promise<PythonSource> {
   if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/.test(preview)) throw new Error("코드에 제어 문자가 있습니다. 탭과 줄바꿈만 사용할 수 있습니다.");
   // Encode exactly the bytes shown in the preview. Preserve CRLF and indentation.
   const source = btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-  return {name:file.name, preview, source, size:bytes.length};
+  return {name, preview, source, size:bytes.length};
+}
+
+// The source is returned only on an explicit POST, never as part of the course
+// projection. Do not let a stale response populate a different editor.
+export function parseRestoredSource(payload: unknown, student: string, course: string,
+                                    assignment: string, submission: string, revision: string): string {
+  const row = unwrap(payload) as Record<string, unknown>;
+  if (row?.schema_version !== 1 || row.student_key !== student || row.course_key !== course ||
+      row.assignment_id !== assignment || row.submission_id !== submission || row.revision !== revision ||
+      !/^bsub_[A-Za-z0-9_-]{1,251}$/.test(submission) || !/^[a-f0-9]{64}$/.test(revision)) throw new StudentContractError();
+  return decodePythonSource(row.source);
+}
+
+export function decodePythonSource(value:unknown):string {
+  if (typeof value !== "string" || value.length > Math.ceil(32768 * 4 / 3) ||
+      !/^[a-zA-Z0-9_-]+$/.test(value)) throw new StudentContractError();
+  try {
+    const raw = atob(value.replaceAll("-", "+").replaceAll("_", "/"));
+    const parsed = pythonSource("main.py", Uint8Array.from(raw, c => c.charCodeAt(0)));
+    if (parsed.source !== value || parsed.size > 32768) throw new StudentContractError();
+    return parsed.preview;
+  } catch {
+    throw new StudentContractError();
+  }
 }
 
 export function parseWebReceipt(payload: unknown, student: string, course: string, assignment: string): WebReceipt {

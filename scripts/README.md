@@ -2,6 +2,10 @@
 
 ## 개발 PC의 디스크 사용량
 
+[중간 산출물 자동 정리](../docs/operations/build-storage.md)에서 성공한 Mac IDE 시험과 Ubuntu 합성 디스크 정리 범위를 확인합니다. Mac 임시 작업은 `build/ide-trials/<작업명>`에 만들고 보관할 경우 `.keep`을 둡니다.
+
+[통합판 검토 도구](../docs/operations/classroom-review-59.md)는 `build_classroom_review.py`로 실제 설치본 6종과 채점기 출처를 대조하고 오프라인 검토 화면과 CPU별 CycloneDX 부분 목록을 만듭니다.
+
 저장소 루트에서 아래 명령을 실행하면 Git, IDE 배포본, 빌드·시험 자료, 의존성의 논리 크기와 디스크 여유 공간을 볼 수 있다. Windows에서는 `python3` 자리에 `py -3`을 사용한다.
 
 ```sh

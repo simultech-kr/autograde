@@ -176,6 +176,22 @@ def test_projector_is_read_only_and_only_the_selected_example_is_explicitly_rele
     assert lesson.insights().public["cases"][0]["index"] == 4
     status, _, detail = request(lesson.web, PATH.removesuffix("/teach/"), authorization=AUTH)
     assert status == 200
+    content = detail.decode()
+    overview = re.search(r'<section [^>]*data-testid="teaching-overview".*?</section>', content, re.S)[0]
+    assert content.index(overview) < content.index('이 과제의 제출·미제출 명단') < content.index('id="case-insights"')
+    assert '테스트 4에서 1명 실패' in overview and 'criterion-4-end' in overview
+    assert '&lt;script&gt;not markup&lt;/script&gt;' in overview
+    assert all(key not in overview for key in (sid, STUDENT, 'secret-', 'input-', 'hint-', '<script>'))
+    assert f'href="{PATH}4" target="_blank" rel="noopener noreferrer"' in overview
+    assert 'href="#case-insights"' in overview
+    students = unescape(re.search(r'data-testid="teaching-students" href="([^"]+)"', overview)[1])
+    assert students == f'/courses/{COURSE}/instructor/submissions?assignment_id={TASK}&case_filter=failed%3A4'
+    status, headers, _ = request(lesson.web, students, authorization=AUTH)
+    assert status == 303
+    assert headers['Location'] == f'/app?course_key={COURSE}&assignment_id={TASK}&case_filter=failed%3A4'
+    status, _, roster = request(lesson.web, students + '&legacy=1', authorization=AUTH)
+    assert status == 200 and b'id="case-review"' in roster and STUDENT.encode() in roster
+    assert f'/submissions/{sid}#review-case-4'.encode() in roster
     links = re.findall(r'<a [^>]*data-testid="case-teach"[^>]*>', detail.decode())
     assert links and f'href="{PATH}4"' in links[0]
     assert all('target="_blank"' in link and 'rel="noopener noreferrer"' in link for link in links)
@@ -234,6 +250,8 @@ def test_score_only_never_unlocks_teaching(api, tmp_path):
     lesson = _lesson(api, tmp_path, policy="score_only")
     lesson.grade(lesson.submit("first"))
     assert lesson.insights() is None
+    status, _, detail = request(lesson.web, PATH.removesuffix('/teach/'), authorization=AUTH)
+    assert status == 200 and b'teaching-overview' not in detail and b'href="#case-insights"' not in detail
     _unavailable(lesson)
 
 

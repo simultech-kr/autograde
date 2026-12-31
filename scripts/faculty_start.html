@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-@@style@@'; base-uri 'none'; form-action 'none'">
+<title>첫 Python 수업 · Autograde 교수자 시연</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg:#f5f7f8; --paper:#fff; --ink:#152f3c; --secondary:#435d69; --edge:#cbd8dd;
+  --action:#00685d; --tint:#e1f3ed; --night:#113742; --lime:#bbf3c8;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0d1b23;--paper:#162933;--ink:#edf7fa;--secondary:#b8cad4;--edge:#415766;
+    --action:#86edd0;--tint:#1b413d;--night:#133946}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main,footer{width:min(1120px,100% - 48px);margin:auto}
+header,footer,.brand,.task,.hero{display:flex;align-items:center;gap:14px}
+header,footer{justify-content:space-between;flex-wrap:wrap}
+header{padding:22px 0}
+.brand{font-size:1.12rem;font-weight:750;letter-spacing:-.035em;gap:9px}
+.brand svg{width:31px;color:var(--action)}
+small,footer{font-size:.91rem;color:var(--secondary)}
+h1,h2,p{margin:0}
+h1,h2{letter-spacing:-.04em;line-height:1.3}
+h1{font-size:clamp(1.9rem,3.7vw,2.75rem);margin:8px 0 14px}
+h2{font-size:1.3rem}
+a,summary{color:var(--action);cursor:pointer;font-weight:650;text-decoration:underline;text-underline-offset:.23em}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--action);outline-offset:4px}
+a:hover,summary:hover{text-decoration-thickness:2px}
+.hero{background:var(--night);color:#fff;justify-content:space-between;padding:clamp(24px,4vw,45px);gap:28px;border-radius:18px}
+.hero small{color:var(--lime);font-weight:650;font-size:.97rem}
+.hero p{color:#e5f4f5;max-width:560px;font-size:1.05rem}
+.hero a{color:var(--night);background:var(--lime);border-radius:8px;display:inline-block;text-decoration:none;min-height:46px;padding:12px 19px;margin-top:20px}
+.hero a:hover{background:white}
+.hero a:focus-visible{outline-color:white}
+.scene{width:32%;flex-shrink:0}
+.scene svg{display:block;width:100%;height:auto}
+.scene p{font-size:.93rem;text-align:center;margin-top:6px;color:#d1eef0}
+.portable{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:16px;background:var(--tint);border-radius:12px;padding:20px 24px}
+.portable div{flex:1 1 430px}
+.portable p{color:var(--secondary);margin-top:5px}
+.portable a{display:inline-flex;align-items:center;min-height:44px}
+.portable .copies{flex:0 1 auto;display:grid;justify-items:start;font-size:.95rem}
+.steps{margin:30px 0 32px}
+.steps>p{color:var(--secondary);margin:4px 0 16px}
+.task{padding:16px 0;border-top:1px solid var(--edge);text-decoration:none}
+.task:last-child{border-bottom:1px solid var(--edge)}
+.task strong{color:var(--ink);font-size:1.08rem}
+a.task:hover strong{text-decoration:underline;text-underline-offset:4px}
+.task small{display:block;margin-top:2px;font-weight:400}
+.time{flex:0 0 105px;text-align:center;font-size:.9rem;background:var(--tint);padding:6px 8px;border-radius:5px}
+.arrow{margin-left:auto;font-size:1.25rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+article,details{background:var(--paper);padding:22px 24px;border:1px solid var(--edge);border-radius:12px}
+article p,details p{color:var(--secondary);margin:8px 0}
+article a,details a{display:inline-block;padding:9px 0}
+article a+a,details a+a{margin-left:18px}
+.studio{grid-column:1/-1;display:grid;grid-template-columns:2fr 3fr;gap:24px;align-items:center}
+.studio small{color:var(--action);font-weight:700;display:block;margin-bottom:4px}
+.studio .open{background:var(--action);color:var(--paper);border-radius:8px;padding:11px 16px;text-decoration:none}
+.studio .open:hover{text-decoration:underline}
+.studio ol{margin:0;padding:18px 20px 18px 42px;background:var(--bg);border-radius:8px}
+.studio li::marker{color:var(--action);font-weight:700}
+.studio li+li{margin-top:10px}
+.studio .transfer{font-size:.92rem;margin:8px 0 0}
+.studio .transfer a{padding:3px 0}
+.samples .grid{padding-top:5px}
+.samples section{background:var(--bg);padding:16px 18px;border-radius:8px}
+.samples .private{border:1px solid var(--edge)}
+.samples .private a{color:var(--ink)}
+.samples a{padding:6px 0}
+details{margin-top:16px}
+summary{font-size:1.05rem;text-decoration:none}
+details[open] summary{margin-bottom:16px}
+footer{padding:22px 0 36px}
+@media(max-width:840px){
+  .grid,.studio{grid-template-columns:1fr}
+  .studio{gap:14px}
+  .hero{flex-direction:column;align-items:stretch}
+  .scene{max-width:320px;width:100%;margin:auto}
+}
+@media(max-width:580px){
+  header,main,footer{width:calc(100% - 28px)}
+  header{gap:6px;padding:16px 0}
+  .hero,article,details{padding:19px}
+  .task{display:grid;grid-template-columns:1fr auto;gap:6px}
+  .time{grid-column:1/3;justify-self:start;padding:3px 9px}
+  article a,details a{display:block}
+  article a+a,details a+a{margin:0}
+  .studio .open{text-align:center}
+  .studio ol{padding:14px 14px 14px 32px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M8 23 15 9h2l7 14M12 17l4 4 6-7" stroke="var(--paper)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Autograde</div>
+  <small>첫 Python 수업　/　교수자 전용</small>
+</header>
+<main>
+  <section class="hero" aria-labelledby="topic">
+    <div>
+      <small>첫 5분 · 자전거 대여료 · 조건문과 나머지 연산</small>
+      <h1 id="topic">41분이면 얼마일까요?</h1>
+      <p>처음 30분은 무료입니다. 이후 10분마다 500원씩 받고, 1분만 더 타도 다음 구간에 들어갑니다. 학생의 코드가 어디서 틀렸는지 찾아보세요.</p>
+      <a href="@@faculty@@" target="_blank" rel="noopener">교수자용 통합 실습 시작 · 120점 ↗</a>
+    </div>
+    <div class="scene">
+      <svg viewBox="0 0 300 149" role="img" aria-label="대여 시간 30분은 0원, 40분은 500원, 41분은 얼마일까요?">
+        <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path stroke="#57808b" stroke-dasharray="3 5" d="M48 98h211M148 68h110M253 36v66"/>
+          <path stroke="#b8f6da" stroke-width="4" d="M11 98h37M66 68h84"/>
+          <path stroke="#b8f6da" stroke-width="3" stroke-dasharray="4 6" d="M48 98l18-30M150 68l103-32"/>
+          <g fill="#bbf3c8"><circle cx="48" cy="98" r="6"/><circle cx="150" cy="68" r="6"/><circle cx="253" cy="36" r="6"/></g>
+        </g>
+        <g font-size="15" text-anchor="middle" fill="#d1eef0">
+          <text x="48" y="130">30분</text><text x="150" y="130">40분</text><text x="253" y="130">41분</text>
+          <g font-weight="700" fill="#fff" font-size="17">
+            <text x="23" y="83">0원</text><text x="113" y="53">500원</text><text x="253" y="20">? 원</text>
+          </g>
+        </g>
+      </svg>
+      <p>40분과 41분의 요금을 비교해 보세요.</p>
+    </div>
+  </section>
+  <section class="portable" aria-labelledby="offline">
+    <div>
+      <h2 id="offline">모의 제출로 점수 변화를 확인하세요</h2>
+      <p>실습 창에서 <b>모의 제출 시작</b>을 누르세요. 학생의 답안을 고치고 다시 제출한 뒤 최신 점수와 이전 최고점을 비교합니다. 서버에는 저장되지 않습니다.</p>
+      <p>다른 PC에서는 교수자 ZIP을 풀고 <b>START.html</b>을 여세요. 정답이 들어 있어 학생에게는 공유하지 마세요.</p>
+    </div>
+    <div class="copies">
+      <a href="@@faculty-zip@@" download>교수자 ZIP 저장 · 25 MB</a>
+      <a href="@@faculty-copy@@" target="_blank" rel="noopener">복사한 통합 ZIP 확인 ↗</a>
+    </div>
+  </section>
+  <details class="samples">
+    <summary>바로 사용해 보기 · 자전거 과제 완성본 120점</summary>
+    <p>첫 통합 실습과 같은 과제입니다. 100점 과제에 테스트 2개와 힌트를 추가했습니다. 포털에 등록할 때는 새 초안으로 가져오세요.</p>
+    <a href="@@scores@@" target="_blank" rel="noopener">세 번 제출한 학생의 점수 비교하기 · 60 → 120 → 60점 ↗</a>
+    <div class="grid">
+      <section>
+        <b>학생 연습용 · 공개 예제 3개</b>
+        <p>압축을 풀고 Chrome에서 HTML을 여세요. 연습 결과는 성적에 반영되지 않습니다.</p>
+        <a href="@@sample-public@@" download>학생용 연습 ZIP 저장</a>
+        <a href="@@student-copy@@" target="_blank" rel="noopener">공유 전 학생용 ZIP 확인 ↗</a>
+      </section>
+      <section class="private">
+        <b>교수자만 사용 · 정답과 비공개 테스트 포함</b>
+        <p>학생 공유 금지. 편집기의 ‘ZIP 열기’로 확인하거나 교수자 포털에서 총 7개 항목을 검증하세요.</p>
+        <a href="@@sample-private@@" download>교수자 전용 등록 ZIP 저장</a>
+      </section>
+    </div>
+  </details>
+  <section class="steps" aria-labelledby="tour">
+    <h2 id="tour">수업 중 피드백 살펴보기 · 100점 과제</h2>
+    <p>같은 문제를 100점으로 운영한 별도 시연입니다. 5분 동안 예제를 실행하고 수업 사진으로 이어가세요. 브라우저에서 실행이 막히면 사진부터 볼 수 있습니다.</p>
+    <a class="task" href="@@practice@@" target="_blank" rel="noopener">
+      <span class="time">0–2분 · 실습</span>
+      <span><strong>Python 실행 점검과 실습 시작</strong><small>6 × 7 = 42가 나오면 예제 실행 → 40분·41분 비교 실행 → 힌트와 수정 예시 보기 순으로 진행하세요. 연습 점수는 저장되지 않습니다.</small></span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="task" href="@@teaching@@" target="_blank" rel="noopener">
+      <span class="time">2–4분 · 사진</span>
+      <span><strong>힌트를 받은 학생의 재제출 보기</strong><small>1–9장면에서 같은 60점을 받은 세 학생 중 A와 B에게만 피드백을 보낸 뒤 A가 100점을 받는 과정을 봅니다.</small></span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="task" href="@@grading@@" target="_blank" rel="noopener">
+      <span class="time">4–5분 · 사진</span>
+      <span><strong>최신 60점과 이전 최고 100점 비교하기</strong><small>11장면에서 세 번째 제출 후 점수가 내려갔을 때 어떤 점수를 반영할지 이야기합니다.</small></span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+  </section>
+  <section class="steps" aria-labelledby="focus">
+    <h2 id="focus">피드백 후에도 어려움을 겪는 학생 찾기</h2>
+    <a class="task" href="@@feedback@@" target="_blank" rel="noopener">
+      <span class="time">사진 7장 · 해설</span>
+      <span><strong>이번에 힌트를 보낸 두 학생 비교하기</strong><small>A는 100점을 받은 뒤 다시 60점을 받았습니다. B는 아직 고치지 않았습니다. 다음 수업에서 두 학생의 최신 답안과 지난 답안을 비교하고, 누구에게 어떤 설명이 필요한지 판단해 보세요.</small></span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+  </section>
+  <div class="grid">
+    <article class="studio" aria-labelledby="studio-title">
+      <div>
+        <small>과제 만들기 · 교수자 전용</small>
+        <h2 id="studio-title">자전거 과제에 테스트 2개 추가하기</h2>
+        <p>정답과 비공개 테스트가 보입니다. 화면 공유를 끄고 편집기를 여세요.</p>
+        <a class="open" href="@@editor@@" target="_blank" rel="noopener">모의 채점 편집기 열기 ↗</a>
+        <p class="transfer"><a href="@@editor-portable@@" download>교수자 전용 편집기 ZIP 저장</a><br>다른 PC에서는 압축을 모두 풀고 Chrome에서 <b>MAKE-LESSON.html</b>을 여세요.</p>
+      </div>
+      <ol>
+        <li>실습 예제에서 <b>시연 · 캠퍼스 자전거 대여료 계산하기</b>를 선택하세요.</li>
+        <li><b>3 채점 기준 → 여러 테스트 추가 → 예시 채우기</b>를 누르세요. 51분과 71분이 입력됩니다.</li>
+        <li><b>정답으로 예상 출력 만들기</b>를 누르고 두 요금을 확인하세요. 기본 배점은 10점씩 추가되어 총 120점입니다.</li>
+        <li><b>배점 안내 수정</b>을 누르고 학생에게 보일 설명을 검토하세요. 확인란을 선택하고 비공개 테스트를 추가한 뒤 모의 채점을 실행하세요.</li>
+      </ol>
+    </article>
+    <article>
+      <h2>학생에게 보낼 파일 확인하기</h2>
+      <p>편집기에서 학생용 미리보기를 확인하고 <b>학생용 연습 ZIP</b>을 받으세요. ‘배포 전 파일 확인’에서 일치한 학생용 ZIP 한 개만 전달하세요. 교수자 전용 편집기와 ZIP은 공유하지 마세요.</p>
+      <a href="@@review@@" target="_blank" rel="noopener">배포 경고 읽기 · 사진 퀴즈 ↗</a>
+    </article>
+    <article>
+      <h2>수업을 직접 운영하려면</h2>
+      <p>Mac에서 Docker Desktop을 켜고 <b>Autograde-Python-Class-Mac-Ready</b> 폴더의 ‘실행 환경 점검.command’를 여세요. 8개 경로와 답안 3건의 채점이 통과하면 ‘Python 수업 시작.command’를 엽니다. 종료하면 임시 수업은 삭제됩니다.</p>
+      <a href="@@live@@" target="_blank" rel="noopener">Mac 실행 안내 ↗</a>
+      <a href="@@opening@@" target="_blank" rel="noopener">수업 개설 13단계 · 사진 ↗</a>
+    </article>
+  </div>
+  <details>
+    <summary>다른 PC에서 통합 실습과 학생용 사본 확인하기</summary>
+    <p>학교에서 검수한 도구를 사용하세요. 도구의 압축을 풀고 <b>VERIFY.html</b>에서 수령 대상을 선택합니다. 서명 없는 내부 시연에서는 ‘파일 내용만 대조’를 선택합니다.</p>
+    <p>교수자용 통합본과 자전거 120점 학생용 예제만 확인합니다. 직접 수정한 과제는 편집기의 ‘배포 전 파일 확인’을 사용하세요.</p>
+    <a href="@@teaching-tools@@" download>통합 실습 확인 도구 ZIP 저장</a>
+  </details>
+  <details>
+    <summary>이전 교수자 이동판 · R10.49.24</summary>
+    <p><b>R10.49.24 이동판에는 이전 편집기가 들어 있습니다.</b> 기존 100점 실습과 사진을 그대로 재현할 때만 사용하세요. 다른 PC에서 새 과제를 편집하고 모의 제출하려면 위의 통합 실습 ZIP을 받으세요.</p>
+    <p>이동판에서는 Python 실습과 과제 제작을 직접 하고 수업 운영과 재제출 비교는 사진으로 봅니다. 기관판 배포 경고 퀴즈는 포함되지 않습니다.</p>
+    <a href="@@portable@@" download>교수자용 시연 ZIP 저장 · 약 18 MB</a>
+    <p>복사한 R10.49.24 시연 ZIP을 확인하려면 <b>교수자 → 파일 내용만 대조</b>를 선택하세요. 현재 시연본에는 발행자 서명이 없습니다.</p>
+    <a href="@@receive@@" target="_blank" rel="noopener">복사한 교수자 ZIP 확인 ↗</a>
+  </details>
+  <details class="samples">
+    <summary>전산 담당자용 · Python 수업 서버 R10.49.25</summary>
+    <p>포털에서 새 편집기를 받거나 수업 기록을 계속 보관할 때 사용하세요. <b>내부 평가용이며 발행자 서명 전입니다.</b> 분리된 시험 장비와 합성 계정으로 확인하세요. Mac 임시 수업과 Git 설치에는 적용하지 마세요.</p>
+    <div class="grid">
+      <section>
+        <h3>1. 설치 파일 준비</h3>
+        <p>서버와 두 점검 도구를 같은 폴더에 저장하세요. 세 파일 모두 전산 담당자용입니다.</p>
+        <a href="@@studio-server@@" download>서버 설치 ZIP</a>
+        <a href="@@studio-comparison@@" download>파일 대조 ZIP</a>
+        <a href="@@studio-readiness@@" download>수업 점검 ZIP</a>
+      </section>
+      <section>
+        <h3>2. 받은 파일 확인</h3>
+        <p>내부 시험에는 ‘파일 내용만 대조’를 선택하세요. 파일 일치는 발행자 신원이나 재배포 허가를 증명하지 않습니다.</p>
+        <a href="@@studio-receive@@" target="_blank" rel="noopener">세 파일 대조하기 ↗</a>
+        <a href="@@studio-verifiers@@" download>수령·복원 도구 ZIP</a>
+      </section>
+      <section>
+        <h3>3. 설치와 갱신</h3>
+        <p>새로 설치하거나 R10.49.24에서 R10.49.25로 갱신합니다. 기존 표준판과 Google 선택판은 같은 종류를 유지하세요. 설치 후 서버 파일을 대조하세요.</p>
+        <a href="@@studio-guide@@" target="_blank" rel="noopener">설치 절차 ↗</a>
+        <a href="@@studio-check@@" target="_blank" rel="noopener">서버 파일 대조 ↗</a>
+      </section>
+      <section>
+        <h3>4. 수업 전 확인</h3>
+        <p>내 서버에서 생성한 결과를 열어 접속과 Python 채점을 확인하세요. 시험 결과는 준비에 필요한 참고 자료입니다.</p>
+        <a href="@@studio-ready@@" target="_blank" rel="noopener">수업 준비 점검 ↗</a>
+        <a href="@@studio-results@@" target="_blank" rel="noopener">시험 결과와 제한 사항 ↗</a>
+        <a href="@@studio-restore@@" target="_blank" rel="noopener">백업 대조 절차 ↗</a>
+      </section>
+    </div>
+  </details>
+  <details>
+    <summary>이전 기관판 자료 · R10.49.24</summary>
+    <p>분리된 시험 장비와 합성 계정으로 진행하세요. 새로 설치하거나 R10.49.23에서 같은 판으로 갱신할 수 있습니다. Mac 시연본과 이동판에는 갱신 도구를 사용하지 마세요. 서명과 기관 운영 승인 전입니다.</p>
+    <p><b>설치 전</b>　기관용 ZIP 세 개를 함께 확인하세요. 발행자 확인에는 별도로 받은 지문과 서명이 필요합니다. 검증 도구는 기관이 신뢰하는 경로로 받으세요.</p>
+    <a href="@@receive-office@@" target="_blank" rel="noopener">기관용 ZIP 수령 확인 ↗</a>
+    <a href="@@verification-tools@@" download>수령·백업 검증 도구 ZIP 저장</a>
+    <p><b>설치와 갱신</b>　사용할 판과 기존 설치 상태를 확인하고 절차를 따르세요.</p>
+    <a href="@@cohort@@" target="_blank" rel="noopener">설치와 갱신 절차 ↗</a>
+    <a href="@@inspection@@" target="_blank" rel="noopener">설치 후 파일 대조 ↗</a>
+    <a href="@@trial@@" target="_blank" rel="noopener">시험 결과와 제한 사항 ↗</a>
+    <p><b>수업 전 서버 확인</b>　설치한 기관 서버에서 점검 도구를 실행하고 결과 JSON을 여세요. 서버 없이도 ‘오류 예시 보기’로 조치 방법을 살펴볼 수 있습니다.</p>
+    <a href="@@ready@@" target="_blank" rel="noopener">수업 준비 점검 ↗</a>
+    <a href="@@toolkit@@" download>전산 담당자용 점검 도구 ZIP 저장</a>
+    <p><b>점검 시간에 백업 대조</b>　기관 서버를 중지하고 최신 백업과 수업 자료, 설정이 일치하는지 확인합니다. 수업 중에는 실행하지 마세요.</p>
+    <a href="@@backup@@" target="_blank" rel="noopener">수령과 최신 백업 대조 절차 ↗</a>
+  </details>
+  <details>
+    <summary>이전 기관판 자료 · R10.49.23</summary>
+    <p>이전 판의 배포와 검토 기록입니다. 설치 파일을 대조할 때는 서버와 같은 버전의 자료를 사용하세요.</p>
+    <a href="@@handoff@@" target="_blank" rel="noopener">기관 인수 절차 ↗</a>
+    <a href="@@evidence@@" target="_blank" rel="noopener">검토 자료 ↗</a>
+    <a href="@@guide@@" target="_blank" rel="noopener">설치 안내 ↗</a>
+    <a href="@@compare@@" target="_blank" rel="noopener">설치 후 파일 대조 ↗</a>
+    <a href="@@results@@" target="_blank" rel="noopener">시험 결과 ↗</a>
+  </details>
+</main>
+<footer><span>Autograde · 합성 계정으로 준비한 교수자 시연</span><span>실제 학생 명단을 입력하지 마세요.</span></footer>
+</body>
+</html>

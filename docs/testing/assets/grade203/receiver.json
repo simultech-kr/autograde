@@ -1,0 +1,41 @@
+{
+  "action": "archive",
+  "desk_sha256": "d4e9ef7b98c22406caa13a7bdb898c11a00e68488bafb8cbdfb93ae23719c995",
+  "graders": {
+    "amd64": {
+      "Autograde-Python-Grader-linux-amd64.pyz": {
+        "sha256": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+        "size": 47340474
+      },
+      "grader-notices.txt": {
+        "sha256": "dd35746b49fb0c98db29974472337e93802753ac514d7067aa0bbefc5dc9e7ec",
+        "size": 1922068
+      }
+    },
+    "arm64": {
+      "Autograde-Python-Grader-linux-arm64.pyz": {
+        "sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+        "size": 46992314
+      },
+      "grader-notices.txt": {
+        "sha256": "daf00073b259b261409a315c6ac4709b28bb7e553ddf090abc72dfb78e451758",
+        "size": 1922068
+      }
+    }
+  },
+  "includes_grader": false,
+  "includes_order": false,
+  "includes_server": false,
+  "installed": false,
+  "ok": true,
+  "orders_created": 0,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "3405e7cc80d5",
+  "service_started": false,
+  "sums_sha256": "04d12993e02032a14f15291b34a8f68fc4cf70bb5ba29b1010dc1fc1f04c1203",
+  "tool_sha256": "8e770be22c26a87e76a5fe2609fb2560e4797dbc526dbe838acc46ae518b71a3",
+  "verified": true,
+  "zip_bytes": 91996,
+  "zip_sha256": "103dd45a58828c8bc8b9e23a6b60ada49f98a0ec332fef91b12e0bb76b625cd5"
+}

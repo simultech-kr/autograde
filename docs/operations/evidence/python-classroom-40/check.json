@@ -1,0 +1,439 @@
+{
+  "version": "R10.49.40",
+  "production_approved": false,
+  "scope": "Internal evaluation. Synthetic web portal only. No school LAN, physical seating, external OAuth or live Classroom.",
+  "environment": {
+    "virtual_machine": "Apple Virtualization",
+    "os": "Ubuntu 24.04.5 LTS",
+    "architecture": "aarch64",
+    "python": "3.12.3",
+    "vcpu": 8,
+    "ram_gib": 8,
+    "workers": 4,
+    "students_per_class": 20,
+    "boots": 2
+  },
+  "trials": [
+    {
+      "edition": "standard",
+      "trial": 1,
+      "started_utc": "2026-12-26T09:10:53.049931+00:00",
+      "server_sha256": "8efc0e02fbcc7f8d2e6ec9d1af6ab379ec689264e88e726f82e41d36be6ff8a8",
+      "all_checks": 37,
+      "web_retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "first": {
+        "receipt": {
+          "p95": 1.869,
+          "max": 1.943
+        },
+        "visible": {
+          "p95": 28.906,
+          "max": 28.975
+        },
+        "steps": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 20.217,
+            "max": 20.733
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.402,
+            "max": 5.576
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.03,
+            "max": 0.056
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 25.358,
+            "max": 25.567
+          }
+        }
+      },
+      "final": {
+        "receipt": {
+          "p95": 1.872,
+          "max": 1.933
+        },
+        "visible": {
+          "p95": 28.903,
+          "max": 28.958
+        },
+        "steps": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 20.418,
+            "max": 20.558
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.56,
+            "max": 5.626
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.037,
+            "max": 0.041
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 25.673,
+            "max": 25.711
+          }
+        }
+      }
+    },
+    {
+      "edition": "google",
+      "trial": 1,
+      "started_utc": "2026-12-26T09:13:55.898890+00:00",
+      "server_sha256": "4ad6b8227f8d76885852866edc0f2bdce85e190f781d2b0e92c8ce8c0b1e636b",
+      "all_checks": 37,
+      "web_retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "first": {
+        "receipt": {
+          "p95": 1.529,
+          "max": 1.633
+        },
+        "visible": {
+          "p95": 28.557,
+          "max": 28.666
+        },
+        "steps": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 20.396,
+            "max": 20.825
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.544,
+            "max": 5.631
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.054,
+            "max": 0.069
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 25.766,
+            "max": 26.008
+          }
+        }
+      },
+      "final": {
+        "receipt": {
+          "p95": 1.738,
+          "max": 1.877
+        },
+        "visible": {
+          "p95": 28.778,
+          "max": 28.912
+        },
+        "steps": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 19.627,
+            "max": 19.881
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.323,
+            "max": 5.373
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.032,
+            "max": 0.052
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 24.713,
+            "max": 24.768
+          }
+        }
+      }
+    },
+    {
+      "edition": "standard",
+      "trial": 2,
+      "started_utc": "2026-12-26T09:17:06.690838+00:00",
+      "server_sha256": "8efc0e02fbcc7f8d2e6ec9d1af6ab379ec689264e88e726f82e41d36be6ff8a8",
+      "all_checks": 37,
+      "web_retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "first": {
+        "receipt": {
+          "p95": 1.633,
+          "max": 1.757
+        },
+        "visible": {
+          "p95": 28.664,
+          "max": 28.788
+        },
+        "steps": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 20.417,
+            "max": 20.616
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.471,
+            "max": 5.516
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.035,
+            "max": 0.077
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 25.531,
+            "max": 25.562
+          }
+        }
+      },
+      "final": {
+        "receipt": {
+          "p95": 1.73,
+          "max": 1.844
+        },
+        "visible": {
+          "p95": 28.748,
+          "max": 28.867
+        },
+        "steps": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 20.337,
+            "max": 21.27
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.56,
+            "max": 6.912
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.054,
+            "max": 0.111
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 25.454,
+            "max": 25.77
+          }
+        }
+      }
+    },
+    {
+      "edition": "google",
+      "trial": 2,
+      "started_utc": "2026-12-26T09:20:09.516031+00:00",
+      "server_sha256": "4ad6b8227f8d76885852866edc0f2bdce85e190f781d2b0e92c8ce8c0b1e636b",
+      "all_checks": 37,
+      "web_retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "first": {
+        "receipt": {
+          "p95": 1.93,
+          "max": 2.02
+        },
+        "visible": {
+          "p95": 28.967,
+          "max": 29.052
+        },
+        "steps": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 19.679,
+            "max": 19.694
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.266,
+            "max": 5.618
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.07,
+            "max": 0.075
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 24.483,
+            "max": 24.552
+          }
+        }
+      },
+      "final": {
+        "receipt": {
+          "p95": 1.836,
+          "max": 1.94
+        },
+        "visible": {
+          "p95": 28.859,
+          "max": 28.966
+        },
+        "steps": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 19.861,
+            "max": 19.966
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.373,
+            "max": 5.575
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.052,
+            "max": 0.126
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 24.77,
+            "max": 24.811
+          }
+        }
+      }
+    }
+  ],
+  "maximum_seconds": {
+    "receipt": 2.02,
+    "visible": 29.052
+  },
+  "prior_39_seconds": {
+    "receipt": 1.96,
+    "visible": 28.997
+  },
+  "totals": {
+    "submissions": 160,
+    "replays": 32,
+    "improved": 40,
+    "regressed": 40,
+    "verified_exports": 8,
+    "portal_results": 160,
+    "previous_verified": 80,
+    "verified_logouts": 80,
+    "practice_downloads": 80,
+    "web_submissions": 160,
+    "ide_claims": 0,
+    "cross_student_denials": 4,
+    "restore_verified_latest": 80,
+    "feedback_acknowledged": 80,
+    "web_429": 0,
+    "web_busy": 0
+  },
+  "supplemental": {
+    "scenario": "Final ZIP. One new ARM64 boot. Same 8 vCPU and 8 GiB, 8 concurrent workers. Excluded from the 4-worker comparison and faculty handout.",
+    "workers": 8,
+    "reports": {
+      "standard": "0117e42ea56e816e8d2c807d07d13411dcf3cd86a21ba9134d5536ec9f0f7bb0",
+      "google": "05b3dcf43510221076be57f58f64e70f3babe10050a3075ce988dde7d34faf39"
+    }
+  },
+  "faculty": {
+    "chrome": "159.0.8154.113",
+    "offline": true,
+    "external_requests": 0,
+    "viewports": [
+      [
+        1366,
+        880,
+        "light"
+      ],
+      [
+        768,
+        1024,
+        "dark"
+      ],
+      [
+        375,
+        812,
+        "light"
+      ],
+      [
+        320,
+        720,
+        "dark"
+      ]
+    ],
+    "panel_layouts": 12,
+    "links_checked": [
+      "practice",
+      "scores",
+      "results"
+    ],
+    "practice": [
+      60,
+      100
+    ],
+    "previous_best": 60,
+    "delta": 40,
+    "excel_matches": 2,
+    "standard_max_seconds": {
+      "first": {
+        "visible": 28.975,
+        "receipt": 1.943
+      },
+      "final": {
+        "visible": 28.958,
+        "receipt": 1.933
+      }
+    },
+    "screenshots": [
+      "practice-1366.png",
+      "practice-320.png",
+      "results-1366.png",
+      "results-320.png",
+      "run-100.png",
+      "run-60.png",
+      "scores-1366.png",
+      "scores-320.png"
+    ],
+    "returned_to_submission_panel": true
+  },
+  "offline_chrome": {
+    "checks": [
+      "R10.49.40 direct 320 dark OK",
+      "R10.49.40 direct 320 light OK",
+      "R10.49.40 direct 1280 dark OK",
+      "R10.49.40 direct 1280 light OK",
+      "R10.49.40 extracted 320 dark OK",
+      "R10.49.40 extracted 320 light OK",
+      "R10.49.40 extracted 1280 dark OK",
+      "R10.49.40 extracted 1280 light OK",
+      "PASS offline Chrome 159.0.8154.113 amd64 1366 light synthetic R10.49.40 guest and faculty comparison",
+      "PASS offline Chrome 159.0.8154.113 amd64 768 dark synthetic R10.49.40 guest and faculty comparison",
+      "PASS offline Chrome 159.0.8154.113 amd64 375 light synthetic R10.49.40 guest and faculty comparison",
+      "PASS offline Chrome 159.0.8154.113 amd64 320 dark synthetic R10.49.40 guest and faculty comparison",
+      "PASS offline Chrome 159.0.8154.113 arm64 1366 light synthetic R10.49.40 guest and faculty comparison",
+      "PASS offline Chrome 159.0.8154.113 arm64 768 dark synthetic R10.49.40 guest and faculty comparison",
+      "PASS offline Chrome 159.0.8154.113 arm64 375 light synthetic R10.49.40 guest and faculty comparison",
+      "PASS offline Chrome 159.0.8154.113 arm64 320 dark synthetic R10.49.40 guest and faculty comparison",
+      "Ubuntu R10.49.40 · both delivery paths · results .40 · 1366px · light · OK",
+      "Ubuntu R10.49.40 · both delivery paths · results .40 · 768px · dark · OK",
+      "Ubuntu R10.49.40 · both delivery paths · results .40 · 375px · dark · OK",
+      "Ubuntu R10.49.40 · both delivery paths · results .40 · 320px · light · OK"
+    ],
+    "desk": "JSON export, reset and cancellation, changing edition/workers, print, no cookies, no external requests. Synthetic selections only."
+  },
+  "emulated_ubuntu_amd64": {
+    "environment": "24.04.5, Docker local emulation, no live grading",
+    "checks": 4,
+    "guarded_refusals": 4,
+    "wrong_edition_rejected": true,
+    "payloads": 2
+  },
+  "pytest": {
+    "passed": 331,
+    "initial_passed": 323,
+    "historical_media_tests_passed_on_rerun": 8,
+    "skipped_after_rerun": 0
+  },
+  "sha256": {
+    "Autograde-Ubuntu-Field-R10.49.40.zip": "035622861d4b1a0e8fa385a2a79000b626cf557704271efb002800ef5ae9d50c",
+    "Autograde-Python-Teaching-Demo.zip": "810790468261c8a02df03d6e2d691465f46e879c625b158c4b261cff0e018459",
+    "Autograde-Python-Faculty-R10.49.40.html": "25397aa04ebd5b1a49699d5fa18ab85b5bccfe5e1483e95840de4bee69c6c57c",
+    "Autograde-Python-Faculty-R10.49.40.pdf": "034c23cca398ab173d2d0038e4b211715ec721736c65167a93447931f6214a6b"
+  },
+  "reports": {
+    "repeat40/google/report.json": "9249ff89a2bb58003c28837532bacbfbfa13799a884c5853f69e44ac3168b81b",
+    "repeat40/standard/report.json": "d208e266de3e7658c2920ea2b2df43510d02aff97be1205f605564038f238f61",
+    "trial40/google/report.json": "011ab3f30ca3dafab8ac0284098b0f9eaeae859c5f7bf79fda122c78d1c3b479",
+    "trial40/standard/report.json": "7b07098053a059e87eea8c4bb5a7b0fa823d0d3fc6498cd2b1e1b4424d80b39a"
+  }
+}

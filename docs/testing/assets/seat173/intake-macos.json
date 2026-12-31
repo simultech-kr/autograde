@@ -1,0 +1,38 @@
+{
+  "arch": "macos",
+  "desk_sha256": "7cb1de9606099bc9b86343baf8fc42642197a0ecebe91878e92d3e59238f8cfb",
+  "editions": {
+    "google": {
+      "guide_commands": true,
+      "initial_files": 500,
+      "initial_manifest": "0fee34de85e1342dacbccef1e5f7c0c7c79017e5650ea5ec3aa19c184b5b2fab",
+      "original_unchanged": true,
+      "overwrite_refused": true,
+      "prepared_files": 5,
+      "server_sha256": "d87a9f37f5ce44328570727a538603e289649bda4842a00ca03f01545fd742b4",
+      "updater_sha256": "b8c7c8bd83d185aafa778936f33f05877a4ebc94eb19d4ed370c84b26f455638",
+      "wrong_fingerprint_refused": true
+    },
+    "standard": {
+      "guide_commands": true,
+      "initial_files": 499,
+      "initial_manifest": "3fa8688ce5d310262d8654862c3461768f7b8d06073e9647c73f7f366265e00a",
+      "original_unchanged": true,
+      "overwrite_refused": true,
+      "prepared_files": 5,
+      "server_sha256": "9560786e6dedd3cb54ee69d531b44bcbe7fda1194a294f9681a7687bd05e9d74",
+      "updater_sha256": "b8c7c8bd83d185aafa778936f33f05877a4ebc94eb19d4ed370c84b26f455638",
+      "wrong_fingerprint_refused": true
+    }
+  },
+  "installed": false,
+  "institutional_approval": false,
+  "machine": "arm64",
+  "passed": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "python": "3.12.7",
+  "release": "27.2.1",
+  "synthetic": true,
+  "temporary_removed": true
+}

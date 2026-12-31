@@ -1,0 +1,117 @@
+{
+  "deploy_sha256": "df5403a820bb00b90630e34f75c2b90e351e38f22d31d8c9246626fc168d73ea",
+  "checks": [
+    {
+      "version": "R10.49.36",
+      "edition": "standard",
+      "source_files": 421,
+      "sha256": "66ca31be089478b4b0a36db47f71b83ae8431fcd62f36918d2d779edc5a39ebf",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.36",
+      "edition": "google",
+      "source_files": 421,
+      "sha256": "7a22c9cc2fa82b675193226d376016119d4cb93ddac70496a270c1cb707ec7ed",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.37",
+      "edition": "standard",
+      "source_files": 421,
+      "sha256": "90d2eaee62b5d16bfa2c718f9be7925098ce629c8b743e6ef0668ab7f16e5052",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.37",
+      "edition": "google",
+      "source_files": 421,
+      "sha256": "4467c4bfaa496bfadb0a7807e5fc04bc0751131f573bafc4a9f983c06e51475d",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.38",
+      "edition": "standard",
+      "source_files": 423,
+      "sha256": "7a59266df7b382fcc8ab3f2aaa212283d19287d41134e0ea68e1e4f7061f2980",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.38",
+      "edition": "google",
+      "source_files": 423,
+      "sha256": "738e9b4c1be1a10bdfa66395988d34dc5278823c114b8bd96dd87b9e7bc2ea36",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.39",
+      "edition": "standard",
+      "source_files": 423,
+      "sha256": "ceb3989d38660d1c12292c756984441da538c5e4cd1956d88f1d8dd83526e9c2",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.39",
+      "edition": "google",
+      "source_files": 423,
+      "sha256": "32603aa7cefae8275073ec8536ec934a440b3205563a7e2ca192518c539e4bba",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.40",
+      "edition": "standard",
+      "source_files": 425,
+      "sha256": "8efc0e02fbcc7f8d2e6ec9d1af6ab379ec689264e88e726f82e41d36be6ff8a8",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.40",
+      "edition": "google",
+      "source_files": 425,
+      "sha256": "4ad6b8227f8d76885852866edc0f2bdce85e190f781d2b0e92c8ce8c0b1e636b",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.41",
+      "edition": "standard",
+      "source_files": 425,
+      "sha256": "a0891d7c70b3b85a37158f2669fb0ec3394767e60473f670b08ffc9e6f8dc741",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.41",
+      "edition": "google",
+      "source_files": 425,
+      "sha256": "2305542b007fe8364c4b3e7f84928964204ac44833d0916096bd7c5b32f11e68",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.42",
+      "edition": "standard",
+      "source_files": 425,
+      "sha256": "e4bfc2f1e842cab9924b2c996986f4f122d73ea5d6263f2e98d7e12ffc2a999e",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.42",
+      "edition": "google",
+      "source_files": 425,
+      "sha256": "80143ae75a5498bdc3275f9410b32f4950b3371c2f22c4bfac61e00a73dd3544",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.43",
+      "edition": "standard",
+      "source_files": 425,
+      "sha256": "9974ee2fc3bd65bd54972d3a6e2d6b1fc75f90d974c2d085c2cc96018c3767b0",
+      "rollback_files_match": true
+    },
+    {
+      "version": "R10.49.43",
+      "edition": "google",
+      "source_files": 425,
+      "sha256": "933ddca433d46e0d9e68a29c39dc9c2595f034c8e6c14ad772b0329249cc16b5",
+      "rollback_files_match": true
+    }
+  ]
+}

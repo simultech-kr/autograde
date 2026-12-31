@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko" data-mode="@@mode@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src '@@style@@'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 시연 · 자전거 대여료 | Autograde</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:#fff; --ink:#11273b; --muted:#45596c; --line:#d6e0e9; --wash:#f1f6fb;
+  --accent:#194cad; --green:#006854; --tag:#daf5ed; --focus:#a83c00;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --paper:#101c28; --ink:#eef6ff; --muted:#bdcddf; --line:#3a5064; --wash:#1b3042;
+    --accent:#a9caff; --green:#94f2d1; --tag:#104a40; --focus:#ffbb88;
+  }
+}
+:root:not([data-mode="mac"]) .mac, :root:not([data-mode="portable"]) .portable { display:none }
+* { box-sizing:border-box }
+body {
+  margin:0; background:var(--paper); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere;
+  font:1rem/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+.wrap { width:min(1100px,91%); margin:auto }
+header,.brand,.actions,.section-head,footer { display:flex; align-items:center; flex-wrap:wrap; gap:10px 18px }
+header,footer,.section-head { justify-content:space-between }
+header { padding-block:16px; font-size:.91rem; font-weight:600; color:var(--muted) }
+.brand { font-size:1.26rem; color:var(--ink); gap:8px; letter-spacing:-.04em }
+.brand svg { color:var(--accent) }
+a { color:var(--accent); font-weight:660; text-underline-offset:4px }
+a:focus-visible { outline:3px solid var(--focus); outline-offset:4px }
+h1,h2,h3,p { margin:0 }
+h1,h2,h3 { line-height:1.3; letter-spacing:-.04em; text-wrap:balance }
+h1 { font-size:clamp(2rem,3.7vw,2.85rem); margin:12px 0 }
+h2 { font-size:clamp(1.45rem,2.5vw,1.75rem) }
+h3 { font-size:1.2rem }
+.intro { background:#0e293e; color:white; --focus:#ffce9d }
+.hero { display:grid; grid-template-columns:1.2fr 1fr; gap:6%; align-items:center; padding-block:40px }
+.subject { color:#94edd6; font-weight:700; letter-spacing:.02em }
+.lead { color:#dfebf5; font-size:1.06rem; max-width:30em }
+.actions { margin-top:22px }
+.actions a { display:inline-flex; align-items:center; min-height:46px; color:white }
+.actions .primary,[data-mode="portable"] .practice {
+  background:#91ecd4; padding:10px 16px; color:#082f33; border-radius:6px; text-decoration:none
+}
+.actions .primary:hover,[data-mode="portable"] .practice:hover { background:#c4ffef }
+.run { margin-top:14px; color:#dfebf5; font-size:.93rem }
+.run b { color:white }
+figure { margin:0; padding:22px 26px; border-radius:10px; background:var(--paper); color:var(--ink); border:1px solid var(--line) }
+figcaption { font-weight:700; font-size:1.07rem }
+table { width:100%; margin:10px 0; border-collapse:collapse; font-variant-numeric:tabular-nums }
+th,td { text-align:right; padding:9px 3px; border-bottom:1px solid var(--line) }
+th:first-child { text-align:left }
+thead { font-size:.9rem; color:var(--muted) }
+td strong { display:inline-block; padding-inline:5px; background:var(--tag); color:var(--green) }
+figure p,.section-head p,footer { color:var(--muted); font-size:.93rem }
+section { padding-block:30px; scroll-margin-top:1rem }
+section + section,footer { border-top:1px solid var(--line) }
+.grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:18px }
+.grid a,.more a { display:block; padding:19px; background:var(--wash); text-decoration:none; border-radius:6px }
+.grid a:hover,.more a:hover { box-shadow:inset 0 0 0 2px var(--accent) }
+.grid span { font-size:.9rem; font-weight:680; font-variant-numeric:tabular-nums }
+.grid h3 { color:var(--ink); margin-top:7px }
+.grid p,.more p { color:var(--muted); font-weight:400; margin-top:6px }
+.grid h3::after,.more strong::after { content:" →"; color:var(--accent) }
+ol { margin:14px 0; padding-left:1.5em }
+li { padding:4px 0 4px 4px }
+li::marker { font-weight:750; color:var(--accent) }
+.notice { padding:14px 18px; border-left:3px solid var(--green); background:var(--wash) }
+.preflight { padding-block:12px; display:flex; align-items:center; flex-wrap:wrap; gap:4px 20px }
+.preflight a { display:inline-flex; align-items:center; min-height:44px }
+.preflight p { flex:1 1 380px; font-size:.95rem; color:var(--muted) }
+.author { display:flex; align-items:start; flex-wrap:wrap; gap:12px 32px }
+.author > div { flex:1 1 480px }
+.author p { margin-top:8px }
+.author a { background:var(--wash); padding:10px 16px; border-radius:6px }
+.author summary { cursor:pointer; color:var(--accent); font-weight:700; padding-block:10px }
+.author ol { margin-top:0 }
+.more { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.more strong { font-size:1.13rem }
+footer { padding:18px 0 38px }
+footer a,.section-head a { display:inline-flex; align-items:center; min-height:44px }
+@media(max-width:900px) {
+  .hero { gap:24px; grid-template-columns:1fr 1fr }
+  .grid { gap:12px }
+  figure,.grid a { padding:16px }
+}
+@media(max-width:740px) {
+  .hero,.grid { grid-template-columns:minmax(0,1fr) }
+  section,.hero { padding-block:22px }
+  .actions { margin-top:16px }
+  .section-head { gap:4px }
+  .grid { margin-top:14px }
+}
+@media print {
+  .intro,.intro p,.subject { background:white; color:#11273b }
+  .actions, footer a { display:none }
+  figure,section { break-inside:avoid }
+}
+</style>
+</head>
+<body id="top">
+<header class="wrap">
+  <strong class="brand"><svg aria-hidden="true" width="28" height="26" viewBox="0 0 28 26"><path fill="currentColor" d="M0 19 7 7l4 6-3 5h9L10 6l3-5q1-2 3 0l12 23H3Z"/></svg>Autograde</strong>
+  <span>Python 수업 시연 · 교수자 전용</span>
+</header>
+<main>
+  <div class="intro">
+    <div class="wrap hero">
+      <div>
+        <p class="subject">자전거 대여료 · 조건문과 나머지 연산</p>
+        <h1>세 학생이 같은 문제에서<br>60점을 받았습니다</h1>
+        <p class="lead">어떤 입력에서 답이 달라졌을까요? 세 학생의 공통 실수를 찾고, 힌트를 받은 학생이 코드를 어떻게 고쳤는지 확인해 보세요.</p>
+        <div class="actions">
+          <a class="primary mac" href="#mac">Mac 모의 수업 시작</a>
+          <a class="practice" href="practice.html" target="_blank" rel="noopener" aria-describedby="run">Python 직접 실행 (새 탭)</a>
+          <a href="walkthrough.html#p1">사진으로 보기</a>
+        </div>
+        <p id="run" class="run"><b>예제 실행</b>에서 31분 요금을 확인하세요.
+          <b>40분·41분 비교 실행</b>으로 두 요금을 비교하고, 힌트를 보고 수정한 뒤 다시 비교해 보세요.
+          연습은 공개 예제 3개만 실행합니다. 수업 점수는 비공개 2개를 포함한 5개로 계산합니다.</p>
+      </div>
+      <figure>
+        <figcaption id="comparison">학생 A의 답안 · 1분 차이로 달라진 요금</figcaption>
+        <table aria-labelledby="comparison">
+          <thead><tr><th scope="col">대여 시간</th><th scope="col">첫 답안</th><th scope="col">수정 답안</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">40분</th><td>500원</td><td>500원</td></tr>
+            <tr><th scope="row">41분</th><td>500원</td><td><strong>1,000원</strong></td></tr>
+          </tbody>
+        </table>
+        <p>처음 30분은 무료입니다. 이후 10분마다 500원씩 부과하며, 1분만 더 타도 다음 구간에 들어갑니다.</p>
+      </figure>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="preflight">
+      <p><span class="portable">ZIP을 모두 풀고 Chrome에서 <b>START.html</b>을 여세요. </span>오프라인 실습은 서버로 제출되지 않습니다.</p>
+      <a href="practice.html#check" target="_blank" rel="noopener">이 PC에서 Python 실행 점검 (새 탭) →</a>
+    </div>
+    <!-- mac:start -->
+    <section id="mac" class="mac" aria-labelledby="mac-title">
+      <div class="section-head">
+        <h2 id="mac-title">준비된 Mac에서 직접 시연하기</h2>
+        <a href="walkthrough.html#p1">실행이 어렵다면 같은 수업 사진으로 전환 →</a>
+      </div>
+      <ol>
+        <li>Docker Desktop을 켭니다. Finder에서 이 안내 파일과 같은 폴더의 <b>실행 환경 점검.command</b>를 더블클릭해 준비 상태를 확인합니다.</li>
+        <li>점검이 끝나면 <b>Python 수업 시작.command</b>를 더블클릭합니다. 모의 답안 세 건의 채점이 끝날 때까지 기다리세요. Chrome과 터미널은 열어 둡니다.</li>
+        <li>수업 전환 창에서 <b>교수자</b>를 선택하고 <b>테스트 3 → 실패 3명</b>을 엽니다. 학생 창에 정보 활용 안내가 뜨면 <b>나중에 선택</b>을 누릅니다.</li>
+      </ol>
+      <p class="notice"><b>시연을 마칠 때</b>　필요한 파일은 ‘Finder에서 자료 열기 → 받은 파일’에서 다른 폴더로 복사하세요. 수업 전환 창에서 <b>시연 종료 → 종료하고 삭제</b>를 누르면 임시 수업과 다운로드가 삭제됩니다.</p>
+    </section>
+    <!-- mac:end -->
+    <section aria-labelledby="tour-title">
+      <div class="section-head">
+        <h2 id="tour-title">수업 장면별로 보기</h2>
+        <p>모의 수업을 촬영한 화면입니다. 인터넷 연결 없이 볼 수 있습니다.</p>
+      </div>
+      <div class="grid">
+        <a href="walkthrough.html#p1">
+          <span>1–3단계 · 교수자</span>
+          <h3>누구에게 힌트를 줄까요?</h3>
+          <p>같은 테스트에서 실패한 세 학생 중 A와 B에게만 힌트를 보냅니다.</p>
+        </a>
+        <a href="walkthrough.html#p4">
+          <span>4–7단계 · 학생</span>
+          <h3>41분 요금이 왜 틀렸을까요?</h3>
+          <p>A가 40분과 41분을 비교해 코드를 고칩니다. 재제출 후 점수가 60점에서 100점으로 오릅니다.</p>
+        </a>
+        <a href="walkthrough.html#p8">
+          <span>8–9단계 · 교수자</span>
+          <h3>다음에 도울 학생은 누구일까요?</h3>
+          <p>A의 두 답안을 비교합니다. 힌트를 받은 학생 중 아직 재제출하지 않은 B를 확인합니다.</p>
+        </a>
+      </div>
+    </section>
+    <section class="author" aria-labelledby="author-title">
+      <div>
+        <h2 id="author-title">직접 낼 과제를 만들어 보세요</h2>
+        <p>예제의 제목과 채점 조건을 바꿔 시험한 뒤, 학생에게 줄 파일을 따로 저장할 수 있습니다.</p>
+        <details>
+          <summary>모의 채점부터 학생용 ZIP 저장까지</summary>
+          <ol>
+            <li>자전거 과제에서 제목을 바꾼 뒤 <b>모의 채점 열기 → 세 코드 실행</b>을 누릅니다.</li>
+            <li>기본 예제의 정답은 100점, 검증용 오답과 시작 코드는 0점입니다. 수업 사진 속 60점은 학생이 일부를 구현한 답안입니다.</li>
+            <li>학생용 문제를 열어 정답과 비공개 정보가 없는지 검토하고 확인란을 선택합니다.</li>
+            <li><b>교수자용 ZIP</b>은 포털 등록용입니다. 학생에게는 <b>학생용 연습 ZIP</b>만 주세요. 공용 PC에 저장한 파일은 직접 정리하세요.</li>
+          </ol>
+        </details>
+      </div>
+      <a href="MAKE-LESSON.html" target="_blank" rel="noopener">과제 만들기 (새 탭) →</a>
+    </section>
+    <section aria-labelledby="other-title">
+      <h2 id="other-title">다른 수업 장면</h2>
+      <div class="grid more">
+        <a href="walkthrough.html#p10">
+          <strong>새 과제 만들기 · 10–14단계</strong>
+          <p>새 모의 수업에서 두 번째 과제를 만들고 채점 기준을 검증합니다. 첫 과제는 세 학생 모두 60점인 상태에서 시작합니다.</p>
+          <p class="mac">직접 진행할 때는 앞의 시연을 종료한 뒤 수업을 다시 시작하세요.</p>
+        </a>
+        <a href="opening.html#hint">
+          <strong>첫 수업 개설과 제출 · 덧셈 예제</strong>
+          <p>별도 수업의 첫 제출 화면부터 봅니다. 분반 개설과 명단 등록 과정은 안내 화면의 ‘목차로’를 누르면 볼 수 있습니다.</p>
+        </a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="wrap">
+  <span>비공개 채점 기준과 예시 답안이 포함되어 있습니다. 학생에게 이 폴더를 배포하지 마세요.</span>
+  <a href="Browser-Notices.zip" download>Python 실행 환경 명세와 오픈소스 고지 14건 (ZIP)</a>
+  <a href="#top">맨 위로 ↑</a>
+</footer>
+</body>
+</html>

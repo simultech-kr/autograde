@@ -35,6 +35,60 @@ def view(browser, **values):
     return browser.web.request('GET', BASE + '/students', values, browser.cookies, authorization=AUTH)
 
 
+def test_personal_activation_queue_counts_only_actionable_requests_in_this_section(setup):
+    browser, state, *_ = setup
+    members = StudentRegistration(state)
+    first = '0010101'
+    other = '0010102'
+    roster = b'student_key\n0010101\n0010102\n0010103\n0010104\n'
+    for section in ('come2201', 'come3105'):
+        members.upload_eligibility(section, roster)
+    account = members.register(first, 'synthetic activation test', course='come2201')
+    add_request(state, first, course='come3105')
+    add_account(state, other, verified=False)
+    add_request(state, other)
+    add_account(state, '0010103', verified=False)  # no course request
+    add_account(state, '0010104', verified=False, active=False)
+    add_request(state, '0010104')
+    add_account(state, '0010105', verified=False)  # no matching roster
+    add_request(state, '0010105')
+
+    def issue(course, purpose='activate'):
+        return members.issue_token(course, first, purpose, actor='teacher', reason='synthetic verification')['token']
+
+    def overview(needed, awaiting):
+        body = browser.get(BASE).body.split('data-testid="course-start">')[1].split('</section>')[0]
+        assert f'발급 대기 {needed}명' in body and f'입력 대기 {awaiting}명' in body
+        assert ('status=issue_needed' in body) == bool(needed)
+        assert ('status=awaiting_entry' in body) == bool(awaiting)
+        assert all(value not in body for value in (first, other, reset, elsewhere, MEMBER_HASH))
+        return body
+
+    reset, elsewhere = issue('come2201', 'reset'), issue('come3105')
+    overview(2, 0)
+    page = view(browser, status='issue_needed').body
+    assert '발급 대기 2명' in page and '입력 대기 0명' in page and first in page and other in page
+    assert all(value not in page for value in ('0010103', '0010104', '0010105', reset, elsewhere))
+    token = issue('come2201')
+    assert token not in overview(1, 1)
+    pending = view(browser, status='awaiting_entry').body
+    assert '발급 대기 1명' in pending and '입력 대기 1명' in pending
+    assert first in pending and other not in pending and token not in pending and '코드 재발급' in pending
+    assert first not in view(browser, status='issue_needed').body
+    form = browser.web.request('GET', BASE + '/registrations', {'student_key': first}, browser.cookies, authorization=AUTH)
+    assert '이미 발급한 활성화 코드' in form.body and token not in form.body
+    with state._write() as db:
+        db.execute("UPDATE student_membership_tokens SET expires_at=0 WHERE purpose='activate'")
+    overview(2, 0)
+    assert first in view(browser, status='issue_needed').body
+    assert first not in view(browser, status='awaiting_entry').body
+    members.activate_token(account, issue('come2201'))
+    assert '이용 가능 1명' in overview(1, 0)
+    assert first not in view(browser, status='awaiting_entry').body
+    assert first not in view(browser, status='issue_needed').body
+    assert first in view(browser, status='ready').body
+
+
 def test_union_statuses_cover_roster_only_applicants_and_existing_students(setup):
     browser, state, _, students, _ = setup
     store = StudentRegistration(state)
@@ -57,7 +111,8 @@ def test_union_statuses_cover_roster_only_applicants_and_existing_students(setup
     assert access_status(rows['20261003'])['action'] == 'select'
     assert access_status(rows['20261004'])['action'] == 'roster'
     assert access_status(rows['20261005'])['member_ready']
-    assert access_status(rows['20261006'])['label'] == '회원 가입 필요'
+    assert access_status(rows['20261006'])['label'] == '기존 학생 계정 확인'
+    assert access_status(rows['20261006'])['action'] == 'operator'
     assert access_status(rows['20261006'])['needs_action']
     assert rows['20261001']['enrollment_id'] is None and rows['20261001']['account_active'] is None
     page = view(browser)
@@ -94,6 +149,14 @@ def test_inactive_and_locked_states_take_precedence_over_credentials(setup):
     assert '회원 계정 중지' in view(browser, q='20262001').body
     assert '계정 중지' in view(browser, q='20262001').body
     assert not access_status(rows['20262001'], 'archived')['member_ready']
+    # Pending applications alone must not override student, course or account restrictions.
+    store.upload_eligibility('come2201', b'student_key\n20262001\n20262002\n20262003\n20262004\n')
+    with state._write() as db:
+        db.execute("UPDATE student_accounts SET verified=0 WHERE student_key BETWEEN '20262001' AND '20262004'")
+    for index in range(1, 5):
+        add_request(state, f'2026200{index}')
+    assert '발급 대기 0명' in browser.get(BASE).body
+    assert '검색 결과 0명' in view(browser, status='issue_needed').body
 
 
 def test_removed_roster_preserves_enrollment_and_does_not_change_credentials(setup):
@@ -108,6 +171,15 @@ def test_removed_roster_preserves_enrollment_and_does_not_change_credentials(set
     store.apply_eligibility('come2201', preview['change_id'], actor='teacher')
     page = view(browser, q='20263001', status='roster_missing')
     assert page.status == 200 and '회원 수령 준비됨' in page.body and '허용 명단 제외 · 기존 수강 유지' in page.body
+    start = browser.get(BASE).body.split('data-testid="course-start">')[1].split('</section>')[0]
+    assert '현재 명단 1명 중 0명 이용 가능' in start
+    assert '명단 확인 필요 1명 보기' in start and '명단 외 이용 가능 1명 보기' in start
+    assert '20263001' not in start and '20263002' not in start
+    for status, key, other in [('listed_waiting', '20263002', '20263001'), ('outside_ready', '20263001', '20263002')]:
+        assert f'href="{BASE}/students?status={status}"' in start
+        result = view(browser, status=status)
+        assert result.status == 200 and '검색 결과 1명' in result.body
+        assert key in result.body and other not in result.body
     after = state.get_student_password_credential(student_key='20263001', course_key='come2201')
     assert before.password_hash == after.password_hash
 
@@ -226,8 +298,8 @@ def test_course_role_scope_and_revocation_after_read(setup, tmp_path, monkeypatc
     assert get(BASE + '/students', 'reader').status == 200
     # Recheck permissions after loading records, before exposing their contents.
     original = StudentRegistration.roster_overview
-    def revoked(store, course):
-        rows = original(store, course)
+    def revoked(store, course, **options):
+        rows = original(store, course, **options)
         identities.set_grant('teacher', 'come2201', allowed=False)
         return rows
     monkeypatch.setattr(StudentRegistration, 'roster_overview', revoked)

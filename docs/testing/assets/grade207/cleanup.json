@@ -1,0 +1,17 @@
+{
+  "executables_equal": true,
+  "free_after": 396855005184,
+  "free_before": 396853698560,
+  "intermediate_removed": true,
+  "logical_bytes": 1386738,
+  "removed_sha256": {
+    "lab.zip": "21d9c4e289e8a27ba36577212acddd4ceb52bb758d8c393ed6cfdbd1b32f1a56",
+    "mid.png": "7fe1c2d9150aa00702c3812d23e1c4dada39083d72aff2e0e52e0ec53d08f036",
+    "network.EH7YUe": "843603c3fad5505ffcd3257c834cd05b45eacc34d571cdf1875612fe006caf6f",
+    "review1.zip": "acf8a60853bc68f0d879cebfd86a1f77821964b75bccadb5523db325c849b2c5",
+    "review2.zip": "8226023506e040785c7af00d7a2360fcec4f5a2d15e7e20b81e3412c243d740e",
+    "start.png": "fbd20144054cc12514cfe8108edad3c99d48e85a376e5814b46286c79a7cae00"
+  },
+  "retained": "Autograde-School-Lab-3405e7cc80d5.zip",
+  "retained_bytes": 402094
+}

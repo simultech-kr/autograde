@@ -18,8 +18,55 @@ EVALUATION = f"Autograde-Institution-Evaluation-{RELEASE}.zip"
 REVIEW = f"Autograde-Installation-Review-{RELEASE}.zip"
 RECOVERY_RELEASE = "R10.11"
 RECOVERY = f"Autograde-Python-Recovery-{RECOVERY_RELEASE}.zip"
+OPENING_RELEASE = "R10.49.21"
+OPENING = f"Autograde-Python-Opening-{OPENING_RELEASE}.zip"
+OPENING_REVIEW = f"Autograde-Python-Review-{OPENING_RELEASE}.zip"
+READINESS_RELEASE = "R10.49.22"
+READINESS = f"Autograde-Python-Readiness-{READINESS_RELEASE}.zip"
+READINESS_REVIEW = f"Autograde-Python-Review-{READINESS_RELEASE}.zip"
+DELIVERY_RELEASE = "R10.49.23"
+DELIVERY_KIT = f"Autograde-Python-Delivery-{DELIVERY_RELEASE}.zip"
+DELIVERY_REVIEW = f"Autograde-Python-Review-{DELIVERY_RELEASE}.zip"
+DELIVERY_PINS = {
+    DELIVERY_KIT: (19720308, "69b5c6ed834ffc8acbd8eb4326eb60f2fba9b4273f91aa55a19897dee76ecd69"),
+    DELIVERY_REVIEW: (525289, "0bc8acabbdfe126983face3fb9763daddca7ef85458de53206e8198337369f34"),
+}
 # Reviewed independently of the files supplied at build time. Never accept
 # caller-selected identities or trust a checksum file supplied with a ZIP.
+OPENING_PINS = {
+    OPENING: (19680832, "fd109f1b153a849c0b296a6c70ca7a6a6c4756e0bb8b9050e5d74e688695abd8"),
+    OPENING_REVIEW: (525289, "3e4a448d69a1d8de41a24f27447827225665b29fe590a8afc4c31ed86e606591"),
+}
+READINESS_PINS = {
+    READINESS: (19695512, "6f7af5d03b2aeccee961cabd8d683ace742adf619686d9a5d550a96a6d59f0b4"),
+    READINESS_REVIEW: (525283, "ed91e551f6f8157355ba679af00bc5760b68c2f71fe22a86e7939575b8c0b0b3"),
+}
+# Only these reviewed pairs support a single receipt for both files.
+PYTHON_PAIRS = {OPENING_RELEASE: OPENING_PINS, READINESS_RELEASE: READINESS_PINS, DELIVERY_RELEASE: DELIVERY_PINS}
+
+# A standalone operations ZIP, not a legacy two-archive signing pair.
+OPERATIONS_RELEASE = "R10.49.28"
+OPERATIONS_KIT = f"Autograde-Python-Operations-{OPERATIONS_RELEASE}.zip"
+OPERATIONS_PINS = {
+    OPERATIONS_KIT: (21584756, "0445f349977e2d9ada6d34d28011320964a439b6e1a6da7ea533a0ff16060768"),
+}
+
+
+def matches_review_kit(report):
+    """Do not reuse an earlier installation's evidence on a different release."""
+    if report.get("schema") != "autograde.opening-inventory.v1":
+        return False
+    if report.get("release") == "R10.49.29":
+        from scripts.build_classroom_receiving import UPDATE_PIN
+        return report.get("opening_sha256") == UPDATE_PIN[1]
+    for version, kit, pins in ((READINESS_RELEASE, READINESS, READINESS_PINS),
+                               (DELIVERY_RELEASE, DELIVERY_KIT, DELIVERY_PINS),
+                               (OPERATIONS_RELEASE, OPERATIONS_KIT, OPERATIONS_PINS)):
+        if report.get("release") == version:
+            return report.get("opening_sha256") == pins[kit][1]
+    return False
+
+
 RECOVERY_PINS = {
     RECOVERY: (103849761, "195bef1dea7c961b099d26e7222f32d9f5218d07af77043c9cfb98afe12e0142"),
 }
@@ -66,11 +113,11 @@ def _record(path, pin, release):
 
 def _reviewed_set(artifacts):
     names = {path.name for path in artifacts}
-    for release, pins in ((RECOVERY_RELEASE, RECOVERY_PINS), (RELEASE, PINS),
+    for release, pins in (*PYTHON_PAIRS.items(), (RECOVERY_RELEASE, RECOVERY_PINS), (RELEASE, PINS),
                           ("R10.8", PREVIOUS_PINS), ("R10.4", R104_PINS)):
         if len(artifacts) == len(names) and names == pins.keys():
             return release, pins
-    raise ValueError("복원 시험 ZIP 한 개 또는 같은 버전의 기관 평가판과 설치 점검 ZIP 한 쌍을 지정하세요.")
+    raise ValueError("복원 시험 ZIP 한 개 또는 같은 버전의 기관 설치·검토 ZIP 한 쌍을 지정하세요.")
 
 
 def _manifest(artifacts):
@@ -108,6 +155,13 @@ def _page(manifest):
         intro = "전산 담당자 전용입니다. 정답과 비공개 채점 자료가 포함되어 있어 학생에게 전달하면 안 됩니다."
         details = f'<p>확인할 복원 시험 ZIP</p><code>{RECOVERY}</code>'
         hint = "원본 ZIP을 선택하세요. 배포자가 제공한 서명 파일과 별도로 확인한 공개키 지문이 필요합니다."
+    elif records[0]["release"] in PYTHON_PAIRS:
+        installation, review = PYTHON_PAIRS[records[0]["release"]]
+        title = f"{records[0]['release']} Python 수업 기관 설치 파일 확인"
+        intro = "전산 담당자 전용입니다. 두 ZIP을 모두 확인한 뒤 설치하세요. 학생에게 전달하지 마세요."
+        details = (f'<p>1. Python 수업 설치와 갱신</p><code>{installation}</code>'
+                   f'<p>2. 설치 구성과 고지 자료 검토</p><code>{review}</code>')
+        hint = "같은 배포 목록 서명과 별도로 확인한 공개키 지문으로 ZIP을 하나씩 확인하세요."
     else:
         evaluation, review = records
         title = f"{evaluation['release']} 기관 설치 파일 확인"
@@ -128,7 +182,8 @@ def _page(manifest):
 def build(output, artifacts):
     """Bind one complete reviewed set. Do not copy the originals or sign anything."""
     raw = _manifest(artifacts)
-    files = {"delivery.json": raw, "Autograde-Verify.pyz": DELIVERY["_terminal"](raw, False),
+    pair = json.loads(raw)["artifacts"][0]["release"] in PYTHON_PAIRS
+    files = {"delivery.json": raw, "Autograde-Verify.pyz": DELIVERY["_terminal"](raw, False, pair=pair),
              "VERIFY.html": _page(raw)}
     return DELIVERY["_publish"](output, files)
 
@@ -136,7 +191,10 @@ def build(output, artifacts):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--artifact", type=Path, required=True, action="append",
-                        help=f"Specify {RECOVERY} alone, {EVALUATION} and {REVIEW} once each, "
+                        help=f"Specify {DELIVERY_KIT} and {DELIVERY_REVIEW} once each, "
+                        f"{READINESS} and {READINESS_REVIEW} once each, "
+                        f"{OPENING} and {OPENING_REVIEW} once each, "
+                        f"{RECOVERY} alone, {EVALUATION} and {REVIEW} once each, "
                         "or the matching R10.8 or R10.4 pair.")
     parser.add_argument("--output", required=True, type=Path, help="New directory for unsigned verifier files")
     args = parser.parse_args()

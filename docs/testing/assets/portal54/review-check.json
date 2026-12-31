@@ -1,0 +1,144 @@
+{
+  "archive": "Autograde-Review-R10.49.54.zip",
+  "counts": {
+    "extra": 5,
+    "missing": 6,
+    "source": 24,
+    "version": 8
+  },
+  "files_in_zip": 617,
+  "full_sbom": false,
+  "index_sha256": "fd30b4655ffed4b65ee645ce085adb7213c63f58d40766bab98b26890cfdf293",
+  "license_review_complete": false,
+  "operation": "check",
+  "production_approved": false,
+  "profiles": [
+    {
+      "bom": "sbom/standard-macos-arm64.cdx.json",
+      "bom_sha256": "c1731f7af880be8972fea5027502b5f5d3990b397d3a16f3071c2daaf11732a9",
+      "cases": 33,
+      "components": 250,
+      "file": "Autograde-Server-R10.49.54-standard-macos-arm64.zip",
+      "key": "standard/macos-arm64",
+      "libraries": 241,
+      "notices": 182,
+      "sha256": "785d57968a5cb0377b268b858739e48203b6482e715e2d4d285ff564cf966472",
+      "version_sources": {
+        "METADATA": 13,
+        "package.json": 76,
+        "prior-reference": 144,
+        "unknown": 8
+      }
+    },
+    {
+      "bom": "sbom/standard-ubuntu-amd64.cdx.json",
+      "bom_sha256": "d42fdaed344d4fbaa51ade1f71ecfeb5f272d214d3066ad7eab7c918d566a37d",
+      "cases": 33,
+      "components": 250,
+      "file": "Autograde-Server-R10.49.54-standard-ubuntu-amd64.zip",
+      "key": "standard/ubuntu-amd64",
+      "libraries": 241,
+      "notices": 182,
+      "sha256": "51f3f6262c5c13f9567eded0b20456fd59fde0ce27c35e66eed7fe999f304178",
+      "version_sources": {
+        "METADATA": 13,
+        "package.json": 76,
+        "prior-reference": 144,
+        "unknown": 8
+      }
+    },
+    {
+      "bom": "sbom/standard-ubuntu-arm64.cdx.json",
+      "bom_sha256": "a0260ffb9af4cf0f247761dc4861c67a125afb9ae70c63a2a1bb507a80b0d708",
+      "cases": 34,
+      "components": 250,
+      "file": "Autograde-Server-R10.49.54-standard-ubuntu-arm64.zip",
+      "key": "standard/ubuntu-arm64",
+      "libraries": 241,
+      "notices": 177,
+      "sha256": "2075be5e8ad36e0c5c5ee6e66515095d16a9f30855aad437f7c87077995de67c",
+      "version_sources": {
+        "METADATA": 13,
+        "package.json": 76,
+        "prior-reference": 144,
+        "unknown": 8
+      }
+    },
+    {
+      "bom": "sbom/google-macos-arm64.cdx.json",
+      "bom_sha256": "a4dbe37fcc25088d54572ec4910c72d85ccf7317bf6eddbeb0073d4303d7f0e1",
+      "cases": 34,
+      "components": 258,
+      "file": "Autograde-Server-R10.49.54-google-macos-arm64.zip",
+      "key": "google/macos-arm64",
+      "libraries": 249,
+      "notices": 189,
+      "sha256": "098d17ff69adf37534ea6389bd50022f25e040f8682bc17d6545deb6bd75d354",
+      "version_sources": {
+        "METADATA": 21,
+        "package.json": 76,
+        "prior-reference": 144,
+        "unknown": 8
+      }
+    },
+    {
+      "bom": "sbom/google-ubuntu-amd64.cdx.json",
+      "bom_sha256": "fde1b316ca465d12f26fc1a2b0b66f0afd7ec791ed1eb6a23092c53d45b624b9",
+      "cases": 34,
+      "components": 258,
+      "file": "Autograde-Server-R10.49.54-google-ubuntu-amd64.zip",
+      "key": "google/ubuntu-amd64",
+      "libraries": 249,
+      "notices": 189,
+      "sha256": "dcc47d4a7a343d6bd19127356726ae29a9a02f3e3bec27750a23a02fcdac2998",
+      "version_sources": {
+        "METADATA": 21,
+        "package.json": 76,
+        "prior-reference": 144,
+        "unknown": 8
+      }
+    },
+    {
+      "bom": "sbom/google-ubuntu-arm64.cdx.json",
+      "bom_sha256": "84718360f1c8fa844221991653468cf09b58482b83f9aaabd5db75a87ab9cce9",
+      "cases": 35,
+      "components": 258,
+      "file": "Autograde-Server-R10.49.54-google-ubuntu-arm64.zip",
+      "key": "google/ubuntu-arm64",
+      "libraries": 249,
+      "notices": 184,
+      "sha256": "c7a93e143501a740a88f5cd162ec7ca6663962a4734f896ce8e14e43ac215c8b",
+      "version_sources": {
+        "METADATA": 21,
+        "package.json": 76,
+        "prior-reference": 144,
+        "unknown": 8
+      }
+    }
+  ],
+  "redistribution_approved": false,
+  "release": "R10.49.54",
+  "sha256": "a11937b9b50400ae8c839ea47562baab0c106d25739db5e507c2fb26ada17a32",
+  "signed": false,
+  "size": 2688773,
+  "trial": true,
+  "unique_packages": 96,
+  "update": {
+    "bom": "sbom/update.cdx.json",
+    "bom_sha256": "dfc3779fba24dd69798110b56b2cf6943410ac3f9301d5c7bc56fa70dffd1f36",
+    "cases": [
+      "component-0001",
+      "component-0006",
+      "component-0007",
+      "component-0008",
+      "component-0010",
+      "component-0012",
+      "component-0198",
+      "component-0261"
+    ],
+    "components": 41,
+    "file": "Autograde-Portal-Update-R10.49.54.zip",
+    "libraries": 30,
+    "sha256": "07343ce64fdd20bcc3618c5884d428b647656aff55aaf8176fab231079cba59b"
+  }
+}

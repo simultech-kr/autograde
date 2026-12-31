@@ -1,0 +1,31 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Autograde 복원 연습 · 복원 중단 · 원본 보존</title><style>
+:root{color-scheme:light dark;--bg:#f5f7fa;--ink:#182a44;--soft:#445874;--line:#c8d3df;--surface:white;
+--ok:#066846;--error:#a02c25;--partial:#835500}
+@media(prefers-color-scheme:dark){:root{--bg:#101822;--ink:#f1f5fb;--soft:#bfd0e6;--line:#46576a;
+--surface:#182534;--error:#ffaea6;--ok:#74eac1;--partial:#ffd186}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif;
+overflow-wrap:anywhere;word-break:keep-all}main{margin:auto;max-width:1040px;padding:32px clamp(16px,4vw,48px)}
+header,footer{color:var(--soft);font-size:14px}header{border-bottom:1px solid var(--line);padding-bottom:14px}
+p,h1,h2,h3,dl,dd{margin:0}h1{font-size:clamp(24px,4vw,34px);line-height:1.35;margin:26px 0 10px}
+h2{font-size:20px;margin:28px 0 10px}h3{font-size:16px}p{margin:.6em 0}small{font-size:14px}
+section{border:1px solid var(--line);background:var(--surface);padding:16px 20px;margin:10px 0;break-inside:avoid}
+dl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:10px}
+dt{font-size:14px;color:var(--soft)}dd{font-weight:650;font-size:20px;font-variant-numeric:tabular-nums}
+.difference dd,.stop{color:var(--error)}.matched{color:var(--ok)}.partial{color:var(--partial)}
+footer{margin-top:26px;padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:710px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:14px}}
+@media print{body{background:white;color:black;font-size:10pt}main{padding:0}header,footer,dt{color:#333}
+section{background:white;padding:8px 12px}dl{grid-template-columns:repeat(5,minmax(0,1fr))}
+h1,h2{break-after:avoid;margin-top:12px}h1{font-size:18pt}dd{font-size:12pt}.difference dd{text-decoration:underline}
+.matched,.stop,.partial,.difference dd{color:black}}
+</style></head>
+<body><main><header>Autograde　/　서버 운영　/　복원 연습</header>
+<h1 class="stop">복원 중단 · 원본 보존</h1><p>중지한 원본을 보존하세요. 마지막 접수·채점·공개 이후에 만든 백업으로 다시 대조하세요.</p><p>점검 코드 <code>submission_history_mismatch</code></p>
+<h2>공식 제출 이력</h2><section><h3>공식 접수증</h3><dl><div><dt>최신 사본</dt><dd>2건</dd></div><div><dt>백업</dt><dd>1건</dd></div><div class="difference"><dt>백업에 없음</dt><dd>1건</dd></div><div><dt>백업에만 있음</dt><dd>0건</dd></div><div><dt>내용 다름</dt><dd>0건</dd></div></dl></section><section><h3>채점 기록</h3><dl><div><dt>최신 사본</dt><dd>2건</dd></div><div><dt>백업</dt><dd>1건</dd></div><div class="difference"><dt>백업에 없음</dt><dd>1건</dd></div><div><dt>백업에만 있음</dt><dd>0건</dd></div><div><dt>내용 다름</dt><dd>0건</dd></div></dl></section><section><h3>공개 기록</h3><dl><div><dt>최신 사본</dt><dd>2건</dd></div><div><dt>백업</dt><dd>0건</dd></div><div class="difference"><dt>백업에 없음</dt><dd>2건</dd></div><div><dt>백업에만 있음</dt><dd>0건</dd></div><div><dt>내용 다름</dt><dd>0건</dd></div></dl></section><p>같은 제출을 접수·채점·공개 단계마다 집계합니다. 세 수를 합산하지 마세요. 채점 후 공개만 바뀌면 공개 기록에만 차이가 표시됩니다. 세 항목의 차이가 0건이어도 제출 순서, 처리 상태, 문서나 재채점 이력이 다를 수 있습니다.</p>
+<h2>점검 범위</h2><p>임시 복원 점검에 0.02초가 걸렸습니다. 운영 데이터는 교체하지 않았고 서비스도 시작하지 않았습니다.</p>
+<p>실제 장애 시에는 서버 설치, 자료 전송, 로그인 및 채점 확인에 걸리는 시간도 포함하세요.</p>
+<footer>보고서 생성 2026-12-27 13:40:57 UTC · 입력한 SHA-256 앞 16자리 <code>1a1816d2b71615d1</code><br>
+기관 내부 점검용입니다. 별도로 보관한 백업 대장의 전체 SHA-256을 사용하세요.</footer></main></body></html>

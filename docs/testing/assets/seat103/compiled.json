@@ -1,0 +1,26 @@
+{
+  "changed": [
+    "out/api.js",
+    "out/classroomCommands.js",
+    "out/extension.js",
+    "out/learningHome.js",
+    "out/screenShareView.js",
+    "package.json"
+  ],
+  "compiled_js": 80,
+  "extension": "0.5.41",
+  "mac_build_sha256": "7754f3565a1d2d6a05d35894aed2ed6411461ed4a3fde7cf15e8aec176c4c4cb",
+  "mac_zip_sha256": "0eeff36c1eff9620bede9a0f1cc1ed32c7963e671a59e44bae1bc4ebe9be7c70",
+  "node": "26.13.0",
+  "package_lock_sha256": "755e4fe1c7b96e89f9f3c2bc7bd08287cfb7da028e800867795c8252688a031c",
+  "passed": true,
+  "portable_files": 247,
+  "portable_payload_sha256": "027a7a231b4fa7389fb1ce71c46cbdccdcd989148f44a4d5c6a731ae7b4bbf77",
+  "previous_payload_sha256": "e9b24f6d64cfef7ef6a44c0d6be184146fd96cbaae7b8c14d675b917d5dc7620",
+  "previous_vsix_sha256": "71d92aeb31092d063ee9d8f8f8e30cb1a44aa37c36b206750cf53ac13ca8ef36",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 130727112,
+  "vsix_bytes": 5372576,
+  "vsix_sha256": "7613401093a59537c1425dd6d15ba21f54710a27948631693079a563337ddc49"
+}

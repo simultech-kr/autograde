@@ -1,0 +1,43 @@
+{
+  "architecture": "amd64",
+  "boots": 2,
+  "disk_sha256": "992a62f72339f5e38a0ce81697baa7ca58b2fcf201e5fcd82a9f018f2fecceab",
+  "docker": "29.1.3",
+  "edition": "standard",
+  "inputs": {
+    "Autograde-Portal-standard.zip": "e6067c238f056b41557281ce98d9522ec616fe530d36e9e420c36c5f4bdafcf4",
+    "ag-init": "c00c1c96e931dbe2e48ad72a0bab7227617b23be2f2c5a52d900b06a7ac51f86",
+    "arm_cache.py": "ebdd647d5811d316ba1e18abb9903ebe28e2c056a0b007a61584f58e461cc325",
+    "assemble": "7774f2f5ad27032dec8fe671229d1681515608a9d2541da3279810847daf9ef6",
+    "autograde-portal@.service": "4cceb4b8da927eac39ccb9303edf553f7b67ad6eef75d2fd8d48bdd37aa9be8f",
+    "boot_candidate.py": "4a7ad493e918f62652473a28654e0c20d621be9b488ce4fffd03d0fad96ce79c",
+    "boot_lesson.py": "5b6e3abc2aecc53540f6f8f145fe78afd67a44f9635cb357b0be3633a76e6343",
+    "classroom-test.service": "0054bed0d91eeba439a58949d3b25ee9d7b0c362f5e9d2660c0be1fa22334be6",
+    "controller.py": "49d00c36d17c553ec650b124b0e0fc04a64ed335663be5fdea7044e0ef12578e",
+    "grader.pyz": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+    "offline_install_guest.py": "b11a6c3887192911338c65ec4c7159b4be482441d7901f3d7ca81c954c9841fc",
+    "portal_boot.py": "27f97f46953f404a95abfe6b16febcb40e827d7b0a03d14d8b2ab9d5227b7957",
+    "verify-guest.py": "1d37e193ada6aabed664a4a33c9eaba7b367e02e7ac69d552007f560da90a76d",
+    "wheels-cache.zip": "80196a6e09f9dba2653e5f0b8b752d0a77b48e24fd7469af726ab2232f949ff1"
+  },
+  "log_sha256": "4ad07bda77f0ede990af9e2047bdf41ef7b646834a7da51351977d25e9e49f48",
+  "no_owner_login": true,
+  "node_sha256": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+  "passed": true,
+  "physical_machine": false,
+  "production_approved": false,
+  "release": "6e6e9655ee88",
+  "routes_per_boot": {
+    "https": 8,
+    "internal": 8
+  },
+  "scores": [
+    60,
+    100
+  ],
+  "scratch_removed": true,
+  "synthetic": true,
+  "systemd": 255,
+  "tcg": true,
+  "temporary_file_bytes": 222987424
+}

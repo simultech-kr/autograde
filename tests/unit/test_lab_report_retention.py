@@ -11,7 +11,7 @@ from autograde.platform_service import StudentPlatformService
 from autograde.platform_state import PlatformConflict, PlatformNotFound
 from autograde.student_privacy import POLICY_VERSION
 from test_python_web_submission import (
-    API, COURSE, DETAIL, KEY, RELEASE, ROSTER_PASSWORD, SOURCE, classroom, encode,
+    API, COURSE, DETAIL, KEY, RELEASE, SOURCE, classroom, encode,
     form, grant, login, open_session, publish as raw_publish, read, submit,
 )
 
@@ -70,9 +70,10 @@ def _second_course(room):
     service = StudentPlatformService(state=state, course_key=course, server_secret=b't' * 32,
                                      public_base_url=API, bundle_store=room.service.bundle_store)
     room.portal.services[course] = service
-    state.upsert_enrollment(student_id=state.get_student_by_key(KEY).id, course_key=course)
-    service.set_student_password(student_key=KEY, password=ROSTER_PASSWORD)
-    room.cookies = open_session(room.portal, KEY, False)
+    members = room.portal.members.store
+    members.request_course(members.account(KEY), course)
+    members.upload_eligibility(course, f'student_key\n{KEY}\n'.encode())
+    room.cookies = open_session(room.portal, KEY)
     _enable(state, course, assignment)
     path = f'/student/api/course/{course}/assignments/{assignment}'
     return _save(room, 'Other course only', path)

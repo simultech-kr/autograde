@@ -1,0 +1,29 @@
+{
+  "modules": [
+    "seat_update",
+    "seat_update_delivery",
+    "progress_update",
+    "retry_update",
+    "login_update_distribution",
+    "upgrade_backup",
+    "upgrade_release",
+    "upgrade_compatibility",
+    "upgrade_schema",
+    "upgrade_student_seat",
+    "fast_update_recovery",
+    "stable_retry",
+    "stable_run",
+    "qa_run",
+    "ubuntu_seat_update",
+    "ubuntu_seat_reuse",
+    "ubuntu_login_host",
+    "login_update_proof",
+    "relocation_vm",
+    "verified_builds"
+  ],
+  "passed": true,
+  "passed_tests": 874,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 626033987
+}

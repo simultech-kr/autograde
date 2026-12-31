@@ -26,11 +26,13 @@ import unicodedata
 import zipfile
 import zlib
 
+from .assignment_case_review import case_review, description_warning, example_table_rows
 from .assignment_languages import authoring_languages
 from .platform_auth import new_public_id
 from .platform_state import PlatformConflict, PlatformNotFound, utc_iso
 from .platform_grader import PilotLocalGrader, PILOT_LOCAL_RUNNER
 from .platform_runner_image import RunnerImageAvailabilityChecker, normalize_runner_image
+from .student_deadlines import pending_extensions
 
 MAX_ZIP_BYTES = 5 * 1024 * 1024
 MAX_ASSIGNMENT_ARCHIVE_BYTES = 25 * 1024 * 1024
@@ -67,12 +69,29 @@ class _ValidationGrader(PilotLocalGrader):
         super().close()
 
 
+def initialize_guidance_groups(db):
+    """Per-instructor publication receipts. Never duplicate comments or roster identifiers."""
+    db.execute("""CREATE TABLE IF NOT EXISTS instructor_guidance_groups (
+        group_id TEXT PRIMARY KEY NOT NULL,
+        course_key TEXT NOT NULL REFERENCES admin_courses(course_key),
+        assignment_id TEXT NOT NULL REFERENCES bundle_assignment_releases(assignment_id),
+        actor TEXT NOT NULL CHECK(length(actor) BETWEEN 1 AND 128 AND actor<>'shared-instructor'),
+        case_filter TEXT NOT NULL CHECK(length(case_filter) BETWEEN 1 AND 24),
+        at TEXT NOT NULL CHECK(length(at)=27),
+        proof TEXT NOT NULL CHECK(length(proof)=64 AND proof NOT GLOB '*[^a-f0-9]*'),
+        count INTEGER NOT NULL CHECK(typeof(count)='integer' AND count BETWEEN 1 AND 100)
+    )""")
+    db.execute("""CREATE INDEX IF NOT EXISTS instructor_guidance_history
+                  ON instructor_guidance_groups(course_key,assignment_id,actor,at DESC,group_id)""")
+
+
 def initialize_assignment_admin(target):
     """Run inside the caller's migration transaction (no executescript)."""
     if not isinstance(target, sqlite3.Connection):
         with target._write() as connection:
             initialize_assignment_admin(connection)
         return
+    initialize_guidance_groups(target)
     for sql in (
         """CREATE TABLE IF NOT EXISTS instructor_assignment_drafts (
             draft_id TEXT PRIMARY KEY, course_key TEXT NOT NULL, revision INTEGER NOT NULL,
@@ -98,8 +117,6 @@ def initialize_assignment_admin(target):
         "CREATE INDEX IF NOT EXISTS instructor_jobs_queue ON instructor_assignment_jobs(status, created_at)",
         "CREATE INDEX IF NOT EXISTS instructor_jobs_draft ON instructor_assignment_jobs(draft_id)",
         "CREATE INDEX IF NOT EXISTS instructor_jobs_release ON instructor_assignment_jobs(assignment_id)",
-        """CREATE INDEX IF NOT EXISTS instructor_drafts_unpublished ON instructor_assignment_drafts(course_key)
-            WHERE published_assignment_id IS NULL AND deleted_at IS NULL""",
         """CREATE TABLE IF NOT EXISTS instructor_assignment_events (
             id INTEGER PRIMARY KEY, course_key TEXT NOT NULL, draft_id TEXT,
             action TEXT NOT NULL, created_at TEXT NOT NULL, assignment_id TEXT)""",
@@ -127,6 +144,11 @@ def initialize_assignment_admin(target):
     columns = {row[1] for row in target.execute("PRAGMA table_info(instructor_assignment_drafts)")}
     if "deleted_at" not in columns:
         target.execute("ALTER TABLE instructor_assignment_drafts ADD COLUMN deleted_at TEXT")
+    # Existing v12 tables gain deleted_at above. SQLite validates a partial
+    # index's predicate immediately, even inside the migration transaction.
+    target.execute("""CREATE INDEX IF NOT EXISTS instructor_drafts_unpublished
+                      ON instructor_assignment_drafts(course_key)
+                      WHERE published_assignment_id IS NULL AND deleted_at IS NULL""")
     event_columns = {row[1] for row in target.execute("PRAGMA table_info(instructor_assignment_events)")}
     if "assignment_id" not in event_columns:
         target.execute("ALTER TABLE instructor_assignment_events ADD COLUMN assignment_id TEXT")
@@ -138,6 +160,8 @@ def initialize_assignment_admin(target):
             WHEN NEW.revision>0 AND EXISTS (
                 SELECT 1 FROM instructor_assignment_deletions WHERE assignment_id=NEW.assignment_id)
             BEGIN SELECT RAISE(ABORT, 'assignment_deleted'); END""")
+    from .python_practice_store import initialize as initialize_practice
+    initialize_practice(target)
 
 
 def _source_filename(language):
@@ -237,6 +261,23 @@ def _validate_practice_example(document, item):
             raise ValueError(f"로컬 연습 예제의 {label}을 UTF-8 텍스트로 입력하세요.") from None
         if size > limit:
             raise ValueError(f"로컬 연습 예제의 {label}은 UTF-8 기준 {limit}바이트 이하로 입력하세요.")
+
+
+def _with_draft_title(previous, fields):
+    """Keep a matching Markdown heading paired with its draft title, never rewrite a custom heading."""
+    revised = {**previous, **fields}
+    before, after = previous["title"], revised["title"]
+    text = revised["description"]
+    if (before == after or not isinstance(after, str) or not isinstance(text, str)
+            or any(c in after or c in before for c in ("\r", "\n"))):
+        return revised
+    header = "# " + before
+    if all(body.partition("\n")[0].removesuffix("\r") == header for body in (previous["description"], text)):
+        updated = "# " + after + text[len(header):]
+        if len(updated) > 20000:
+            raise ValueError("과제 제목을 반영하면 문제 설명이 20,000자를 넘습니다. 설명을 줄여 주세요.")
+        revised["description"] = updated
+    return revised
 
 
 def _document(fields):
@@ -591,8 +632,10 @@ def valid_python_feedback(rubric, document):
                 or type(item.get("score")) not in (float, int)
                 or item["score"] != (weights[key] if item["status"] == "passed" else 0)):
             return False
-    return math.isclose(sum(item.get("score", 0) for item in rubric.values()), document["negative_score"],
-                        rel_tol=0, abs_tol=1e-9)
+    from .assignment_admin_operations import python_negative_matches
+    return (any(item["status"] == "failed" for item in rubric.values())
+            and python_negative_matches(sum(item.get("score", 0) for item in rubric.values()),
+                                        document["negative_score"], sum(w for w in weights.values() if w is not None)))
 
 
 def _python_answer(source):
@@ -632,7 +675,9 @@ def _public_python_fields(document, starter):
     for number, test in enumerate(document["tests"], 1):
         if test["public"] and (feedback or test.get("practice")):
             for key, label in (("title", "제목"), ("input", "입력"), ("output", "예상 출력")):
-                yield f"{number}번 테스트 {label}", test[key]
+                # Public arrays can contain part of a different input. Compare
+                # the complete lines of those examples, unlike prose and hints.
+                yield f"{number}번 테스트 {label}", test[key], key in ("input", "output")
         # Hints and evaluation criteria can be shown even for private tests.
         if feedback:
             for key, label in (("hint", "힌트"), ("evaluation", "평가 요소")):
@@ -654,6 +699,62 @@ def _python_copy_block(text, *, uncomment=False):
     return block.getvalue()
 
 
+def _copied_example(text, value, *, code):
+    """Match a literal example in prose, excluding parts of identifiers and numbers."""
+    start = text.find(value)
+    while start >= 0:
+        end = start + len(value)
+        before = text[start - 1] if start else ""
+        after = text[end:end + 1]
+        if not (re.match(r"[\w.]" if code else r"[\w.+-]", before, re.ASCII)
+                or re.match(r"\w", after, re.ASCII)
+                or (after == "." and re.match("[0-9]", text[end + 1:end + 2]))):
+            return True
+        start = text.find(value, start + 1)
+    return False
+
+
+def _labelled_example_pairs(text):
+    """Recognize complete, explicitly labelled pairs without guessing from numbers in prose."""
+    if "|" in text:
+        yield from example_table_rows(text)
+    if ":" not in text and "：" not in text:
+        return
+
+    def literal(value):
+        value = value.strip()
+        if len(value) >= 2 and value.startswith("`") and value.endswith("`"):
+            return value[1:-1].strip()
+        return value
+
+    pending = None
+    for number, line in enumerate(io.StringIO(text, newline=None), 1):
+        previous, pending = pending, None
+        line = line.strip().removeprefix("#").lstrip()
+        if line.startswith(("- ", "* ", "+ ", "> ")):
+            line = line[2:].lstrip()
+        parts = re.split(r"[:：]", line, maxsplit=1)
+        if len(parts) != 2 or len(parts[0]) > 64:
+            continue
+        name = "".join(parts[0].lower().split()).removeprefix("**").removesuffix("**")
+        value = parts[1].strip()
+        if name in ("예시", "예제", "example", "sample"):
+            pair = re.split(r"→|->|=>", value, maxsplit=1)
+            if len(pair) == 2:
+                yield number, literal(pair[0]), literal(pair[1])
+        elif name in ("입력", "예시입력", "예제입력", "input", "sampleinput", "exampleinput"):
+            # Match inline labels or two consecutive lines in the same field.
+            pair = re.split(r"(?:[,;]\s*|\s)(?:예상\s*출력|출력|(?:expected\s*)?output)\s*[:：]",
+                            value, maxsplit=1, flags=re.IGNORECASE)
+            if len(pair) == 2:
+                yield number, literal(pair[0]), literal(pair[1])
+            else:
+                pending = literal(value)
+        elif previous and name in ("출력", "예상출력", "예시출력", "예제출력", "output", "expectedoutput",
+                                   "sampleoutput", "exampleoutput"):
+            yield number - 1, previous, literal(value)
+
+
 def _check_python_disclosure(document, solution, fields):
     """Guard against accidental full copies without echoing either private value."""
     source = solution.decode("utf-8-sig", "replace")
@@ -661,24 +762,42 @@ def _check_python_disclosure(document, solution, fields):
     code = [line.strip() for line in io.StringIO(source, newline=None)
             if line.strip() and not line.lstrip().startswith("#")]
     answers = set()
-    if len(code) >= 2:
+    single = code[0] if len(code) == 1 else ""
+    # First-week Python solutions often fit in one complete print expression.
+    if len(code) >= 2 or (len(single) >= 8 and ("=" in single or "(" in single)
+                          and not re.fullmatch(r"(?:input|print)\s*\(\s*\)", single)
+                          and not re.fullmatch(r"(?:from|import)\s[^;]+", single)):
         # Keep a second spelling for exact copies that include interleaved comments.
-        answers = {"\n" + "\n".join(code) + "\n", _python_copy_block(source)}
+        answers = {"\n".join(code), _python_copy_block(source).strip()}
     private = set()
-    for test in document["tests"]:
+    phrases = set()
+    pairs = {}
+    for number, test in enumerate(document["tests"], 1):
         if not test["public"]:
+            pair = (test["input"].strip(), test.get("output", "").strip())
+            if all(part and "\n" not in part and "\r" not in part for part in pair):
+                pairs.setdefault(pair, number)
             block = _python_copy_block(test["input"])
             value = block.strip()
-            if len(value) >= 8 or len(value.split(None, 1)) > 1:
+            if len(value.split(None, 1)) > 1:
+                phrases.add(value)
+            if len(value) >= 8 or value in phrases:
                 private.add(block)
-    if not answers and not private:
+    if not answers and not private and not pairs:
         return
-    for label, text in fields:
+    for label, text, *example in fields:
+        if pairs:
+            for number, stdin, stdout in _labelled_example_pairs(text):
+                case = pairs.get((stdin, stdout))
+                if case:
+                    raise ValueError(f"{label}에 비공개 테스트 입력과 예상 출력이 함께 표시됩니다. "
+                                     f"{number}행의 예시를 지우거나 {case}번 테스트를 공개로 변경하세요.")
         for uncomment in ((False, True) if "#" in text else (False,)):
             visible = _python_copy_block(text, uncomment=uncomment)
-            if any(block in visible for block in answers):
+            if any(_copied_example(visible, value, code=True) for value in answers):
                 raise ValueError(f"{label}에 정답 코드 전체가 포함되어 있습니다. 정답을 제거한 뒤 다시 확인하세요.")
-            if any(block in visible for block in private):
+            if any(block in visible for block in private) or (
+                    not any(example) and any(_copied_example(visible, value, code=False) for value in phrases)):
                 raise ValueError(f"{label}에 비공개 테스트 입력 전체가 포함되어 있습니다. 다른 예시를 사용하세요.")
 
 
@@ -737,8 +856,9 @@ def _parse_assignment_archive(content):
         return _assignment_export(content)
     except (ValueError, TypeError, KeyError, OverflowError, zipfile.BadZipFile, RuntimeError,
             EOFError, OSError, zlib.error):
-        # Neither a parser message nor an archive member can appear in an error response.
-        raise ValueError("직접 작성한 과제의 ‘등록 자료 전체’ ZIP을 확인하세요. 학생용·정답·오답 코드와 채점 자료가 모두 필요합니다.") from None
+        # Never echo parser messages or untrusted names to the instructor.
+        from .assignment_import_help import mismatch
+        raise ValueError(mismatch(content)) from None
 
 
 def _read_assignment_archive(content):
@@ -754,8 +874,9 @@ class AssignmentLanguageUnavailable(ValueError):
 
 class AssignmentAdminService:
     def __init__(self, state, paths, course_status=None, *, grading_runtime="pilot-local", runner_image=None,
-                 languages=None):
+                 languages=None, grading_slots=None):
         self.state, self.paths, self.course_status = state, paths, course_status
+        self.grading_slots = grading_slots
         if grading_runtime not in {"pilot-local", "docker", "podman"}:
             raise ValueError("unsupported assignment validation runtime")
         self.languages = authoring_languages(grading_runtime, languages)
@@ -875,13 +996,16 @@ class AssignmentAdminService:
             fields.setdefault("language", "python")
         return self._create_draft(course, creation_key, _document(fields), {})
 
-    def create_python_workshop(self, course, *, creation_key, preset="python-bicycle"):
+    def create_python_workshop(self, course, *, creation_key, preset="python-bicycle", tariff=None):
         """One idempotent transaction. No blank draft or partially imported exercise on retry."""
         from .python_workshop import build_workshop
         self._require_runtime("python")
         if not creation_key:
             raise ValueError("새 등록 화면에서 예제 초안을 만들어 주세요.")
-        workshop = build_workshop(preset)
+        try:
+            workshop = build_workshop(preset, tariff=tariff) if tariff is not None else build_workshop(preset)
+        except (OSError, KeyError, TypeError, IndexError, json.JSONDecodeError, UnicodeError) as exc:
+            raise ValueError("선택한 실습 파일을 읽을 수 없습니다. 관리자가 설치 자료를 확인할 때까지 다른 예제나 직접 작성을 이용하세요.") from exc
         archives, configuration = _private_archives(workshop["grading"], "python")
         archives["starter"] = workshop["starter"]
         return self._create_draft(course, creation_key, _document(workshop["document"] | configuration), archives)
@@ -892,12 +1016,14 @@ class AssignmentAdminService:
         document, _ = _read_assignment_archive(content)
         self._require_runtime(document["language"])
         tests = document["tests"]
+        blocker = (case_review(document) or {}).get("blocker")
         return dict(title=document["title"], language=document["language"], platform=document["platform"],
                     test_count=len(tests), public_count=sum(t["public"] for t in tests),
                     practice_count=sum(bool(t.get("practice")) for t in tests),
                     max_score=sum(t["weight"] for t in tests), negative_score=document["negative_score"],
                     result_policy=document["result_policy"], requires_deadline=document["result_policy"] == "after_deadline",
-                    sha256=hashlib.sha256(content).hexdigest())
+                    sha256=hashlib.sha256(content).hexdigest(),
+                    **({"review_blocker": blocker} if blocker else {}))
 
     def import_assignment_archive(self, course, content, *, creation_key, due_at=None, review_sha256=None):
         """Import materials only. Never copy identity, roster, schedule, validation or publication."""
@@ -923,6 +1049,19 @@ class AssignmentAdminService:
         if (not isinstance(creation_key, str) or not 16 <= len(creation_key) <= 128
                 or not all(character.isascii() and (character.isalnum() or character in "_-") for character in creation_key)):
             raise ValueError("초안 생성 요청 식별자가 올바르지 않습니다.")
+
+    def created_draft_id(self, course, creation_key):
+        """Read the first-save receipt without creating, changing or reopening a draft."""
+        self._validate_creation_key(creation_key)
+        with self.state._connection() as connection:
+            row = connection.execute(
+                "SELECT draft_id FROM instructor_assignment_create_requests WHERE course_key=? AND request_key=?",
+                (course, creation_key),
+            ).fetchone()
+            if row is None:
+                return None
+            # A deleted draft is not an invitation to retry the original POST.
+            return self._row(connection, course, row["draft_id"])["draft_id"]
 
     def _previous_creation(self, connection, course, creation_key, document_digest):
         previous = connection.execute(
@@ -995,36 +1134,54 @@ class AssignmentAdminService:
         return PILOT_LOCAL_RUNNER if self.grading_runtime == "pilot-local" else self.runner_image
 
     def outdated_validations(self, course, draft_ids, *, _connection=None):
-        """Compare saved checks with the current image without disclosing image names to the browser."""
+        """Do not reuse checks against a previous image or ambiguous Python scores."""
+        from .assignment_admin_operations import python_negative_matches
+
         if not draft_ids:
             return set()
         with (self.state._connection() if _connection is None else nullcontext(_connection)) as connection:
             rows = connection.execute(
-                """SELECT d.draft_id FROM instructor_assignment_drafts d
+                """SELECT d.draft_id, r.runner_image, r.max_score,
+                          json_extract(j.details_json,'$.cases[0].score') AS solution,
+                          json_extract(j.details_json,'$.cases[1].score') AS negative,
+                          json_extract(j.details_json,'$.cases[1].expected_score') AS expected
+                   FROM instructor_assignment_drafts d
                    JOIN instructor_assignment_jobs j ON j.rowid=(
                       SELECT rowid FROM instructor_assignment_jobs WHERE draft_id=d.draft_id
                       ORDER BY rowid DESC LIMIT 1)
                    LEFT JOIN bundle_assignment_releases r ON r.assignment_id=j.assignment_id AND r.course_key=d.course_key
                    WHERE d.course_key=? AND d.published_assignment_id IS NULL AND d.deleted_at IS NULL
-                     AND j.revision=d.revision AND j.status='succeeded' AND r.runner_image IS NOT ?
+                     AND j.revision=d.revision AND j.status='succeeded'
+                     AND (r.runner_image IS NOT ? OR
+                          (r.environment_package='python-3.12' AND r.rubric_version='fixed-stdio-oci-v1'))
                      AND d.draft_id IN (""" + ",".join("?" for _ in draft_ids) + ")",
                 (course, self._validation_image, *draft_ids),
             )
-            return {row[0] for row in rows}
+            # Release checks store solution first and negative second, including
+            # score-only jobs that have no public preview. Keep pre-case audits
+            # readable and never change an already published assignment.
+            return {row["draft_id"] for row in rows if row["runner_image"] != self._validation_image
+                    or (row["negative"] is not None and (
+                        row["solution"] != row["max_score"]
+                        or not python_negative_matches(row["negative"], row["expected"], row["max_score"])))}
 
-    def get_draft(self, course, draft_id, *, _connection=None):
+    def get_draft(self, course, draft_id, *, _connection=None, review_delivery=True):
         with (self.state._connection() if _connection is None else nullcontext(_connection)) as connection:
+            if _connection is None and review_delivery:
+                # Read the job, its revision and uploaded files from one snapshot.
+                connection.execute("BEGIN")
             row = self._row(connection, course, draft_id)
             result = {**json.loads(row["document_json"]), **{key: row[key] for key in row.keys() if key != "document_json"}}
             result["uploads"] = [json.loads(upload[0]) for upload in connection.execute("SELECT metadata_json FROM instructor_assignment_uploads WHERE draft_id=? ORDER BY role", (draft_id,))]
             job = connection.execute("SELECT * FROM instructor_assignment_jobs WHERE draft_id=? ORDER BY rowid DESC LIMIT 1", (draft_id,)).fetchone()
             result["latest_check"] = self._job(job) if job else None
+            result["can_publish"] = False
             result["visibility"] = "draft"
             result["deletion_at"] = None
             result["accepted_count"] = result["submission_count"] = 0
             if not row["published_assignment_id"]:
-                if (job and job["status"] == "succeeded" and job["revision"] == row["revision"]
-                        and self.outdated_validations(course, [draft_id], _connection=connection)):
+                checked = bool(job and job["status"] == "succeeded" and job["revision"] == row["revision"])
+                if checked and self.outdated_validations(course, [draft_id], _connection=connection):
                     result["validation_outdated"] = True
                 origin = connection.execute("SELECT assignment_key FROM instructor_assignment_origins WHERE draft_id=?",
                                             (draft_id,)).fetchone()
@@ -1032,6 +1189,23 @@ class AssignmentAdminService:
                     version = self._public_version(connection, course, origin["assignment_key"])
                     if version:
                         result["blocking_version"] = dict(version)
+                result["can_publish"] = (checked and not result.get("validation_outdated")
+                                         and not result.get("blocking_version")
+                                         and (not result["due_at"] or result["due_at"] > utc_iso())
+                                         and not (case_review(result) or {}).get("blocker"))
+                # A prior server may have accepted a solution in the handout.
+                # Preserve its validation history but never offer release on
+                # that evidence alone. Metadata-only views defer ZIP inspection.
+                if result["can_publish"] and result["language"] == "python" and result["mode"] == "direct":
+                    if not review_delivery:
+                        result["delivery_review_required"] = True
+                        result["can_publish"] = False
+                    else:
+                        try:
+                            self._check_python_starter(connection, draft_id, result)
+                        except ValueError as exc:
+                            result["disclosure_blocker"] = str(exc)
+                            result["can_publish"] = False
             if row["published_assignment_id"]:
                 release = connection.execute("SELECT * FROM bundle_assignment_releases WHERE assignment_id=?", (row["published_assignment_id"],)).fetchone()
                 if release:
@@ -1046,6 +1220,7 @@ class AssignmentAdminService:
                     if deletion:
                         result["visibility"] = "deleted"
                         result["deletion_at"] = deletion["deleted_at"]
+                    result["release_opens_at"] = release["opens_at"]
                     result["release_due_at"] = release["due_at"]
                     result["release_ready"] = bool(release["ready"])
                     result["accepted_count"] = connection.execute("SELECT COUNT(*) FROM platform_assignment_acceptances WHERE assignment_id=?", (release["assignment_id"],)).fetchone()[0]
@@ -1054,9 +1229,6 @@ class AssignmentAdminService:
             result["uploads"] = [{"role": role, "files": sorted(files), "size_bytes": sum(map(len, files.values())), "virtual": True}
                                  for role, files in _template_materials(result).items()]
         result["max_score"] = 10 if result["mode"] == "template" else sum(test["weight"] for test in result["tests"])
-        result["can_publish"] = bool(not result["published_assignment_id"] and result["latest_check"] and result["latest_check"]["status"] == "succeeded" and result["latest_check"]["revision"] == result["revision"])
-        if result.get("validation_outdated") or result.get("blocking_version") or (result['due_at'] and result['due_at'] <= utc_iso()):
-            result['can_publish'] = False
         return result
 
     @staticmethod
@@ -1084,7 +1256,7 @@ class AssignmentAdminService:
             raise ValueError('저장 버전을 확인해 주세요.')
         with self.state._connection() as connection:
             connection.execute('BEGIN')
-            draft = self.get_draft(course, draft_id, _connection=connection)
+            draft = self.get_draft(course, draft_id, _connection=connection, review_delivery=False)
             confirmed = connection.execute(
                 'SELECT 1 FROM instructor_assignment_events WHERE course_key=? AND draft_id=? AND action=?',
                 (course, draft_id, f'save_confirmed:{revision + 1}:{kind}:{request_key}'),
@@ -1099,7 +1271,7 @@ class AssignmentAdminService:
             return {'draft': draft, 'status': status, 'request_saved': confirmed}
 
     def preview_files(self, course, draft_id):
-        draft = self.get_draft(course, draft_id)
+        draft = self.get_draft(course, draft_id, review_delivery=False)
         return {upload["role"]: upload["files"] for upload in draft["uploads"]}
 
     def _cached_archive(self, content, namespace):
@@ -1144,7 +1316,7 @@ class AssignmentAdminService:
         return self._cached_template(document)
 
     def draft_starter_template(self, course, draft_id):
-        draft = self.get_draft(course, draft_id)
+        draft = self.get_draft(course, draft_id, review_delivery=False)
         self._require_runtime(draft["language"])
         return self._cached_template(draft)
 
@@ -1154,21 +1326,22 @@ class AssignmentAdminService:
         return self._cached_archive(_grading_template_archive(document), "grading-templates")
 
     def draft_grading_template(self, course, draft_id):
-        draft = self.get_draft(course, draft_id)
+        draft = self.get_draft(course, draft_id, review_delivery=False)
         self._require_runtime(draft["language"])
         return self._cached_archive(_grading_template_archive(draft), "grading-templates")
 
-    def save_starter_template(self, course, draft_id, revision, *, save_request=None):
+    def save_starter_template(self, course, draft_id, revision, *, save_request=None, replace_existing=False):
         """Save the generated starter as the direct draft's real student upload."""
-        draft = self.get_draft(course, draft_id)
+        draft = self.get_draft(course, draft_id, review_delivery=False)
         if draft["mode"] != "direct":
             raise PlatformConflict("예제 모드는 설정 자체가 서버 템플릿으로 저장됩니다.")
-        return self.upload_zip(course, draft_id, revision, "starter", _template_archive(draft), save_request=save_request)
+        return self.upload_zip(course, draft_id, revision, "starter", _template_archive(draft),
+                               save_request=save_request, create_only=not replace_existing)
 
     def import_grading_template(self, course, draft_id, revision, content, *, save_request=None):
         """Atomically replace direct-mode positive/negative sources and test configuration."""
         self._course(course)
-        draft = self.get_draft(course, draft_id)
+        draft = self.get_draft(course, draft_id, review_delivery=False)
         self._require_runtime(draft["language"])
         if draft["mode"] != "direct":
             raise PlatformConflict("예제 모드는 채점 자료가 고정되어 있습니다. 직접 만들기를 사용하세요.")
@@ -1205,7 +1378,7 @@ class AssignmentAdminService:
                 "ORDER BY updated_at DESC",
                 (course,),
             )]
-        return [self.get_draft(course, draft_id) for draft_id in ids]
+        return [self.get_draft(course, draft_id, review_delivery=False) for draft_id in ids]
 
     def update_draft(self, course, draft_id, revision, *, save_request=None, **fields):
         self._course(course)
@@ -1213,7 +1386,7 @@ class AssignmentAdminService:
             row = self._editable(connection, course, draft_id, revision)
             old = json.loads(row["document_json"])
             self._require_runtime(old["language"])
-            document = _document({**old, **fields})
+            document = _document(_with_draft_title(old, fields))
             self._require_runtime(document["language"])
             if document["language"] != old["language"] or document["mode"] != old["mode"]:
                 connection.execute("DELETE FROM instructor_assignment_uploads WHERE draft_id=?", (draft_id,))
@@ -1251,6 +1424,9 @@ class AssignmentAdminService:
                         raise ValueError("정답 코드의 등록 상태를 확인하세요.")
                     _check_python_disclosure(document, _zip_files(row[0], "python")["main.py"],
                                              (("과제 설명", revised["content"]), ("변경 사유", revised["change_note"])))
+                    warning = description_warning(document, revised["content"])
+                    if warning:
+                        raise ValueError(warning)
             return revised
 
     def delete_draft(self, course, draft_id, revision):
@@ -1353,17 +1529,23 @@ class AssignmentAdminService:
             self._save_event(connection, course, draft_id, revision, save_request, "python-code/" + section)
         return self.get_draft(course, draft_id)
 
-    def upload_zip(self, course, draft_id, revision, role, content, *, save_request=None):
+    def upload_zip(self, course, draft_id, revision, role, content, *, save_request=None, create_only=False):
         self._course(course)
         if role not in ("starter", "solution", "negative"):
             raise ValueError("파일 역할을 확인하세요.")
-        draft = self.get_draft(course, draft_id)
+        draft = self.get_draft(course, draft_id, review_delivery=False)
         self._require_runtime(draft["language"])
         if draft["mode"] != "direct":
             raise PlatformConflict("예제 자료는 고정입니다. 직접 만들기를 사용하세요.")
         metadata = _upload_metadata(role, content, draft["language"])
         with self.state._write() as connection:
             self._editable(connection, course, draft_id, revision)
+            # An initial registration cannot replace a saved archive, even if
+            # the browser advanced its revision after an inline editor save.
+            if create_only and connection.execute(
+                "SELECT 1 FROM instructor_assignment_uploads WHERE draft_id=? AND role=?", (draft_id, role)
+            ).fetchone():
+                raise ValueError("이미 등록한 학생용 파일이 있습니다. 기존 파일을 내려받은 뒤 교체 여부를 확인하세요.")
             existing = [json.loads(row[0]) for row in connection.execute("SELECT metadata_json FROM instructor_assignment_uploads WHERE draft_id=? AND role<>?", (draft_id, role))]
             if metadata["size_bytes"] + sum(item["size_bytes"] for item in existing) > MAX_DRAFT_BYTES:
                 raise ValueError("초안 전체 자료는 50 MiB 이하이어야 합니다.")
@@ -1391,10 +1573,15 @@ class AssignmentAdminService:
         return missing
 
     @staticmethod
-    def _check_python_starter(connection, draft_id, document):
+    def _check_python_starter(connection, draft_id, document, *, revised=None):
         """Do not send a pasted answer to students, even across ZIP/editor formats."""
         if document["language"] != "python" or document["mode"] != "direct":
             return
+        # A corrected public description supersedes the original examples and score statement.
+        # Still inspect the immutable starter and original for accidental disclosure.
+        review = case_review({**document, "description": revised["content"]} if revised else document)
+        if review and review["blocker"]:
+            raise ValueError(review["blocker"])
         starter, solution = None, None
         for role, archive in connection.execute(
             "SELECT role,archive FROM instructor_assignment_uploads "
@@ -1410,6 +1597,10 @@ class AssignmentAdminService:
         if _python_answer(starter["main.py"]) == _python_answer(solution):
             raise ValueError("학생용 main.py가 정답 코드와 같습니다. 학생에게 배포할 미완성 코드로 교체한 뒤 다시 검증하세요.")
         _check_python_disclosure(document, solution, _public_python_fields(document, starter))
+        if revised and revised["revision"]:
+            _check_python_disclosure(document, solution, (
+                ("최신 과제 설명", revised["content"]), ("최신 변경 사유", revised["change_note"]),
+            ))
 
     def queue_check(self, course, draft_id, revision, trusted_code_confirmed=False, *, refresh_preview=False):
         self._course(course)
@@ -1484,7 +1675,7 @@ class AssignmentAdminService:
                 raise PlatformNotFound("검증 작업을 찾을 수 없습니다.")
             return self._job(row)
 
-    def publish(self, course, draft_id, revision):
+    def publish(self, course, draft_id, revision, *, browser=None):
         self._course(course, publishing=True)
         with self.state._write() as connection:
             self._course_transaction(connection, course, publishing=True)
@@ -1493,6 +1684,9 @@ class AssignmentAdminService:
                 raise PlatformConflict("변경된 자료를 다시 검증하세요.")
             document = json.loads(row["document_json"])
             self._require_runtime(document["language"])
+            if browser is not None and (row["published_assignment_id"] or document["language"] != "python"
+                                        or document["mode"] != "direct"):
+                raise PlatformConflict("현재 초안에서 브라우저 실습을 함께 공개할 수 없습니다. 공개 상태를 다시 확인하세요.")
             if row["published_assignment_id"]:
                 assignment_id = row["published_assignment_id"]
                 self._release(connection, course, assignment_id)
@@ -1509,6 +1703,8 @@ class AssignmentAdminService:
                     raise PlatformConflict("검증된 공개본을 확인할 수 없습니다.")
                 if release["runner_image"] != self._validation_image:
                     raise PlatformConflict("검증 시 사용한 채점 환경이 현재 설정과 다릅니다. 저장된 초안을 다시 검증하세요.")
+                if document["language"] == "python" and self.outdated_validations(course, [draft_id], _connection=connection):
+                    raise PlatformConflict("기존 검증에서 정답과 오답의 점수를 확인할 수 없습니다. 저장된 초안을 다시 검증하세요.")
                 if release['due_at'] and release['due_at'] <= utc_iso():
                     raise PlatformConflict('마감이 지난 과제는 새로 공개할 수 없습니다. 일정을 수정하고 다시 검증하세요.')
                 if self._public_version(connection, course, release["assignment_key"], exclude=assignment_id):
@@ -1531,6 +1727,9 @@ class AssignmentAdminService:
                 self._event(connection, course, draft_id, "published", assignment_id)
                 from .assignment_documents import ensure_original
                 ensure_original(connection, course, assignment_id)
+                if browser is not None:
+                    from .python_web_policy import grant_at_publication
+                    grant_at_publication(connection, self, course, job, release, starter, browser)
         return self.state.get_bundle_assignment(assignment_id)
 
     def copy_release(self, course, assignment_id):
@@ -1579,7 +1778,7 @@ class AssignmentAdminService:
             instructions = current(connection, course, assignment_id, with_history=False)
             if instructions is not None:
                 document["description"] = instructions["content"]
-            document["title"] = document["title"][:190] + " (복사)"
+            document = _with_draft_title(document, {"title": document["title"][:190] + " (복사)"})
             document["due_at"] = due_at if independent else source_release["due_at"]
             document = _document(document)
             connection.execute(
@@ -1603,16 +1802,26 @@ class AssignmentAdminService:
             self._release(connection, course, assignment_id)
             if connection.execute("SELECT 1 FROM platform_assignment_acceptances WHERE assignment_id=? LIMIT 1", (assignment_id,)).fetchone() or connection.execute("SELECT 1 FROM bundle_submission_requests WHERE assignment_id=? LIMIT 1", (assignment_id,)).fetchone():
                 raise PlatformConflict("이미 수락하거나 제출한 학생이 있어 숨길 수 없습니다.")
+            if pending_extensions(connection, course, [assignment_id], utc_iso()):
+                raise PlatformConflict("개인 마감이 남은 과제는 숨길 수 없습니다. 제출을 중단하려면 과제 보관에서 영향을 확인하세요.")
             connection.execute("UPDATE bundle_assignment_releases SET ready=0,updated_at=? WHERE assignment_id=?", (utc_iso(), assignment_id))
             self._event(connection, course, None, "hidden", assignment_id)
         return self.state.get_bundle_assignment(assignment_id)
 
-    def archive_release(self, course, assignment_id):
+    def archive_impact(self, course, assignment_id):
+        self._course(course)
+        with self.state._connection() as connection:
+            return pending_extensions(connection, course, [assignment_id], utc_iso()).get(assignment_id)
+
+    def archive_release(self, course, assignment_id, *, extension_revision=None):
         """Deactivate a published assignment without destroying receipts or grading evidence."""
         self._course(course)
         with self.state._write() as connection:
             self._course_transaction(connection, course)
             row = self._release(connection, course, assignment_id)
+            impact = pending_extensions(connection, course, [assignment_id], utc_iso()).get(assignment_id)
+            if extension_revision != (impact["revision"] if impact else None):
+                raise PlatformConflict("개인 마감 현황을 다시 확인해야 합니다. 과제를 다시 열고 보관 대상을 확인하세요.")
             self._archive_release(connection, course, row)
         return self.state.get_bundle_assignment(assignment_id)
 
@@ -1679,6 +1888,9 @@ class AssignmentAdminService:
 
     def _release_batch_snapshot(self, connection, course, action, assignment_ids):
         self._course_transaction(connection, course)
+        from .assignment_choice import display_numbers
+        numbers = display_numbers(connection, course, assignment_ids)
+        extensions = pending_extensions(connection, course, assignment_ids, utc_iso()) if action == "archive" else {}
         items, releases, versions = [], [], []
         for assignment_id in assignment_ids:
             row = self._release(connection, course, assignment_id)
@@ -1711,9 +1923,13 @@ class AssignmentAdminService:
                 "FROM bundle_submission_requests WHERE assignment_id=?", (assignment_id, assignment_id),
             ).fetchone()
             item = {"assignment_id": assignment_id, "due_at": row["due_at"],
+                    "display_number": numbers[assignment_id],
                     "title": json.loads(draft["document_json"])["title"] if draft else row["title"],
                     "active": bool(row["active"]), "ready": bool(row["ready"]), "deleted_at": None,
                     **dict(counts)}
+            if assignment_id in extensions:
+                impact = extensions[assignment_id]
+                item["extensions"] = {"count": impact["count"], "latest": impact["latest"]}
             check = connection.execute(
                 "SELECT id,status,completed_at FROM bundle_release_checks WHERE assignment_id=? ORDER BY id DESC LIMIT 1",
                 (assignment_id,),
@@ -1722,6 +1938,8 @@ class AssignmentAdminService:
                              "opens_at": row["opens_at"],
                              "draft": {key: draft[key] for key in ("draft_id", "revision", "updated_at")} if draft else None,
                              "check": dict(check) if check else None})
+            if assignment_id in extensions:
+                versions[-1]["extension_revision"] = extensions[assignment_id]["revision"]
             items.append(item)
             releases.append(row)
         fingerprint = hashlib.sha256(json.dumps(
@@ -1729,6 +1947,7 @@ class AssignmentAdminService:
             separators=(",", ":"), ensure_ascii=False,
         ).encode("utf-8")).hexdigest()
         return {"action": action, "assignment_ids": assignment_ids, "fingerprint": fingerprint,
+                "has_python": any(row["environment_package"] == "python-3.12" for row in releases),
                 "items": items, "count": len(items)}, releases
 
     def preview_release_batch(self, course, action, assignment_ids):
@@ -1740,7 +1959,7 @@ class AssignmentAdminService:
             preview, _ = self._release_batch_snapshot(connection, course, action, assignment_ids)
         return preview
 
-    def apply_release_batch(self, course, action, assignment_ids, expected_fingerprint):
+    def apply_release_batch(self, course, action, assignment_ids, expected_fingerprint, *, confirm_extensions=False):
         """Recheck the confirmation and mutate all targets under one write lock."""
         assignment_ids = self._release_batch_ids(action, assignment_ids)
         self._course(course)
@@ -1748,6 +1967,8 @@ class AssignmentAdminService:
             preview, releases = self._release_batch_snapshot(connection, course, action, assignment_ids)
             if not isinstance(expected_fingerprint, str) or expected_fingerprint != preview["fingerprint"]:
                 raise PlatformConflict("선택한 과제의 상태가 변경되었습니다. 목록에서 다시 선택하고 확인하세요.")
+            if any("extensions" in item for item in preview["items"]) and confirm_extensions is not True:
+                raise PlatformConflict("개인 마감이 남은 학생의 제출도 중단됨을 먼저 확인하세요.")
             mutate = self._archive_release if action == "archive" else self._delete_release
             changed = sum(mutate(connection, course, row) for row in releases)
         return {"action": action, "count": len(releases), "changed_count": changed,
@@ -1779,6 +2000,33 @@ class AssignmentAdminService:
     def extend_deadline(self, course, assignment_id, due_at, reason):
         self._course(course)
         return self.state.extend_bundle_deadline(assignment_id, course_key=course, due_at=due_at, reason=reason, actor="instructor-web")
+
+    def student_deadline_overview(self, course, assignment_id):
+        """Offer only currently applicable changes. The writer repeats its checks in the transaction."""
+        from .student_deadlines import history
+        self._course(course)
+        with self.state._connection() as connection:
+            release = self._release(connection, course, assignment_id)
+            disclosed = release["result_policy"] == "after_deadline" and connection.execute(
+                "SELECT 1 FROM bundle_submission_requests WHERE assignment_id=? AND state='published' LIMIT 1",
+                (assignment_id,),
+            ).fetchone() is not None
+            # Do not load authentication records or students from other sections into the picker.
+            students = {}
+            if not disclosed and release["active"] and release["ready"] and release["due_at"]:
+                students = dict(connection.execute("""
+                    SELECT s.student_key, COALESCE(p.name,'')
+                    FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id
+                    LEFT JOIN admin_student_profiles p ON p.student_id=s.id
+                    WHERE e.course_key=? AND s.active=1 AND e.active=1 ORDER BY s.student_key
+                """, (course,)))
+        return history(self.state, course_key=course, assignment_id=assignment_id), disclosed, students
+
+    def extend_student_deadline(self, course, assignment_id, *, student_key, due_at, reason, actor):
+        from .student_deadlines import extend
+        self._course(course, publishing=True)
+        return extend(self.state, course_key=course, assignment_id=assignment_id, student_key=student_key,
+                      due_at=due_at, reason=reason, actor=actor)
 
     def start(self):
         if self.is_alive():
@@ -1823,6 +2071,22 @@ class AssignmentAdminService:
 
     def run_one(self):
         """Claim one durable job; also usable for deterministic integration tests."""
+        if self.grading_slots is None:
+            return self._claim_and_validate()
+        # Do not compete with student submissions on an idle poll. Leave the job
+        # queued and release the connection before waiting for grading capacity.
+        with self.state._connection() as connection:
+            if not connection.execute(
+                "SELECT 1 FROM instructor_assignment_jobs WHERE status='queued' LIMIT 1"
+            ).fetchone():
+                return False
+        with self.grading_slots.acquire(cancel=self._stop) as admitted:
+            if not admitted:
+                return False
+            return self._claim_and_validate()
+
+    def _claim_and_validate(self):
+        # Recheck under the write lock, since the queue can change while waiting.
         with self.state._write() as connection:
             row = connection.execute("SELECT * FROM instructor_assignment_jobs WHERE status='queued' ORDER BY created_at,rowid LIMIT 1").fetchone()
             if not row:

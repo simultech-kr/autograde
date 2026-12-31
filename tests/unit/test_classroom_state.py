@@ -95,11 +95,11 @@ def test_only_minimal_structured_metadata(changes):
         validate_event(dict(event(), **changes))
 
 
-def grade(state, sid, score):
+def grade(state, sid, score, *, published_at=NOW):
     state.transition_bundle_submission(sid, 'queued', at=NOW)
     state.transition_bundle_submission(sid, 'running', at=NOW)
     state.record_bundle_graded_result(sid, result_id='result_' + sid, score=score, max_score=10, at=NOW)
-    state.publish_bundle_result(sid, at=NOW)
+    state.publish_bundle_result(sid, at=published_at)
 
 
 def test_real_receipts_latest_grade_and_previous_best(bundle_platform):
@@ -128,6 +128,99 @@ def test_real_receipts_latest_grade_and_previous_best(bundle_platform):
     for secret in (token, str(state.database.parent), 'source_path', 'password', 'session_id'):
         assert secret not in encoded
     assert ClassroomState(state).snapshot('other-course', at=NOW)['students'] == []
+
+
+@pytest.mark.parametrize('outcome', ['graded', 'infra_failed'])
+def test_overlapping_attempts_refresh_history_without_changing_the_latest_card(bundle_platform, outcome):
+    state, _, service, token, _, _, payload = bundle_platform
+    older, latest = [service.submit_bundle(token, f'overlap-{i}', 'basn_lab01', BytesIO(payload),
+                                           len(payload))['submission']['submission_id'] for i in range(2)]
+    initial = read(bundle_platform)
+    initial_detail = read(bundle_platform, student='s001')
+    current = initial['students'][0]['submission']
+    assert current['latest']['submission_id'] == latest and current['latest']['score'] is None
+    assert current['previous_best'] is None
+    previous, previous_detail = initial, initial_detail
+    for stage in ('queued', 'running', outcome):
+        if stage in ('queued', 'running'):
+            state.transition_bundle_submission(older, stage, at=NOW)
+        elif stage == 'graded':
+            state.record_bundle_graded_result(older, result_id='older-grade', score=7, max_score=10, at=NOW)
+        else:
+            state.transition_bundle_submission(older, stage, failure_code='internal-fault',
+                                               failure_message='private diagnostic', at=NOW)
+        snapshot = read(bundle_platform)
+        detail = read(bundle_platform, student='s001')
+        assert snapshot['students'] == initial['students'] and snapshot['summary'] == initial['summary']
+        assert snapshot['version'] != previous['version']
+        assert detail['version'] != previous_detail['version']
+        history = detail['student']['submissions']
+        assert [item['submission_id'] for item in history] == [latest, older]
+        assert history[1]['state'] == stage and history[1]['score'] == (7 if stage == 'graded' else None)
+        assert older not in json.dumps(snapshot) and 'submissions' not in snapshot['students'][0]
+        for private in (token, 'internal-fault', 'private diagnostic', 'source_path', 'session_id'):
+            assert private not in json.dumps([snapshot, detail])
+        assert read(bundle_platform, at=NOW + timedelta(seconds=1))['version'] == snapshot['version']
+        previous, previous_detail = snapshot, detail
+
+
+def test_classroom_publication_boundaries_refresh_latest_and_open_history(bundle_platform):
+    state, _, service, token, _, _, payload = bundle_platform
+    middle_at, latest_at = NOW + timedelta(seconds=5), NOW + timedelta(seconds=10)
+    for index, (score, published_at) in enumerate(((9, NOW), (2, middle_at), (0, latest_at))):
+        sid = service.submit_bundle(token, f'publication-test-{index}', 'basn_lab01',
+                                    BytesIO(payload), len(payload))['submission']['submission_id']
+        grade(state, sid, score, published_at=published_at)
+
+    before = read(bundle_platform)
+    detail = read(bundle_platform, student='s001')
+    submission = before['students'][0]['submission']
+    assert submission == detail['student']['submission']
+    assert submission['latest']['score'] == 0  # Instructor may inspect a graded score.
+    assert submission['latest']['status_label'] == '공개 상태 확인 필요'
+    assert submission['previous_best']['score'] == 9
+    assert [row['status_label'] for row in detail['student']['submissions']] == [
+        '공개 상태 확인 필요', '공개 상태 확인 필요', '결과 공개']
+    assert before['version'] == read(bundle_platform, at=middle_at - timedelta(microseconds=1))['version']
+
+    # A historical, non-best result becomes visible. The list itself did not
+    # change, but SSE must trigger an open student's detail refresh.
+    middle = read(bundle_platform, at=middle_at)
+    middle_detail = read(bundle_platform, student='s001', at=middle_at)
+    assert middle['students'] == before['students']
+    assert middle['version'] != before['version']
+    assert middle_detail['version'] != detail['version']
+    assert middle_detail['student']['submissions'][1]['status_label'] == '결과 공개'
+    assert middle['version'] == read(bundle_platform, at=latest_at - timedelta(microseconds=1))['version']
+
+    after = read(bundle_platform, at=latest_at)
+    assert after['version'] != middle['version']
+    assert after['students'][0]['submission']['latest']['status_label'] == '결과 공개'
+    assert after['version'] == read(bundle_platform, at=latest_at + timedelta(minutes=1))['version']
+    assert read(bundle_platform, assignment='')['version'] == read(bundle_platform, assignment='', at=latest_at)['version']
+
+
+def test_classroom_git_result_does_not_announce_future_publication(tmp_path):
+    from autograde.platform_state import PlatformStateStore
+    from test_platform_state import PlatformFixture
+
+    state = PlatformStateStore(tmp_path / 'future-git-classroom.sqlite3')
+    fixture = PlatformFixture(state)
+    fixture.session()
+    assignment = fixture.assignment()
+    sid = fixture.accepted().request.submission_id
+    state.transition_submission(sid, 'queued', at=NOW)
+    state.transition_submission(sid, 'running', at=NOW)
+    state.record_graded_result(sid, result_id='git-result', score=8, max_score=10, rubric={}, diagnostics=[], at=NOW)
+    visible_at = NOW + timedelta(minutes=1)
+    state.publish_result(sid, at=visible_at)
+    room = ClassroomState(state)
+    query = {'assignment_id': assignment.assignment_id}
+    before = room.snapshot(COURSE, query, at=NOW)
+    after = room.snapshot(COURSE, query, at=visible_at)
+    assert before['students'][0]['submission']['latest']['status_label'] == '공개 상태 확인 필요'
+    assert after['students'][0]['submission']['latest']['status_label'] == '결과 공개'
+    assert before['version'] != after['version']
 
 
 def test_activity_api_is_bounded_but_complete_audit_and_sequence_remain(bundle_platform):
@@ -178,16 +271,28 @@ def test_twenty_student_cards_have_stable_roster_order(bundle_platform):
 
 def test_previous_best_older_than_twenty_attempts_is_not_lost(bundle_platform):
     state, _, service, token, _, _, payload = bundle_platform
-    first = None
+    published_at = NOW + timedelta(seconds=1)
+    hidden_at = NOW + timedelta(seconds=2)
+    early = []
     for index in range(25):
         sid = service.submit_bundle(token, f'long-history-{index:03}', 'basn_lab01', BytesIO(payload), len(payload))['submission']['submission_id']
-        grade(state, sid, 10 if index == 0 else 3)
-        first = first or sid
+        if index < 2:
+            early.append(sid)
+        grade(state, sid, (9, 10)[index] if index < 2 else 3,
+              published_at={1: published_at, 4: hidden_at}.get(index, NOW))
     student = read(bundle_platform, student='s001')['student']
     assert len(student['submissions']) == 20
     assert student['submission']['latest']['score'] == 3
-    assert student['submission']['previous_best']['score'] == 10
-    assert student['submission']['previous_best']['submission_id'] == first
+    assert student['submission']['previous_best']['score'] == 9
+    assert student['submission']['previous_best']['submission_id'] == early[0]
+    after = read(bundle_platform, student='s001', at=published_at)['student']
+    assert after['submission']['previous_best']['score'] == 10
+    assert after['submission']['previous_best']['submission_id'] == early[1]
+    assert student['submissions'] == after['submissions']
+    # Publication at position 21 neither changes the best nor reaches the dialog.
+    current = read(bundle_platform, at=published_at)
+    assert current['version'] != read(bundle_platform)['version']
+    assert current['version'] == read(bundle_platform, at=hidden_at)['version']
 
 
 def test_individual_git_assignment_does_not_mark_other_students_unsubmitted(tmp_path):

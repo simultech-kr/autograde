@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'sha256-{{css_hash}}';script-src 'sha256-{{js_hash}}';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>학교 서버 설치 점검 · Autograde</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <strong><svg width="27" height="27" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#205ed7"/><path d="m6 14 5 5L22 8" stroke="white" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>Autograde</strong>
+  <span>기관 전산 담당자</span>
+</div></header>
+<main class="wrap">
+  <div class="byline">학생별 마감판 <code id="version"></code></div>
+  <h1>서버 설치 점검</h1>
+  <p class="lead">설치한 Python·웹 패키지와 학교 배포본을 대조합니다. 점검 파일은 이 브라우저에서만 읽습니다.</p>
+  <section id="begin" aria-labelledby="beginTitle">
+    <div class="select">
+      <div><h2 id="beginTitle">점검 결과 열기</h2>
+        <p id="help">같은 점검에서 만든 <code>review.json</code>과 <code>installed.cdx.json</code>을 함께 선택하세요. 파일이 하나만 있어도 열 수 있습니다.</p>
+        <p class="muted">학교용 Inspect.pyz에서 이미 저장했다면 다시 검사할 필요가 없습니다.</p>
+      </div>
+      <input id="files" type="file" accept=".json,application/json" hidden multiple>
+      <button id="open" type="button" aria-describedby="help" disabled>파일 선택</button>
+    </div>
+    <p id="state" role="status">화면이 바뀌지 않으면 최신 Chrome에서 JavaScript를 허용하고 다시 여세요.</p>
+    <p id="error" role="alert" hidden></p>
+    <details id="guide">
+      <summary>점검 파일이 없으신가요?</summary>
+      <ol>
+        <li>수업 서버를 설치한 일반 계정에서 압축을 푼 도구 폴더로 이동하세요. <b>설치·갱신·복원이 끝난 뒤</b> 실행하세요. 관리자 권한은 필요하지 않습니다.</li>
+        <li>별도 경로에서 받은 SHA-256과 아래 지문을 대조한 뒤 Python 3.12로 실행하세요.
+          <div class="pin">Installed-Pack.pyz <code id="digest"></code></div>
+          <div class="command"><code id="command" tabindex="0">checkdir="$HOME/Autograde-check-$(date +%Y%m%d-%H%M%S)"
+if python3.12 -ISB ./Installed-Pack.pyz --save "$checkdir" &gt;/dev/null; then
+  echo "설치 일치 · $checkdir"
+elif [ "$?" = 1 ]; then
+  echo "설치 차이 · $checkdir/review.json"
+fi</code><button type="button" class="soft" id="copy">명령 복사</button></div>
+          <span id="copied" role="status"></span>
+        </li>
+        <li><code>installation.json</code>과 <code>deployment.json</code>이 있는 서버 설치 폴더의 절대 경로를 입력하세요. 따옴표는 빼고 입력합니다.</li>
+        <li>홈 폴더의 <code>Autograde-check-날짜-시간</code>에서 이번 결과를 선택하세요. 차이가 있으면 <code>review.json</code>만 생성됩니다. 오류로 중단되면 이전 결과를 열지 마세요.</li>
+      </ol>
+    </details>
+  </section>
+  <section id="result" aria-labelledby="verdict" hidden>
+    <div class="summary">
+      <div class="headline"><h2 id="verdict" tabindex="-1"></h2><span id="profile"></span></div>
+      <p id="stamp"></p>
+      <p id="notes"></p>
+      <p id="action"></p>
+      <dl class="stats">
+        <div><dt>패키지 일치</dt><dd id="good"></dd></div>
+        <div><dt>설치 차이</dt><dd id="bad"></dd></div>
+        <div><dt>설치 도구</dt><dd id="tools"></dd></div>
+        <div><dt>미설치 허용</dt><dd id="absent"></dd></div>
+      </dl>
+      <div class="actions">
+        <button id="again" type="button">다른 결과 열기</button>
+        <button id="print" type="button" class="soft">인쇄 · PDF 저장</button>
+        <button id="clear" type="button" class="plain">결과 지우기</button>
+      </div>
+    </div>
+    <section id="packages" aria-labelledby="packagesTitle">
+      <h2 id="packagesTitle" tabindex="-1">패키지별 결과</h2>
+      <p id="notice"></p>
+      <div class="filters">
+        <label>패키지 검색<input id="query" type="search" placeholder="이름 또는 버전" autocomplete="off" spellcheck="false" maxlength="100"></label>
+        <label>표시할 항목<select id="filter">
+          <option value="all">전체</option>
+          <option value="different">설치 차이</option>
+          <option value="notice">직접 고지 미확인</option>
+          <option value="installed">설치됨</option>
+          <option value="python">Python</option>
+          <option value="npm">웹 · npm</option>
+          <option value="optional">미설치 허용</option>
+        </select></label>
+        <button class="soft" type="button" id="reset">전체 보기</button>
+      </div>
+      <div class="caption"><span id="count" role="status"></span><span>버전은 배포 기준이며 pip는 설치 버전입니다.</span></div>
+      <p id="empty" hidden>조건에 맞는 패키지가 없습니다. 검색어를 줄이거나 전체 보기를 선택하세요.</p>
+      <table aria-labelledby="packagesTitle" role="table">
+        <thead role="rowgroup"><tr role="row">
+          <th scope="col" role="columnheader">패키지</th><th scope="col" role="columnheader">버전</th>
+          <th scope="col" role="columnheader">대조 결과</th><th scope="col" role="columnheader">직접 고지</th>
+        </tr></thead>
+        <tbody id="rows" role="rowgroup"></tbody>
+      </table>
+      <nav aria-label="패키지 목록 이동" hidden><button id="prev" type="button" class="soft">이전</button><span id="counter"></span><button id="next" type="button" class="soft">다음</button></nav>
+    </section>
+  </section>
+  <details id="limits">
+    <summary>점검 결과를 해석하는 방법</summary>
+    <p>일치 표시는 파일을 만든 시점과 해당 범위에만 적용됩니다. 설치 명세에는 서버 식별자와 점검 시각이 없습니다. 여러 서버의 파일을 섞지 마세요. 내용 대조만으로 발행자나 발급 상태를 확인할 수 없습니다.</p>
+    <p>다른 기종의 패키지와 선택 설치 항목은 빠져도 정상입니다. 직접 고지가 없는 항목은 별도 원문 검토가 필요합니다. 채점기, IDE, 실제 접속과 백업은 각각 확인하세요.</p>
+    <p>공용 PC에서는 결과를 지우고 파일도 직접 정리하세요. 인쇄하거나 PDF로 저장하면 현재 검색 조건에 맞는 패키지가 모든 페이지에 걸쳐 포함됩니다. 기관 평가용이며 운영과 재배포 승인이 필요합니다.</p>
+  </details>
+</main>
+<template id="packet">{{packet}}</template>
+<script>{{js}}</script>
+</body>
+</html>

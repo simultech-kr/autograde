@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { build } from './package-windows-classroom-check.mjs';
+import { build, bundleSeatCheck } from './package-windows-classroom-check.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const entry = fileURLToPath(new URL('./windows-classroom-entry.mjs', import.meta.url));
@@ -32,6 +32,9 @@ function sources(tmp) {
   const src = path.join(tmp, 'sources');
   build(src);
   fs.copyFileSync(entry, path.join(src, 'scripts/ide/windows-classroom-entry.mjs'));
+  for (const file of ['Start-Windows.cmd', 'Start-WSL.sh', 'Pick-IDE.ps1', 'windows-field-results.html']) {
+    fs.copyFileSync(new URL(file, import.meta.url), path.join(src, 'scripts/ide', file));
+  }
   return src;
 }
 
@@ -51,14 +54,23 @@ test('standalone folder works from a different CWD and needs only bundled Node f
   assert.equal(kitCheck(moved).result.code, 'usage');
   assert.equal(kitCheck(moved, '--verify-only', '--api-url', 'invalid').status, 1);
   const read = name => fs.readFileSync(path.join(moved, name));
-  assert.equal(JSON.parse(read('manifest.json')).revision, 'R8.4');
-  assert.match(read('README.md').toString(), /R8\.4/);
+  assert.equal(JSON.parse(read('manifest.json')).revision, 'R10.49.104');
+  assert.match(read('README.md').toString(), /R10\.49\.104/);
+  assert.match(read('README.md').toString(), /60점 → 100점 → 60점/);
+  assert.match(read('RESULTS.html').toString(), /autograde\.ide-seat\.v3/);
+  assert.match(read('README.md').toString(), /승인된 모의 시험.*서버 저장 확인 전에는 중단하지 마세요/);
+  assert.match(read('Start-Windows.cmd').toString(), /"standalone"=="embedded"/);
+  assert.ok(read('Pick-IDE.ps1').subarray(0, 3).equals(Buffer.from([239,187,191])));
+  assert.doesNotMatch(read('Start-Windows.cmd').toString(), /Bypass|(?<!\r)\n/i);
+  assert.doesNotMatch(read('RESULTS.html').toString(), /@@[A-Z]+@@/);
+  assert.equal(kitCheck(moved, '--guide').result.code, 'usage');
   assert.equal(result.entry_sha256, digest(read('Check.mjs')));
   assert.equal(result.sums_sha256, digest(read('SHA256SUMS')));
   const names = fs.readdirSync(moved, { recursive: true })
     .filter(file => fs.lstatSync(path.join(moved, file)).isFile())
     .map(file => file.split(path.sep).join('/')).sort();
-  assert.equal(names.length, 16);
+  assert.equal(names.length, 23);
+  assert.ok(names.includes('ide/code-oss/institution-endpoint.mjs'));
   assert.equal(names.length, result.files);
   const sums = names.filter(name => name !== 'SHA256SUMS').map(name => digest(read(name)) + '  ' + name + '\n');
   assert.equal(read('SHA256SUMS').toString(), sums.join(''));
@@ -77,7 +89,7 @@ test('builder copies only reviewed modules and reference data, strips settings, 
   fs.writeFileSync(path.join(src, 'scripts/ide/session.txt'), 'sensitive-sample');
   const a = path.join(tmp, 'a'), b = path.join(tmp, 'b');
   const receipt = build(a, src);
-  for (const name of fs.readdirSync(src, { recursive: true }).filter(name => name.endsWith('.mjs'))) {
+  for (const name of fs.readdirSync(src, { recursive: true }).filter(name => /\.(mjs|cmd|ps1|sh|html)$/.test(name))) {
     const file = path.join(src, name);
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/\r?\n/g, '\r\n'));
   }
@@ -94,11 +106,45 @@ test('builder copies only reviewed modules and reference data, strips settings, 
   assert.equal(kitCheck(a, '--verify-only').status, 0);
 });
 
+test('standalone diagnosis rejects the VSIX-only preview and unknown IDE versions', t => {
+  const tmp = temp(t), src = sources(tmp);
+  const file = path.join(src, 'extensions/vscode/package.json');
+  const pkg = JSON.parse(fs.readFileSync(file));
+  for (const version of ['0.5.39', '0.5.43']) {
+    fs.writeFileSync(file, JSON.stringify({...pkg, version}));
+    const destination = path.join(tmp, version);
+    assert.throws(() => build(destination, src), /Diagnostic imports/);
+    assert.equal(fs.existsSync(destination), false);
+  }
+});
+
+test('0.5.41 WSL and field checks reproduce only the original pinned bytes', t => {
+  const tmp = temp(t), src = sources(tmp);
+  for (const [embedded, pin] of [
+    [false, '8eb9447a565544261d67f34e8abbd8971c041c43b6aaf91ccb05ff08f17603c8'],
+    [true, '1a565b950dfaf3e722ccce886371f569d9d54a1af81fce4045f9325df557d490'],
+  ]) {
+    const out = path.join(tmp, embedded ? 'wsl' : 'field');
+    const receipt = build(out, src, {embedded, expectedVersion:'0.5.41', archive0541:true});
+    assert.equal(receipt.extension, '0.5.41');
+    assert.equal(receipt.sums_sha256, pin);
+    assert.equal(kitCheck(out, '--verify-only').status, 0);
+    assert.equal(digest(fs.readFileSync(path.join(out, 'scripts/ide/check-ubuntu-classroom.mjs'))),
+      '18e59bbe458f42ed1432db794d43d75bb1e24e622c72c5abebe04518588d7846');
+  }
+  const bad = path.join(tmp, 'changed');
+  assert.throws(() => build(bad, src, {expectedVersion:'0.5.42', archive0541:true}), /versions differ/);
+  fs.appendFileSync(path.join(src, 'scripts/ide/check-ubuntu-classroom.mjs'), '\n// changed\n');
+  assert.throws(() => build(bad, src, {archive0541:true}), /Unrecognized classroom diagnostic/);
+  assert.ok(!fs.existsSync(bad));
+});
+
 test('modified or missing files fail before the seat probe or any connection', t => {
   const out = path.join(temp(t), 'check');
   build(out);
-  for (const name of [checks, 'extensions/vscode/scripts/local-practice-assets.mjs',
-    'ide/code-oss/shared-session.mjs', 'manifest.json', 'SHA256SUMS', 'README.md']) {
+  for (const name of [checks, 'extensions/vscode/scripts/local-practice-assets.mjs', 'RESULTS.html',
+    'Start-WSL.sh', 'Start-Windows.cmd', 'Pick-IDE.ps1', 'scripts/ide/windows-field-model.mjs',
+    'ide/code-oss/shared-session.mjs', 'ide/code-oss/institution-endpoint.mjs', 'manifest.json', 'SHA256SUMS', 'README.md']) {
     const file = path.join(out, name), bytes = fs.readFileSync(file);
     if (name === 'README.md') fs.unlinkSync(file);
     else fs.appendFileSync(file, '\nthrow new Error("unexpected");\n');
@@ -110,6 +156,24 @@ test('modified or missing files fail before the seat probe or any connection', t
     fs.writeFileSync(file, bytes);
   }
   assert.equal(kitCheck(out, '--verify-only').status, 0);
+});
+
+test('the matching field kit is portable inside both IDE releases and fails closed on a stale version', t => {
+  const root = temp(t);
+  const {version} = JSON.parse(fs.readFileSync(new URL('../../extensions/vscode/package.json', import.meta.url)));
+  const receipts = [];
+  for (const platform of ['win32','linux']) {
+    const payload = path.join(root, platform, '실습 IDE & 설치');
+    const folder = path.join(payload, 'windows-check');
+    assert.throws(() => bundleSeatCheck(payload, {platform, extensionVersion:'0.0.0'}), /versions differ/);
+    assert.ok(!fs.existsSync(folder));
+    receipts.push(bundleSeatCheck(payload, {platform, extensionVersion:version}));
+    assert.equal(kitCheck(folder, '--verify-only').result.extension, version);
+    assert.match(fs.readFileSync(path.join(folder,'Start-Windows.cmd'),'utf8'), /"embedded"=="embedded"/);
+    assert.match(fs.readFileSync(path.join(folder,'Start-WSL.sh'),'utf8'), /embedded = embedded/);
+    assert.throws(() => bundleSeatCheck(payload, {platform, extensionVersion:version}), /new output/);
+  }
+  assert.deepEqual(receipts[0], receipts[1]);
 });
 
 test('stale pins, an unreviewed import and linked reference inputs fail with no partial kit', t => {

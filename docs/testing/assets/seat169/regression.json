@@ -1,0 +1,21 @@
+{
+  "loopback": true,
+  "passed": 334,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_build_portal_delivery.py": "3e7c4f1ee071b72951280495f9d4632b2490059e3bdb5cf07db0c65730931186",
+    "tests/unit/test_check_portal_snapshot.py": "0ebbccadd3a5018d80615d6f18dae71b65fbfe63a7bca670906cf49859560317",
+    "tests/unit/test_portal_accounts_records.py": "76e4170239eaa23eb162be15e9772de995723a0ea2e373cd19d297b6f90ef863",
+    "tests/unit/test_portal_candidate.py": "00c7ada5e898445a142f40e4cba488016793b78ee61a4ca65a592e860af96045",
+    "tests/unit/test_portal_delivery.py": "284d72bf241c51bc756fbb1e3f6c3b408bba0a9f0ea352a14ef7303fe13ed59f",
+    "tests/unit/test_portal_snapshot_release.py": "efe71633b7ce8c5a52bb2a7730b76859781bd82766cd834e71c31d07f0cd7002",
+    "tests/unit/test_portal_source_bundle.py": "3d490d929fd25b5facafc0b7e77035e6a5860924e54c045e5daa913dfdcf6c4a",
+    "tests/unit/test_qa_run.py": "01fcf2861a8f5f25c83a30d2d5b5644cf117e56aa964d8f78d4f14764eaa25bc",
+    "tests/unit/test_stable_retry.py": "0016e2227efc58fdc625eb6dc5a794cceeb7dc367bfc5f20b796902a95bae300",
+    "tests/unit/test_stable_run.py": "3dd643c7284771112e31eb46759594f3f6a79d1540baea5a6d640e8c0f5a4a57",
+    "tests/unit/test_ubuntu_legacy_qa.py": "81689516ad968a3a17ae8c02a44a6d967eedf24555672304447ae8baa8a53453",
+    "tests/unit/test_ubuntu_seat_release.py": "04be91b5d64a4688ec9548b6f09563121d52bdf19843ad78c7ed07e25e348733"
+  }
+}

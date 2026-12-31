@@ -30,9 +30,10 @@ import tempfile
 import threading
 import time
 import unicodedata
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any, Callable, Dict, Mapping, Optional, Protocol, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, Iterator, Mapping, Optional, Protocol, Sequence, Tuple, Union
 
 from .workspace import PreparedWorkspace
 
@@ -47,6 +48,8 @@ class GradingError(RuntimeError):
 
 class InfrastructureGradingError(GradingError):
     """The container service or immutable grading configuration failed."""
+
+    operator_phase: str | None = None
 
 
 class AssessmentGradingError(GradingError):
@@ -290,20 +293,22 @@ class SubprocessExecutor:
         pipe_closed = threading.Event()
 
         def drain(stream: Any, target: bytearray, limit: int, truncated: list[bool]) -> None:
-            while True:
-                try:
-                    chunk = stream.read(64 * 1024)
-                except (OSError, ValueError):
-                    truncated[0] = True
-                    return
-                if not chunk:
-                    pipe_closed.set()
-                    return
-                remaining = limit - len(target)
-                if remaining > 0:
-                    target.extend(chunk[:remaining])
-                if len(chunk) > max(remaining, 0):
-                    truncated[0] = True
+            # The reader owns its pipe, including early EOF and error exits.
+            with stream:
+                while True:
+                    try:
+                        chunk = stream.read(64 * 1024)
+                    except (OSError, ValueError):
+                        truncated[0] = True
+                        return
+                    if not chunk:
+                        pipe_closed.set()
+                        return
+                    remaining = limit - len(target)
+                    if remaining > 0:
+                        target.extend(chunk[:remaining])
+                    if len(chunk) > max(remaining, 0):
+                        truncated[0] = True
 
         readers = (
             threading.Thread(
@@ -963,22 +968,24 @@ class PilotLocalGrader:
             limit: int,
             truncated: list[bool],
         ) -> None:
-            while True:
-                try:
-                    chunk = stream.read(64 * 1024)
-                except (OSError, ValueError):
-                    truncated[0] = True
-                    self._kill_process_group(process)
-                    return
-                if not chunk:
-                    return
-                remaining = limit - len(target)
-                if remaining > 0:
-                    target.extend(chunk[:remaining])
-                if len(chunk) > max(remaining, 0):
-                    truncated[0] = True
-                    self._kill_process_group(process)
-                    return
+            # The reader owns its pipe, including early EOF and error exits.
+            with stream:
+                while True:
+                    try:
+                        chunk = stream.read(64 * 1024)
+                    except (OSError, ValueError):
+                        truncated[0] = True
+                        self._kill_process_group(process)
+                        return
+                    if not chunk:
+                        return
+                    remaining = limit - len(target)
+                    if remaining > 0:
+                        target.extend(chunk[:remaining])
+                    if len(chunk) > max(remaining, 0):
+                        truncated[0] = True
+                        self._kill_process_group(process)
+                        return
 
         readers = (
             threading.Thread(
@@ -1236,6 +1243,8 @@ class ContainerGrader:
             lambda: f"autograde-{secrets.token_hex(12)}"
         )
         self._lifecycle_lock = threading.RLock()
+        self._creation_finished = threading.Condition(self._lifecycle_lock)
+        self._creating: set[str] = set()
         self._active_containers: set[str] = set()
         self._closed = False
 
@@ -1312,11 +1321,40 @@ class ContainerGrader:
                     )
             return len(identifiers)
 
+    @contextmanager
+    def _creating_container(self, name: str, *, auto_remove: bool = False) -> Iterator[None]:
+        """Reserve a name, then let independent workers contact the runtime concurrently.
+
+        The caller owns removal even on an interrupted create. During shutdown,
+        do not let a late create succeed *after* close has removed its name.
+        Reconciliation sees reservations as active throughout.
+        """
+        with self._creation_finished:
+            if self._closed:
+                raise InfrastructureGradingError("grader_closed", "container grader has already been closed")
+            if name in self._active_containers:
+                raise InfrastructureGradingError("container_name_collision", "generated sandbox name is already active")
+            self._active_containers.add(name)
+            self._creating.add(name)
+        try:
+            yield
+            if self.closed:
+                raise InfrastructureGradingError("grader_closed", "container grader closed during creation")
+        finally:
+            with self._creation_finished:
+                # An attached run owns its complete lifecycle. Release both
+                # reservations atomically before waking a concurrent close().
+                if auto_remove:
+                    self._active_containers.discard(name)
+                self._creating.discard(name)
+                self._creation_finished.notify_all()
+
     def close(self) -> None:
         """Prevent new grades and force-remove every locally active sandbox."""
 
-        with self._lifecycle_lock:
+        with self._creation_finished:
             self._closed = True
+            self._creation_finished.wait_for(lambda: not self._creating)
             active = tuple(self._active_containers)
             self._active_containers.clear()
         for name in active:
@@ -1375,42 +1413,24 @@ class ContainerGrader:
         registered = False
         cleanup_attempted = False
         try:
-            with self._lifecycle_lock:
-                if self._closed:
-                    raise InfrastructureGradingError(
-                        "grader_closed", "container grader has already been closed"
-                    )
-                if name in self._active_containers:
-                    raise InfrastructureGradingError(
-                        "container_name_collision", "generated sandbox name is already active"
-                    )
-                self._active_containers.add(name)
+            with self._creating_container(name):
                 registered = True
-                try:
-                    created = self._execute(
-                        create_args,
-                        timeout_seconds=self.limits.runtime_operation_timeout_seconds,
-                    )
-                except InfrastructureGradingError:
-                    # A client-side failure does not prove that the daemon failed
-                    # before creating the named container.
-                    self._best_effort_remove(name)
-                    raise
+                created = self._execute(
+                    create_args,
+                    timeout_seconds=self.limits.runtime_operation_timeout_seconds,
+                )
 
             if created.timed_out:
-                self._best_effort_remove(name)
                 raise InfrastructureGradingError(
                     "sandbox_create_timeout",
                     "container runtime timed out while creating sandbox",
                 )
             if created.stdout_truncated or created.stderr_truncated:
-                self._best_effort_remove(name)
                 raise InfrastructureGradingError(
                     "sandbox_create_output_limit",
                     "container runtime exceeded its output limit",
                 )
             if created.returncode != 0:
-                self._best_effort_remove(name)
                 raise InfrastructureGradingError(
                     "sandbox_create_failed", "container runtime could not create sandbox"
                 )
@@ -1495,7 +1515,33 @@ class ContainerGrader:
             raise InfrastructureGradingError(
                 "container_runtime_protocol_error", "container runtime returned invalid state"
             )
+        # Only the fixed-stdio Docker client runs a labelled, attached case.
+        # Classify its own failure before the immutable recipe combines these
+        # flags. Its interrupted-case cleanup still owns the container.
+        if (len(argv) > 4 and tuple(argv[1:4]) == ("run", "--rm", "--label")
+                and argv[4].startswith("io.autograde.case=")
+                and Path(self.runtime).name.casefold() in {"docker", "docker.exe"}):
+            self._check_attached_case(result)
         return result
+
+    @staticmethod
+    def _check_attached_case(result: ProcessResult) -> None:
+        # A timed-out client can also have a nonzero return code. Student
+        # time/output limits arrive inside a successful driver's response.
+        if result.timed_out:
+            phase = "fixed_stdio_execution_timeout"
+        elif result.stdout_truncated or result.stderr_truncated:
+            phase = "fixed_stdio_execution_output_limit"
+        elif result.returncode:
+            phase = "fixed_stdio_execution_nonzero"
+        else:
+            return
+        error = InfrastructureGradingError(
+            "fixed_stdio_execution_failed",
+            "Isolated fixed stdio grading is unavailable; no host fallback was attempted.",
+        )
+        error.operator_phase = phase
+        raise error
 
     def _remove(self, name: str) -> Optional[InfrastructureGradingError]:
         try:
@@ -1566,6 +1612,10 @@ class ContainerGrader:
             "--workdir",
             "/workspace/submission",
         ]
+        if Path(self.runtime).name.casefold() in {"docker", "docker.exe"}:
+            # Read evidence over start --attach only. Avoid a second copy of
+            # student output in the daemon's disk or remote logging backend.
+            arguments.append("--log-driver=none")
         for source, target in mounts:
             arguments.extend(
                 (

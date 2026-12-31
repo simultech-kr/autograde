@@ -1,0 +1,46 @@
+[
+  {
+    "bytes": 623495277,
+    "checked_entries": 12,
+    "copy": "rehearsal-r8.1/0.5.34/Autograde IDE.app.zip",
+    "manifest_sha256": "41730314f2e5d8c307684b52b4ba9e17c70505b1cc76bee61863d4a3f2383765",
+    "receipt": ".retired-trial-rehearsal-r8.1.json",
+    "release": "rehearsal-r8.1",
+    "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+    "source": "0.5.34/Autograde IDE.app.zip",
+    "status": "eligible"
+  },
+  {
+    "bytes": 550774978,
+    "checked_entries": 7,
+    "copy": "seat-r8.3/linux-0.5.34/Autograde-IDE-0.5.34-linux-x64.tar.gz",
+    "manifest_sha256": "fa427b232e9d1485a26e87043f658e2d373bb2806a321f7b9e2e372b47c5fcc4",
+    "receipt": ".retired-trial-seat-r8.3.json",
+    "release": "seat-r8.3",
+    "sha256": "2925a9f34b694569d91d830ca6c6a6bb418f3c86aa375586ec93df586ad2258a",
+    "source": "0.5.34/linux-0.5.34/Autograde-IDE-0.5.34-linux-x64.tar.gz",
+    "status": "eligible"
+  },
+  {
+    "bytes": 623495277,
+    "checked_entries": 14,
+    "copy": "teaching-r90/0.5.34/Autograde IDE.app.zip",
+    "manifest_sha256": "48729eee10e1c1e89efec005c111d032af99942aca9a5dd680ffaac86c146aa5",
+    "receipt": ".retired-trial-teaching-r90.json",
+    "release": "teaching-r90",
+    "sha256": "75ac3a6066080412336e065740c8f595bb271db1cd46d605ec457031f3350d43",
+    "source": "0.5.34/Autograde IDE.app.zip",
+    "status": "eligible"
+  },
+  {
+    "bytes": 615936500,
+    "checked_entries": 16,
+    "copy": "teaching-r95/0.5.34/Autograde IDE.app.zip",
+    "manifest_sha256": "c9206eda6846608496c3a09f7185cca4fde0c0d62cd6fa08b1f11a0e091c95cf",
+    "receipt": ".retired-trial-teaching-r95.json",
+    "release": "teaching-r95",
+    "sha256": "56ecd9c76a2c8d15bf1ba856c8bd41fb84a412e4fa35558c4739671c92341054",
+    "source": "mac-proof-93/Autograde IDE.app.zip",
+    "status": "eligible"
+  }
+]

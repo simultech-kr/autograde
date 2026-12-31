@@ -1,0 +1,23 @@
+{
+  "bash_blocks_per_page": 12,
+  "chrome": "159.0.8154.113",
+  "codes_per_page": 16,
+  "direct_code_link": true,
+  "external_requests": 0,
+  "images": {
+    "desktop.png": "b2d9cba5f2a2870bd6e838011b7082adfbbdb8ddb83352318ec021b83a39b8fc",
+    "diagnosis.png": "471d2ebe6a68e7c06e19b59dac96d7bbca300938214501793a34a52796f7b701",
+    "mobile.png": "be5427c13cce8fe56962d0a13754ca07f56a79027e6526cae3a2884c1dbf40d3"
+  },
+  "javascript": false,
+  "keyboard_links_per_page": 18,
+  "layouts": 64,
+  "passed": true,
+  "platforms": [
+    "Ubuntu 24.04",
+    "Mac"
+  ],
+  "print_checked": true,
+  "production_approved": false,
+  "updater_sha256": "b8c7c8bd83d185aafa778936f33f05877a4ebc94eb19d4ed370c84b26f455638"
+}

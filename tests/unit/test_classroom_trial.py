@@ -32,6 +32,9 @@ def test_builder_binds_one_reviewed_pair_and_defaults_to_current(tmp_path, relea
     digest = build(output, **({} if release == "R10.10" else {"release": release}))
     if release == "R10.8":
         assert digest == "880552109ad67ccd3790f568b8d0189e7a190282b0ee84740c19c2bfeee5e302"
+    if release == "R10.10":
+        assert expected[2] == "fbece6d3aa8530a14fd74dec6d450d000a4fdb45a35ec1e0bc15f5be8031b9cb"
+        assert digest == "8462cba9ad4d0be693db1407c7b5e6d183f5d425d71ee9b93cbaf9030a410361"
     assert sha256(output.read_bytes()).hexdigest() == digest
     with zipfile.ZipFile(output) as archive:
         assert repr(expected).encode() in archive.read("__main__.py")
@@ -40,6 +43,35 @@ def test_builder_binds_one_reviewed_pair_and_defaults_to_current(tmp_path, relea
     assert b"--class-size" in help_page.stdout and b"--release" not in help_page.stdout
     with pytest.raises(ValueError):
         build(tmp_path / "unknown.pyz", release="unreviewed")
+
+
+@pytest.mark.parametrize("change", ["kit", "runner", "launcher"])
+def test_table_launcher_rejects_changed_inputs_and_output_before_publication(tmp_path, monkeypatch, change):
+    build = runpy.run_path(str(SCRIPTS / "build_classroom_trial.py"))["build"]
+    if change == "launcher":
+        render = build.__globals__["_table_renderer"]
+        monkeypatch.setitem(build.__globals__, "_table_renderer", lambda *args: render(*args) + b"\n")
+    else:
+        read = runpy.run_path
+
+        def changed(path, *args, **kwargs):
+            result = read(path, *args, **kwargs)
+            if Path(path).name == "render_python_capacity.py":
+                entries = result["RELEASES"]
+                kit, = (key for key, pair in entries.items() if pair[0] == "R10.10")
+                tag, runner = entries.pop(kit)
+                if change == "kit":
+                    kit = "0" * 64
+                else:
+                    runner = "0" * 64
+                entries[kit] = tag, runner
+            return result
+
+        monkeypatch.setattr(runpy, "run_path", changed)
+    target = tmp_path / "new" / "classroom.pyz"
+    with pytest.raises(ValueError, match="release pin"):
+        build(target, release="R10.10")
+    assert not target.parent.exists()
 
 
 @pytest.fixture

@@ -1,0 +1,21 @@
+{
+  "archive_sha256": "2a83eec19055b461d33f509703a6a707d886f53d7d4e08740beb190e5150771f",
+  "client_error": "IncompleteRead",
+  "counts": {
+    "bundle_submission_receipts": 0,
+    "bundle_submission_results": 0,
+    "platform_enrollments": 40,
+    "platform_students": 40,
+    "submission_receipts": 0
+  },
+  "operator_zip": "google",
+  "passed": false,
+  "phase": "web_practice_zip",
+  "production_approved": false,
+  "root_cause_confirmed": false,
+  "source_commit": "e27cbae6b2823a8b7250ffa010e7726a0f7cca09",
+  "subsequent_run_sha256": "82a3a0696ca72ae914ac8be6e2594d68a612f89dadc6fd29e0a6c1e80b55d1e9",
+  "synthetic": true,
+  "used_in_timings": false,
+  "workers": 2
+}

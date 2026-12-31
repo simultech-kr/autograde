@@ -1,0 +1,11 @@
+{
+  "after_available_bytes": 396268138496,
+  "before_available_bytes": 396266299392,
+  "production_approved": false,
+  "release": "3405e7cc80d5",
+  "removed_bytes": 1817425,
+  "removed_files": 30,
+  "reviewed_media_ok": true,
+  "stage_removed": true,
+  "working_root": "build/grade201"
+}

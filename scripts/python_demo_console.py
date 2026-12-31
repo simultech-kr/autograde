@@ -20,7 +20,7 @@ import webbrowser
 from xml.parsers.expat import ExpatError
 
 from autograde import instructor_assignment_handoff, instructor_case_insights
-from autograde.assignment_choice import add_choice_contexts, due_label
+from autograde.assignment_choice import add_choice_contexts, display_title, due_label
 from autograde.instructor_assignment_handoff import student_assignment_url
 from autograde.platform_state import utc_iso
 
@@ -257,7 +257,11 @@ class Lesson:
                                 deadline=due_label(item.due_at), maximum=item.max_score,
                                 availability=availability, guided=item.assignment_id == self.guided_assignment,
                                 sample=item.assignment_id == self.assignment))
-        add_choice_contexts(choices)
+        with self.state._connection() as db:
+            add_choice_contexts(choices, db, self.course)
+        for choice in choices:
+            if context := choice.get("title_context"):
+                choice["heading"] = display_title(choice["title"], context, include_due=False)
         return sorted(choices, key=lambda x: (not x["guided"], x["title"].casefold(), x["assignment_id"]))
 
     def _teaching_options(self, assignment):

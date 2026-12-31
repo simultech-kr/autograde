@@ -1,0 +1,70 @@
+{
+  "additional_external_requests": 0,
+  "additional_page_errors": 0,
+  "additional_version_rejections": 3,
+  "captures": {
+    "results-1366.png": {
+      "height": 759,
+      "platform": "wsl2",
+      "sha256": "8a684d68bd9c69e2ece58ab2b670d13d89849feb96187acac83cd08f857009a6",
+      "theme": "light",
+      "width": 1366
+    },
+    "results-375.png": {
+      "height": 894,
+      "platform": "wsl2",
+      "sha256": "cb5092ec6f4a3a7a37fc37dc8012be407fa27299a08f22674b1d833359a8e7cc",
+      "theme": "dark",
+      "width": 375
+    }
+  },
+  "checker": "tests/isolated/check_windows_field_results.py",
+  "checker_sha256": "32036a85778d54a20dd2cf4ba012ada80371c10ccdc48ec669c53f5b1d5114f3",
+  "chrome": "159.0.8154.113",
+  "extension": "0.5.41",
+  "external_requests": 0,
+  "faculty_check": true,
+  "institution_match": true,
+  "keyboard": true,
+  "margins_aligned": true,
+  "mismatched_seat_printed": true,
+  "network_requests": 0,
+  "old_report_refused": true,
+  "passed": true,
+  "previous_extension": "0.5.40",
+  "previous_extension_only_rejected": true,
+  "previous_pair_rejected": true,
+  "previous_revision": "R10.49.101",
+  "previous_revision_only_rejected": true,
+  "print_all": true,
+  "production_approved": false,
+  "rejected_files": 15,
+  "restoration_observation_required": true,
+  "revision": "R10.49.104",
+  "round_address_fingerprint": true,
+  "scratch_removed": true,
+  "sha256": "6cfc47b3c6c97631c0a870d8c7c0365cce2d0ca273aaf756c9f478ea6fdc45d7",
+  "stale_and_conflict": true,
+  "synthetic": true,
+  "target_change_suspends_prior_pass": true,
+  "temporary_capture_bytes": 156724,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "v2_not_promoted": true,
+  "widths": [
+    1366,
+    768,
+    375,
+    320
+  ],
+  "windows_seats": 6,
+  "wsl2_mixed_round": {
+    "assignment_held": true,
+    "issue": 2,
+    "missing": 1,
+    "passed": 3
+  },
+  "wsl2_seats": 120
+}

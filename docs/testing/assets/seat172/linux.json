@@ -1,0 +1,24 @@
+{
+  "cli": [
+    "UPD-ARGUMENT",
+    "UPD-ROOT",
+    "UPD-RECOVER"
+  ],
+  "container_removed": true,
+  "cpu": "x86_64",
+  "host_cpu": "arm64",
+  "image": "sha256:9116b511fe5eb74b0ac2a06c8c7086a48dc4833218a013345e3b0a2557e761b0",
+  "network": false,
+  "passed": true,
+  "production_approved": false,
+  "python": "3.12.3",
+  "scratch_removed": true,
+  "simulated": [
+    "UPD-WEB-SIGNAL",
+    "UPD-RECEIPT"
+  ],
+  "sqlite": "3.45.1",
+  "synthetic": true,
+  "system": "Ubuntu 24.04.5 LTS",
+  "updater_sha256": "b8c7c8bd83d185aafa778936f33f05877a4ebc94eb19d4ed370c84b26f455638"
+}

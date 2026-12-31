@@ -1,0 +1,117 @@
+{
+  "bundle_sha256": "51ce23c81d9a8d2f5e249b58597e52f07804e79853186f9c6276655c0302ed0f",
+  "changed": [
+    "config/nginx-autograde-portal.conf.example",
+    "web/src/features/student/PracticeDraftPanel.tsx",
+    "web/src/features/student/client.ts",
+    "web/tests/practice-editor.test.ts",
+    "web/tests/student-client-retry.test.ts"
+  ],
+  "ok": true,
+  "production_approved": false,
+  "python": "3.12.14",
+  "trial": true,
+  "versions": {
+    "R10.49.41": {
+      "build": {
+        "editions": {
+          "google": {
+            "clean_receipt": {
+              "google_client_available": true,
+              "manifest_sha256": "be628cb6a47361705e2b778d742a5538336851dc6a439fae81d3e44d167b668b",
+              "modified": false,
+              "production_approved": false,
+              "requirements_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+              "schema": "autograde.python-installation.v1",
+              "source_commit": "f926081448a00f0cbda8e269d08d395d3d5870e4",
+              "source_files": 425,
+              "trial": true,
+              "wheel_sha256": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa"
+            },
+            "clean_sha256": "f883edcfd3f2f7bfe0ea3ae2d97f2ae433e7618154cf3ddee4129dab0b53b1ea",
+            "historical_sha256": "2305542b007fe8364c4b3e7f84928964204ac44833d0916096bd7c5b32f11e68",
+            "identical_to_issued": true,
+            "members": 439
+          },
+          "standard": {
+            "clean_receipt": {
+              "manifest_sha256": "132012315a269fc566c96d3e48a233c13c12d289a3a7ef9326e56f73ae8888d7",
+              "modified": false,
+              "production_approved": false,
+              "requirements_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+              "schema": "autograde.python-installation.v1",
+              "source_commit": "f926081448a00f0cbda8e269d08d395d3d5870e4",
+              "source_files": 425,
+              "trial": true,
+              "wheel_sha256": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa"
+            },
+            "clean_sha256": "c3e853f2bc33bf766644f453b1ce59e5bd32e6ed98e629c6a17be11fa8a6fe8b",
+            "historical_sha256": "a0891d7c70b3b85a37158f2669fb0ec3394767e60473f670b08ffc9e6f8dc741",
+            "identical_to_issued": true,
+            "members": 438
+          }
+        },
+        "handoffs": {
+          "Setup": "1eabfec5b0dde08b0589fb272d1966b3d3a64e8707af240d6837fe09616b71ac",
+          "Update": "50fc12179f7b2eb7ce0a53c88f9abcfb3184dcb12a8f3e80ed6617135bd7d9e2"
+        },
+        "installed_offline": true,
+        "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6"
+      },
+      "commit": "f926081448a00f0cbda8e269d08d395d3d5870e4",
+      "files": 458,
+      "tree_sha256": "ff626179208b14ee9f892979c4a76a495d219e1c6f3213a8dda7a639dc83041d"
+    },
+    "R10.49.42": {
+      "build": {
+        "editions": {
+          "google": {
+            "clean_receipt": {
+              "google_client_available": true,
+              "manifest_sha256": "2b3301dc954a62a04d3dc706ad87eb62932e2d4f4d796994b430ce78c6d3bf5e",
+              "modified": false,
+              "production_approved": false,
+              "requirements_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+              "schema": "autograde.python-installation.v1",
+              "source_commit": "762da9f8e4fc905f94c7d3b5e1f068d3fd496489",
+              "source_files": 425,
+              "trial": true,
+              "wheel_sha256": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa"
+            },
+            "clean_sha256": "2307c3465fade02e122a8fd09c054687555ce2b5b1f1c1f8e0eeb573954c766f",
+            "historical_sha256": "80143ae75a5498bdc3275f9410b32f4950b3371c2f22c4bfac61e00a73dd3544",
+            "identical_to_issued": true,
+            "members": 439
+          },
+          "standard": {
+            "clean_receipt": {
+              "manifest_sha256": "d9ee83d9b70f871a1a8ad54779cee6f656311da43a08dd8b440b579d2ede31b9",
+              "modified": false,
+              "production_approved": false,
+              "requirements_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+              "schema": "autograde.python-installation.v1",
+              "source_commit": "762da9f8e4fc905f94c7d3b5e1f068d3fd496489",
+              "source_files": 425,
+              "trial": true,
+              "wheel_sha256": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa"
+            },
+            "clean_sha256": "b88b384810d3239d2c9c32eaecc85b694f6a57e571a0d5a9cda5c94311ecef88",
+            "historical_sha256": "e4bfc2f1e842cab9924b2c996986f4f122d73ea5d6263f2e98d7e12ffc2a999e",
+            "identical_to_issued": true,
+            "members": 438
+          }
+        },
+        "handoffs": {
+          "Setup": "c2558fe388d81292f84313ddaa13aef6a3e3a7630532143f177415aa1ef45d02",
+          "Update": "5dd5ea9055705a8c2ae110ff0a83a52e5b612427ddb44ba4c38d1322efc78a17"
+        },
+        "installed_offline": true,
+        "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6"
+      },
+      "commit": "762da9f8e4fc905f94c7d3b5e1f068d3fd496489",
+      "files": 458,
+      "tree_sha256": "cb6cd74848b77126f37ddfa8b462a8a4013867ce742fd4ef44fd02da9969db45"
+    }
+  },
+  "zlib": "1.3"
+}

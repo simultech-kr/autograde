@@ -1,0 +1,14 @@
+{
+  "architecture": "x86_64",
+  "emulated": true,
+  "files": {
+    "google/summary.json": "b95f14bf21ddde7a583b145d78322c8fab889a24eb631b02c70e6af6987e543f",
+    "google/verified.json": "1066724f05f4daef2976cf9bf5f66fba8f2d2ccf3cbc18100ed43dd0e1261129",
+    "standard/summary.json": "0396808817a0c9823d15184f66ce57ac0a3cde3e778bdacec6f911f0424ee2ec",
+    "standard/verified.json": "843eb6d68d062339cc44487952cb2f3e30ba4bbd049c084caf88fb9990a26440"
+  },
+  "guest_started": false,
+  "passed": true,
+  "production_approved": false,
+  "records_unchanged": true
+}

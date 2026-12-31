@@ -1,5 +1,6 @@
 import { positiveResultPosition, safeResultPath } from "./helpers";
-import { awaitingPublication, interruptionGuidance, publicationGuidance, receiptProgress, submissionLabel, submissionTime } from "./learningJourney";
+import { awaitingPublication, interruptionGuidance, priorPublicScore, processingReceipt, publicationGuidance,
+  receiptProgress, submissionLabel, submissionTime, waitingGuidance } from "./learningJourney";
 import type { Assignment, GradeResult, ResultDiagnostic, RubricItem } from "./types";
 
 const valid = (score?: number, max?: number): boolean => Number.isFinite(score) && Number.isFinite(max)
@@ -81,6 +82,8 @@ export function summarizeResult(result: GradeResult) {
   const headline = !published ? submissionLabel(result.state, result.gradingInterrupted) : !known ? "결과 확인이 필요합니다" :
     full ? "자동채점 총점 기준 충족" : "수정이 필요합니다";
   const next = !published ? (awaitingPublication(result.state) ? publicationGuidance(result.state) :
+    processingReceipt(result.state) ? waitingGuidance(result.state) :
+    result.state === "unavailable" ? "과제 목록과 수강 권한을 확인한 뒤 이 접수번호의 결과를 다시 확인하세요." :
     result.state === "infra_failed" && result.gradingInterrupted ? interruptionGuidance :
     ["rejected", "infra_failed", "assessment_failed", "failed"].includes(result.state) ? "제출 안내를 확인하고 접수번호와 함께 교수자에게 문의하세요." :
     "접수된 제출은 서버에서 처리됩니다. 잠시 뒤 최신 결과를 확인하세요.") : inconsistent ?
@@ -92,7 +95,8 @@ export function summarizeResult(result: GradeResult) {
     "공개된 테스트 결과는 모두 충족했지만 총점은 만점보다 낮습니다. 추가 평가 조건을 확인하고 교수자에게 문의하세요." :
     "수정 필요 항목과 공개된 피드백을 확인하고 코드 수정 → 모두 저장 → 다시 제출하세요. 상세 피드백이 없다면 교수자에게 문의하세요.";
   return { headline, next, items, prerequisites, percent: published && valid(result.score, result.maxScore) ? result.score! / result.maxScore! * 100 : undefined,
-    score: published ? valid(result.score, result.maxScore) ? `${result.score} / ${result.maxScore}점` : "점수 정보 확인 필요" : "점수 미공개",
+    score: published ? valid(result.score, result.maxScore) ? `${result.score} / ${result.maxScore}점` : "점수 정보 확인 필요"
+      : result.state === "graded" ? "공개 대기" : result.state === "result_pending" ? "결과 준비 중" : "점수 미확정",
     summary: !published ? "아직 완성 여부를 판단할 수 없습니다." : criteria.length ?
       `${testsOnly ? "결과가 공개된 테스트" : "공개된 채점 항목"} ${criteria.length}개 중 ${passed}개 충족` +
       (needsWork || full ? ` · ${needsWork}개 수정 필요` : "") +
@@ -103,11 +107,18 @@ export function summarizeResult(result: GradeResult) {
   };
 }
 
+function criterionFeedback(item: Pick<RubricItem, "feedback" | "hint"> & { needsWork: boolean }): string {
+  const observation = `<h3>확인된 현상</h3><p class="feedback">${escape(item.feedback?.trim() ? item.feedback : "공개된 상세 피드백이 없습니다.")}</p>`;
+  const hint = `<h3>수정 가이드</h3><p class="feedback">${escape(item.hint?.trim() ? item.hint : "공개된 개별 수정 가이드가 없습니다. 과제 설명과 공개된 피드백을 확인하세요.")}</p>`;
+  return item.needsWork && item.hint?.trim() ? hint + observation : observation + hint;
+}
+
 export function resultHtml(assignment: Assignment, result: GradeResult, receipt: string, context: string,
-  controls: { readonly canRefresh?: boolean; readonly canPause?: boolean; readonly notice?: string } = {},
+  controls: { readonly canRefresh?: boolean; readonly canPause?: boolean; readonly notice?: string; readonly history?: boolean } = {},
 ): string {
   const view = summarizeResult(result);
   const diagnostics = result.state === "published" ? result.diagnostics : [];
+  const best = priorPublicScore(result.previousBest, receipt, result.receivedAt);
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Autograde 채점 결과</title><style>
@@ -122,7 +133,7 @@ summary{cursor:pointer;padding:10px 0;overflow-wrap:anywhere}:focus-visible{outl
 <ol class="steps" aria-label="채점 진행 단계">${receiptProgress(result.state).map(step => `<li${step.current ? ' aria-current="step"' : ''}>${step.complete ? "✓ " : ""}${step.label}</li>`).join("")}</ol>
 ${controls.notice ? `<p role="status" aria-live="polite">${escape(controls.notice)}</p>` : ""}
 ${controls.canRefresh || controls.canPause ? `<div class="actions">${controls.canRefresh ? '<a class="action" href="command:autograde.refreshDisplayedResult">결과 다시 확인</a>' : ""}${controls.canPause ? '<a class="action secondary" href="command:autograde.pauseDisplayedResult">자동 확인 중지</a>' : ""}</div>` : ""}
-<section class="card" aria-label="채점 결과 요약"><h1>${escape(view.headline)}</h1><p class="hint">이번 제출 점수</p><p class="score">${escape(view.score)}</p>
+<section class="card" aria-label="채점 결과 요약"><h1>${escape(view.headline)}</h1><p class="hint">${controls.history ? "선택한 접수 점수" : "이번 제출 점수"}</p><p class="score">${escape(view.score)}</p>
 ${view.percent === undefined ? "" : `<progress max="100" value="${view.percent}" aria-label="자동채점 총점 달성률"></progress>`}
 <p>${escape(view.summary)}</p>
 ${view.prerequisites.map(item => `<p class="prerequisite"><strong>${escape(item.title)} · ${escape(item.label)}</strong> · 배점 없음</p>`).join("")}
@@ -133,9 +144,8 @@ ${view.items.map(item => `<details class="card criterion ${item.needsWork ? "nee
 ${item.scoreStatusMismatch ? '<p class="hint">이 항목의 점수와 판정이 서로 맞지 않습니다. 교수자에게 확인하세요.</p>' : ""}
 ${item.status === "blocked" ? '<p class="hint">이 항목에는 아직 독립적인 통과·실패 판정이 없습니다. 아래 공개된 안내를 확인한 뒤 다시 제출하세요.</p>' : ""}
 ${feedbackLocation(item) ? `<p>소스 위치: <code>${escape(feedbackLocation(item))}</code></p>` : ""}
-<h3>확인된 현상</h3><p class="feedback">${escape(item.feedback?.trim() ? item.feedback : "공개된 상세 피드백이 없습니다.")}</p>
-<h3>수정 가이드</h3><p class="feedback">${escape(item.hint?.trim() ? item.hint : "공개된 개별 수정 가이드가 없습니다. 과제 설명과 공개된 피드백을 확인하세요.")}</p></details>`).join("")}
-${result.previousBest ? `<details class="card previous-best" aria-label="이전 최고점"><summary>이번 제출 이전 최고점: ${escape(result.previousBest.score)} / ${escape(result.previousBest.maxScore)}점</summary><p>${escape(result.previousBest.receivedAt)} · 접수번호 ${escape(result.previousBest.submissionId)}</p></details>` : '<p class="hint">이전 공개 최고점 정보 없음</p>'}
+${criterionFeedback(item)}</details>`).join("")}
+${best ? `<details class="card previous-best" aria-label="이전 최고점"><summary>${controls.history ? "선택한 접수 이전 최고점" : "이번 제출 이전 최고점"}: ${escape(best.score)} / ${escape(best.maxScore)}점</summary><p>${escape(best.receivedAt)} · 접수번호 ${escape(best.submissionId)}</p></details>` : '<p class="hint">이전 공개 최고점 정보 없음</p>'}
 ${diagnostics.length ? `<section class="card"><h2>추가 피드백 (${diagnostics.length}건)</h2>${diagnostics.slice(0, 5).map(item => `<p class="feedback">${escape(diagnosticText(item))}</p>`).join("")}${diagnostics.length > 5 ? '<p class="hint">나머지 피드백은 아래 전체 진단에서 확인하세요.</p>' : ""}</section>` : ""}
 <details><summary>제출 식별값·전체 진단 (복사 가능)</summary><pre>${escape(`접수번호: ${receipt}\n소스: ${result.sourceDigest ?? result.headSha ?? "제공되지 않음"}\n` + diagnostics.map(diagnosticText).join("\n"))}</pre></details>
 <p class="hint">이 화면은 조회 시점의 결과입니다. 코드를 수정한 뒤에는 저장·재제출하고 새 접수번호의 결과를 확인하세요.</p></body></html>`;

@@ -1,0 +1,38 @@
+{
+  "from_source": false,
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "servers": {
+    "google": {
+      "archive_sha256": "814c8ccdb021d7c21c7e4f9d0f0e0990e1941a326dbd22276f3f5b9a3a97b872",
+      "google_client_available": true,
+      "manifest_sha256": "4aace97984b9e0459723b8bd60c3bdd0298491951d5634fe8b8858e732ac477a",
+      "modified": true,
+      "previous": "7c275277bb39068fef8b779e92cfd42268683f5ca7cc2742d77756defa8843e6",
+      "production_approved": false,
+      "requirements_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+      "schema": "autograde.python-installation.v1",
+      "source_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+      "source_files": 447,
+      "trial": true,
+      "wheel_sha256": "f5ad7f4412416b3ecab150daf03904cb6341a9d2501ca5fe4b11bac820b2ac5a"
+    },
+    "standard": {
+      "archive_sha256": "6b048318c5fd027af79c8b57d2fe70a43770511d5aabd88a85f936ababf5aa61",
+      "manifest_sha256": "47f67465804bd2db31c2ee81beba23576f82eebefbf6df73c8b89ee14c181bc9",
+      "modified": true,
+      "previous": "98caa14499818fdbb55bd24e2926bd1c3c0bee52abae633ac52838118f65e835",
+      "production_approved": false,
+      "requirements_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+      "schema": "autograde.python-installation.v1",
+      "source_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+      "source_files": 447,
+      "trial": true,
+      "wheel_sha256": "f5ad7f4412416b3ecab150daf03904cb6341a9d2501ca5fe4b11bac820b2ac5a"
+    }
+  },
+  "temporary_file_bytes": 41926614,
+  "update_bytes": 21075446,
+  "update_sha256": "e39865bde91041cf4c43ba6183154d20b68466dc70fcf21ccdabf5e80f4e0d46"
+}

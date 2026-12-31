@@ -1,0 +1,17 @@
+{
+  "archive_sha256": "cb006f10d7347d848b021ce9228995e4b4c1c88b7de676f6d190cbffda8f13e4",
+  "cdhash": "80b1aaecb65b99453e330068929ed0f4fd4bf51af9bc0201d0f2acde1dd45bb0",
+  "cleanup": 60,
+  "mac": {
+    "files": 11,
+    "passed": 163
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 137544827,
+  "vscode": {
+    "files": 68,
+    "passed": 900
+  }
+}

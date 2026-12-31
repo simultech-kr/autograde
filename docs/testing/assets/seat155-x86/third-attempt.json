@@ -1,0 +1,19 @@
+{
+  "bytes_before_retry": 288772168,
+  "complete": false,
+  "console_sha256": "9a78bae5bc9521907ffb7d3f591b2407a49cf88907af6c35b82d36a07d84e48b",
+  "edition": "standard",
+  "error": "nonzero_install_exit",
+  "exit": 1,
+  "markers": [
+    "[guest] Ubuntu 24.04 x86_64 linux/amd64 v24.18.0 systemd lo 2",
+    "[field] program-4e9bfd76c894279f3b9efee6f8716030b98ef494cb3a39ff8d28399546870f76",
+    "[boot] installing",
+    "[diagnostic] oom-kill 0 segfault 0",
+    "[diagnostic] free MiB 14082"
+  ],
+  "production_approved": false,
+  "release": "7b9bba1fb0d4",
+  "stopped_at": "install",
+  "trial": "dbus-source-single-vm"
+}

@@ -1,0 +1,59 @@
+{
+  "checks": {
+    "demo2": {
+      "scratch_removed": true,
+      "temporary_file_bytes": 27203,
+      "verified": true
+    },
+    "final-student_records": {
+      "scratch_removed": true,
+      "temporary_file_bytes": 2364163,
+      "verified": true
+    },
+    "handoff1": {
+      "scratch_removed": true,
+      "temporary_file_bytes": 473467993,
+      "verified": true
+    },
+    "initial-batch-01": {
+      "scratch_removed": true,
+      "temporary_file_bytes": 50086966,
+      "verified": true
+    },
+    "role2": {
+      "scratch_removed": true,
+      "temporary_file_bytes": 177939340,
+      "verified": true
+    },
+    "role3": {
+      "scratch_removed": true,
+      "temporary_file_bytes": 48366166,
+      "verified": true
+    },
+    "server-fixtures": {
+      "scratch_removed": true,
+      "temporary_file_bytes": 1157379079,
+      "verified": true
+    },
+    "visual1": {
+      "scratch_removed": true,
+      "temporary_file_bytes": 473446484,
+      "verified": true
+    },
+    "visual1-student_records": {
+      "scratch_removed": true,
+      "temporary_file_bytes": 2364163,
+      "verified": true
+    }
+  },
+  "max_successful_server_batch_bytes": 202358150,
+  "observed_volume_free_difference": null,
+  "production_approved": false,
+  "retained_diagnostics_logical_bytes": {
+    "demo1": 29203,
+    "portal/server-fixtures/batch-02": 192478832,
+    "role1": 119294459
+  },
+  "synthetic": true,
+  "total_logical_bytes": 2385441557
+}

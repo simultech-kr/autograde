@@ -1,0 +1,107 @@
+--- a/scripts/deploy/deploy.py
++++ b/scripts/deploy/deploy.py
+@@ -1202,13 +1202,16 @@
+     unit = ('[Unit]\nDescription=Autograde portal and Next.js\nAfter=network-online.target\n'
+             f'[Service]\nType=simple\nUMask=0077\nKillMode={kill_mode}\nRestart=on-failure\nRestartSec=5\nTimeoutStopSec={timeout}\n'
+             'ExecStart=' + command + '\n[Install]\nWantedBy=default.target\n')
++    # launchd opens both paths before running even the first-start guard.
++    # Keep its own diagnostic outside the application's start/restore evidence.
+     launch = {'Label': 'info.autograde.' + profile['installation_id'],
+               'ProgramArguments': [str(py), str(supervisor), '--root', str(root)],
+               'RunAtLoad': True, 'KeepAlive': {'SuccessfulExit': False},
+               'WorkingDirectory': str(root),
+               'EnvironmentVariables': {'PATH': os.environ.get('PATH', '/usr/bin:/bin')},
+-              'StandardOutPath': str(root / 'logs/supervisor.log'),
+-              'StandardErrorPath': str(root / 'logs/supervisor.log')}
++              'Umask': 0o077,
++              'StandardOutPath': str(root / 'services/launchd.log'),
++              'StandardErrorPath': str(root / 'services/launchd.log')}
+     if asgi:
+         launch['ExitTimeOut'] = ASGI_STOP_TIMEOUT
+     return {'services/autograde.service': unit, 'services/autograde.plist': plistlib.dumps(launch).decode()}
+--- a/scripts/build_fast_update.py
++++ b/scripts/build_fast_update.py
+@@ -11,7 +11,7 @@
+ 
+ from scripts.build_fast_classroom import ARCHIVES
+ from scripts.classroom_fast_upgrade import RELEASES, TRANSITION
+-from scripts.classroom_maintenance import checked, read_file
++from scripts.classroom_update_legacy import checked_source as checked, read_file
+ from scripts.build_transfer_update import bundle
+ from scripts.build_web_maintenance import replace_once
+ 
+--- a/scripts/deploy/upgrade_release.py
++++ b/scripts/deploy/upgrade_release.py
+@@ -158,14 +158,38 @@
+ 
+ 
+ @contextmanager
+-def _maintenance(tool, root, profile, *, create_lock=True):
++def _maintenance(tool, root, profile, *, create_lock=True, recovering=False):
+     with ExitStack() as locks:
+-        # This lock spans metadata replacement, unlike a lock on installation.json.
+-        guard = locks.enter_context(_lock(root / 'run/supervisor.lock', create=create_lock))
++        # A supervisor lock is itself evidence of prior service. Never create
++        # it as a side effect of checking recovery or before setup completes.
++        # Preserve the existing lock order on a running or stopped server.
++        path = root / 'run/supervisor.lock'
++        guard = None
++        if not create_lock or os.path.lexists(path):
++            guard = locks.enter_context(_lock(path))
+         for name in (RECORD, 'deployment.json', 'pilot.csv'):
+             locks.enter_context(_lock(root / name))
+         if _read(root / 'deployment.json') != profile:
+             raise ValueError('운영 중인 설치의 deployment.json을 사용하세요.')
++        if guard is None:
++            # Installation metadata is now locked against init-admin and restore.
++            state = _read(root / RECORD)
++            pending = os.path.lexists(root / JOURNAL)
++            if recovering and not pending:
++                yield False
++                return
++            if state.get('for_restore') or state.get('status') == 'restore-pending':
++                raise ValueError('복원 대기 중입니다. 버전을 전환하기 전에 restore를 완료하세요.')
++            if not (recovering and pending):
++                if state.get('status') != 'installed':
++                    raise ValueError('설치 또는 중단된 전환의 복구를 먼저 완료하세요.')
++                manifest = state.get('source_manifest')
++                if (not isinstance(manifest, dict) or not any((root / 'data').iterdir())
++                        or ('scripts/deploy/first_admin.py' in manifest
++                            and not (root / 'data/state.sqlite3').is_file())):
++                    raise ValueError('첫 관리자 등록과 첫 기동을 먼저 완료하세요. setup-status로 확인하세요.')
++            # Keep this lock across metadata replacement and inherited build children.
++            guard = locks.enter_context(_lock(path, create=True))
+         for path in sorted((root / 'data').glob('.autograde-platform-*.lock')):
+             locks.enter_context(_lock(path))
+         tool._check_listener_ports((18080, 18081, 18082))
+@@ -173,7 +197,7 @@
+         # the runtime to finish before a new process can recover that path.
+         token = tool.MAINTENANCE_FD.set(guard)
+         try:
+-            yield
++            yield True
+         finally:
+             tool.MAINTENANCE_FD.reset(token)
+ 
+@@ -906,7 +930,9 @@
+     tool.check_platform(profile)
+     if Path(__file__).resolve().is_relative_to(root) or Path(sys.executable).absolute().is_relative_to(root):
+         raise ValueError('교체할 프로그램 밖의 새 배포본과 시스템 Python으로 실행하세요.')
+-    with _maintenance(tool, root, profile):
++    with _maintenance(tool, root, profile, recovering=args.command == 'recover-upgrade') as locked:
++        if not locked:
++            return dict(status='no-pending-upgrade', started=False)
+         if args.command == 'recover-upgrade':
+             return _recover(tool, root, profile)
+         return _apply(tool, root, profile, args)
+--- a/scripts/build_progress_update.py
++++ b/scripts/build_progress_update.py
+@@ -16,7 +16,7 @@
+ from scripts.build_operations_update import OperationsUpdate, section
+ from scripts.build_portal_update import TEMPLATES
+ from scripts.build_web_maintenance import replace_once
+-from scripts.classroom_maintenance import checked, read_file
++from scripts.classroom_update_legacy import checked_source as checked, read_file
+ from scripts.portal_update import login_release, progress_release as release, retry_release, seat_release
+ 
+ ASSETS = ROOT / "scripts/portal_update"

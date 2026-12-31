@@ -116,7 +116,7 @@ def encode(value):
     return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode()
 
 
-def portable_extension(vsix):
+def portable_extension(vsix, *, version=VERSION):
     with zipfile.ZipFile(vsix) as archive:
         entries = archive.infolist()
         if len({item.filename for item in entries}) != len(entries) or sum(item.file_size for item in entries) > 64 << 20:
@@ -128,8 +128,8 @@ def portable_extension(vsix):
         files.pop(name, None)
     files["README.md"] = files.pop("readme.md")
     manifest = json.loads(files["package.json"])
-    if manifest.get("version") != VERSION:
-        raise ValueError("Expected extension version " + VERSION)
+    if manifest.get("version") != version:
+        raise ValueError("Expected extension version " + version)
     for name in ("devDependencies", "scripts"):
         manifest.pop(name, None)
     files["package.json"] = encode(manifest)
@@ -338,13 +338,13 @@ def refresh(base, candidate, files, *, overlay=None):
         dst.addfile(item, io.BytesIO(content))
 
 
-def verify_practice_files(files):
+def verify_practice_files(files, *, version=VERSION):
     # Query the standalone checker's approved digests, never execute the VSIX.
     checker = (HERE / "check-ubuntu-classroom.mjs").as_uri()
     result = subprocess.run(["node", "--input-type=module", "-e",
                              "const {practiceFiles} = await import(process.argv[1]);"
                              "console.log(JSON.stringify(practiceFiles(process.argv[2])));",
-                             checker, VERSION], check=True, stdout=subprocess.PIPE, timeout=20)
+                             checker, version], check=True, stdout=subprocess.PIPE, timeout=20)
     pins = json.loads(result.stdout)
     if not {"out/localPractice.js", "out/practiceExamples.js", "resources/local-practice-worker.mjs",
             "resources/local-python/runtime.json"} <= pins.keys() or any(
@@ -367,14 +367,22 @@ def prepare(directory, vsix, vsix_sha256):
 
 def prepare_companions(directory, archive, vsix_sha256):
     """Build the installer and its digest-pinned diagnostics next to the finished archive."""
-    if archive != directory / (NAME + ".tar.gz") or set(directory.iterdir()) != {archive}:
+    write_installation_tools(directory, archive, VERSION, HERE / "linux-python-demo.md", {
+        "baseArchiveSha256": BASE_SHA, "vsixSha256": vsix_sha256, "portableDelta": sorted(DELTA),
+    })
+
+
+def write_installation_tools(directory, archive, version, guide, provenance):
+    if (not re.fullmatch(r"0\.5\.[0-9]+", version)
+            or archive != directory / f"Autograde-IDE-{version}-linux-x64.tar.gz"
+            or set(directory.iterdir()) != {archive}):
         raise ValueError("Expected a fresh directory containing only the verified archive")
     sha = digest(archive)
     (directory / (archive.name + ".sha256")).write_text(f"{sha}  {archive.name}\n")
     installer = (HERE / "install-ubuntu-ide.sh").read_text()
     if "version=0.5.26\n" not in installer or BASE_SHA not in installer:
         raise ValueError("Linux installer baseline changed")
-    installer = installer.replace("version=0.5.26\n", "version=" + VERSION + "\n").replace(BASE_SHA, sha)
+    installer = installer.replace("version=0.5.26\n", "version=" + version + "\n").replace(BASE_SHA, sha)
     marker = "# The same Linux archive is identified in docs/certification/gs/release-manifest.json."
     if installer.count(marker) != 1:
         raise ValueError("Local-only installer insertion point changed")
@@ -382,19 +390,26 @@ def prepare_companions(directory, archive, vsix_sha256):
         '# Unsigned local trial. Never download from a production release by default.\n'
         'set -- --archive "$(dirname -- "$0")/' + archive.name + '" --practice python "$@"')
     script = directory / "install-python-demo.sh"
-    script.write_text(installer)
-    script.chmod(0o755)
     for name, checksum in (("check-linux-workbench.mjs", "checker_sha256"),
                            ("check-ubuntu-classroom.mjs", "classroom_sha256")):
-        if checksum + "=" + digest(HERE / name) not in installer.splitlines():
+        source = (HERE / name).read_bytes()
+        line = checksum + "=" + hashlib.sha256(source).hexdigest()
+        if line not in installer.splitlines():
             raise ValueError("Installer does not pin the selected diagnostics")
-        shutil.copyfile(HERE / name, directory / name)
+        if version == "0.5.41" and checksum == "classroom_sha256":
+            source = subprocess.check_output(["node", HERE / "diagnostic-0541.mjs"], timeout=10)
+            old = hashlib.sha256(source).hexdigest()
+            if old != "18e59bbe458f42ed1432db794d43d75bb1e24e622c72c5abebe04518588d7846":
+                raise ValueError("Expected the original 0.5.41 diagnostics")
+            installer = installer.replace(line, checksum + "=" + old)
+        (directory / name).write_bytes(source)
+    script.write_text(installer)
+    script.chmod(0o755)
     (directory / "trial.json").write_bytes(encode({
-        "status": "unsigned-trial", "platform": "linux-x64", "extensionVersion": VERSION,
-        "baseArchiveSha256": BASE_SHA, "vsixSha256": vsix_sha256, "archiveSha256": sha,
-        "portableDelta": sorted(DELTA), "licenseReviewComplete": False,
+        **provenance, "status": "unsigned-trial", "platform": "linux-x64", "extensionVersion": version,
+        "archiveSha256": sha, "licenseReviewComplete": False,
     }))
-    shutil.copyfile(HERE / "linux-python-demo.md", directory / "START-HERE.md")
+    shutil.copyfile(guide, directory / "START-HERE.md")
     (directory / "SHA256SUMS").write_text("".join(
         f"{digest(file)}  {file.name}\n" for file in sorted(directory.iterdir())))
     print(archive.name, sha)

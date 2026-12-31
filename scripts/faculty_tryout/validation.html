@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src '@@js_pin@@'; style-src '@@css_pin@@'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<title>Python 수업 시연 · Autograde</title>
+<style>@@css@@</style>
+</head>
+<body>
+@@header@@
+<main id="home" class="wrap">
+  <p class="eyebrow">PYTHON &nbsp; / &nbsp; 교수자용</p>
+  <h1>과제 검증부터 재제출까지</h1>
+  <div class="lessons">
+    <section>
+      <p class="lesson-tag">출제 전 &nbsp; / &nbsp; 두 정수의 합</p>
+      <h2>오답도 만점을 받는다면?</h2>
+      <p>학생에게 공개하기 전에 테스트가 잘못된 코드를 걸러내는지 확인하세요.</p>
+      <div class="actions"><a class="primary" id="validation" href="#step-1">과제 검증 예시 <span aria-hidden="true">→</span></a></div>
+      <p class="sub">R10.49.18 · 교수자 화면 3장 · PC 및 모바일</p>
+    </section>
+    <section>
+      <p class="lesson-tag">수업 중 &nbsp; / &nbsp; 자전거 대여료</p>
+      <h2>한 줄의 코드가 바꾼 점수</h2>
+      <p>세 학생이 같은 테스트에서 막혔습니다. 두 명에게 힌트를 보내고 재제출한 코드를 비교하세요.</p>
+      <div class="actions"><a class="primary" id="practice" target="_blank" rel="noopener" href="faculty/workshop.html">3분 수업 체험 열기 ↗</a>
+        <a class="secondary" id="gallery" target="_blank" rel="noopener" href="faculty/feedback.html">수업 화면 9장 보기 ↗</a></div>
+      <p class="sub">R10.49.17 · 새 탭에서 열기 · 모의 학생만 사용</p>
+    </section>
+  </div>
+  <h2>자전거 대여료 실습 안내</h2>
+  @@panels@@
+</main>
+<main id="review" class="wrap" hidden>
+  <div class="heading"><a class="return" href="#home">← 시연 첫 화면</a><span class="sub">과제 검증 예시 · R10.49.18</span></div>
+  <p class="eyebrow">PYTHON &nbsp; / &nbsp; 두 정수의 합</p>
+  <h1>오답도 만점을 받는다면?</h1>
+  <p class="scenario">두 정수의 합을 구하는 과제입니다. 오답 예제는 <code>abs(x + y)</code>로 계산해 음수의 부호를 잃습니다.</p>
+  <div class="toolbar">
+    <nav aria-label="과제 검증 순서"><a href="#step-1">1. 문제 발견</a><a href="#step-2">2. 부분 점수</a><a href="#step-3">3. 검증 통과</a></nav>
+    <div role="group" aria-label="캡처 화면 선택"><button id="pc" type="button">PC</button><button id="phone" type="button">모바일</button></div>
+  </div>
+  <div class="lesson-body">
+    <div class="explanation">
+      <article>
+        <h2 tabindex="-1">기본 예제에서 오답도 60점</h2>
+        <p>입력 <code>2 3</code>에서는 정답과 오답 모두 5를 출력합니다. 지금은 테스트가 하나라 오답도 60점 만점을 받습니다.</p>
+        <p><strong>테스트 추가</strong>에서 합이 음수인 입력을 넣어 보세요. 만점으로 기대 점수를 바꾸면 오답을 구별할 수 없습니다.</p>
+      </article>
+      <article hidden>
+        <h2 tabindex="-1">오답의 기대 점수를 60점으로</h2>
+        <p>비공개 테스트에 입력 <code>-10 1</code>과 예상 출력 <code>-9</code>를 넣고 40점을 배정합니다. 오답은 9를 출력해 이 테스트만 실패합니다.</p>
+        <p>첫 테스트에서 받은 60점이 남습니다. 의도한 오답이라면 <strong>오답 기대 점수 수정</strong>에서 0점을 60점으로 바꾸고 저장한 뒤 다시 검증하세요.</p>
+      </article>
+      <article hidden>
+        <h2 tabindex="-1">정답 100점, 오답 60점</h2>
+        <p>정답은 두 테스트를 모두 통과합니다. 오답은 공개 테스트에서 60점, 비공개 테스트에서 0점을 받습니다.</p>
+        <p><strong>오답의 테스트별 결과 보기</strong>에서 부호 확인 항목만 실패했는지 확인하세요. 검증을 통과해도 자동으로 공개되지 않습니다.</p>
+      </article>
+      <div class="actions"><a id="back" href="#home">이전</a><a id="next" class="primary" href="#step-2">다음 단계 →</a></div>
+    </div>
+    <div class="sample">
+      <p class="sub">실제 검증 화면을 캡처한 예시입니다. 이미지 안의 버튼은 작동하지 않습니다.</p>
+      @@screens@@
+    </div>
+  </div>
+</main>
+<footer class="wrap bar"><span>교수자 전용 · 학생 배포 금지</span><span id="version">R10.49.18</span></footer>
+<script>@@js@@</script>
+</body>
+</html>

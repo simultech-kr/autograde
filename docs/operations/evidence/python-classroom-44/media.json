@@ -1,0 +1,53 @@
+{
+  "trial_sha256": "7164f2dad8ba83fb67f3f6b47ee938b76d9a8bae7aaddb591b1bc6c952ba1d58",
+  "final_sha256": "29a48c8896144e63144aef2b849523b59fa9b47114fd9f3dc17a542c623cf397",
+  "changed": [
+    "Autograde-Ubuntu-Field-R10.49.44/README.md",
+    "Autograde-Ubuntu-Field-R10.49.44/RESULTS.html",
+    "Autograde-Ubuntu-Field-R10.49.44/SHA256SUMS",
+    "Autograde-Ubuntu-Field-R10.49.44/START.html"
+  ],
+  "identical": 12,
+  "production_approved": false,
+  "version": "R10.49.44",
+  "members": {
+    "Autograde-Ubuntu-Field-R10.49.44/README.md": "6bb3021d03ca464d3cdbaa16e455658dcbc9485ad2517116998c92d8dd93f620",
+    "Autograde-Ubuntu-Field-R10.49.44/RESULTS.html": "4d18376c10f32700c90ac2184bc881cf78f40b3b468f4fd0d2aec9961a96d862",
+    "Autograde-Ubuntu-Field-R10.49.44/SHA256SUMS": "4ac019c63825e3348345068bfe12e3439dd9a5ea156331a3e610f228ef8ecf1f",
+    "Autograde-Ubuntu-Field-R10.49.44/START.html": "8b0a2850c9f5566820cfb86bcca6815c836353bc11b33f573469a3ebd3596cce",
+    "Autograde-Ubuntu-Field-R10.49.44/amd64/Autograde-Ubuntu-Field-R10.49.44-amd64.zip": "7eacb62ef4a36fbbe7f25d399c46b5e850f8ca6eceb429d34905ea865a201c9d",
+    "Autograde-Ubuntu-Field-R10.49.44/amd64/README.md": "2cf3856d6fda6a6f61e2c6142d6182586c649292a2e181c1d77cff5746403cc2",
+    "Autograde-Ubuntu-Field-R10.49.44/amd64/START.html": "10ec52a212f8935cdf07d38eb00d546c4934e28ca50fdfd45983e07aa9d68811",
+    "Autograde-Ubuntu-Field-R10.49.44/arm64/Autograde-Ubuntu-Field-R10.49.44-arm64.zip": "ded7822ae92f8e23bbdb5b98dd94332e1fc12a84c8c78a58a291ee153ff3d423",
+    "Autograde-Ubuntu-Field-R10.49.44/arm64/README.md": "6f8c71ae29a1fab9baaaab6aec91561247db2316dbeaaf1ac3506df9e8ebd2ab",
+    "Autograde-Ubuntu-Field-R10.49.44/arm64/START.html": "039a741dd17360531dcc436a72363a08965702b698626270b96c3ad31b6db50c",
+    "Autograde-Ubuntu-Field-R10.49.44/check-lab.py": "4c06f6b3e3676a37ef7768f1ab9be5f3160a7cf9de8219f1883a5b8e04a61fd5",
+    "Autograde-Ubuntu-Field-R10.49.44/offline/google/ubuntu-amd64.zip": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5",
+    "Autograde-Ubuntu-Field-R10.49.44/offline/google/ubuntu-arm64.zip": "d3926703de45ab0e382860670c1a458552e03525db3c9f5a1e9e0dad6faf1114",
+    "Autograde-Ubuntu-Field-R10.49.44/offline/standard/ubuntu-amd64.zip": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d",
+    "Autograde-Ubuntu-Field-R10.49.44/offline/standard/ubuntu-arm64.zip": "051c5b48d37edc87b8baa68b67bbf137c53efbf9a39075808a5eb3bdb43d202e",
+    "__main__.py": "8a654378fbb69ff6f3abed8c73148601844a224313feee5bd4fb452a0eabbb1a"
+  },
+  "components": {
+    "arm64": {
+      "QA3.pyz": "6e5bc6fee8c8f41ebf590828e793fdae34c8ca717fee31e9e749439fefa3331d",
+      "README.md": "6f8c71ae29a1fab9baaaab6aec91561247db2316dbeaaf1ac3506df9e8ebd2ab",
+      "START.html": "039a741dd17360531dcc436a72363a08965702b698626270b96c3ad31b6db50c",
+      "classroom.py": "8c22715fae4b5af00b1c7f4d67fa5389c9a882c3b089071a1e9f112818a3de8e",
+      "grader.pyz": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+      "prepare.pyz": "6c969bddcfe4cf5d3c211c8fba0807d0435d1a8c4309cb2507d1e34cb054ac7d",
+      "server/google.tar.gz": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+      "server/standard.tar.gz": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b"
+    },
+    "amd64": {
+      "QA3.pyz": "6e5bc6fee8c8f41ebf590828e793fdae34c8ca717fee31e9e749439fefa3331d",
+      "README.md": "2cf3856d6fda6a6f61e2c6142d6182586c649292a2e181c1d77cff5746403cc2",
+      "START.html": "10ec52a212f8935cdf07d38eb00d546c4934e28ca50fdfd45983e07aa9d68811",
+      "classroom.py": "018a2bd05d8fc94ccf62289fa1e108f92e2dd99de7878145ec25b602dd0e6213",
+      "grader.pyz": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+      "prepare.pyz": "d3d254952de1494d380773b8df240b5b246bac9423399f4807f66cf9cec30cfc",
+      "server/google.tar.gz": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+      "server/standard.tar.gz": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "raw": "{\"archive\":\"5f4f0063e4c21620392e4e6918d40ed3f0fa93764ae21b068e6b0c6c47991bfe\",\"boot\":\"54e71345aee5435972ee364276dd30d45ca2bdaf6c47e3c8826da6b87f56616f\",\"cert\":\"57c40b4f5a848938ba5237a4737cb420d53f52007e87cee9e22c129ca1bed297\",\"docker\":\"29.1.3\",\"length\":139778,\"machine\":\"d960a1d5bedf414ed8c3ec0c6287d566c0bdbb74f1b2a1f569166cf73526a1af\",\"proof\":\"96f38a0921f9b22983c6b56f716c8a1b375f0df3bbad2e453373a5bb89bb201a\",\"score\":60,\"systemd\":255,\"transfer\":\"af7c7bcea22347fb7a2027c2fc613fad3d9772089dd754af6fa5212d8caf718a\"}",
+    "serial": "[boot] installing\r\n[boot] installed\r\n[boot] guarded\r\n[boot] first-ready\r\n[boot] graded-60\r\n[publication] before-f38d9dc1f7dd182999b42cd8e67b00759a7c7645a4eac1542852a7eb0768431d\r\n[boot] stopped\r\n[boot] blocked-service\r\n[boot] blocked-archive\r\n[publication] stale-blocked\r\n[boot] checked-source\r\n[boot] sealed\r\n[boot] proof-3f2ef8a21b199c01703406006281375831522320ec50e2f8b68ffdcaa98ba5c9\r\nVZ OK\nSTOP\n"
+  },
+  {
+    "raw": "{\"boot\":\"e0f12f766f684f035b637a3ed77eb55088714ef6a6039a75c2e3f1d851bb6ebd\",\"cert\":\"4459739880816528b5208e06f2c1e9c0895d74dce1dabe30a542939d610a4830\",\"checked_receipts\":2,\"docker\":\"29.1.3\",\"machine\":\"b92dc517175279d3f8ceeee6ec2976832ded63d3d3ef79c6b64813ed533f2de1\",\"score\":100,\"systemd\":255,\"transfer\":\"af7c7bcea22347fb7a2027c2fc613fad3d9772089dd754af6fa5212d8caf718a\"}",
+    "serial": "[boot] pending\r\n[boot] blocked-report\r\n[boot] blocked-clock\r\nWaiting for the offline clock 22\r\n[boot] blocked-copy\r\n[boot] checked-target\r\n[boot] restored\r\n[boot] checked-restored\r\n[boot] ready\r\n[publication] after-f38d9dc1f7dd182999b42cd8e67b00759a7c7645a4eac1542852a7eb0768431d\r\n[boot] graded-100\r\n[boot] stopped\r\n[boot] backed-up\r\n[boot] proof-ae5c5421ee5493d106331cd696c5ee22490d30b54a27e2824185cb32242a1616\r\nVZ OK\nSTOP\n"
+  }
+]

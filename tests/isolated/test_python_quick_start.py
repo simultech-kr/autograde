@@ -141,6 +141,8 @@ def _reimport(teacher, root, detail, original, readme, course, admin):
     form.locator('[name=file]').set_input_files(dict(
         name="등록 자료 전체.zip", mimeType="application/zip", buffer=saved.value.path().read_bytes()))
     form.locator("[name=no_deadline]").check()
+    form.locator("[data-import-preview]").click()
+    expect(form.locator("[data-import-summary]")).to_be_visible()
     form.get_by_role("button", name="비공개 초안으로 가져오기").click()
     expect(teacher.locator("[data-draft-revision]")).to_have_text("1")
     copy = admin.get_draft(course, teacher.url.partition("?")[0].rsplit("/", 1)[1])
@@ -194,14 +196,27 @@ def test_python_quick_start_end_to_end(request, isolated_image, isolated_runtime
                 assert last != first and result["score"] == 100 and result["previous_best"]["score"] == 60
                 _reimport(teacher, root, detail, draft, readme, course, admin)
                 assert check_student_practice(client, assignment) == readme
-                # Issuing the one-time code ended this synthetic student's web session.
-                _login(student, f"{origin}/courses/{course}/results", pins["990003"])
+                # Issuing a code consumes the course grant, but the shared member session
+                # lets the student open scores from the handoff screen without retyping a PIN.
+                scores = f"{origin}/courses/{course}/results"
+                member_menu = student.get_by_role("navigation", name="학생 메뉴")
+                expect(member_menu.get_by_role("link")).to_have_text(["내 수업", "수강 선택", "내 계정", "정보 활용 설정"])
+                student.get_by_role("navigation", name="수업 메뉴").get_by_role("link", name="내 점수").click()
+                expect(student).to_have_url(scores)
+                expect(student.locator("input[name=student_key]")).to_have_count(0)
                 current = student.locator("#current-" + last)
                 expect(current.locator("h3")).to_have_text(draft["title"])
                 expect(current.locator(".portal-score")).to_have_text("100 / 100점")
                 prior = current.locator("div").filter(has_text="이전 제출 중 최고점").locator("dd")
                 expect(prior).to_have_text("60 / 100점")
                 expect(student.locator("#history-" + first + " .portal-score")).to_have_text("60 / 100점")
+                current.screenshot(path=tmp_path / "student-latest-and-previous.png")
+                # A student who explicitly signs out must authenticate on a shared seat.
+                student.locator('form[action="/student/logout"] button').click()
+                expect(student).to_have_url(origin + "/student")
+                _login(student, scores, pins["990003"])
+                expect(current.locator(".portal-score")).to_have_text("100 / 100점")
+                expect(prior).to_have_text("60 / 100점")
                 assert not errors
             finally:
                 client.request("/v1/sessions/current", method="DELETE", expected=(204,))

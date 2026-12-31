@@ -1,0 +1,42 @@
+{
+  "baseline": true,
+  "edition": "google",
+  "measurements": {
+    "failures_charged": 5,
+    "first_after_release": 429,
+    "login_counts": {},
+    "minimum_350ms_per_password": {
+      "max_seconds": 2.893,
+      "outcomes": {
+        "200 ok": 32,
+        "503 invalid_request": 8
+      },
+      "p95_seconds": 2.883,
+      "retry_after_sent": 0
+    },
+    "normal": {
+      "max_seconds": 0.352,
+      "outcomes": {
+        "200 ok": 40
+      },
+      "p95_seconds": 0.341,
+      "retry_after_sent": 0
+    },
+    "slots_full": {
+      "max_seconds": 2.02,
+      "outcomes": {
+        "503 invalid_request": 5
+      },
+      "p95_seconds": 2.02,
+      "retry_after_sent": 0
+    }
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "seats": 40,
+  "synthetic": true,
+  "temporary_file_bytes": 6703553,
+  "wheel_sha256": "c963854ad859be688e73636d62399fbc4bf99946c6c524089b8c5a5555a31878",
+  "zip_sha256": "e701703e5cda3dd10e4b469e1f8500a2958c1fcf913c8794fe2369139cf3377c"
+}

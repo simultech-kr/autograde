@@ -25,15 +25,21 @@ namespace Autograde.VisualStudio
         readonly TextBlock acceptedStatus = new TextBlock { TextWrapping = TextWrapping.Wrap };
         readonly Dictionary<string, string> workspacePaths = new Dictionary<string, string>(StringComparer.Ordinal);
         bool showClaim;
-        readonly ListBox history = new ListBox { MinHeight = 60, MaxHeight = 180, DisplayMemberPath = "Label" };
+        readonly ListBox history = new ListBox { MinHeight = 60, MaxHeight = 200, IsSynchronizedWithCurrentItem = false };
+        readonly TextBlock historyStatus = new TextBlock { Focusable = true, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 6) };
+        readonly WrapPanel historyPager = new WrapPanel();
+        Button historyFirst, historyPrevious, historyNext, historyLast, inspectButton, restoreButton;
+        SubmissionHistoryPage historyPage;
         sealed class HistoryItem
         {
-            public JObject Value { get; set; }
-            public string Label => (string)Value["received_at"] + " · " +
-                (GradingPoller.IsInterrupted(Value) ? "채점 중단 · 접수 유지" : GradingPoller.Label((string)Value["state"])) +
-                " · " + ((string)Value["source_sha256"]).Substring(7, 12);
+            public SubmissionVersion Value { get; set; }
+            public string Title => (Value.Number.HasValue ? "버전 " + Value.Number + " · " : "") +
+                Value.Received.ToOffset(TimeSpan.FromHours(9)).ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+            public string Label => Title + "\n" + Value.Status + " · " + Value.Digest.Substring(7, 12);
+            public override string ToString() => Label;
         }
-        JObject SelectedVersion => (history.SelectedItem as HistoryItem)?.Value ?? throw new InvalidOperationException("제출 기록을 조회하고 복원할 항목을 선택하세요.");
+        HistoryItem SelectedHistory => history.SelectedItem is HistoryItem item && item.Value.AssignmentId == Id && historyPage?.AssignmentId == Id
+            ? item : throw new InvalidOperationException("현재 과제의 제출 기록을 조회하고 항목을 선택하세요.");
         readonly TextBox folder = new TextBox { IsReadOnly = true };
         readonly TextBox output = new TextBox { IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 40, MaxHeight = 120, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         readonly TabControl pages = new TabControl();
@@ -192,7 +198,7 @@ namespace Autograde.VisualStudio
             panel.Children.Add(assignments);
             assignments.SelectionChanged += (_, __) => {
                 ThreadHelper.ThrowIfNotOnUIThread();
-                history.Items.Clear(); inspectedResult.Clear();
+                ClearHistory(); inspectedResult.Clear();
                 documentSelection.Select((string)(assignments.SelectedItem as AssignmentItem)?.Value["assignment_id"]);
                 RestoreWorkspace();
                 if (downloadDiagnostic != null) output.Clear();
@@ -256,6 +262,7 @@ namespace Autograde.VisualStudio
                 }
                 ct.ThrowIfCancellationRequested();
                 WorkspaceBinding.VerifyActive(root, WorkspaceOpener.CurrentDirectory(), client.BaseUrl, id);
+                ClearHistory(); // The server could receive the upload even if the response is lost.
                 var submitted = await client.SubmitAsync(id, snapshot.Archive, ct);
                 Selected["latest_submission"] = submitted;
                 var submission = ServiceClient.Required(submitted, "submission_id");
@@ -300,37 +307,56 @@ namespace Autograde.VisualStudio
                 else ShowResult(result, context: "선택 과제의 최신 제출 · " + (string)Selected["title"]);
             });
             panel = historyPanel;
-            AddLabel(panel, "제출 기록 (서버 접수본 / 최신순)"); panel.Children.Add(history);
-            AddButton(panel, "제출 기록 조회", async ct =>
+            AddButton(panel, "제출 기록 조회", ct => LoadHistoryAsync(1, null, ct));
+            ThemeResources.Label(historyStatus); panel.Children.Add(historyStatus);
+            System.Windows.Automation.AutomationProperties.SetLiveSetting(historyStatus, System.Windows.Automation.AutomationLiveSetting.Polite);
+            System.Windows.Automation.AutomationProperties.SetName(history, "최근 제출순 · 한국 시간");
+            ScrollViewer.SetHorizontalScrollBarVisibility(history, ScrollBarVisibility.Disabled);
+            var entry = new FrameworkElementFactory(typeof(TextBlock));
+            entry.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+            entry.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(HistoryItem.Label)));
+            history.ItemTemplate = new DataTemplate { VisualTree = entry };
+            history.SelectionChanged += (_, __) => UpdateHistoryActions();
+            panel.Children.Add(history);
+            panel.Children.Add(historyPager);
+            historyFirst = AddButton(historyPager, "처음", ct => LoadHistoryAsync(1, historyPage, ct));
+            historyPrevious = AddButton(historyPager, "이전", ct => LoadHistoryAsync(historyPage.Page - 1, historyPage, ct));
+            historyNext = AddButton(historyPager, "다음", ct => LoadHistoryAsync(historyPage.Page + 1, historyPage, ct));
+            historyLast = AddButton(historyPager, "끝", ct => LoadHistoryAsync(historyPage.Pages, historyPage, ct));
+            foreach (var button in historyPager.Children.OfType<Button>())
             {
-                RequireClient(); var response = await client.HistoryAsync(Id, ct);
-                history.Items.Clear();
-                foreach (JObject row in (JArray)response["submissions"]) history.Items.Add(new HistoryItem { Value = row });
-                if (history.Items.Count > 0) history.SelectedIndex = 0;
-                output.Text = history.Items.Count == 0 ? "접수된 제출 기록이 없습니다." :
-                    ((bool)response["has_more"] ? "최근 100건만 표시합니다." : "제출 기록을 불러왔습니다.");
-            });
-            AddButton(panel, "선택 기록의 결과 확인", async ct =>
+                button.Margin = new Thickness(0, 6, 4, 0);
+                var label = ((TextBlock)button.Content).Text + " 페이지";
+                button.ToolTip = label;
+                System.Windows.Automation.AutomationProperties.SetName(button, label);
+            }
+            inspectButton = AddButton(panel, "선택 기록의 결과 확인", async ct =>
             {
-                RequireClient(); var version = SelectedVersion; var title = (string)Selected["title"];
-                ShowResult(await client.ResultAsync(ServiceClient.Required(version, "submission_id"), ct),
-                    context: "과거 제출 기록 · " + title + " · " + (string)version["received_at"]);
+                RequireClient(); var item = SelectedHistory; var current = client; long generation = documentSelection.Generation;
+                var result = await current.HistoricalResultAsync(item.Value, ct);
+                ct.ThrowIfCancellationRequested();
+                if (IsAssignmentCurrent(current, generation, item.Value.AssignmentId) && ReferenceEquals(history.SelectedItem, item))
+                    ShowResult(result, context: "과거 제출 기록 · " + (string)Selected["title"] + " · " + item.Title + " KST");
             });
             var restorePanel = new StackPanel(); panel.Children.Add(new Expander { Header = "이전 코드 복원", Content = restorePanel });
-            AddButton(restorePanel, "선택 기록을 새 폴더로 복원", async ct =>
+            AddLabel(restorePanel, "공용 PC에 복원한 파일은 직접 지워야 합니다. 복원은 자동으로 제출되지 않습니다.");
+            restoreButton = AddButton(restorePanel, "선택 기록을 새 폴더로 복원", async ct =>
             {
-                RequireClient(); var version = SelectedVersion; string id = Id;
-                if (ServiceClient.Required(version, "assignment_id") != id) throw new InvalidOperationException("과제의 제출 기록을 다시 조회하세요.");
-                using (var dialog = new Forms.FolderBrowserDialog { Description = "현재 작업을 덮어쓰지 않고 새 폴더에 복원합니다. 상위 폴더를 선택하세요." })
+                RequireClient(); var item = SelectedHistory; string id = Id; var current = client; long generation = documentSelection.Generation;
+                bool IsSelected() => IsAssignmentCurrent(current, generation, id) && ReferenceEquals(history.SelectedItem, item);
+                using (var dialog = new Forms.FolderBrowserDialog { Description = item.Title + " KST\n새 폴더에 복원합니다. 상위 폴더를 선택하세요." })
                 {
-                    if (dialog.ShowDialog() != Forms.DialogResult.OK) return;
+                    if (dialog.ShowDialog() != Forms.DialogResult.OK || !IsSelected()) return;
                     var target = Path.Combine(WorkspaceBinding.DownloadParent(dialog.SelectedPath), "autograde-restore-" + Guid.NewGuid().ToString("N"));
-                    var bytes = await client.SourceAsync(version, ct);
-                    await Task.Run(() => Bundle.ExtractSubmission(bytes, target, client.BaseUrl, id, ct), ct);
+                    var bytes = await current.SourceAsync(item.Value, ct);
+                    if (!IsSelected()) return;
+                    await Task.Run(() => Bundle.ExtractSubmission(bytes, target, current.BaseUrl, id, ct), ct);
+                    if (!IsSelected()) return;
                     RememberWorkspace(target);
                     await OpenDownloadedFolderAsync(target, ct);
                 }
             });
+            ClearHistory();
             logoutButton = AddButton(chrome, "로그아웃", async ct =>
             {
                 // Logout must work even when the address textbox is invalid or unapplied.
@@ -372,7 +398,7 @@ namespace Autograde.VisualStudio
             button.Click += (_, __) => jobs.RunAsync(async () =>
             {
                 if (busy || disposed) return;
-                busy = true; actions.ForEach(b => b.IsEnabled = false); address.IsEnabled = claim.IsEnabled = assignments.IsEnabled = false;
+                busy = true; actions.ForEach(b => b.IsEnabled = false); address.IsEnabled = claim.IsEnabled = assignments.IsEnabled = history.IsEnabled = false;
                 cancelButton.Visibility = Visibility.Visible;
                 operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
                 try { await action(operation.Token); }
@@ -398,6 +424,7 @@ namespace Autograde.VisualStudio
 
         void UpdateCompactState()
         {
+            UpdateHistoryActions();
             bool authenticated = client?.HasSession == true;
             loginPanel.Visibility = authenticated && !showClaim ? Visibility.Collapsed : Visibility.Visible;
             if (logoutButton != null) logoutButton.Visibility = authenticated ? Visibility.Visible : Visibility.Collapsed;
@@ -443,7 +470,7 @@ namespace Autograde.VisualStudio
             }
             documentButton.Visibility = Visibility.Visible;
         }
-        bool IsDocumentCurrent(ServiceClient current, long generation, string id) => !disposed &&
+        bool IsAssignmentCurrent(ServiceClient current, long generation, string id) => !disposed &&
             ReferenceEquals(client, current) && current.HasSession && documentSelection.IsCurrent(generation, id);
         async Task OpenDocumentAsync(CancellationToken ct)
         {
@@ -456,7 +483,7 @@ namespace Autograde.VisualStudio
                 if (disposed || !ReferenceEquals(client, current) || !documentSelection.IsCurrent(generation, id)) return;
                 throw;
             }
-            if (!IsDocumentCurrent(current, generation, id)) return;
+            if (!IsAssignmentCurrent(current, generation, id)) return;
             ct.ThrowIfCancellationRequested();
             if (document == null)
             {
@@ -467,7 +494,7 @@ namespace Autograde.VisualStudio
             Selected["document"] = document.Metadata.ToJson();
             await jobs.SwitchToMainThreadAsync(ct);
             AssignmentDocumentDialog.Open(this, title, document);
-            if (!IsDocumentCurrent(current, generation, id)) return;
+            if (!IsAssignmentCurrent(current, generation, id)) return;
             documentSelection.MarkRead(generation, document); UpdateDocumentNotice();
         }
         async Task RefreshDocumentMetadataAsync(CancellationToken ct)
@@ -478,7 +505,7 @@ namespace Autograde.VisualStudio
             try
             {
                 var items = await current.AssignmentsAsync(ct);
-                if (!IsDocumentCurrent(current, generation, id)) return;
+                if (!IsAssignmentCurrent(current, generation, id)) return;
                 var selected = items.OfType<JObject>().FirstOrDefault(item => (string)item["assignment_id"] == id && (string)item["delivery_mode"] == "bundle");
                 // Never substitute another assignment if the selected assignment became unavailable.
                 Selected["document"] = selected?["document"]?.DeepClone() ?? JValue.CreateNull();
@@ -625,6 +652,63 @@ namespace Autograde.VisualStudio
             // Old servers without the catalog still enforce permissions on submission.
             return entry == null || (bool?)entry.Value["can_submit"] == true;
         }
+        void UpdateHistoryActions()
+        {
+            history.IsEnabled = !busy;
+            var available = historyPage != null && !busy && client?.HasSession == true;
+            inspectButton.IsEnabled = restoreButton.IsEnabled = available && history.SelectedItem is HistoryItem;
+            historyFirst.IsEnabled = historyPrevious.IsEnabled = available && historyPage.Page > 1;
+            historyNext.IsEnabled = historyLast.IsEnabled = available && historyPage.Page < historyPage.Pages;
+            historyPager.Visibility = historyPage?.Pages > 1 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        void ClearHistory()
+        {
+            historyPage = null;
+            history.Items.Clear();
+            history.Visibility = Visibility.Collapsed;
+            historyStatus.Text = "제출 기록을 조회하고 결과를 보거나 복원할 버전을 선택하세요.";
+            UpdateHistoryActions();
+        }
+        async Task LoadHistoryAsync(int page, SubmissionHistoryPage snapshot, CancellationToken ct)
+        {
+            RequireClient(); var current = client; string id = Id; long generation = documentSelection.Generation;
+            ClearHistory();
+            historyStatus.Text = $"제출 기록 {page}페이지를 불러오고 있습니다.";
+            SubmissionHistoryPage result;
+            try
+            {
+                result = await current.HistoryAsync(id, ct, page, snapshot);
+                ct.ThrowIfCancellationRequested();
+            }
+            catch (ServiceError ex) when (ex.Status == 409 && ex.Code == "history_changed")
+            {
+                if (!IsAssignmentCurrent(current, generation, id)) return;
+                historyStatus.Text = "기록이 바뀌어 선택을 해제했습니다. 제출 기록 조회를 눌러 첫 페이지부터 다시 확인하세요.";
+                output.Clear();
+                if (pages.SelectedIndex == 2) historyStatus.Focus();
+                return;
+            }
+            catch
+            {
+                if (IsAssignmentCurrent(current, generation, id)) ClearHistory();
+                throw;
+            }
+            if (!IsAssignmentCurrent(current, generation, id)) return;
+            historyPage = result;
+            foreach (var version in result.Submissions) history.Items.Add(new HistoryItem { Value = version });
+            historyStatus.Text = history.Items.Count == 0 ? "접수된 제출 기록이 없습니다." :
+                (result.Total.HasValue ? $"총 {result.Total}건 · {result.Page} / {result.Pages}페이지" :
+                 result.HasMore ? "이 서버는 최근 100건까지 제공합니다." : $"총 {history.Items.Count}건") +
+                "\n최신순 · 한국 시간 · 항목을 선택하세요.";
+            output.Clear();
+            if (pages.SelectedIndex == 2) historyStatus.Focus();
+            if (history.Items.Count > 0)
+            {
+                history.Visibility = Visibility.Visible;
+                history.ScrollIntoView(history.Items[0]);
+                historyStatus.BringIntoView();
+            }
+        }
         void ClearDownloadState()
         {
             downloadDiagnostic = null; diagnosticText.Clear(); downloadStatus.Text = "";
@@ -640,7 +724,7 @@ namespace Autograde.VisualStudio
             liveResult.Clear(); inspectedResult.Clear();
             receiptStatus.Text = "이번 로그인에서 접수한 제출이 없습니다."; gradingOutput.Clear();
             assignments.Items.Clear(); acceptedAssignments.Items.Clear(); acceptedStatus.Text = "";
-            history.Items.Clear(); folder.Clear(); claim.Clear(); if (clearResults) output.Clear();
+            ClearHistory(); folder.Clear(); claim.Clear(); if (clearResults) output.Clear();
             ClearDownloadState();
             UpdateCompactState();
         }

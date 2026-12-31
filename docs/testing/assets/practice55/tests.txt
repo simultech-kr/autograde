@@ -1,0 +1,8 @@
+Python 3.12 · 검증용 서버·점검 파일과 QA 의존성을 준비한 환경
+저장소 루트에서 Bash 실행
+
+export AUTOGRADE_SOURCE_TEST_KITS="$(cd ../output && pwd -P)"
+export PYTHONPATH="$PWD:$PWD/src:$PWD/tests/integration"
+python3.12 -B -m pytest -p no:cacheprovider -q --tb=short tests/unit/test_{station55_builder,station55_field,station55_guide,practice_vm55,account_x86,station_media,station_one_builder,station_one_entry,station_one_guide,station_one_results,station_guide,station_package,practice_vm,portal_classroom_station,portal_trial,fit_acceptance,fit_update,installed_fit,operations_vm_fit,account_acceptance,account_handbook,account_release_probe,account_update}.py
+
+645 passed in 61.99s (0:01:01)

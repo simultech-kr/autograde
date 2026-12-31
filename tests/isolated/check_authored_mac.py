@@ -5,7 +5,6 @@ A private test adapter targets only its own disposable IDE seat on loopback.
 Neither a live course, the desktop clipboard nor an existing IDE profile is used.
 """
 import argparse
-import csv
 from hashlib import sha256
 import io
 import json
@@ -34,7 +33,7 @@ from check_mac_semester_ide import (
     PROFILES, RETRY_CODE, check_home, desktop, launch, practice, require_local_seat, transfer, ui,
 )
 from check_mac_library_sessions import finish_in_browser, instructor, lesson, require, trial
-from mac_term_receipts import _download
+from mac_term_receipts import _download, _verify_policy
 
 CLASS, IDE_HASH, MAC_ZIP = PROFILES[RETRY_CODE]
 TITLE = "통학 버스의 남은 좌석"
@@ -241,7 +240,6 @@ def exports(teacher, base, console, submissions):
     console.locator('[data-step="2"]').click()
     link = console.locator('[data-link="semester"]').get_attribute("href")
     require(link == base + "/semester-results" and teacher.goto(link).ok)
-    cohort = {"990001", "990002", "990003"}
     policies = {}
     for policy, label, version in (("latest", "최신 제출", 3), ("best", "공개 최고점", 2)):
         if policy == "best":
@@ -249,27 +247,8 @@ def exports(teacher, base, console, submissions):
             with teacher.expect_navigation() as response:
                 teacher.get_by_role("button", name="기준 적용 · 조회", exact=True).click()
             require(response.value.ok)
-        expect(teacher.locator("#policy option:checked")).to_have_text(label)
-        selected, points, source = submissions[version - 1]
-        raw = _download(teacher, "전체 학생 점수 CSV")
-        rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
-        require(len(rows) == 3 and {r["학번"] for r in rows} == cohort)
-        with ZipFile(io.BytesIO(_download(teacher, "전체 학생 제출물 ZIP"))) as archive:
-            require(archive.read("grades.csv") == raw)
-            report = json.loads(archive.read("manifest.json"))
-            require(report["policy"] == policy and report["course_key"] == base.split("/")[-2])
-            require(len(report["students"]) == 3 and {s["student_key"] for s in report["students"]} == cohort)
-            require(all(r["반영 기준"] == label and r["기준 ID"] == report["snapshot_id"] for r in rows))
-            learner, = [s for s in report["students"] if s["student_key"] == "990003"]
-            cell, = [c for c in learner["cells"] if c["title"] == TITLE]
-            require(cell["version"] == version and cell["score"] == points and cell["max_score"] == 120
-                    and cell["submission_id"] == selected and cell["latest"]["submission_id"] == submissions[-1][0])
-            require(archive.read(cell["directory"] + "/main.py") == source)
-            row, = [r for r in rows if r["학번"] == "990003"]
-            field = f"{TITLE} [{cell['assignment_key']}] "
-            require(float(row[field + "점수"]) == points and float(row[field + "배점"]) == 120
-                    and row[field + "제출 ID"] == selected and row[field + "최신 접수 ID"] == submissions[-1][0])
-        policies[policy] = dict(version=version, score=points, csv_matches_zip=True, source_matches=True)
+        policies[policy] = _verify_policy(teacher, base.split("/")[-2], TITLE, submissions,
+                                          policy, label, version, max_score=120)
     for sid, _, source in submissions:
         require(teacher.goto(base + "/submissions/" + sid).ok)
         with ZipFile(io.BytesIO(_download(teacher, "이 접수의 제출 원본 ZIP 다운로드"))) as archive:

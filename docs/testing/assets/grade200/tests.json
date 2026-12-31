@@ -1,0 +1,15 @@
+{
+  "passed": 232,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_installed_pack.py": "466482585e0895ae6b0559f948062c9b9353bc683b121f97d15fbc39c4cdd9f3",
+    "tests/unit/test_installed_pack_wheels.py": "7a68b22f471bbbdedcd16ba98e96d4ae5d93aac121142d1a267a418de3959cdc",
+    "tests/unit/test_offline_disclosure.py": "aefca5ffc7452be00acc9e81830179113c9efd21ca93e3483605b29fa1e9a2f9",
+    "tests/unit/test_portal_kit_ubuntu.py": "0e5ef103272caf59ee33bb37e0956972313f35f98b1de3a59a315d6d8ac51e34",
+    "tests/unit/test_ubuntu_connection_update.py": "7e5eb317f77c2c518ef05e1fd6b8bc9e65890fbf946191f380df6902a5c660b7",
+    "tests/unit/test_ubuntu_inventory.py": "5f22f661f93d41e64c4c941a84b02babc98df6131681008b441ba940b7d6f8ca",
+    "tests/unit/test_vips_inventory.py": "08e5eff4de1a31e07f82473e46497dc923fea682bb60021e27a8231a79f71de4"
+  }
+}

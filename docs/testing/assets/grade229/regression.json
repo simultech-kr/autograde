@@ -1,0 +1,22 @@
+{
+  "modules": [
+    "service_school",
+    "service_registry",
+    "service_components",
+    "service_opening",
+    "service_order",
+    "service_delivery",
+    "service_offline",
+    "school_ledger_store",
+    "school_ledger_status",
+    "school_ledger_gate",
+    "school_intake_desk",
+    "school_grader",
+    "current_portal"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 201
+}

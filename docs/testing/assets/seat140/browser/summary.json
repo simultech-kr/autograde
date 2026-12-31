@@ -1,0 +1,39 @@
+{
+  "external_requests": 0,
+  "page_sha256": "1f0bbcf481b082f6cba1b0da62b21808c84875340a5152892901f7379af0000c",
+  "passed": true,
+  "print_mocked": true,
+  "production_approved": false,
+  "rejected": 168,
+  "release": "f199b2ad85c3",
+  "report_pins": {
+    "google": {
+      "rehearse": "8e2996ac5656322e10aeaa31f8f6435a146ce4d047bf521c4e046e3a4f0a70ac",
+      "reserve": "0d6fff02a6b494e45a390aa4155234c7e3187eac7cbb45a6e2c7e3d2474a4825",
+      "restore": "49b58c69a736e8ff943f82a960b013cf1ee5bd88b0e9e4df435c84a15ec4fa37",
+      "source": "28c0bd9cf85dc5df8a6aa1201bcd4c88961639c4a62217755d12cd689658a126",
+      "verify": "49b58c69a736e8ff943f82a960b013cf1ee5bd88b0e9e4df435c84a15ec4fa37"
+    },
+    "standard": {
+      "rehearse": "d1eda3dd8bd3c23a8cb5d41087112c1661141a3648453ce4cc4dc01aed9b8975",
+      "reserve": "7b26f1267669e95bed3e5e82e0878f5f572c10db98e513beb0a60d8a60e7636c",
+      "restore": "844a2376a15ffe6cd90d7bd33b0833e4780caee5994d5d4370756de40ecf8999",
+      "source": "54af17b09d2a403ead9f55456b4caf806cc05fb829f44045c785eb521139916d",
+      "verify": "844a2376a15ffe6cd90d7bd33b0833e4780caee5994d5d4370756de40ecf8999"
+    }
+  },
+  "scratch_removed": true,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 20,
+  "widths": [
+    320,
+    375,
+    768,
+    1024,
+    1366
+  ]
+}

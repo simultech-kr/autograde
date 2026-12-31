@@ -1,0 +1,13 @@
+{
+  "code": {
+    "src/autograde/google_auth_web.py": "352fa09f2357aa22a92000c981acba3236c08906429e0d12fe3858dce929e96e",
+    "src/autograde/google_classroom_plugin.py": "68467556156a7a09a20fe5c02528dfdf9f207b722e5d88a4501a38197a5348f0",
+    "src/autograde/google_login_plugin.py": "32e558461d6bce3ef40ab911042567aefc5cde89f8f68cacc5dec506e2aab17d"
+  },
+  "grant_replaced": true,
+  "late_cookie": true,
+  "late_response": 200,
+  "production_approved": false,
+  "shared_cookie": true,
+  "synthetic": true
+}

@@ -35,7 +35,7 @@ else:
 
 # This older archive supplies the immutable arm64 grading image and matched
 # third-party notices only. The actual server and Next.js sources come from
-# prepare.extract() and are checked against the R10.48 release digests.
+# prepare.extract() and are checked against the R10.49 release digests.
 PORTAL = "Autograde-Portal-R10.41-macos-arm64"
 PORTAL_PIN = "4d2a8add9272d49600da90908850fa94e1b7e0d648c6de60b2267d7fe0309186"
 BOTTLES = {

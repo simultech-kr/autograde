@@ -1,0 +1,9 @@
+{
+  "compact": "Autograde-Compact-standard-macos-arm64.zip",
+  "offline_pip_and_npm": true,
+  "release": "R10.49.52",
+  "server_sha256": "e667c137286f7e96ec4414d1d719773506a66a5911ff93bb90eb075e4ac8607f",
+  "shell_syntax_checks": 14,
+  "update_files_checked": 11,
+  "zip_sha256": "89c074ac1d3b053b6ea959ee3c7c7c5f537ed50f1c8e88e57b591cb71b964242"
+}

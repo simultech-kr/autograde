@@ -1,0 +1,218 @@
+{
+  "mac": {
+    "name": "Autograde-Python-Mac-Preview.zip",
+    "sha256": "547ac6134eaeeda4cbaac123bc0f22245c62e7856d99cb6765d7432b9d6d87f3",
+    "size_bytes": 179702706,
+    "version": "1.8.0",
+    "build_number": "9",
+    "server": "R10.49.39",
+    "faculty_sha256": "0ef05d83897615134043da225b629b374ea2e4030c0f067ef12b595b0c68aa05",
+    "application_files": 7827,
+    "prepared_files_bytes": 442805954,
+    "changed_after_trial": false,
+    "signature": "ad-hoc",
+    "notarized": false,
+    "production_approved": false,
+    "classroom_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "CLEAN",
+      "PASSED"
+    ],
+    "architecture": "arm64",
+    "minimum_macos": "15.0"
+  },
+  "tested_on": "macOS 27.2.1 Apple Silicon, local Chrome + Docker Desktop",
+  "swift": {
+    "offscreen_only": true,
+    "desktop_dispatch": "recorder substituted for NSWorkspace. Real codesign check against the packaged application. No real desktop clicks.",
+    "results": [
+      "States 70, images 10, max height 589.0",
+      "Faculty, guide, student routes verified. Busy, double click, missing Chrome and open failure handled",
+      "Missing bundle refused before browser dispatch"
+    ]
+  },
+  "offline_faculty": {
+    "chrome": "159.0.8154.113",
+    "offline": true,
+    "external_requests": 0,
+    "viewports": [
+      [
+        1366,
+        880,
+        "light"
+      ],
+      [
+        768,
+        1024,
+        "dark"
+      ],
+      [
+        375,
+        812,
+        "light"
+      ],
+      [
+        320,
+        720,
+        "dark"
+      ]
+    ],
+    "panel_layouts": 12,
+    "links_checked": [
+      "practice",
+      "scores",
+      "results"
+    ],
+    "practice": [
+      60,
+      100
+    ],
+    "previous_best": 60,
+    "delta": 40,
+    "excel_matches": 2,
+    "standard_max_seconds": {
+      "first": {
+        "visible": 28.997,
+        "receipt": 1.96
+      },
+      "final": {
+        "visible": 28.971,
+        "receipt": 1.94
+      }
+    },
+    "screenshots": [
+      "practice-1366.png",
+      "practice-320.png",
+      "results-1366.png",
+      "results-320.png",
+      "run-100.png",
+      "run-60.png",
+      "scores-1366.png",
+      "scores-320.png"
+    ]
+  },
+  "classroom": {
+    "file": "classroom.json",
+    "sha256": "b87294a945060ac23edc3c002d0246f3c82403dea12835f1d0056d503747af2d",
+    "bytes": 6495
+  },
+  "checks": {
+    "command": "python3.12 -B -m pytest -p no:cacheprovider -q -W error --tb=short tests/unit/test_*bicycle*.py",
+    "result": "385 passed in 60.00s"
+  },
+  "delivery_review": {
+    "file": "Autograde-Python-Delivery-Review-1.8-R10.49.39.zip",
+    "sha256": "bf74dc1b6985378768b54b3552bf276958c8202b0a713850380c163397cd8a6f",
+    "bytes": 1619626,
+    "manifest_sha256": "52f966b6c0a049fe62bff8664af9de3dc32cd8cb90d5f05e9e2a7335aeb6ae0c",
+    "json_sha256": "e436de21feb2ee5d420bbf0bc6c63bb5e3d252df479a7501ac1fdf402acff08d",
+    "verification": {
+      "matched": true,
+      "review_files": 360,
+      "app_files": 7827,
+      "server_editions": 2,
+      "production_approved": false
+    },
+    "chrome": {
+      "chrome": "159.0.8154.113",
+      "views": [
+        {
+          "width": 1366,
+          "scheme": "light",
+          "external_requests": 0,
+          "exceptions": 0
+        },
+        {
+          "width": 320,
+          "scheme": "dark",
+          "external_requests": 0,
+          "exceptions": 0
+        },
+        {
+          "width": 375,
+          "scheme": "light",
+          "external_requests": 0,
+          "exceptions": 0
+        },
+        {
+          "width": 768,
+          "scheme": "dark",
+          "external_requests": 0,
+          "exceptions": 0
+        }
+      ]
+    },
+    "files": {
+      "google": 437,
+      "mac-app": 7827,
+      "standard": 436
+    },
+    "inputs": {
+      "institution": "c692dc0c65a6a3b14576e956d357b21c591f1d5063fe131ca6dca69d8ba2a191",
+      "mac": "b6bdeb89f3849fe75c4a58c9f39b7bd088025d799ce5ec458df598c00682c554",
+      "mac-trial-setup": "dc4af797609e215212506bd5cde57762015ab9ebbc460322c2c45a6da7eb4452",
+      "mac-web-offline": "2583a79d99739eb6b4734ae0a42b1f465174ccda5e3986822ce67eaced1bf792",
+      "reference": "2fed9660006d6b55ec001e0a940590e4f6c9ffb8fd85db2b8d983f83dff83f4e"
+    },
+    "components": 628,
+    "flags_overlap": {
+      "version": 15,
+      "review": 243,
+      "notice": 11
+    },
+    "notice_count": 349,
+    "lab_notices": 14,
+    "complete_sbom": false,
+    "license_review_complete": false
+  },
+  "notice_sources": {
+    "file": "Autograde-Python-Notice-Sources-1.8-R10.49.39.zip",
+    "sha256": "f309e5a400d9abef77b30ec3d41878721ca22efdbbce886cebd091e4699980cf",
+    "bytes": 40995,
+    "manifest_sha256": "c07d541f7f6461a4c645dc9312554e0ff402ada8423ad503d2f10802881bdb3e",
+    "review_required_rows": 10,
+    "resolved_rows": 0
+  },
+  "images": {
+    "fail-docker-dark.png": "cfa9fe8f43434dfe6b0cb9cb44b27a2fa574925e279db91596e109585e54a580",
+    "idle-dark.png": "8c685f093946226aeb4ac368954a1d0d3c99b864010406496953b7d382e09b76",
+    "idle-light.png": "5abfbb9d08a3c18d4e2ac796e66ab6acc4c809e240e84c17d279135d7a97260e",
+    "missing-1366.png": "39b2ce104db401bc39a36bcc66a305fc1965532370a1a9f0ffdd6662b54cb7a5",
+    "practice-1366.png": "cdd41b4599037bcb86ab9dba47991d606e2c2d6950fa3e1d18d159dec424c7fa",
+    "review-320.png": "6bb2fc7a9940aa3fa7b22bc769c4c8049b061944a3fb376a5588e35d2924f622",
+    "student-a.png": "369e0e21851d6e9af215c5afdd4a6df1b9825a6918cea817b53320f3780ce471",
+    "student-b.png": "8fc112971644d03b4299b7f610636d64a192fb5883e99c8213e217fc1d10082a",
+    "teacher.png": "7caed94ce62d3e2909de0d65c787ac9eb7972d27e11b694d515b36b30510c5c1"
+  },
+  "test_and_build_sources": {
+    "scripts/build_bicycle_mac.py": "1006f238ceb8b8c5185941e0e428cf61fa9f73469b6949ee3f9cf4a98540713c",
+    "scripts/bicycle_mac/Launcher.swift": "543973d063011dcbab49b5a5ae3bf371026015e7de480e7f52ad06a641bdc162",
+    "scripts/bicycle_mac/README.md": "2123f93d01c5769f1bb426316f4c7cb5000241cea4d7fc11881b8032b4e060f2",
+    "tests/isolated/check_bicycle_launch.py": "7eeebefaf61e8682111c727ca99c9b00a6ee13995f38bc4de64eec916fdbdf64",
+    "tests/isolated/bicycle_launch_render.swift": "75328966b4e7cdb04a2d7ac7422ce24bf9ef933320100926be07b05c3fa7377f",
+    "tests/isolated/bicycle_preview_routes.swift": "0525f02976b63a0a1434780d079cdf003ff3b92afeaef3f6fabeea781fed5553",
+    "tests/isolated/check_teaching_demo.py": "d7a03dd958c36bd6eafa702085d428c24f781d6c41191707e7920c6365836a4e",
+    "scripts/build_bicycle_review.py": "2a655be3343eeea0e820b508b386dd0b6895446840b2095fd0855c391a38efb0",
+    "scripts/verify_bicycle_delivery.py": "06172edbcef03f695b244246448ddc8a0f8c261ffada7f2ef70e1675cfad1f79",
+    "scripts/bicycle_notice_sources.py": "ad8f249368175602da5b6cedb8b9e8054c855a4ef9dec2f325257d23e8b8a297"
+  },
+  "not_verified": [
+    "separate school Mac or lab",
+    "minimum supported macOS version",
+    "real Google connection",
+    "external signing and notarization",
+    "approval of third-party notices and distribution terms"
+  ],
+  "production_approved": false,
+  "observation": {
+    "observation.png": "35f8223dca97d8ed435e9f9be39757df1538618b8f4e0537233774004c294846",
+    "observation.json": "c31cb1a025765eb621f64444f4a71a298ad7fd02d83232f8b551af96a06143d6"
+  }
+}

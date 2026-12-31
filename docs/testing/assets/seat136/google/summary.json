@@ -1,0 +1,149 @@
+{
+  "archive_sha256": "b81fc9145a406eb562d7976e1f9dea265e5c79a634e0d56ad853f1ad40673857",
+  "automatic_acceptance": true,
+  "board": [
+    {
+      "accepted": 1,
+      "errors": 0,
+      "missing": 2,
+      "published": 0,
+      "resubmitted": 0,
+      "seat": "A",
+      "stage": "accepted",
+      "submitted": 0,
+      "waiting": 0
+    },
+    {
+      "accepted": 1,
+      "errors": 0,
+      "missing": 1,
+      "published": 1,
+      "resubmitted": 0,
+      "seat": "A",
+      "stage": "graded",
+      "submitted": 1,
+      "waiting": 0
+    },
+    {
+      "accepted": 1,
+      "errors": 0,
+      "missing": 1,
+      "published": 1,
+      "resubmitted": 1,
+      "seat": "A",
+      "stage": "graded",
+      "submitted": 1,
+      "waiting": 0
+    },
+    {
+      "accepted": 1,
+      "errors": 0,
+      "missing": 1,
+      "published": 1,
+      "resubmitted": 1,
+      "seat": "A",
+      "stage": "graded",
+      "submitted": 1,
+      "waiting": 0
+    },
+    {
+      "accepted": 2,
+      "errors": 0,
+      "missing": 1,
+      "published": 1,
+      "resubmitted": 1,
+      "seat": "B",
+      "stage": "accepted",
+      "submitted": 1,
+      "waiting": 0
+    },
+    {
+      "accepted": 2,
+      "errors": 0,
+      "missing": 0,
+      "published": 2,
+      "resubmitted": 1,
+      "seat": "B",
+      "stage": "graded",
+      "submitted": 2,
+      "waiting": 0
+    }
+  ],
+  "code_versions_a": 3,
+  "cross_checks": 4,
+  "dashboard_history": true,
+  "edition": "google",
+  "empty_on_exit": 2,
+  "fresh_starter": true,
+  "google_signin": false,
+  "gui_sessions": 2,
+  "harness": {
+    "scripts/faculty_live.py": "c39cc432f9e977801869507d173f370f01f0701ddd782f85eaf57b5150c74a96",
+    "scripts/ide/demo-macos-seat.mjs": "5526116e559ea486128e1977fb7e7532b810bcfe71de5ab1605b253bceb511b2",
+    "tests/isolated/board_mac_lesson.py": "c1d1f3d43cef0462ee42eaeda344ec0ae6a78e03f8f02ae2b7fe7516210d014f",
+    "tests/isolated/board_mac_student.py": "7b8a36c5e66363bccd38074125e7725c9566147b7bc7a40a2402e20554af1d1a",
+    "tests/isolated/board_seat_enrollment.py": "44d404aa9e529422980757dc14be0a40cdf5eb3a289ea15b41fc2ebaa7e8b4a8",
+    "tests/isolated/check_first_course.py": "95d8eb9d8c3c81491a1fa294289a8a1d7abf91960d71b9e2c2645794797cf8a4",
+    "tests/isolated/classroom_https.py": "635687f912fd1006bebcd7ab9769767848f5918f692cd2995878b22ce7553454",
+    "tests/isolated/first_course_server.py": "cbfef4949b2482d844266d112791e18522b301db3132376aaa836294abc43f2e",
+    "tests/isolated/python_mac_desktop.mjs": "03de301c63fd672bbf34fa5f7ca3c4fd528c6e7db294c3c88d0d3048a83e37ae",
+    "tests/isolated/test_mac_seat_turnover.py": "70db6e4b724c5d44de6525265743bd18af2e3c09bdc040125f596cba659613ba",
+    "tests/isolated/test_python_mac_desktop.py": "7d1e7fe641643831134ecae7460e6ca2f01a683ed524a6bb80a80cc25e4b1400"
+  },
+  "images": {
+    "board-A.png": "dcadfcd4fd6807f54efc4c7492fbc7e0a6759179bd1f1a40f12e170bee5c9bbd",
+    "board-B.png": "56c2d3104d6e2c82e5458cd565299a83d95f695b4b3c0ccbb43c35542856dd7a",
+    "score-1.png": "0bed336db2aa1eb194c3b0e2ea077db206f47527f2c31318d7412b60a391b760",
+    "score-2.png": "1e24972bb6589efabf5bd8246967a01a1a029bd86cafdfb5e5893755e33f5b25",
+    "score-3.png": "6375d15e46f5a8618377e92e0d609c81b03dcda012062f3a00201b278cb2635a",
+    "score-4.png": "0bed336db2aa1eb194c3b0e2ea077db206f47527f2c31318d7412b60a391b760"
+  },
+  "integrated_zsh": 2,
+  "local_https": true,
+  "mac_cdhash": "6c84a145fb114600fb319ce1d8af403efdc51bdc322580bf27c29daf247a9679",
+  "mac_sha256": "49a917e77c37e6f472d1b1a026b38f3033ee193527491e3e334fb43e250effdf",
+  "next_build": true,
+  "passed": true,
+  "portal_scores": true,
+  "previous_path_absent": true,
+  "production_approved": false,
+  "results": [
+    {
+      "capture": "score-1.png",
+      "previous_best": null,
+      "score": 100,
+      "seat": "A",
+      "sha256": "0bed336db2aa1eb194c3b0e2ea077db206f47527f2c31318d7412b60a391b760"
+    },
+    {
+      "capture": "score-2.png",
+      "previous_best": 100,
+      "score": 60,
+      "seat": "A",
+      "sha256": "1e24972bb6589efabf5bd8246967a01a1a029bd86cafdfb5e5893755e33f5b25"
+    },
+    {
+      "capture": "score-3.png",
+      "previous_best": 100,
+      "score": 0,
+      "seat": "A",
+      "sha256": "6375d15e46f5a8618377e92e0d609c81b03dcda012062f3a00201b278cb2635a"
+    },
+    {
+      "capture": "score-4.png",
+      "previous_best": null,
+      "score": 100,
+      "seat": "B",
+      "sha256": "0bed336db2aa1eb194c3b0e2ea077db206f47527f2c31318d7412b60a391b760"
+    }
+  ],
+  "retained_empty_directories": 2,
+  "scratch_removed": false,
+  "server_sha256": "c2468dac85e8873294422877c47881bbffd43855dbd31a2a193bca6a33777c5d",
+  "source_commit": "119301c96a60c831bffd5b1a61e0fc41cb975c35",
+  "synthetic": true,
+  "temporary_bytes": 487907098,
+  "unique_receipts": 4,
+  "wheel_entries": 302,
+  "wheel_sha256": "a598b76640968efe9168f7f7ff77cc682e3ebc21ef4d24ad022242dd23b98a30"
+}

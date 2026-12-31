@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "storage81_vm"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 232805745,
+  "tests": 38
+}

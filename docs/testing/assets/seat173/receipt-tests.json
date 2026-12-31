@@ -1,0 +1,13 @@
+{
+  "loopback": true,
+  "passed": 146,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_assisted_receipts.py": "76e7bc31087eb2ece075eca5004ca1650e694c377a547f48447e9ad23c433639",
+    "tests/unit/test_assisted_ubuntu.py": "d52b9572cbdf667b0e94a28696b2d8d87162f1a3311bbc200323a773561e0daa",
+    "tests/unit/test_connection_x86.py": "704601337bf5b4dbfc3318446a350904fd23ddb8aa8570a02c5458559b840785",
+    "tests/unit/test_seat_x86_update.py": "fadaf3b60c6b1f1fe0c0c82fc17771814cb8b717b93140540d6ce63146f6bd8f"
+  }
+}

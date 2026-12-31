@@ -1,11 +1,13 @@
 """Read-only instructor API contracts, real HTTP, auth, and snapshot semantics."""
 import base64
+from datetime import datetime, timedelta, timezone
 import json
 from urllib.parse import urlencode
 
 import pytest
 
 from autograde.course_admin import CourseAdminService, EnrollmentAdminService
+from autograde.domain import utc_iso
 from autograde.instructor_identity import InstructorIdentityStore
 from autograde.instructor_results_query import CourseResultsQuery
 from autograde.instructor_web import InstructorWeb
@@ -58,7 +60,7 @@ def test_entry_basic_cookie_not_login_safe_redirect_and_bootstrap(api):
     status, headers, data = read(api, ROOT + '/bootstrap', session=session)
     assert_json(status, headers, data)
     assert data['principal'] == {'id': 'shared', 'display_name': '공유 교수자', 'mode': 'shared'}
-    assert len(data['csrf']) == 43 and data['capabilities'] == ['results.read']
+    assert len(data['csrf']) == 43 and data['capabilities'] == ['results.read', 'results.guidance', 'results.activity']
     assert {c['course_key'] for c in data['courses']} == {'come3105', 'come2201'}
     assert {c['course_key'] for c in read(api, ROOT + '/courses')[2]['courses']} == {'come3105', 'come2201'}
     assert AUTH not in json.dumps(data) and 'password' not in json.dumps(data)
@@ -121,6 +123,11 @@ def test_personal_acl_revocation_disable_and_password_change(api, tmp_path):
     status, headers, bootstrap = read(api, ROOT + '/bootstrap', authorization=auth)
     assert_json(status, headers, bootstrap)
     assert bootstrap['principal']['mode'] == 'personal'
+    assert bootstrap['principal']['caption'] == 'Scoped professor · 담당 교수자'
+    assert 'username' not in bootstrap['principal']
+    classroom = read(api, ROOT + '/classroom/bootstrap', authorization=auth)
+    assert_json(*classroom)
+    assert classroom[2]['principal'] == bootstrap['principal']
     assert [c['course_key'] for c in bootstrap['courses']] == ['come3105']
     session = cookie(headers)
     assert read(api, RESULTS.replace('come3105', 'come2201'), authorization=auth, session=session)[0] == 404
@@ -173,6 +180,111 @@ def test_current_score_previous_published_best_and_no_sensitive_fields(api, tmp_
     assert read(api)[2]['rows'][0]['previous_best']['submission_id'] == second
 
 
+@pytest.mark.parametrize('damage', ['request_stamp', 'source_size', 'published_before_grading'])
+def test_damaged_publication_never_wins_previous_best_across_ide_classroom_and_web(api, tmp_path, damage):
+    from autograde.classroom_state import ClassroomState
+    from test_legacy_student_portal_api import CookieBrowser, login, own
+
+    service, token, a, b, send, _ = scenario(api[0], tmp_path)
+    first = send(a, 'first')['submission']['submission_id']
+    grade(service.state, first, 6, at=service._now())
+    second = send(b, 'second')['submission']['submission_id']
+    grade(service.state, second, 10, at=service._now())
+    third = send(a, 'third')['submission']['submission_id']
+    grade(service.state, third, 2, at=service._now())
+    classroom = ClassroomState(service.state)
+    browser = CookieBrowser(api[0][0])
+    login(browser)
+
+    def verify(expected_id, expected_score):
+        response = read(api)[2]
+        instructor, = response['rows']
+        student, = own(browser)['overview']['latest']
+        room = classroom.snapshot('come3105', {'assignment_id': 'asn_come3105'})
+        card, = room['students']
+        assert student['previous_best_score'] == expected_score
+        assert student['score'] == instructor['score'] == 2
+        for value in (instructor, card['submission'], service.get_submission(token, third)['submission'],
+                      service.get_result(token, third)['result']):
+            assert value['previous_best']['submission_id'] == expected_id
+            assert value['previous_best']['score'] == expected_score
+        return response['version'], room['version']
+
+    old_version, room_version = verify(second, 10)
+    with service.state._write() as db:
+        later = utc_iso(service._now() + timedelta(minutes=1))
+        if damage == 'request_stamp':
+            db.execute('UPDATE bundle_submission_requests SET updated_at=? WHERE submission_id=?', (later, second))
+        elif damage == 'source_size':
+            db.execute('UPDATE bundle_submission_requests SET source_size_bytes=source_size_bytes+1 '
+                       'WHERE submission_id=?', (second,))
+        else:
+            db.execute('UPDATE bundle_submission_results SET created_at=? WHERE submission_id=?', (later, second))
+    new_version, changed = verify(first, 6)
+    assert new_version != old_version and changed != room_version
+    assert read(api, version=old_version)[0] == 409
+    assert read(api, progress_only=1)[2]['version'] == new_version
+
+
+@pytest.mark.parametrize('newer_pending', [False, True])
+def test_publication_boundary_updates_latest_or_previous_best_and_poll_version(api, tmp_path, monkeypatch, newer_pending):
+    from test_legacy_student_portal_api import CookieBrowser, login, own
+
+    service, _, a, b, send, _ = scenario(api[0], tmp_path)
+    first = send(a, 'first')['submission']['submission_id']
+    grade(service.state, first, 8)
+    later = send(b, 'later')['submission']['submission_id']
+    grade(service.state, later, 10, publish=False)
+    boundary = datetime.now(timezone.utc) + timedelta(minutes=5)
+    service.state.publish_bundle_result(later, at=boundary)
+    if newer_pending:
+        send(a, 'pending')
+    browser = CookieBrowser(api[0][0])
+    login(browser)
+    moment = boundary - timedelta(microseconds=1)
+    for module in ('instructor_results_query', 'student_portal_data'):
+        monkeypatch.setattr('autograde.' + module + '.utc_iso', lambda: utc_iso(moment))
+
+    selected = {'assignment_id': 'asn_come3105'}
+
+    def snapshot():
+        result = read(api)[2]
+        focused = read(api, **selected)[2]
+        assert focused['rows'] == result['rows']
+        assert focused['version'] == read(api, **selected, progress_only=1)[2]['version']
+        row, = result['rows']
+        student, = own(browser)['overview']['latest']
+        assert student['submission_id'] == row['submission_id']
+        assert student['previous_best_score'] == row['previous_best']['score']
+        assert 'published_at' not in row and utc_iso(boundary) not in json.dumps(result)
+        assert result['version'] == read(api, progress_only=1)[2]['version']
+        return result['version'], focused['version'], row, student
+
+    before, focused_before, teacher, student = snapshot()
+    assert teacher['previous_best']['submission_id'] == first
+    assert student['score'] is None and student['published_at'] is None
+    assert read(api, status='published')[2]['total'] == 0
+    if not newer_pending:
+        assert teacher['status_label'] == '공개 상태 확인 필요' and teacher['score'] == 10
+        assert teacher['attention'] and read(api, status='attention')[2]['total'] == 1
+
+    moment = boundary
+    after, focused_after, teacher, student = snapshot()
+    assert before != after and focused_before != focused_after
+    assert read(api, **selected, version=focused_before)[2]['error']['code'] == 'result_set_changed'
+    assert read(api, version=before)[2]['error']['code'] == 'result_set_changed'
+    assert read(api, status='published')[2]['total'] == int(not newer_pending)
+    if newer_pending:
+        assert teacher['previous_best']['submission_id'] == later and student['previous_best_score'] == 10
+        assert teacher['score'] is student['score'] is None
+    else:
+        assert teacher['status_label'] == '결과 공개' and teacher['score'] == student['score'] == 10
+        assert not teacher['attention'] and read(api, status='attention')[2]['total'] == 0
+    moment += timedelta(seconds=1)
+    assert read(api, progress_only=1)[2]['version'] == after
+    assert read(api, **selected, progress_only=1)[2]['version'] == focused_after
+
+
 def test_same_title_assignments_have_consistent_choices_for_both_roles_and_classroom(api):
     from autograde.classroom_state import ClassroomState
     from autograde.instructor_results import assignment_labels
@@ -197,9 +309,12 @@ def test_same_title_assignments_have_consistent_choices_for_both_roles_and_class
     choices = contexts[0]
     assert len(set(choices.values())) == len(ids)
     assert '2035-04-03 13:50' in choices[ids[0]] and '2035-04-03 13:50' in choices[ids[1]]
-    assert choices[ids[2]] == '마감 2035-04-04 13:50 KST'
+    assert choices[ids[2]] == '과제 04 · 마감 2035-04-04 13:50 KST'
     classic = assignment_labels(service.instructor_dashboard(AUTH)['rows'])
-    assert all(classic[key] == '반복자 실습 · ' + choices[key] for key in ids)
+    for index, key in enumerate(ids, 2):
+        assert choices[key].startswith(f'과제 {index:02d} · 마감 ')
+        assert classic[key] == choices[key].replace(' · 마감 ', ' · 반복자 실습 · 마감 ')
+        assert key not in classic[key]
 
 
 def test_instructor_student_and_live_classroom_see_same_receipt_through_publication(api, tmp_path):
@@ -283,6 +398,79 @@ def test_live_grading_scope_and_no_fallback_to_roster(api):
         assert read(api, **{**watch, **extra})[0] == 400
     api[1].next_ui_policy = lambda: frozenset()
     assert read(api, **watch)[2]['error']['code'] == 'next_ui_disabled'
+
+
+def test_live_activity_is_scoped_opt_in_and_contains_no_record_identifiers(api, tmp_path):
+    service, _, a, b, send, _ = scenario(api[0], tmp_path)
+    sid = send(a, 'original')['submission']['submission_id']
+    latest = send(b, 'correction')['submission']['submission_id']
+    service.state.transition_bundle_submission(sid, 'queued')
+    service.state.transition_bundle_submission(sid, 'running')
+    watch = dict(activity=1, progress_only=1)
+    assert read(api, authorization=None, **watch)[0] == 401
+    for value in ('', '0', 'yes', '-1'):
+        assert read(api, activity=value, progress_only=1)[0] == 400
+        assert read(api, activity=value)[0] == 400
+    assert read(api, RESULTS.replace('come3105', 'come2201'), assignment_id='asn_come3105', **watch)[0] == 404
+    assert 'activity' not in read(api, RESULTS.replace('come3105', 'come2201'), **watch)[2]['grading_progress']
+    response = read(api, **watch)
+    assert_json(*response)
+    body = response[2]
+    assert all(key not in json.dumps(body) for key in [sid, latest, 'student_key', 'source_digest', 'receipt_id'])
+    p = body['grading_progress']
+    assert p['submitted'] == p['waiting'] == 1 and p['running'] == 0
+    assert p['activity']['running']['count'] == p['activity']['waiting']['count'] == 1
+    assert body['version'] == read(api, progress_only=1)[2]['version']
+    api[1].next_ui_policy = lambda: frozenset()
+    assert read(api, **watch)[2]['error']['code'] == 'next_ui_disabled'
+
+
+def test_other_assignment_activity_keeps_selected_page_and_poll_stable(api, tmp_path):
+    service, _, answer, _, send, _ = scenario(api[0], tmp_path)
+    state = service.state
+    other = state.get_bundle_assignment('asn_come3105')
+    shared = {name: getattr(other, name) for name in ('course_key', 'starter_path', 'starter_digest',
+        'starter_size_bytes', 'assessment_path', 'assessment_digest', 'runner_image', 'rubric_version',
+        'max_score', 'result_policy')}
+    state.register_bundle_assignment_release(**shared, title='검토 중인 과제', assignment_id='review',
+        assignment_key='review', release_id='v1', ready=True)
+    for index in range(20):
+        student = state.upsert_local_student(student_key=f'group-{index:02}', auth_subject=f'local:group-{index}')
+        state.upsert_enrollment(student_id=student.id, course_key=service.course_key)
+
+    selected = {'assignment_id': 'review'}
+    active = {'assignment_id': other.assignment_id}
+    first = read(api, **selected)[2]
+    other_version = read(api, **active)[2]['version']
+    course_version = read(api)[2]['version']
+    assert len({first['version'], other_version, course_version}) == 3
+    assert read(api, **active, version=first['version'])[0] == 409
+
+    def check_selection(submitted):
+        progress = read(api, **selected, progress_only=1)[2]
+        assert progress['version'] == first['version']
+        assert progress['grading_progress'] == first['grading_progress']
+        response = read(api, **selected, page=2, version=first['version'])
+        assert_json(*response)
+        page = response[2]
+        assert page['version'] == first['version'] and page['summary'] == first['summary']
+        assert len(page['rows']) == 1 and page['rows'][0]['assignment_id'] == 'review'
+        assert len({row['row_key'] for row in first['rows'] + page['rows']}) == 21
+        assert {item['assignment_id']: item['submitted'] for item in page['assignments']} == {
+            'review': 0, other.assignment_id: submitted}
+        return page['rows']
+
+    second_page = check_selection(0)
+    sid = send(answer, 'concurrent')['submission']['submission_id']
+    assert check_selection(1) == second_page
+    for query, prior in ((active, other_version), ({}, course_version)):
+        assert read(api, **query, progress_only=1)[2]['version'] != prior
+        assert read(api, **query, page=2, version=prior)[2]['error']['code'] == 'result_set_changed'
+    pending = read(api, **active)[2]
+    grade(state, sid, 9)
+    assert check_selection(1) == second_page
+    assert read(api, **active, version=pending['version'])[0] == 409
+    assert read(api, **active, progress_only=1)[2]['grading_progress']['completed'] == 1
 
 
 def test_hidden_history_error_status_and_course_isolation(api, tmp_path):
@@ -372,26 +560,27 @@ def test_query_bounds(api, query):
     assert rejected[2]['error']['code'] == 'invalid_query'
 
 
-def test_one_snapshot_for_version_summary_rows_and_detect_later_row_shift(api, monkeypatch):
+@pytest.mark.parametrize('assignment', ['', 'asn_come3105'])
+def test_one_snapshot_for_version_summary_rows_and_detect_later_row_shift(api, monkeypatch, assignment):
     state = api[0][2]['come3105'].state
     original = CourseResultsQuery._version
     inserted = []
 
-    def mutate_after_snapshot(db, key, as_of):
-        version = original(db, key, as_of)
+    def mutate_after_snapshot(db, key, as_of, assignment_id):
+        version = original(db, key, as_of, assignment_id)
         student = state.upsert_local_student(student_key='000-first', auth_subject='local:000-first')
         state.upsert_enrollment(student_id=student.id, course_key=key)
         inserted.append(student.id)
         return version
 
     monkeypatch.setattr(CourseResultsQuery, '_version', staticmethod(mutate_after_snapshot))
-    before = read(api, page_size=1)[2]
+    before = read(api, page_size=1, assignment_id=assignment)[2]
     assert inserted and before['total'] == before['summary']['active_students'] == 1
     assert before['rows'][0]['student_key'] == '20260001'
     monkeypatch.setattr(CourseResultsQuery, '_version', staticmethod(original))
-    conflict = read(api, page=2, page_size=1, version=before['version'])
+    conflict = read(api, page=2, page_size=1, version=before['version'], assignment_id=assignment)
     assert_json(*conflict, expected=409)
     assert conflict[2]['error']['code'] == 'result_set_changed'
-    after = read(api, page_size=1)[2]
+    after = read(api, page_size=1, assignment_id=assignment)[2]
     assert after['total'] == after['summary']['active_students'] == 2
     assert after['rows'][0]['student_key'] == '000-first'

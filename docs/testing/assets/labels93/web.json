@@ -1,0 +1,36 @@
+{
+  "node": "v26.13.0",
+  "passed": true,
+  "production_approved": false,
+  "source_sha256": {
+    "web/src/features/classroom/ClassroomDashboard.tsx": "44acae8ac832951e6a19398cfe00ac3a2abad8835b12561d672fd0413249af9c",
+    "web/src/features/classroom/classroom.module.css": "d3ed295743649742cbd1771286ef98af9b154177fb44960c9e316103c41ed262",
+    "web/src/features/results/InstructorDashboard.tsx": "aaca99162c2559c375d6b788359da54697cebe25961f1fed6fc72eb9d70db055",
+    "web/src/features/results/ResultsView.tsx": "a5d9f0d799b641d53dbb6b8945fae8b83459dcc79aac2907a59b0303e48033d0",
+    "web/src/features/results/assignmentLabels.ts": "66d4fb129ee452345739ec0b95ab9bb59424ca939f5f8893ddbf5fc406db376a",
+    "web/src/features/results/dashboard.module.css": "ad62ec748478b526ebfbc0d9a478ceb104befd8cadc6ee9fa54188ad421129aa",
+    "web/src/features/student/PracticeDownload.tsx": "c4672090cb728b7a3b13069cd20bf81fbdbf50c04be517ed3068b81f538435da",
+    "web/src/features/student/SourceDownload.tsx": "35c75c770d2a09326e37957bfab891560ea360938d6eee96ad18c8394fec7fb0",
+    "web/src/features/student/StudentHome.tsx": "c16bf6ef4fe48d840c232d5471834ef18b62170b0f50b24514195fb3d88ad34b",
+    "web/src/features/student/StudentPortal.tsx": "71f9c5d76b55c1110d44b2da7b108fe53aeb600bb12ff6e13c2823e0a7abd582",
+    "web/src/features/student/StudentRecords.tsx": "4a35d97a736d4013e5043b89625182368769f4e18415ea72b935ac7dae5d5b9c",
+    "web/src/features/student/StudentScores.tsx": "d57d932f3b7b7e76f2318cace87f1980b42496ba0882321fc2ba0aa412d0d116",
+    "web/src/features/student/SubmissionGuidance.tsx": "bbeb653cea7776615490d5bcf8c921106b5132d3c72435e727eded2edae2f6c2",
+    "web/tests/classroom-receipt.test.ts": "8ce3968ace12a0327afe31c271043a14fd1138415a1e9e5392c0c297dc3e858e",
+    "web/tests/instructor-dashboard.test.ts": "e27bf42e32f1a1f1bf52d6a8cd270182a6a1c77121e9d41bb3a9ab014af62b48",
+    "web/tests/results-view.test.ts": "419d7ae68a902c04c502affc3a2349fe61e516ee5b4a9c27284db09cdad45f01",
+    "web/tests/student-course-login.test.ts": "1e5c2343904bd485f5242c0fa64512b00e66c5b1645bc05b90ba1247e10ef53f"
+  },
+  "synthetic": true,
+  "test_result_hash": "88fc211b6c98e705d83c6525ff6ed34ac37799e037aeacf00cac4b5df20e777a",
+  "tests": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 586,
+    "skipped": 0,
+    "tests": 586,
+    "todo": 0
+  },
+  "typecheck": true,
+  "typescript": "5.9.3"
+}

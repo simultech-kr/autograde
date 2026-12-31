@@ -1,0 +1,304 @@
+{
+  "guest_result": {
+    "actual_google_signin": false,
+    "arch": "arm64",
+    "editions": {
+      "google": {
+        "admin_created": true,
+        "archive_sha256": "bcd7cbd01de593489d4cc554acd591a633d96006f40b4c7417b075df1431ea10",
+        "cache_removed": true,
+        "changed_profile_blocked": true,
+        "checks": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "edition": "google",
+        "google_dependency": true,
+        "grade_tested": true,
+        "grader_registered": false,
+        "handout_sha256": "fc8547f8a1c6c9800b0a3106aa66f67280c498a0204e454d3898d7194ba1669b",
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+        "installer_sha256": "bea6192cd10d4f09f055ed7b6e87d897b2b43d166cf6f9fc90f31de9b1786ce4",
+        "lesson": {
+          "accepted_without_submission": true,
+          "admin_mfa": true,
+          "api_revoked": true,
+          "best_csv": 100,
+          "board": [
+            {
+              "accepted": 0,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 0,
+              "resubmitted": 0,
+              "submitted": 0,
+              "waiting": 0
+            },
+            {
+              "accepted": 1,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 0,
+              "resubmitted": 0,
+              "submitted": 0,
+              "waiting": 0
+            },
+            {
+              "accepted": 1,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 1,
+              "resubmitted": 0,
+              "submitted": 1,
+              "waiting": 0
+            },
+            {
+              "accepted": 1,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 1,
+              "resubmitted": 1,
+              "submitted": 1,
+              "waiting": 0
+            }
+          ],
+          "board_logout_revoked": true,
+          "distinct_sources": true,
+          "instructor_logged_out": true,
+          "latest_csv": 60,
+          "official_counts": [
+            0,
+            1,
+            1
+          ],
+          "overview": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "portal_and_api_agree": true,
+          "previous_best": 100,
+          "published_scores": [
+            100,
+            60
+          ],
+          "ready_students": [
+            0,
+            1
+          ],
+          "scoped_board": true,
+          "starter_verified": true,
+          "student_logged_out": true
+        },
+        "python_probe": {
+          "negative_score": 0,
+          "solution_score": 100,
+          "tests_per_answer": 5
+        },
+        "rehearsal": {
+          "archive_verified": true,
+          "counts": {
+            "published": 2,
+            "receipts": 2,
+            "results": 2
+          },
+          "identity_compared": true,
+          "offline_checks_passed": true,
+          "restored": false,
+          "wrong_pin_rejected": true
+        },
+        "release_id": "classroom-36beaee7124a9464",
+        "repeated_install": true,
+        "restarted": true,
+        "runtime_sha256": "ec88a5af27e884dd67f7fe8cde2c252799795b03dbea2b4aeb7bb52802d240f5",
+        "service_running": true,
+        "source_manifest_sha256": "36beaee7124a946439b742dff4f489b93cacf86dc890278eddba6126e8bb5b69",
+        "stopped": true,
+        "synthetic_google_config": true
+      },
+      "standard": {
+        "admin_created": true,
+        "archive_sha256": "7551e60a73a53a5b70c99dd9ccce078c7850c0a6c5a3f09f10142f0fb19f14d6",
+        "cache_removed": true,
+        "changed_profile_blocked": true,
+        "checks": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "edition": "standard",
+        "google_dependency": false,
+        "grade_tested": true,
+        "grader_registered": true,
+        "handout_sha256": "157ae8186da011b9fcee2c96879d16133ffc0a6fe4fe73068fafeeb9f773e8db",
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+        "installer_sha256": "bea6192cd10d4f09f055ed7b6e87d897b2b43d166cf6f9fc90f31de9b1786ce4",
+        "lesson": {
+          "accepted_without_submission": true,
+          "admin_mfa": true,
+          "api_revoked": true,
+          "best_csv": 100,
+          "board": [
+            {
+              "accepted": 0,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 0,
+              "resubmitted": 0,
+              "submitted": 0,
+              "waiting": 0
+            },
+            {
+              "accepted": 1,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 0,
+              "resubmitted": 0,
+              "submitted": 0,
+              "waiting": 0
+            },
+            {
+              "accepted": 1,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 1,
+              "resubmitted": 0,
+              "submitted": 1,
+              "waiting": 0
+            },
+            {
+              "accepted": 1,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 1,
+              "resubmitted": 1,
+              "submitted": 1,
+              "waiting": 0
+            }
+          ],
+          "board_logout_revoked": true,
+          "distinct_sources": true,
+          "instructor_logged_out": true,
+          "latest_csv": 60,
+          "official_counts": [
+            0,
+            1,
+            1
+          ],
+          "overview": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "portal_and_api_agree": true,
+          "previous_best": 100,
+          "published_scores": [
+            100,
+            60
+          ],
+          "ready_students": [
+            0,
+            1
+          ],
+          "scoped_board": true,
+          "starter_verified": true,
+          "student_logged_out": true
+        },
+        "python_probe": {
+          "negative_score": 0,
+          "solution_score": 100,
+          "tests_per_answer": 5
+        },
+        "rehearsal": {
+          "archive_verified": true,
+          "counts": {
+            "published": 2,
+            "receipts": 2,
+            "results": 2
+          },
+          "identity_compared": true,
+          "offline_checks_passed": true,
+          "restored": false,
+          "wrong_pin_rejected": true
+        },
+        "release_id": "classroom-2e02b10c8604d36c",
+        "repeated_install": true,
+        "restarted": true,
+        "runtime_sha256": "ec88a5af27e884dd67f7fe8cde2c252799795b03dbea2b4aeb7bb52802d240f5",
+        "service_running": true,
+        "source_manifest_sha256": "2e02b10c8604d36c045bbaf01398b55c3704b27798a5704328090f185ebd81c8",
+        "stopped": true,
+        "synthetic_google_config": false
+      }
+    },
+    "interfaces": [
+      "lo"
+    ],
+    "offline": true,
+    "operator_zip": "both",
+    "passed": true,
+    "production_approved": false,
+    "release": "f199b2ad85c3",
+    "synthetic": true,
+    "ubuntu": "24.04"
+  },
+  "inputs_sha256": "a22a25b2b8f519ec7328be811697beea2c13dc072b5d0206853648e8da75ef38",
+  "report_sha256": "7136f0822375b2981cbd827db68811608df8063c8092efeff9ab308c787b84fd"
+}

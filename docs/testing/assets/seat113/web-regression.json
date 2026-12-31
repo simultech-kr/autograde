@@ -1,0 +1,15 @@
+{
+  "command": "node --test --test-concurrency=3 tests/student-*.test.ts",
+  "counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 381,
+    "skipped": 0,
+    "suites": 0,
+    "tests": 381,
+    "todo": 0
+  },
+  "node": "v26.13.0",
+  "typecheck_exit_status": 0,
+  "types": "tsc --noEmit --incremental false"
+}

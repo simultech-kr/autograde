@@ -1,0 +1,22 @@
+{
+  "guest_checks_passed": true,
+  "guest_exit": 0,
+  "guest_launches": 1,
+  "guest_os": "Ubuntu 24.04 ARM64",
+  "guest_unchanged": true,
+  "host_os": "macOS ARM64",
+  "host_reader_correction": "Use independent bounded 1 MiB report reader. Rechecked original guest output after missing REPORT_LIMIT attribute on host.",
+  "host_reader_retried": true,
+  "issued_tool_rechecked": {
+    "google": true,
+    "google-load": true,
+    "standard": true,
+    "standard-load": true
+  },
+  "passed": true,
+  "production_approved": false,
+  "program_sha256": "820656c07a72f8ccf15beee07c43fa3c6361298a81d1a20867899439f73efea2",
+  "release": "R10.49.62",
+  "synthetic": true,
+  "target": "ubuntu-arm64"
+}

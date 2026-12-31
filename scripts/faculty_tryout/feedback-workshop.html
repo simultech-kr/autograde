@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<title>자전거 대여료 · Python 수업 체험 | Autograde</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="frame spread top">
+  <div class="row brand"><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2058ce"/><path d="m7 16 5 5L23 9" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4" fill="none"/></svg><strong>Autograde</strong><span>Python 수업 체험</span></div>
+  <div class="row"><span class="label">교수자 전용 · 오프라인</span><button id="reset" class="flat" disabled>처음부터</button></div>
+</div></header>
+<main class="frame">
+  <noscript>이 파일은 JavaScript를 허용한 Chrome에서 열어 주세요.</noscript>
+  <div class="spread title">
+    <div><span class="caption" id="identity">Python 3.12　/　모의 수업</span><h1 id="heading" tabindex="-1">캠퍼스 자전거 대여료</h1></div>
+    <div class="roles" id="roles" role="group" aria-label="시연 역할 전환" hidden>
+      <button id="role-teacher" aria-pressed="true">교수자</button>
+      <button id="role-A" aria-pressed="false">학생 A</button>
+      <button id="role-B" aria-pressed="false">학생 B</button>
+      <button id="role-C" aria-pressed="false">학생 C</button>
+    </div>
+  </div>
+  <section class="panel pad" id="loading">
+    <h2 id="loading-title">Python으로 첫 답안을 채점하고 있습니다</h2>
+    <p>모의 학생 세 명이 같은 답안을 제출했습니다. 이 코드 한 건을 실행해 세 학생의 첫 점수로 사용합니다.</p>
+    <progress id="progress" max="5" value="0" aria-label="테스트 진행"></progress>
+    <p id="progress-message" role="status">실행 환경을 준비하는 중입니다.</p>
+    <button id="restart" class="primary" hidden>다시 준비하기</button>
+  </section>
+  <div id="workspace" hidden>
+    <div id="guide" class="spread guide">
+      <div class="row"><span id="step"></span><div><strong id="instruction"></strong><p id="detail"></p></div></div>
+      <button class="guide-button" id="next" hidden></button>
+    </div>
+    <div id="teacher" hidden>
+      <nav aria-label="교수자 화면">
+        <button id="tab-teach" aria-pressed="true">오답 지도</button>
+        <button id="tab-follow" aria-pressed="false">피드백 이후 변화 <span class="counter" id="total">0</span></button>
+      </nav>
+      <section id="teach" class="grid" aria-label="오답 지도" hidden>
+        <div class="panel">
+          <div class="pad">
+            <div class="spread"><h2>테스트별 학습 현황</h2><span class="label">최신 답안 3명</span></div>
+            <p class="muted">실패한 학생 수를 보고 지도할 항목을 선택하세요.</p>
+          </div>
+          <div id="tests" role="group" aria-label="채점 항목 선택"></div>
+          <div class="pad compact">
+            <h3 id="case-title"></h3>
+            <p id="evaluation"></p>
+            <div id="examples" class="example"></div>
+          </div>
+        </div>
+        <div class="panel pad" id="feedback">
+          <h2>공통 피드백 작성</h2>
+          <div class="spread field"><h3 id="target-label">받을 학생</h3><span class="accent" id="selection">0명 선택</span></div>
+          <div id="seats" role="group" aria-labelledby="target-label"></div>
+          <p class="muted" id="availability"></p>
+          <div class="spread field"><label for="message">학생에게 보여 줄 내용</label><button id="suggest" class="flat">힌트 불러오기</button></div>
+          <textarea rows="4" id="message" spellcheck="false" autocomplete="off" aria-describedby="message-limit"></textarea>
+          <div class="spread"><small id="message-limit">학번과 비공개 테스트 값은 빼주세요.</small><small id="chars"></small></div>
+          <button class="primary full" id="preview" disabled>미리보기</button>
+        </div>
+      </section>
+      <section id="follow" class="panel" aria-label="피드백 이후 변화" hidden>
+        <div class="pad">
+          <div class="spread"><h2>피드백 이후 변화</h2><button aria-pressed="false" id="waiting">재제출 대기만 보기</button></div>
+          <p class="muted">피드백을 남긴 답안과 그 이후 최신 답안을 비교합니다. 학생의 확인과 재제출은 따로 기록합니다.</p>
+          <div class="stats" id="stats"></div>
+        </div>
+        <div id="follow-rows"></div>
+        <div class="pad"><button id="back" class="flat">← 오답 지도로 돌아가기</button></div>
+      </section>
+    </div>
+    <section id="learner" class="grid" aria-label="학생 실습" hidden>
+      <div class="panel editor">
+        <div class="pad">
+          <div class="spread"><h2>main.py</h2><button class="flat" id="problem">문제와 요금 규칙</button></div>
+          <p class="muted" id="draft-status"></p>
+        </div>
+        <textarea id="code" rows="11" wrap="off" aria-label="Python 코드" aria-describedby="draft-status" autocorrect="off" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <div class="pad">
+          <div class="spread"><button id="fix">한 줄 수정 적용</button><button id="discard" class="flat">제출한 코드로 복원</button></div>
+          <div class="row submit"><button id="trial">예제로 실행</button><button class="primary" id="submit">모의 재제출</button><button id="stop" hidden>실행 중지</button></div>
+          <p id="execution" class="muted" role="status"></p>
+        </div>
+      </div>
+      <div class="stack">
+        <article id="student-note" class="panel pad" hidden></article>
+        <article class="panel pad">
+          <div class="spread"><h2 id="outcome-title" tabindex="-1">최근 제출</h2><button id="history" class="flat">제출 이력</button></div>
+          <div class="scores">
+            <div><small>최신 점수</small><strong id="latest"></strong></div>
+            <div><small>이전 최고점</small><strong id="best"></strong></div>
+            <div><small>테스트 통과</small><strong id="passed"></strong></div>
+          </div>
+          <div id="outcomes"></div>
+          <button id="back-to-follow" class="full" hidden>교수자 화면에서 변화 보기</button>
+        </article>
+      </div>
+    </section>
+  </div>
+  <p class="sr" role="status" id="announce"></p>
+</main>
+<footer class="frame spread"><span>모의 기록은 이 탭에만 남습니다. 닫거나 새로고침하면 사라집니다.</span>
+<button id="notices" type="button">Python 실행 환경과 고지</button></footer>
+<dialog id="confirm-note" aria-labelledby="preview-title">
+  <h2 id="preview-title">공개 전 확인</h2><p id="preview-test"></p>
+  <div id="preview-seats" class="row"></div>
+  <p id="preview-message" class="quote"></p>
+  <p>선택한 학생 화면에만 힌트가 표시됩니다. 점수는 바뀌지 않습니다.</p>
+  <div class="row end"><button id="correct" autofocus>대상·내용 수정</button><button id="publish" class="primary"></button></div>
+</dialog>
+<dialog id="comparison" aria-labelledby="compare-title">
+  <div class="spread"><h2 id="compare-title"></h2><button data-close autofocus>닫기</button></div>
+  <p id="change"></p><div id="change-tests"></div>
+  <p class="muted">− 삭제한 줄　+ 추가한 줄</p>
+  <div id="diff" aria-label="코드 변경 사항" tabindex="0"></div>
+</dialog>
+<dialog id="attempts" aria-labelledby="history-title">
+  <div class="spread"><h2 id="history-title">내 제출 이력</h2><button data-close autofocus>닫기</button></div>
+  <div id="versions"></div>
+</dialog>
+<dialog id="problem-text" aria-labelledby="problem-title">
+  <div class="spread"><h2 id="problem-title">자전거 대여료 계산</h2><button data-close autofocus>닫기</button></div>
+  <p>입력은 이용 시간 1~1,440분을 나타내는 정수 한 개입니다. 대여료를 숫자로 출력하고 줄을 바꾸세요.</p>
+  <ol><li>처음 30분까지는 무료입니다.</li><li>초과한 시간은 10분마다 500원입니다. 1분만 남아도 한 구간을 더 계산합니다.</li><li>최대 요금은 3,000원입니다.</li></ol>
+  <p class="quote">예시　41분을 빌리면 11분이 초과됩니다. 두 구간이므로 1000을 출력합니다.</p>
+</dialog>
+<dialog id="practice" aria-labelledby="practice-title" aria-describedby="practice-summary">
+  <div class="spread"><h2 id="practice-title">두 입력으로 비교하기</h2><button data-close autofocus>닫기</button></div>
+  <p id="practice-summary">지금 편집 중인 코드를 실행합니다. 점수와 제출 이력은 그대로입니다.</p>
+  <div id="pairs" role="group" aria-label="비교할 이용 시간"></div>
+  <h3 id="trial-prompt"></h3>
+  <div class="row submit"><button class="primary" id="run-trial">두 예제 실행</button><button id="trial-stop" hidden>중지</button></div>
+  <p id="trial-tally" role="status"></p>
+  <div id="trial-result"></div>
+</dialog>
+<dialog id="suggest-dialog" aria-labelledby="suggest-title">
+  <h2 id="suggest-title">추천 힌트로 교체할까요?</h2>
+  <p>이 항목에 작성 중인 피드백이 추천 힌트로 바뀝니다.</p>
+  <div class="row end"><button data-close autofocus>계속 작성하기</button><button class="primary" id="confirm-suggestion">힌트로 교체</button></div>
+</dialog>
+<dialog id="discard-dialog" aria-labelledby="discard-title">
+  <h2 id="discard-title">최근 제출한 코드로 되돌릴까요?</h2>
+  <p>아직 제출하지 않은 수정 내용이 사라집니다. 점수와 기존 제출 이력은 유지됩니다.</p>
+  <div class="row end"><button data-close autofocus>계속 작성하기</button><button class="primary" id="confirm-discard">코드 복원</button></div>
+</dialog>
+<dialog id="reset-dialog" aria-labelledby="reset-title">
+  <h2 id="reset-title">처음부터 다시 시작할까요?</h2>
+  <p>이 탭에서 작성한 힌트와 세 학생의 코드, 확인 기록, 점수를 모두 지우고 첫 답안을 다시 채점합니다.</p>
+  <div class="row end"><button data-close autofocus>계속하기</button><button class="primary" id="confirm-reset">지우고 다시 시작</button></div>
+</dialog>
+<dialog id="alert" aria-labelledby="alert-title">
+  <h2 id="alert-title">다시 확인해 주세요</h2><p id="alert-text"></p>
+  <div class="row end"><button data-close autofocus>확인</button></div>
+</dialog>
+<script type="application/json" id="runtime">@@DATA@@</script>
+<script>@@JS@@</script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "loopback": true,
+  "passed": 390,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_python_institution_kit.py": "06c9b1a01c6b276264ab16444f7c897a7201a093139fca0bf72781fdac78a1f5"
+  }
+}

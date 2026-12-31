@@ -1,0 +1,532 @@
+{
+  "cases": [
+    {
+      "id": "component-0093",
+      "state": "missing",
+      "title": "@next/font"
+    },
+    {
+      "id": "component-0043",
+      "state": "missing",
+      "title": "client-only"
+    },
+    {
+      "id": "component-0114",
+      "state": "missing",
+      "title": "client-only"
+    },
+    {
+      "id": "component-0261",
+      "state": "missing",
+      "title": "school-autograde"
+    },
+    {
+      "id": "component-0201",
+      "state": "missing",
+      "title": "server-only"
+    },
+    {
+      "id": "component-0221",
+      "state": "missing",
+      "title": "unistore"
+    },
+    {
+      "id": "component-0001",
+      "state": "missing",
+      "title": "BLAKE2 · 참조 구현"
+    },
+    {
+      "id": "component-0006",
+      "state": "missing",
+      "title": "HACL*"
+    },
+    {
+      "id": "component-0007",
+      "state": "missing",
+      "title": "KaRaMeL · HACL* 지원 헤더"
+    },
+    {
+      "id": "component-0008",
+      "state": "missing",
+      "title": "LLVM compiler-rt"
+    },
+    {
+      "id": "component-0010",
+      "state": "missing",
+      "title": "Stackframe"
+    },
+    {
+      "id": "component-0106",
+      "state": "missing",
+      "title": "babel-packages"
+    },
+    {
+      "id": "component-0012",
+      "state": "missing",
+      "title": "musl"
+    },
+    {
+      "id": "component-0220",
+      "state": "missing",
+      "title": "undici/lib/web/fetch"
+    },
+    {
+      "id": "component-0087",
+      "state": "missing",
+      "title": "@edge-runtime/cookies"
+    },
+    {
+      "id": "component-0088",
+      "state": "missing",
+      "title": "@edge-runtime/ponyfill"
+    },
+    {
+      "id": "component-0089",
+      "state": "missing",
+      "title": "@edge-runtime/primitives"
+    },
+    {
+      "id": "component-0027",
+      "state": "missing",
+      "title": "@img/sharp-libvips-darwin-arm64"
+    },
+    {
+      "id": "component-0028",
+      "state": "missing",
+      "title": "@img/sharp-libvips-linux-x64"
+    },
+    {
+      "id": "component-0031",
+      "state": "missing",
+      "title": "@next/env"
+    },
+    {
+      "id": "component-0032",
+      "state": "missing",
+      "title": "@next/swc-darwin-arm64"
+    },
+    {
+      "id": "component-0033",
+      "state": "missing",
+      "title": "@next/swc-linux-x64-gnu"
+    },
+    {
+      "id": "component-0235",
+      "state": "missing",
+      "title": "cffi"
+    },
+    {
+      "id": "component-0236",
+      "state": "missing",
+      "title": "cffi"
+    },
+    {
+      "id": "component-0119",
+      "state": "missing",
+      "title": "constants-browserify"
+    },
+    {
+      "id": "component-0239",
+      "state": "missing",
+      "title": "cryptography"
+    },
+    {
+      "id": "component-0240",
+      "state": "missing",
+      "title": "cryptography"
+    },
+    {
+      "id": "component-0125",
+      "state": "missing",
+      "title": "css.escape"
+    },
+    {
+      "id": "component-0126",
+      "state": "missing",
+      "title": "data-uri-to-buffer"
+    },
+    {
+      "id": "component-0138",
+      "state": "missing",
+      "title": "http-proxy-agent"
+    },
+    {
+      "id": "component-0140",
+      "state": "missing",
+      "title": "https-proxy-agent"
+    },
+    {
+      "id": "component-0178",
+      "state": "missing",
+      "title": "punycode"
+    },
+    {
+      "id": "component-0252",
+      "state": "missing",
+      "title": "pyasn1-modules"
+    },
+    {
+      "id": "component-0064",
+      "state": "missing",
+      "title": "saxes"
+    },
+    {
+      "id": "component-0198",
+      "state": "missing",
+      "title": "semver"
+    },
+    {
+      "id": "component-0202",
+      "state": "missing",
+      "title": "setimmediate"
+    },
+    {
+      "id": "component-0209",
+      "state": "missing",
+      "title": "string-hash"
+    },
+    {
+      "id": "component-0219",
+      "state": "missing",
+      "title": "undici/lib/milo"
+    },
+    {
+      "id": "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+      "state": "missing",
+      "title": "@img/sharp-libvips-linux-arm64"
+    },
+    {
+      "id": "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+      "state": "missing",
+      "title": "@img/sharp-linux-arm64"
+    },
+    {
+      "id": "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+      "state": "missing",
+      "title": "@next/swc-linux-arm64-gnu"
+    },
+    {
+      "id": "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+      "state": "missing",
+      "title": "cffi"
+    },
+    {
+      "id": "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "state": "missing",
+      "title": "cryptography"
+    }
+  ],
+  "index_sha256": "39dc058874743dc6f80b80aa7b31d43ca8c74f774374e0a33a6266f7a05f69d6",
+  "license_review_complete": false,
+  "pending": [
+    "component-0093",
+    "component-0043",
+    "component-0114",
+    "component-0261",
+    "component-0201",
+    "component-0221",
+    "component-0001",
+    "component-0006",
+    "component-0007",
+    "component-0008",
+    "component-0010",
+    "component-0106",
+    "component-0012",
+    "component-0220",
+    "component-0087",
+    "component-0088",
+    "component-0089",
+    "component-0027",
+    "component-0028",
+    "component-0031",
+    "component-0032",
+    "component-0033",
+    "component-0235",
+    "component-0236",
+    "component-0119",
+    "component-0239",
+    "component-0240",
+    "component-0125",
+    "component-0126",
+    "component-0138",
+    "component-0140",
+    "component-0178",
+    "component-0252",
+    "component-0064",
+    "component-0198",
+    "component-0202",
+    "component-0209",
+    "component-0219",
+    "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+    "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+    "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+    "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+    "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04"
+  ],
+  "production_approved": false,
+  "profiles": [
+    {
+      "file": "Autograde-Server-R10.49.54-standard-macos-arm64.zip",
+      "key": "standard/macos-arm64",
+      "pending": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0027",
+        "component-0031",
+        "component-0032",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0235",
+        "component-0239",
+        "component-0261"
+      ],
+      "total": 33
+    },
+    {
+      "file": "Autograde-Server-R10.49.54-standard-ubuntu-amd64.zip",
+      "key": "standard/ubuntu-amd64",
+      "pending": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0028",
+        "component-0031",
+        "component-0033",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0236",
+        "component-0240",
+        "component-0261"
+      ],
+      "total": 33
+    },
+    {
+      "file": "Autograde-Server-R10.49.54-standard-ubuntu-arm64.zip",
+      "key": "standard/ubuntu-arm64",
+      "pending": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0031",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0261",
+        "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+        "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+        "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+        "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+        "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f"
+      ],
+      "total": 34
+    },
+    {
+      "file": "Autograde-Server-R10.49.54-google-macos-arm64.zip",
+      "key": "google/macos-arm64",
+      "pending": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0027",
+        "component-0031",
+        "component-0032",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0235",
+        "component-0239",
+        "component-0252",
+        "component-0261"
+      ],
+      "total": 34
+    },
+    {
+      "file": "Autograde-Server-R10.49.54-google-ubuntu-amd64.zip",
+      "key": "google/ubuntu-amd64",
+      "pending": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0028",
+        "component-0031",
+        "component-0033",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0236",
+        "component-0240",
+        "component-0252",
+        "component-0261"
+      ],
+      "total": 34
+    },
+    {
+      "file": "Autograde-Server-R10.49.54-google-ubuntu-arm64.zip",
+      "key": "google/ubuntu-arm64",
+      "pending": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0031",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0252",
+        "component-0261",
+        "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+        "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+        "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+        "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+        "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f"
+      ],
+      "total": 35
+    },
+    {
+      "file": "Autograde-Portal-Update-R10.49.54.zip",
+      "key": "update",
+      "pending": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0198",
+        "component-0261"
+      ],
+      "total": 8
+    }
+  ],
+  "redistribution_approved": false,
+  "release": "R10.49.54",
+  "verified_batches": 0
+}

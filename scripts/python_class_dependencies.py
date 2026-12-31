@@ -31,24 +31,8 @@ ARCH = "arm64"
 
 def _wheel_lock():
     """Read the exact macOS wheel targets from the checked-out kit builder and lock."""
-    try:
-        import tomllib
-    except ImportError as exc:
-        raise ValueError("Run the classroom inventory with Python 3.12") from exc
-
-    targets = runpy.run_path(str(ROOT / "examples/python-workshop/offline_kit.py"))["WHEELS"]
-    packages = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))["package"]
-    lock = {}
-    for name, tag in targets.items():
-        candidates = [p for p in packages if p["name"] == name and
-                      p.get("resolution-markers", []) in ([], ["python_full_version >= '3.11'"])]
-        _require(len(candidates) == 1, "Check the Python 3.12 wheel selection in uv.lock")
-        package, = candidates
-        filename = f"{name.replace('-', '_')}-{package['version']}-{tag}.whl"
-        matches = [w for w in package["wheels"] if w["url"].endswith("/" + filename)]
-        _require(len(matches) == 1, "Missing or ambiguous classroom wheel in uv.lock")
-        lock[SERVER + "offline/" + filename] = (matches[0]["size"], matches[0]["hash"])
-    return lock
+    builder = runpy.run_path(str(ROOT / "examples/python-workshop/offline_kit.py"))
+    return {SERVER + "offline/" + name: pin for name, pin in builder["mac_wheel_lock"]().items()}
 
 
 def _read_kit(teacher, image):

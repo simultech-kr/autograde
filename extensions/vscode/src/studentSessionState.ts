@@ -1,4 +1,5 @@
 import type { Assignment } from "./types";
+import { ReceiptChecks } from "./receiptCheck";
 import {
   type MementoLike,
   PENDING_SUBMISSIONS_KEY,
@@ -17,8 +18,11 @@ interface LatestSubmissionsState {
  * carry submission metadata from one login (or student) into the next one.
  */
 export class EphemeralStudentState implements MementoLike {
+  public readonly receipts = new ReceiptChecks();
   private readonly values = new Map<string, unknown>();
   private active = true;
+  private readonly lifetime = new AbortController();
+  public get signal(): AbortSignal { return this.lifetime.signal; }
 
   public get<T>(key: string): T | undefined {
     if (!this.active) {
@@ -40,6 +44,8 @@ export class EphemeralStudentState implements MementoLike {
 
   public clear(): void {
     this.active = false;
+    this.lifetime.abort();
+    this.receipts.clear();
     this.values.clear();
   }
 

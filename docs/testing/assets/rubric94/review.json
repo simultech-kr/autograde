@@ -1,0 +1,111 @@
+{
+  "checks": [
+    {
+      "javascript": true,
+      "screenshots": {
+        "preview-1366.png": "d6f13349d2ef720c303768af6dc3fba35f2290ef24cdcde422b9fb3bc784bea6",
+        "result-1366.png": "2552b49bb7961fc5c19014536755fd350219f07acb4d74245905a49c319daf5d",
+        "submissions-1366.png": "1aae577b8de569eda745653f8b16a5196191ae3e62f457df55b07bcb7c460609",
+        "write-1366.png": "8d3f9dd43fad20dfd9b9ce9571610919947ee345619d0e4f8531b8f5e8be5fd0"
+      },
+      "stages": [
+        "selection",
+        "recovery",
+        "preview",
+        "detail",
+        "write",
+        "submissions",
+        "review",
+        "oversize-recovery",
+        "result",
+        "history",
+        "return"
+      ],
+      "width": 1366
+    },
+    {
+      "javascript": true,
+      "screenshots": {
+        "preview-375.png": "1c7de454dc3a275144187dc23d9b8f335d6588e4e68451346c849d1435a7e6ab",
+        "result-375.png": "cea452abe929e6b53d82ba4a3989b3ec334fff57ab87f427740e9e2473764365",
+        "submissions-375.png": "628d98042105b1de6594431816835296d3a311682decf51f5068fe09a1106be0",
+        "write-375.png": "f1f6011699549976fa7586545d3496c5db674f7cefb48479da2eac887a847a9f"
+      },
+      "stages": [
+        "selection",
+        "recovery",
+        "preview",
+        "detail",
+        "write",
+        "submissions",
+        "review",
+        "oversize-recovery",
+        "result",
+        "history",
+        "return"
+      ],
+      "width": 375
+    },
+    {
+      "javascript": false,
+      "screenshots": {},
+      "stages": [
+        "selection",
+        "recovery",
+        "preview",
+        "detail",
+        "write",
+        "submissions",
+        "review",
+        "result",
+        "history",
+        "return"
+      ],
+      "width": 320
+    }
+  ],
+  "chrome": "159.0.8154.113",
+  "inputs_sha256": {
+    "scripts/maintenance/qa_run.py": "6cb32ec9f53316385b28223c0ed9438a910765591036ba7bb58dc86c1537d978",
+    "src/autograde/instructor_assignment_catalog.py": "6d21a98e57cc827dbc67580c11f5cea0df78010a2db8ce11639cbfba04d22b7e",
+    "src/autograde/instructor_browser.py": "6f953d3bad38f48642d88ee129e7a0354b84de8fe82259e1a5fe04e8e93cab00",
+    "src/autograde/instructor_rubric.py": "e8c0871fafc343835b10b9bf2d3ac452888cdc4c45410980b97fb0362385f7f8",
+    "src/autograde/instructor_rubric_assessment.py": "fafe88ec3782bbecbdb541d24def84c80363a33fdead89632c5c6dfd643b1e48",
+    "src/autograde/instructor_web.py": "f8ae4d40d3064e73b16cf267a1fd889785e39f7899a0f67473df073085d2e81f",
+    "src/autograde/platform_http.py": "1d0a6feca09a917c22607b4844a115216e5bc9090d09e5aee421c4a6d724d489",
+    "src/autograde/rubric_assessment.py": "00d0e43e1d67d3aa6eb5ed992ce50b90fa31f09a291604a2f7535ce00679d17d",
+    "src/autograde/rubric_authoring.py": "94e71f67d79602bce7f3c3207812fe8bc4e85444c3df3e831a9feeb113715477",
+    "src/autograde/rubric_catalog.py": "3e25494c64cf2a23b402de98d162ab6bcd07a6f8dff7c71be7d11227ae443c19",
+    "src/autograde/rubric_engine.py": "fb837c226c7ddb136919186ca57159538098330d55f065e18d5229e5718d350d",
+    "src/autograde/rubric_store.py": "e9246d3e6480be70d6eae04a52c52c25fd72e4765d311548cecaee4986d4d442",
+    "tests/integration/test_assignment_role_consistency.py": "0d5c93de21708d54f3c190220086d6e2ee62d3a6295d2a775d51dfe001141801",
+    "tests/integration/test_connected_rubric_assessment.py": "9e4947334e2baf177dc0ae961d1cb3c878fd50515800ec32660e74db98f65903",
+    "tests/integration/test_course_open_submissions.py": "7230b5f47334bd259d3562a1bf13adc0cd3ab6f5253696a71f1008697903b2e6",
+    "tests/integration/test_instructor_assignment_list_controls.py": "85a4f2dac18aefb30f1c107d7119ea262d0b9a42e5fe45922e33dcc61c1e2ede",
+    "tests/integration/test_instructor_responsive.py": "c905d1f2afdd79fd122e8d671d5ef0c1018130acfea7811742d21557a1ed7643",
+    "tests/integration/test_instructor_rubric.py": "303273c0a6b052093325fa38f0d349dba302b0995d580648d734fc55c4bf4d1b",
+    "tests/integration/test_instructor_stable_menu.py": "ee6f93dd35ecce58abe6b23e1cd448a3f2aead8a484807977317c062de935cec",
+    "tests/integration/test_instructor_task_navigation.py": "8d6170e3268d312b83acb26e8d1a4de88099f7a4ff3f1310de1c9434a69f19c3",
+    "tests/integration/test_instructor_web.py": "fcf95dedf6fc1ae6536dafd4f42edba8e41501a3ae15013fb9ddb06e3c58afa1",
+    "tests/integration/test_portal_ui_navigation.py": "75125739cadf177b06d16c00580d5df8e00bb1c93461274f26c49b6cbf0ae75d",
+    "tests/integration/test_rubric_assignment_deletion.py": "9febd1e580a5e68663029bf4ea42669e2eb417e317d10c38087dd09fe583a98c",
+    "tests/integration/test_rubric_authoring.py": "bd10b6bbf91f2b8f758ca3e174b57a88bbbbf3bab391caeeaeb38ffd5bcc981b",
+    "tests/integration/test_rubric_local_workflow.py": "bca87b3fe2cf13bf4db4cefa629a03c8ae6ef76fbfe3468a3dc63202a05c3478",
+    "tests/integration/test_rubric_privacy_archive.py": "e007f3dc0b5a138dfa7ec938974695ee381c7076ffe9bbaa7b21f3b2c5311bf2",
+    "tests/integration/test_rubric_write_lifecycle.py": "70953e7aa110a74bd06799917f0770f7a5bfd45c9066e382a3af361b8efaef68",
+    "tests/isolated/check_rubric_workflow.py": "1295a4159cbcece2444aa0649473a4d04c85a7d6e22e1b766a4bdfcabaf8a750",
+    "tests/unit/test_qa_run.py": "63e291dbe950089b0572a47104c41ca5a358c3353e1015db1a1d0a0c64ab318b",
+    "tests/unit/test_rubric_engine.py": "7549aa4cc6c791c7d1bf876645c40d64f4eb244947ec0286406592884857f504",
+    "tests/unit/test_web_design_shell.py": "2d51390f6a9bed4b8301e1a3208baabade46e893b4e6c213fa7357569513310b"
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 152729839,
+  "tests": {
+    "cleanup": 35,
+    "navigation": 76,
+    "rubrics": 131
+  }
+}

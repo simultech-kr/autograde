@@ -1,0 +1,27 @@
+{
+  "chrome": "159.0.8154.113",
+  "empty_hidden": true,
+  "external_requests": 0,
+  "images": {
+    "logins-1366.png": "7cbd901449ea69059703d160de35fb2cc9c8630fa27987e357262cd75ff6fe4a",
+    "logins-390.png": "e175d3496e8c719cc9e39ca9d832f1264472572e207a3e0f9895ee63369ad731"
+  },
+  "no_script": true,
+  "passed": true,
+  "production_approved": false,
+  "refreshed": true,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    680,
+    681,
+    768,
+    900,
+    1366
+  ]
+}

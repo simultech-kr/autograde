@@ -1,0 +1,28 @@
+{
+  "loopback": true,
+  "passed": 515,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_classroom_grading_capacity.py": "9195408188539d68a7bb1b7aa61c821ea7574e99c4e1aab67665894416959296",
+    "tests/unit/test_course_gradebook.py": "491fe14658cd0e1f31c990ad66ad9bd64bba1a3c65dea9d72dc0ae1f3106ba2d",
+    "tests/unit/test_grade_storage.py": "2b8dd37baa0d73e886fc3fa651b27f121b5c068c151a815024c993cdbda128d8",
+    "tests/unit/test_gradebook_class_records.py": "95ca32fb53bd43a75777569734722f06577284c6d56c3c7932f6109112c8df86",
+    "tests/unit/test_gradebook_delivery_records.py": "e84e5b44307a63c38ff80a128eed452d080c4e168da8518e9702402118b834c0",
+    "tests/unit/test_gradebook_excel.py": "27b337cf03cbdd432bbfc403f700174fb6656b518f94a42542af5d7aee2a58a1",
+    "tests/unit/test_gradebook_release.py": "c01ab085a549665e223d6ae291352ac01126a432b4f5fefeb4541d3714f3147d",
+    "tests/unit/test_grading_capacity.py": "66831f16a7df9253e32b84ec646480fed468b6b9931931c602d1e8d24cedba60",
+    "tests/unit/test_python_workshop.py": "47907c7304a5d7490ab6db09035ba2eef80e7f1df92551e6db098d02e02bb3f5",
+    "tests/unit/test_qa_run.py": "01fcf2861a8f5f25c83a30d2d5b5644cf117e56aa964d8f78d4f14764eaa25bc",
+    "tests/unit/test_qa_storage.py": "c714342cdf2979e4ec150f30826ad7dfdf6df32f19726d974cfdeddee3c02be3",
+    "tests/unit/test_retired_bicycle.py": "5b970244631e8df2f8e8a63f2a682be7128ac2915ff4348bdc410153c42d26c8",
+    "tests/unit/test_retired_handouts.py": "fc95dadec0a19cbbf7c4d1a89e732121eaf679b88ece785e705593953284bb64",
+    "tests/unit/test_retired_mac_previews.py": "b53b21bd1408fc087649ead4a690f9085f250e3a3bde8685aa2443fd97cbc415",
+    "tests/unit/test_retired_trial_copies.py": "1587289bfec92070fcdb98755eab932e0b2f353d30219344cfcd1eef0bd7926e",
+    "tests/unit/test_semester_gradebook_excel.py": "1ad73d0851650ab78e217b3fe2357e840290905281205b6ad3dcf8a0fd640093",
+    "tests/unit/test_semester_gradebook_merge.py": "82a5f7d80f7725c036f60da502211c799af2f78703d978b2c2af4df1d0e0d136",
+    "tests/unit/test_semester_results.py": "54d6f72bdc9e86b6278c5f91c58a1e66c76553105bd2fb009104e70ac727066f",
+    "tests/unit/test_verified_builds.py": "39d04e6986a8256bae5b439b86742777e52376871179048403664618dd095c7d"
+  }
+}

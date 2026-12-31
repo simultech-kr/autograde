@@ -230,22 +230,106 @@ def hold_grader_for_reentry():
 
 def write_samples(evidence, report, samples):
     assert report["passed"] and report["local"] and report["synthetic"] and report["temporary_directories_removed"]
-    assert report["all_students_csv_and_sources"] and report["release"] == "R10.48.0"
-    assert report["application_sha256"] == "f500a87912f33296afcca79be431e525ed522528e6d67ff2860c74fea8de36e0"
+    assert report["all_students_csv_and_sources"]
+    verified = {
+        "R10.49.8": "9f857c1a409a6b886df3f61277480d832114e8f5e6abc3b1bf95a874d72e35bc",
+        "R10.49.7": "3ac8fdbfce29340d87917dec8a0979c0605913c7131be5e3dfad63140e168eb6",
+        "R10.48.0": "f500a87912f33296afcca79be431e525ed522528e6d67ff2860c74fea8de36e0",
+        "R10.49.2": "82db94f8e4ee2bf45cd28457e9452eb57c549510f361e8d0dfff35a17280f672",
+        "R10.49.0": "ea83a11c4f10c1fc6962c6237797398f94074af31e73d306f1dfc38d9a9a3d67",
+    }
+    release = report["release"].removeprefix("R")
+    assert verified[report["release"]] == report["application_sha256"]
     expected = {policy + "/" + file for policy in ("latest", "best")
                 for file in ("grades.csv", "submissions.zip", "check.html")}
     assert samples.keys() == expected
     start = Path(__file__).resolve().parents[2] / "scripts/faculty_tryout/semester.html"
     stream = io.BytesIO()
     with ZipFile(stream, "w") as archive:
-        for name, data in sorted({"START.html": start.read_bytes(), **samples}.items()):
+        page = start.read_bytes().replace(b"Autograde 10.48.0", f"Autograde {release}".encode())
+        for name, data in sorted({"START.html": page, **samples}.items()):
             info = ZipInfo(name)
             info.external_attr = 0o100600 << 16
             archive.writestr(info, data, compress_type=ZIP_DEFLATED)
-    target = evidence / "Autograde-Semester-10.48.0-Instructor-Only.zip"
+    target = evidence / f"Autograde-Semester-{release}-Instructor-Only.zip"
     with os.fdopen(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as file:
         file.write(stream.getvalue())
     return sha256(stream.getvalue()).hexdigest()
+
+
+def check_semester_exports(ui, semester, app_version, records, peer_id, *, samples=None):
+    """Verify the two policies against the exact, acknowledged answers and two missing/peer states."""
+    import trial
+    room, downloads = ui.room, ui.downloads
+    for policy, points, record in (("latest", 60, records[2]), ("best", 100, records[1])):
+        if policy == "best":
+            semester.locator('select[name="policy"]').select_option(value="best")
+            semester.get_by_role("button", name="기준 적용 · 조회").click()
+        names = ("grades.csv", "submissions.zip")
+        if samples is not None:
+            names += ("check.html",)
+        for name in names:
+            link = semester.locator(f'a[href*="/{name}?"][href*="scope=all"][href*="policy={policy}"]').first
+            with semester.expect_download() as received:
+                link.click()
+            assert not received.value.failure()
+            assert ui.step()
+        sheet, = downloads.glob(f"*-{policy}-*.csv")
+        archive, = downloads.glob(f"*-{policy}-*.zip")
+        grades = list(csv.DictReader(io.StringIO(sheet.read_text(encoding="utf-8-sig"))))
+        assert len(grades) == 3
+        rows = {r["학번"]: r for r in grades}
+        assert set(rows) == {"990001", "990002", "990003"}
+        assert float(rows[trial.STUDENT]["총점"]) == points
+        assert float(rows["990001"]["총점"]) == 100 and not rows["990003"]["총점"]
+        score_only = tuple(map(int, app_version.split("."))) >= (10, 49, 0)
+        if not score_only:
+            score_col, = [c for c in grades[0] if c.endswith("] 점수")]
+            receipt_col, = [c for c in grades[0] if c.endswith("] 제출 ID")]
+            status_col, = [c for c in grades[0] if c.endswith("] 상태")]
+            assert rows["990003"][status_col] == "미제출"
+            assert not rows["990003"][score_col] and not rows["990003"][receipt_col]
+        with ZipFile(archive) as z:
+            assert z.read("grades.csv") == sheet.read_bytes()
+            data = json.loads(z.read("manifest.json"))
+            assert data["policy"] == policy and len(data["students"]) == 3
+            if score_only:
+                assignment, = data["assignments"]
+                score_col = assignment["title"]
+                assert next(csv.reader(io.StringIO(sheet.read_text(encoding="utf-8-sig")))) == [
+                    "학번", "이름", score_col, "총점"]
+                assert not rows["990003"][score_col]
+            work = {r["student_key"]: r for r in data["students"]}
+            assert work.keys() == rows.keys()
+            missing, = work["990003"]["cells"]
+            assert not missing["has_receipt"] and missing["state"] == "unsubmitted"
+            assert all(missing[k] is None for k in ("score", "submission_id", "directory"))
+            files = set()
+            for key, sid, score, code, version in (
+                (trial.STUDENT, record[0], points, record[1], 3 if policy == "latest" else 2),
+                ("990001", peer_id, 100, room["samples"]["solution"].encode(), 2),
+            ):
+                entry, = work[key]["cells"]
+                assert entry["has_receipt"] and entry["version"] == version
+                assert entry["submission_id"] == sid
+                if not score_only:
+                    assert rows[key][receipt_col] == sid
+                assert entry["score"] == float(rows[key][score_col]) == score
+                member = entry["directory"] + "/main.py"
+                assert z.read(member) == code
+                files.add(member)
+            assert len(files) == 2 and files == {n for n in z.namelist() if n.endswith("/main.py")}
+            if samples is not None:
+                from autograde import semester_check
+                assert {n for n in z.namelist() if not n.endswith("/")} == files | {"grades.csv", "manifest.json"}
+                csv_bytes, zip_bytes = sheet.read_bytes(), archive.read_bytes()
+                expected = semester_check.render(csv_digest="sha256:" + sha256(csv_bytes).hexdigest(),
+                    archive_digest="sha256:" + sha256(zip_bytes).hexdigest(), scope="all", policy=policy)
+                checker = downloads / ("Autograde-Check-" + sha256(zip_bytes).hexdigest()[:12] + ".html")
+                assert checker.read_bytes() == expected
+                for name, data in zip(names, (csv_bytes, zip_bytes, expected), strict=True):
+                    samples[policy + "/" + name] = data
+        print(policy, points, "CSV, ZIP and original code verified", flush=True)
 
 
 def run_lesson(root: Path, evidence: Path, *, samples=None):
@@ -274,7 +358,13 @@ def run_lesson(root: Path, evidence: Path, *, samples=None):
                 assert guide.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
                 guide.screenshot(path=evidence / f"trial-{width}.png", full_page=True)
             expect(guide.locator("#student")).to_be_enabled()
+            quick_save = tuple(map(int, app_version.split("."))) >= (10, 49, 2)
             guide.locator("#finish").click()
+            if quick_save:
+                guide.locator("#save-results").click()
+                assert ui.step()
+                expect(guide.locator("#settlement-status")).to_contain_text("아직 공식 제출한 답안이 없습니다")
+                assert not downloads.exists() or not list(downloads.iterdir())
             guide.locator("#cancel-finish").click()
             expect(guide.locator("#ending")).to_be_hidden()
 
@@ -344,6 +434,15 @@ def run_lesson(root: Path, evidence: Path, *, samples=None):
                         expect(student.get_by_text("3초마다 자동 갱신", exact=False)).to_be_visible()
                         assert len(posts) == number
                         article.screenshot(path=evidence / "second-pending.png", animations="disabled")
+                        if quick_save:
+                            guide.locator("#finish").click()
+                            guide.locator("#settlement-policy").select_option("best")
+                            guide.locator("#save-results").click()
+                            assert ui.step()
+                            expect(guide.locator("#settlement-status")).to_contain_text("채점·공개 대기")
+                            assert not downloads.exists() or not list(downloads.iterdir())
+                            guide.locator("#cancel-finish").click()
+                            print("Refused highest-score export while the resubmission is pending", flush=True)
                 expect(article.locator("dd").nth(0)).to_have_text(f"{grade} / 100점", timeout=60_000)
                 expect(article.locator("dd").nth(1)).to_have_text("—" if previous is None else f"{previous} / 100점")
                 if reopen:
@@ -411,65 +510,7 @@ def run_lesson(root: Path, evidence: Path, *, samples=None):
             assert len(posts) == 3 and peer_id not in {r[0] for r in records}
             semester = show("semester")
             assert semester.context == owner.context
-            for policy, points, record in (("latest", 60, records[2]), ("best", 100, records[1])):
-                if policy == "best":
-                    semester.locator('select[name="policy"]').select_option(value="best")
-                    semester.get_by_role("button", name="기준 적용 · 조회").click()
-                names = ("grades.csv", "submissions.zip")
-                if samples is not None:
-                    names += ("check.html",)
-                for name in names:
-                    link = semester.locator(f'a[href*="/{name}?"][href*="scope=all"][href*="policy={policy}"]').first
-                    with semester.expect_download() as received:
-                        link.click()
-                    assert not received.value.failure()
-                    assert ui.step()
-                sheet, = downloads.glob(f"*-{policy}-*.csv")
-                archive, = downloads.glob(f"*-{policy}-*.zip")
-                grades = list(csv.DictReader(io.StringIO(sheet.read_text(encoding="utf-8-sig"))))
-                assert len(grades) == 3
-                rows = {r["학번"]: r for r in grades}
-                assert set(rows) == {"990001", "990002", "990003"}
-                assert float(rows[trial.STUDENT]["총점"]) == points
-                assert float(rows["990001"]["총점"]) == 100 and not rows["990003"]["총점"]
-                score_col, = [c for c in grades[0] if c.endswith("] 점수")]
-                receipt_col, = [c for c in grades[0] if c.endswith("] 제출 ID")]
-                status_col, = [c for c in grades[0] if c.endswith("] 상태")]
-                assert rows["990003"][status_col] == "미제출"
-                assert not rows["990003"][score_col] and not rows["990003"][receipt_col]
-                with ZipFile(archive) as z:
-                    assert z.read("grades.csv") == sheet.read_bytes()
-                    data = json.loads(z.read("manifest.json"))
-                    assert data["policy"] == policy and len(data["students"]) == 3
-                    work = {r["student_key"]: r for r in data["students"]}
-                    assert work.keys() == rows.keys()
-                    missing, = work["990003"]["cells"]
-                    assert not missing["has_receipt"] and missing["state"] == "unsubmitted"
-                    assert all(missing[k] is None for k in ("score", "submission_id", "directory"))
-                    files = set()
-                    for key, sid, score, code, version in (
-                        (trial.STUDENT, record[0], points, record[1], 3 if policy == "latest" else 2),
-                        ("990001", peer_id, 100, room["samples"]["solution"].encode(), 2),
-                    ):
-                        entry, = work[key]["cells"]
-                        assert entry["has_receipt"] and entry["version"] == version
-                        assert entry["submission_id"] == rows[key][receipt_col] == sid
-                        assert entry["score"] == float(rows[key][score_col]) == score
-                        member = entry["directory"] + "/main.py"
-                        assert z.read(member) == code
-                        files.add(member)
-                    assert len(files) == 2 and files == {n for n in z.namelist() if n.endswith("/main.py")}
-                    if samples is not None:
-                        from autograde import semester_check
-                        assert {n for n in z.namelist() if not n.endswith("/")} == files | {"grades.csv", "manifest.json"}
-                        csv_bytes, zip_bytes = sheet.read_bytes(), archive.read_bytes()
-                        expected = semester_check.render(csv_digest="sha256:" + sha256(csv_bytes).hexdigest(),
-                            archive_digest="sha256:" + sha256(zip_bytes).hexdigest(), scope="all", policy=policy)
-                        checker = downloads / ("Autograde-Check-" + sha256(zip_bytes).hexdigest()[:12] + ".html")
-                        assert checker.read_bytes() == expected
-                        for name, data in zip(names, (csv_bytes, zip_bytes, expected), strict=True):
-                            samples[policy + "/" + name] = data
-                print(policy, points, "CSV, ZIP and original code verified", flush=True)
+            check_semester_exports(ui, semester, app_version, records, peer_id, samples=samples)
             # Preserve a hand edit even when a disambiguated exercise was
             # inserted earlier. None of the three submissions used a test fill.
             guide.bring_to_front()
@@ -526,12 +567,46 @@ def run_lesson(root: Path, evidence: Path, *, samples=None):
             assert overview["latest"][0]["submission_id"] == records[-1][0]
             assert {p.name: sha256(p.read_bytes()).digest() for p in downloads.iterdir()} == backups
             guide.locator("#finish").click()
+            if quick_save:
+                from autograde import semester_check
+                for policy, label, points, index in (("latest", "최신 제출", 60, 2), ("best", "공개 최고점", 100, 1)):
+                    guide.locator("#settlement-policy").select_option(policy)
+                    guide.locator("#save-results").click()
+                    expect(guide.locator("#confirm-finish")).to_be_disabled()
+                    assert ui.step()
+                    expect(guide.locator("#settlement-status")).to_contain_text(label + " 저장 완료")
+                    expect(guide.locator("#confirm-finish")).to_be_enabled()
+                    folder, = downloads.glob("Autograde-" + policy + "-*")
+                    assert folder.is_dir() and not folder.stat().st_mode & 0o077
+                    assert {p.name for p in folder.iterdir()} == {"grades.csv", "submissions.zip", "check.html"}
+                    csv_bytes = (folder / "grades.csv").read_bytes()
+                    zip_bytes = (folder / "submissions.zip").read_bytes()
+                    assert csv_bytes == next(downloads.glob(f"*-{policy}-*.csv")).read_bytes()
+                    with ZipFile(io.BytesIO(zip_bytes)) as archive:
+                        assert archive.read("grades.csv") == csv_bytes
+                        report = json.loads(archive.read("manifest.json"))
+                        owner, = [s for s in report["students"] if s["student_key"] == trial.STUDENT]
+                        cell, = owner["cells"]
+                        assert report["policy"] == policy and cell["score"] == points
+                        assert cell["submission_id"] == records[index][0]
+                        assert archive.read(cell["directory"] + "/main.py") == records[index][1]
+                    assert (folder / "check.html").read_bytes() == semester_check.render(
+                        csv_digest="sha256:" + sha256(csv_bytes).hexdigest(),
+                        archive_digest="sha256:" + sha256(zip_bytes).hexdigest(), scope="all", policy=policy)
+                    for width in (320, 375, 768, 1366):
+                        guide.set_viewport_size(dict(width=width, height=880))
+                        guide.emulate_media(color_scheme="dark" if width == 375 else "light")
+                        assert guide.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+                        if policy == "best":
+                            guide.locator("#ending").screenshot(path=evidence / f"results-{width}.png")
+                print("Verified both one-click exit exports, student source, score and checker", flush=True)
             guide.locator("#confirm-finish").click()
             assert not ui.step()
     assert all(not p.exists() for p in room["temporary"])
     report = dict(passed=True, release="R" + app_version, synthetic=True, local=True, production_approved=False,
                   reentry_during_grading=not app_version.startswith("10.41."),
                   application_sha256=sha256((resources / "trial.py").read_bytes()).hexdigest(),
+                  verified_exit_bundle=quick_save, pending_export_blocked=quick_save,
                   guide_sha256=sha256((resources / "guide.html").read_bytes()).hexdigest(),
                   board_sha256=sha256((resources / "teaching_board.html").read_bytes()).hexdigest(),
                   teaching_board_isolated=True, teaching_board_reset=True,

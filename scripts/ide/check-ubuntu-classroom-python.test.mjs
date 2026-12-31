@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { checkBundledPython, practiceDigests } from './check-ubuntu-classroom.mjs';
+import { checkBundledPython, practiceDigests, practiceFiles } from './check-ubuntu-classroom.mjs';
 import { checksPracticeExamples } from './check-linux-practice.cjs';
 
 const source = fileURLToPath(new URL('../../extensions/vscode/', import.meta.url));
@@ -19,12 +19,29 @@ test('the installer keeps the reviewed 0.5.26 runner separate from practice exam
   assert.equal(legacy.examples, undefined);
   assert.notEqual(legacy.runner, practiceDigests('0.5.34').runner);
   assert.match(practiceDigests('0.5.34').examples, /^[a-f0-9]{64}$/);
-  assert.deepEqual(practiceDigests('0.5.36'), practiceDigests('0.5.34'));
-  for (const version of ['0.5.34', '0.5.36']) assert.equal(checksPracticeExamples(version), true);
-  for (const version of ['0.5.25', '0.5.35', '0.5.37', '0.5.340', '0.5.36-local', '0.6.0', ['0.5.33'], undefined]) {
+  for (const version of ['0.5.34', '0.5.36', '0.5.38', '0.5.40', '0.5.41', '0.5.42']) {
+    assert.deepEqual(practiceDigests(version), practiceDigests('0.5.34'));
+    assert.equal(checksPracticeExamples(version), true);
+  }
+  for (const version of ['0.5.25', '0.5.35', '0.5.37', '0.5.39', '0.5.43', '0.5.42-local', '0.5.41-local', '0.5.340', '0.5.40-local', '0.5.38-local', '0.6.0', ['0.5.33'], undefined]) {
     assert.throws(() => practiceDigests(version), /Unreviewed/);
     assert.throws(() => checksPracticeExamples(version), /Unreviewed/);
   }
+});
+
+test('the IDE candidate keeps all four reviewed Python digests and excludes the VSIX preview', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(source, 'package.json')));
+  const lock = JSON.parse(fs.readFileSync(path.join(source, 'package-lock.json')));
+  assert.equal(pkg.version, '0.5.42');
+  assert.equal(lock.version, pkg.version);
+  assert.equal(lock.packages[''].version, pkg.version);
+  const pins = practiceFiles(pkg.version);
+  assert.deepEqual(Object.keys(pins).sort(), [
+    'out/localPractice.js', 'out/practiceExamples.js', 'resources/local-practice-worker.mjs',
+    'resources/local-python/runtime.json',
+  ]);
+  assert.deepEqual(pins, practiceFiles('0.5.38'));
+  assert.throws(() => practiceFiles('0.5.39'), /Unreviewed/);
 });
 
 function fixture(t) {
@@ -59,6 +76,15 @@ test('the packaged practice code actually executes WASI and rejects damaged stan
   const exampleFile = path.join(extension, 'out/practiceExamples.js');
   fs.copyFileSync(path.join(source, 'out/practiceExamples.js'), exampleFile);
   fs.cpSync(path.join(source, 'resources'), path.join(extension, 'resources'), { recursive: true });
+  for (const name of Object.keys(practiceFiles(manifest.extensionVersion))) {
+    const file = path.join(extension, name);
+    const bytes = fs.readFileSync(file);
+    fs.unlinkSync(file);
+    assert.equal((await checkBundledPython(root)).code, 'python_missing', 'missing ' + name);
+    fs.writeFileSync(file, Buffer.concat([bytes, Buffer.from(' ')]));
+    assert.equal((await checkBundledPython(root)).code, 'python_bundle_invalid', 'changed ' + name);
+    fs.writeFileSync(file, bytes);
+  }
   const result = await checkBundledPython(root);
   assert.ok(result.ok, result.code);
   assert.ok(result.detail.includes(manifest.extensionVersion));

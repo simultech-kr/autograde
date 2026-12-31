@@ -1,0 +1,32 @@
+{
+  "archive_sha256": "61d457a4fdfe1afeec05c3fda5dabed0155973590d59298e6205bf9711935e25",
+  "bash_blocks_per_page": 12,
+  "chrome": "159.0.8154.113",
+  "codes_per_page": 18,
+  "external_requests": 0,
+  "gradebook_links": [
+    "UPD-GRADEBOOK-CHECK",
+    "UPD-GRADEBOOK-DRAFT"
+  ],
+  "javascript": false,
+  "keyboard_links_per_page": 18,
+  "layouts": 64,
+  "passed": true,
+  "platforms": [
+    "Ubuntu 24.04",
+    "Mac"
+  ],
+  "print_checked": true,
+  "production_approved": false,
+  "updater_sha256": "7bd6e8e2d88a2522af49dc9f77a652f806060fd6cb00c1106a8852bb4b407598",
+  "widths": [
+    320,
+    390,
+    640,
+    641,
+    760,
+    761,
+    1024,
+    1366
+  ]
+}

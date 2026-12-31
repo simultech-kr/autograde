@@ -1,0 +1,99 @@
+{
+  "actual_google_signin": false,
+  "cold_transfer": true,
+  "cross_student_denied": true,
+  "csv_policies": [
+    "latest",
+    "best"
+  ],
+  "csv_sha256": "f38d9dc1f7dd182999b42cd8e67b00759a7c7645a4eac1542852a7eb0768431d",
+  "distinct_certificates": true,
+  "distinct_machines": true,
+  "docker": "29.1.3",
+  "edition": "standard",
+  "evidence_sha256": "e1e2b5021b2d718a1691b42860740dd7b79a958fb1f3f063ba1a33aa740aa8dc",
+  "guests": 2,
+  "interfaces": [
+    "lo"
+  ],
+  "observations": [
+    [
+      "installing",
+      "installed",
+      "guarded",
+      "first-ready",
+      "graded-60",
+      "stopped",
+      "blocked-service",
+      "blocked-archive",
+      "checked-source",
+      "sealed"
+    ],
+    [
+      "pending",
+      "blocked-report",
+      "blocked-clock",
+      "blocked-copy",
+      "checked-target",
+      "restored",
+      "checked-restored",
+      "ready",
+      "graded-100",
+      "stopped",
+      "backed-up"
+    ]
+  ],
+  "os_builder": {
+    "ag-init": "44424ec1b267fadf2bbdbcee6bdb2435370a04fdaea9319aaf593d38bd04b9f3",
+    "ag-trial": "0a5fb2d3a9e42d8cd0cd06a68ffdbc8cdd3e26ad2ec801c47867e457e7433e1a",
+    "assemble": "cb8277c3f3517d330ff38ac6b1039aa486d60e4b0e0005514b630fca424e223a",
+    "boot.swift": "a2d0569b814ea59db115b7fd3da31e7eaf3244e9538458cf35a9afadf97f439a",
+    "classroom-test.service": "78a20ae44798cc67f00e9f175a18d286800c96ecba7fee26c9a704ef6c0431f2",
+    "prepare.sh": "ac2cbfff8ea33fd9c894d89241804ab40e3275aa2e97b95a3486bd08089cf532",
+    "verify-guest.py": "1d37e193ada6aabed664a4a33c9eaba7b367e02e7ac69d552007f560da90a76d"
+  },
+  "passed": true,
+  "physical_server_verified": false,
+  "previous_score": 60,
+  "private_columns_excluded": true,
+  "production_approved": false,
+  "release": "6e6e9655ee88",
+  "release_checker": 2,
+  "replacement_backup_receipts": 2,
+  "resubmission": 100,
+  "source": {
+    "Autograde-Portal-standard.zip": "e6067c238f056b41557281ce98d9522ec616fe530d36e9e420c36c5f4bdafcf4",
+    "Autograde-Transfer.pyz": "a649e3ad6aa5d33396ee2a7b5b98733a2352df046a446bf9778354016d34049a",
+    "arm_cache.py": "7f97682ceb27e27ca5369989b4536eb16cfd3ba28ebf22f79e409d3082428b3a",
+    "autograde-portal@.service": "4cceb4b8da927eac39ccb9303edf553f7b67ad6eef75d2fd8d48bdd37aa9be8f",
+    "boot_candidate.py": "be50812d4d15da0524a14163c448660c2d65d6ff80d33352b6d9877994e50280",
+    "boot_lesson.py": "89051852b0418641279b6f15b2ec176bf5877f0372f497a3754a94f10f7d38f1",
+    "controller.py": "3b9aa6bd4a191b26c4168528d3746a5eae584545526753749e4d9ee8e0f6429a",
+    "grader.pyz": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+    "offline_install_guest.py": "b11a6c3887192911338c65ec4c7159b4be482441d7901f3d7ca81c954c9841fc",
+    "portal_boot.py": "27f97f46953f404a95abfe6b16febcb40e827d7b0a03d14d8b2ab9d5227b7957",
+    "transfer_lesson.py": "aceec84ad299a811ed0d1df7c6cccc63d0b6613900c7dde03b52f2b59857e41f",
+    "wheels-cache.zip": "bdbdfab3656a9b8dc73d8d2a754bc0ef4bccbf9dda30a9f73d851c030e6de415"
+  },
+  "stale_request_history_blocked": true,
+  "synthetic": true,
+  "synthetic_students": 2,
+  "system": "Ubuntu 24.04 ARM64",
+  "target": {
+    "Autograde-Portal-standard.zip": "e6067c238f056b41557281ce98d9522ec616fe530d36e9e420c36c5f4bdafcf4",
+    "Autograde-Transfer.pyz": "a649e3ad6aa5d33396ee2a7b5b98733a2352df046a446bf9778354016d34049a",
+    "arm_cache.py": "7f97682ceb27e27ca5369989b4536eb16cfd3ba28ebf22f79e409d3082428b3a",
+    "autograde-portal@.service": "4cceb4b8da927eac39ccb9303edf553f7b67ad6eef75d2fd8d48bdd37aa9be8f",
+    "boot_candidate.py": "7b2815e4fc4ca005b09dd1552fe7a35e5ef2f25f87c263861a8084737e814a0a",
+    "boot_lesson.py": "89051852b0418641279b6f15b2ec176bf5877f0372f497a3754a94f10f7d38f1",
+    "controller.py": "5fe0ed4554b6bccabb2f6ba5659f055a19492af86f163a197f8e4e521029e5e6",
+    "grader.pyz": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+    "offline_install_guest.py": "b11a6c3887192911338c65ec4c7159b4be482441d7901f3d7ca81c954c9841fc",
+    "portal_boot.py": "27f97f46953f404a95abfe6b16febcb40e827d7b0a03d14d8b2ab9d5227b7957",
+    "transfer_lesson.py": "aceec84ad299a811ed0d1df7c6cccc63d0b6613900c7dde03b52f2b59857e41f",
+    "wheels-cache.zip": "bdbdfab3656a9b8dc73d8d2a754bc0ef4bccbf9dda30a9f73d851c030e6de415"
+  },
+  "teacher_mfa": true,
+  "temporary_file_bytes": 30616850209,
+  "withdrawn_material_denied": true
+}

@@ -1,0 +1,56 @@
+{
+  "release": "R10.49.44",
+  "production_approved": false,
+  "synthetic": true,
+  "guest": "Ubuntu 24.04 amd64 · emulated container, unprivileged uid 1000 · offline verification only",
+  "final_zip_sha256": "29a48c8896144e63144aef2b849523b59fa9b47114fd9f3dc17a542c623cf397",
+  "bootstrap_zip_sha256": "7164f2dad8ba83fb67f3f6b47ee938b76d9a8bae7aaddb591b1bc6c952ba1d58",
+  "same_as_bootstrap": [
+    "Autograde-Ubuntu-Field-R10.49.44/amd64/Autograde-Ubuntu-Field-R10.49.44-amd64.zip",
+    "Autograde-Ubuntu-Field-R10.49.44/amd64/README.md",
+    "Autograde-Ubuntu-Field-R10.49.44/amd64/START.html",
+    "Autograde-Ubuntu-Field-R10.49.44/arm64/Autograde-Ubuntu-Field-R10.49.44-arm64.zip",
+    "Autograde-Ubuntu-Field-R10.49.44/arm64/README.md",
+    "Autograde-Ubuntu-Field-R10.49.44/arm64/START.html",
+    "Autograde-Ubuntu-Field-R10.49.44/check-lab.py",
+    "Autograde-Ubuntu-Field-R10.49.44/offline/google/ubuntu-amd64.zip",
+    "Autograde-Ubuntu-Field-R10.49.44/offline/google/ubuntu-arm64.zip",
+    "Autograde-Ubuntu-Field-R10.49.44/offline/standard/ubuntu-amd64.zip",
+    "Autograde-Ubuntu-Field-R10.49.44/offline/standard/ubuntu-arm64.zip",
+    "__main__.py"
+  ],
+  "changed_from_bootstrap": [
+    "Autograde-Ubuntu-Field-R10.49.44/README.md",
+    "Autograde-Ubuntu-Field-R10.49.44/RESULTS.html",
+    "Autograde-Ubuntu-Field-R10.49.44/SHA256SUMS",
+    "Autograde-Ubuntu-Field-R10.49.44/START.html"
+  ],
+  "checks": {
+    "direct_and_extracted": 4,
+    "blocked_in_container": 4,
+    "rejected_wrong_edition": true,
+    "live_grading": false
+  },
+  "payloads": [
+    {
+      "edition": "standard",
+      "mode": "verify-only",
+      "npm_tarballs": 68,
+      "production_approved": false,
+      "release": "R10.49.44",
+      "sha256": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d",
+      "target": "ubuntu-amd64",
+      "wheels": 17
+    },
+    {
+      "edition": "google",
+      "mode": "verify-only",
+      "npm_tarballs": 68,
+      "production_approved": false,
+      "release": "R10.49.44",
+      "sha256": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5",
+      "target": "ubuntu-amd64",
+      "wheels": 25
+    }
+  ]
+}

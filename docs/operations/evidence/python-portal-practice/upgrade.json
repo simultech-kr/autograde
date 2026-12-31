@@ -1,0 +1,69 @@
+{
+  "release": "R10.49.31",
+  "purpose": "institutional evaluation",
+  "production_approved": false,
+  "signed": false,
+  "environment": "Apple Silicon Mac, Chrome, HTTPS loopback, Nginx, Docker Linux arm64, Node.js 26.13, Python 3.12",
+  "synthetic_only": true,
+  "synthetic_signing_key_test_only": true,
+  "external_google_called": false,
+  "platform_schema": 28,
+  "downgrade_supported": false,
+  "tests": {
+    "unit": 513,
+    "offline_browser_and_receipt_per_edition": {
+      "R10.49.30": 3,
+      "R10.49.31": 3
+    },
+    "installed_upgrade_runs_per_edition": 2,
+    "abrupt_process_exit_test_in": "second run"
+  },
+  "edition_pairing": {
+    "standard": {
+      "before_sha256": "b5e593c91d5c6841294f98f8623cdc800d91b03b9deb4845ee97246ed63e124a",
+      "after_sha256": "fc5d40a22b95918383ccdfe94641c8d80806c3f77d9f9146ac29210149a12766",
+      "backup_mismatch_rejected": true,
+      "missing_css_restored_previous": true,
+      "recovery_after_first_rename": true,
+      "recovery_idempotent": true,
+      "installation_unchanged_on_repeat": true,
+      "db_unchanged_during_switch": true,
+      "restored_grades": [
+        60,
+        100
+      ],
+      "restored_comparisons": true,
+      "restored_feedback": true
+    },
+    "google": {
+      "before_sha256": "fc0d82aa61c91c53bd19684c5607975667d5ba76c040ef118b2a7dc105d911ae",
+      "after_sha256": "942daa70257600d288cc742d84aa04450efe8d15f2ea71cc0d9ebfe483db238f",
+      "backup_mismatch_rejected": true,
+      "missing_css_restored_previous": true,
+      "recovery_after_first_rename": true,
+      "recovery_idempotent": true,
+      "installation_unchanged_on_repeat": true,
+      "db_unchanged_during_switch": true,
+      "restored_grades": [
+        60,
+        100
+      ],
+      "restored_comparisons": true,
+      "restored_feedback": true
+    }
+  },
+  "artifacts_sha256": {
+    "Autograde-Python-Visit-R10.49.31.zip": "e12e101c7f43156b381bdceb2b570f47f23dd7d873c911b24153f8f123de8105",
+    "Autograde-Python-Lab.zip": "3507f796a75099c0afe2b162adb2717b18b3baf6c32bd09c39e11d1fe7bab2cc",
+    "Autograde-Python-Update-R10.49.31.zip": "a6252c414005b04492c4abf380396f57d84d4f7e490e73c8aae488730827b085",
+    "Autograde-Classroom-Verify-R10.49.31.zip": "d50b36a710f83d0c3c50dfdd0a991461762854bcf6e8052fd29c92634e4aeea3"
+  },
+  "verified_previous_kit_unchanged": true,
+  "prior_load_measurements_sha256": "4345ecb7ff698b62b10ccb4bdf19d37a38ad1bb7d9f689202b5eba68d51304a1",
+  "release_limits": [
+    "physical classroom LAN and Ubuntu lab not verified for this update",
+    "external Google sign-in and Classroom permissions not tested",
+    "no publisher signature, license clearance or institutional approval"
+  ],
+  "delivery_manifest_sha256": "7fe16eb24d6a97de2472937d8bb33f88b30f19ca9bd76c4d75c75fb68d6a24af"
+}

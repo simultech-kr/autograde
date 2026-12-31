@@ -107,3 +107,33 @@ test("HTML responses never become success or fixtures; errors never expose netwo
   await assert.rejects(studentRequest("/student/api/bootstrap", undefined, undefined, async () => { throw new Error("secret host diagnostics"); }), error => error instanceof StudentApiError && error.code === "network_error" && !error.message.includes("secret"));
   await assert.rejects(studentRequest("/student/api/bootstrap", undefined, undefined, async () => Response.json({ ok: false, error: { code: "login_required", message: "다시 로그인하세요." } }, { status: 403 })), error => error instanceof StudentApiError && error.status === 403);
 });
+
+test("only a scoped empty assignment link can carry an announced time", () => {
+  const reserved_opens_at = "2026-10-29T01:30:00.000000Z";
+  const overview = {...courseResponse.result.overview, latest: [], assignments: [], history: [], reserved_opens_at};
+  const result = {...courseResponse.result, assignment_scope:row.assignment_id, overview};
+  const read = (changes:Record<string, unknown>) =>
+    parseCourse({ok:true, result:{...result, overview:{...overview, ...changes}}}, course, key, row.assignment_id);
+  assert.equal(read({}).reservedOpensAt, reserved_opens_at);
+  assert.equal(read({reserved_opens_at:undefined}).reservedOpensAt, undefined);
+  for (const invalid of [{reserved_opens_at:"2026-10-29"}, {reserved_opens_at:"bad"}, {reserved_opens_at:0},
+    {latest:[row]}, {history:[row]}, {assignments:courseResponse.result.overview.assignments}, {history_truncated:true}]) {
+    assert.throws(() => read(invalid), StudentContractError);
+  }
+  assert.throws(() => parseCourse({ok:true,result:{...result,assignment_scope:null}},course,key),StudentContractError);
+  assert.throws(() => parseCourse({ok:true,result},course,key,"other"),StudentContractError);
+});
+
+test("reserved lesson refresh uses server time and never polls faster than once a second", async () => {
+  const {reservationDelay, remainingOpeningTime} = await import("../src/features/student/scoreboard.ts");
+  const start = "2026-10-29T01:30:00.000000Z";
+  assert.equal(reservationDelay(start, "2026-10-29T01:29:00Z"), 15000);
+  assert.equal(reservationDelay(start, "2026-10-29T01:29:56Z"), 4200);
+  assert.equal(reservationDelay(start, start), 1000);
+  assert.equal(reservationDelay(start, "2026-10-29T01:31:00Z"), 1000);
+  assert.equal(remainingOpeningTime(0), "시작 확인 중");
+  assert.equal(remainingOpeningTime(1), "1초 남음");
+  assert.equal(remainingOpeningTime(122), "2분 2초 남음");
+  assert.equal(remainingOpeningTime(3720), "1시간 2분 남음");
+  assert.equal(remainingOpeningTime(86400), "1일 남음");
+});

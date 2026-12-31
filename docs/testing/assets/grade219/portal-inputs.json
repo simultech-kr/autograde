@@ -1,0 +1,41 @@
+{
+  "build_files": 19,
+  "inputs_sha256": "9ea0049a8b0c4546049d54083843d698b5a033539747a908871cdccc5d70d3fe",
+  "installation_files": 487,
+  "production_approved": false,
+  "reviewed_inputs_match": true,
+  "versions": {
+    "current": {
+      "differences": {
+        "build": {
+          "added": 0,
+          "changed": 0,
+          "removed": 0
+        },
+        "installation": {
+          "added": 0,
+          "changed": 0,
+          "removed": 0
+        }
+      },
+      "matches": true,
+      "release": "7e38d1d20d87"
+    },
+    "previous": {
+      "differences": {
+        "build": {
+          "added": 0,
+          "changed": 1,
+          "removed": 0
+        },
+        "installation": {
+          "added": 1,
+          "changed": 14,
+          "removed": 0
+        }
+      },
+      "matches": false,
+      "release": "3d1ca87cd4ba"
+    }
+  }
+}

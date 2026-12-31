@@ -1,0 +1,31 @@
+{
+  "modules": [
+    "backup_ide_health",
+    "operations_ide_changes",
+    "backup_health",
+    "operations_readiness",
+    "operations_cli",
+    "restore_learning_checkpoints",
+    "restore_extensions",
+    "learning_checkpoints",
+    "extension_distribution",
+    "operations_portal",
+    "operations_monitor",
+    "operations_seats_browser",
+    "operations_readiness_browser",
+    "operations_seats_view",
+    "web_design_shell",
+    "web_theme",
+    "deployment_backup",
+    "backup_tree_completeness",
+    "restore_rehearsal",
+    "recovery_report",
+    "closure_history",
+    "upgrade_backup"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 296878958,
+  "tests": 571
+}

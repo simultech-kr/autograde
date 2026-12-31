@@ -1,0 +1,11 @@
+{
+  "synthetic_assignment_gets": 4,
+  "interval_seconds": {
+    "queued": 3.039,
+    "running": 1.016,
+    "published": 15.019
+  },
+  "published_score": 0,
+  "previous_best": 80,
+  "max_score": 100
+}

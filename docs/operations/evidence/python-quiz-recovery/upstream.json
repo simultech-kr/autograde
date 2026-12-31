@@ -1,0 +1,26 @@
+{
+  "commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "source": "git archive",
+  "node": "v26.13.0",
+  "python_google_tests": 89,
+  "web_tests": 330,
+  "web_typecheck": true,
+  "next_build": true,
+  "real_google_accounts_tested": false,
+  "production_approved": false,
+  "web_build_log": [
+    "┌ ƒ /",
+    "├ ƒ /_not-found",
+    "├ ƒ /classroom",
+    "├ ƒ /healthz",
+    "├ ƒ /preview",
+    "├ ƒ /preview/portal",
+    "├ ƒ /python-lab/frame",
+    "└ ƒ /student",
+    "",
+    "",
+    "ƒ Proxy (Middleware)",
+    "",
+    "ƒ  (Dynamic)  server-rendered on demand"
+  ]
+}

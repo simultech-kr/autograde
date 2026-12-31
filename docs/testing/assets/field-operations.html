@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>수업 운영 검토 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--panel:white;--ink:#162844;--soft:#495e77;--line:#ccd6e1;--accent:#1956bc}
+@media(prefers-color-scheme:dark){:root{--bg:#101824;--panel:#1b293a;--ink:#eff5ff;--soft:#becce1;--line:#44556e;--accent:#99bdff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1050px;margin:auto;padding:28px clamp(16px,4vw,48px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,34px);line-height:1.3;margin:20px 0 8px}h2{font-size:21px;margin:28px 0 10px}h3{font-size:18px}
+header,footer,small{font-size:14px;color:var(--soft)}header{border-bottom:1px solid var(--line);padding-bottom:14px}
+nav,.grid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+nav{grid-template-columns:repeat(2,minmax(0,1fr))}article{display:flex;flex-direction:column;gap:8px;padding:18px 20px;background:var(--panel);border:1px solid var(--line);break-inside:avoid}
+article p{flex:1;color:var(--soft)}a{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--accent);min-height:46px;padding:8px 0;gap:8px;font-weight:650}
+a:after{content:'→';font-size:18px}a:hover{text-decoration:underline}a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+nav a{border:1px solid var(--accent);padding:10px 16px}article a{border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:14px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}article{padding:14px 18px}}
+@media(max-width:480px){nav{grid-template-columns:1fr}}
+@media print{body{color:black;background:white}main{padding:0}article{background:white}h2{break-after:avoid}a,article p,header,footer,small{color:#222}}
+</style></head><body><main>
+<header>Autograde　/　기관 전산 담당자　/　내부 검토용</header>
+<h1>마감 직전 제출과 수업 자료 복원</h1>
+<p>로컬 서버와 합성 학생으로 시험한 예시입니다. 아래 파일은 인터넷 연결 없이 열립니다. 보고서를 본 뒤 브라우저의 뒤로가기로 돌아오세요.</p>
+<nav aria-label="점검 주제"><a href="#load">마감 직전 채점</a><a href="#restore">복원 연습</a></nav>
+<section id="load"><h2>마감 직전 40명이 함께 제출하면</h2>
+<p>Python은 마감 후, C는 채점 직후 공개했습니다. 학생 결과와 교수자 점수가 40건 모두 일치했습니다.</p>
+<div class="grid">
+<article><small>01　기준 측정</small><h3>어디에서 기다렸나요?</h3><p>접수부터 결과 수신까지 가장 오래 걸린 시간은 Python 15.845초, C 12.374초였습니다.</p><a href="field-load/mixed-asgi.html">구간별 대기 시간</a></article>
+<article><small>02　목표 충족 예시</small><h3>60초 이내로 정하면</h3><p>별도 ASGI 시험에서 40명 모두 기준을 충족했습니다. 가장 늦은 응답까지 확인합니다.</p><a href="field-load/example-target-met-asgi.html">목표 충족 확인</a></article>
+<article><small>03　목표 초과 예시</small><h3>1초 이내로 정하면</h3><p>파일럿 서버에서 40명이 기준을 초과했습니다. 점수 확인이 끝난 뒤에도 시간 초과를 기록합니다.</p><a href="field-load/example-target-exceeded-pilot.html">목표 초과 확인</a></article>
+</div>
+<p><small>세 시험은 별도 실행입니다. 1초와 60초는 판정 기능을 확인한 예시입니다. 수업 시작 전 기관 기준과 학교망에서의 실제 응답을 확인하세요.</small></p>
+</section>
+<section id="restore"><h2>백업으로 되돌리기 전에</h2>
+<p>최신 사본은 서버가 중지된 시점에 확보한 원본입니다. 누락이나 변경이 발견되면 해당 원본을 보존하세요.</p>
+<div class="grid">
+<article><small>01　제출 이력</small><h3>백업 후 재제출</h3><p>접수증 1건, 채점 1건, 공개 2건이 백업에 없습니다. 단계별로 따로 확인합니다.</p><a href="recovery-drill/missing.html">오래된 사본</a><a href="recovery-drill/public.html">결과 공개만 변경</a></article>
+<article><small>02　실습 보고서</small><h3>양식과 버전 대조</h3><p>학생이 보고서를 다시 저장하고 교수자가 양식을 비활성화했습니다. 두 시점의 대조 결과를 확인합니다.</p><a href="recovery-drill/report-stale.html">변경 전 백업</a><a href="recovery-drill/report-current.html">최신 백업</a></article>
+<article><small>03　점검 조건</small><h3>비교가 불가능한 경우</h3><p>사본이 없거나 백업 대장의 지문과 다르면 누락 건수를 알 수 없습니다. 운영 재개를 보류합니다.</p><a href="recovery-drill/partial.html">최신 사본 없음</a><a href="recovery-drill/digest.html">파일 지문 불일치</a></article>
+</div>
+<nav aria-label="운영 화면 캡처"><a href="recovery-drill/rehearse-1366.png">관리자 화면 · 데스크톱</a><a href="recovery-drill/rehearse-375.png">관리자 화면 · 모바일</a></nav>
+</section>
+<footer>2026년 12월 27일 · 개발 소스 시험 · macOS arm64<br>실제 학교망, 기관 계정, 수업용 PC와 독립 복원 장비에서의 검수는 별도입니다. 이 자료에는 설치 파일, 계정, 백업 원본이 들어 있지 않습니다.</footer>
+</main></body></html>

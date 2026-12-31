@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "current_portal"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 9
+}

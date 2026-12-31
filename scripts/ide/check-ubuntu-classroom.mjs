@@ -139,7 +139,7 @@ export async function checkClassroomEndpoints({ portal, api, defaults }, { servi
   async function probe(kind, address) {
     if (defaults !== undefined && serviceOrigin(defaults?.[settings[kind]]) !== address) {
       return networkFailure('settings_mismatch', '설치한 IDE의 기본 주소와 점검 주소가 일치하지 않습니다.',
-        '입력한 주소와 배포본 autograde/runtime-settings.json의 ' + settings[kind] + ' 값을 대조하세요.');
+        '입력한 주소와 기관 서버 설정 또는 배포본의 ' + settings[kind] + ' 값을 대조하세요.');
     }
     try {
       // Both listeners can answer /readyz. Require the IDE-specific contract too.
@@ -262,9 +262,9 @@ export async function checkCompiler(kind, {
 // This file also ships standalone with the Ubuntu installer. The Windows and
 // WSL2 probes import the same reviewed digests, independent of the local build.
 export function practiceDigests(version) {
-  // 0.5.36 changes the editor import flow, not these reviewed Python assets.
-  // The standalone 0.5.35 VSIX was never reviewed as an IDE package.
-  if (version === '0.5.34' || version === '0.5.36') return {
+  // These builds use the four reviewed Python files from 0.5.38.
+  // 0.5.39 was VSIX-only. Never infer support from a version range.
+  if (['0.5.34', '0.5.36', '0.5.38', '0.5.40', '0.5.41', '0.5.42'].includes(version)) return {
     runner: 'c0d2488b166175723dd614ad26052e50660a1c5c9fb25b88a1e62b7200540153',
     examples: '0c84280fdb7de1cd64daedfdfdec53070524b023417aecf26bd390aec1d3762a',
   };
@@ -369,6 +369,43 @@ export async function checkBundledPython(packageDir) {
   }
 }
 
+// Ubuntu 0.5.40 supports an optional root-owned institution profile. Verify
+// the self-contained parser before use and import the exact bytes checked.
+// Never resolve a module or its dependencies through a student directory.
+const linuxEndpointsDigest = '80a186552ea3b9a38d88f8862011d04c0fed07ddf8477177ec41d719e936c03b';
+export async function installedLinuxSettings(packageDir, io) {
+  let defaults;
+  let root;
+  try { root = await fs.realpath(packageDir); }
+  catch { throw new Error('설치된 IDE 폴더를 확인하세요.'); }
+  try {
+    defaults = JSON.parse(await readPackageFile(root, 'autograde/runtime-settings.json'));
+  } catch {
+    // Older diagnostics allow explicit URLs without a defaults file.
+  }
+  try {
+    let manifest;
+    try { manifest = JSON.parse(await readPackageFile(root, 'linux-package.json')); }
+    catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+    if (!['0.5.40', '0.5.41', '0.5.42'].includes(manifest?.extensionVersion)) {
+      // A missing or downgraded manifest must not bypass a managed profile.
+      try { await fs.lstat(path.join(root, 'autograde/linux-endpoints.mjs')); }
+      catch (error) { if (error.code === 'ENOENT') return defaults; throw error; }
+      throw new Error('Unexpected launcher version');
+    }
+    if (manifest.platform !== 'linux' || !defaults || typeof defaults !== 'object' || Array.isArray(defaults)) {
+      throw new Error('Invalid launcher settings');
+    }
+    const bytes = await readPackageFile(root, 'autograde/linux-endpoints.mjs', linuxEndpointsDigest);
+    const { applyLinuxEndpoints } = await import('data:text/javascript;base64,' + bytes.toString('base64'));
+    return applyLinuxEndpoints(defaults, io);
+  } catch {
+    throw new Error('기관 서버 설정 또는 설치본을 확인하세요. /etc/autograde/institution-discovery.json과 IDE 점검 도구의 버전을 확인하세요.');
+  }
+}
+
 async function main(args) {
   const [packageDir, ...options] = args;
   const overrides = new Map();
@@ -387,12 +424,7 @@ async function main(args) {
   if (!packageDir || packageDir.startsWith('--')) throw new Error('설치된 IDE 폴더를 지정하세요.');
   const practice = overrides.get('--practice') ?? 'native';
   if (!['native', 'python', 'all'].includes(practice)) throw new Error('--practice는 native, python, all 중 하나를 지정하세요.');
-  let defaults;
-  try {
-    defaults = JSON.parse(await readPackageFile(await fs.realpath(packageDir), 'autograde/runtime-settings.json'));
-  } catch {
-    // Explicit addresses and local checks still work with a missing settings file.
-  }
+  const defaults = await installedLinuxSettings(packageDir);
   const strict = overrides.has('--verify-settings');
   const temporary = !strict && Object.entries(settings).some(([kind, key]) => {
     const override = serviceOrigin(overrides.get('--' + kind + '-url'));

@@ -1,0 +1,16 @@
+{
+  "archive_sha256": "dbc3c664d693c87f0a4fe5b2e1d6f8e3f18b3b006823ec99a05117298e6945d6",
+  "current_opened": true,
+  "desktop_ui": false,
+  "edition": "standard",
+  "numbered_titles": 2,
+  "passed": true,
+  "prior_requires_new_code": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "server_sha256": "d9011905898d57ff093d5645fc61d382763c824dd16ccbac3d39785fd82cb1c2",
+  "source_commit": "ac34029ae9c2ef9cd8c85df8144e26a9a24e0ecf",
+  "synthetic": true,
+  "wheel_entries": 297,
+  "wheel_sha256": "ae958379ebfe594d87ae6194d82b80459ba960e81b1d1357ea1856a6675a530f"
+}

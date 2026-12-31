@@ -1,0 +1,48 @@
+{
+  "cli_sha256": "e64bf027738153d67a7b249f14e49c469f4434727a17b1064cf49899cd21fbd1",
+  "expectations_met": true,
+  "full_cli_both_architectures": false,
+  "host_cpu": "arm64",
+  "host_mounts": false,
+  "live_installation": false,
+  "network": false,
+  "physical_server": false,
+  "production_approved": false,
+  "targets": {
+    "amd64": {
+      "cli_help": true,
+      "cpu": "x86_64",
+      "image": "sha256:9116b511fe5eb74b0ac2a06c8c7086a48dc4833218a013345e3b0a2557e761b0",
+      "missing_stdlib": [],
+      "nonroot": true,
+      "os": "24.04",
+      "prerequisite_warning": false,
+      "python": "3.12.3",
+      "refused": [
+        "missing_root",
+        "linked_root",
+        "unsupported_manifest",
+        "linked_manifest"
+      ],
+      "removed": true
+    },
+    "arm64": {
+      "cli_help": false,
+      "cpu": "aarch64",
+      "image": "sha256:23c7c2497bb24960154a7009f22d28253250bde90c8d54f31e1b7eb79b88ca41",
+      "missing_stdlib": [
+        "json",
+        "zipfile",
+        "tarfile",
+        "html.parser",
+        "http.client"
+      ],
+      "nonroot": true,
+      "os": "24.04",
+      "prerequisite_warning": true,
+      "python": "3.12.3",
+      "refused": [],
+      "removed": true
+    }
+  }
+}

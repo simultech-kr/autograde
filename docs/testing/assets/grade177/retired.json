@@ -1,0 +1,41 @@
+{
+  "apps": [
+    {
+      "archive": "Autograde-Python-Mac-Preview.zip",
+      "bytes": 414774887,
+      "copy": "Autograde-Python-Bicycle-Mac-1.1",
+      "files": 7819,
+      "sha256": "16e8e6582c55edf7864862e29e9901ee56266ed091c91ac13ca1b393b890bd79",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Mac-Preview.zip",
+      "bytes": 414822979,
+      "copy": "Autograde-Python-Bicycle-Mac-1.2",
+      "files": 7820,
+      "sha256": "eb94f79bdf3de293c8b57f08af91f513a650e376343f61991ea202d1b243a7d3",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Mac-Preview.zip",
+      "bytes": 414834281,
+      "copy": "Autograde-Python-Bicycle-Mac-1.3",
+      "files": 7820,
+      "sha256": "2f6f2b89d5a1829ae676cbe378301480caf62d2085753cf94f05e54251950689",
+      "status": "removed"
+    },
+    {
+      "archive": "Autograde-Python-Mac-Preview.zip",
+      "bytes": 414845408,
+      "copy": "Autograde-Python-Bicycle-Mac-1.4",
+      "files": 7820,
+      "sha256": "c1b815b80c1486a2acb19d25ef064871b0a913cb43d184a4d6dfcfa950bc8846",
+      "status": "removed"
+    }
+  ],
+  "available_KiB_after": 394228000,
+  "available_KiB_before": 392497368,
+  "production_approved": false,
+  "remaining_eligible": 0,
+  "retained_files_rechecked": 12
+}

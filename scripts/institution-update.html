@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'">
+<title>Python 수업 서버 갱신과 복귀 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:light dark;--bg:#fff;--ink:#162e40;--text:#425968;--accent:#006852;--border:#cbdbdf;--wash:#edf7f5;--code:#f3f6f8;--focus:#1363d5}
+@media screen and (prefers-color-scheme:dark){html{--bg:#0f1c25;--ink:#f4f9fa;--text:#bdd1df;--accent:#86e3ca;--border:#3d5563;--wash:#16312e;--code:#1d303e;--focus:#9fcfff}}
+body{max-width:930px;margin:auto;padding:0 clamp(18px,5vw,48px) 32px;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere}
+header,footer,nav,section{border-bottom:1px solid var(--border);padding:22px 0}
+header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header b{font-size:19px;letter-spacing:-.035em}
+header span,footer,p,li{color:var(--text)}
+footer,header span{font-size:14px}
+h1,h2,h3,p{margin:0}
+h1{margin:30px 0 12px;font-size:clamp(28px,4vw,38px);line-height:1.3;letter-spacing:-.055em}
+h2{font-size:21px;letter-spacing:-.035em;line-height:1.35;margin-bottom:6px}
+h3{font-size:16px;margin-top:15px}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+a{color:var(--accent);font-weight:650;text-underline-offset:4px}
+nav a{display:block;text-decoration:none;padding:14px 18px;background:var(--wash);border-radius:8px}
+nav span{display:block;font-size:14px;font-weight:400;color:var(--text);margin-top:3px}
+nav a:hover b{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+small{font-size:13px;color:var(--accent);margin-right:12px}
+code{font:500 .94em ui-monospace,monospace}
+pre{padding:14px 16px;background:var(--code);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;line-height:1.55;border-radius:6px}
+summary{font-weight:650;color:var(--accent);cursor:pointer;padding:13px 0}
+ul{margin:0;padding-left:20px}
+li+li{margin-top:8px}
+@media(max-width:590px){nav{grid-template-columns:1fr;gap:9px}section{padding:18px 0}pre{font-size:14px}}
+@media print{nav,section{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<header><b>Autograde</b><span>기관 전산 담당자용　·　Python R10.49.3-u1</span></header>
+<main>
+<h1>갱신 후에도 수업을 이어갈 수 있을까요?</h1>
+<p>기존 프로그램을 복구했을 때 그 사이에 접수한 학생 답안과 채점 결과가 남는지 시험합니다. 아래 기록은 제작 장비에서 측정했습니다. 학교 장비에서는 별도로 시험하세요.</p>
+<nav aria-label="기존 시험 결과">
+<a href="standard/report.html"><b>표준판 시험 기록 →</b><span>개인 계정으로 로그인하는 수업</span></a>
+<a href="google/report.html"><b>Google 선택판 시험 기록 →</b><span>Google 의존성 포함 · 실계정 인증 제외</span></a>
+</nav>
+<section>
+<h2><small>01</small>시험 장비와 파일 준비</h2>
+<p>운영 서비스와 분리한 Ubuntu 24.04 x86-64 또는 Apple Silicon Mac의 일반 계정을 사용하세요. 이 묶음은 구판과 신판을 포함합니다. 교수자 시연용 또는 학생 배포용 파일은 포함하지 않습니다.</p>
+<details><summary>필수 프로그램과 장비 조건 확인</summary>
+<ul>
+<li>Python 3.12와 venv, Git, Node.js 24.15 이상인 24.x 또는 26.x 정식 버전, npm, Nginx, OpenSSL과 로컬 Docker를 준비합니다. 저장소 또는 준비된 패키지 캐시가 필요합니다.</li>
+<li>기존 기관 평가판의 CPU별 GRADER.md에 따라 승인된 Python 3.12 채점 이미지를 등록합니다. 이미지 소프트웨어는 이 묶음에 포함되지 않습니다.</li>
+<li>18080~18082번 포트를 비운 시험 장비를 사용합니다. 기존 수업의 데이터베이스와 인증 파일은 복사하지 마세요.</li>
+<li>별도로 받은 ZIP 검증값을 먼저 대조합니다. 압축을 풀고 여기에서 Ubuntu는 <code>sha256sum -c SHA256SUMS</code>, macOS는 <code>shasum -a 256 -c SHA256SUMS</code>로 확인합니다.</li>
+</ul></details>
+</section>
+<section>
+<h2><small>02</small>모의 수업으로 갱신과 복귀 시험</h2>
+<p>기존 설치와 같은 판을 고르세요. 터미널에서 <code>standard</code> 또는 <code>google</code> 폴더를 열고 아래 명령을 차례로 실행합니다. 첫 명령에서 두 설치본이 일치해야 합니다.</p>
+<pre><code>python3.12 -ISB Web-Class.pyz --verify-only --update
+python3.12 -ISB Web-Class.pyz --run --update</code></pre>
+<p>두 번째 명령은 임시 서버에 새 수업을 만들고 R10.49.2에서 갱신한 뒤 복귀합니다. 기존 설치에는 변경을 가하지 않습니다. 결과 파일은 매번 새 폴더에 생깁니다.</p>
+</section>
+<section>
+<h2><small>03</small>새 결과 확인</h2>
+<p>터미널에 표시된 <code>Autograde-Update-…/update.html</code>을 여세요. <b>갱신·복귀 시험 통과</b>와 복귀 후 제출 코드 4건, 최신 60점과 최고 100점을 확인합니다. 확인이 필요하면 같은 폴더의 <code>update.json</code>에서 중단된 단계를 찾으세요.</p>
+<h3>기존 시험 서버에 적용할 때</h3>
+<p>점검을 통과하면 <code>standard</code> 또는 <code>google</code> 폴더에서 <code>Web-Class.pyz</code> 옆에 있는 <code>Autograde-Institution-Python.tar.gz</code>를 새 위치에 풉니다. <b>START-HERE.md → 기존 평가판 갱신과 복귀</b>에서 계획과 백업 절차를 따르세요. <code>previous</code>는 비교용 구판입니다. Git으로 실행하는 서버에는 이 절차를 적용하지 마세요.</p>
+</section>
+</main>
+<footer>합성 수업 전용 · 학교 네트워크, 실제 Google 계정과 실습실 좌석은 별도로 검증해야 합니다.</footer>
+</body></html>

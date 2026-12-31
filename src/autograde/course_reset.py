@@ -75,8 +75,8 @@ def _preflight(connection, course):
     version = connection.execute("SELECT MAX(version) FROM platform_schema_migrations").fetchone()[0]
     # v24 adds course material review drafts (retained with distributions).
     # v25 and v26 add retained assignment and course practice settings.
-    if version not in range(10, 28):
-        raise ValueError("reset supports schema versions 10 through 27 only; do not modify the database manually")
+    if version not in range(10, 30):
+        raise ValueError("reset supports schema versions 10 through 29 only; do not modify the database manually")
     if version >= 11:
         if not connection.execute("SELECT 1 FROM admin_courses WHERE course_key=?", (course,)).fetchone():
             raise ValueError("course must already be registered")
@@ -129,7 +129,18 @@ def _preflight(connection, course):
     if version >= 23:
         classroom = (("ide_extension_client_status", "client_session_id IN (SELECT client_session_id FROM classroom_clients WHERE course_key=?)"),) + classroom
     retries = (("bundle_grading_retries", f"submission_id IN ({SUBMISSIONS})"),) if version >= 27 else ()
-    definitions = classroom + diagnostics + documents + retries + TARGETS + ((('admin_roster_previews', 'course_key = ?'),) if version >= 11 else ())
+    # A private note (including a withdrawal marker or an acknowledgement)
+    # belongs to its submission. Delete it before the referenced receipt.
+    guidance = (("submission_guidance", "course_key = ?"),) if version >= 28 else ()
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='instructor_guidance_groups'").fetchone():
+        guidance = (("instructor_guidance_groups", "course_key = ?"),) + guidance
+    drafts = ()
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='python_practice_drafts'").fetchone():
+        drafts = (("python_practice_drafts", "course_key = ?"),)
+    # A later enrollment may reuse the same global student ID. Reset individual
+    # extensions with this course's students, preserving the class-wide deadline.
+    deadlines = (("bundle_student_deadline_changes", f"assignment_id IN ({ASSIGNMENTS})"),) if version >= 29 else ()
+    definitions = classroom + diagnostics + documents + retries + guidance + drafts + deadlines + TARGETS + ((('admin_roster_previews', 'course_key = ?'),) if version >= 11 else ())
     targets = {table: {row[0] for row in connection.execute(
         f"SELECT rowid FROM {_quote(table)} WHERE {where}", (course,)
     )} for table, where in definitions}

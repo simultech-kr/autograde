@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "tests/unit/test_progress_update.py",
+    "tests/unit/test_progress_check.py",
+    "tests/test_progress_preservation.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 74922695,
+  "tests": 95
+}

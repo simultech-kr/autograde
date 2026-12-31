@@ -1,0 +1,10 @@
+{
+  "kits": 11,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.59",
+  "sha256": "4bf86577551f6eccb1683bbc65c796c6947076e8cf6641e248b609ed76e3418a",
+  "signed": false,
+  "start": "Autograde-Start-R10.49.59.html",
+  "targets": 32
+}

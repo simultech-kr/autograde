@@ -1,0 +1,230 @@
+{
+  "archive_sha256": "ed7474103015fe5553f1baff4b873ef4a903e53c8b063110a3353aaa7c2b1d66",
+  "bytes": 685909401,
+  "distinct_seat_runs": true,
+  "edition": "standard",
+  "external_provider": false,
+  "fixtures": {
+    "A": {
+      "checked_at": "2026-01-01T00:00:00Z",
+      "checks": {
+        "api": "ok",
+        "api_route": "ok",
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "next": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "web": "ok"
+      },
+      "ok": true,
+      "os": "macos",
+      "production_approved": false,
+      "room": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "run": "11111111111111111111111111111111",
+      "schema": "autograde.seat-result.v1",
+      "seat": "A"
+    },
+    "B": {
+      "checked_at": "2026-01-01T00:00:00Z",
+      "checks": {
+        "api": "ok",
+        "api_route": "ok",
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "next": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "web": "ok"
+      },
+      "ok": true,
+      "os": "macos",
+      "production_approved": false,
+      "room": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "run": "22222222222222222222222222222222",
+      "schema": "autograde.seat-result.v1",
+      "seat": "B"
+    },
+    "operations": {
+      "installation": {
+        "fingerprint": "5086fdcfd69b1efb",
+        "state": "matched"
+      },
+      "readiness": {
+        "checked_at": "2026-01-01T00:00:00Z",
+        "checking": false,
+        "checks": [
+          {
+            "actions": [],
+            "checked_at": "2026-01-01T00:00:00Z",
+            "details": [],
+            "id": "next",
+            "reasons": [],
+            "state": "ok",
+            "summary": "",
+            "title": "next"
+          },
+          {
+            "actions": [],
+            "checked_at": "2026-01-01T00:00:00Z",
+            "details": [],
+            "id": "external",
+            "reasons": [],
+            "state": "ok",
+            "summary": "",
+            "title": "external"
+          },
+          {
+            "actions": [],
+            "checked_at": "2026-01-01T00:00:00Z",
+            "details": [],
+            "id": "portal",
+            "reasons": [],
+            "state": "ok",
+            "summary": "",
+            "title": "portal"
+          },
+          {
+            "actions": [],
+            "checked_at": "2026-01-01T00:00:00Z",
+            "details": [],
+            "id": "workers",
+            "reasons": [],
+            "state": "ok",
+            "summary": "",
+            "title": "workers"
+          },
+          {
+            "actions": [],
+            "checked_at": "2026-01-01T00:00:00Z",
+            "details": [],
+            "id": "backup",
+            "reasons": [],
+            "state": "ok",
+            "summary": "",
+            "title": "backup"
+          },
+          {
+            "actions": [],
+            "checked_at": "2026-01-01T00:00:00Z",
+            "details": [],
+            "id": "validation",
+            "reasons": [
+              "python_passed"
+            ],
+            "state": "ok",
+            "summary": "",
+            "title": "validation"
+          },
+          {
+            "actions": [],
+            "checked_at": "2026-01-01T00:00:00Z",
+            "details": [],
+            "id": "exports",
+            "reasons": [],
+            "state": "ok",
+            "summary": "",
+            "title": "exports"
+          }
+        ],
+        "fresh_for_seconds": 300,
+        "python_available": true,
+        "retry_after_seconds": 0,
+        "schema": "autograde-classroom-readiness-v1",
+        "stale": false,
+        "state": "ready"
+      },
+      "schema": "autograde-operations-v1"
+    },
+    "report": {
+      "checked_at": "2026-01-01T00:00:00Z",
+      "edition": "standard",
+      "https": [],
+      "installation": "verified",
+      "internal": [],
+      "notices": 5,
+      "ok": true,
+      "optional": 32,
+      "packages": "verified",
+      "portal": "ok",
+      "present": 79,
+      "production_approved": false,
+      "release": "81c570880dc0",
+      "room": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "rounds": {
+        "after": {
+          "health": "ok",
+          "instructor": "ok",
+          "student": "ok"
+        },
+        "before": {
+          "health": "ok",
+          "instructor": "ok",
+          "student": "ok"
+        },
+        "https": {
+          "health": "ok",
+          "instructor": "ok",
+          "student": "ok"
+        }
+      },
+      "routes": "passed",
+      "schema": "autograde.inspection.v1",
+      "scope": "live",
+      "target": "macos-arm64",
+      "ticket": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tools": 1
+    },
+    "tls": {
+      "checked_at": "2026-01-01T00:00:00Z",
+      "checks": {
+        "api": "tls",
+        "api_route": "tls",
+        "instructor_login": "tls",
+        "instructor_portal": "tls",
+        "next": "tls",
+        "student_bootstrap": "tls",
+        "student_portal": "tls",
+        "web": "tls"
+      },
+      "ok": false,
+      "os": "macos",
+      "production_approved": false,
+      "room": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "run": "33333333333333333333333333333333",
+      "schema": "autograde.seat-result.v1",
+      "seat": "B"
+    }
+  },
+  "fixtures_normalized": true,
+  "installed_bom_sha256": "6c4f71fa847fe11896b09897f9e7587f44d92fbd4ac3030f24fd6c142bc35470",
+  "lab_sha256": "ad1dc8429ff53a4abc21ac06e8ae1533dd44f70c857de411a5178baacc024acb",
+  "latest": 60,
+  "local_docker": true,
+  "local_https": true,
+  "mfa": true,
+  "passed": true,
+  "peer_isolated": true,
+  "physical_seats": false,
+  "previous_best": 100,
+  "privileged_diagnostics_denied": true,
+  "production_approved": false,
+  "python_validation": [
+    100,
+    0
+  ],
+  "readiness_passed": 7,
+  "release": "81c570880dc0",
+  "report_versions": 3,
+  "retained_empty_directories": 4,
+  "scratch_removed": false,
+  "seat_folders_removed": true,
+  "seat_sha256": "5e6b8d15e8832b30674b167d5692fd7cfa790d96776177e38181084fb9fa622e",
+  "stopped": true,
+  "synthetic": true,
+  "target": "macos-arm64",
+  "tls_failure_and_recovery": true,
+  "trial_sha256": "7092c3e9332a637b9f242488dc938b56f4cc9345155327e5facf678c6ff91594",
+  "verified_backups": 2,
+  "wrong_digest_refused": true
+}

@@ -1,0 +1,478 @@
+{
+  "release": "R10.49.38",
+  "synthetic": true,
+  "commercial_release_approved": false,
+  "environment": {
+    "system": "Darwin",
+    "architecture": "arm64",
+    "python": "3.12.7"
+  },
+  "artifacts": [
+    {
+      "file": "Autograde-Python-Update-R10.49.38.zip",
+      "bytes": 20267390,
+      "sha256": "85edacc1b717345a8c3714cf3be082cf6b1c81b4429f7add2a729f35c66a854c"
+    },
+    {
+      "file": "Autograde-Python-Update-R10.49.38.html",
+      "bytes": 18758,
+      "sha256": "1950c439aba8dcce0e7a0e4645f1eba8ff3ffb3d08af0ee1733cea1a13e6ea50"
+    }
+  ],
+  "reproduced_previous_zip": {
+    "Autograde-Python-Update-R10.49.36.zip": "7df10316f299b90c5d85e0950a82e0f43fa33a5ed927af7d6e6e7e01a1fe3411",
+    "Autograde-Python-Update-R10.49.37.zip": "c8ba05fd745dbc5755fc2599083a07a94e8fbb807908052e1ab700af86eb1025"
+  },
+  "zip_content_sha256": {
+    "README.md": "c2ab8bda24ded4acfd0fe5fdf3997509cdfe79e668000b68662173e74cf3bfb6",
+    "maintain.py": "60f181ed7387c84902d36d338af096aa5f790f28e523e457da2c633aaacf0415",
+    "proxy/config/nginx-autograde-next.locations.conf.example": "f5571cd9b457499dd9bdd3d73187a194f84739f49a2c20d7e639c20ae6b6975a",
+    "proxy/config/nginx-autograde-portal.conf.example": "0b2036d95e8108be417e206f122a88ce38204f481ff80b477d66ede756ed140c",
+    "proxy/deployment_config.py": "801a0b58fb92c2d85f08e2d42a59c4d3d180d07e0dc45ef8e89237b10e0c15ab",
+    "proxy-review.py": "97d46a5aa8c1b1be243acfddfdc03d67e97f793a2584491ff3eb9a54a95ba931",
+    "scripts/deploy/upgrade_compatibility.py": "f4b1298ec568fc084ca83e695bd240cfa6ead55a241f522762d9200b46e13938",
+    "scripts/deploy/upgrade_release.py": "7e51cad898c63ac3c8f7c29c8a3f7e317eed9f701f188e2921a4f4f70750bee0",
+    "scripts/deploy/upgrade_tree.py": "fbfade14b6e9f3f66e7f693a5c6312cb2984bfe18c6f7f871d96d00e1294eec0",
+    "scripts/deploy/upgrade_web.py": "834a9c32442c43ac0b0b2e2a9c2e78b2fd4f4e908f12b4e8057d83031476c666",
+    "server/google.tar.gz": "738e9b4c1be1a10bdfa66395988d34dc5278823c114b8bd96dd87b9e7bc2ea36",
+    "server/standard.tar.gz": "7a59266df7b382fcc8ab3f2aaa212283d19287d41134e0ea68e1e4f7061f2980"
+  },
+  "offline_operator": {
+    "chrome": "159.0.8154.113",
+    "layouts": 32,
+    "external_requests": 0,
+    "late_success_ignored": [
+      "reset",
+      "replace"
+    ],
+    "file_errors": [
+      "size",
+      "hash",
+      "crypto unavailable",
+      "crypto error"
+    ]
+  },
+  "screen_sha256": {
+    "operator-375.png": "a9574b4915d8a3c4981730f49c4efab679984c15d5b37d8af5e5ecdeaa4a52b4",
+    "operator-1366.png": "dd53d7df1601bb9c47b57442b7cfc059490cdffc0cd602f82f83d064a64e4836"
+  },
+  "unpacked_from_guide": {
+    "google": {
+      "outer_checksums": 12,
+      "inner_checksums": 436,
+      "repeat_extraction_refused": true
+    },
+    "standard": {
+      "outer_checksums": 12,
+      "inner_checksums": 435,
+      "repeat_extraction_refused": true
+    }
+  },
+  "pytest_passed": {
+    "guidance": 502,
+    "upgrade": 395,
+    "restore": 199,
+    "publication_and_gradebook": 332
+  },
+  "pytest_total": 1428,
+  "plan_only": {
+    "cases": [
+      {
+        "backup_required": false,
+        "destination": 38,
+        "edition": "standard",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": null,
+        "rejected": 0,
+        "source": 38,
+        "source_manifest": "902cbf09c69fa14dfcb2d5812c17ae262d949cfde928e3fef55993a2aec1efb7",
+        "sqlite_read_sidecars": [],
+        "status": "up-to-date",
+        "target_manifest": "902cbf09c69fa14dfcb2d5812c17ae262d949cfde928e3fef55993a2aec1efb7",
+        "transition": null
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "standard",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 32,
+        "source_manifest": "16c9f8004db87d98095a7b2092bdcb6949fd0a74c7560c4d03967ae4688f931a",
+        "sqlite_read_sidecars": [],
+        "status": "upgrade-available",
+        "target_manifest": "902cbf09c69fa14dfcb2d5812c17ae262d949cfde928e3fef55993a2aec1efb7",
+        "transition": "publication-r10.49.32-r10.49.38"
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "standard",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 33,
+        "source_manifest": "c6fee1359c9c8127fc7e138c31452a83d5282bef68219901e88848d93fe8e936",
+        "sqlite_read_sidecars": [],
+        "status": "upgrade-available",
+        "target_manifest": "902cbf09c69fa14dfcb2d5812c17ae262d949cfde928e3fef55993a2aec1efb7",
+        "transition": "publication-r10.49.33-r10.49.38"
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "standard",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 34,
+        "source_manifest": "589bacd8b8f5743d13f42c0118e0c1ecccd9c2e77eb4ee14857891797339db0c",
+        "sqlite_read_sidecars": [],
+        "status": "upgrade-available",
+        "target_manifest": "902cbf09c69fa14dfcb2d5812c17ae262d949cfde928e3fef55993a2aec1efb7",
+        "transition": "publication-r10.49.34-r10.49.38"
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "standard",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 35,
+        "source_manifest": "c838556d9ac0565bdd00c66ba3eb23e1921602f4b2028db316204fa212dcadbe",
+        "sqlite_read_sidecars": [],
+        "status": "upgrade-available",
+        "target_manifest": "902cbf09c69fa14dfcb2d5812c17ae262d949cfde928e3fef55993a2aec1efb7",
+        "transition": "publication-r10.49.35-r10.49.38"
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "standard",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 36,
+        "source_manifest": "feefef852aa1f0f0cd3cef4642dd41f9b2546af9d9accfbd023f2a3d9e7729b0",
+        "sqlite_read_sidecars": [],
+        "status": "upgrade-available",
+        "target_manifest": "902cbf09c69fa14dfcb2d5812c17ae262d949cfde928e3fef55993a2aec1efb7",
+        "transition": "publication-r10.49.36-r10.49.38"
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "standard",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 37,
+        "source_manifest": "4f6ffd0e07f02d168214b98f0663e07198a47850979242cdf967cd83ba224d75",
+        "sqlite_read_sidecars": [],
+        "status": "upgrade-available",
+        "target_manifest": "902cbf09c69fa14dfcb2d5812c17ae262d949cfde928e3fef55993a2aec1efb7",
+        "transition": "publication-r10.49.37-r10.49.38"
+      },
+      {
+        "backup_required": false,
+        "destination": 38,
+        "edition": "google",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": null,
+        "rejected": 0,
+        "source": 38,
+        "source_manifest": "ccd6083c0dff008a2fe2892e9307bf2b5aa63d9da587357b57bbea2329474f7a",
+        "sqlite_read_sidecars": [
+          "state.sqlite3-shm",
+          "state.sqlite3-wal"
+        ],
+        "status": "up-to-date",
+        "target_manifest": "ccd6083c0dff008a2fe2892e9307bf2b5aa63d9da587357b57bbea2329474f7a",
+        "transition": null
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "google",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 32,
+        "source_manifest": "4302e5a2c1c408f584eb61428ffe008cdb0917262c671e5d37a984f046cafc92",
+        "sqlite_read_sidecars": [
+          "state.sqlite3-shm",
+          "state.sqlite3-wal"
+        ],
+        "status": "upgrade-available",
+        "target_manifest": "ccd6083c0dff008a2fe2892e9307bf2b5aa63d9da587357b57bbea2329474f7a",
+        "transition": "publication-r10.49.32-r10.49.38"
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "google",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 33,
+        "source_manifest": "d6b4b93e0529baa30ca6fa966b815007ef135a530943229c5e7647965151eec8",
+        "sqlite_read_sidecars": [
+          "state.sqlite3-shm",
+          "state.sqlite3-wal"
+        ],
+        "status": "upgrade-available",
+        "target_manifest": "ccd6083c0dff008a2fe2892e9307bf2b5aa63d9da587357b57bbea2329474f7a",
+        "transition": "publication-r10.49.33-r10.49.38"
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "google",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 34,
+        "source_manifest": "e39242048316efa1b64dc8abfd0252f576975a88f47a7e1ac844de81fa466279",
+        "sqlite_read_sidecars": [
+          "state.sqlite3-shm",
+          "state.sqlite3-wal"
+        ],
+        "status": "upgrade-available",
+        "target_manifest": "ccd6083c0dff008a2fe2892e9307bf2b5aa63d9da587357b57bbea2329474f7a",
+        "transition": "publication-r10.49.34-r10.49.38"
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "google",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 35,
+        "source_manifest": "ced3b51defb7a1aaef4748ac6f7ad2089a51284c0eb038e9992b30ac5f07f9b9",
+        "sqlite_read_sidecars": [
+          "state.sqlite3-shm",
+          "state.sqlite3-wal"
+        ],
+        "status": "upgrade-available",
+        "target_manifest": "ccd6083c0dff008a2fe2892e9307bf2b5aa63d9da587357b57bbea2329474f7a",
+        "transition": "publication-r10.49.35-r10.49.38"
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "google",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 36,
+        "source_manifest": "7f3e19cabb8df53a33f0cb96fa69209ca0b8da7d63dd424759bad85babd07ddd",
+        "sqlite_read_sidecars": [
+          "state.sqlite3-shm",
+          "state.sqlite3-wal"
+        ],
+        "status": "upgrade-available",
+        "target_manifest": "ccd6083c0dff008a2fe2892e9307bf2b5aa63d9da587357b57bbea2329474f7a",
+        "transition": "publication-r10.49.36-r10.49.38"
+      },
+      {
+        "backup_required": true,
+        "destination": 38,
+        "edition": "google",
+        "enrolled": 2,
+        "gradebook_preserved": true,
+        "proxy_policy": "manual-review-required",
+        "rejected": 13,
+        "source": 37,
+        "source_manifest": "ff68e10ca3154288514a58093bcdefad5400e23fa98dce27ca01956eb60c12a9",
+        "sqlite_read_sidecars": [
+          "state.sqlite3-shm",
+          "state.sqlite3-wal"
+        ],
+        "status": "upgrade-available",
+        "target_manifest": "ccd6083c0dff008a2fe2892e9307bf2b5aa63d9da587357b57bbea2329474f7a",
+        "transition": "publication-r10.49.37-r10.49.38"
+      }
+    ],
+    "rejected": 156,
+    "transition": 12,
+    "unchanged": 2,
+    "web_builds": 4
+  },
+  "local_https_nginx_web_only": [
+    {
+      "synthetic": true,
+      "initial_route": "fallback",
+      "candidate_route": "semester",
+      "publication": {
+        "private_draft": 303,
+        "preview": 303,
+        "published": 303,
+        "student": 401,
+        "unauthenticated": 401,
+        "wrong_origin": 403,
+        "invalid_csrf": 403
+      },
+      "previous": 36,
+      "edition": "standard",
+      "only_web_upstream": true,
+      "config_change": [
+        "gradebook-xlsx"
+      ],
+      "route": "web-default",
+      "previous_best": 6,
+      "settled_best": 9,
+      "stale": 409,
+      "unauthenticated": 401,
+      "student": 401,
+      "csv_route_preserved": true,
+      "tls_verified": true
+    },
+    {
+      "synthetic": true,
+      "initial_route": "fallback",
+      "candidate_route": "semester",
+      "publication": {
+        "private_draft": 303,
+        "preview": 303,
+        "published": 303,
+        "student": 401,
+        "unauthenticated": 401,
+        "wrong_origin": 403,
+        "invalid_csrf": 403
+      },
+      "previous": 36,
+      "edition": "google",
+      "only_web_upstream": true,
+      "config_change": [
+        "gradebook-xlsx"
+      ],
+      "route": "web-default",
+      "previous_best": 6,
+      "settled_best": 9,
+      "stale": 409,
+      "unauthenticated": 401,
+      "student": 401,
+      "csv_route_preserved": true,
+      "tls_verified": true
+    },
+    {
+      "synthetic": true,
+      "initial_route": "semester",
+      "candidate_route": "semester",
+      "publication": {
+        "private_draft": 303,
+        "preview": 303,
+        "published": 303,
+        "student": 401,
+        "unauthenticated": 401,
+        "wrong_origin": 403,
+        "invalid_csrf": 403
+      },
+      "previous": 37,
+      "edition": "standard",
+      "only_web_upstream": true,
+      "config_change": [],
+      "route": "web-default",
+      "previous_best": 6,
+      "settled_best": 9,
+      "stale": 409,
+      "unauthenticated": 401,
+      "student": 401,
+      "csv_route_preserved": true,
+      "tls_verified": true
+    },
+    {
+      "synthetic": true,
+      "initial_route": "semester",
+      "candidate_route": "semester",
+      "publication": {
+        "private_draft": 303,
+        "preview": 303,
+        "published": 303,
+        "student": 401,
+        "unauthenticated": 401,
+        "wrong_origin": 403,
+        "invalid_csrf": 403
+      },
+      "previous": 37,
+      "edition": "google",
+      "only_web_upstream": true,
+      "config_change": [],
+      "route": "web-default",
+      "previous_best": 6,
+      "settled_best": 9,
+      "stale": 409,
+      "unauthenticated": 401,
+      "student": 401,
+      "csv_route_preserved": true,
+      "tls_verified": true
+    }
+  ],
+  "local_institution_upgrade": [
+    {
+      "edition": "standard",
+      "source": 32,
+      "target": 38,
+      "prior_archive_sha256": "40285f928d02b6c24572b6e6d729290734903171d36cf5c8759a3e4a9326a2ab",
+      "seconds": 173.6,
+      "passed": true
+    },
+    {
+      "edition": "google",
+      "source": 32,
+      "target": 38,
+      "prior_archive_sha256": "563e7ab99547f68d9a57d9320a06da6ade25074a849f60af1298ac585d29d5da",
+      "seconds": 173.18,
+      "passed": true
+    },
+    {
+      "edition": "standard",
+      "source": 37,
+      "target": 38,
+      "prior_archive_sha256": "90d2eaee62b5d16bfa2c718f9be7925098ce629c8b743e6ef0668ab7f16e5052",
+      "seconds": 149.94,
+      "passed": true
+    },
+    {
+      "edition": "google",
+      "source": 37,
+      "target": 38,
+      "prior_archive_sha256": "4467c4bfaa496bfadb0a7807e5fc04bc0751131f573bafc4a9f983c06e51475d",
+      "seconds": 164.57,
+      "passed": true
+    }
+  ],
+  "verified_in_each_upgrade": [
+    "real packaged source and Next.js",
+    "MFA and isolated grading, 60 to 100",
+    "restore rehearsal before and after transition",
+    "process exit between renames and missing CSS recovery",
+    "unchanged database during switch and repeat no-op",
+    "original grades, private notes, code drafts, feedback",
+    "stale gradebook 409, fresh preview, version 2",
+    "restore and verify three students, four original submissions and acknowledgements"
+  ],
+  "limits": [
+    "single Apple Silicon host",
+    "no real Google or Classroom calls",
+    "no live campus, external DNS, or production configuration",
+    "no full .33 through .36 service startup in this run",
+    "separate signing, licensing and institutional acceptance pending"
+  ]
+}

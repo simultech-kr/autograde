@@ -1,0 +1,80 @@
+{
+  "account_layouts": 30,
+  "account_menu_stable": true,
+  "check_sha256": "63c8c09e6dddc229b2ed892ed4ad96bf9445f68a5060822270847b7b429ee50a",
+  "clean_stops": 2,
+  "commands": {
+    "check": "ready",
+    "install-grader": "ready",
+    "verify-only": "verified"
+  },
+  "compact_sha256": "e9bb72bf8d36952eb233001919bbaae40da8e90b9b1824a0613642ad9ad858ae",
+  "edition": "google",
+  "elapsed_seconds": 155.4,
+  "external_google_account_tested": false,
+  "faculty_admin_history_status": 403,
+  "grader_installed": false,
+  "grader_reused": true,
+  "grader_sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+  "kit_sha256": "9fffb4e3d227512699d342de72924d82d7a8fccc80ffe9b9311a48216a3e0b03",
+  "loopback": true,
+  "menu_layouts": 36,
+  "mfa_login": true,
+  "ok": true,
+  "operations_sha256": "4bde747b039f3e07ecffb6dff6d97f05cbac0c3f620d00eda6af6b2895d83db7",
+  "page_sha256": "6121be5b49bd78ba857fbaedcce9fb0608c94ad3807830ee74e4401792605439",
+  "physical_seats": false,
+  "previous_best": 100,
+  "previous_ide_session_revoked": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.55",
+  "restored": true,
+  "runner_image_locked": true,
+  "runner_image_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "same_path_fresh_install": true,
+  "score_history": [
+    60,
+    100,
+    60
+  ],
+  "seat_checks": [
+    {
+      "checks": {
+        "ide_api": "ok",
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "public_api": "ok",
+        "public_next": "ok",
+        "public_web": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "phase": "first_start",
+      "receipt_sha256": "a7569334222e8cef5085901e67c425e54bd469fc32a17ee198ef92372ae31567"
+    },
+    {
+      "checks": {
+        "ide_api": "ok",
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "public_api": "ok",
+        "public_next": "ok",
+        "public_web": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "phase": "after_restore",
+      "receipt_sha256": "4e37bbbb3ea5c049dd0d3fa6d89148f98bc619a447b218a80f646965a13c5a5e"
+    }
+  ],
+  "seat_tool_sha256": "2bf7d3c89de9a17206fe8bf5b6f9975193eef7f11f08c4bd6092d1ecf8b344f7",
+  "setup_sha256": "ab899fece1ee4b9e9a95eaeed14692ca9cbb2befa6699ed398999bad4158466f",
+  "synthetic": true,
+  "target": "macos-arm64",
+  "trial_sha256": "29c4aa9e8a39433302514a106d20e1bc0c8e8eab0c804486ed1ad3e5ae510e0b"
+}

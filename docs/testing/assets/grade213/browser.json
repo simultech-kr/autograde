@@ -1,0 +1,51 @@
+{
+  "browser_errors": 0,
+  "chrome": "159.0.8154.113",
+  "client_storage_empty": true,
+  "complete_flows": 6,
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "expired_diagnostics": 2,
+  "expired_sessions": 2,
+  "external_requests": 0,
+  "incomplete_blocked": 6,
+  "layouts": 504,
+  "offline": true,
+  "old_report_rejections": 6,
+  "passed": true,
+  "physical_seats": false,
+  "prior_ticket_rejected": 6,
+  "production_approved": false,
+  "release": "3d1ca87cd4ba",
+  "screenshots": {
+    "lesson": "1e30939a1ad6cd11de43c051c25f5f6609e0616607f730a5b4a71068299fb1b6",
+    "seats": "03032beb467f45f50dd60f5d2fc4c36bcf3efe09304f7368ecacfa833fb0243d"
+  },
+  "synthetic": true,
+  "targets": [
+    "ubuntu-amd64",
+    "ubuntu-arm64",
+    "macos-arm64"
+  ],
+  "temporary_removed": true,
+  "tested_widths": [
+    320,
+    390,
+    680,
+    681,
+    1024,
+    1366
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "unfinished_step_warnings": 6,
+  "worksheet_merged": 6,
+  "worksheet_rejections": 90,
+  "worksheet_resume_simulated_minutes": 46,
+  "worksheet_resumed": 6,
+  "zip_sha256": "077bdcec6a38a16b5b3c46bc3f901dd9bbd0e1c351b09c85919741663a1f29c8"
+}

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-@STYLE@'; script-src 'sha256-@SCRIPT@'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'">
+<title>SWC의 Rust 패키지 · Autograde 기관 검토</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#15243b;--sub:#50617a;--line:#c8d4e1;--soft:#f2f6fc;--accent:#164fa8;--hint:#6b4207;--sand:#fff4d9}
+@media(prefers-color-scheme:dark){:root{--paper:#101821;--ink:#f0f6ff;--sub:#bfd0e6;--line:#425873;--soft:#1b2b3e;--accent:#a8c8ff;--hint:#ffdc9a;--sand:#49371b}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{max-width:1152px;margin:auto;padding:0 24px 26px;font:16px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;background:var(--paper);color:var(--ink)}
+header,nav,.tools,.pager,.files{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+header,.tools{justify-content:space-between}
+header{padding:10px 0;border-bottom:1px solid var(--line)}
+header b{font-size:1.2rem;letter-spacing:-.05em}
+a{color:var(--accent);font-weight:650;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;gap:.45em}
+a:hover{text-decoration-thickness:2px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.65rem,4vw,2.3rem);letter-spacing:-.04em;margin:25px 0 5px}
+h2{font-size:1.1rem}
+p,small,.platform,.license{color:var(--sub)}
+label,button,.badge{font-weight:650}
+button,input,select{appearance:auto;background:var(--paper);color:var(--ink);padding:9px 13px;border-radius:7px;border:1px solid var(--line);min-height:46px;font-family:inherit;font-size:1rem}
+button,summary{cursor:pointer}
+button:hover:not(:disabled),summary:hover{background:var(--soft)}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.filter,.status{display:grid;gap:12px}
+.filter{grid-template-columns:1fr minmax(225px,30%) auto;align-items:end;margin:22px 0 12px}
+input,select{display:block;width:100%;margin-top:5px}
+.status{grid-template-columns:repeat(4,1fr)}
+.status button{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.status b{font-variant-numeric:tabular-nums;font-size:1.4rem}
+[aria-pressed=true]{background:var(--soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.tools{margin:16px 0 8px;scroll-margin-top:12px}
+.tools p{font-size:.9rem}
+.pager{justify-content:center;margin-top:16px}
+.pager button{min-width:84px}
+.pager span{font-variant-numeric:tabular-nums}
+summary,.keys{display:grid;grid-template-columns:12px minmax(0,1.5fr) minmax(0,1fr) minmax(0,175px) minmax(0,124px);align-items:center;gap:14px;padding:13px 12px}
+.keys{background:var(--soft);font-size:.9rem;color:var(--sub);font-weight:660}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;transform:rotate(-45deg);border-right:2px solid var(--accent);border-bottom:2px solid var(--accent)}
+details[open] summary::before{transform:rotate(45deg)}
+summary small{display:inline-block;font-size:.9rem;margin-left:.25em}
+details,footer{border-bottom:1px solid var(--line)}
+details[open] summary{background:var(--soft)}
+.body{margin:12px 10px 18px 38px}
+.license,.platform,.body{font-size:.92rem}
+.badge{border-radius:5px;justify-self:start;background:var(--soft);color:var(--accent);font-size:.83rem;padding:4px 8px}
+[data-status=reference] .badge{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+[data-status=missing] .badge{background:var(--sand);color:var(--hint)}
+.files a{overflow-wrap:anywhere;display:inline-block;padding:9px 0}
+code{font-size:.85rem;word-break:break-all}
+.fingerprint{margin-top:6px}
+#empty{padding:30px 0;text-align:center}
+footer{font-size:.9rem;margin-top:14px;padding:12px 0;border-bottom:0;border-top:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:900px){
+.status{grid-template-columns:1fr 1fr}
+.keys{display:none}
+#entries{border-top:1px solid var(--line)}
+summary{grid-template-columns:12px minmax(0,1fr) auto;gap:6px 9px}
+.license{grid-column:2}
+.platform{grid-column:2;font-size:.85rem}
+.badge{grid-area:1/3}
+}
+@media(max-width:650px){
+body{padding:0 15px 24px}
+header{align-items:start;gap:0}
+h1{margin-top:16px}
+.filter{grid-template-columns:1fr auto;gap:8px}
+.filter label:first-child{grid-column:1/-1}
+.status{gap:8px}
+.status button{display:grid;text-align:left;gap:1px;font-size:.93rem;padding:8px 10px}
+summary{padding:13px 5px}
+summary span:first-child,.license{grid-column:2/-1}
+.badge{grid-area:3/3;font-size:.8rem}
+.body{margin-left:26px}
+.pager{gap:9px}
+}
+@media(forced-colors:active){[aria-pressed=true]{outline:3px solid Highlight}}
+</style>
+</head>
+<body>
+<header><b>Autograde</b><nav aria-label="검토 자료"><a href="evidence.html">← 추가 검토 자료</a><a href="START.html">검토 홈</a></nav></header>
+<main>
+<h1>SWC의 Rust 패키지</h1>
+<p>Mac·Ubuntu용 컴파일러 파일에 남은 패키지 경로를 Cargo.lock과 대조했습니다. 같은 이름과 버전은 한 번만 셉니다.</p>
+<noscript><p>검색과 필터를 사용하려면 JavaScript를 켜세요. 아래 목록에서 모든 원문을 열 수 있습니다.</p></noscript>
+<div id="controls" hidden>
+<div class="filter">
+<label>패키지 검색<input type="search" id="query" placeholder="이름, 버전, 라이선스 또는 파일명" autocomplete="off"></label>
+<label>설치 환경<select id="platform"><option value="all">전체 환경</option><option value="macos-arm64">Mac arm64</option><option value="ubuntu-amd64">Ubuntu x86-64</option></select></label>
+<button type="button" id="reset">초기화</button>
+</div>
+<div class="status" role="group" aria-label="고지 자료 출처">
+<button type="button" data-filter="all" aria-pressed="true">전체 <b></b></button>
+<button type="button" data-filter="notice" aria-pressed="false">패키지 원문 <b></b></button>
+<button type="button" data-filter="reference" aria-pressed="false">저장소 참고 <b></b></button>
+<button type="button" data-filter="missing" aria-pressed="false">원문 미확인 <b></b></button>
+</div></div>
+<div class="tools" id="results" tabindex="-1"><h2 id="count" role="status" aria-live="polite">패키지 목록</h2><p>항목을 열면 고지 파일과 검증값을 볼 수 있습니다.</p></div>
+<div class="keys" aria-hidden="true"><span></span><span>패키지 · 버전</span><span>라이선스 표기</span><span>설치 환경</span><span>자료 출처</span></div>
+<div id="entries">@ROWS@</div>
+<p id="empty" hidden>일치하는 패키지가 없습니다. 검색어나 출처 필터를 바꿔 보세요.</p>
+<div id="pager" class="pager" hidden><button id="previous" type="button">이전</button><span id="position"></span><button id="next" type="button">다음</button></div>
+</main>
+<footer><p><strong>확인 범위</strong> · 패키지 원문은 배포 파일 내부에서 수집한 자료입니다. 저장소 참고 문서는 원본 명세를 대조한 저장소에서 별도로 가져왔습니다. 실제 사용 범위와 재배포 조건은 따로 검토하세요.</p></footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const buttons=[...document.querySelectorAll('[data-filter]')];
+const entries=[...el('entries').children].map(row=>({
+  row,terms:row.textContent.toLowerCase(),targets:row.dataset.targets.split(' '),status:row.dataset.status
+}));
+const size=25;
+let active='all',page=0;
+function draw(){
+  const query=el('query').value.toLowerCase().trim().split(/\s+/),platform=el('platform').value;
+  const found=entries.filter(item=>(platform==='all'||item.targets.includes(platform))&&query.every(word=>item.terms.includes(word)));
+  const matches=found.filter(item=>active==='all'||item.status===active);
+  const count=matches.length,first=page*size,visible=new Set(matches.slice(first,first+size));
+  for(const item of entries){
+    item.row.hidden=!visible.has(item);
+    if(item.row.hidden)item.row.open=false;
+  }
+  for(const button of buttons){
+    const key=button.dataset.filter;
+    button.setAttribute('aria-pressed',String(active===key));
+    button.querySelector('b').textContent=key==='all'?found.length:found.filter(item=>item.status===key).length;
+  }
+  el('count').textContent=count>size?count+'개 중 '+(first+1)+'–'+Math.min(count,first+size)+'번째':count+'개 패키지';
+  el('empty').hidden=count!==0;
+  el('pager').hidden=count<=size;
+  el('previous').disabled=page===0;
+  el('next').disabled=first+size>=count;
+  el('position').textContent=(page+1)+' / '+Math.ceil(count/size)+'쪽';
+}
+function filter(){page=0;draw()}
+function move(step){page+=step;draw();el('results').focus({preventScroll:true});el('results').scrollIntoView()}
+for(const button of buttons)button.addEventListener('click',()=>{active=button.dataset.filter;filter()});
+el('query').addEventListener('input',filter);
+el('platform').addEventListener('change',filter);
+el('reset').addEventListener('click',()=>{active='all';el('query').value='';el('platform').value='all';filter();el('query').focus()});
+el('previous').addEventListener('click',()=>move(-1));
+el('next').addEventListener('click',()=>move(1));
+el('controls').hidden=false;
+draw();
+</script>
+</body>
+</html>

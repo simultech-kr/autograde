@@ -1,0 +1,19 @@
+{
+  "chrome": "159.0.8154.113",
+  "widths": [
+    1280,
+    768,
+    375,
+    320
+  ],
+  "operator_zip": true,
+  "offline": true,
+  "direct": "4cfffdc3fdf32290f7d10abfc0a58bffa07a35dd9143ddab2086b4a9c76e50d7",
+  "embedded": "7ea6079f39b023df265a779cbc14eb2ef7afb1f548df8db2afce410fb0a80110",
+  "synthetic": true,
+  "samples_excluded": true,
+  "revoked_after_change": true,
+  "late_blocked": true,
+  "official_approval": false,
+  "external_requests": 0
+}

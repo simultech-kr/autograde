@@ -1,0 +1,21 @@
+{
+  "release": "R10.49.44",
+  "files": [
+    {
+      "file": "Autograde-Python-Setup-R10.49.44.zip",
+      "bytes": 20951125,
+      "sha256": "6980f82c12539871d1139d290cd7daabacc087a57a9190a58306317e55d8a7dc"
+    },
+    {
+      "file": "Autograde-Ubuntu-Field-R10.49.44.zip",
+      "bytes": 575991444,
+      "sha256": "29a48c8896144e63144aef2b849523b59fa9b47114fd9f3dc17a542c623cf397"
+    },
+    {
+      "file": "Autograde-Python-Faculty-R10.49.44.html",
+      "bytes": 547341,
+      "sha256": "427dff6af7f61f80300ab611a323c41e3b952f2e685f9ec39de186ed98926909"
+    }
+  ],
+  "production_approved": false
+}

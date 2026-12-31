@@ -1,0 +1,53 @@
+{
+  "after_restore": [
+    {
+      "previous_best": 60.0,
+      "score": 100.0
+    },
+    {
+      "previous_best": 100.0,
+      "score": 60.0
+    }
+  ],
+  "archive_revival_refused": true,
+  "archive_sha256": "b66ec3bbadb76b01979091e70db5c977abd24616f6d6733512af3396a44e8567",
+  "assignments": 1,
+  "before_restore": [
+    {
+      "previous_best": null,
+      "score": 60.0
+    },
+    {
+      "previous_best": 60.0,
+      "score": 100.0
+    },
+    {
+      "previous_best": null,
+      "score": 60.0
+    }
+  ],
+  "classroom_files": {
+    "google": "d1dce6e8ba760660701fa13b0cd9256ac122c1a388fc145b17096adb176b670b",
+    "standard": "be06af744bfc4541e830c3e8845278c43a8ae3371411c543d78a5d0fb8f79252"
+  },
+  "emulated": true,
+  "fixture_sha256": "f585ba44a053d19ca21987cdde8619b681ad38a741569b54e9d1eeadd044aaf3",
+  "google_identity_tested": false,
+  "grader_sha256": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+  "grading": "linux/amd64",
+  "host": "darwin-arm64",
+  "http_loopback": true,
+  "installed_ubuntu_tested": false,
+  "manifest_sha256": "4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+  "materials": 1,
+  "native_x86_tested": false,
+  "old_session_rejected": true,
+  "production_approved": false,
+  "release": "R10.49.56",
+  "restored_mfa": true,
+  "submissions_at_backup": 3,
+  "synthetic": true,
+  "temporary_tag_removed": true,
+  "trial_count": 1,
+  "wheel_sha256": "14144e97d4b49017ab8feaa3fba1da2e4c97fd7e85b1979d04da023531e19e70"
+}

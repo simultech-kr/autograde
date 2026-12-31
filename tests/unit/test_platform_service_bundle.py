@@ -470,9 +470,12 @@ def test_assignment_claim_session_is_restricted_to_its_accepted_bundle_assignmen
         primary_submission_id, at=NOW + timedelta(minutes=2)
     )
 
-    assert service.get_submission(claim_token, primary_submission_id)["submission"][
-        "state"
-    ] == "published"
+    assert service.get_submission(claim_token, primary_submission_id)["submission"]["state"] == "graded"
+    with pytest.raises(PlatformAPIError) as too_early:
+        service.get_result(claim_token, primary_submission_id)
+    assert (too_early.value.status, too_early.value.code) == (404, "result_not_available")
+    service._now = lambda: NOW + timedelta(minutes=2)
+    assert service.get_submission(claim_token, primary_submission_id)["submission"]["state"] == "published"
     assert service.get_result(claim_token, primary_submission_id)["result"][
         "score"
     ] == 9

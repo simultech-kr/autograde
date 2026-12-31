@@ -1,0 +1,113 @@
+{
+  "current": "R10.49.54",
+  "license_review_complete": false,
+  "prior_field_size": 576009670,
+  "prior_station_size": 1775646,
+  "production_approved": false,
+  "profiles": [
+    {
+      "cpu": "amd64",
+      "edition": "standard",
+      "file": "Autograde-Practice-R10.49.54-standard-ubuntu-amd64.pyz",
+      "prior_bytes": 694074945,
+      "reduction_percent": 74.92,
+      "saved_bytes": 520020149,
+      "sha256": "62df139d1634b40832d674043080bc8b849b5fc5de15dfe02ad55267ae450bc9",
+      "size": 174054796
+    },
+    {
+      "cpu": "amd64",
+      "edition": "google",
+      "file": "Autograde-Practice-R10.49.54-google-ubuntu-amd64.pyz",
+      "prior_bytes": 695139938,
+      "reduction_percent": 74.81,
+      "saved_bytes": 520020161,
+      "sha256": "f4a6aaf8d72c8eba5c6dd4e3c9d6118afe8a54b5030bc29b2ba537e6eb88242a",
+      "size": 175119777
+    },
+    {
+      "cpu": "arm64",
+      "edition": "standard",
+      "file": "Autograde-Practice-R10.49.54-standard-ubuntu-arm64.pyz",
+      "prior_bytes": 691790960,
+      "reduction_percent": 75.22,
+      "saved_bytes": 520382447,
+      "sha256": "2cc073af0b2558873fe1c486acf23e44a005834ee3800fc1db8419bb3a2b1744",
+      "size": 171408513
+    },
+    {
+      "cpu": "arm64",
+      "edition": "google",
+      "file": "Autograde-Practice-R10.49.54-google-ubuntu-arm64.pyz",
+      "prior_bytes": 692855684,
+      "reduction_percent": 75.11,
+      "saved_bytes": 520382459,
+      "sha256": "b4156dbf44c1927ebb26ab974a6ad91b3b06090256d172ad2c7f4ed3a1d8e7de",
+      "size": 172473225
+    }
+  ],
+  "qa_only_wheels": [
+    {
+      "declared": "BSD-2-Clause",
+      "name": "Pygments",
+      "notices": {
+        "pygments-2.21.0.dist-info/licenses/AUTHORS": "71a83872ad82f57be692cf827e048e2cd51d45169cfa1ea3f28706d97a872c0f",
+        "pygments-2.21.0.dist-info/licenses/LICENSE": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17"
+      },
+      "path": "wheels/pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "size": 1250147,
+      "version": "2.21.0"
+    },
+    {
+      "declared": "MIT",
+      "name": "pytest",
+      "notices": {
+        "pytest-8.4.2.dist-info/licenses/AUTHORS": "c2017d6288262cf9c39aecc8e51df3422a9f2bbca1e4b55d28491022070c7577",
+        "pytest-8.4.2.dist-info/licenses/LICENSE": "ca836a5f9ecca3b2f350230faa20a48fb8b145653b5568d784862df864706b9b"
+      },
+      "path": "wheels/pytest-8.4.2-py3-none-any.whl",
+      "sha256": "872f880de3fc3a5bdc88a11b39c9710c3497a547cfa9320bc3c5e62fbf272e79",
+      "size": 365750,
+      "version": "8.4.2"
+    },
+    {
+      "declared": "Apache-2.0 OR BSD-2-Clause",
+      "name": "packaging",
+      "notices": {
+        "packaging-26.3.dist-info/licenses/LICENSE": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+        "packaging-26.3.dist-info/licenses/LICENSE.APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+        "packaging-26.3.dist-info/licenses/LICENSE.BSD": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"
+      },
+      "path": "wheels/packaging-26.3-py3-none-any.whl",
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "size": 129956,
+      "version": "26.3"
+    },
+    {
+      "declared": "MIT",
+      "name": "pluggy",
+      "notices": {
+        "pluggy-1.6.0.dist-info/licenses/LICENSE": "d6b65e6c213a5d0b577911d34d6e5949b9f59d76c238c5071a2f3fc16cfb2606"
+      },
+      "path": "wheels/pluggy-1.6.0-py3-none-any.whl",
+      "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+      "size": 20538,
+      "version": "1.6.0"
+    },
+    {
+      "declared": "MIT",
+      "name": "iniconfig",
+      "notices": {
+        "iniconfig-2.3.0.dist-info/licenses/LICENSE": "3409fa91f7ace557894632676656e32264fe5ef7581535725dc9a23774551bd4"
+      },
+      "path": "wheels/iniconfig-2.3.0-py3-none-any.whl",
+      "sha256": "f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12",
+      "size": 7484,
+      "version": "2.3.0"
+    }
+  ],
+  "redistribution_approved": false,
+  "shared_wheels": 22,
+  "unique_wheels": 27
+}

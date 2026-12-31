@@ -2,17 +2,22 @@ import { isScreenShareSupported, ScreenShareView } from "./screenShareView";
 import { lstat, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import * as path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 import * as vscode from "vscode";
 
-import { submissionLabel, submissionTime } from "./learningJourney";
+import { interruptionGuidance, submissionLabel, submissionTime } from "./learningJourney";
 import { historyReceipt } from "./submissionHistory";
+import { pickSubmissionVersions, versionLabel, withHistoryToken } from "./submissionHistoryPicker";
+import { findReceiptCandidate, matchesReceipt, matchingPendingReceipt, reviewableInterruption, sameBundle, type ReceiptAttempt } from "./receiptCheck";
 import {
   ApiError,
   AutogradeClient,
   clearLegacyPersistedTokens,
   HttpTransport,
   isRetryableApiError,
+  receiptMayExist,
+  SubmissionProtectionError,
   TokenManager,
 } from "./api";
 import { AssignmentClaimController } from "./assignmentClaim";
@@ -82,7 +87,7 @@ import { isPythonDownloadCopy, reviewPythonDownloads } from "./pythonSubmission"
 import { SubmissionResultMonitor, type ResultScope } from "./submissionResultMonitor";
 import { DownloadDiagnostic, DownloadFailure, stageLabels } from "./downloadDiagnostic";
 import { clearDownloadDiagnostic, rememberDownloadDiagnostic, showDownloadDiagnostic } from "./downloadDiagnosticPanel";
-import { LEARNING_HOME_COMMAND, shouldOpenLearningHome } from "./learningHome";
+import { checkReceiptLabel, LEARNING_HOME_COMMAND, shouldOpenLearningHome } from "./learningHome";
 import { LearningHomeView } from "./learningHomeView";
 import { createResultDiagnosticTarget, publishResultDiagnostics, rememberResultDiagnosticTarget, type ResultDiagnosticTarget } from "./resultDiagnostics";
 import { EXAM_MODE_COMMAND, type ExamScope } from "./examMode";
@@ -115,9 +120,12 @@ const FAILED_SUBMISSION_STATES = new Set(["rejected", "infra_failed", "assessmen
 interface ResultUi {
   readonly monitor: SubmissionResultMonitor;
   readonly tree: AssignmentsTreeProvider;
+  readonly output: vscode.OutputChannel;
   readonly diagnostics: vscode.DiagnosticCollection;
   readonly diagnosticTargets: Map<string, ResultDiagnosticTarget>;
   assignmentId?: string;
+  watchingLatest?: { assignmentId: string; receiptId: string };
+  refreshAccepted(): Promise<readonly Assignment[]>;
   onAuthenticationRequired(state: EphemeralStudentState): void;
 }
 
@@ -280,6 +288,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     checkpointStatus: learningCheckpointLabel(checkpointStatus),
     remoteLearningStatus,
     screenShareSupported,
+    screenShareUnavailable: screenShare?.unavailableReason,
     localPracticeAvailable: Boolean(localPracticeScope()),
     remoteNeedsClose: remoteLearning?.controller.needsClose,
     sharedSession: Boolean(sharedSession),
@@ -344,8 +353,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const extensionVersion = String(context.extension.packageJSON.version ?? "0.0.0");
   diagnosticExtensionVersion = extensionVersion;
 
-  const updateAuthenticationUI = async (knownState?: boolean): Promise<boolean> => {
-    const authenticated = knownState ?? await tokens.hasSession();
+  const updateAuthenticationUI = async (authenticated: boolean): Promise<void> => {
+    const generation = tokens.getSessionGeneration();
     if (!authenticated) { examAssignmentId = undefined; examMode.clear(); studentMaterials.clear(); contentSync.clear(); learningExport.clear(); }
     if (!authenticated) { resultMonitor.cancel(); clearResultPanel(); clearDownloadDiagnostic(); documentView.clear(); }
     if (!authenticated) clearWorkspaceSelection(true);
@@ -372,17 +381,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           )]
         : []),
     ]);
+    if (generation !== tokens.getSessionGeneration() || authenticationUiState !== authenticated) return;
     // A nonempty TreeView.message hides viewsWelcome, including its login buttons.
     treeView.message = authenticated && treeProvider.getAssignments().length > 0
       ? sharedSession
         ? "이번 공용 실습에 연결된 과제입니다. 다른 과제로 바꾸려면 필요한 코드를 내보내고 실습 종료 후 새 세션에서 연결하세요."
         : "현재 수령 코드로 연결된 과제입니다. 기존 과제 열기로 이어서 작업하세요. 다른 과제는 해당 과제의 새 수령 코드로 연결합니다."
       : undefined;
-    return authenticated;
   };
 
   const resultUi: ResultUi = {
-    monitor: resultMonitor, tree: treeProvider, diagnostics, diagnosticTargets,
+    monitor: resultMonitor, tree: treeProvider, diagnostics, diagnosticTargets, output,
+    refreshAccepted: () => refreshAssignments(false),
     onAuthenticationRequired: (expectedState) => {
       if (studentState !== expectedState || !expectedState.isActive()) return;
       void tokens.clear();
@@ -396,11 +406,23 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     },
   };
 
+  let listRevision = 0;
   const refreshAssignments = async (showSuccess = true): Promise<readonly Assignment[]> => {
+    const revision = ++listRevision;
     const activeStudentState = studentState;
-    const assignments = await client.getAssignments();
-    if (!activeStudentState.isActive()) {
-      return [];
+    const current = captureStudentSession(activeStudentState, client);
+    const unchanged = activeStudentState.receipts.snapshot();
+    const response = await client.getAssignments();
+    if (!current()) return [];
+    if (revision !== listRevision || !unchanged()) return treeProvider.getAssignments();
+    const assignments = activeStudentState.receipts.project(client.getBaseUrl(), response);
+    const watching = resultUi.watchingLatest;
+    if (watching && assignments.find(item => item.id === watching.assignmentId)?.latestSubmission?.id !== watching.receiptId) {
+      resultUi.watchingLatest = undefined;
+      resultMonitor.cancel();
+      clearResultPanel();
+      output.clear();
+      diagnostics.clear();
     }
     treeProvider.setAssignments(assignments);
     examMode.reconcile();
@@ -409,12 +431,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       "autograde.hasDownloadableAssignments",
       assignments.some(isAssignmentDownloadable),
     );
-    await mergeServerSubmissionIds(activeStudentState, client.transport.getBaseUrl(), assignments);
+    if (!current()) return [];
+    if (revision !== listRevision || !unchanged()) return treeProvider.getAssignments();
+    await mergeServerSubmissionIds(activeStudentState, client.transport.getBaseUrl(),
+      assignments.filter(item => !item.receiptCheck));
+    if (!current()) return [];
     await updateAuthenticationUI(true);
+    if (!current()) return [];
     if (showSuccess) {
       void vscode.window.showInformationMessage(`수락한 실습과제 ${assignments.length}개를 불러왔습니다.`);
     }
-    return assignments;
+    return revision === listRevision && unchanged() ? assignments : treeProvider.getAssignments();
   };
 
   const bindSharedStudent = async (): Promise<void> => {
@@ -430,8 +457,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       await sharedSession.markAuthenticated(studentKey, assertCurrent); assertCurrent();
     } catch (error) {
       // Preserve newer credentials if an unrelated authentication already replaced this request.
-      if (origin === transport.getBaseUrl() && generation === tokens.getSessionGeneration()) await tokens.clear();
-      await updateAuthenticationUI(false); throw error;
+      if (origin === transport.getBaseUrl() && generation === tokens.getSessionGeneration()) {
+        await tokens.clear();
+        if (generation + 1 === tokens.getSessionGeneration()) await updateAuthenticationUI(false);
+      }
+      throw error;
     }
   };
 
@@ -657,13 +687,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const scope = classroom.getCommandContext();
     return scope && assignmentWorkspaces.selected ? {...scope, workspaceKey: assignmentWorkspaces.selected.rootPath} : undefined;
   };
-  screenShare = new ScreenShareView(client, classroomContext, screenShareSupported);
+  screenShare = new ScreenShareView(client, classroomContext, screenShareSupported, () => learningHome.refresh());
   classroomCommands = new ClassroomCommands(client, classroomContext, async (command, signal) => {
     const approve = command.kind === "notice" ? "확인" : "수락";
     const title = CLASSROOM_COMMAND_LABELS[command.kind];
     const plain = (value: string) => value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\$\(/g, "＄(");
     const detail = [plain(command.message),
-      command.kind === "save_submit" ? "현재 연결 과제의 파일만 저장·제출합니다. 본인 작업물 확인창이 다시 표시됩니다." :
+      command.kind === "save_submit" ? "수락하면 최신 접수 내역을 확인합니다. 본인이 제출을 한 번 더 승인해야 파일을 보냅니다." :
         command.kind === "sync_materials" ? "받을 강의자료를 직접 선택합니다. 기존 과제 코드는 덮어쓰지 않습니다." :
         command.kind === "check_environment" ? "서버 연결·과제 폴더·OS만 확인합니다. 컴파일러 실행·설치·파일 내용 전송은 하지 않습니다." : "",
       "확인 여부·처리 결과를 교수자에게 전달합니다.",
@@ -723,7 +753,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         if (submitting) throw new ClassroomActionError("action_failed");
         submitting = true;
         try {
-          const receipt = await submitCurrentBundle(studentState, client, selected.rootPath, selected.assignment, resultUi, assignmentWorkspaces, guard);
+          // The folder was connected earlier. Its attached assignment may
+          // predate several student submissions, including one in another IDE.
+          const list = await refreshAssignments(false);
+          guard();
+          const accepted = list.find(item => item.id === selected.assignment.id);
+          if (!accepted || !isBundleAssignment(accepted) || !isAssignmentDownloadable(accepted)
+              || selected.rootPath !== assignmentWorkspaces.selected?.rootPath) {
+            throw new ClassroomActionError("scope_changed");
+          }
+          const receipt = await submitCurrentBundle(studentState, client, selected.rootPath, accepted, resultUi, assignmentWorkspaces, guard);
           guard();
           response = receipt ? {status: "completed", result_code: "submission_received", result: {submission_id: receipt.id}}
             : {status: "failed", result_code: "cancelled"};
@@ -732,6 +771,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }, () => {throw new ClassroomActionError("action_failed");});
     return response;
   }, message => {classroomCommandStatus = message; learningHome.refresh();});
+  classroomCommands.onScreenSharePolicy = (scope, policy) => screenShare?.setPolicy(scope, policy);
   classroomCommands.reconcile();
   managedExtensions = new ManagedExtensions(new ManagedExtensionsApi(client), () => classroom.getCommandContext(),
     new ManagedExtensionsInstaller(sharedSession, environment, assignmentOperations, context.extension));
@@ -988,7 +1028,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     ),
     vscode.commands.registerCommand(
       "autograde.viewLatestResult",
-      (item?: AssignmentTreeItem) => runAssignmentCommand(() => viewLatestResult(studentState, client, treeProvider, output, diagnostics, resultUi, item)),
+      (item?: AssignmentTreeItem) => runAssignmentCommand(() => viewLatestResult(studentState, client, resultUi, item?.assignment.id)),
     ),
     treeView.onDidChangeSelection(event => {
       const selected = event.selection[0];
@@ -1056,14 +1096,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     learningHome.show();
   }
   void updateAuthenticationUI(false);
+  const initialGeneration = tokens.getSessionGeneration();
   void tokens.hasSession().then((hasSession) => {
+    if (initialGeneration !== tokens.getSessionGeneration()) return;
     void updateAuthenticationUI(hasSession);
     if (hasSession) {
       return refreshAssignments(false);
     }
     return undefined;
   }).catch(() => {
-    treeProvider.clear();
+    if (initialGeneration === tokens.getSessionGeneration()) treeProvider.clear();
   });
   // Restore navigation only after a requested folder transition, never stored authentication.
   void runCommand(() => resumeClaimWorkspace(context.globalState, form => learningHome.show(form)));
@@ -1075,6 +1117,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 }
 
 export function deactivate(): void {}
+
+// Clearing student UI and changing credentials are separate operations. Check
+// both boundaries, including during the gap while a shared directory is bound.
+function captureStudentSession(state: EphemeralStudentState, client: AutogradeClient): () => boolean {
+  const origin = client.transport.getBaseUrl();
+  const generation = client.tokens.getSessionGeneration?.();
+  return () => state.isActive() && generation === client.tokens.getSessionGeneration?.()
+    && origin === client.transport.getBaseUrl();
+}
 
 async function submitCurrentCommit(
   studentState: EphemeralStudentState,
@@ -1093,27 +1144,26 @@ async function submitCurrentCommit(
   }
   ensureSupportedWorkspacePlatform("제출");
 
+  const current = captureStudentSession(studentState, client);
   const assignments = await refreshAssignments(false);
-  if (!studentState.isActive()) {
-    return;
-  }
+  if (!current()) return;
   const selectedAssignment = selectedItem?.assignment;
   if (selectedAssignment && isBundleAssignment(selectedAssignment)) {
-    const current = assignments.find((candidate) =>
+    const selected = assignments.find((candidate) =>
       candidate.id === selectedAssignment.id && isBundleAssignment(candidate)
     );
-    if (!current) {
+    if (!selected) {
       throw new Error("선택한 bundle 과제가 현재 학생에게 제공되지 않습니다. 과제 목록을 새로고침하세요.");
     }
-    const target = await selectBundleSubmissionTarget(client, assignments, workspaces, current.id, true);
-    if (target) {
-      await submitCurrentBundle(studentState, client, target.rootPath, current, resultUi, workspaces);
+    const target = await selectBundleSubmissionTarget(client, assignments, workspaces, selected.id, true);
+    if (target && current()) {
+      await submitCurrentBundle(studentState, client, target.rootPath, selected, resultUi, workspaces);
     }
     return;
   }
   if (!selectedAssignment) {
     const target = await selectBundleSubmissionTarget(client, assignments, workspaces);
-    if (target === null) return;
+    if (target === null || !current()) return;
     if (target) {
       await submitCurrentBundle(
         studentState,
@@ -1136,6 +1186,7 @@ async function submitCurrentCommit(
       throw new Error("이번 공용 실습에서 받은 Git 과제 폴더를 먼저 연결하세요. 다른 폴더의 저장소를 대신 제출하지 않습니다.");
     }
     await workspaces.sharedSession.assertWorkspacePath(selected.rootPath);
+    if (!current()) return;
     repositoryRoot = selected.rootPath;
   }
   let repository;
@@ -1158,6 +1209,7 @@ async function submitCurrentCommit(
     throw error;
   }
 
+  if (!current()) return;
   const matching = assignments.filter((assignment) =>
     assignment.repository && repositoryMatches(repository.remoteUrl, assignment.repository),
   );
@@ -1165,16 +1217,15 @@ async function submitCurrentCommit(
     throw new GitPreflightError("현재 원격 repository는 로그인한 학생에게 할당된 과제가 아닙니다.");
   }
 
-  let assignment = selectedItem?.assignment;
-  if (assignment && !matching.some((candidate) => candidate.id === assignment?.id)) {
+  // A menu item may outlive its account or repository. Treat it as an ID
+  // selection only and read the repository, ref and submission mode afresh.
+  const assignment = selectedAssignment
+    ? matching.find(candidate => candidate.id === selectedAssignment.id)
+    : matching.length === 1 ? matching[0] : await pickAssignment(matching);
+  if (selectedAssignment && !assignment) {
     throw new GitPreflightError("선택한 과제와 현재 workspace의 원격 repository가 다릅니다.");
   }
-  if (!assignment) {
-    assignment = matching.length === 1 ? matching[0] : await pickAssignment(matching);
-  }
-  if (!assignment) {
-    return;
-  }
+  if (!assignment || !current()) return;
   const assignedRepository = assignment.repository;
   if (!assignedRepository) {
     throw new Error("서비스 응답에 할당된 repository 정보가 없습니다.");
@@ -1203,6 +1254,7 @@ async function submitCurrentCommit(
     return;
   }
 
+  if (!current()) return;
   const confirm = await vscode.window.showInformationMessage(
     `${assignment.title}의 현재 commit을 제출하시겠습니까?`,
     {
@@ -1219,7 +1271,7 @@ async function submitCurrentCommit(
   if (confirm !== "제출") {
     return;
   }
-  if (!studentState.isActive()) {
+  if (!current()) {
     throw new Error("로그인 계정이 변경되었습니다. 현재 계정의 과제 목록에서 다시 제출하세요.");
   }
 
@@ -1231,6 +1283,7 @@ async function submitCurrentCommit(
     pullRequestNumber,
   };
   const attempt = await getOrCreateSubmissionAttempt(studentState, attemptRequest);
+  if (!current()) return;
   let submission: SubmissionSummary;
   workspaces.onActivity?.("submission_started", assignment.id);
   try {
@@ -1247,21 +1300,19 @@ async function submitCurrentCommit(
     }
     throw error;
   }
-  if (!studentState.isActive()) {
-    return;
-  }
+  if (!current()) return;
   workspaces.onActivity?.("submission_finished", assignment.id);
   await rememberSubmission(studentState, client.transport.getBaseUrl(), assignment.id, submission.id);
+  if (!current()) return;
   rememberResultDiagnosticTarget(resultUi.diagnosticTargets, submission.id,
     createResultDiagnosticTarget(workspaceFolder.uri, assignment.assignmentPath));
   await clearSubmissionAttempt(studentState, attemptRequest, attempt.idempotencyKey);
+  if (!current()) return;
 
   if (!SUCCESSFUL_SUBMISSION_STATES.has(submission.state.toLowerCase()) && !FAILED_SUBMISSION_STATES.has(submission.state.toLowerCase())) {
-    submission = await waitForSubmissionResolution(client, submission);
+    submission = await waitForSubmissionResolution(client, submission, current);
   }
-  if (!studentState.isActive()) {
-    return;
-  }
+  if (!current()) return;
 
   const normalizedState = submission.state.toLowerCase();
   if (FAILED_SUBMISSION_STATES.has(normalizedState)) {
@@ -1286,13 +1337,37 @@ async function submitCurrentBundle(
   assignment: Assignment,
   resultUi: ResultUi,
   workspaces: AssignmentWorkspaces,
-  assertRequestCurrent: () => void = () => {},
+  classroomGuard?: () => void,
 ): Promise<SubmissionSummary | undefined> {
+  const assertRequestCurrent = classroomGuard ?? (() => {});
   assertRequestCurrent();
+  const current = captureStudentSession(studentState, client);
+  const stillCurrent = (): boolean => {
+    assertRequestCurrent();
+    return current();
+  };
+  if (!current()) return;
   if (!isAssignmentDownloadable(assignment)) {
     throw new Error(`과제 bundle이 아직 다운로드 가능한 상태가 아닙니다 (${assignment.status ?? "not_ready"}).`);
   }
+  const origin = client.transport.getBaseUrl();
+  const receipts = studentState.receipts;
+  const previous = receipts.get(origin, assignment.id);
+  if (previous?.phase === "sending") throw new Error("전송 중입니다. 접수 응답을 기다려 주세요.");
+  // Check the original request before saving edits or preparing a second upload.
+  const review = previous && await viewLatestResult(studentState, client, resultUi, assignment.id, previous);
+  // An earlier attempt cannot acknowledge a newly accepted teacher request.
+  // Resolve it first, never re-post its key on the teacher's behalf.
+  if (previous && classroomGuard) {
+    classroomGuard();
+    if (current() && receipts.get(origin, assignment.id)) {
+      void vscode.window.showWarningMessage("앞선 답안의 접수 여부가 확인되지 않아 교수자 요청으로 다시 보내지 않았습니다. 학습 홈에서 ‘접수 여부 확인’을 누르세요.");
+    }
+    throw new ClassroomActionError("submission_unconfirmed");
+  }
+  if (previous && (!review || !stillCurrent() || receipts.get(origin, assignment.id) !== previous)) return;
   const marker = await readWorkspaceMarker(assignmentRoot);
+  if (!stillCurrent()) return;
   if (
     !marker ||
     marker.serviceBaseUrl !== client.transport.getBaseUrl() ||
@@ -1303,11 +1378,6 @@ async function submitCurrentBundle(
     );
   }
 
-  const origin = client.transport.getBaseUrl();
-  const stillCurrent = (): boolean => {
-    assertRequestCurrent();
-    return studentState.isActive() && client.transport.getBaseUrl() === origin;
-  };
   const submissionWorkspace = (vscode.workspace.workspaceFolders ?? []).filter(folder => {
     const relative = path.relative(folder.uri.fsPath, assignmentRoot);
     return relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative);
@@ -1322,7 +1392,7 @@ async function submitCurrentBundle(
     return await vscode.window.showInformationMessage("이 과제에 저장하지 않은 코드가 있습니다.",
       { modal: true, detail: `${files.join("\n")}\n\n이 파일들을 저장한 뒤 제출합니다. 다른 과제의 파일은 저장하지 않습니다.` }, save) === save;
   }, stillCurrent, submissionUri, python ? isPythonDownloadCopy : undefined)) return;
-  assertRequestCurrent();
+  if (!stillCurrent()) return;
 
   const bundle = await vscode.window.withProgress(
     {
@@ -1332,6 +1402,7 @@ async function submitCurrentBundle(
     () => python ? createSubmissionBundle(assignmentRoot, { excludePythonDownloads: true }) :
       createSubmissionBundle(assignmentRoot),
   );
+  if (!stillCurrent()) return;
   if (python && !await reviewPythonDownloads(bundle,
     (message, detail, review, proceed) => vscode.window.showWarningMessage(
       message, { modal: true, detail }, review, proceed,
@@ -1344,12 +1415,35 @@ async function submitCurrentBundle(
       const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(assignmentUri, "main.py"));
       if (stillCurrent()) await vscode.window.showTextDocument(document, { preview: false });
     }, stillCurrent)) return;
-  const submitAction = "본인 작업물 확인 후 제출";
+  if (!stillCurrent()) return;
+  const replay = previous && sameBundle(previous, bundle);
+  const duplicate = !previous ? matchingPendingReceipt(assignment, bundle, {includePublished: true}) : undefined;
+  const existing = previous ? undefined : duplicate ?? reviewableInterruption(assignment);
+  const reviewedId = assignment.latestSubmission?.id ?? null;
+  const inspect = "기존 접수 확인";
+  const submitAction = replay ? "같은 요청으로 다시 보내기" :
+    previous ? "변경한 답안 새로 제출" : duplicate ? "같은 답안 새로 제출" :
+    existing ? "현재 답안 새로 제출" : "본인 작업물 확인 후 제출";
   const confirm = await vscode.window.showInformationMessage(
-    `${assignment.title} 과제 폴더의 파일을 제출하시겠습니까?`,
+    duplicate ? `${assignment.title} 과제에 같은 답안이 이미 접수되었습니다.` :
+      existing ? `${assignment.title} 과제의 최근 제출은 채점이 중단되었습니다.` :
+      `${assignment.title} 과제 폴더의 파일을 제출하시겠습니까?`,
     {
       modal: true,
       detail: [
+        ...(existing ? [`${submissionLabel(existing.state, existing.gradingInterrupted)} · 접수번호 ${existing.id}`,
+          submissionTime(existing.receivedAt),
+          ...(!duplicate ? ["기존 답안과 현재 파일이 같은지 확인할 수 없습니다. 웹과 IDE는 같은 코드도 다르게 묶을 수 있습니다."] : []),
+          ...(existing.state === "infra_failed" && existing.gradingInterrupted ? [interruptionGuidance] : []),
+          "기존 접수를 확인하면 답안을 다시 보내지 않습니다. 새로 제출하면 별도 접수번호가 발급됩니다.", ""] : []),
+        ...(previous ? [review === "pending"
+          ? "직전 답안의 접수번호가 아직 없습니다. 서버에서 처리 중일 수 있습니다."
+          : "이 서버에서는 직전 전송을 바로 확인할 수 없습니다.",
+          "‘접수 여부 확인’을 누르면 답안을 보내지 않고 기록만 조회합니다.",
+          ...(reviewedId && previous.priorId !== reviewedId
+            ? [`다른 제출 기록이 있습니다. 최신 접수번호 ${reviewedId}와 제출 이력을 먼저 확인하세요.`] : []),
+          replay ? "같은 파일입니다. 이미 접수됐다면 원래 번호를 받습니다. 미접수라면 그 사이 다른 제출이 없을 때만 지금 시각으로 접수됩니다."
+            : "파일이 바뀌었습니다. 새로 제출하면 제출 횟수가 늘어날 수 있습니다.", ""] : []),
         `파일 ${bundle.fileCount.toLocaleString()}개 · ${formatBytes(bundle.sourceBytes)}`,
         ...(python ?
           ["교수자 웹에서 만든 Python 표준입출력 과제는 최상위 main.py만 채점합니다."] : []),
@@ -1362,56 +1456,150 @@ async function submitCurrentBundle(
         `파일 확인용 SHA-256 · ${bundle.sha256.slice(0, 16)}…`,
       ].join("\n"),
     },
-    submitAction,
+    ...(previous ? [checkReceiptLabel, submitAction] : existing ? [inspect, submitAction] : [submitAction]),
   );
+  if (previous && confirm === checkReceiptLabel) {
+    if (stillCurrent() && receipts.get(origin, assignment.id) === previous) {
+      await viewLatestResult(studentState, client, resultUi, assignment.id);
+    }
+    return;
+  }
+  if (existing && confirm === inspect) {
+    if (!stillCurrent()) return;
+    const active = resultUi.tree.getAssignments().find(item => item.id === assignment.id);
+    if (active?.latestSubmission?.id !== existing.id || active.latestSubmission.assignmentId !== assignment.id ||
+        active.receiptCheck || receipts.get(origin, assignment.id)) {
+      void vscode.window.showWarningMessage("최근 제출이 변경되었습니다. 학습 홈에서 이번 제출을 다시 확인하세요.");
+      return;
+    }
+    const scope = resultUi.monitor.begin();
+    clearResultPanel();
+    resultUi.output.clear(); resultUi.output.hide(); resultUi.diagnostics.clear();
+    watchSubmissionResult(resultUi, scope, studentState, client, active, active.latestSubmission, "기존 접수 확인 · 추가 제출 없음");
+    if (classroomGuard) throw new ClassroomActionError("submission_unconfirmed");
+    return;
+  }
   if (confirm !== submitAction) {
     return;
   }
-  assertRequestCurrent();
-  if (!studentState.isActive()) {
+  if (!stillCurrent()) {
     throw new Error("로그인 계정이 변경되었습니다. 현재 계정의 과제 목록에서 다시 제출하세요.");
   }
 
-  const attemptRequest: SubmissionAttemptRequest = {
-    serviceBaseUrl: client.transport.getBaseUrl(),
-    assignmentId: assignment.id,
-    bundleSha256: bundle.sha256,
+  const updateTree = () => resultUi.tree.setAssignments(receipts.project(origin, resultUi.tree.getAssignments()));
+  const before = resultUi.tree.getAssignments().find(item => item.id === assignment.id);
+  if (!before || !isBundleAssignment(before)) throw new Error("현재 수락한 과제 목록을 다시 확인하세요.");
+  const changed = () => {
+    void vscode.window.showWarningMessage("확인하는 동안 제출 기록이 바뀌어 추가 접수하지 않았습니다. 학습 홈에서 최신 제출을 확인한 뒤 필요할 때만 다시 제출하세요.");
+    if (classroomGuard) throw new ClassroomActionError("submission_unconfirmed");
   };
-  const attempt = await getOrCreateSubmissionAttempt(studentState, attemptRequest);
+  if ((before.latestSubmission?.id ?? null) !== reviewedId || !isAssignmentDownloadable(before) ||
+      before.starterSha256 !== assignment.starterSha256 || before.environmentPackage !== assignment.environmentPackage) {
+    changed();
+    return;
+  }
   const resultScope = resultUi.monitor.begin();
+  resultUi.watchingLatest = undefined;
   resultUi.assignmentId = assignment.id;
   clearResultPanel();
+  resultUi.output.clear();
+  resultUi.output.hide();
   resultUi.diagnostics.clear();
   let submission: SubmissionSummary;
+  let checkLatest: boolean;
   workspaces.onActivity?.("submission_started", assignment.id);
+  assertRequestCurrent();
+  const attempt = receipts.start(origin, assignment.id, before.latestSubmission?.id ?? null, bundle, previous);
+  updateTree();
   try {
-    assertRequestCurrent();
-    submission = await client.submitBundle(
+    const {replayed, ...accepted} = await client.submitBundle(
       assignment.id,
       bundle.archive,
-      attempt.idempotencyKey,
+      attempt.key,
+      // An explicit replay must retain the confirmation from its first send,
+      // even if a different window submitted before this latest refresh.
+      {expectedLatest: attempt.priorId, assertCurrent: assertRequestCurrent},
     );
-    // The server may have accepted the upload even if the classroom request
-    // expires or the workspace changes while awaiting its response. Preserve
-    // that server receipt, but never restore stale result UI into a new scope.
-    assertRequestCurrent();
+    submission = accepted;
+    checkLatest = replayed ?? Boolean(replay);
+    if (!matchesReceipt(submission, attempt)) {
+      throw new ApiError("접수증과 전송한 답안이 일치하지 않습니다.", 0, "submission_mismatch");
+    }
   } catch (error) {
-    if (!isRetryableApiError(error)) {
-      await clearSubmissionAttempt(studentState, attemptRequest, attempt.idempotencyKey);
+    if (!current()) return;
+    const uncertain = receiptMayExist(error);
+    receipts.finish(attempt, uncertain ? "uncertain" : "rejected", previous);
+    updateTree();
+    if (error instanceof SubmissionProtectionError) {
+      const guidance = uncertain || previous
+        ? " 이전 전송은 접수됐을 수 있습니다. 이 창의 학습 홈에서 ‘접수 여부 확인’을 누르세요." : "";
+      void vscode.window.showErrorMessage(error.message + guidance);
+      if (classroomGuard) throw new ClassroomActionError("submission_unconfirmed");
+      return;
+    }
+    if (error instanceof ApiError && error.status === 409 && error.code === "submission_changed") {
+      // A stale confirmation cannot be turned into permission to try a new
+      // key. Refresh the visible state, but require another explicit decision.
+      try { await resultUi.refreshAccepted(); } catch { /* Do not retry a rejected POST. */ }
+      if (stillCurrent()) changed();
+      return;
+    }
+    if (uncertain) {
+      if (classroomGuard) {
+        void vscode.window.showWarningMessage("교수자 요청으로 보낸 답안의 접수 여부를 확인하지 못했습니다. 같은 창의 학습 홈에서 ‘접수 여부 확인’을 누르세요.");
+        throw new ClassroomActionError("submission_unconfirmed");
+      }
+      throw new Error("이미 접수됐을 수 있습니다. 다시 제출하기 전에 학습 홈에서 ‘접수 여부 확인’을 누르세요. " +
+        "점검 중이라면 이 창을 열어 두고 점검이 끝난 뒤 확인하세요.");
     }
     throw error;
   }
-  if (!studentState.isActive()) {
-    return;
+  if (!current()) return;
+  // A replay can also happen inside the HTTP retry loop. Its receipt is valid,
+  // but another window may have submitted more recently. A reused key with
+  // replayed=false, on the other hand, is a genuinely new admission.
+  const displayed = () => resultUi.tree.getAssignments().find(item => item.id === assignment.id)?.latestSubmission;
+  const atAck = displayed()?.id;
+  let latest = submission;
+  let latestKnown = true;
+  if (checkLatest || (atAck !== before.latestSubmission?.id && atAck !== submission.id)) {
+    let server: SubmissionSummary | undefined;
+    try {
+      const assignments = await client.getAssignments();
+      server = assignments.find(item => item.id === assignment.id)?.latestSubmission;
+    } catch {
+      // A failed GET cannot undo the successful POST. Never submit again here.
+    }
+    if (!current()) return;
+    const observed = displayed();
+    const changedDuringRead = observed?.id !== atAck && observed?.id !== server?.id;
+    if (changedDuringRead || !server || !/^bsub_[A-Za-z0-9_-]+$/.test(server.id)
+        || server.assignmentId !== assignment.id || server.id === attempt.priorId) {
+      latestKnown = false;
+      if (observed && observed.id !== attempt.priorId) latest = observed;
+    } else if (server.id !== submission.id) {
+      latest = server;
+    }
   }
+  // A classroom command may expire while the server commits the receipt.
+  // Preserve its identity in the same session, without reviving a replaced panel.
+  receipts.finish(attempt, "confirmed");
+  const items = resultUi.tree.getAssignments().map(item => item.id === assignment.id
+    ? { ...item, latestSubmission: latest } : item);
+  resultUi.tree.setAssignments(receipts.project(origin, items));
   workspaces.onActivity?.("submission_finished", assignment.id);
-  await rememberSubmission(studentState, client.transport.getBaseUrl(), assignment.id, submission.id);
+  await rememberSubmission(studentState, origin, assignment.id, latest.id);
+  if (!stillCurrent()) return;
+  if (!latestKnown) {
+    void vscode.window.showWarningMessage(`접수번호 ${submission.id}를 확인했습니다. 최신 제출 여부는 확인하지 못했습니다. 다시 제출하지 말고 제출 이력을 확인하세요.`);
+    return submission;
+  }
+  if (!resultScope.isCurrent()) return submission;
+  if (displayed()?.id !== submission.id) {
+    void vscode.window.showInformationMessage(`원래 접수번호 ${submission.id}를 확인했습니다. 이후 제출한 답안은 제출 기록에서 확인하세요.`);
+    return submission;
+  }
   rememberResultDiagnosticTarget(resultUi.diagnosticTargets, submission.id, diagnosticTarget);
-  await clearSubmissionAttempt(studentState, attemptRequest, attempt.idempotencyKey);
-
-  assertRequestCurrent();
-  resultUi.tree.setAssignments(resultUi.tree.getAssignments().map(item => item.id === assignment.id
-    ? { ...item, latestSubmission: submission } : item));
   watchSubmissionResult(resultUi, resultScope, studentState, client, assignment, submission, "이번 제출");
   void vscode.window.showInformationMessage(`${assignment.title} 제출 접수 완료 · 접수번호 ${submission.id}. 채점 결과는 자동으로 확인합니다.`);
   return submission;
@@ -1433,19 +1621,16 @@ async function viewSubmissionHistory(
   const assignment = item?.assignment ?? await pickAssignment(tree.getAssignments().filter(isBundleAssignment));
   if (!assignment || !isBundleAssignment(assignment)) return;
   checkSession();
-  const history = await client.getSubmissionHistory(assignment.id);
+  const versions = await pickSubmissionVersions(client,
+    {assignment, multiple:false, guard:checkSession, signal:studentState.signal});
   checkSession();
-  if (!history.submissions.length) {
+  if (!versions) return;
+  const version = versions[0];
+  if (!version) {
     void vscode.window.showInformationMessage("서버가 접수한 제출 기록이 없습니다."); return;
   }
-  const selection = await vscode.window.showQuickPick(history.submissions.map(version => ({
-    label: submissionTime(version.receivedAt),
-    description: `${submissionLabel(version.state, version.gradingInterrupted)} · ${version.sourceDigest.slice(0, 12)}`,
-    detail: version.id, version,
-  })), { title: history.hasMore ? "제출 기록 (최근 100건만 표시)" : "제출 기록 (최신순)", ignoreFocusOut: true });
-  if (!selection) return;
-  checkSession();
-  const action = await vscode.window.showQuickPick(["이 제출의 채점 결과", "새 폴더로 코드 복원"], { title: selection.detail });
+  const action = await withHistoryToken(studentState.signal, token => vscode.window.showQuickPick(
+    ["이 제출의 채점 결과", "새 폴더로 코드 복원"], {title:versionLabel(version), placeHolder:version.id}, token));
   if (!action) return;
   checkSession();
   if (action === "이 제출의 채점 결과") {
@@ -1453,8 +1638,8 @@ async function viewSubmissionHistory(
     resultUi.assignmentId = assignment.id;
     clearResultPanel();
     diagnostics.clear();
-    watchSubmissionResult(resultUi, scope, studentState, client, assignment, historyReceipt(selection.version),
-      "과거 제출 기록 · " + submissionTime(selection.version.receivedAt), {output, current});
+    watchSubmissionResult(resultUi, scope, studentState, client, assignment, historyReceipt(version),
+      "과거 제출 기록 · " + versionLabel(version), {output, current});
     return;
   }
   if (!vscode.workspace.isTrusted) throw new Error("코드 복원은 신뢰하는 workspace에서 실행하세요.");
@@ -1467,7 +1652,8 @@ async function viewSubmissionHistory(
   await workspaces.sharedSession?.assertWorkspacePath(folders[0].fsPath);
   const restoreParent = workspaces.sharedSession?.workspace ?? await courseDirectory(folders[0].fsPath);
   const target = await freshAssignmentPath(restoreParent, `autograde-restore-${randomUUID()}`);
-  const bytes = await client.getSubmissionSource(selection.version);
+  checkSession();
+  const bytes = await client.getSubmissionSource(version, studentState.signal);
   checkSession();
   let created = false;
   try {
@@ -1738,7 +1924,7 @@ async function downloadFreshBundleAssignment(
         await report();
         checkSession();
         void vscode.window.showInformationMessage(
-          `${assignment.title}을 다운로드했습니다 (${starter.fileCount.toLocaleString()}개 파일).`,
+          `${assignment.title} · 파일 ${starter.fileCount.toLocaleString()}개를 다운로드했습니다.`,
         );
       } catch (error) {
         if (extracted && diagnostic.outcome !== "succeeded") {
@@ -1985,6 +2171,7 @@ function formatBytes(bytes: number): string {
 async function waitForSubmissionResolution(
   client: AutogradeClient,
   initial: SubmissionSummary,
+  sessionCurrent: () => boolean,
 ): Promise<SubmissionSummary> {
   return vscode.window.withProgress(
     {
@@ -1995,13 +2182,14 @@ async function waitForSubmissionResolution(
     async (progress, token) => {
       const expiresAt = Date.now() + 60_000;
       let current = initial;
-      while (Date.now() < expiresAt && !token.isCancellationRequested) {
+      while (Date.now() < expiresAt && !token.isCancellationRequested && sessionCurrent()) {
         const state = current.state.toLowerCase();
         progress.report({ message: current.state });
         if (SUCCESSFUL_SUBMISSION_STATES.has(state) || FAILED_SUBMISSION_STATES.has(state)) {
           return current;
         }
         await delay(2_000, token);
+        if (!sessionCurrent() || token.isCancellationRequested) return current;
         current = await client.getSubmission(current.id);
       }
       return current;
@@ -2009,46 +2197,121 @@ async function waitForSubmissionResolution(
   );
 }
 
+/** Only an explicit pending or unsupported response may lead to a retry prompt. */
 async function viewLatestResult(
   studentState: EphemeralStudentState,
   client: AutogradeClient,
-  treeProvider: AssignmentsTreeProvider,
-  output: vscode.OutputChannel,
-  diagnostics: vscode.DiagnosticCollection,
   resultUi: ResultUi,
-  selectedItem?: AssignmentTreeItem,
-): Promise<void> {
+  assignmentId?: string,
+  beforeRetry?: ReceiptAttempt,
+): Promise<"pending" | "legacy" | undefined> {
+  const {tree: treeProvider, output, diagnostics} = resultUi;
   const serviceBaseUrl = client.transport.getBaseUrl();
-  const assignment = selectedItem?.assignment ?? await pickAssignmentWithSubmission(
-    studentState,
-    serviceBaseUrl,
-    treeProvider.getAssignments(),
-  );
-  if (!assignment) {
-    return;
-  }
-  if (!studentState.isActive()) {
-    return;
-  }
+  const session = captureStudentSession(studentState, client);
+  const assignment = assignmentId !== undefined
+    ? treeProvider.getAssignments().find(item => item.id === assignmentId)
+    : await pickAssignmentWithSubmission(studentState, serviceBaseUrl, treeProvider.getAssignments());
+  if (!session() || !assignment) return;
+  const receipts = studentState.receipts;
+  const pending = receipts.get(serviceBaseUrl, assignment.id);
+  if (beforeRetry && pending !== beforeRetry) return;
   output.clear();
   diagnostics.clear();
   const scope = resultUi.monitor.begin();
   resultUi.assignmentId = assignment.id;
+  resultUi.watchingLatest = undefined;
   clearResultPanel();
+  const unchanged = receipts.snapshot();
+  const current = () => session() && scope.isCurrent() && unchanged();
+  if (pending) {
+    if (pending.phase === "sending") {
+      void vscode.window.showInformationMessage("전송 중입니다. 접수 응답을 기다려 주세요.");
+      return;
+    }
+    const unavailable = (error: unknown) => {
+      if (!current()) return null;
+      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) throw error;
+      void vscode.window.showWarningMessage("접수 기록을 확인할 수 없어 답안을 다시 보내지 않았습니다. " +
+        "연결이 복구되면 이 창에서 ‘접수 여부 확인’을 누르세요. 마감이 임박했다면 교수자에게 과제명과 시도 시각을 알려 주세요.");
+      return null;
+    };
+    const lookup = await client.lookupBundleReceipt(assignment.id, pending.key).catch(unavailable);
+    if (!current() || !lookup) return;
+    if (beforeRetry && lookup.kind !== "confirmed") return lookup.kind;
+    if (lookup.kind === "pending") {
+      void vscode.window.showInformationMessage("아직 이 요청의 접수번호가 없습니다. 처리 중일 수 있습니다. " +
+        "답안을 다시 보내지 않았습니다. 잠시 후 ‘접수 여부 확인’을 다시 누르세요.");
+      return;
+    }
+    if (lookup.kind === "confirmed") {
+      const {submission, latestId} = lookup;
+      if (!matchesReceipt(submission, pending) || latestId === pending.priorId) {
+        void vscode.window.showWarningMessage("접수 기록과 보낸 답안이 일치하지 않습니다. 다시 제출하지 말고 교수자에게 확인하세요.");
+        return;
+      }
+      const historical = latestId !== submission.id;
+      const latest = historical ? await client.getSubmission(latestId).catch(unavailable) : submission;
+      if (!current() || !latest) return;
+      const list = treeProvider.getAssignments();
+      const displayed = list.find(item => item.id === assignment.id);
+      if (!displayed || latest.id !== latestId || latest.assignmentId !== assignment.id ||
+          (displayed.latestSubmission?.id !== assignment.latestSubmission?.id && displayed.latestSubmission?.id !== latestId)) {
+        void vscode.window.showWarningMessage("최신 제출 기록이 바뀌었습니다. 접수 여부를 다시 확인하세요.");
+        return;
+      }
+      receipts.finish(pending, "confirmed");
+      const stillCurrent = receipts.snapshot();
+      treeProvider.setAssignments(receipts.project(serviceBaseUrl, list.map(item => item === displayed
+        ? {...item, latestSubmission: latest} : item)));
+      await rememberSubmission(studentState, serviceBaseUrl, assignment.id, latest.id);
+      const active = () => session() && scope.isCurrent() && stillCurrent();
+      if (!active()) return;
+      if (historical) {
+        watchSubmissionResult(resultUi, scope, studentState, client, assignment, submission,
+          "접수 확인 완료 · 이후 제출한 답안이 있습니다", {output, current: active});
+      } else {
+        watchSubmissionResult(resultUi, scope, studentState, client, assignment, submission, "접수 확인 완료 · 이번 제출");
+      }
+      void vscode.window.showInformationMessage(`답안을 다시 보내지 않고 접수번호 ${submission.id}를 확인했습니다.` +
+        (historical ? " 이후 제출한 답안의 점수는 학습 홈에서 확인하세요." : "") +
+        (beforeRetry ? " 수정한 내용이 있다면 따로 제출하세요." : ""));
+      return;
+    }
+    const candidate = await findReceiptCandidate(client, pending, current).catch(unavailable);
+    if (!current() || candidate === null) return;
+    if (!candidate) {
+      void vscode.window.showWarningMessage("이번 전송과 일치하는 접수 한 건을 확인하지 못했습니다. " +
+        "미접수로 단정할 수 없습니다. 잠시 후 다시 확인하거나 제출 기록과 교수자에게 접수 여부를 확인하세요.");
+      return;
+    }
+    const inspect = "이 기록의 결과 보기";
+    const action = await vscode.window.showInformationMessage("같은 파일이 접수된 기록을 찾았습니다.", {
+      modal: true, detail: [assignment.title, submissionTime(candidate.receivedAt), "접수번호 " + candidate.id,
+        "다른 창에서 같은 파일을 제출했을 수 있습니다. 이번 전송 여부는 아직 확인되지 않았습니다.",
+        "기록을 열어도 답안을 다시 보내거나 접수 상태를 변경하지 않습니다."].join("\n"),
+    }, inspect);
+    if (!current() || action !== inspect) return;
+    watchSubmissionResult(resultUi, scope, studentState, client, assignment, candidate,
+      "동일 파일의 접수 기록 · 이번 전송 확인 필요", {output, current});
+    return;
+  }
   const stored = getRememberedSubmissions(studentState, serviceBaseUrl);
-  const refreshed = await client.getAssignments();
+  const refreshed = await resultUi.refreshAccepted();
   const fresh = refreshed.find(candidate => candidate.id === assignment.id);
-  if (!studentState.isActive() || !scope.isCurrent()) return;
-  treeProvider.setAssignments(refreshed);
-  const submissionId = fresh?.latestSubmission?.id ?? stored[assignment.id];
+  if (!current()) return;
+  if (!fresh) {
+    void vscode.window.showWarningMessage("선택한 과제를 현재 수락 목록에서 확인할 수 없습니다. 과제 목록을 확인하세요.");
+    return;
+  }
+  const submissionId = fresh?.latestSubmission?.id ?? (isBundleAssignment(fresh) ? undefined : stored[assignment.id]);
   if (!submissionId) {
-    void vscode.window.showInformationMessage("아직 제출한 코드가 없습니다. 과제를 저장하고 제출한 뒤 결과를 확인하세요.");
+    void vscode.window.showInformationMessage("서버 목록에서 현재 접수번호를 확인할 수 없습니다. 이미 전송했다면 제출 기록을 확인하세요.");
     return;
   }
 
-  const submission = fresh?.latestSubmission ?? await client.getSubmission(submissionId);
-  if (!studentState.isActive() || !scope.isCurrent()) return;
-  watchSubmissionResult(resultUi, scope, studentState, client, assignment, submission, "선택 과제의 최신 제출");
+  const submission = fresh.latestSubmission ?? await client.getSubmission(submissionId);
+  if (!current()) return;
+  watchSubmissionResult(resultUi, scope, studentState, client, fresh, submission, "선택 과제의 최신 제출");
 }
 
 function watchSubmissionResult(
@@ -2058,10 +2321,12 @@ function watchSubmissionResult(
 ): void {
   const origin = client.transport.getBaseUrl();
   const diagnosticTarget = ui.diagnosticTargets.get(submission.id);
-  const isCurrent = () => scope.isCurrent() && studentState.isActive() && client.transport.getBaseUrl() === origin &&
+  const session = captureStudentSession(studentState, client);
+  const isCurrent = () => scope.isCurrent() && session() && client.transport.getBaseUrl() === origin &&
     (!history || history.current());
   let first = true;
   ui.assignmentId = assignment.id;
+  ui.watchingLatest = history ? undefined : {assignmentId: assignment.id, receiptId: submission.id};
   ui.monitor.start(scope, {
     submission,
     isSessionCurrent: isCurrent,
@@ -2072,7 +2337,7 @@ function watchSubmissionResult(
         refresh: () => scope.isCurrent() ? ui.monitor.refresh() : Promise.resolve(),
         pause: watching ? () => { if (scope.isCurrent()) ui.monitor.pause(); } : undefined,
         onClose: () => { if (scope.isCurrent()) { ui.monitor.cancel(); ui.diagnostics.clear(); } },
-        notice, reveal: first,
+        notice, reveal: first, history: Boolean(history),
       });
       first = false;
       // History has its own refreshable receipt. Never mark an older submission
@@ -2084,13 +2349,18 @@ function watchSubmissionResult(
       publishResultDiagnostics(ui.diagnostics, result, diagnosticTarget, isCurrent);
       const current = ui.tree.getAssignments();
       const displayed = current.find(item => item.id === assignment.id);
-      if (displayed && (!displayed.latestSubmission || displayed.latestSubmission.id === submission.id)) {
-        ui.tree.setAssignments(current.map(item => item.id === assignment.id ? { ...item, latestSubmission: {
+      if (displayed && !displayed.receiptCheck &&
+          (!displayed.latestSubmission || displayed.latestSubmission.id === submission.id)) {
+        const latestSubmission: SubmissionSummary = {
+          ...displayed.latestSubmission,
           id: submission.id, state: result.state, receivedAt: result.receivedAt ?? submission.receivedAt, sourceDigest: result.sourceDigest, headSha: result.headSha,
           gradingInterrupted: result.gradingInterrupted,
           score: result.state === "published" ? result.score : undefined,
           maxScore: result.state === "published" ? result.maxScore : undefined, previousBest: result.previousBest,
-        } } : item));
+        };
+        if (!isDeepStrictEqual(displayed.latestSubmission, latestSubmission)) {
+          ui.tree.setAssignments(current.map(item => item.id === assignment.id ? { ...item, latestSubmission } : item));
+        }
       }
     },
   });
@@ -2179,7 +2449,7 @@ async function pickAssignmentWithSubmission(
   assignments: readonly Assignment[],
 ): Promise<Assignment | undefined> {
   const stored = getRememberedSubmissions(studentState, serviceBaseUrl);
-  const available = assignments.filter((assignment) => assignment.latestSubmission || stored[assignment.id]);
+  const available = assignments.filter((assignment) => assignment.receiptCheck || assignment.latestSubmission || stored[assignment.id]);
   if (available.length === 0) {
     throw new Error("조회할 제출 내역이 없습니다.");
   }

@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "tests/unit/test_qa_run.py",
+    "tests/unit/test_ide_receipt_preview.py",
+    "tests/unit/test_receipt_source_delta.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 146551,
+  "tests": 69
+}

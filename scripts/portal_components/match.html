@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'sha256-@CSS_HASH@';script-src 'sha256-@JS_HASH@';base-uri 'none';form-action 'none'">
+<title>설치 파일 대조 · Autograde</title>
+<style>@CSS@</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36" width="32" height="32"><rect width="36" height="36" rx="9" fill="#129985"/><path d="M7 27 18 8l11 19M12 20h12" fill="none" stroke="#fff" stroke-width="3.6"/></svg>Autograde</div>
+  <span>공급사 검토용　<code id="release"></code></span>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <h1>설치 파일 대조</h1>
+    <p>설치 ZIP과 고지 검토본, 구성 명세가 같은 배포 대상의 파일인지 확인하세요.</p>
+  </div>
+  <noscript>파일을 대조하려면 브라우저에서 JavaScript를 허용하세요.</noscript>
+  <div class="layout">
+    <div class="panel">
+      <section aria-labelledby="choose">
+        <h2 id="choose"><span class="step">1</span>설치 대상</h2>
+        <div class="choices">
+          <label>설치판<select id="edition" autocomplete="off"><option value="">설치판 선택</option></select></label>
+          <label>서버 환경<select id="target" autocomplete="off"><option value="">기종 선택</option></select></label>
+        </div>
+        <p>포털을 설치할 서버를 기준으로 선택하세요. 대상을 바꾸면 선택한 파일이 초기화됩니다.</p>
+      </section>
+      <section aria-labelledby="compare">
+        <h2 id="compare"><span class="step">2</span>파일 선택</h2>
+        <p>파일 이름이 달라도 크기와 SHA-256이 같으면 일치합니다. 파일은 이 기기에서만 읽습니다.</p>
+        <div id="rows">
+          <div class="row">
+            <div class="label"><h3 id="installer-title">설치 파일 <small>ZIP</small></h3><code id="installer-name"></code></div>
+            <label class="pick"><span>파일 선택</span><input type="file" id="installer" aria-labelledby="installer-title" aria-describedby="installer-name installer-state" disabled></label>
+            <p id="installer-state"></p>
+          </div>
+          <div class="row">
+            <div class="label"><h3 id="report-title">고지 검토본 <small>TXT</small></h3><code id="report-name"></code></div>
+            <label class="pick"><span>파일 선택</span><input type="file" id="report" aria-labelledby="report-title" aria-describedby="report-name report-state" disabled></label>
+            <p id="report-state"></p>
+          </div>
+          <div class="row">
+            <div class="label"><h3 id="bom-title">구성 명세 <small>JSON</small></h3><code id="bom-name"></code></div>
+            <label class="pick"><span>파일 선택</span><input type="file" id="bom" aria-labelledby="bom-title" aria-describedby="bom-name bom-state" disabled></label>
+            <p id="bom-state"></p>
+          </div>
+        </div>
+        <details id="more" hidden><summary>기준 파일 크기와 SHA-256 확인</summary><dl id="digests"></dl></details>
+        <a id="handout" target="_blank" rel="noopener noreferrer">고지 검토본과 구성 명세 받기 <span>새 탭 ↗</span></a>
+      </section>
+    </div>
+    <aside>
+      <section class="panel result" aria-labelledby="outcome">
+        <div class="bar"><h2 id="outcome">대조 결과</h2><span class="hold">출하 보류</span></div>
+        <div class="count" aria-hidden="true"><strong id="count">0</strong> / 3개 일치</div>
+        <div id="progress" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p id="status" role="status" aria-live="polite" aria-atomic="true">설치판과 서버 환경을 선택하세요.</p>
+        <button id="save" type="button" disabled>대조 기록 저장 · JSON</button>
+        <p id="saved" role="status"></p>
+      </section>
+      <section class="panel" aria-labelledby="next">
+        <h2 id="next">출하 전 확인 사항</h2>
+        <p>파일이 모두 일치해도 고지 검토와 서명 확인은 별도로 진행해야 합니다.</p>
+        <p><code>server-only</code>와 <code>client-only</code>의 고지 원문을 배포자에게 확인하세요.</p>
+        <button id="request" type="button" disabled>원문 문의 초안 받기 · TXT</button>
+        <p id="requested" role="status">초안만 저장하며 문의는 발송하지 않습니다.</p>
+        <a id="supplier" target="_blank" rel="noopener noreferrer">공급사 검토 화면 열기 <span>새 탭 ↗</span></a>
+      </section>
+    </aside>
+  </div>
+</main>
+<script>@JS@</script>
+</body>
+</html>

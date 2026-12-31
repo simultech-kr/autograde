@@ -1,0 +1,24 @@
+{
+  "all_six_bytes": 978093310,
+  "measured_total_bytes": 4312152574,
+  "other_variants_not_retained_bytes": 813403186,
+  "physical_total_measured": false,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "stored_zip_bytes": 164690124,
+  "temporary_file_bytes": {
+    "archive_or_capture_stage/browser1": 244805,
+    "archive_or_capture_stage/browser2": 389834,
+    "archive_or_capture_stage/receiver1": 164690889,
+    "archive_or_capture_stage/receiver2": 312515,
+    "archive_or_capture_stage/receiver3": 319664,
+    "fresh79-mac/google": 1468466517,
+    "fresh79-mac/standard": 1451646365,
+    "fresh79/browser2": 1682945,
+    "fresh79/linux": 655539346,
+    "fresh79/receiver2": 164690889,
+    "fresh79/receiver3": 164690889,
+    "fresh79/suite": 239477916
+  },
+  "test_keys_retained": false
+}

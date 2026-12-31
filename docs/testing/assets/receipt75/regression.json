@@ -1,0 +1,24 @@
+{
+  "modules": [
+    "account_update",
+    "start_update",
+    "ide_update",
+    "operations_recipe_rollback",
+    "receipt_update_guide",
+    "fast_update_recovery",
+    "ops_transaction_recovery",
+    "operations_latency",
+    "operations_seats_browser",
+    "operations_queue",
+    "operations",
+    "asgi_server",
+    "platform_asgi",
+    "backup_ide_health",
+    "qa_run"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 1870790002,
+  "tests": 542
+}

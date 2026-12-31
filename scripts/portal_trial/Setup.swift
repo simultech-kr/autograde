@@ -60,7 +60,7 @@ final class SetupWindow: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let icon = NSImageView(image: NSApp.applicationIconImage)
         icon.imageScaling = .scaleProportionallyUpOrDown
         place(icon, 21, 20, 58, 58)
-        let product = NSTextField(labelWithString: "AUTOGRADE   /   PYTHON     10.48.1")
+        let product = NSTextField(labelWithString: "AUTOGRADE   /   PYTHON     " + SetupEngine.version)
         product.font = .systemFont(ofSize: 11, weight: .semibold)
         product.textColor = .secondaryLabelColor
         place(product, 90, 26, 432, 16)
@@ -134,7 +134,7 @@ final class SetupWindow: NSObject, NSApplicationDelegate, NSWindowDelegate {
         primary.title = ""
         other.title = ""
         var progress = false
-        let folder = "~/Applications/AutogradeTrial-1048-1"
+        let folder = "~/" + SetupEngine.installDirectory
         let reminder = "모의 수업 전용입니다. 실제 학생 정보는 입력하지 마세요."
         row(0, .idle, "설치 파일", "검사 대기")
         row(1, .idle, "수업 도구", "내장 Python 3.12 · Chrome")

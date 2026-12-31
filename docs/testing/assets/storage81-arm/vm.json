@@ -1,0 +1,37 @@
+{
+  "external_google_account_tested": false,
+  "field_acceptance": false,
+  "guest_log_sha256": "f47946404c9cba6d0cb52f7835d84bd330bda4ccb2106941b35ef2da06aadc65",
+  "init_sha256": "e83e30ea8610efc81c0aec21bb45fe76226c3f29798e2b31add5b51eccdf530d",
+  "inputs_sha256": "4da51b3850f6ddfa8a288461d85dbc1ec49987e11dcda892ce916413799eb8ee",
+  "measurements_verified": true,
+  "observations": {
+    "01-disk.json": "a89e2bfccc93c53cfe257c24746d5cb993b4c6633326e3f84b8ea3e5a330d3b1",
+    "01-disk.resources.json": "e9601f45d20e8c3b2c4bbc58adf2e9bfccea4d4bb12568e237c3a58076fe338d",
+    "01-disk.storage.json": "234f641d777240d181a3f3dea4f4d0159a033f144a031d240db07b83e7a36548",
+    "02-ram.json": "ca10edffa0676cd59b05bdf1d94c634838df9b3d1c66060ffd6708c9a5fc7346",
+    "02-ram.resources.json": "26bc6687b65f2eb7cbbcf172c75821f1542dd566ae72fdad9a9450e23e102a82",
+    "02-ram.storage.json": "832a0cfcc7a532e36d80e8acbf67689acf4e1c473d4de0f7f24b710ad66cabb0",
+    "03-ram.json": "209e48b55ccde1aef93d468e67517b84cba04ff0abf5a20e1729cf394f68598c",
+    "03-ram.resources.json": "2e6ec3298a9810e9a4878df3fbc39cb94d0cf5dfe6ed3b0066d8213b8a1df287",
+    "03-ram.storage.json": "2e947dad3f71a0615e87699cbbbb6715ea51ffebd181a24505db56ccdb78d00c",
+    "04-disk.json": "6fbba932468115729f376eceb3aa49dae7095543be49ad018bf22c8745c5d47d",
+    "04-disk.resources.json": "b4b11fa2dfed0231711ca248a2ab018c841fad5e90ec3d272e26b765cbe7cedc",
+    "04-disk.storage.json": "270f2a96e801bf9c34db153a8c80e69a380ff90a66ccda5e9b85f45f4b351df0"
+  },
+  "physical_hardware_verified": false,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "report_disk_sha256": "dd97e914d1ae6b6f2a9e473e0ef8a386bba2fabf4c461b79339f6babd17d5984",
+  "sequence": [
+    "01-disk",
+    "02-ram",
+    "03-ram",
+    "04-disk"
+  ],
+  "students": 40,
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "virtual_machine": true,
+  "workers": 8
+}

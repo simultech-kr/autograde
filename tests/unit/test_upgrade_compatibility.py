@@ -1,4 +1,5 @@
 """Reversible institution updates must compare the packaged server, not its version string."""
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -18,6 +19,37 @@ def _put(root, name, content):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(content)
     return path
+
+
+# Freeze historical wheel inputs instead of rewriting the current state and
+# bundle implementation every time its admission, feedback or query code changes.
+# State and backup retain their exact pre-guidance fixture checksums. Bundle is
+# the unchanged original from the reviewed .38 archive. Never import these files.
+_V27 = {
+    "platform_state.py": "3fe83251fc09edb55d7fa5ff84c790334abeb0526ec20af4d267b90f2772effc",
+    "deployment_backup.py": "23538e432ecbc510848f7b2a14a2283631c620507137badae2866a62e636e1c3",
+    "platform_bundle.py": "bf9504a396ae4157fadc487569b923a95509eb4005021226050d95c854b91206",
+}
+
+
+def _v27_bytes(name):
+    with zipfile.ZipFile(ROOT / 'tests/fixtures/upgrade/schema27.zip') as archive:
+        assert sorted(archive.namelist()) == sorted(_V27)
+        source = archive.read(name)
+    assert hashlib.sha256(source).hexdigest() == _V27[name]
+    return source
+
+
+def _support_v27():
+    # The six other declarations belong to the same reviewed R10.49.3
+    # standard installer, including its instructor identity and rubric store.
+    # Do not combine a historical wheel with live declarations from src/.
+    path = ROOT / 'tests/fixtures/upgrade/schema27-support.zip'
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == 'b7e2d00dfee6855e9fbb118a978f9371746e944ce31c7f5cd32cd3e0da9082f9'
+    with zipfile.ZipFile(path) as archive:
+        keys = [key for key in module['_DECLARATIONS'] if Path(key).name not in _V27]
+        assert sorted(archive.namelist()) == sorted(keys)
+        return {key: archive.read(key) for key in keys}
 
 
 def _pack(root, version='0.1.0', *, override=None, extra=None):
@@ -45,17 +77,29 @@ def _pack(root, version='0.1.0', *, override=None, extra=None):
 @pytest.fixture
 def pair(tmp_path):
     old, new = tmp_path / 'current', tmp_path / 'candidate'
+    support = _support_v27()
     for key in module['_CONFIG']:
-        _put(old, key, b'hash-locked fixture' if key.startswith('release/') else (ROOT / key).read_bytes())
+        if key.startswith('release/'):
+            data = b'hash-locked fixture'
+        else:
+            data = support[key] if key in support else (ROOT / key).read_bytes()
+        _put(old, key, data)
     for key in module['_DECLARATIONS']:
         if key.startswith('autograde/'):
-            _put(old, 'src/' + key, (ROOT / 'src' / key).read_bytes())
+            if Path(key).name in _V27:
+                data = _v27_bytes(Path(key).name)
+            else:
+                data = support[key]
+            _put(old, 'src/' + key, data)
     for name in ('pilot_config.py', 'student_registration.py', 'learning_checkpoints.py', 'assignment_admin.py',
                  'student_material_batch_schema.py', 'web_tokens.css'):
         _put(old, 'src/autograde/' + name, (ROOT / 'src/autograde' / name).read_bytes())
     # Neither release may be imported during a compatibility check.
     _put(old, 'src/autograde/__init__.py', b'raise AssertionError("release imported")')
     _pack(old)
+    payload = module['_inspect'](old)
+    declared = {key: payload[key] for key in module['_DECLARATIONS']}
+    assert module['_fingerprint'](declared) == module['_R1049_DECLARATIONS']
     shutil.copytree(old, new)
     return old, new
 
@@ -868,6 +912,22 @@ def test_unknown_but_matching_database_declarations_are_not_reported_as_r4(pair)
         check(*pair)
 
 
+def test_guidance_schema_requires_explicit_migration_and_recovery_evidence(pair):
+    previous, candidate = pair
+    for name in ('platform_state.py', 'submission_guidance_schema.py'):
+        path = 'src/autograde/' + name
+        _put(candidate, path, (ROOT / path).read_bytes())
+    _pack(candidate, '0.2.0')
+    for current, target, operation in (
+        (previous, candidate, 'upgrade-plan'), (previous, candidate, 'upgrade'),
+        (candidate, previous, 'rollback-plan'), (candidate, previous, 'rollback'),
+        (candidate, candidate, 'upgrade-plan'),
+    ):
+        with pytest.raises(ValueError, match='스키마 28'):
+            check(current, target, operation)
+    assert check(previous, previous)['platform_schema'] == 27
+
+
 @pytest.mark.parametrize('source_only', [True, False])
 def test_changed_module_must_not_hide_behind_the_other_copy(pair, source_only):
     old, new = pair
@@ -904,3 +964,268 @@ def test_missing_or_ambiguous_installed_code_fails_closed(pair, failure):
             pytest.skip('Host does not permit symbolic links')
     with pytest.raises(ValueError):
         check(old, new)
+
+
+@pytest.mark.parametrize("edition", ["standard", "google"])
+def test_case_review_exact_edition_both_directions(pair, monkeypatch, edition):
+    old, new = pair
+    _put(new, 'src/' + module['_CASE_REVIEW'], b'CASE_REVIEW = True')
+    _pack(new)
+    releases = {}
+    for root in pair:
+        _put(root, 'web/src/test.tsx', b'matching portal')
+        verifier = 'scripts/deploy/upgrade_compatibility.py'
+        _put(root, verifier, b'old' if root == old else b'new')
+        manifest = {p.relative_to(root).as_posix(): module['_sha'](p.read_bytes())
+                    for p in root.rglob('*') if p.is_file()}
+        _put(root, '.autograde-source-manifest.json', json.dumps(manifest).encode())
+        manifest.pop(verifier)
+        releases[module['_fingerprint'](module['_inspect'](root))] = edition, module['_fingerprint'](manifest)
+    monkeypatch.setitem(check.__globals__, '_CASE_RELEASES', releases)
+    for source, target in (pair, pair[::-1]):
+        proof = check(source, target)
+        assert proof['reviewed_transition'] == 'python-case-review-r10.49.2-r10.49.3'
+        assert proof['edition'] == edition and not proof['migration_required']
+        assert 'proxy_policy' not in proof
+        assert ('semester_rollback_notice' in proof) == (target == old)
+        if target == old:
+            assert '배점' in proof['semester_rollback_notice']
+        for key in ('web/src/test.tsx', '.autograde-source-manifest.json',
+                    'scripts/deploy/upgrade_compatibility.py'):
+            path = target / key
+            original = path.read_bytes()
+            path.write_bytes(b'mismatched file')
+            with pytest.raises(ValueError, match='서버·웹·배포'):
+                check(source, target)
+            path.write_bytes(original)
+    key = module['_fingerprint'](module['_inspect'](new))
+    releases[key] = ('standard' if edition == 'google' else 'google', releases[key][1])
+    for source, target in (pair, pair[::-1]):
+        with pytest.raises(ValueError, match='같은 판'):
+            check(source, target)
+    del releases[key]
+    with pytest.raises(ValueError, match='같은 판'):
+        check(old, new)
+
+
+@pytest.mark.parametrize('edition', ('standard', 'google'))
+def test_lesson_upgrade_requires_pinned_manifest_and_saved_rollback(pair, monkeypatch, edition):
+    old, new = pair
+    _put(new, 'src/autograde/lesson.py', b'lesson = True')
+    _pack(new)
+    releases = {}
+    verifier = 'scripts/deploy/upgrade_compatibility.py'
+    proof = '.autograde-source-manifest.json'
+    ui = 'web/src/student.tsx'
+    for root, version in ((old, 6), (new, 7)):
+        _put(root, ui, b'portal')
+        _put(root, verifier, b'frozen switcher')
+        manifest = {p.relative_to(root).as_posix(): module['_sha'](p.read_bytes())
+                    for p in root.rglob('*') if p.is_file()}
+        _put(root, proof, json.dumps(manifest).encode())
+        key = module['_fingerprint'](module['_inspect'](root))
+        releases[key] = edition, version, module['_fingerprint'](manifest)
+    monkeypatch.setitem(check.__globals__, '_LESSON_RELEASES', releases)
+    for command in ('upgrade-plan', 'upgrade', 'rollback-plan', 'rollback'):
+        source, target = pair if command.startswith('upgrade') else pair[::-1]
+        evidence = check(source, target, command)
+        assert evidence['reviewed_transition'] == 'python-live-room-r10.49.6-r10.49.7'
+        assert evidence['edition'] == edition and not evidence['migration_required']
+        assert 'proxy_policy' not in evidence
+        with pytest.raises(ValueError, match='rollback|upgrade'):
+            check(target, source, command)
+    with pytest.raises(ValueError, match='rollback'):
+        check(new, old)
+    for root in pair:
+        assert 'reviewed_transition' not in check(root, root)
+        original_manifest = (root / proof).read_bytes()
+        for key in (verifier, ui):
+            original = (root / key).read_bytes()
+            (root / key).write_bytes(b'modified')
+            with pytest.raises(ValueError, match='서버·웹·배포'):
+                check(old, new)
+            # Even a freshly recalculated manifest cannot authorize this change.
+            changed = json.loads(original_manifest)
+            changed[key] = module['_sha'](b'modified')
+            (root / proof).write_text(json.dumps(changed))
+            with pytest.raises(ValueError, match='서버·웹·배포'):
+                check(old, new)
+            (root / proof).write_bytes(original_manifest)
+            (root / key).write_bytes(original)
+    key = module['_fingerprint'](module['_inspect'](old))
+    releases[key] = ('google' if edition == 'standard' else 'standard', 6, releases[key][2])
+    for command, (source, target) in (('upgrade', pair), ('rollback', pair[::-1])):
+        with pytest.raises(ValueError, match='같은 판'):
+            check(source, target, command)
+    del releases[key]
+    with pytest.raises(ValueError, match='R10.49.6'):
+        check(old, new)
+
+
+@pytest.fixture()
+def reviewed_feedback(pair, monkeypatch):
+    """Synthetic pins; the release rehearsal exercises the unmodified real pins."""
+    previous, candidate = pair
+    name = 'scripts/deploy/upgrade_compatibility.py'
+    _put(previous, name, b'previous installer')
+    _put(candidate, name, (ROOT / name).read_bytes())
+    _put(candidate, 'scripts/deploy/upgrade_schema.py', b'check the database copy')
+    _put(candidate, 'web/src/features/student/SubmissionGuidance.tsx', b'reviewed portal')
+    for item in ('platform_state.py', 'submission_guidance_schema.py'):
+        _put(candidate, 'src/autograde/' + item, (ROOT / 'src/autograde' / item).read_bytes())
+    _pack(candidate)
+    pins = {}
+    for folder, schema in zip(pair, (27, 28)):
+        files = {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in folder.rglob('*') if p.is_file()}
+        _put(folder, '.autograde-source-manifest.json', json.dumps(files).encode())
+        if schema == 28:
+            files.pop(name)
+        digest = module['_fingerprint'](module['_inspect'](folder))
+        pins[digest] = ('standard', schema, module['_fingerprint'](files))
+    monkeypatch.setitem(check.__globals__, '_GUIDANCE_RELEASES', pins)
+    return previous, candidate, pins
+
+
+def test_guidance_transition_only_allows_reviewed_forward_program_switch(reviewed_feedback):
+    previous, candidate, _ = reviewed_feedback
+    evidence = check(previous, candidate, 'upgrade-plan')
+    assert evidence == check(previous, candidate, 'upgrade')
+    assert evidence['source_platform_schema'] == 27 and evidence['platform_schema'] == 28
+    assert evidence['migration_required'] and evidence['migration_time'] == 'first-start'
+    assert evidence['rollback_supported'] is False and evidence['edition'] == 'standard'
+    assert '사본' in evidence['migration_notice']
+    assert not check(candidate, candidate, 'upgrade-plan')['migration_required']
+    for command in ('upgrade-plan', 'upgrade', 'rollback-plan', 'rollback'):
+        with pytest.raises(ValueError, match='복귀 불가'):
+            check(candidate, previous, command)
+    for command in ('rollback', 'rollback-plan'):
+        with pytest.raises(ValueError, match='복귀 불가'):
+            check(previous, candidate, command)
+
+
+def test_guidance_edition_change_is_not_a_migration(reviewed_feedback):
+    previous, candidate, pins = reviewed_feedback
+    key = module['_fingerprint'](module['_inspect'](candidate))
+    pins[key] = ('google', *pins[key][1:])
+    with pytest.raises(ValueError, match='같은 판'):
+        check(previous, candidate)
+
+
+@pytest.mark.parametrize('name', [
+    'web/src/features/student/SubmissionGuidance.tsx', 'scripts/deploy/upgrade_schema.py',
+    'scripts/deploy/upgrade_compatibility.py', 'src/autograde/submission_guidance_schema.py',
+])
+@pytest.mark.parametrize('rewrite_manifest', [True, False])
+def test_guidance_altered_source_cannot_authorize_a_switch(reviewed_feedback, name, rewrite_manifest):
+    previous, candidate, _ = reviewed_feedback
+    path = candidate / name
+    path.write_bytes(path.read_bytes() + b'\n# not reviewed')
+    if name.startswith('src/'):
+        _pack(candidate)
+    if rewrite_manifest:
+        listing = candidate / '.autograde-source-manifest.json'
+        files = json.loads(listing.read_bytes())
+        files[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        listing.write_text(json.dumps(files))
+    with pytest.raises(ValueError, match='스키마 28'):
+        check(previous, candidate)
+
+
+_VERIFIER = 'scripts/deploy/upgrade_compatibility.py'
+_MANIFEST = '.autograde-source-manifest.json'
+
+
+def _dashboard_pin(source):
+    files = {p.relative_to(source).as_posix(): module['_sha'](p.read_bytes())
+             for p in source.rglob('*') if p.is_file() and p.name != _MANIFEST}
+    _put(source, _MANIFEST, json.dumps(files).encode())
+    files.pop(_VERIFIER)
+    return module['_fingerprint'](module['_inspect'](source)), module['_fingerprint'](files)
+
+
+@pytest.fixture
+def dashboard_pair(reviewed_feedback, monkeypatch):
+    earlier, previous, releases = reviewed_feedback
+    current = shutil.copytree(previous, previous.parent / 'dashboard')
+    verifier = b'original .12 verifier'
+    _put(previous, _VERIFIER, verifier)
+    monkeypatch.setitem(check.__globals__, '_R104912_VERIFIER', module['_sha'](verifier))
+    old, old_pin = _dashboard_pin(previous)
+    assert releases[old] == ('standard', 28, old_pin)
+    _put(current, 'src/autograde/instructor_results_query.py', b'dashboard = True')
+    _put(current, 'web/src/features/results/InstructorDashboard.tsx', b'reviewed dashboard')
+    _put(current, 'scripts/deploy/upgrade_release.py', b'forward only')
+    _pack(current)
+    new, new_pin = _dashboard_pin(current)
+    targets = {new: ('standard', new_pin)}
+    monkeypatch.setitem(check.__globals__, '_DASHBOARD_RELEASES', targets)
+    return earlier, previous, current, releases, targets
+
+
+@pytest.mark.parametrize('edition', ['standard', 'google'])
+def test_dashboard_same_edition_requires_staged_forward_update_only(dashboard_pair, edition):
+    earlier, previous, current, releases, targets = dashboard_pair
+    start = module['_fingerprint'](module['_inspect'](previous))
+    end, = targets
+    for key in releases:
+        releases[key] = (edition, *releases[key][1:])
+    targets[end] = (edition, targets[end][1])
+    for command in ('upgrade-plan', 'upgrade'):
+        proof = check(previous, current, command)
+        assert proof == dict(module['_FORMATS'], source_platform_schema=28, platform_schema=28,
+                             edition=edition, storage_sha256=start, target_sha256=end,
+                             reviewed_transition='dashboard-r10.49.12-r10.49.13',
+                             rollback_supported=False, migration_required=False)
+        repeated = check(current, current, command)
+        assert repeated['rollback_supported'] is repeated['migration_required'] is False
+        assert repeated['storage_sha256'] == end and 'reviewed_transition' not in repeated
+        with pytest.raises(ValueError, match='먼저.*R10.49.12'):
+            check(earlier, current, command)
+    for command in ('upgrade-plan', 'upgrade', 'rollback-plan', 'rollback'):
+        for target in (earlier, previous):
+            with pytest.raises(ValueError, match='복귀 불가'):
+                check(current, target, command)
+    for command in ('rollback-plan', 'rollback'):
+        for source in (previous, current):
+            with pytest.raises(ValueError, match='복귀 불가'):
+                check(source, current, command)
+    targets[end] = ('google' if edition == 'standard' else 'standard', targets[end][1])
+    with pytest.raises(ValueError, match='같은 판'):
+        check(previous, current)
+
+
+@pytest.mark.parametrize('side,name', [
+    ('previous', _VERIFIER), ('current', _VERIFIER),
+    ('previous', 'web/src/features/student/SubmissionGuidance.tsx'),
+    ('current', 'web/src/features/results/InstructorDashboard.tsx'),
+    ('previous', 'scripts/deploy/upgrade_schema.py'), ('current', 'scripts/deploy/upgrade_release.py'),
+    ('previous', 'src/autograde/platform_state.py'), ('current', 'src/autograde/instructor_results_query.py'),
+    ('current', 'release/server-requirements.txt'),
+])
+def test_dashboard_refuses_substitutions_even_with_recomputed_manifest(dashboard_pair, side, name):
+    _, previous, current, _, _ = dashboard_pair
+    source = previous if side == 'previous' else current
+    replacement = (current if side == 'previous' else previous) / _VERIFIER
+    _put(source, name, replacement.read_bytes() if name == _VERIFIER else b'unreviewed content')
+    if name.startswith('src/'):
+        _pack(source)
+    with pytest.raises(ValueError, match='스키마 28'):
+        check(previous, current)
+    _dashboard_pin(source)
+    with pytest.raises(ValueError, match='스키마 28'):
+        check(previous, current)
+
+
+def test_dashboard_does_not_allow_arbitrary_pairs_even_for_matching_schema_and_edition(dashboard_pair):
+    _, previous, current, _, targets = dashboard_pair
+    other = shutil.copytree(current, current.parent / 'other-dashboard')
+    _put(other, 'src/autograde/instructor_results_query.py', b'other = True')
+    _pack(other)
+    digest, pin = _dashboard_pin(other)
+    with pytest.raises(ValueError, match='스키마 28'):
+        check(previous, other)
+    targets[digest] = ('standard', pin)
+    for source, target in ((other, current), (current, other)):
+        with pytest.raises(ValueError, match='복귀 불가'):
+            check(source, target)

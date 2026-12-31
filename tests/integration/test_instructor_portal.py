@@ -161,14 +161,14 @@ def test_portal_reads_one_summary_snapshot_per_page(setup, monkeypatch):
     browser, *_ = setup
     original = browser.web.courses.management_overview
     calls = []
-    def snapshot():
-        calls.append(True)
-        return original()
+    def snapshot(*, course_keys=None):
+        calls.append(course_keys)
+        return original(course_keys=course_keys)
     monkeypatch.setattr(browser.web.courses, 'management_overview', snapshot)
     assert browser.get('/instructor').status == 200
-    assert len(calls) == 1
+    assert calls == [None]
     assert browser.get(BASE).status == 200
-    assert len(calls) == 2
+    assert calls == [None, {'come2201'}]
 
 
 def test_remote_environment_page_defaults_to_local_and_describes_worker_availability(setup):

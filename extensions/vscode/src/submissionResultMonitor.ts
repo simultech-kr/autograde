@@ -1,4 +1,5 @@
 import { ApiError, RequestCancelledError, isRetryableApiError } from "./api";
+import { processingReceipt } from "./learningJourney";
 import type { GradeResult, SubmissionSummary } from "./types";
 
 export interface ResultScope { isCurrent(): boolean }
@@ -21,13 +22,16 @@ interface Watch extends ResultWatchOptions {
   readonly scope: ResultScope;
   result: GradeResult;
   expiresAt: number;
+  stateSince: number;
+  retryAt: number;
   failures: number;
   timer?: ReturnType<typeof setTimeout>;
   request?: Promise<void>;
   abort?: AbortController;
   paused: boolean;
 }
-const WAITING = new Set(["received", "pinning", "verifying", "accepted", "queued", "running", "result_pending"]);
+const SLOW_AFTER_MS = 60_000;
+const SLOW_INTERVAL_MS = 15_000;
 const MAX_WATCH_MS = 10 * 60 * 1000;
 
 /** One displayed receipt at a time. Responses from replaced views never reach the UI. */
@@ -63,9 +67,9 @@ export class SubmissionResultMonitor {
         gradingInterrupted: initial.gradingInterrupted,
         sourceDigest: initial.sourceDigest, headSha: initial.headSha, receivedAt: initial.receivedAt,
         previousBest: initial.previousBest, rubric: [], diagnostics: [] },
-      failures: 0, expiresAt: this.now() + this.maxWatchMs, paused: false };
+      failures: 0, stateSince: this.now(), retryAt: 0, expiresAt: this.now() + this.maxWatchMs, paused: false };
     this.watch = watch;
-    this.emit(watch, "접수번호를 기준으로 채점 상태를 자동 확인합니다.", true);
+    this.emit(watch, "접수번호를 기준으로 최대 10분 동안 채점 상태를 자동 확인합니다.", true);
     void this.check(watch);
   }
 
@@ -74,6 +78,12 @@ export class SubmissionResultMonitor {
     if (!watch || !this.current(watch)) return Promise.resolve();
     if (watch.request) {
       return watch.paused ? watch.request.then(() => this.current(watch) ? this.refresh() : undefined) : watch.request;
+    }
+    const remaining = watch.retryAt - this.now();
+    if (remaining > 0) {
+      const next = watch.timer ? "자동으로 다시 확인합니다." : "결과 다시 확인을 누르세요.";
+      this.emit(watch, `서버에서 조회 간격을 조정했습니다. 약 ${Math.ceil(remaining / 1000)}초 후 ${next}`, Boolean(watch.timer));
+      return Promise.resolve();
     }
     watch.paused = false;
     watch.failures = 0;
@@ -115,24 +125,29 @@ export class SubmissionResultMonitor {
     const controller = new AbortController();
     watch.abort = controller;
     let nextDelay = this.intervalMs;
+    let notice: string;
+    const previousState = watch.result.state;
     try {
       const submission = await this.client.getSubmission(watch.submission.id, controller.signal);
       if (!this.current(watch) || watch.paused) return;
       if (submission.id !== watch.submission.id ||
+          (watch.submission.assignmentId && submission.assignmentId && watch.submission.assignmentId !== submission.assignmentId) ||
           (watch.submission.sourceDigest && watch.submission.sourceDigest !== submission.sourceDigest) ||
           (watch.submission.headSha && submission.headSha && watch.submission.headSha !== submission.headSha)) {
         throw new ApiError("조회한 결과의 접수번호 또는 제출 파일 정보가 다릅니다.", 409, "submission_mismatch");
       }
-      let result: GradeResult = { state: submission.state, sourceDigest: submission.sourceDigest,
+      let result: GradeResult = { state: submission.state === "published" ? "result_pending" : submission.state, sourceDigest: submission.sourceDigest,
         gradingInterrupted: submission.gradingInterrupted,
-        headSha: submission.headSha, receivedAt: submission.receivedAt, previousBest: submission.previousBest, rubric: [], diagnostics: [] };
+        headSha: submission.headSha, receivedAt: submission.receivedAt ?? watch.submission.receivedAt, previousBest: submission.previousBest, rubric: [], diagnostics: [] };
+      // An authorized status can revoke a previously displayed score even if the detail request then fails.
+      watch.result = result;
       if (["graded", "published"].includes(submission.state)) {
         try {
-          result = await this.client.getResult(watch.submission.id, controller.signal);
-          result = {...result, receivedAt: submission.receivedAt ?? result.receivedAt};
+          const details = await this.client.getResult(watch.submission.id, controller.signal);
+          result = {...details, receivedAt: result.receivedAt ?? details.receivedAt};
         } catch (error) {
           if (!(error instanceof ApiError && error.code !== "submission_mismatch" && [404, 409, 425].includes(error.status))) throw error;
-          result = { ...result, state: submission.state === "published" ? "result_pending" : "graded" };
+          if (error.retryAfterMs) watch.retryAt = this.now() + error.retryAfterMs;
         }
         if (!this.current(watch) || watch.paused) return;
         if ((submission.sourceDigest && submission.sourceDigest !== result.sourceDigest) ||
@@ -142,12 +157,17 @@ export class SubmissionResultMonitor {
       }
       watch.result = result;
       watch.failures = 0;
-      const waiting = WAITING.has(result.state);
-      this.emit(watch, result.state === "result_pending" ? "채점이 완료되어 결과를 준비 중입니다. 같은 접수번호로 자동 확인을 계속합니다." :
-        waiting ? "서버가 처리 중입니다. 약 3초 간격으로 이번 접수 결과를 확인합니다." :
-        result.state === "graded" ? "채점이 끝났으며 결과 공개를 기다립니다. 공개 후 결과 다시 확인을 누르세요." :
-        "이번 접수의 상태를 확인했습니다.", waiting);
-      if (!waiting) return;
+      if (!processingReceipt(result.state) && result.state !== "result_pending") {
+        this.emit(watch, result.state === "graded" ? "자동 확인을 마쳤습니다. 공개 후 결과 다시 확인을 누르세요." :
+          "이번 접수의 상태를 확인했습니다.", false);
+        return;
+      }
+      if (previousState !== result.state) watch.stateSince = this.now();
+      const slow = this.now() - watch.stateSince >= SLOW_AFTER_MS;
+      if (slow) nextDelay = Math.max(nextDelay, SLOW_INTERVAL_MS);
+      nextDelay = Math.max(nextDelay, watch.retryAt - this.now());
+      notice = (slow ? "1분 이상 같은 상태입니다. " : "") +
+        `약 ${Math.ceil(nextDelay / 1000)}초 간격으로 이 접수번호의 결과를 자동 확인합니다.`;
     } catch (error) {
       if (!this.current(watch) || watch.paused || error instanceof RequestCancelledError || controller.signal.aborted) return;
       if (error instanceof ApiError && error.status === 401) {
@@ -156,24 +176,38 @@ export class SubmissionResultMonitor {
         return;
       }
       watch.failures += 1;
-      const retry = error instanceof ApiError && isRetryableApiError(error) && watch.failures < 3;
-      const notice = error instanceof ApiError && error.status === 403 ? "이 제출을 조회할 권한이 없습니다. 수강 상태를 확인하거나 교수자에게 문의하세요." :
-        error instanceof ApiError && error.code === "submission_mismatch" ? error.message :
-        retry ? "채점 상태 연결이 잠시 끊겼습니다. 접수는 유지되며 자동으로 다시 확인합니다." :
-        "채점 상태를 확인하지 못했습니다. 접수는 유지됩니다. 연결을 확인한 뒤 결과 다시 확인을 누르세요.";
-      this.emit(watch, notice, retry);
-      if (!retry) return;
-      nextDelay = error instanceof ApiError && error.retryAfterMs !== undefined
-        ? Math.min(30_000, Math.max(this.intervalMs, error.retryAfterMs))
-        : this.intervalMs * 2 ** watch.failures;
+      if (error instanceof ApiError && ([403, 404].includes(error.status) || error.code === "submission_mismatch")) {
+        watch.result = {state: "unavailable", receivedAt: watch.submission.receivedAt, rubric: [], diagnostics: []};
+        this.emit(watch, error.code === "submission_mismatch" ? error.message :
+          "이 제출을 조회할 수 없습니다. 수강 상태를 확인하거나 교수자에게 문의하세요.", false);
+        return;
+      }
+      const transient = isRetryableApiError(error);
+      if (transient && error.retryAfterMs) watch.retryAt = this.now() + error.retryAfterMs;
+      if (!transient || watch.failures >= 3) {
+        this.emit(watch, "채점 상태를 확인하지 못했습니다. 접수는 유지됩니다. 다시 제출하지 말고 연결을 확인한 뒤 결과 다시 확인을 누르세요.", false);
+        return;
+      }
+      nextDelay = Math.max(watch.retryAt - this.now(), this.intervalMs * 2 ** watch.failures);
+      notice = (error.status === 429 ? "서버가 일시적으로 조회를 제한했습니다." : "채점 상태 연결이 잠시 끊겼습니다.") +
+        ` 접수는 유지됩니다. 약 ${Math.ceil(nextDelay / 1000)}초 후 자동으로 다시 확인합니다.`;
     } finally {
       if (watch.abort === controller) watch.abort = undefined;
     }
     if (!this.current(watch) || watch.paused) return;
-    if (this.now() >= watch.expiresAt) {
-      this.emit(watch, "10분 동안 확인하여 자동 확인을 쉬고 있습니다. 서버 채점은 계속됩니다. 결과 다시 확인으로 재개하세요.", false);
+    const rest = () => this.emit(watch, "10분이 지나 자동 확인을 쉬고 있습니다. 접수는 유지됩니다. 다시 제출하지 말고 결과 다시 확인으로 재개하세요.", false);
+    const remaining = watch.expiresAt - this.now();
+    if (remaining <= 0) return rest();
+    if (nextDelay >= remaining && watch.retryAt >= watch.expiresAt) {
+      this.emit(watch, "서버가 요청한 대기 시간이 자동 확인 기간을 넘습니다. 접수는 유지됩니다. 잠시 후 결과 다시 확인을 누르세요.", false);
       return;
     }
-    watch.timer = setTimeout(() => { watch.timer = undefined; void this.check(watch); }, nextDelay);
+    watch.timer = setTimeout(() => {
+      watch.timer = undefined;
+      if (!this.current(watch) || watch.paused) return;
+      if (this.now() >= watch.expiresAt) return rest();
+      void this.check(watch);
+    }, Math.min(nextDelay, remaining));
+    this.emit(watch, notice, true);
   }
 }

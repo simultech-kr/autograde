@@ -2,26 +2,31 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import math
 import queue
+import sqlite3
 import threading
 import time
 from typing import Callable, Optional
 
+from .grading_slots import GradingSlots
 from .platform_auth import new_public_id
 from .platform_events import emit_operator_event
 from .platform_grader import (
     AssessmentGradingError,
     Grader,
     InfrastructureGradingError,
+    PublicGradeResult,
 )
 from .platform_state import (
     BundleAssignmentRelease,
     BundleSubmissionRequest,
     BundleSubmissionState,
     PlatformInvalidTransition,
+    PlatformPublicationPending,
     PlatformNotFound,
     PlatformStateStore,
     ResultPolicy,
@@ -40,6 +45,33 @@ GRADING_BUDGET_MESSAGE = (
     "서버의 전체 채점 시간이 부족해 점수를 기록하지 않았습니다. "
     "제출 기록은 보존되었습니다. 교수자에게 재채점을 요청하세요."
 )
+
+# SQLite already waits for the busy timeout on an ordinary writer lock.
+# Bound the extra wait and never extend the lifetime of a running sandbox.
+_RESULT_RETRY_DELAYS = (0.05, 0.15)
+
+
+def _infrastructure_phase(error: InfrastructureGradingError) -> str:
+    """Only classify known failures. Never forward runtime text into an event."""
+    code = error.code
+    if type(code) is str and code in (
+        "sandbox_create_failed", "sandbox_cleanup_failed", "fixed_stdio_execution_failed",
+        "fixed_stdio_protocol_error", "fixed_stdio_toolchain_unavailable",
+        "fixed_stdio_input_permissions", "fixed_stdio_invalid_recipe", "fixed_stdio_budget_exhausted",
+        "container_runtime_unavailable", "container_runtime_protocol_error",
+        "runner_image_runtime_unavailable", "runner_image_inspect_timeout",
+        "runner_image_inspect_failed", "runner_image_inspect_malformed", "runner_image_inspect_output_limit",
+        "runner_image_missing", "runner_image_platform_mismatch", "runner_image_digest_mismatch",
+        "runner_image_invalid_reference",
+    ):
+        if code == "fixed_stdio_execution_failed":
+            phase = error.operator_phase
+            if type(phase) is str and phase in (
+                "fixed_stdio_execution_timeout", "fixed_stdio_execution_output_limit", "fixed_stdio_execution_nonzero",
+            ):
+                return phase
+        return code
+    return "sandbox_execution_failed"
 
 
 @dataclass(frozen=True)
@@ -67,14 +99,17 @@ class BundleSubmissionProcessor:
         workspace_builder: WorkspaceBuilder,
         grader: Grader,
         now: Callable[[], datetime] | None = None,
+        discard_completed_workspaces: bool = False,
     ) -> None:
         self.state = state
         self.course_key = _required_course_key(course_key)
         self.workspace_builder = workspace_builder
         self.grader = grader
+        self._discard_completed = discard_completed_workspaces
         self._now = now or (lambda: datetime.now(timezone.utc))
 
-    def process(self, submission_id: str) -> BundleProcessingOutcome:
+    def process(self, submission_id: str, *, grading_slots: GradingSlots | None = None,
+                cancel: threading.Event | None = None) -> BundleProcessingOutcome:
         request = self.state.get_bundle_submission(submission_id)
         original = request.state
         assignment = self.state.get_bundle_assignment(request.assignment_id)
@@ -94,12 +129,8 @@ class BundleSubmissionProcessor:
             return BundleProcessingOutcome(submission_id, request.state, True)
 
         if request.state == BundleSubmissionState.GRADED:
-            if self._should_publish(assignment):
-                request, _ = self.state.publish_bundle_result(
-                    request.submission_id, at=self._aware_now()
-                )
-                return BundleProcessingOutcome(submission_id, request.state, True)
-            return BundleProcessingOutcome(submission_id, request.state, False)
+            request = self._publish_if_due(request, assignment)
+            return BundleProcessingOutcome(submission_id, request.state, request.state != original)
 
         # RECEIVED is retained in the schema for audit/import compatibility, but
         # the public endpoint only writes a source bundle and receipt atomically.
@@ -120,7 +151,12 @@ class BundleSubmissionProcessor:
             )
 
         if request.state == BundleSubmissionState.QUEUED:
-            request = self._grade(request)
+            # Keep the committed QUEUED receipt recoverable until a grader is
+            # actually available. A shutdown never consumes a waiting attempt.
+            admission = grading_slots.acquire(cancel=cancel) if grading_slots is not None else nullcontext(True)
+            with admission as admitted:
+                if admitted:
+                    request = self._grade(request)
 
         return BundleProcessingOutcome(
             submission_id, request.state, request.state != original
@@ -193,14 +229,7 @@ class BundleSubmissionProcessor:
                 "The instructor assessment failed. No zero score was recorded.",
             )
         except InfrastructureGradingError as exc:
-            # A closed set of phases is useful under load. Runtime stderr,
-            # paths, stdout and unrecognised exception codes remain private.
-            phase = exc.code if exc.code in (
-                "sandbox_create_failed", "sandbox_cleanup_failed", "fixed_stdio_execution_failed",
-                "fixed_stdio_protocol_error", "fixed_stdio_toolchain_unavailable",
-                "fixed_stdio_input_permissions", "fixed_stdio_invalid_recipe",
-                "fixed_stdio_budget_exhausted",
-            ) else "sandbox_execution_failed"
+            phase = _infrastructure_phase(exc)
             emit_operator_event("bundle_" + phase, component="worker", submission_id=request.submission_id)
             return self._fail(
                 request,
@@ -223,21 +252,73 @@ class BundleSubmissionProcessor:
                 "The grading worker failed unexpectedly. Try again later.",
             )
 
-        request, _ = self.state.record_bundle_graded_result(
-            request.submission_id,
-            result_id=new_public_id("bres"),
-            score=grade.score,
-            max_score=grade.max_score,
-            rubric=dict(grade.rubric),
-            diagnostics=list(grade.diagnostics),
-            at=self._aware_now(),
-        )
+        request = self._record_grade(request.submission_id, grade)
+        # Container teardown has completed and this attempt's exact result is
+        # durable. A manual publication delay does not need a working copy.
+        if self._discard_completed:
+            self._discard_copy(workspace, request.submission_id)
+        if request.state == BundleSubmissionState.PUBLISHED:
+            return request
         assignment = self.state.get_bundle_assignment(request.assignment_id)
-        if self._should_publish(assignment):
-            request, _ = self.state.publish_bundle_result(
-                request.submission_id, at=self._aware_now()
-            )
-        return request
+        return self._publish_if_due(request, assignment)
+
+    def _publish_if_due(self, request, assignment):
+        if not self._should_publish(assignment):
+            return request
+        try:
+            return self.state.publish_bundle_result(request.submission_id, at=self._aware_now())[0]
+        except PlatformPublicationPending:
+            # An extension may have been granted after the queue was read.
+            # The grade is durable. The next eligible poll will publish it.
+            return request
+
+    def _discard_copy(self, workspace, submission_id: str) -> None:
+        from .course_file_guard import course_file_guard
+
+        try:
+            with course_file_guard(self.state.database.parent, self.course_key):
+                if self.workspace_builder.discard_prepared(workspace):
+                    return
+        except Exception:
+            # Cleanup is advisory. Never turn a committed grade into a failed
+            # attempt or retry student code because a file or lock was busy.
+            pass
+        emit_operator_event("bundle_copy_cleanup_deferred", component="worker",
+                            level="warning", submission_id=submission_id)
+
+    def _record_grade(self, submission_id: str, grade: PublicGradeResult) -> BundleSubmissionRequest:
+        """Retry only the atomic result write, with one immutable attempt identity."""
+        result_id = new_public_id("bres")
+        graded_at = self._aware_now()
+        retries = iter(_RESULT_RETRY_DELAYS)
+        retry = False
+        while True:
+            try:
+                request, _ = self.state.record_bundle_graded_result(
+                    submission_id,
+                    result_id=result_id,
+                    score=grade.score,
+                    max_score=grade.max_score,
+                    rubric=dict(grade.rubric),
+                    diagnostics=list(grade.diagnostics),
+                    at=graded_at,
+                    confirm_retry=retry,
+                )
+                return request
+            except sqlite3.OperationalError as exc:
+                code = getattr(exc, "sqlite_errorcode", None)
+                if code is None or code & 0xFF not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    raise
+                delay = next(retries, None)
+                if delay is None:
+                    # Leave an unconfirmed RUNNING receipt to normal recovery.
+                    raise
+                if not retry:
+                    emit_operator_event("bundle_result_store_busy", component="worker",
+                                        level="warning", submission_id=submission_id)
+            # The failed transaction has been rolled back or closed by the store.
+            retry = True
+            time.sleep(delay)
 
     def _should_publish(self, assignment: BundleAssignmentRelease) -> bool:
         if assignment.result_policy in {ResultPolicy.IMMEDIATE, ResultPolicy.SCORE_ONLY}:
@@ -285,6 +366,7 @@ class BundleSubmissionWorker:
         worker_count: int = 4,
         max_queue_size: int = 256,
         recovery_interval_seconds: float = 10.0,
+        grading_slots: GradingSlots | None = None,
     ) -> None:
         if (
             isinstance(worker_count, bool)
@@ -312,6 +394,7 @@ class BundleSubmissionWorker:
         if processor.course_key != self.course_key:
             raise ValueError("worker and processor course_key must match")
         self.worker_count = worker_count
+        self.grading_slots = grading_slots
         self._queue: queue.Queue[str] = queue.Queue(maxsize=max_queue_size)
         self._recovery_interval = recovery_interval_seconds
         self._stopping = threading.Event()
@@ -473,7 +556,10 @@ class BundleSubmissionWorker:
                         self._available.notify_all()
                 continue
             try:
-                self.processor.process(submission_id)
+                if self.grading_slots is None:
+                    self.processor.process(submission_id)
+                else:
+                    self.processor.process(submission_id, grading_slots=self.grading_slots, cancel=self._stopping)
             except Exception as exc:
                 emit_operator_event(
                     "bundle_worker_processing_unexpected_exception",

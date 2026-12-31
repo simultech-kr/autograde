@@ -1,0 +1,371 @@
+{
+  "edition": "google",
+  "external_google_account_tested": false,
+  "field_acceptance": false,
+  "measurements": [
+    {
+      "case_counts": {
+        "final": 200,
+        "first": 200,
+        "follow_up": 4,
+        "setup": 40,
+        "students": 400
+      },
+      "cpu_busy_pct": 11.513,
+      "data_fs": "ext4",
+      "io_wait_pct": 15.661,
+      "memory_available_min_kib": 6133672,
+      "name": "01-disk",
+      "per_student_case": {
+        "create_to_destroy": {
+          "max_ms": 1539.9211,
+          "mean_ms": 1152.2497,
+          "p50_ms": 1161.5698,
+          "p95_ms": 1351.7946,
+          "share_pct": 100.0,
+          "summed_seconds": 460.899873
+        },
+        "create_to_start": {
+          "max_ms": 733.5538,
+          "mean_ms": 467.1952,
+          "p50_ms": 462.8927,
+          "p95_ms": 612.0112,
+          "share_pct": 40.5464,
+          "summed_seconds": 186.878082
+        },
+        "die_to_destroy": {
+          "max_ms": 715.2915,
+          "mean_ms": 412.7563,
+          "p50_ms": 407.9965,
+          "p95_ms": 581.203,
+          "share_pct": 35.8218,
+          "summed_seconds": 165.102522
+        },
+        "start_to_die": {
+          "max_ms": 492.9798,
+          "mean_ms": 272.2982,
+          "p50_ms": 267.405,
+          "p95_ms": 351.2891,
+          "share_pct": 23.6319,
+          "summed_seconds": 108.919269
+        }
+      },
+      "portal_results": 80,
+      "previous_verified": 40,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "vda_written_bytes": 2826043392,
+      "verified_latest": 40,
+      "waves": {
+        "final": {
+          "grading_p95": 9.685,
+          "queue_p95": 36.051,
+          "queue_peak": 32,
+          "receipt_p95": 3.369,
+          "running_peak": 8,
+          "visible_max": 48.599,
+          "visible_p95": 48.421
+        },
+        "first": {
+          "grading_p95": 9.837,
+          "queue_p95": 35.923,
+          "queue_peak": 32,
+          "receipt_p95": 3.26,
+          "running_peak": 8,
+          "visible_max": 48.524,
+          "visible_p95": 48.303
+        }
+      }
+    },
+    {
+      "case_counts": {
+        "final": 200,
+        "first": 200,
+        "follow_up": 4,
+        "setup": 40,
+        "students": 400
+      },
+      "cpu_busy_pct": 16.377,
+      "data_fs": "tmpfs",
+      "io_wait_pct": 3.927,
+      "memory_available_min_kib": 5802160,
+      "name": "02-ram",
+      "per_student_case": {
+        "create_to_destroy": {
+          "max_ms": 215.3653,
+          "mean_ms": 161.0108,
+          "p50_ms": 160.2842,
+          "p95_ms": 188.8403,
+          "share_pct": 100.0,
+          "summed_seconds": 64.404336
+        },
+        "create_to_start": {
+          "max_ms": 69.0786,
+          "mean_ms": 44.8353,
+          "p50_ms": 44.2972,
+          "p95_ms": 57.4007,
+          "share_pct": 27.8461,
+          "summed_seconds": 17.934106
+        },
+        "die_to_destroy": {
+          "max_ms": 7.3604,
+          "mean_ms": 1.5347,
+          "p50_ms": 1.2167,
+          "p95_ms": 3.1414,
+          "share_pct": 0.9532,
+          "summed_seconds": 0.613881
+        },
+        "start_to_die": {
+          "max_ms": 159.4313,
+          "mean_ms": 114.6409,
+          "p50_ms": 113.272,
+          "p95_ms": 139.7353,
+          "share_pct": 71.2007,
+          "summed_seconds": 45.856348
+        }
+      },
+      "portal_results": 80,
+      "previous_verified": 40,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "vda_written_bytes": 1619365888,
+      "verified_latest": 40,
+      "waves": {
+        "final": {
+          "grading_p95": 1.013,
+          "queue_p95": 2.462,
+          "queue_peak": 19,
+          "receipt_p95": 3.234,
+          "running_peak": 8,
+          "visible_max": 7.39,
+          "visible_p95": 7.209
+        },
+        "first": {
+          "grading_p95": 1.026,
+          "queue_p95": 2.641,
+          "queue_peak": 21,
+          "receipt_p95": 2.905,
+          "running_peak": 8,
+          "visible_max": 7.355,
+          "visible_p95": 6.952
+        }
+      }
+    },
+    {
+      "case_counts": {
+        "final": 200,
+        "first": 200,
+        "follow_up": 4,
+        "setup": 40,
+        "students": 400
+      },
+      "cpu_busy_pct": 15.782,
+      "data_fs": "tmpfs",
+      "io_wait_pct": 4.059,
+      "memory_available_min_kib": 5762584,
+      "name": "03-ram",
+      "per_student_case": {
+        "create_to_destroy": {
+          "max_ms": 216.7697,
+          "mean_ms": 161.0025,
+          "p50_ms": 161.4542,
+          "p95_ms": 189.6391,
+          "share_pct": 100.0,
+          "summed_seconds": 64.401011
+        },
+        "create_to_start": {
+          "max_ms": 75.5575,
+          "mean_ms": 44.8776,
+          "p50_ms": 44.1609,
+          "p95_ms": 58.2769,
+          "share_pct": 27.8738,
+          "summed_seconds": 17.951034
+        },
+        "die_to_destroy": {
+          "max_ms": 5.6499,
+          "mean_ms": 1.4763,
+          "p50_ms": 1.2174,
+          "p95_ms": 2.9269,
+          "share_pct": 0.9169,
+          "summed_seconds": 0.590512
+        },
+        "start_to_die": {
+          "max_ms": 152.7951,
+          "mean_ms": 114.6487,
+          "p50_ms": 114.1565,
+          "p95_ms": 137.3413,
+          "share_pct": 71.2092,
+          "summed_seconds": 45.859466
+        }
+      },
+      "portal_results": 80,
+      "previous_verified": 40,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "vda_written_bytes": 1616748544,
+      "verified_latest": 40,
+      "waves": {
+        "final": {
+          "grading_p95": 1.025,
+          "queue_p95": 3.476,
+          "queue_peak": 29,
+          "receipt_p95": 2.158,
+          "running_peak": 8,
+          "visible_max": 8.67,
+          "visible_p95": 8.185
+        },
+        "first": {
+          "grading_p95": 1.03,
+          "queue_p95": 3.387,
+          "queue_peak": 26,
+          "receipt_p95": 2.495,
+          "running_peak": 8,
+          "visible_max": 8.833,
+          "visible_p95": 8.533
+        }
+      }
+    },
+    {
+      "case_counts": {
+        "final": 200,
+        "first": 200,
+        "follow_up": 4,
+        "setup": 40,
+        "students": 400
+      },
+      "cpu_busy_pct": 11.471,
+      "data_fs": "ext4",
+      "io_wait_pct": 15.615,
+      "memory_available_min_kib": 6124280,
+      "name": "04-disk",
+      "per_student_case": {
+        "create_to_destroy": {
+          "max_ms": 1510.8193,
+          "mean_ms": 1131.4916,
+          "p50_ms": 1141.3982,
+          "p95_ms": 1336.8883,
+          "share_pct": 100.0,
+          "summed_seconds": 452.596643
+        },
+        "create_to_start": {
+          "max_ms": 751.4488,
+          "mean_ms": 444.0592,
+          "p50_ms": 436.7845,
+          "p95_ms": 590.9373,
+          "share_pct": 39.2455,
+          "summed_seconds": 177.623684
+        },
+        "die_to_destroy": {
+          "max_ms": 707.8879,
+          "mean_ms": 420.4105,
+          "p50_ms": 425.6289,
+          "p95_ms": 578.3212,
+          "share_pct": 37.1554,
+          "summed_seconds": 168.164195
+        },
+        "start_to_die": {
+          "max_ms": 394.9912,
+          "mean_ms": 267.0219,
+          "p50_ms": 265.2142,
+          "p95_ms": 340.3259,
+          "share_pct": 23.5991,
+          "summed_seconds": 106.808765
+        }
+      },
+      "portal_results": 80,
+      "previous_verified": 40,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "vda_written_bytes": 2823708672,
+      "verified_latest": 40,
+      "waves": {
+        "final": {
+          "grading_p95": 9.554,
+          "queue_p95": 35.709,
+          "queue_peak": 32,
+          "receipt_p95": 3.572,
+          "running_peak": 8,
+          "visible_max": 48.936,
+          "visible_p95": 47.608
+        },
+        "first": {
+          "grading_p95": 9.525,
+          "queue_p95": 36.083,
+          "queue_peak": 32,
+          "receipt_p95": 3.184,
+          "running_peak": 8,
+          "visible_max": 48.441,
+          "visible_p95": 48.234
+        }
+      }
+    }
+  ],
+  "median_of_two": {
+    "ext4": {
+      "final": {
+        "grading_p95": 9.6195,
+        "queue_p95": 35.88,
+        "queue_peak": 32.0,
+        "receipt_p95": 3.4705,
+        "running_peak": 8.0,
+        "visible_max": 48.7675,
+        "visible_p95": 48.0145
+      },
+      "first": {
+        "grading_p95": 9.681,
+        "queue_p95": 36.003,
+        "queue_peak": 32.0,
+        "receipt_p95": 3.222,
+        "running_peak": 8.0,
+        "visible_max": 48.4825,
+        "visible_p95": 48.2685
+      }
+    },
+    "tmpfs": {
+      "final": {
+        "grading_p95": 1.019,
+        "queue_p95": 2.969,
+        "queue_peak": 24.0,
+        "receipt_p95": 2.696,
+        "running_peak": 8.0,
+        "visible_max": 8.03,
+        "visible_p95": 7.697
+      },
+      "first": {
+        "grading_p95": 1.028,
+        "queue_p95": 3.014,
+        "queue_peak": 23.5,
+        "receipt_p95": 2.7,
+        "running_peak": 8.0,
+        "visible_max": 8.094,
+        "visible_p95": 7.7425
+      }
+    }
+  },
+  "memory_gib": 8,
+  "notes": [
+    "Synthetic two-wave exercise on a shared host. No physical server or external Google login.",
+    "Measured in one guest with a new engine per run. Reboot and systemd were not exercised.",
+    "Two empty-engine warm-ups include one synthetic RAM probe, excluded from timed runs.",
+    "The two tmpfs passes use the product launcher. The ext4 comparison uses the same socket directly.",
+    "Resources cover the trial process, not peak daemon usage or preparation on the launcher.",
+    "Per-case times run from the create event to destroy. Concurrent intervals are not wall time."
+  ],
+  "physical_hardware_verified": false,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "students": 40,
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "vcpus": 8,
+  "virtual_machine": true,
+  "workers": 8
+}

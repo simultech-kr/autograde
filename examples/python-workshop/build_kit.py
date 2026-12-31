@@ -52,11 +52,17 @@ def read_wheel(path):
         "autograde/workshops/faculty/faculty_student_export.js", "autograde/workshops/faculty/faculty_studio.js",
         "autograde/workshops/faculty/faculty_studio.html", "autograde/workshops/faculty/faculty_studio.css",
         "autograde/workshops/faculty/studio_notices.json", "autograde/workshops/faculty/studio_runner.js",
+        "autograde/workshops/faculty/case_runner.js",
+        "autograde/workshops/faculty/score_notice.js",
+        "autograde/workshops/faculty/bulk_cases.css", "autograde/workshops/faculty/bulk_cases.html",
+        "autograde/workshops/faculty/bulk_cases.js",
         "autograde/workshops/semester/check.html", "autograde/workshops/semester/check.css",
         "autograde/workshops/semester/check.js", "autograde/workshops/semester/worker.js",
         "autograde/workshops/semester/reconcile.js", "autograde/workshops/semester/zip.js",
-        "autograde/web_tokens.css", "autograde/workshops/python_lessons.json",
-        "autograde/workshops/python_semester.json", "autograde/workshops/python_cafe.json"}
+        "autograde/web_tokens.css", "autograde/instructor_seat.js", "autograde/maintenance_notice.js",
+        "autograde/workshops/python_lessons.json",
+        "autograde/workshops/python_semester.json", "autograde/workshops/python_cafe.json",
+        "autograde/workshops/python_score_catalog.json"}
     modules = {p.relative_to(ROOT / "src").as_posix() for p in (ROOT / "src/autograde").glob("*.py")}
     required = assets | modules | {metadata + "METADATA", metadata + "WHEEL", metadata + "RECORD"}
     allowed = assets | {metadata + name for name in (

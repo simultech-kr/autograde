@@ -1,0 +1,15 @@
+{
+  "modules": [
+    "tests/unit/test_platform_http_bundle.py",
+    "tests/unit/test_platform_http.py",
+    "tests/integration/test_submission_history.py",
+    "tests/integration/test_student_source.py",
+    "tests/unit/test_portal_browser_smoke.py",
+    "tests/unit/test_portal_checkout.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 15233768,
+  "tests": 186
+}

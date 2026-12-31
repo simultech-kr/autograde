@@ -1,0 +1,28 @@
+{
+  "sha256": "63de301b78e5e848bcb7f7572302a3e9486339fed56b929073eba26cb1c2ceb4",
+  "platform": "Ubuntu 24.04 amd64 Docker emulation on Apple Silicon",
+  "checks": [
+    {
+      "edition": "standard",
+      "mode": "verify-only",
+      "npm_tarballs": 68,
+      "production_approved": false,
+      "release": "R10.49.46",
+      "sha256": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d",
+      "target": "ubuntu-amd64",
+      "wheels": 17
+    },
+    {
+      "edition": "google",
+      "mode": "verify-only",
+      "npm_tarballs": 68,
+      "production_approved": false,
+      "release": "R10.49.46",
+      "sha256": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5",
+      "target": "ubuntu-amd64",
+      "wheels": 25
+    }
+  ],
+  "summary": "OK · 4 offline checks, 4 guarded refusals, 2 verified payloads · no live grading",
+  "production_approved": false
+}

@@ -1,0 +1,16 @@
+{
+  "archive_options": 15,
+  "checked": true,
+  "internal_only": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "release": "R10.49.63",
+  "sha256": {
+    "Autograde-Receive.pyz": "4609f4f439fbeb4e7709af4b88fb2c7b9d5917dacdb0fd28a54ffa1bc005b7c5",
+    "Autograde-Verify-R10.49.63.zip": "637a9976c34d090d14de8355ac4592a7e47284678c0effcef94db89ed4738f82",
+    "README.md": "d5138c9abe491192f4128979cc484318b171351eabaa8338276cbd79c2380e6e",
+    "SHA256SUMS": "03255c3ac41e49103f37253d6b6e6752742299ec14087a811956d46f733420b0",
+    "VERIFY.html": "f3e4e4426f1646f4fd0e931389e4c2e43d1e1192000b2f0bf49e7e546db75527",
+    "delivery.json": "26aac2472ea613cf5c3791489fc99de73b089c7d78a604398458ddb02f6e5a9f"
+  }
+}

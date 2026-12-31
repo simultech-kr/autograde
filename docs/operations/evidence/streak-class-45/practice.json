@@ -1,0 +1,46 @@
+{
+  "chrome": "159.0.8154.113",
+  "sha256": "cd65dd721b422df8d01ba26d7867876a28983cd620bd304327e3be18e2a6418d",
+  "viewports": [
+    [
+      1366,
+      768,
+      "light"
+    ],
+    [
+      1024,
+      720,
+      "dark"
+    ],
+    [
+      375,
+      812,
+      "dark"
+    ],
+    [
+      320,
+      720,
+      "light"
+    ]
+  ],
+  "synthetic": true,
+  "executed_python_at": [
+    1366,
+    375
+  ],
+  "custom_scores": [
+    69,
+    70
+  ],
+  "hits": [
+    2,
+    3
+  ],
+  "previous_best": 2,
+  "examples": 3,
+  "export_matches_source": true,
+  "stopped_loop": true,
+  "session_reset": true,
+  "server_submission": false,
+  "external_requests": 0
+}

@@ -135,7 +135,9 @@ test('approved app runs the Python probe in its Electron only after pinning',
     const mismatch = cli([...options, hash, '--portal-url', 'https://127.0.0.1:1', '--api-url', 'https://127.0.0.1:2']);
     assert.equal(mismatch.status, 2, mismatch.stderr + mismatch.stdout);
     assert.match(mismatch.stdout, /3\/5 정상/);
-    assert.match(mismatch.stdout, /runtime-settings\.json/);
+    assert.match(mismatch.stdout, /기관 서버 설정/);
+    assert.match(mismatch.stdout, /autograde\.studentPortalBaseUrl/);
+    assert.match(mismatch.stdout, /autograde\.serviceBaseUrl/);
     assert.doesNotMatch(mismatch.stdout + mismatch.stderr, /127\.0|https:|\/Users\//);
     assert.deepEqual(fs.readdirSync(dir), ['keep']);
     assert.equal(fs.readFileSync(marker, 'utf8'), 'unchanged');

@@ -1,0 +1,37 @@
+R10.49.58 · 내부 검토용 원본 대조와 화면 시험
+macOS ARM64, Bash, Python 3.12, Chrome 159.0.8154.113, Playwright
+저장소 루트에서 발행된 ../output과 기존 출처 원본 캐시가 있을 때 실행한다.
+출처 검증 전용 가상환경에는 scripts/portal_followup/requirements.txt와 pytest가 필요하다.
+이 시험에서는 검증 도구를 설치한 build/sources53/verifyenv와 별도 브라우저 시험 환경을 사용했다.
+아래 새 출력 경로는 기존 증거 파일을 덮어쓰지 않는다.
+
+set -eu
+umask 077
+media="$(cd ../output && pwd -P)"
+work="$(mktemp -d)"
+source_python=build/sources53/verifyenv/bin/python
+browser_python=.cache/asgi-acceptance/bin/python
+cache="$PWD/build/provenance56"
+src="$media/Autograde-Sources-R10.49.58"
+board="$media/Autograde-Provenance-R10.49.58"
+
+"$source_python" -IB scripts/build_portal_sources.py build --release 58 --media "$media" --cache "$PWD/build/sources53" --output "$src" --check
+"$source_python" -IB scripts/build_portal_sources.py audit --release 58 --media "$media" --kit "$src/Autograde-Sources-R10.49.58.zip" --sha256 935043aa067e526c4ab56ba99f227c5abae41e1ff153fc8ceaa779b394c0283e --unpacked "$src"
+for area in web python browser image; do
+  set -- python3.12 -ISB "scripts/portal_provenance/${area}_packages.py" --media "$media" --release 58
+  case "$area" in
+    image) "$@" --work "$cache/$area" --output "$work/$area.json" ;;
+    python) "$@" --cache "$cache/$area" >"$work/$area.json" ;;
+    *) "$@" --cache "$cache/$area" --output "$work/$area.json" ;;
+  esac
+  cmp "$work/$area.json" "docs/testing/assets/provenance58/$area/report.json"
+done
+python3.12 -ISB scripts/build_portal_provenance.py --release 58 --media "$media" --output "$board" --check
+"$browser_python" -IB tests/isolated/check_provenance56.py --release 58 --kit "$board" --output "$work/screen"
+export AUTOGRADE_SOURCE_TEST_KITS="$media" AUTOGRADE_FOLLOWUP_CACHE="$PWD/build/sources53" AUTOGRADE_SOURCES_KIT="$media/Autograde-Sources-R10.49.53"
+"$source_python" -B -m pytest -q -rs --tb=short tests/unit/test_provenance_*.py tests/unit/test_followup_*.py
+
+실측 결과
+출처 검증과 후속 관리 시험 472건 통과. 기존 .53~.57 입력을 쓰는 회귀 시험 포함.
+화면 배치 114종, 항목별 상세 보기 86종, 다른 상세 보기 103종, 분야·설치판 조합 28종.
+서명 회신이 없는 원본의 실제 대기 건수는 43건이다. 시험용 키로 발행을 승인하지 않았다.

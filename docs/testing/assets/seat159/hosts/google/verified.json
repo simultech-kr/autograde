@@ -1,0 +1,145 @@
+{
+  "actual_google_signin": false,
+  "admin_resumed": true,
+  "arch": "amd64",
+  "console_sha256": [
+    "939f72c52e695dc9b8a7d154dc08d3d2e04058c86f222f844574154b095d1529",
+    "17443dc6fe11fbc8b8c606b89767e7e983fc152f4b451a7d882d3413ef6c87e9"
+  ],
+  "cpu": "Nehalem-v1",
+  "current": 60,
+  "dbus_package": "1.14.10-4ubuntu4.2",
+  "distinct_certificates": true,
+  "distinct_machines": true,
+  "docker": "29.1.3",
+  "edition": "google",
+  "emulated": true,
+  "evidence": [
+    {
+      "raw": "{\"archive\":\"0625981c947d6573a87ed98c3dae13ec3421662aadb78bf9f36a1f7e600e6024\",\"boot\":\"278202306931c43d7ac0682f7d231531db4cfd4ca592a0c135161ee722f8d89d\",\"cert\":\"4c27d19b9dc1a0820486ba1c0695c9f4073acc10cb53fba765aed0c274079304\",\"docker\":\"29.1.3\",\"length\":63370,\"machine\":\"df0fcee76847ab0696998e4305ff97b5ace503ee29eaed35176f4cf899920a20\",\"proof\":\"a764e357ba99e0db78d163a4f02687b38d3bbccccb69e1f83cf6918292408f84\",\"score\":100,\"systemd\":255,\"transfer\":\"eb269cd726a298e7b613d34590a6006621610005a41db3721f9761ab256f424f\"}",
+      "serial": "[TCG] disk prepared\nQEMU emulator version 8.2.2\n[guest] Ubuntu 24.04 x86_64 linux/amd64 v26.15.1 systemd lo 2\n[field] program-75d7d3fc87f7f12bbdb86ae24caf79ef29ae3af70858901b71b7a0426ffefc39\n[boot] installing\n[boot] installed\n[boot] guarded\n[boot] first-ready\n[lesson] {\"current\":100,\"distinct_marks\":2,\"distinct_pdfs\":2,\"drafts_hidden\":true,\"edition\":\"google\",\"mfa_verified\":true,\"phase\":\"before\",\"prior_best\":null,\"private_column_hidden\":true,\"roster_activated\":2,\"second_student_no_submission\":true,\"source_verified\":true,\"submissions\":1,\"trial_downloads\":4,\"trial_kit_sha256\":\"521cc4190955c90338ecc23884ee378d66ea96664aeb6b36e9012cea718c39ec\"}\n[boot] graded-100\n[boot] stopped\n[boot] blocked-service\n[boot] blocked-archive\n[report] source a764e357ba99e0db78d163a4f02687b38d3bbccccb69e1f83cf6918292408f84 {\"publications\":{\"content\":\"1dcb82ad1c55e617414953f0fe787d5e1bd0f8e1b71fe78eacb462eaffed4bf5\",\"exams\":\"76e0fd7480d3f8f5fc8ce1c195afda331540a7806562d07640d473f66fccad80\",\"grades\":\"5b7bdfe217282cb7c04c847ab1dd72a5a6a1e03e0a892c96ffa0fcb871cc25d1\",\"materials\":\"d678da13b6a67708aac61b42332eb033ca70f2e9bf93e2e48bf2db0f571278f3\",\"results\":\"7f09d1b88a8a4ab9deb423fc357cba6b5f1243d150ce0b37f5d895211d51c9d8\"},\"transfer\":{\"archive\":\"0625981c947d6573a87ed98c3dae13ec3421662aadb78bf9f36a1f7e600e6024\",\"content\":\"017521cb0e69d598b64ab36bda8022125cb9592e30d8f6a18bf2ace2f3b6da66\",\"counts\":{\"published\":1,\"receipts\":1,\"results\":1},\"installation\":{\"configuration\":\"8bbf2345b154584d5f8f422dab6f414cd4fa80d60b7362e5e8b5f83290ac6e63\",\"cpu\":\"amd64\",\"edition\":\"google\",\"release\":\"7b9bba1fb0d4\",\"rubrics\":false},\"machine\":\"2cf4165550c210fc1026212a23496744b6c9e59d9f968bfd868904020e55f6dd\",\"origin\":\"2cf4165550c210fc1026212a23496744b6c9e59d9f968bfd868904020e55f6dd\",\"phase\":\"source\",\"production_approved\":false,\"schema\":1,\"source_check\":\"c1a8e3bb8b6c23ae777f2319552ed4678ee19dfa64a1dbc6694a90adb30333c2\"},\"version\":2}\n[boot] checked-source\n[recovery] reserve 44c3b184478c247a73146953259c02eb596a64e9bb09b7fc5ae6bc8e8eab2f5d {\"access_review_confirmed\":false,\"archive_sha256\":\"0625981c947d6573a87ed98c3dae13ec3421662aadb78bf9f36a1f7e600e6024\",\"closure_sha256\":\"e529eefbb1739db1f1080385c5f70db57de6d642f394ae0830102ee67fdf9b89\",\"counts\":{\"published\":1,\"receipts\":1,\"results\":1},\"cpu\":\"amd64\",\"created_at\":\"2026-12-29T17:48:35.922979Z\",\"edition\":\"google\",\"machine\":\"2cf4165550c210fc1026212a23496744b6c9e59d9f968bfd868904020e55f6dd\",\"origin\":\"2cf4165550c210fc1026212a23496744b6c9e59d9f968bfd868904020e55f6dd\",\"phase\":\"reserve\",\"previous_sha256\":\"a764e357ba99e0db78d163a4f02687b38d3bbccccb69e1f83cf6918292408f84\",\"production_approved\":false,\"release\":\"7b9bba1fb0d4\",\"schema\":\"autograde.emergency.v1\",\"snapshot_id\":\"20261229T174834Z-623dd953370d\",\"source_sha256\":\"a764e357ba99e0db78d163a4f02687b38d3bbccccb69e1f83cf6918292408f84\"}\n[boot] sealed\n[boot] proof-2a9a77d41e1908c80558d28f155ead409b91fef993daba6eb2cb3b9851e9d26b\nreboot: Power down\n"
+    },
+    {
+      "raw": "{\"boot\":\"1f3f7a956df1996083d10104ef0415e722a65a668df5262c1d1892bc9306ff69\",\"cert\":\"aa157caa36ceb3caa6ea54864ccb3d91be1d23c15c0b58b9e3888b40a73ad429\",\"checked_receipts\":2,\"docker\":\"29.1.3\",\"machine\":\"3a9892d7dfb3e534bb71f6752b00e370cc1451b23d645bbc5b29093eef836af7\",\"score\":60,\"systemd\":255,\"transfer\":\"eb269cd726a298e7b613d34590a6006621610005a41db3721f9761ab256f424f\"}",
+      "serial": "[TCG] disk prepared\nQEMU emulator version 8.2.2\n[guest] Ubuntu 24.04 x86_64 linux/amd64 v26.15.1 systemd lo 2\n[field] program-f0770c1f2e2c0904a5bc6f9600485d28db6ead646f6a5e30fa1cd917df0ba1c5\n[boot] pending\n[boot] blocked-reserve\n[boot] blocked-closure\n[recovery] rehearse 7e9ea299066c76c50518863a4bd12ae1ffc57b7b5e93b3f94f600b52599ed554 {\"access_review_confirmed\":false,\"archive_sha256\":\"0625981c947d6573a87ed98c3dae13ec3421662aadb78bf9f36a1f7e600e6024\",\"closure_sha256\":\"e529eefbb1739db1f1080385c5f70db57de6d642f394ae0830102ee67fdf9b89\",\"counts\":{\"published\":1,\"receipts\":1,\"results\":1},\"cpu\":\"amd64\",\"created_at\":\"2026-12-29T17:48:35.922979Z\",\"edition\":\"google\",\"machine\":\"9a01c59919fcc0548ca6b5cfdc58cfe6074f038a57755a5b69116d9e5e9418c1\",\"origin\":\"2cf4165550c210fc1026212a23496744b6c9e59d9f968bfd868904020e55f6dd\",\"phase\":\"rehearse\",\"previous_sha256\":\"44c3b184478c247a73146953259c02eb596a64e9bb09b7fc5ae6bc8e8eab2f5d\",\"production_approved\":false,\"release\":\"7b9bba1fb0d4\",\"schema\":\"autograde.emergency.v1\",\"snapshot_id\":\"20261229T174834Z-623dd953370d\",\"source_sha256\":\"a764e357ba99e0db78d163a4f02687b38d3bbccccb69e1f83cf6918292408f84\"}\n[boot] rehearsed\n[boot] blocked-review-missing\n[boot] blocked-review-mismatch\n[recovery] restore 9956ddc9f86b9d54a3e95f3ec1abcb4416a98e8dff6585f139bf998d6d0606d1 {\"access_review_confirmed\":true,\"archive_sha256\":\"0625981c947d6573a87ed98c3dae13ec3421662aadb78bf9f36a1f7e600e6024\",\"closure_sha256\":\"e529eefbb1739db1f1080385c5f70db57de6d642f394ae0830102ee67fdf9b89\",\"counts\":{\"published\":1,\"receipts\":1,\"results\":1},\"cpu\":\"amd64\",\"created_at\":\"2026-12-29T17:48:35.922979Z\",\"edition\":\"google\",\"machine\":\"9a01c59919fcc0548ca6b5cfdc58cfe6074f038a57755a5b69116d9e5e9418c1\",\"origin\":\"2cf4165550c210fc1026212a23496744b6c9e59d9f968bfd868904020e55f6dd\",\"phase\":\"restore\",\"previous_sha256\":\"7e9ea299066c76c50518863a4bd12ae1ffc57b7b5e93b3f94f600b52599ed554\",\"production_approved\":false,\"release\":\"7b9bba1fb0d4\",\"schema\":\"autograde.emergency.v1\",\"snapshot_id\":\"20261229T174834Z-623dd953370d\",\"source_sha256\":\"a764e357ba99e0db78d163a4f02687b38d3bbccccb69e1f83cf6918292408f84\"}\n[boot] restored\n[recovery] verify 9956ddc9f86b9d54a3e95f3ec1abcb4416a98e8dff6585f139bf998d6d0606d1 {\"access_review_confirmed\":true,\"archive_sha256\":\"0625981c947d6573a87ed98c3dae13ec3421662aadb78bf9f36a1f7e600e6024\",\"closure_sha256\":\"e529eefbb1739db1f1080385c5f70db57de6d642f394ae0830102ee67fdf9b89\",\"counts\":{\"published\":1,\"receipts\":1,\"results\":1},\"cpu\":\"amd64\",\"created_at\":\"2026-12-29T17:48:35.922979Z\",\"edition\":\"google\",\"machine\":\"9a01c59919fcc0548ca6b5cfdc58cfe6074f038a57755a5b69116d9e5e9418c1\",\"origin\":\"2cf4165550c210fc1026212a23496744b6c9e59d9f968bfd868904020e55f6dd\",\"phase\":\"restore\",\"previous_sha256\":\"7e9ea299066c76c50518863a4bd12ae1ffc57b7b5e93b3f94f600b52599ed554\",\"production_approved\":false,\"release\":\"7b9bba1fb0d4\",\"schema\":\"autograde.emergency.v1\",\"snapshot_id\":\"20261229T174834Z-623dd953370d\",\"source_sha256\":\"a764e357ba99e0db78d163a4f02687b38d3bbccccb69e1f83cf6918292408f84\"}\n[boot] verified\n[boot] ready\n[lesson] {\"current\":60,\"distinct_marks\":2,\"distinct_pdfs\":2,\"edition\":\"google\",\"mfa_verified\":true,\"phase\":\"after\",\"prior_best\":100,\"private_column_hidden\":true,\"restored\":true,\"roster_activated\":2,\"second_student_no_submission\":true,\"source_verified\":true,\"submissions\":2,\"trial_downloads\":4,\"trial_kit_sha256\":\"521cc4190955c90338ecc23884ee378d66ea96664aeb6b36e9012cea718c39ec\"}\n[boot] graded-60\n[boot] stopped\n[boot] backed-up\n[boot] proof-fc76952dabd6babbb30afbebf55c260ce79faf25afba2f47a9699d7dee372128\nreboot: Power down\n"
+    }
+  ],
+  "guests": 2,
+  "inputs": [
+    {
+      "Autograde-Install.pyz": "77f5b61f3f67b7ef6ef233e098c5888f796dfa705a40f6fea8c1101810eca148",
+      "Autograde-Portal-google.zip": "fa9a29a4d92930e669e4575512c71324fa478eded845fc9a4ab471ae5c5b10a2",
+      "Autograde-Recovery-7b9bba1fb0d4.pyz": "abafa26bb6ad59569989af2fdb03f697d4447d2d03cdb114aac5e6b59566f6c4",
+      "Autograde-Restore-Setup-7b9bba1fb0d4.pyz": "9b788b7808a46b04a736add71741115a9bae06db5dce9d4c5dfc9fe5284c7911",
+      "Autograde-Runtime-amd64.zip": "e3463bc0922df25fef0bb55b0c114eb2bc1acfd53d30e19b1443e1441759c73c",
+      "Autograde-Transfer.pyz": "a63bb5171e480efa43b78bee57c001e3ebd13b44c9a8bae5413f39093da90b26",
+      "Autograde-Ubuntu-Operations-7b9bba1fb0d4.zip": "15175806e9bf3186a46bdea1feaccba7e52dd32d4305fb61708dce3c3ed6707a",
+      "Autograde-Web.pyz": "b76f9c7f6db919ace675763c1955b71e3ce822853967ee321b959dab0a525d42",
+      "SHA256SUMS": "d60a6c1d8b5a3f2ad146cfe6d4812715341bde941d183ee303b33768e340625d",
+      "START.html": "7d77150ad555a550a7b426bc0709bd74c75e919155cf990460484628cd95393e",
+      "autograde-portal@.service": "4cceb4b8da927eac39ccb9303edf553f7b67ad6eef75d2fd8d48bdd37aa9be8f",
+      "boot_candidate.py": "4ea68249145326a5084924ee83ce189ba08cdd4005950bb35aad8010b08cd28d",
+      "controller.py": "75d7d3fc87f7f12bbdb86ae24caf79ef29ae3af70858901b71b7a0426ffefc39",
+      "demo_python_class.py": "18835ef7853cf4b1586bd123bbcd6bc6f5eeede53be9c0ce0eaf5bffcf072609",
+      "first_class_lesson.py": "f5e07f4ac02e7ee9b8e0f4c16fb529a7da37db8fa8a41e918a7af4471015c88f",
+      "first_class_publications.py": "f9cd9dcb4c1ceea79f03d53aa14396d45dbbb4704d2e6b38ae3fec80bad0c2f9",
+      "institution_capacity.py": "38bde6b3208eb2cfff32b9974ac68c5fdd7d17576adf7f72969f4dad0a8ab206",
+      "institution_capacity_export.py": "17efb7ba5840ee56488f6fbe15b561dd0209b5d8717f76dcfb10a23aec2c9ac3",
+      "offline_install_guest.py": "30d342a8e779fb64c7dfa874d341afaaf41e0589fb92516663eef185696dfa67",
+      "portal_boot.py": "46ff2dde0eba7651c0dd94ccc214163eaed23a6619a38f95b6b4fa91d5b524ac",
+      "python_class_load.py": "d04f9ddd6a2ced7e20fe0d29c192e45db2371be765f8c087602c3b64821abea2",
+      "seat_publications.py": "1ad6380aa12daef8307792eb473de1ab9c8a5a23ced3250b47398a7f06a30f7a"
+    },
+    {
+      "Autograde-Install.pyz": "77f5b61f3f67b7ef6ef233e098c5888f796dfa705a40f6fea8c1101810eca148",
+      "Autograde-Portal-google.zip": "fa9a29a4d92930e669e4575512c71324fa478eded845fc9a4ab471ae5c5b10a2",
+      "Autograde-Recovery-7b9bba1fb0d4.pyz": "abafa26bb6ad59569989af2fdb03f697d4447d2d03cdb114aac5e6b59566f6c4",
+      "Autograde-Restore-Setup-7b9bba1fb0d4.pyz": "9b788b7808a46b04a736add71741115a9bae06db5dce9d4c5dfc9fe5284c7911",
+      "Autograde-Runtime-amd64.zip": "e3463bc0922df25fef0bb55b0c114eb2bc1acfd53d30e19b1443e1441759c73c",
+      "Autograde-Transfer.pyz": "a63bb5171e480efa43b78bee57c001e3ebd13b44c9a8bae5413f39093da90b26",
+      "Autograde-Ubuntu-Operations-7b9bba1fb0d4.zip": "15175806e9bf3186a46bdea1feaccba7e52dd32d4305fb61708dce3c3ed6707a",
+      "Autograde-Web.pyz": "b76f9c7f6db919ace675763c1955b71e3ce822853967ee321b959dab0a525d42",
+      "SHA256SUMS": "d60a6c1d8b5a3f2ad146cfe6d4812715341bde941d183ee303b33768e340625d",
+      "START.html": "7d77150ad555a550a7b426bc0709bd74c75e919155cf990460484628cd95393e",
+      "autograde-portal@.service": "4cceb4b8da927eac39ccb9303edf553f7b67ad6eef75d2fd8d48bdd37aa9be8f",
+      "boot_candidate.py": "4ea68249145326a5084924ee83ce189ba08cdd4005950bb35aad8010b08cd28d",
+      "controller.py": "f0770c1f2e2c0904a5bc6f9600485d28db6ead646f6a5e30fa1cd917df0ba1c5",
+      "demo_python_class.py": "18835ef7853cf4b1586bd123bbcd6bc6f5eeede53be9c0ce0eaf5bffcf072609",
+      "first_class_lesson.py": "f5e07f4ac02e7ee9b8e0f4c16fb529a7da37db8fa8a41e918a7af4471015c88f",
+      "first_class_publications.py": "f9cd9dcb4c1ceea79f03d53aa14396d45dbbb4704d2e6b38ae3fec80bad0c2f9",
+      "institution_capacity.py": "38bde6b3208eb2cfff32b9974ac68c5fdd7d17576adf7f72969f4dad0a8ab206",
+      "institution_capacity_export.py": "17efb7ba5840ee56488f6fbe15b561dd0209b5d8717f76dcfb10a23aec2c9ac3",
+      "offline_install_guest.py": "30d342a8e779fb64c7dfa874d341afaaf41e0589fb92516663eef185696dfa67",
+      "portal_boot.py": "46ff2dde0eba7651c0dd94ccc214163eaed23a6619a38f95b6b4fa91d5b524ac",
+      "python_class_load.py": "d04f9ddd6a2ced7e20fe0d29c192e45db2371be765f8c087602c3b64821abea2",
+      "seat_publications.py": "1ad6380aa12daef8307792eb473de1ab9c8a5a23ced3250b47398a7f06a30f7a"
+    }
+  ],
+  "installer_system_bus": true,
+  "interfaces": [
+    "lo"
+  ],
+  "no_avx": true,
+  "node": "v26.15.1",
+  "node_sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+  "npm": "11.21.3",
+  "os_builder": {
+    "ag-init": "c00c1c96e931dbe2e48ad72a0bab7227617b23be2f2c5a52d900b06a7ac51f86",
+    "assemble": "a954ab6e76ea0ea8c8c657c480b2e4816c8cab18889f2e5a2fab2f2cdb601d83",
+    "classroom-test.service": "0054bed0d91eeba439a58949d3b25ee9d7b0c362f5e9d2660c0be1fa22334be6",
+    "dbus-setup": "f343919eda81e8a645fdf6fd002d7ee181b36d54aceff63dac57f3b4888f6ba6",
+    "verify-guest.py": "1d37e193ada6aabed664a4a33c9eaba7b367e02e7ac69d552007f560da90a76d"
+  },
+  "passed": true,
+  "pending_start_refused": true,
+  "physical_server_verified": false,
+  "prebuilt_web": true,
+  "previous_best": 100,
+  "production_approved": false,
+  "qemu": "8.2.2",
+  "release": "7b9bba1fb0d4",
+  "reports": {
+    "rehearse": "7e9ea299066c76c50518863a4bd12ae1ffc57b7b5e93b3f94f600b52599ed554",
+    "reserve": "44c3b184478c247a73146953259c02eb596a64e9bb09b7fc5ae6bc8e8eab2f5d",
+    "restore": "9956ddc9f86b9d54a3e95f3ec1abcb4416a98e8dff6585f139bf998d6d0606d1",
+    "source": "a764e357ba99e0db78d163a4f02687b38d3bbccccb69e1f83cf6918292408f84",
+    "verify": "9956ddc9f86b9d54a3e95f3ec1abcb4416a98e8dff6585f139bf998d6d0606d1"
+  },
+  "simulated_access_review": true,
+  "source_data_transferred": false,
+  "source_manifest": "919b502269c482856cd73a24638eede33119a841791ac5e9a0113a6c33e94533",
+  "steps": [
+    [
+      "installing",
+      "installed",
+      "guarded",
+      "first-ready",
+      "graded-100",
+      "stopped",
+      "blocked-service",
+      "blocked-archive",
+      "checked-source",
+      "sealed"
+    ],
+    [
+      "pending",
+      "blocked-reserve",
+      "blocked-closure",
+      "rehearsed",
+      "blocked-review-missing",
+      "blocked-review-mismatch",
+      "restored",
+      "verified",
+      "ready",
+      "graded-60",
+      "stopped",
+      "backed-up"
+    ]
+  ],
+  "synthetic": true,
+  "system": "Ubuntu 24.04 AMD64",
+  "systemd": 255,
+  "temporary_file_bytes": 67115613,
+  "vcpus": 2,
+  "verified_receipts": 2
+}

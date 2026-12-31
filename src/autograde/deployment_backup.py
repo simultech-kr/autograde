@@ -21,7 +21,12 @@ import tarfile
 import tempfile
 import uuid
 
-from .backup_integrity import SnapshotCheckError, inspect_snapshot
+from .backup_integrity import SnapshotCheckError, inspect_snapshot, _offline
+from .backup_health import closure_stamp, read_marker, submission_stamp
+from .backup_ide_health import ide_stamp
+from .backup_publication_health import publication_stamp
+from .backup_report_health import report_stamp
+from .backup_rubric_health import rubric_stamp
 from .platform_cli import _exclusive_course_service_lock
 from .settings import AppPaths
 
@@ -59,22 +64,47 @@ def _directory(path):
     return path
 
 
-def _inventory(root):
+def _file_stamp(info):
+    return info.st_size, info.st_mtime_ns, info.st_ino, info.st_dev, info.st_ctime_ns, info.st_mode
+
+
+def _inventory(root, *, directories=None, staged=False):
+    """A skipped subtree is a failed snapshot, even when it has no DB references."""
+    def fail(error):
+        raise error
+
+    def identity(folder):
+        info = folder.lstat()
+        if not stat.S_ISDIR(info.st_mode):
+            raise ValueError("snapshot refuses symbolic links or changed directories")
+        # SQLite may legitimately create or remove sidecars in a directory.
+        return info.st_dev, info.st_ino
+
+    root = Path(root)
     result = {}
-    for directory, dirs, files in os.walk(root, followlinks=False):
+    pending = {root: identity(root)}
+    for directory, dirs, files in os.walk(root, onerror=fail, followlinks=False):
+        folder = Path(directory)
+        stamp = identity(folder)
+        if pending.pop(folder, None) != stamp:
+            raise ValueError("directory changed during snapshot")
+        if directories is not None:
+            directories[folder.relative_to(root).as_posix()] = stamp
         for name in dirs:
-            if (Path(directory) / name).is_symlink():
-                raise ValueError("snapshot refuses symbolic links")
+            child = folder / name
+            pending[child] = identity(child)
         for name in sorted(files):
-            path = Path(directory) / name
+            path = folder / name
             info = _regular(path)
             rel = path.relative_to(root).as_posix()
-            # Locks are process state, SQLite sidecars are incorporated by backup().
-            if name.startswith('.autograde-platform-') and name.endswith('.lock'):
+            # Match upgrade_backup._compare. Student files can have lock-like names.
+            if not staged and (rel == '.operations/backup-status.json' or
+                               (not info.st_size and re.fullmatch(
+                                   r'\.autograde-platform-service-[a-f0-9]{32}\.lock', rel))):
                 continue
-            if rel == '.operations/backup-status.json':
-                continue
-            result[rel] = (info.st_size, info.st_mtime_ns, info.st_ino)
+            result[rel] = _file_stamp(info)
+    if pending:
+        raise ValueError("directory missing during snapshot")
     return result
 
 
@@ -141,22 +171,35 @@ def _check_artifact_roots(connection, root):
                     raise ValueError('artifact outside data_root or missing; consolidate assets before backup')
 
 
-def record_backup_status(root, status, *, snapshot_id=None, error_code=None, snapshot_time=None):
+def record_backup_status(root, status, *, snapshot_id=None, error_code=None, snapshot_time=None,
+                         verified_closures=None, verified_submissions=None, verified_ide=None, verified_rubrics=None,
+                         verified_publications=None, verified_reports=None):
     directory = Path(root) / '.operations'
     if directory.is_symlink():
         raise ValueError('unsafe operations directory')
     directory.mkdir(mode=0o700, exist_ok=True)
-    previous = {}
     destination = directory / 'backup-status.json'
-    if destination.is_file() and not destination.is_symlink():
-        try:
-            previous = json.loads(destination.read_text())
-        except (ValueError, OSError):
-            pass
+    try:
+        previous = read_marker(root).get('last_success_at')
+    except (ValueError, OSError, RecursionError):
+        previous = None
     payload = {'status': status, 'attempted_at': _now(), 'error_code': error_code,
-               'snapshot_id': snapshot_id, 'last_success_at': previous.get('last_success_at')}
-    if status == 'verified':
+               'snapshot_id': snapshot_id,
+               'last_success_at': previous if isinstance(previous, str) and len(previous) <= 40 else None}
+    if status in ('verified', 'restored'):
         payload['last_success_at'] = snapshot_time or payload['attempted_at']
+    if status == 'verified':
+        payload['closure_stamp'] = verified_closures
+        if verified_submissions is not None:
+            payload['submission_stamp'] = verified_submissions
+        if verified_ide is not None:
+            payload['ide_stamp'] = verified_ide
+        if verified_rubrics is not None:
+            payload['rubric_stamp'] = verified_rubrics
+        if verified_publications is not None:
+            payload['publication_stamp'] = verified_publications
+        if verified_reports is not None:
+            payload['report_stamp'] = verified_reports
     fd, name = tempfile.mkstemp(prefix='.backup-status-', dir=directory)
     try:
         with os.fdopen(fd, 'w') as stream:
@@ -171,16 +214,20 @@ def record_backup_status(root, status, *, snapshot_id=None, error_code=None, sna
 
 def create_snapshot(paths, destination, *, config=None, release_id='unrecorded'):
     root = _directory(paths.root)
-    destination = _directory(destination)
-    if destination.is_relative_to(root):
-        raise ValueError('backups must be outside data_root')
-    if not isinstance(release_id, str) or not 1 <= len(release_id) <= 128 or any(ord(c) < 32 for c in release_id):
-        raise ValueError('invalid release identifier')
-    snapshot_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:12]
-    final = destination / f'autograde-backup-{snapshot_id}.tar.gz'
+    problem = 'backup_destination'
     try:
+        destination = _directory(destination)
+        if destination.resolve(strict=True) != destination or destination.is_relative_to(root.resolve(strict=True)):
+            raise ValueError('backups must be outside data_root')
+        problem = 'backup_failed'
+        if not isinstance(release_id, str) or not 1 <= len(release_id) <= 128 or any(ord(c) < 32 for c in release_id):
+            raise ValueError('invalid release identifier')
+        snapshot_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:12]
+        final = destination / f'autograde-backup-{snapshot_id}.tar.gz'
         with ExitStack() as stack:
             stack.enter_context(_exclusive_course_service_lock(paths, 'portal-runtime'))
+            # A terminated backup must not leave yesterday's success as the latest attempt.
+            record_backup_status(root, 'running', snapshot_id=snapshot_id)
             with closing(sqlite3.connect(paths.database.as_uri() + '?mode=ro', uri=True)) as probe:
                 tables = {row[0] for row in probe.execute("SELECT name FROM sqlite_master WHERE type='table'")}
                 courses = set()
@@ -189,8 +236,13 @@ def create_snapshot(paths, destination, *, config=None, release_id='unrecorded')
                         courses.update(row[0] for row in probe.execute(f'SELECT DISTINCT course_key FROM {table}'))
             for course in sorted(courses):
                 stack.enter_context(_exclusive_course_service_lock(paths, course))
-            before = _inventory(root)
+            directories = {}
+            before = _inventory(root, directories=directories)
             excluded = _bootstrap_files(root, config)
+            config_stamp = None
+            if config:
+                config = Path(config).absolute()
+                config_stamp = _file_stamp(_regular(config))
             databases = {rel for rel in before if rel not in excluded and _is_database(root / rel)}
             if 'state.sqlite3' not in databases:
                 raise ValueError('platform database missing')
@@ -199,21 +251,28 @@ def create_snapshot(paths, destination, *, config=None, release_id='unrecorded')
                 conn.execute('BEGIN IMMEDIATE')
                 _database_check(conn)
                 _check_artifact_roots(conn, root)
-            # SQLite may create sidecars when the write fence is acquired.
-            before = _inventory(root)
             sidecars = {rel + suffix for rel in databases for suffix in ('-wal', '-shm', '-journal')}
+            # SQLite may create sidecars when the write fence is acquired. All
+            # other files and directories must still match the initial discovery.
+            expected = {name: info for name, info in before.items() if name not in sidecars}
+            del before
+
+            def unchanged():
+                current = {}
+                actual = _inventory(root, directories=current)
+                if (current != directories or {k: v for k, v in actual.items() if k not in sidecars} != expected
+                        or (config and _file_stamp(_regular(config)) != config_stamp)):
+                    raise ValueError('data changed during snapshot; stop all writers and retry')
+
+            unchanged()
             with tempfile.TemporaryDirectory(prefix='.snapshot-', dir=destination) as temporary:
                 stage = Path(temporary)
                 data = stage / 'data'
-                data.mkdir(mode=0o700)
-                for directory, dirs, _ in os.walk(root):
-                    for name in dirs:
-                        (data / (Path(directory) / name).relative_to(root)).mkdir(parents=True, exist_ok=True, mode=0o700)
-                for rel in sorted(before):
-                    if rel in sidecars or rel in excluded:
-                        continue
+                for directory in directories:
+                    (data / directory).mkdir(mode=0o700)
+                selected = expected.keys() - excluded
+                for rel in sorted(selected):
                     target = data / rel
-                    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
                     if rel in databases:
                         with closing(sqlite3.connect((root / rel).as_uri() + '?mode=ro', uri=True)) as reader:
                             with closing(sqlite3.connect(target)) as saved:
@@ -221,28 +280,38 @@ def create_snapshot(paths, destination, *, config=None, release_id='unrecorded')
                                 _database_check(saved)
                     else:
                         shutil.copyfile(root / rel, target)
-                    target.chmod(0o700 if (root / rel).stat().st_mode & 0o111 else 0o600)
-                after = _inventory(root)
-                comparable = lambda items: {k: v for k, v in items.items() if k not in sidecars}
-                if comparable(before) != comparable(after):
-                    raise ValueError('data changed during snapshot; stop all writers and retry')
+                    target.chmod(0o700 if expected[rel][-1] & 0o111 else 0o600)
+                required_dirs = {(Path("data") / name).as_posix() for name in directories}
+                required_files = {"data/" + name for name in selected}
                 if config:
-                    config = Path(config).absolute()
-                    _regular(config)
                     (stage / 'config').mkdir(mode=0o700)
                     shutil.copyfile(config, stage / 'config/pilot.csv')
                     (stage / 'config/pilot.csv').chmod(0o600)
+                    required_dirs.add("config")
+                    required_files.add("config/pilot.csv")
+                staged_dirs = {}
+                staged_files = _inventory(stage, directories=staged_dirs, staged=True)
+                if (staged_files.keys() != required_files or staged_dirs.keys() - {"."} != required_dirs
+                        or (config and staged_files["config/pilot.csv"][0] != config_stamp[0])):
+                    raise ValueError("snapshot staging inventory mismatch")
+                for name in selected:
+                    # SQLite backup merges outstanding WAL pages, so its size can change.
+                    copied = staged_files["data/" + name]
+                    original = expected[name]
+                    if ((name not in databases and copied[0] != original[0]) or
+                            bool(copied[-1] & 0o111) != bool(original[-1] & 0o111)):
+                        raise ValueError("snapshot staging file mismatch")
                 files = {}
-                for rel in _inventory(stage):
+                for rel, info in staged_files.items():
                     path = stage / rel
-                    files[rel] = {'sha256': _hash(path), 'size': path.stat().st_size,
-                                  'executable': bool(path.stat().st_mode & 0o111)}
+                    files[rel] = {'sha256': _hash(path), 'size': info[0], 'executable': bool(info[-1] & 0o111)}
+                unchanged()
                 if len(files) > MAX_FILES or sum(item['size'] for item in files.values()) > MAX_BYTES:
                     raise ValueError('snapshot exceeds supported size')
                 manifest = {'schema': SCHEMA, 'snapshot_id': snapshot_id, 'created_at': _now(),
                     'source_root': str(root), 'release_id': release_id, 'files': files,
                     'databases': sorted('data/' + rel for rel in databases),
-                    'directories': sorted(p.relative_to(stage).as_posix() for p in stage.rglob('*') if p.is_dir())}
+                    'directories': sorted(required_dirs)}
                 (stage / 'manifest.json').write_text(json.dumps(manifest, sort_keys=True))
                 packed = stage / 'snapshot.tar.gz'
                 with tarfile.open(packed, 'w:gz', compresslevel=6) as archive:
@@ -250,14 +319,29 @@ def create_snapshot(paths, destination, *, config=None, release_id='unrecorded')
                         archive.add(stage / rel, arcname=rel, recursive=False)
                 packed.chmod(0o600)
                 verify_snapshot(packed)
+                with _offline(data / 'state.sqlite3') as staged:
+                    history = closure_stamp(staged)
+                    submissions = submission_stamp(staged, expected['state.sqlite3'][2:4],
+                                                   snapshot_id, manifest['created_at'])
+                    ide = ide_stamp(staged, data, expected['state.sqlite3'][2:4],
+                                    snapshot_id, manifest['created_at'])
+                    rubrics = rubric_stamp(data, expected['state.sqlite3'][2:4], snapshot_id, manifest['created_at'])
+                    publications = publication_stamp(staged, expected['state.sqlite3'][2:4],
+                                                     snapshot_id, manifest['created_at'])
+                    reports = report_stamp(staged, expected['state.sqlite3'][2:4],
+                                           snapshot_id, manifest['created_at'])
                 with packed.open('rb') as stream:
                     os.fsync(stream.fileno())
                 os.rename(packed, final)
-        record_backup_status(root, 'verified', snapshot_id=snapshot_id)
-        return {'snapshot_id': snapshot_id, 'archive': str(final), 'sha256': _hash(final),
-                'files': len(files), 'databases': len(databases), 'size_bytes': final.stat().st_size}
+                receipt = {'snapshot_id': snapshot_id, 'archive': str(final), 'sha256': _hash(final),
+                           'files': len(files), 'databases': len(databases), 'size_bytes': final.stat().st_size}
+            record_backup_status(root, 'verified', snapshot_id=snapshot_id, verified_closures=history,
+                                 snapshot_time=manifest['created_at'], verified_submissions=submissions, verified_ide=ide,
+                                 verified_rubrics=rubrics, verified_publications=publications,
+                                 verified_reports=reports)
+        return receipt
     except Exception:
-        record_backup_status(root, 'failed', error_code='backup_failed')
+        record_backup_status(root, 'failed', error_code=problem)
         raise
 
 
@@ -371,7 +455,13 @@ def rehearse_restore(archive, *, sha256, compare_data_root=None, closure_history
         stage = Path(temporary).resolve()
         manifest, checks = _prepare_restore(archive, stage, sha256=sha256, compare_data_root=compare_data_root,
                                             closure_history=closure_history, closure_sha256=closure_sha256)
+        counts = None
+        if checks['submission_history_compared']:
+            from .restore_counts import matching_counts
+            with _offline(stage / 'data' / 'state.sqlite3') as db:
+                counts = matching_counts(db)
     return {'offline_checks_passed': True, 'restored': False, 'services_started': False, 'checks': checks,
+            'submission_comparison': counts,
             'snapshot_id': manifest['snapshot_id'], 'access_review_required': compare_data_root is None,
             'access_review_confirmed': False}
 
@@ -419,6 +509,9 @@ def _replacement_portal(stage, target):
     if Path(current['data_root']) != target:
         raise SnapshotCheckError('restore_config_root', '새 서버의 데이터 경로와 복원 대상이 다릅니다.')
     previous = load_pilot_config(stage / 'config/pilot.csv').values
+    if previous['instructor_rubric_web_enabled'] != current['instructor_rubric_web_enabled']:
+        raise SnapshotCheckError('restore_config_changed',
+            '이전 서버와 새 서버의 교수자 루브릭 설정이 다릅니다. 같은 옵션으로 설치한 서버에서 복원하세요.')
     allowed = current['instructor_next_course_keys']
     selected = previous['instructor_next_course_keys'] if previous['instructor_next_results_enabled'] else ()
     with closing(sqlite3.connect((stage / 'data/state.sqlite3').as_uri() + '?mode=ro&immutable=1', uri=True)) as db:
@@ -482,7 +575,8 @@ def restore_snapshot(archive, target, *, sha256=None, compare_data_root=None, cl
             if not confirm_access_review:
                 raise SnapshotCheckError('access_review_required',
                     '백업 검사값으로 rehearse-restore를 실행하세요. 최신 별도 기록으로 교수자 권한·인증 수단, '
-                    '수강·동의, 공개를 철회한 성적과 학생별 자료, 좌석 토큰·정리 정책을 직접 대조한 뒤 '
+                    '수강·동의, 공식 제출 이력·점수, 루브릭 기준·승인·평가 기록, 공개를 철회한 성적과 학생별 자료, 좌석 토큰·정리 정책, '
+                    'IDE 작업 저장본과 확장 승인·철회 이력을 직접 대조한 뒤 '
                     '--confirm-access-review에 '
                     '해당 시험 결과의 snapshot_id를 지정하세요. 대조할 수 없으면 복원을 중지하세요.')
             if confirm_access_review != manifest['snapshot_id']:
@@ -496,7 +590,8 @@ def restore_snapshot(archive, target, *, sha256=None, compare_data_root=None, cl
         has_config = (stage / 'config').exists()
         if has_config and os.path.lexists(config_target):
             raise ValueError('restored configuration destination already exists')
-        record_backup_status(stage / 'data', 'verified', snapshot_id=manifest['snapshot_id'], snapshot_time=manifest['created_at'])
+        # Restored credentials and sessions have changed. Require the new installation's own backup.
+        record_backup_status(stage / 'data', 'restored', snapshot_id=manifest['snapshot_id'], snapshot_time=manifest['created_at'])
         # Directory rename is on the same filesystem and leaves no half-restored root.
         if has_config:
             os.rename(stage / 'config', config_target)
@@ -521,7 +616,7 @@ def restore_snapshot(archive, target, *, sha256=None, compare_data_root=None, cl
     return {'restored': True, 'snapshot_id': manifest['snapshot_id'], 'data_root': str(target),
             'access_review_required': compare_data_root is None, 'access_review_confirmed': manual,
             **({'warning': '권한 검토는 담당자가 직접 확인했습니다. 최신 데이터 사본과 자동 대조하지 않았습니다. '
-                           '서비스 재개 전 성적·학생별 자료 공개 철회, 권한 회수와 인증 수단 교체가 '
+                           '서비스 재개 전 공식 제출·점수, 성적·학생별 자료 공개 철회, 권한 회수와 인증 수단 교체가 '
                            '모두 반영됐는지 확인하세요.'} if manual else {}),
             **({'restored_course_count': count} if installation_release is not None else {}),
             'release_id': manifest['release_id'], 'checks': checks,
@@ -529,23 +624,47 @@ def restore_snapshot(archive, target, *, sha256=None, compare_data_root=None, cl
             'activation': 'stopped; verify release, runtime image digests and representative grading before serving'}
 
 
-def prune_snapshots(directory, *, keep=7, apply=False):
-    """Only verified snapshots created by this tool are eligible for retention."""
+def _backup_inventory(directory):
+    # Do not silently skip an inaccessible entry. Retained copies count too.
+    return {path: _file_stamp(_regular(path)) for path in directory.iterdir()
+            if path.name.startswith('autograde-backup-') and path.name.endswith('.tar.gz')}
+
+
+def prune_snapshots(directory, *, keep=7, apply=False, expect_plan_sha256=None):
+    """Retain the newest verified snapshots, including every tie at the cutoff."""
     if isinstance(keep, bool) or not isinstance(keep, int) or keep < 2:
         raise ValueError('retain at least two verified snapshots')
     directory = _directory(directory)
+    inventory = _backup_inventory(directory)
     candidates = []
     roots = set()
-    for path in sorted(directory.glob('autograde-backup-*.tar.gz')):
+    for path in sorted(inventory):
         result = verify_snapshot(path)
         if path.name != 'autograde-backup-' + result['snapshot_id'] + '.tar.gz':
             raise ValueError('snapshot filename mismatch')
         roots.add(result['source_root'])
-        candidates.append(path)
+        # Filenames only have second resolution and a random suffix. Use the
+        # verified, timezone-aware manifest instant, including microseconds.
+        created = datetime.fromisoformat(result['created_at'].replace('Z', '+00:00'))
+        candidates.append((created, path))
     if len(roots) > 1:
         raise ValueError('retention requires a dedicated backup directory per installation')
-    removed = candidates[:-keep]
+    candidates.sort()
+    cutoff = candidates[-keep][0] if len(candidates) >= keep else None
+    removed = [p for created, p in candidates if cutoff is not None and created < cutoff]
+    # A local plan token ties a preview to this set of files and policy. It is
+    # not a substitute for the independently stored digest of each backup.
+    plan = [keep, [(p.name, created.isoformat(), inventory[p]) for created, p in candidates]]
+    digest = hashlib.sha256(json.dumps(plan, separators=(',', ':')).encode()).hexdigest()
+    if expect_plan_sha256 is not None and digest != expect_plan_sha256:
+        raise SnapshotCheckError('retention_plan_changed', '백업 목록이나 보관 정책이 바뀌었습니다. 삭제 예정 목록을 다시 확인하세요.')
+    if _backup_inventory(_directory(directory)) != inventory:
+        raise SnapshotCheckError('retention_plan_changed', '검증 중 백업 목록이 바뀌었습니다. 삭제 예정 목록을 다시 확인하세요.')
     if apply:
         for path in removed:
+            if _file_stamp(_regular(path)) != inventory[path]:
+                raise SnapshotCheckError('retention_plan_changed', '삭제 직전에 백업 파일이 바뀌었습니다. 남은 목록을 다시 확인하세요.')
             path.unlink()
-    return {'apply': apply, 'retained': len(candidates) - len(removed), 'eligible': [p.name for p in removed]}
+    retained = len(candidates) - len(removed)
+    return {'apply': apply, 'retained': retained, 'eligible': [p.name for p in removed],
+            'plan_sha256': digest, 'extra_retained_at_cutoff': max(0, retained - keep)}

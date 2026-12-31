@@ -1,0 +1,15 @@
+{
+  "loopback": true,
+  "passed": 86,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/integration/test_classroom_disconnect.py": "5e4b9141a409e19371607fd4d58986d5a9533b8998b9294fd4d312a3d18a3632",
+    "tests/integration/test_classroom_reconnect.py": "cbafafc8466049661fa64336fc91e0b88f7fe79f059ade49724ac73cc917048e",
+    "tests/integration/test_google_classroom_web.py": "e8a3e341ac55439ebbbed115dd074555d1b2b08c5bbc3ef5d3d3a1948a232052",
+    "tests/integration/test_google_concurrent_flows.py": "86bdd76a8da860d5984905fe8b4f1fae18e752f4c9ca6b7c7d715c2eb08ab87b",
+    "tests/integration/test_google_login.py": "6dba629aafdb8f1d23130b5f1e131e7a45e78c307315b8943cfad7aa8c278d2c",
+    "tests/integration/test_instructor_classroom_sessions.py": "0f7d1373320982a930b9716e81dc23f8d7207134a22014bea87e06cda4dcf8ed"
+  }
+}

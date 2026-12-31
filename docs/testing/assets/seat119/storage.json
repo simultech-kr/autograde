@@ -1,0 +1,16 @@
+{
+  "allocated_kib_after": 0,
+  "allocated_kib_before": 1956008,
+  "before_measurement": "Superseded scratch and duplicate results after the verified trials removed their working sets",
+  "files_left": 0,
+  "free_bytes_after": 413948289024,
+  "free_bytes_before": 411598180352,
+  "free_space_note": "Concurrent filesystem changes affect available bytes. The difference is not attributable to this cleanup alone.",
+  "held_directories": 26,
+  "originals_verified": true,
+  "production_approved": false,
+  "retained_media_bytes": 23885429,
+  "synthetic": true,
+  "trial_scratch_logical_bytes": 3867451086,
+  "verified_reports_rechecked": true
+}

@@ -1,0 +1,38 @@
+{
+  "back_checks": 27,
+  "chrome": "159.0.8154.113",
+  "download_checked": true,
+  "errors": 0,
+  "external_requests": 0,
+  "keyboard": true,
+  "kits": 11,
+  "menu_shifts": 0,
+  "no_script": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.58",
+  "sha256": "de359a7e69f57e355dba7a7259c023e01c7265a8c188d494334546af95cfac06",
+  "signed": false,
+  "start": "Autograde-Start-R10.49.58.html",
+  "targets": 32,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 78,
+  "widths": [
+    320,
+    375,
+    480,
+    481,
+    640,
+    768,
+    864,
+    865,
+    920,
+    1024,
+    1150,
+    1366,
+    1600
+  ]
+}

@@ -1,0 +1,33 @@
+교수자 세션 · 개발 소스 확인
+2026년 12월 27일, Apple Silicon Mac, Python 3.12.7, Node.js 26.13.0, Next.js 16.4.6, Chrome 159.0.8154.113
+
+시험 묶음에 중복 사례가 있어 수를 더하지 않는다. 아래 결과에 .56 원본 설치판의 검사를 합산하지 않았다.
+합성 계정 및 테스트 파일 전용이다. 학교 계정과 물리 좌석의 인수는 별도다.
+
+1. 인증 요청과 권한 회수
+저장소 루트에서 pytest가 설치된 Python 3.12로 실행. AUTOGRADE_PYTHON_LAB_HTML에 검증된 Autograde-Python-Lab.zip 경로를 지정했다.
+ZIP SHA-256 cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6
+Bash에서 실행한 범위
+python3.12 -B -m pytest -q --tb=short -p no:cacheprovider tests/integration/test_{instructor_session_activity,instructor_browser_auth,instructor_login_tabs,instructor_web_api,classroom_stream,classroom_web_api,classroom_commands_http,classroom_screen_share,instructor_plugins_web,information_architecture,operations_seats_http,instructor_grant_picker,instructor_personal_auth,live_results,instructor_semester_checks,instructor_python_semester,instructor_teaching,instructor_faculty_editor,instructor_stable_menu}.py tests/unit/test_{instructor_identity,instructor_browser_sessions,instructor_results_settings,web_theme}.py
+260 passed in 153.89s
+
+이전 확장 회귀 1,230건은 4개 프로세스로 나눠 각각 273, 405, 261, 291건 통과했다.
+이 결과는 인증 경로를 정리하고 이전 사용자의 양식으로 현재 세션의 유휴 시간이 갱신되지 않도록 추가 변경하기 전의 검사다.
+최종 핵심 인증 결과는 위 260건과 별도 새 작업 사본 기록을 사용한다.
+
+2. 빌드 및 배포
+python3.12 -B -m pytest -q --tb=short tests/unit/test_portal_launcher.py tests/unit/test_bicycle_web_runtime.py tests/unit/test_python_institution_kit.py
+430 passed in 168.57s
+Python 배포용 wheel을 임시 사본에서 만들었다. ZIP 무결성 확인, wheel에서 직접 import 후 서버와 화면 관련 12개 파일을 작업 사본과 대조했다. 기관 시험판 원본 435개에 wheel 코드와 웹 화면 소스가 포함되는지도 확인했다. 서명된 신규 설치판을 만들지 않았다.
+
+3. 웹 및 브라우저
+web/에서 npm run typecheck, npm test, npm run build 통과. 웹 테스트 542건 통과, 건너뜀 0건.
+check_faculty_idle.py · report.json. 가상 시각과 실제 Chrome, 루프백 HTTP 로그인. 만료 후 및 MFA 키, 복구 코드, 조교 담당 분반 회수 후 창 종료 확인.
+check_faculty_turnover.py · ../faculty-turnover/checks.json. 실제 로컬 HTTPS, Nginx, ASGI, Next.js, Docker를 통한 모의 수업. 두 번째 실행의 화면 네 장과 검사 JSON 지문도 같았다.
+portal_browser_smoke.py · navigation.json. 재현 절차와 환경은 ../../faculty-turnover.md에 있다.
+
+4. 새 작업 사본
+python3.12 -ISB scripts/check_portal_checkout.py --worktree
+checkout.json의 source_sha256이 검증한 사본을 식별한다. 작업 기준 커밋이 동일해도 사본은 미커밋 변경을 포함한다.
+22,549건 수집, 서버 핵심 시험 816건 실행·통과, 웹 542건 실행·통과, 운영 빌드 성공, Chrome 8개 묶음 실행·통과.
+완료된 사본 검사와 별개로 check_faculty_idle.py에 조교의 담당 분반 권한 회수 후 보호 화면 확인을 추가해 별도로 통과했다.

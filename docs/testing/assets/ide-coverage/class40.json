@@ -1,0 +1,23 @@
+{
+  "ide_warning_cleared": true,
+  "identity_scopes": 40,
+  "official_submissions": 0,
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "sequential": true,
+  "stale_restore_blocked": true,
+  "synthetic": true,
+  "temporary_file_bytes": 2665803,
+  "versions_downloaded_and_matched": 41,
+  "wall_seconds": {
+    "first_backup": 4.283,
+    "latest_backup": 4.292,
+    "rehearse": 3.415,
+    "restore": 3.371,
+    "watch_after_backup": 0.008,
+    "watch_after_save": 0.008,
+    "watch_cached": 0.008,
+    "watch_cold": 0.012
+  }
+}

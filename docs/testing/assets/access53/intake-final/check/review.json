@@ -1,0 +1,40 @@
+{
+  "apt_network": true,
+  "checks": {
+    "amd64": {
+      "files": {
+        "google": 14179,
+        "standard": 13811
+      },
+      "installers": 2,
+      "intake": 2,
+      "node": "v26.15.1",
+      "python": "3.12.3"
+    },
+    "arm64": {
+      "files": {
+        "google": 14179,
+        "standard": 13811
+      },
+      "installers": 2,
+      "intake": 2,
+      "node": "v26.15.1",
+      "python": "3.12.3"
+    }
+  },
+  "installation_network": false,
+  "mac_rebuilds": 6,
+  "production_approved": false,
+  "publisher_verified": false,
+  "receipt_network": false,
+  "release": "R10.49.53",
+  "report_sha256": {
+    "compact-linux/amd64.json": "b3f494994656b8787baee378ca767ff7c9536af980b24d240d731531353af993",
+    "compact-linux/arm64.json": "4e3049e6ef6686eb008484b81cf8745bb0fd55dc589f5ca0bacc2d0f25f733ee",
+    "intake-final/check/ubuntu/amd64.json": "26ba953483aafe9bc68e63e2fddd8964c6ce6773662c6ed2a50af4b99e0c4a39",
+    "intake-final/check/ubuntu/arm64.json": "a412622147fc9c550d3f83d439fe1281c7edd9acf01c6227ce84b4918f63cf45"
+  },
+  "synthetic_signer": true,
+  "tool_sha256": "578d612a6623b0218ce25b48cd095ce296f59ef376d2c66d73049ebc0dc46d3f",
+  "ubuntu": "24.04"
+}

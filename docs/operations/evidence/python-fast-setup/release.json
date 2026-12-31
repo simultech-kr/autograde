@@ -1,0 +1,23 @@
+{
+  "kit": "Autograde-Python-Setup-R10.49.46",
+  "sha256": "96d9f1452e0caeb653e962e4b0eec23762c69e2dc8e7ae7f29b79be753202a49",
+  "files": {
+    "BACKUP.html": "f53c4aef3377203547d54209f909e184aa186e7286f6b6887ffca13c2b05712d",
+    "BACKUP.md": "76f804aca195dfa2774c80bc1541f99a3feba253969b0b3043ebf11c88b0767a",
+    "CHECK.html": "b9b62df0d8791c91f5f6f7d6061669fc24327b5b5f168d9cf39b728156be0059",
+    "CHECK.json": "709c1067bf8ec804792347fce3fc0cb59ea3afb9b1288a9cdd7709504adc1268",
+    "Python-Class.html": "ff4b5cf3a37fd1ed47944860cd3561eb6da57dce6eb907aca8b024b9c8b8cddb",
+    "README.md": "fdbdf6cbf10e32ec24323f99e8f8c4c6f2ce6c6bf3559612c88e80c279fb64e3",
+    "SHA256SUMS": "106d32c8d85c5a65abde8c978141f49a3abcac75d10120972a39db434927dbc1",
+    "START.html": "da6825d04bd59694a42f80ce7a40f2460713727bec61922061ccb58ada822c40",
+    "prepare.sh": "15f6031fe30c19afa104fa6fbc0561c84c51c7eae357eb81d85eae8085c53092",
+    "recovery/RECOVER.md": "bf14a314f40c1b71230f76d4305e7a0083e61e2e5638137d5f9f07bfa72f3e69",
+    "recovery/python_source_4930.py": "63c61ee85db096759a62c494c2c20b3674bfa55eb5abe3f0b35da17d556fc538",
+    "recovery/python_source_4946.py": "8c49da622d622d28bc1f8f6336ddfc4435c59ed91c9a2c18161e0a1b8fab6afa",
+    "recovery/python_source_base_4946.json": "8ba6472100175dd813cc25931802e48582a6fc4e3c34a24e2eb94449c9e20e5c",
+    "server/google.tar.gz": "6dc69908824823e3bc726ac787421fcb7d09b6b26b14d11e2b876f48a8d3d4ff",
+    "server/standard.tar.gz": "144e2ea474e84ffda1256ae7652991591dd329b8072eedd73e6b93edabe52c8d"
+  },
+  "synthetic": true,
+  "production_approved": false
+}

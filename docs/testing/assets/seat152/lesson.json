@@ -1,0 +1,30 @@
+{
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "grader_executed": false,
+  "headers_verified": true,
+  "offline_downloads": 3,
+  "passed": true,
+  "portal_downloads": 4,
+  "production_approved": false,
+  "scratch_removed": true,
+  "sha256": {
+    "Autograde-First-Class.zip": "521cc4190955c90338ecc23884ee378d66ea96664aeb6b36e9012cea718c39ec",
+    "grades.xlsx": "b0fb05ace90c3fe0d9cd44e40fcf78bb4b7e1070e1eb0057b18dd845b2de42b7",
+    "materials.zip": "caaa2bb932fb0b2f16c9e86efe63530cbe2fedd5591e6e73cc95fc5291acf03a",
+    "roster.csv": "546fd82ddf1f40bcf0874f622eff135e0e965acdb87c59f865c3cc41dbba3525"
+  },
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 20,
+  "widths": [
+    320,
+    375,
+    768,
+    1024,
+    1366
+  ]
+}

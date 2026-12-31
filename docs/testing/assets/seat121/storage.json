@@ -1,0 +1,13 @@
+{
+  "base_disks_bytes": 17259056639,
+  "cloned_image_and_input_bytes": 17433218559,
+  "free_space_change_bytes": 10722521088,
+  "preparation_files_at_release_bytes": 10656,
+  "preparation_in_use": true,
+  "production_approved": false,
+  "resolved_attempt_bytes": [
+    17437414958,
+    17437414879
+  ],
+  "temporary_only": true
+}

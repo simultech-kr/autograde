@@ -1,0 +1,31 @@
+{
+  "after_rerun": {
+    "early_js_1": 1855219,
+    "early_js_2": 1859697,
+    "early_js_3": 1861681,
+    "final_mac_pair": 1093,
+    "first_mac_pair": 1093,
+    "resolved_host_expectation": 45705911,
+    "superseded_preview_and_pair": 5365716
+  },
+  "automatically_removed": {
+    "first_http": 26184993,
+    "first_mac_host": 45767053,
+    "first_preview": 135859501,
+    "host": 45769728,
+    "http": 26185304,
+    "packaging": 73940,
+    "preview": 135880711,
+    "webview": 2007396
+  },
+  "production_approved": false,
+  "retained_sha256": "45eca5c34e191e8b06d68736c544b087ae3a0eac8523e23f628c3fa6763eb817",
+  "retained_vsix_bytes": 5365019,
+  "staged_cleanup_complete": true,
+  "staged_cleanup_file_bytes": 56650410,
+  "staged_cleanup_free_bytes_after": 439880744960,
+  "staged_cleanup_free_bytes_before": 439805050880,
+  "superseded_reason": "first run expected a previous best field before any previous grade, fixed test passed with both previews",
+  "superseded_sha256": "f225a5f012a9df5fe0c1e726f91942bc67a87a529f27bc6286e81fb848cd150b",
+  "temporary_file_bytes": 474379036
+}

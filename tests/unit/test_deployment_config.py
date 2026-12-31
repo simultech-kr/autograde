@@ -10,6 +10,7 @@ import pytest
 
 from autograde.pilot_config import PilotConfigError, load_pilot_config
 from autograde.pilot_portal_cli import _validate_mode
+from scripts.deploy import installation_profile as candidate
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,6 +48,45 @@ def test_load_profile_defaults_and_unknown_or_duplicate_fields(tmp_path, profile
     path.write_text('{"schema":"one","schema":"two"}')
     with pytest.raises(deploy.DeploymentConfigError, match="duplicate"):
         deploy.load_profile(path)
+
+
+@pytest.mark.parametrize("value", ["true", None, 0, 1, [], {}])
+def test_candidate_rejects_ambiguous_rubric_values(profile, value):
+    with pytest.raises(candidate.DeploymentConfigError, match="JSON boolean"):
+        candidate.validate_profile(dict(profile, instructor_rubric_web_enabled=value))
+
+
+@pytest.mark.parametrize("enabled", [None, False, True])
+@pytest.mark.parametrize("google", [False, True])
+def test_candidate_keeps_legacy_defaults_and_roundtrips_optional_rubrics(profile, enabled, google):
+    root = Path(profile["install_dir"])
+    root.mkdir()
+    profile.update(google_client_enabled=google, instructor_assignment_languages="python",
+                   http_server="uvicorn-asgi")
+    original = deploy.render_installation(profile, ROOT, root)
+    if enabled is not None:
+        profile["instructor_rubric_web_enabled"] = enabled
+    filename = root / "deployment.json"
+    filename.write_text(json.dumps(profile))
+    normalized = candidate.load_profile(filename)
+    assert normalized.get(candidate.RUBRIC) is enabled
+    assert candidate.validate_profile(normalized) == normalized
+    package = candidate.render_installation(normalized, ROOT, root)
+    if enabled:
+        assert package["pilot.csv"].count("instructor_rubric_web_enabled,true\n") == 1
+    else:
+        assert package == original
+    csv_path = root / "pilot.csv"
+    csv_path.write_text(package["pilot.csv"])
+    config = load_pilot_config(csv_path).values
+    assert config[candidate.RUBRIC] is bool(enabled)
+    assert config.get("google_client_enabled", False) is google
+    assert config["instructor_auth_mode"] == "personal" and config["instructor_assignment_web_enabled"]
+    filename.write_text('{"instructor_rubric_web_enabled":false,"instructor_rubric_web_enabled":true}')
+    with pytest.raises(candidate.DeploymentConfigError, match="duplicate"):
+        candidate.load_profile(filename)
+    with pytest.raises(candidate.DeploymentConfigError, match="unsupported"):
+        candidate.validate_profile(dict(profile, unknown_feature=True))
 
 
 @pytest.mark.parametrize("field,value", [
@@ -234,18 +274,45 @@ def test_first_install_examples_load_before_any_course_exists(example, tmp_path)
     assert values["instructor_runner_image"] == profile["runner_image"]
 
 
+def _assert_method_and_network_rules(proxy, *, restricted):
+    # limit_except belongs to a location, whereas the network ACL must
+    # precede all locations and apply independently to both listeners.
+    read_rule = "limit_except GET { deny all; }"
+    write_rule = "limit_except POST { deny all; }"
+    student_posts = ("register", "enroll", "activate", "logout")
+    assert proxy.count(read_rule) == 3 and proxy.count(write_rule) == len(student_posts) + 2
+    for location, rule, zone in (("= /student/api/session", read_rule, "portal_session"),
+                                 ("~ ^/(?:student(?:/account)?", read_rule, "portal_pages"),
+                                 ("~ ^/(?:student|courses/", write_rule, "portal_logout")):
+        block = proxy.split("location " + location, 1)[1].split("\n    }", 1)[0]
+        assert rule in block and f"limit_req zone={zone} " in block
+        assert "allow " not in block and block.count("deny ") == 1
+    drafts = proxy.split('/practice-draft$" {', 1)[1].split("\n        }", 1)[0]
+    assert write_rule in drafts and "limit_req zone=portal_drafts burst=160 delay=40;" in drafts
+    assert "allow " not in drafts and drafts.count("deny ") == 1
+    for name in student_posts:
+        block = proxy.split(f"location = /student/api/{name} {{")[1].split("\n    }")[0]
+        assert write_rule in block and f"limit_req zone=portal_{name} burst=64 nodelay;" in block
+        assert "allow " not in block and block.count("deny ") == 1
+    servers = proxy.replace(read_rule, "").replace(write_rule, "").split("\nserver {\n")
+    assert len(servers) == 3 and "deny all;" not in servers[0]
+    for server in servers[1:]:
+        header, routes = server.split("    location ", 1)
+        assert header.count("deny all;") == int(restricted)
+        assert "deny all;" not in routes
+
+
 def test_proxy_preserves_upload_limits_cookies_and_event_streaming(profile):
     rendered = deploy.render_installation(profile, ROOT, Path(profile["install_dir"]))
     proxy, next_routes = rendered["config/nginx.conf"], rendered["config/nginx-next.locations.conf"]
     assert proxy.count("listen 443 ssl;") == 2
     assert "listen 20000" not in proxy and "listen 20010" not in proxy
-    assert proxy.count("limit_except GET { deny all; }") == 1
-    assert proxy.replace("limit_except GET { deny all; }", "").count("deny all;") == 2
+    _assert_method_and_network_rules(proxy, restricted=True)
     assert proxy.count("allow 192.168.50.0/24;") == 2
     assert proxy.count("allow 127.0.0.1/32;") == 2
     assert 'include "' + profile["install_dir"] + '/config/nginx-next.locations.conf";' in proxy
     assert proxy.count("nginx-next.locations.conf") == 1
-    for size in ("2m", "6m", "1100k", "11m", "26m", "65m", "101m", "70m", "256k"):
+    for size in ("2m", "6m", "11m", "26m", "65m", "101m", "70m", "256k"):
         assert "client_max_body_size " + size + ";" in proxy
     assert "proxy_set_header Origin" not in proxy + next_routes
     assert "proxy_set_header Host $http_host;" in proxy
@@ -280,6 +347,12 @@ def test_generated_proxy_upload_and_private_export_routes_are_scoped(profile):
         defaults = server.split('location ', 1)[0]
         assert "proxy_max_temp_file_size 0;" in defaults and "proxy_cache off;" in defaults
     base = '/courses/py_101-a/instructor'
+    for suffix in ('/registrations/roster', '/registrations/google-roster'):
+        roster = selected(web, base + suffix)
+        assert 'client_max_body_size 2m;' in roster and 'proxy_request_buffering off;' in roster
+        assert 'access_log off;' in roster and 'proxy_pass http://127.0.0.1:18081;' in roster
+    for suffix in ('/students/import/preview', '/registrations/roster/', '/registrations/google-roster-x'):
+        assert 'client_max_body_size' not in selected(web, base + suffix)
     imported = selected(web, base + '/assignments/import')
     assert 'client_max_body_size 26m;' in imported
     assert 'proxy_request_buffering off;' in imported and 'access_log off;' in imported
@@ -290,7 +363,7 @@ def test_generated_proxy_upload_and_private_export_routes_are_scoped(profile):
     term = selected(web, base + '/assignments/import-term')
     assert 'client_max_body_size 65m;' in term and config.count('client_max_body_size 65m;') == 1
     assert 'proxy_request_buffering off;' in term and 'access_log off;' in term
-    assert 'proxy_pass http://127.0.0.1:18081;' in term and 'limit_req zone=portal_web ' in term
+    assert 'proxy_pass http://127.0.0.1:18081;' in term and 'limit_req zone=portal_faculty burst=20 nodelay;' in term
     assert 'proxy_read_timeout 120s;' in term and 'proxy_send_timeout 120s;' in term
     assert all('proxy_set_header ' + field not in term for field in ('Cookie', 'Authorization', 'Origin'))
     assert web.index('assignments/import-term$') < web.index('assignments/import$') < web.index('location / {')
@@ -337,8 +410,7 @@ def test_cloud_network_and_mac_paths_are_rendered_without_shell_expansion(profil
     updated = {**profile, "deployment": "cloud", "allowed_cidrs": [], "ssh_target": "ubuntu@grade.example.edu"}
     cloud = deploy.render_installation(updated, ROOT, Path(profile["install_dir"]))
     proxy = cloud["config/nginx.conf"]
-    assert proxy.count("limit_except GET { deny all; }") == 1
-    assert "deny all;" not in proxy.replace("limit_except GET { deny all; }", "")
+    _assert_method_and_network_rules(proxy, restricted=False)
     assert "authoritative DNS" in cloud["config/DNS-records.txt"]
     mac = {**profile, "platform": "macos", "install_dir": "/Users/교수/Autograde Server", "tls_key": "/Users/교수/Server Certificates/key.pem"}
     generated = deploy.render_installation(mac, ROOT, Path(mac["install_dir"]))
@@ -376,3 +448,28 @@ def test_changed_proxy_template_fails_instead_of_silently_dropping_auth_rules(pr
         (source / "config" / filename).write_text(contents)
     with pytest.raises(deploy.DeploymentConfigError, match="template changed"):
         deploy.render_installation(profile, source, Path(profile["install_dir"]))
+
+
+@pytest.mark.parametrize("target", ["ubuntu", "macos", "windows-wsl2"])
+def test_optional_google_preparation_keeps_plugin_selection_in_admin(profile, target):
+    root = Path(profile['install_dir'])
+    root.mkdir()
+    prepared = dict(profile, platform=target, google_client_enabled=True)
+    runtime = deploy.render_installation(prepared, ROOT, root)
+    path = root / "pilot.csv"
+    path.write_text(runtime["pilot.csv"])
+    config = load_pilot_config(path)
+    assert config.values["institution_id"] == profile["installation_id"]
+    assert config.values["google_client_enabled"] is True
+    assert "google_oauth_enabled" not in config.values
+    assert all("client_secret" not in value for value in runtime.values())
+    assert "google-oauth.local.json" not in runtime
+    default = deploy.render_installation(profile, ROOT, root)
+    assert deploy.render_installation(dict(profile, google_client_enabled=False), ROOT, root) == default
+    assert "google_" not in default["pilot.csv"]
+
+
+@pytest.mark.parametrize("bad", ["false", "true", 1, None, {"client_secret": "do-not-store"}])
+def test_deployment_google_switch_rejects_nonbooleans(profile, bad):
+    with pytest.raises(deploy.DeploymentConfigError, match="google_client_enabled"):
+        deploy.validate_profile(dict(profile, google_client_enabled=bad))

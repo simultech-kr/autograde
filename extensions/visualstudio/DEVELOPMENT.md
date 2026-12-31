@@ -7,6 +7,10 @@ VS Code용 확장과는 별도 VSIX이지만 같은 서버/API와 학생 계정�
 
 ## 현재 상태
 
+개발 작업 사본에는 [제출 이력 페이지 이동과 새 폴더 복원](README.md#8-이전-제출과-공용-pc-정리)이 추가되었습니다. 기존 VSIX에는 포함되지 않습니다.
+
+첫 조회는 `GET /v1/assignments/{id}/history`를 사용합니다. 응답의 `page`, `total`, `version`이 모두 없으면 한 페이지만 표시합니다. 세 값이 있는 경우 한 번에 100건씩 조회하고, 다른 페이지로 이동할 때만 `?page=N&version=값`을 붙입니다. 이때 `version`은 목록의 변경을 검사하는 지문입니다. 화면의 버전 번호는 전체 접수 건수와 서버 정렬 순서로 계산합니다. 실제 조회와 복원은 로그인에 연결된 접수번호를 사용합니다. 409 `history_changed` 응답을 받으면 선택을 해제하고 첫 페이지 재조회를 안내합니다.
+
 - 0.5.9: **별도 Agent 시험 상태 연동**. `ExamControlClient`는 origin·과제에 묶인 IDE 전용 메모리 토큰만 사용합니다. `ExamModeControl`은 기존 제출 UI와 독립적으로 상태를 조회하고 실제 차단·해제 명령을 제공하지 않습니다.
 - 0.5.8: **기존 과제 재연결·수락 이력·제출 대상 검증**. 열린 폴더/솔루션에서 상위 과제 marker를
   찾아 재로그인 후 기존 파일을 연결합니다. 수락 이력 API는 과제 메타정보만 표시하고 다른 과제에는
@@ -202,6 +206,12 @@ Windows IDE 수동 검증에는 시험 연결 전 로그인·과제 선택 필�
 dotnet run --project extensions/visualstudio/Autograde.Checks/Autograde.Checks.csproj
 ```
 
+이력만 검사할 때는 아래 명령을 사용합니다. 같은 접수 시각의 201건을 두고 첫 페이지에서 마지막 페이지로 이동한 뒤 이전 페이지로 돌아옵니다. 계정 교대, 목록 변경, 응답 범위와 파일 크기·지문 불일치도 검사합니다.
+
+```sh
+dotnet run --project extensions/visualstudio/Autograde.Checks/Autograde.Checks.csproj -- history-self
+```
+
 서버 저장소 루트에서 .NET SDK가 PATH에 있는 경우 다음으로 실제 포털 연동도 검증합니다.
 명단·코드·DB는 시험용 임시 데이터만 사용합니다. 마지막 시험은 POSIX 서버에서 C17을 컴파일합니다.
 
@@ -212,6 +222,8 @@ dotnet run --project extensions/visualstudio/Autograde.Checks/Autograde.Checks.c
 점검 범위: 주소 검증, 메모리 세션·갱신·오프라인 로그아웃, 재시도 요청 키, 결과 대기/공개,
 C#→Python 제출, Python→C# starter(한글·빈 폴더), 악성 archive 거부, 실제 웹 코드→C# 인증→
 다운로드→C Hello World 제출→서버 컴파일·10점→결과→로그아웃.
+
+[이력 연동 시험](../../tests/integration/test_visualstudio_extension.py)은 임시 서버에서 같은 학번·과제로 101건을 같은 시각에 접수한 뒤 새 수령 코드로 C# 클라이언트에 로그인합니다. 2페이지에서 첫 버전만 새 폴더로 복원하고 현재 파일과 최신 접수 상태를 대조합니다. 실제 Windows에서는 300px 도구 창과 밝은·어두운·고대비 테마에서 **기록** 탭의 줄바꿈, Tab 이동, 페이지 전환 후 선택 초기화, 복원 경로와 IDE 열기까지 확인해야 합니다.
 
 2026-09-10 최초 구현의 macOS 검증 기록: 공통 점검 55개 통과, 확장 전용 Python 시험 13개 통과,
 WPF/VSSDK C# compile-only 빌드 경고·오류 0개. 전체 서버 회귀 실행은 748개 통과·7개 건너뜀

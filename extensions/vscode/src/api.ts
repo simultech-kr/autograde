@@ -12,9 +12,9 @@ import {
 } from "./helpers";
 import { shouldDiscardTokensAfterRefreshError } from "./authPolicy";
 import type { ClassroomEvent, ClassroomScope } from "./classroomActivity";
-import { parseClassroomCommands, type ClassroomCommand, type ClassroomCommandContext, type ClassroomCommandResponse } from "./classroomCommands";
+import { parseClassroomBatch, type ClassroomCommandBatch, type ClassroomCommandContext, type ClassroomCommandResponse } from "./classroomCommands";
 import { parseAssignmentDocument } from "./assignmentDocument";
-import { parseSubmissionHistory, verifySubmissionSource, type SubmissionVersion } from "./submissionHistory";
+import { historyPath, parseSubmissionHistory, verifySubmissionSource, type HistoryPage, type SubmissionVersion } from "./submissionHistory";
 import { parseAcceptedAssignments, type AcceptedAssignmentEntry } from "./acceptedAssignmentCatalog";
 import { MAX_STUDENT_MATERIAL_BYTES, MAX_STUDENT_MATERIALS, parseStudentMaterials, verifyStudentMaterial,
   type StudentMaterial, type StudentMaterialsCatalog } from "./studentMaterials";
@@ -84,6 +84,18 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = "ApiError";
+  }
+}
+
+/** A guarded upload must never be retried as a legacy, unconditional upload. */
+export class SubmissionProtectionError extends ApiError {
+  public constructor(refusal: ApiError, earlierAttemptUncertain: boolean) {
+    const check = refusal.code === "invalid_expected_latest"
+      ? "교수자나 전산 담당자에게 제출 경로에서 접수 확인 정보가 그대로 전달되는지 점검해 달라고 하세요."
+      : "교수자나 전산 담당자에게 서버 버전과 제출 경로 설정을 점검해 달라고 하세요.";
+    super("중복 접수 방지 기능을 확인할 수 없어 제출을 중단했습니다. " + check,
+      earlierAttemptUncertain ? 0 : refusal.status, earlierAttemptUncertain ? "receipt_uncertain" : refusal.code);
+    this.name = "SubmissionProtectionError";
   }
 }
 
@@ -424,6 +436,11 @@ export function isRetryableApiError(error: unknown): error is ApiError {
   );
 }
 
+/** A final HTTP refusal cannot establish that an earlier timed-out upload failed. */
+export function receiptMayExist(error: unknown): boolean {
+  return !(error instanceof ApiError) || error.status === 0 || error.status === 408 || error.status >= 500;
+}
+
 export function retryDelayMs(error: ApiError, retryIndex: number): number {
   const retryAfter = error.retryAfterMs;
   if (retryAfter !== undefined) {
@@ -619,7 +636,7 @@ export class AutogradeClient {
     this.checkClassroomCommandScope(scope, signal);
     return parseShareSignal(reply);
   }
-  public async pollClassroomCommands(context: ClassroomCommandContext, signal: AbortSignal): Promise<readonly ClassroomCommand[]> {
+  public async pollClassroomCommands(context: ClassroomCommandContext, signal: AbortSignal): Promise<ClassroomCommandBatch> {
     this.checkClassroomCommandScope(context, signal);
     // Server timestamps precede response transfer. Subtract the whole request
     // duration conservatively instead of extending a request by network latency.
@@ -628,7 +645,7 @@ export class AutogradeClient {
       method: "POST", body: JSON.stringify({client_session_id: context.clientSessionId}),
     }, {timeoutMs: 5000, signal, expectedBaseUrl: context.baseUrl});
     this.checkClassroomCommandScope(context, signal);
-    return parseClassroomCommands(value, startedAt);
+    return parseClassroomBatch(value, startedAt);
   }
   public async respondClassroomCommand(id: string, response: ClassroomCommandResponse, context: ClassroomCommandContext, signal: AbortSignal): Promise<void> {
     this.checkClassroomCommandScope(context, signal);
@@ -935,10 +952,42 @@ export class AutogradeClient {
     return bytes;
   }
 
-  public async getSubmissionHistory(assignmentId: string) {
+  /** A null receipt is a point-in-time observation. It is never permission to upload. */
+  public async lookupBundleReceipt(assignmentId: string, key: string): Promise<
+    {kind: "legacy"} | {kind: "pending"} | {kind: "confirmed"; submission: SubmissionSummary; latestId: string}
+  > {
+    let payload: unknown;
+    try {
+      payload = await this.authorizedRequest<unknown>(
+        `/v1/assignments/${encodeURIComponent(assignmentId)}/submission-receipt`,
+        {method: "GET", headers: {"Idempotency-Key": key, "Cache-Control": "no-store"}},
+      );
+    } catch (error) {
+      // Only an older API's missing route permits a candidate search. An
+      // invalid response, denial or outage must not be mistaken for one.
+      if (error instanceof ApiError && error.status === 404 && error.code === "not_found") return {kind: "legacy"};
+      throw error;
+    }
+    if (isRecord(payload) && payload.lookup === "bundle-receipt-v1"
+        && payload.key_sha256 === sha256Hex(Buffer.from(key, "utf8"))) {
+      const latestId = payload.latest_submission_id;
+      if (payload.submission === null && latestId === null) return {kind: "pending"};
+      if (isRecord(payload.submission) && payload.submission.delivery_mode === "bundle"
+          && typeof latestId === "string" && /^bsub_[A-Za-z0-9_-]+$/.test(latestId)) {
+        const submission = normalizeSubmission(payload);
+        if (submission && submission.assignmentId === assignmentId && submission.id === payload.submission.submission_id
+            && /^bsub_[A-Za-z0-9_-]+$/.test(submission.id) && submission.receivedAt) {
+          return {kind: "confirmed", latestId, submission};
+        }
+      }
+    }
+    throw new ApiError("접수 조회 응답을 확인할 수 없습니다.", 0, "invalid_response");
+  }
+
+  public async getSubmissionHistory(assignmentId: string, cursor?: HistoryPage, signal?: AbortSignal) {
     return parseSubmissionHistory(await this.authorizedRequest<unknown>(
-      `/v1/assignments/${encodeURIComponent(assignmentId)}/history`, { method: "GET" },
-    ), assignmentId);
+      historyPath(assignmentId, cursor), { method: "GET" }, { signal },
+    ), assignmentId, cursor);
   }
 
   public async getSubmissionSource(version: SubmissionVersion, signal?: AbortSignal): Promise<Uint8Array> {
@@ -1017,10 +1066,31 @@ export class AutogradeClient {
     assignmentId: string,
     archive: Uint8Array,
     idempotencyKey: string,
-  ): Promise<SubmissionSummary> {
+    options?: {readonly expectedLatest?: string | null; readonly assertCurrent?: () => void},
+  ): Promise<SubmissionSummary & {readonly replayed?: boolean}> {
+    const {expectedLatest, assertCurrent} = options ?? {};
+    if (expectedLatest != null && (typeof expectedLatest !== "string" || !/^bsub_[A-Za-z0-9_-]{1,123}$/.test(expectedLatest))) {
+      throw new ApiError("최근 접수번호를 확인할 수 없습니다. 과제 목록을 새로고침하세요.", 400, "invalid_expected_latest");
+    }
+    // Only the protected POST carries the envelope. Older servers reject '~',
+    // while receipt lookups and local attempts retain the original request key.
+    const baseline = expectedLatest === null ? "none" : expectedLatest;
+    if (baseline !== undefined && !/^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$/.test(idempotencyKey)) {
+      throw new ApiError("제출 요청 키가 올바르지 않습니다.", 400, "invalid_idempotency_key");
+    }
+    const uploadKey = baseline === undefined ? idempotencyKey
+      : `ag1~${idempotencyKey}~${sha256Hex(Buffer.from(baseline, "utf8"))}`;
+    const assertAllowed = () => {
+      try { assertCurrent?.(); }
+      catch {
+        // This attempt never left the client. An earlier lost reply still takes precedence below.
+        throw new ApiError("제출 요청이 더 이상 유효하지 않아 전송을 중단했습니다.", 409, "submission_cancelled");
+      }
+    };
     const checkSession = this.sessionGuard();
     const endpoint = `/v1/assignments/${encodeURIComponent(assignmentId)}/submissions`;
     const body = ownedArrayBuffer(archive);
+    let lostAcknowledgement = false;
     for (let attempt = 0; attempt < SUBMISSION_MAX_ATTEMPTS; attempt += 1) {
       checkSession();
       try {
@@ -1029,18 +1099,32 @@ export class AutogradeClient {
           headers: {
             Accept: "application/json",
             "Content-Type": "application/gzip",
-            "Idempotency-Key": idempotencyKey,
+            "Idempotency-Key": uploadKey,
+            ...(baseline === undefined ? {} : {"Autograde-Expected-Latest": baseline}),
           },
           body,
-        }, { timeoutMs: SUBMISSION_REQUEST_TIMEOUT_MS });
+        }, { timeoutMs: SUBMISSION_REQUEST_TIMEOUT_MS }, assertAllowed);
         const submission = normalizeSubmission(payload);
         if (!submission) {
           throw new ApiError("서비스가 제출 식별자를 반환하지 않았습니다.", 0, "invalid_response");
         }
-        return submission;
+        // Only the server knows whether this request created a receipt. A retry
+        // can be the first upload that actually reached admission.
+        return isRecord(payload) && typeof payload.replayed === "boolean"
+          ? {...submission, replayed: payload.replayed} : submission;
       } catch (error) {
         checkSession();
+        lostAcknowledgement ||= receiptMayExist(error);
+        if (baseline !== undefined && error instanceof ApiError && (
+          (error.status === 400 && (error.code === "invalid_idempotency_key" || error.code === "invalid_expected_latest"))
+          || (!error.code && [400, 403, 415, 431].includes(error.status))
+        )) {
+          throw new SubmissionProtectionError(error, lostAcknowledgement);
+        }
         if (!isRetryableApiError(error) || attempt + 1 >= SUBMISSION_MAX_ATTEMPTS) {
+          if (lostAcknowledgement && !receiptMayExist(error)) {
+            throw new ApiError("앞선 전송의 접수 여부를 확인하세요.", 0, "receipt_uncertain");
+          }
           throw error;
         }
         await this.retrySleep(retryDelayMs(error, attempt));
@@ -1103,9 +1187,11 @@ export class AutogradeClient {
     endpoint: string,
     init: RequestInit,
     options?: RequestOptions,
+    assertCurrent?: () => void,
   ): Promise<T> {
     const expectedBaseUrl = this.transport.getBaseUrl();
     const checkSession = this.sessionGuard();
+    assertCurrent?.();
     let accessToken = await this.tokens.getAccessToken();
     checkSession();
     // Only the two read-only assignment lists share a single transport retry.
@@ -1114,6 +1200,9 @@ export class AutogradeClient {
     let retryRead = isAcceptedAssignmentRead(endpoint, init);
     let refreshed = false;
     for (;;) {
+      // Token acquisition or renewal may have outlived an instructor request.
+      // Guard each send, but keep an acknowledgement for an upload already sent.
+      assertCurrent?.();
       try {
         const response = await this.transport.request<T>(endpoint, init, accessToken, {
           ...options,
@@ -1133,6 +1222,7 @@ export class AutogradeClient {
         }
         if (!refreshed && error instanceof ApiError && error.status === 401) {
           refreshed = true;
+          assertCurrent?.();
           accessToken = await this.tokens.getAccessToken(true);
           checkSession();
           continue;

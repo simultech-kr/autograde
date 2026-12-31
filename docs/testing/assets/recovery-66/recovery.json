@@ -1,0 +1,11 @@
+{
+  "modules": [
+    "ide_server_recovery",
+    "rebuild_ide_server"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 734667,
+  "tests": 54
+}

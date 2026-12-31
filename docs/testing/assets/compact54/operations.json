@@ -1,0 +1,13 @@
+{
+  "checked": false,
+  "production_approved": false,
+  "release": "R10.49.54",
+  "sha256": {
+    "Autograde-Operate.pyz": "118d454eed545470ef835856c74b0948fe5e786ba8af822a9c4b7b848c18a891",
+    "Autograde-Server-Operations-R10.49.54.zip": "dd06fd25df17c30c130ccad4b21bb32e6956c926d92bc38a098d3338c062f7e6",
+    "OPERATE.html": "edbe71a978e06b2d1561dbf9b1849fbcecb7d1277e6520c40427a9ef621d3012",
+    "README.md": "dde36af9b8ae99cceb6f9e0fb35d61ab5dd6fbe46b4fcab2f717133aa3dfadae",
+    "SHA256SUMS": "89908c44d0e2ccea79fd8211d5c1846cc70f4d87ee169cb1c37d36cdbcdc5cad"
+  },
+  "signed": false
+}

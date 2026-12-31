@@ -1,0 +1,285 @@
+{
+  "changed_dependency_inputs": {
+    "added": [],
+    "changed": [],
+    "removed": []
+  },
+  "changed_package_profiles": {
+    "added": [],
+    "changed": [],
+    "removed": []
+  },
+  "current": {
+    "locks": {
+      "google": {
+        "source/release/Autograde-Python-Lab.zip": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+        "source/release/server-requirements.txt": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+        "source/scripts/deploy/web_vendor/provenance.json": "0324ca5c4e4fd362a1d60db7d6003fcaedbfc439709813822a5d1a3229a55013",
+        "source/scripts/deploy/web_vendor/semver/LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+        "source/scripts/deploy/web_vendor/semver/index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+        "source/scripts/deploy/web_vendor/semver/package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf",
+        "source/uv.lock": "97c916449cb3af8b2a2fc52040917196273a63122f385d24d4d3336d75482e53",
+        "source/web/package-lock.json": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+        "source/web/package.json": "3c4b984eadc04ccb20a2fb3ddcfdcc0d1449a1744d70680f2401d0217323a9fc"
+      },
+      "standard": {
+        "source/release/Autograde-Python-Lab.zip": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+        "source/release/server-requirements.txt": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+        "source/scripts/deploy/web_vendor/provenance.json": "0324ca5c4e4fd362a1d60db7d6003fcaedbfc439709813822a5d1a3229a55013",
+        "source/scripts/deploy/web_vendor/semver/LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+        "source/scripts/deploy/web_vendor/semver/index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+        "source/scripts/deploy/web_vendor/semver/package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf",
+        "source/uv.lock": "97c916449cb3af8b2a2fc52040917196273a63122f385d24d4d3336d75482e53",
+        "source/web/package-lock.json": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+        "source/web/package.json": "3c4b984eadc04ccb20a2fb3ddcfdcc0d1449a1744d70680f2401d0217323a9fc"
+      }
+    },
+    "packages": {
+      "google/macos-arm64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 20
+        },
+        "inventory_sha256": "bb4c6ebbf1ea509362972724c72213d6edbdf562a50688a8b13a11d4e1881413",
+        "sha256": "8383ab5769d088444308c20870d78c94e8eff3dd8c91786b09f13a5fabc9b235",
+        "size": 102339281
+      },
+      "google/ubuntu-amd64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 20
+        },
+        "inventory_sha256": "3e3ee53941632eac2ca87be992af86a775ac7b2abb87b8adbfec99d8e3b37fbc",
+        "sha256": "60143a29b27a6df88fba731581b033f9b0d874f09b8c3e89a6ef379d23423375",
+        "size": 105929092
+      },
+      "google/ubuntu-arm64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 20
+        },
+        "inventory_sha256": "d236136aaf214e278b7449856a60e73b0b4f1791aff045c5ec571bb8b763dcee",
+        "sha256": "7596995b673f609ef28bbc9bed68006823086dbf6be8c881b23813edacdb6b41",
+        "size": 103696305
+      },
+      "standard/macos-arm64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 12
+        },
+        "inventory_sha256": "ef5628930ea2358efd982a4a9aa6cc31fbbab2f7532a09c2011a4e532c12e1a8",
+        "sha256": "255d2c3bcc07fd1a58c6030c0fc9d2465368ec84d392049136fa7a938c3961ca",
+        "size": 101310628
+      },
+      "standard/ubuntu-amd64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 12
+        },
+        "inventory_sha256": "a75eb6ed8760f8aba3a22e3ed7c869c63a48d9db5ca13be64ef1cc601ad816d7",
+        "sha256": "5c0f8d2e058118cab4c900d3d7b9ce56ecf0ad538d5bc0e010cb50e6896d9517",
+        "size": 104900439
+      },
+      "standard/ubuntu-arm64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 12
+        },
+        "inventory_sha256": "f06bed36b96f218c934197b9fb0ee921a24c1fa2848f9b71fe989b2391150e60",
+        "sha256": "7a0ede8a141e91df1919cb9d47f0cc23f8874747c39622c3defdf77e98e536a1",
+        "size": 102667652
+      }
+    },
+    "release": "R10.49.61",
+    "update_servers": {
+      "google": "814c8ccdb021d7c21c7e4f9d0f0e0990e1941a326dbd22276f3f5b9a3a97b872",
+      "standard": "6b048318c5fd027af79c8b57d2fe70a43770511d5aabd88a85f936ababf5aa61"
+    },
+    "verified_artifacts": {
+      "Autograde-Portal-Update-R10.49.61.zip": "e39865bde91041cf4c43ba6183154d20b68466dc70fcf21ccdabf5e80f4e0d46",
+      "Autograde-Server-R10.49.61-google-macos-arm64.zip": "21dd0ca053037a714e8ddb63784b828e7cb8c839b1c5cfad52938f23c815b7d4",
+      "Autograde-Server-R10.49.61-google-ubuntu-amd64.zip": "df1f0f0dd6d0ed24e2e21d0b6f4303081069bc9d3aab677c51410fde78be7b70",
+      "Autograde-Server-R10.49.61-google-ubuntu-arm64.zip": "9a20e6139d45f1b7701adaf37e859e4d67075266cff4dbd94a0d51316e34c778",
+      "Autograde-Server-R10.49.61-standard-macos-arm64.zip": "8732849cd181d291b4de05649f30a0c76d5240ac96b9b0687d308f751b086f42",
+      "Autograde-Server-R10.49.61-standard-ubuntu-amd64.zip": "c6ae370490ee133d419fedd9d2d32d4a7f4ba15acc8087c79ceb24914bedd9b9",
+      "Autograde-Server-R10.49.61-standard-ubuntu-arm64.zip": "54f63da9488c5909a7ebe91a44add7a84eb305bdbf567bb1105a7625f7a48d48"
+    },
+    "wheel_sha256": "f5ad7f4412416b3ecab150daf03904cb6341a9d2501ca5fe4b11bac820b2ac5a"
+  },
+  "current_review_count": null,
+  "current_review_required": true,
+  "external_inputs_identical": true,
+  "full_sbom": false,
+  "license_review_complete": false,
+  "non_wheel_source": {
+    "google": {
+      "added": [],
+      "changed": [
+        "source/docs/operations/institution-operations.md",
+        "source/scripts/deploy/deploy.py",
+        "source/web/src/features/student/LabReport.tsx",
+        "source/web/src/features/student/StudentPortal.tsx",
+        "source/web/src/features/student/scoreboard.ts",
+        "source/web/tests/student-continuity.test.ts"
+      ],
+      "removed": []
+    },
+    "standard": {
+      "added": [],
+      "changed": [
+        "source/docs/operations/institution-operations.md",
+        "source/scripts/deploy/deploy.py",
+        "source/web/src/features/student/LabReport.tsx",
+        "source/web/src/features/student/StudentPortal.tsx",
+        "source/web/src/features/student/scoreboard.ts",
+        "source/web/tests/student-continuity.test.ts"
+      ],
+      "removed": []
+    }
+  },
+  "previous": {
+    "locks": {
+      "google": {
+        "source/release/Autograde-Python-Lab.zip": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+        "source/release/server-requirements.txt": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+        "source/scripts/deploy/web_vendor/provenance.json": "0324ca5c4e4fd362a1d60db7d6003fcaedbfc439709813822a5d1a3229a55013",
+        "source/scripts/deploy/web_vendor/semver/LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+        "source/scripts/deploy/web_vendor/semver/index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+        "source/scripts/deploy/web_vendor/semver/package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf",
+        "source/uv.lock": "97c916449cb3af8b2a2fc52040917196273a63122f385d24d4d3336d75482e53",
+        "source/web/package-lock.json": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+        "source/web/package.json": "3c4b984eadc04ccb20a2fb3ddcfdcc0d1449a1744d70680f2401d0217323a9fc"
+      },
+      "standard": {
+        "source/release/Autograde-Python-Lab.zip": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+        "source/release/server-requirements.txt": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+        "source/scripts/deploy/web_vendor/provenance.json": "0324ca5c4e4fd362a1d60db7d6003fcaedbfc439709813822a5d1a3229a55013",
+        "source/scripts/deploy/web_vendor/semver/LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+        "source/scripts/deploy/web_vendor/semver/index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+        "source/scripts/deploy/web_vendor/semver/package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf",
+        "source/uv.lock": "97c916449cb3af8b2a2fc52040917196273a63122f385d24d4d3336d75482e53",
+        "source/web/package-lock.json": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+        "source/web/package.json": "3c4b984eadc04ccb20a2fb3ddcfdcc0d1449a1744d70680f2401d0217323a9fc"
+      }
+    },
+    "packages": {
+      "google/macos-arm64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 20
+        },
+        "inventory_sha256": "bb4c6ebbf1ea509362972724c72213d6edbdf562a50688a8b13a11d4e1881413",
+        "sha256": "8383ab5769d088444308c20870d78c94e8eff3dd8c91786b09f13a5fabc9b235",
+        "size": 102339281
+      },
+      "google/ubuntu-amd64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 20
+        },
+        "inventory_sha256": "3e3ee53941632eac2ca87be992af86a775ac7b2abb87b8adbfec99d8e3b37fbc",
+        "sha256": "60143a29b27a6df88fba731581b033f9b0d874f09b8c3e89a6ef379d23423375",
+        "size": 105929092
+      },
+      "google/ubuntu-arm64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 20
+        },
+        "inventory_sha256": "d236136aaf214e278b7449856a60e73b0b4f1791aff045c5ec571bb8b763dcee",
+        "sha256": "7596995b673f609ef28bbc9bed68006823086dbf6be8c881b23813edacdb6b41",
+        "size": 103696305
+      },
+      "standard/macos-arm64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 12
+        },
+        "inventory_sha256": "ef5628930ea2358efd982a4a9aa6cc31fbbab2f7532a09c2011a4e532c12e1a8",
+        "sha256": "255d2c3bcc07fd1a58c6030c0fc9d2465368ec84d392049136fa7a938c3961ca",
+        "size": 101310628
+      },
+      "standard/ubuntu-amd64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 12
+        },
+        "inventory_sha256": "a75eb6ed8760f8aba3a22e3ed7c869c63a48d9db5ca13be64ef1cc601ad816d7",
+        "sha256": "5c0f8d2e058118cab4c900d3d7b9ce56ecf0ad538d5bc0e010cb50e6896d9517",
+        "size": 104900439
+      },
+      "standard/ubuntu-arm64": {
+        "counts": {
+          "npm": 66,
+          "wheel": 12
+        },
+        "inventory_sha256": "f06bed36b96f218c934197b9fb0ee921a24c1fa2848f9b71fe989b2391150e60",
+        "sha256": "7a0ede8a141e91df1919cb9d47f0cc23f8874747c39622c3defdf77e98e536a1",
+        "size": 102667652
+      }
+    },
+    "release": "R10.49.60",
+    "update_servers": {
+      "google": "7c275277bb39068fef8b779e92cfd42268683f5ca7cc2742d77756defa8843e6",
+      "standard": "98caa14499818fdbb55bd24e2926bd1c3c0bee52abae633ac52838118f65e835"
+    },
+    "verified_artifacts": {
+      "Autograde-Portal-Update-R10.49.60.zip": "34fd06415a341aac91cb51d6b3feaf09428ad81cee478a0f1b09cd84d6ae1d01",
+      "Autograde-Server-R10.49.60-google-macos-arm64.zip": "f9385dd70b5deecf7ae5c42561819ea1201ebd64b8594b3d0528ea3a6f86d976",
+      "Autograde-Server-R10.49.60-google-ubuntu-amd64.zip": "8b79efca65a9dbb402e6091a5800938453422d168b8a53c5d359a5a91cf20799",
+      "Autograde-Server-R10.49.60-google-ubuntu-arm64.zip": "7e1ce20523a35a9589de27725dda78eedbab7707792a6acd3bf8f084a333c685",
+      "Autograde-Server-R10.49.60-standard-macos-arm64.zip": "ab6616dc56333019c0186f71615ace4d3e0e26769537483730f74d3bb85d3952",
+      "Autograde-Server-R10.49.60-standard-ubuntu-amd64.zip": "bfa7403fdbb16b65e40d8d271fd0276771bc32dd762347fbe99f3b253ab47a6f",
+      "Autograde-Server-R10.49.60-standard-ubuntu-arm64.zip": "d030fa7a51235a6aecdbb34268064b0ee5250280d70325d07efed6c216b5b72b"
+    },
+    "wheel_sha256": "57915cf5efa078cac098c0528c05c4bbea4bc438a245ed57eb8e1a823575fa36"
+  },
+  "previous_initial_missing": 43,
+  "previous_intake_sha256": "348439380dd0cd97e223ed683ef3bec5d0f356b4122308c469e107a13b8fbdf8",
+  "production_approved": false,
+  "redistribution_approved": false,
+  "review_decisions_inherited": 0,
+  "schema": "autograde.supply-delta.v1",
+  "signed": false,
+  "verified_artifacts": 14,
+  "wheel_metadata": {
+    "added": [],
+    "changed": [
+      "school_autograde-0.1.0.dist-info/RECORD"
+    ],
+    "removed": []
+  },
+  "wheel_payload": {
+    "added": [
+      "autograde/backup_checkpoints.py",
+      "autograde/backup_extensions.py",
+      "autograde/backup_ide_health.py",
+      "autograde/instructor_course_opening.py"
+    ],
+    "changed": [
+      "autograde/backup_health.py",
+      "autograde/backup_integrity.py",
+      "autograde/course_admin.py",
+      "autograde/course_labels.py",
+      "autograde/deployment_backup.py",
+      "autograde/fixed_stdio_container_driver.py",
+      "autograde/fixed_stdio_grader.py",
+      "autograde/google_classroom_web.py",
+      "autograde/instructor_account_web.py",
+      "autograde/instructor_course_start.py",
+      "autograde/instructor_design.py",
+      "autograde/instructor_students.py",
+      "autograde/instructor_web.py",
+      "autograde/learning_checkpoints.py",
+      "autograde/operations_cli.py",
+      "autograde/operations_live_browser.py",
+      "autograde/operations_live_view.py",
+      "autograde/operations_readiness.py",
+      "autograde/platform_http.py",
+      "autograde/recovery_report.py",
+      "autograde/student_registration_web.py",
+      "autograde/web_theme.py"
+    ],
+    "removed": []
+  }
+}

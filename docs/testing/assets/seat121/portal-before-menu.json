@@ -1,0 +1,91 @@
+{
+  "base_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "checks_sha256": "f702ee48c15cf50078fb63542d5df98b32c7cc9ba65c806bbd69b9541eecc1a4",
+  "checks_unchanged": true,
+  "chrome": "159.0.8154.113",
+  "next": "16.4.6",
+  "node": "v26.13.0",
+  "passed": true,
+  "portal_sha256": "f3c56a7f08a6958224dc5ccff35b08da6d28e6ab114cdffb4911a650924700e3",
+  "portal_unchanged": true,
+  "python": "3.12.7",
+  "python_collected": 28506,
+  "python_passed": 1689,
+  "schema": "autograde.portal-checkout.v1",
+  "screens": [
+    "catalog_controls",
+    "portal_admin_navigation",
+    "portal_menu_fit",
+    "portal_menu_loading",
+    "portal_navigation",
+    "portal_navigation_archived",
+    "student_attempts_next",
+    "student_handoff",
+    "student_navigation_return",
+    "student_records"
+  ],
+  "server_batches": {
+    "completed": 10,
+    "peak_batch_bytes": 202366984,
+    "planned": 10,
+    "temporary_file_bytes": 1158725958
+  },
+  "server_fixtures": {
+    "batches": {
+      "completed": 10,
+      "peak_batch_bytes": 202366984,
+      "planned": 10,
+      "temporary_file_bytes": 1158725958
+    },
+    "checks_sha256": "f702ee48c15cf50078fb63542d5df98b32c7cc9ba65c806bbd69b9541eecc1a4",
+    "passed": true,
+    "portal_sha256": "f3c56a7f08a6958224dc5ccff35b08da6d28e6ab114cdffb4911a650924700e3",
+    "production_approved": false,
+    "scratch_removed": true,
+    "temporary_file_bytes": 1158725958,
+    "tests": 1689
+  },
+  "source_files": 8447,
+  "source_sha256": "05e8acc34d89f3e331d7054f7cbb295eb9e668ddf8775c0597271c7c28743d60",
+  "source_unchanged": false,
+  "steps": [
+    {
+      "name": "source",
+      "passed": true,
+      "seconds": 4.87
+    },
+    {
+      "name": "dependencies",
+      "passed": true,
+      "seconds": 8.28
+    },
+    {
+      "name": "collection",
+      "passed": true,
+      "seconds": 29.56
+    },
+    {
+      "name": "server",
+      "passed": true,
+      "seconds": 415.27
+    },
+    {
+      "name": "web",
+      "passed": true,
+      "seconds": 73.4
+    },
+    {
+      "name": "browser",
+      "passed": true,
+      "seconds": 90.13
+    },
+    {
+      "name": "source_review",
+      "passed": true,
+      "seconds": 1.63
+    }
+  ],
+  "uv": "0.10.9",
+  "web_passed": 601,
+  "worktree_changes": true
+}

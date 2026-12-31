@@ -1,0 +1,58 @@
+{
+  "bytes": 2881605,
+  "files": 188,
+  "full_sbom": false,
+  "installed_environment_checked": false,
+  "license_review_complete": false,
+  "packages": 98,
+  "production_approved": false,
+  "profiles": {
+    "google-macos-arm64": {
+      "bom_sha256": "27a68dcaeb9da80be95a71d793d1943595357ef6976baf48cc9865474ec5f94b",
+      "bundle_sha256": "0499cd2cfc02a2400d42e6fdd865e03d9470fe13f054a819c91651b7f657856a",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 20
+    },
+    "google-ubuntu-amd64": {
+      "bom_sha256": "44e81ca0a66a141fa3476e05c656bf87be137b91a2db9b162542a2c780cc3233",
+      "bundle_sha256": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 20
+    },
+    "google-ubuntu-arm64": {
+      "bom_sha256": "035d819940fc5335f30d01c3900387d19c2b6d81dae6c9314342c28223ce9ff9",
+      "bundle_sha256": "d3926703de45ab0e382860670c1a458552e03525db3c9f5a1e9e0dad6faf1114",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 20
+    },
+    "standard-macos-arm64": {
+      "bom_sha256": "96315764c76f7a562a5184b77d4a88737017a904e4593955dd21cf74506c5dc4",
+      "bundle_sha256": "2583a79d99739eb6b4734ae0a42b1f465174ccda5e3986822ce67eaced1bf792",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 12
+    },
+    "standard-ubuntu-amd64": {
+      "bom_sha256": "71abd40ea5af31fc6dc162d6aca721b9d6b8154d8b34fd5fc125486a0113b41f",
+      "bundle_sha256": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 12
+    },
+    "standard-ubuntu-arm64": {
+      "bom_sha256": "13b48aee1a9a8aa9f6a68da79ebe9dea5f08207824a40fb3ef2947bab9b5900d",
+      "bundle_sha256": "051c5b48d37edc87b8baa68b67bbf137c53efbf9a39075808a5eb3bdb43d202e",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 12
+    }
+  },
+  "redistribution_approved": false,
+  "release": "3d1ca87cd4ba",
+  "sums_sha256": "21c30a85000ed3b314fd633a4da737122834d5056dac142bd5282c086441b5c8",
+  "unique_texts": 179,
+  "verified": true
+}

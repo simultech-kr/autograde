@@ -1,0 +1,10 @@
+{
+  "disks_removed": true,
+  "passed": true,
+  "preparation_bytes": 10672,
+  "production_approved": false,
+  "receipt_sha256": "456520f7f80c891125dfdd51282da57e33ae7dd36514b42779094fbe27bd0a75",
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 34692090822
+}

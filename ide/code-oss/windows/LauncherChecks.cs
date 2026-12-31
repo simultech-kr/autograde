@@ -13,7 +13,12 @@ namespace Autograde.WslLauncher
     internal static class LauncherChecks
     {
         private static int passed;
-        private const string Ready = "{\"event\":\"ready\",\"schema\":1,\"platform\":\"wsl2\",\"architecture\":\"x64\",\"extensionVersion\":\"0.5.12\",\"distribution\":\"Ubuntu-24.04\",\"uid\":1000,\"gui\":\"x11\",\"sandbox\":\"user-namespace\",\"lifetime\":\"shared\",\"noSandbox\":false}";
+        private static readonly string Ready = "{\"event\":\"ready\",\"schema\":1,\"platform\":\"wsl2\",\"architecture\":\"x64\",\"extensionVersion\":\"" + LauncherConfig.ExtensionVersion + "\",\"distribution\":\"Ubuntu-24.04\",\"uid\":1000,\"gui\":\"x11\",\"sandbox\":\"user-namespace\",\"lifetime\":\"shared\",\"noSandbox\":false}";
+        private static string WithProfile(string json, string profile)
+        {
+            if (profile == null) return json;
+            return json.Substring(0, json.Length - 1) + ",\"institutionProfileSha256\":" + new JavaScriptSerializer().Serialize(profile) + "}";
+        }
         private static string Config(string distribution, string user, string root)
         { return new JavaScriptSerializer().Serialize(new { schema = 1, distribution = distribution, user = user, installRoot = root }); }
         private static void Assert(bool condition, string label)
@@ -61,13 +66,38 @@ namespace Autograde.WslLauncher
             }
             try
             {
-                Check("literal arguments survive actual Windows process parsing", QuoteRoundTrip);
+                bool portable = args.Length == 1 && args[0] == "--portable" && Environment.OSVersion.Platform != PlatformID.Win32NT;
+                if (!portable && args.Length != 0) return 2;
+                if (!portable) Check("literal arguments survive actual Windows process parsing", QuoteRoundTrip);
+                var packagedProfile = LauncherConfig.PackagedInstitutionProfileSha256;
                 Check("exact WSL distro/user/exec argv; no shell", delegate {
-                    var config = LauncherConfig.Parse(Config("Ubuntu Course 01", "student", "/opt/학교 실습"));
+                    var config = LauncherConfig.Parse(WithProfile(Config("Ubuntu Course 01", "student", "/opt/학교 실습"), packagedProfile));
                     var actual = config.Arguments(false);
-                    Assert(actual.Length == 6 && actual[0] == "--distribution" && actual[1] == "Ubuntu Course 01" &&
+                    Assert(actual.Length == (packagedProfile == null ? 8 : 10) && actual[0] == "--distribution" && actual[1] == "Ubuntu Course 01" &&
                         actual[2] == "--user" && actual[3] == "student" && actual[4] == "--exec" && actual[5] == "/opt/학교 실습/bin/autograde-ide", "argv mismatch");
-                    Assert(config.Arguments(true)[6] == "--check", "check argument missing");
+                    Assert(actual[6] == "--expect-extension" && actual[7] == LauncherConfig.ExtensionVersion, "extension expectation missing");
+                    if (packagedProfile != null) Assert(actual[8] == "--expect-institution" && actual[9] == packagedProfile, "institution expectation missing");
+                    Assert(config.Arguments(true).Length == 7 && config.Arguments(true)[6] == "--check", "check argument missing");
+                });
+                Check("paired installer requires the matching profile at launch and preflight", delegate {
+                    string json = Config("Ubuntu-24.04", "student", "/opt/app");
+                    var config = LauncherConfig.Parse(WithProfile(json, packagedProfile));
+                    var p = config.Preflight();
+                    p.Accept(WithProfile(Ready, packagedProfile));
+                    Assert(p.ResultError(0) == null, "paired ready rejected");
+                    foreach (string hash in new[] { null, new string('a', 64), new string('b', 64) }) {
+                        if (hash == packagedProfile) continue;
+                        bool denied = false;
+                        try { LauncherConfig.Parse(WithProfile(json, hash)).Arguments(false); }
+                        catch (InvalidDataException) { denied = true; }
+                        Assert(denied, "changed installation pairing accepted");
+                        p = config.Preflight();
+                        p.Accept(WithProfile(Ready, hash));
+                        Assert(p.ResultError(0) != null && !p.Ready, "wrong institution accepted");
+                    }
+                    foreach (string hash in new[] { "", new string('A', 64), new string('a', 63), new string('a', 64) + "\n" })
+                        Denied(WithProfile(json, hash));
+                    Denied(json.TrimEnd('}') + ",\"institutionProfileSha256\":null}");
                 });
                 Check("root account rejected", delegate { Denied(Config("Ubuntu", "root", "/opt/autograde")); });
                 Check("trailing newline never bypasses distro or root-user validation", delegate {
@@ -101,6 +131,13 @@ namespace Autograde.WslLauncher
                 Check("valid WSL2 sandboxed preflight accepted", delegate {
                     var p = new SessionProtocol(true, "Ubuntu-24.04"); p.Accept(Ready); Assert(p.ResultError(0) == null, "ready rejected");
                 });
+                Check("missing or mismatched extension rejected before shortcut installation", delegate {
+                    string field = "\"extensionVersion\":\"" + LauncherConfig.ExtensionVersion + "\",";
+                    foreach (var replacement in new[] { "", "\"extensionVersion\":\"99.99.99.1\",", "\"extensionVersion\":1," }) {
+                        var p = new SessionProtocol(true, "Ubuntu-24.04"); p.Accept(Ready.Replace(field, replacement));
+                        Assert(p.ResultError(0) != null && !p.Ready, "invalid extension accepted");
+                    }
+                });
                 Check("bare ready or wrong distribution cannot create shortcut", delegate {
                     var p = new SessionProtocol(true, "other"); p.Accept(Ready); Assert(p.ResultError(0) != null, "wrong distribution accepted");
                     p = new SessionProtocol(true); p.Accept("{\"event\":\"ready\"}"); Assert(p.ResultError(0) != null, "bare ready accepted");
@@ -113,7 +150,7 @@ namespace Autograde.WslLauncher
                     foreach (string line in new[] { "unexpected log", new string('x', 9000), "{\"event\":\"done\"}" })
                     { var p = new SessionProtocol(true); p.Accept(line); p.Accept(Ready); Assert(p.ResultError(0) != null, "invalid protocol accepted"); }
                 });
-                Console.WriteLine("Windows launcher checks: " + passed + " passed"); return 0;
+                Console.WriteLine((portable ? "Portable WSL protocol checks: " : "Windows launcher checks: ") + passed + " passed"); return 0;
             }
             catch (Exception error) { Console.Error.WriteLine("FAIL: " + error.Message); return 1; }
         }

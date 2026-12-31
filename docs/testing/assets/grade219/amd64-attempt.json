@@ -1,0 +1,25 @@
+{
+  "both_verified": false,
+  "editions": {
+    "google": {
+      "state": "waiting"
+    },
+    "standard": {
+      "diagnostics": [
+        "guest_error",
+        "submission.infra_failed"
+      ],
+      "failures": 1,
+      "kernel_counts": {
+        "oom_kill": 0
+      },
+      "phase": "이전 판에서 제출 접수 후 채점 중단",
+      "state": "failed",
+      "timings_ms": []
+    }
+  },
+  "physical_server": false,
+  "previous": "3d1ca87cd4ba",
+  "production_approved": false,
+  "release": "7e38d1d20d87"
+}

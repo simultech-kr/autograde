@@ -1,0 +1,39 @@
+{
+  "browser": "159.0.8154.113",
+  "browser_errors": 0,
+  "external_requests": 0,
+  "layouts": 32,
+  "mixed_receipt_rejected": true,
+  "passed": true,
+  "pdf_sheets": {
+    "incomplete": 1,
+    "missing": 1,
+    "passed": 1,
+    "signal": 1
+  },
+  "production_approved": false,
+  "rejected_changes": 6,
+  "scratch_removed": true,
+  "screenshot_sha256": {
+    "passed": "58eb308e141edf2d67642683f318fa93b5b7c8f930c9e47aada0bbfe386bd04d",
+    "signal": "c3bf9f973d45cb4d9c350bb07cf5e33331bf96d3af7a4381a05e801dc10f7bb2"
+  },
+  "simulated_failures": [
+    "signal",
+    "incomplete",
+    "missing"
+  ],
+  "synthetic": true,
+  "temporary_file_bytes": 162052652,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "tool_sha256": "ce8672632c0ccd56885fa2db4686afaa9098cb43f1adb8f099cd87e9893c1f99",
+  "widths": [
+    320,
+    390,
+    768,
+    1366
+  ]
+}

@@ -11,12 +11,12 @@ from .platform_bundle import BundleError, BundleStore
 from .platform_state import PlatformNotFound
 
 
-def _snapshot(admin, course_key, assignment_id):
+def _snapshot(admin, course_key, assignment_id, *, upcoming=False, student_id=None):
     # The visibility gate, examples, starter address and amended instructions
     # must describe the same course and instant, even during a replacement.
     with admin.state._connection() as db:
         db.execute("BEGIN")
-        practice = _practice_snapshot(db, course_key, assignment_id)
+        practice = _practice_snapshot(db, course_key, assignment_id, upcoming=upcoming, student_id=student_id)
         if not practice:
             raise PlatformNotFound("현재 수령할 수 있는 Python 과제와 공개 연습 예제를 확인하세요.")
         release = admin._release(db, course_key, assignment_id)
@@ -49,10 +49,16 @@ def normalized_starter(source: bytes) -> str:
     return source.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
 
 
-def public_lesson(admin, store, course_key, assignment_id):
-    """Return only student-visible data. The caller must authorize the instructor."""
+def public_lesson(admin, store, course_key, assignment_id, student_id=None):
+    """Return only student-visible data. The caller must authorize the teacher or student."""
+    return _lesson(admin, store, course_key, assignment_id, upcoming=False, student_id=student_id)
+
+
+def _lesson(admin, store, course_key, assignment_id, *, upcoming, student_id=None):
+    """Only the instructor's preflight may inspect a future release."""
     try:
-        release, readme, source_hash, description, examples = _snapshot(admin, course_key, assignment_id)
+        release, readme, source_hash, description, examples = _snapshot(
+            admin, course_key, assignment_id, upcoming=upcoming, student_id=student_id)
         downloads = InstructorAssignmentDownloads(admin, store or BundleStore(admin.paths.bundles))
         files, _ = downloads._starter(release)
         if set(files) != {"README.md", "main.py"}:

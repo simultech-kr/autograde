@@ -1,0 +1,55 @@
+{
+  "checker_sha256": {
+    "check-linux-shared-rotation.mjs": "5787f709c8999f48e823b6651fefa1b9c1818563c01681a5b09564824f5608d6",
+    "check-linux-workbench-container.py": "bf1ebf7b40374284bde1bdb62ab56d6fc0ac74059f77d7729cd633e813517cdf",
+    "collect_windows_seat.py": "dcc6ebea715a07b39132c566c69d25c951eb46578ee67008866d7973613dfa56",
+    "package_wsl_seat.py": "268c16429ba35291ea138494e530f1de645fc1338860fdba60071b719d23685f",
+    "prepare_windows_seat.py": "dca462f7e6fda15794d58fb09cc634392e95c6f301a2c2e1eefe34379ebbaa19"
+  },
+  "node": {
+    "failed": 0,
+    "modules": [
+      "scripts/ide/build-inputs.test.mjs",
+      "scripts/ide/build-pipeline.test.mjs",
+      "scripts/ide/build-resume.test.mjs",
+      "scripts/ide/build-runtime-resume.test.mjs",
+      "scripts/ide/build-windows-quick-wrapper.test.mjs",
+      "scripts/ide/build-windows-quick.test.mjs",
+      "scripts/ide/local-build.test.mjs",
+      "scripts/ide/windows-quick-baseline.test.mjs",
+      "scripts/ide/windows-quick-discovery.test.mjs",
+      "scripts/ide/check-windows-classroom.test.mjs",
+      "scripts/ide/package-windows-classroom-check.test.mjs",
+      "scripts/ide/windows-field-guide.test.mjs",
+      "ide/code-oss/release-channel.test.mjs",
+      "ide/code-oss/package-windows.test.mjs",
+      "ide/code-oss/package-wsl.test.mjs",
+      "ide/code-oss/package-linux.test.mjs",
+      "ide/code-oss/package-macos.test.mjs",
+      "ide/code-oss/windows-native-bootstrap.test.mjs",
+      "ide/code-oss/wsl-launcher.test.mjs",
+      "ide/code-oss/windows-launcher-version.test.mjs"
+    ],
+    "passed": 439,
+    "reason": "Windows PowerShell unavailable",
+    "skipped": 2,
+    "tests": 441,
+    "version": "26.13.0"
+  },
+  "production_approved": false,
+  "python": {
+    "modules": [
+      "package_linux_seat",
+      "package_wsl_seat",
+      "collect_linux_seat",
+      "linux_workbench_rotation",
+      "collect_windows_seat",
+      "prepare_windows_seat"
+    ],
+    "passed": true,
+    "production_approved": false,
+    "scratch_removed": true,
+    "temporary_file_bytes": 975779,
+    "tests": 112
+  }
+}

@@ -8,7 +8,7 @@ import zipfile
 import pytest
 
 from autograde.instructor_submission_downloads import (
-    InstructorSubmissionDownloads, InstructorDownloadLimitError, InstructorDownloadUnavailable,
+    InstructorSubmissionDownloads, InstructorDownloadLimitError, InstructorDownloadUnavailable, InstructorExportCacheError,
 )
 from autograde.platform_bundle import BundleStore
 from autograde.platform_state import PlatformNotFound, PlatformStateStore
@@ -202,8 +202,9 @@ def test_cache_is_bounded_and_symlinks_are_refused(downloads, tmp_path, monkeypa
     second, _ = submit({'second.cpp': b'second'})
     monkeypatch.setattr(service, 'MAX_CACHE_FILES', 1)
     result = service.download(COURSE, first)
-    with pytest.raises(InstructorDownloadLimitError):
+    with pytest.raises(InstructorExportCacheError) as busy:
         service.download(COURSE, second)
+    assert busy.value.code == "export_cache_busy"
     old = time.time() - service.CACHE_GRACE_SECONDS - 1
     os.utime(result['path'], (old, old))
     assert read_zip(service.download(COURSE, second)) == {'second.cpp': b'second'}
@@ -228,5 +229,6 @@ def test_review_history_and_binary_preview_have_download_links(downloads):
     base = f'/courses/{COURSE}/instructor/submissions/'
     for url in (base + first + '/download.zip', base + second + '/download.zip',
                 base + second + '/files/0/download'):
-        assert f'href="{url}" download' in html
+        assert f'href="{url}">' in html
+        assert f'href="{url}" download' not in html
     assert '바이너리' in html

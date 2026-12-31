@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import sys
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from typing import List, Sequence
@@ -672,6 +674,68 @@ class BlockingLifecycleExecutor:
             self.released.set()
             return ProcessResult(0)
         raise AssertionError(f"unexpected command: {command}")
+
+
+@pytest.mark.parametrize("runtime", ["docker", "/usr/bin/docker", "podman", "/usr/bin/podman"])
+def test_only_docker_redirects_grade_evidence_away_from_daemon_logs(tmp_path, runtime):
+    executor = FakeExecutor([ProcessResult(0), ProcessResult(0, stdout=_valid_output()), ProcessResult(0)])
+    grade = ContainerGrader(runtime=runtime, executor=executor).grade(
+        workspace=_workspace(tmp_path), runner_image=RUNNER_IMAGE, max_score=10)
+    create, start, remove = [call[0] for call in executor.calls]
+    assert ("--log-driver=none" in create) == runtime.endswith("docker")
+    assert start[1:3] == ("start", "--attach")
+    assert remove[1:3] == ("rm", "--force") and grade.score == 8.5
+
+
+@pytest.mark.parametrize("failure", [False, True])
+def test_two_creates_overlap_and_shutdown_waits_for_both_even_on_client_error(tmp_path, failure):
+    rendezvous = threading.Barrier(3, timeout=5)
+    release = threading.Event()
+    created, removed, started = set(), set(), set()
+
+    class Runtime:
+        def run(self, argv, **kwargs):
+            if argv[1] == "create":
+                name = argv[argv.index("--name") + 1]
+                rendezvous.wait()
+                assert release.wait(5)
+                created.add(name)
+                if failure:
+                    raise OSError("client exited after creating a sandbox")
+            elif argv[1] == "start":
+                started.add(argv[-1])
+            elif argv[1] == "rm":
+                removed.add(argv[-1])
+            return ProcessResult(0)
+
+    grader = ContainerGrader(executor=Runtime())
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs = [pool.submit(grader.grade, workspace=_workspace(tmp_path / str(i)),
+                            runner_image=RUNNER_IMAGE, max_score=10) for i in range(2)]
+        try:
+            rendezvous.wait()
+            names = set(grader.active_container_names)
+            assert len(names) == 2
+            with pytest.raises(InfrastructureGradingError) as blocked:
+                grader.reconcile_orphans()
+            assert blocked.value.code == "reconciliation_while_active"
+            stop = pool.submit(grader.close)
+            deadline = time.monotonic() + 3
+            while not grader.closed and time.monotonic() < deadline:
+                time.sleep(.001)
+            assert grader.closed and not stop.done() and not removed
+            with pytest.raises(InfrastructureGradingError) as blocked:
+                grader.grade(workspace=_workspace(tmp_path / "closed"), runner_image=RUNNER_IMAGE, max_score=10)
+            assert blocked.value.code == "grader_closed"
+        finally:
+            release.set()
+        stop.result(timeout=5)
+        for job in jobs:
+            with pytest.raises(InfrastructureGradingError) as failed:
+                job.result(timeout=5)
+            assert failed.value.code == ("container_runtime_unavailable" if failure else "grader_closed")
+        assert not started and not grader.active_container_names
+        assert names == created == removed
 
 
 def test_active_tracking_blocks_reconciliation_and_close_force_cleans(

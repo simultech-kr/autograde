@@ -1,0 +1,12 @@
+AUTOGRADE_SOURCE_TEST_KITS=/archive/releases
+python3.12 -m pytest -q --tb=short tests/unit/test_portal_{compact,evidence_board,evidence_cases,evidence_medium,arm_evidence,browser_evidence,wheel_evidence,inventory,npm_missing,ops_guide,ops_update,ux_handoff,ux_update,ux_receiving,ux_guide,ux_release,receiving}.py tests/unit/test_installed_portal_{scan,tool}.py tests/unit/test_{institution_receiving,web_vendor_release,prepare_offline_classroom}.py
+
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 39%]
+........................................................................ [ 52%]
+........................................................................ [ 65%]
+........................................................................ [ 78%]
+........................................................................ [ 91%]
+................................................                         [100%]
+552 passed in 64.46s (0:01:04)

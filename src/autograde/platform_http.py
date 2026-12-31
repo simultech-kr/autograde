@@ -24,7 +24,8 @@ The facade is duck typed and may implement these methods::
     get_submission(access_token, submission_id)
     get_result(access_token, submission_id)
     get_bundle_starter(access_token, assignment_id)
-    submit_bundle(access_token, idempotency_key, assignment_id, stream, length)
+    submit_bundle(access_token, idempotency_key, assignment_id, stream, length, *, expected_latest=None)
+    lookup_bundle_receipt(access_token, assignment_id, idempotency_key)
 
 Optional browser endpoints use ``activate_page(query)``,
 ``github_start(query)``, ``github_callback(query)``, and
@@ -46,6 +47,7 @@ import math
 import os
 import re
 import socket
+import sqlite3
 import stat
 import sys
 import tempfile
@@ -59,7 +61,9 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, MutableMapping, Optional, Sequence, Tuple
 from urllib.parse import parse_qsl, unquote, urlsplit
 
-from .platform_events import emit_operator_event
+from .maintenance import PATH as MAINTENANCE_PATH
+from . import submission_guard
+from .platform_events import emit_attachment_interrupted, emit_operator_event
 
 
 DEFAULT_MAX_REQUEST_BYTES = 64 * 1024
@@ -71,6 +75,7 @@ DEFAULT_MAX_QUERY_BYTES = 8 * 1024
 DEFAULT_MAX_FORM_BYTES = 16 * 1024
 DEFAULT_MAX_CONCURRENT_REQUESTS = 32
 DEFAULT_REQUEST_TIMEOUT_SECONDS = 15.0
+_ATTACHMENT_CHUNK_BYTES = 128 * 1024
 
 _MAX_TARGET_BYTES = 4 * 1024
 _MAX_IDENTIFIER_BYTES = 128
@@ -80,9 +85,10 @@ _MAX_HEADER_VALUE_BYTES = 8 * 1024
 _MAX_QUERY_FIELDS = 32
 _MAX_FORM_FIELDS = 32
 _MAX_PARAMETER_BYTES = 2 * 1024
+_STUDENT_SESSION_PATH = "/student/api/session"
 
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
-_IDEMPOTENCY_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{7,127}\Z")
+_IDEMPOTENCY_KEY = submission_guard.KEY
 _BEARER_TOKEN = re.compile(r"Bearer ([A-Za-z0-9._~-]{16,4096})\Z")
 _ERROR_CODE = re.compile(r"[a-z][a-z0-9_]{0,63}\Z")
 _HEADER_NAME = re.compile(r"[!#$%&'*+.^_`|~0-9A-Za-z-]+\Z")
@@ -109,6 +115,9 @@ _OVERLOAD_BODY = (
 )
 _OVERLOAD_SEND_TIMEOUT_SECONDS = 0.25
 _PENDING_TIMEOUT_SECONDS = 3.0
+_STUDENT_CODE_FORM = re.compile(
+    r"/student/api/course/[a-z0-9_-]{1,96}/assignments/[A-Za-z0-9_-]{1,256}/(?:submissions|practice-draft)"
+)
 _OVERLOAD_RESPONSE = (
     "HTTP/1.1 503 Service Unavailable\r\n"
     "Server: Autograde\r\n"
@@ -157,6 +166,7 @@ class HTTPFileResult:
     headers: Mapping[str, str | tuple[str, ...]] = field(default_factory=dict)
     retained_checkpoint: bool = False
     public_ide_update: bool = False
+    expected_sha256: str | None = None
 
 
 class PlatformHTTPError(RuntimeError):
@@ -181,13 +191,43 @@ class _DuplicateJSONKey(ValueError):
     pass
 
 
+def is_student_login(facade, method, path):
+    return (method == "POST" and path == "/student/api/login"
+            and callable(getattr(facade, "portal_request", None)))
+
+
 class HTTPActivity:
     """In-memory counts only. No student, target, session or payload data."""
 
-    def __init__(self, limit, wait_limit):
+    def __init__(self, limit, wait_limit, *, student_portal=False):
         self._lock = threading.Lock()
         self._counts = dict(limit=limit, wait_limit=wait_limit, active=0, waiting=0,
                             rejected=0, slow=0, completed=0, timeouts=0)
+        self._submission = dict(waited=0, expired=0, full=0, busy=0)
+        self._attachments = dict(completed=0, interrupted=0, timed_out=0)
+        self._student_portal = student_portal
+        self._login = dict(succeeded=0, rejected=0, limited=0, auth_busy=0, service_busy=0, failed=0)
+
+    def student_login_response(self, status, *, auth_busy=False):
+        # Count one final application response, including a refused ASGI
+        # admission. Never use an incoming field as a metric label.
+        if status == 200:
+            key = "succeeded"
+        elif status == 429:
+            key = "limited"
+        elif 400 <= status < 500:
+            key = "rejected"
+        elif status == 503:
+            key = "auth_busy" if auth_busy else "service_busy"
+        else:
+            key = "failed"
+        with self._lock:
+            self._login[key] += 1
+
+    def submission_event(self, event):
+        # Increment only a predefined counter. Never store a URL, ID or request body.
+        with self._lock:
+            self._submission[event] += 1
 
     def admission(self, *, active=0, waiting=0, rejected=0):
         with self._lock:
@@ -203,9 +243,22 @@ class HTTPActivity:
             if timed_out:
                 self._counts["timeouts"] += 1
 
+    def attachment_result(self, reason=None):
+        with self._lock:
+            self._attachments["completed" if reason is None else "interrupted"] += 1
+            if reason == "timeout":
+                self._attachments["timed_out"] += 1
+
     def snapshot(self):
         with self._lock:
-            return self._counts.copy()
+            result = self._counts.copy()
+            if any(self._submission.values()):
+                result["submission_requests"] = self._submission.copy()
+            if self._student_portal or any(self._login.values()):
+                result["student_login_requests"] = self._login.copy()
+            if self._student_portal or any(self._attachments.values()):
+                result["attachment_transfers"] = self._attachments.copy()
+            return result
 
 
 def configure_http_application(
@@ -261,7 +314,8 @@ def configure_http_application(
     server.classroom_stream_slots = threading.BoundedSemaphore(min(8, max_concurrent_requests // 4))
     server.max_concurrent_requests = max_concurrent_requests
     server.max_pending_requests = max_pending_requests
-    server.http_activity = HTTPActivity(max_concurrent_requests, max_pending_requests)
+    server.http_activity = HTTPActivity(max_concurrent_requests, max_pending_requests,
+                                        student_portal=getattr(facade, "members", None) is not None)
     server.screen_sharing = None
     server.external_access_mode = external_access_mode
 
@@ -527,11 +581,13 @@ class PlatformRequest:
         started = time.monotonic()
         stream = timed_out = False
         self.operation_request_id = secrets.token_hex(16)
+        self._student_login = False
         self.close_connection = True
         content_slot = False
         try:
             self._validate_insecure_http_host()
             path, query = self._request_target()
+            self._student_login = is_student_login(self.platform_server.facade, method, path)
             route, parameters, allowed = self._match_route(path)
             if route is None:
                 raise PlatformHTTPError(404, "not_found", "Resource not found")
@@ -565,6 +621,18 @@ class PlatformRequest:
             if isinstance(exc, ConnectionAbortedError) and getattr(self, "peer_disconnected", None) is not None:
                 return
             mapped = _duck_typed_application_error(exc)
+            if mapped is None and isinstance(exc, sqlite3.OperationalError):
+                code = getattr(exc, "sqlite_errorcode", None)
+                if (type(code) is int and code & 255 in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+                        and getattr(exc, "autograde_stage", None) in ("wal", "begin")):
+                    emit_operator_event("http_storage_busy", component="http", level="warning",
+                                        exception=exc, request_id=self.operation_request_id)
+                    mapped = PlatformHTTPError(
+                        503, "storage_busy", ("저장소가 사용 중입니다. 잠시 후 로그인 상태를 확인하세요."
+                                              if self._student_login else
+                                              "저장소가 사용 중입니다. 제출한 경우 접수 내역을 먼저 확인하세요."),
+                        headers={"Retry-After": "1"},
+                    )
             if mapped is None:
                 emit_operator_event(
                     "http_request_unexpected_exception",
@@ -647,7 +715,7 @@ class PlatformRequest:
         if seat_policy and callable(getattr(facade, 'get_seat_policy', None)):
             return 'seat_policy', {'seat_id': seat_policy[1]}, frozenset({'GET'})
         if callable(getattr(facade, "portal_request", None)) and path not in {"/healthz", "/readyz"}:
-            if path in {"/app/student", "/auth/google/callback", "/student/google/login"}:
+            if path in {"/app/student", "/auth/google/callback", "/student/google/login", MAINTENANCE_PATH, _STUDENT_SESSION_PATH}:
                 return "portal", {"path": path}, frozenset({"GET"})
             if path in {"/", "/student", "/courses"} or path.startswith(("/courses/", "/student/")) or (
                 getattr(facade, "instructor", None) is not None
@@ -852,6 +920,8 @@ class PlatformRequest:
                 return ("download_diagnostic", {"assignment_id": identifier}, frozenset({"POST"}))
             if identifier is not None and parts[4] == "history" and callable(getattr(facade, "get_bundle_history", None)):
                 return ("bundle_history", {"assignment_id": identifier}, frozenset({"GET"}))
+            if identifier is not None and parts[4] == "submission-receipt" and callable(getattr(facade, "lookup_bundle_receipt", None)):
+                return ("bundle_receipt", {"assignment_id": identifier}, frozenset({"GET"}))
             if identifier is not None and parts[4] == "repository":
                 return (
                     "assignment_repository",
@@ -966,40 +1036,68 @@ class PlatformRequest:
             raise PlatformHTTPError(400, "invalid_request", "Unexpected query parameter")
         if route == "portal":
             path = parameters['path']
+            if path in {MAINTENANCE_PATH, _STUDENT_SESSION_PATH} and self.headers.get("Sec-Fetch-Site") not in {None, "none", "same-origin"}:
+                raise PlatformHTTPError(403, "origin_denied", "포털 주소에서 다시 시도하세요.")
             term_import = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/assignments/import-term", path)
             next_api = path == '/instructor/api/v1' or path.startswith('/instructor/api/v1/')
+            student_records = re.fullmatch(
+                r'/student/api/course/[a-z0-9_-]{1,96}/records|/courses/[A-Za-z0-9][A-Za-z0-9._~-]{0,127}/results', path)
             query_fields = ({'screen', 'course_key', 'assignment_id', 'student', 'status',
-                             'sort', 'page', 'page_size', 'version', 'case_filter', 'progress_only'} if next_api else
+                             'sort', 'page', 'page_size', 'version', 'case_filter', 'progress_only', 'activity'} if next_api else
+                            {'kind', 'page', 'assignment', 'version'} if student_records else
+                            {'q', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/rubrics/new', path) else
+                            {'mode'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/rubrics/new/[A-Za-z0-9_.-]{1,96}', path) else
+                            {'from_page', 'from_rubric', 'from_version'} if re.fullmatch(
+                                r'/courses/[a-z0-9_-]{1,96}/instructor/rubrics/history/bsub_[A-Za-z0-9_-]+(?:/page/[0-9]{1,5})?', path) else
+                            {'from_page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/rubrics/'
+                                r'(?:assessments/webasm_[a-f0-9]{32}|versions/[A-Za-z0-9_.-]{1,96}/[0-9]{1,6}/submissions/bsub_[A-Za-z0-9_-]+)', path) else
                             participation_fields if participation_page else
+                            {'assignment_id', 'case_filter', 'status', 'sort', 'page', 'legacy'} if re.fullmatch(
+                                r'/courses/[a-z0-9_-]{1,96}/instructor/submissions/bsub_[A-Za-z0-9_-]{1,123}'
+                                r'(?:/history/[0-9]{1,6}|(?:/compare/bsub_[A-Za-z0-9_-]{1,123})?(?:/files/[0-9]{1,5})?)?', path) else
+                            {'assignment_id', 'case_filter', 'done'} if re.fullmatch(
+                                r'/courses/[a-z0-9_-]{1,96}/instructor/submissions/guidance-batch', path) else
+                            {'assignment_id', 'view', 'page', 'batch'} if re.fullmatch(
+                                r'/courses/[a-z0-9_-]{1,96}/instructor/submissions/guidance-followup', path) else
                             {'course_key', 'view', 'tab', 'assignment'} if path == '/app/student' else
+                            {'course_key'} if path == _STUDENT_SESSION_PATH else
                             {'state', 'code', 'scope', 'authuser', 'hd', 'prompt', 'iss', 'error',
                              'error_description', 'error_uri', 'session_state'} if path == '/auth/google/callback' else
-                            {'course_key', 'view', 'assignment'} if path == '/student/google/login' else
+                            {'course_key', 'view', 'assignment', 'renew'} if path == '/student/google/login' else
                             {'classroom_id'} if path == '/instructor/google' else
                             {'classroom_id', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/registrations/google', path) else
-                            {'course_key'} if path == '/instructor/switch' else
-                            {'q', 'status'} if path == '/instructor' else
+                            {'course_key', 'task'} if path == '/instructor/switch' else
+                            {'view', 'account', 'group', 'before', 'after', 'course_key'} if path == '/instructor/accounts' else
+                            {'q', 'status', 'task'} if path == '/instructor' else
+                            {'file'} if path == '/instructor/trial-kit' else
+                            {'view', 'assignment_id'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor', path) else
+                            {'assignment_id'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/overview/live', path) else
+                            {'q', 'visibility', 'page', 'source', 'keyword', 'source_page', 'item'} if re.fullmatch(
+                                r'/courses/[a-z0-9_-]{1,96}/instructor/assignments/from-course', path) else
                             {'q', 'visibility', 'page'} if term_import or re.fullmatch(
                                 r'/courses/[a-z0-9_-]{1,96}/instructor/assignments/import-term/receipts/[0-9a-f]{64}', path) else
                             {'q', 'status', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/students', path) else
                             {'student_key'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/registrations', path) else
-                            {'assignment_id'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/classroom', path) else
+                            {'assignment_id', 'legacy'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/classroom', path) else
                             {'plan', 'checks', 'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/assignments/semester', path) else
                             {'policy', 'snapshot', 'selection', 'scope', 'student', 'q', 'page', 'view', 'list_page',
-                             'assignment_id', 'status'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/semester-results(?:/(?:grades\.csv|submissions\.zip|check\.html))?', path) else
+                             'assignment_id', 'status'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/semester-results(?:/(?:grades\.csv|submissions\.zip|check\.html|gradebook\.xlsx))?', path) else
                             {'revision'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/python-code/(starter|grading)', path) else
                             {'revision', 'check', 'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/student-preview', path) else
+                            {'creation_key'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/creation-status', path) else
                             {'revision', 'save_request', 'save_kind'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/drafts/[A-Za-z0-9_-]+/save-state', path) else
                             {'q', 'page', 'change', 'view', 'columns', 'cell'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/gradebook/gbook_[A-Za-z0-9_-]+', path) else
                             {'q', 'assignment', 'requested', 'student_status', 'recipients_page', 'requests_page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/materials/mat_[A-Za-z0-9_-]+(?:/batch-review/mbatch_[0-9a-f]{32})?', path) else
                             {'q', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/reports', path) else
-                            {'q', 'visibility', 'page', 'via'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/assignments/[A-Za-z0-9_-]+/reports(?:/[1-9][0-9]{0,18}(?:/[0-9a-f]{40})?)?', path) else
-                            {'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/(?:assignments(?:/[A-Za-z0-9_-]+(?:/(?:document|downloads))?)?|drafts/[A-Za-z0-9_-]+(?:/downloads)?|checks/[A-Za-z0-9_-]+)', path) else set())
+                            {'q', 'visibility', 'page', 'review'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/assignments', path) else
+                            {'q', 'visibility', 'page', 'via', 'progress', 'roster_page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/assignments/[A-Za-z0-9_-]+/reports(?:/[1-9][0-9]{0,18}(?:/[0-9a-f]{40})?)?', path) else
+                            {'q', 'visibility', 'page'} if re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/(?:assignments(?:/[A-Za-z0-9_-]+(?:/(?:document|downloads|student-deadlines))?)?|drafts/[A-Za-z0-9_-]+(?:/downloads)?|checks/[A-Za-z0-9_-]+)', path) else set())
             if query and (self.command != 'GET' or
-                          (getattr(facade, 'instructor', None) is None and not participation_page
-                           and path not in {'/app/student', '/student/google/login', '/auth/google/callback'}) or
+                          (getattr(facade, 'instructor', None) is None and not participation_page and not student_records
+                           and path not in {'/app/student', _STUDENT_SESSION_PATH, '/student/google/login', '/auth/google/callback'}) or
                           ('checks' in query and (query['checks'] != 'review' or 'plan' in query)) or
                           ('via' in query and query['via'] != 'assignment') or
+                          ('review' in query and query['review'] != 'delivery') or
                           not set(query) <= query_fields):
                 raise PlatformHTTPError(400, "invalid_request", "Unexpected query parameter")
             if self.command == "POST":
@@ -1088,15 +1186,20 @@ class PlatformRequest:
                         # Two 32 KiB Python sources plus percent-encoding and small form fields.
                         python_edit = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/drafts/[a-zA-Z0-9_-]+/python-code/(starter|grading)", path)
                         draft = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/drafts(?:/[a-zA-Z0-9_-]+)?", path)
-                        form = self._read_form(max_bytes=(256 if document_edit or python_edit or draft else 64) * 1024,
-                                               max_fields=24 if python_edit else 400, multiline=True,
+                        # Allow URL encoding of up to 32 KiB of Korean text plus CSRF and review proof.
+                        rubric = re.fullmatch(r"/courses/[a-z0-9_-]{1,96}/instructor/rubrics/(?:preview/[A-Za-z0-9_.-]{1,96}|register(?:/[A-Za-z0-9_.-]{1,96})?)", path)
+                        form = self._read_form(max_bytes=(256 if document_edit or python_edit or draft else 128 if rubric else 64) * 1024,
+                                               # Up to 50 rubric rows and one expanded 50-case selector.
+                                               max_fields=24 if python_edit else 420 if rubric and '/preview/' in path else 400,
+                                               multiline=True,
                                                draft_description=bool(draft))
                 elif re.fullmatch(r"/student/api/course/[a-z0-9_-]{1,96}/assignments/[A-Za-z0-9_-]{1,256}/report", path):
                     # 47 KiB of UTF-8 report blocks in unpadded base64url.
                     form = self._read_form(max_bytes=64 * 1024, max_fields=5, multiline=True)
-                elif re.fullmatch(r"/student/api/course/[a-z0-9_-]{1,96}/assignments/[A-Za-z0-9_-]{1,256}/submissions", path):
+                elif _STUDENT_CODE_FORM.fullmatch(path):
                     # Up to 32 KiB of UTF-8 in base64url plus the form envelope.
-                    form = self._read_form(max_bytes=48 * 1024, max_fields=4, multiline=True)
+                    form = self._read_form(max_bytes=48 * 1024, max_fields=5 if path.endswith('/practice-draft') else 4,
+                                           multiline=True)
                 else:
                     form = self._read_form()
             else:
@@ -1165,7 +1268,9 @@ class PlatformRequest:
                 raise PlatformHTTPError(400, 'invalid_query', 'Unexpected query parameter')
             token, payload = self._bearer_token(), self._read_json_object(max_bytes=4096)
             if route == 'classroom_command_poll':
-                return facade.poll_classroom_commands(token, payload), 200
+                shares = self.platform_server.screen_sharing
+                courses = shares.policy.courses if shares is not None else frozenset()
+                return facade.poll_classroom_commands(token, payload, screen_share_courses=courses), 200
             return facade.respond_classroom_command(token, parameters['command_id'], payload), 200
         if route == "revoke_current":
             self._ensure_no_body()
@@ -1259,7 +1364,16 @@ class PlatformRequest:
             )
         if route == "bundle_history":
             self._ensure_no_body()
+            if query:
+                return facade.get_bundle_history(self._bearer_token(), parameters["assignment_id"], query=query), 200
             return facade.get_bundle_history(self._bearer_token(), parameters["assignment_id"]), 200
+        if route == "bundle_receipt":
+            if query:
+                raise PlatformHTTPError(400, "invalid_query", "Unexpected query parameter")
+            self._ensure_no_body()
+            return facade.lookup_bundle_receipt(
+                self._bearer_token(), parameters["assignment_id"], self._idempotency_key()
+            ), 200
         if route == "learning_checkpoints":
             token = self._bearer_token()
             if self.command == "GET":
@@ -1283,17 +1397,22 @@ class PlatformRequest:
             self._ensure_no_body()
             return facade.get_learning_checkpoint_bundle(self._bearer_token(), parameters["assignment_id"], parameters["checkpoint_id"]), 200
         if route == "bundle_source":
+            if query:
+                raise PlatformHTTPError(400, "invalid_query", "Unexpected query parameter")
             self._ensure_no_body()
             return facade.get_bundle_source(self._bearer_token(), parameters["submission_id"]), 200
         if route == "bundle_submit":
+            if self.path == submission_guard.GUARD_PATH and "Authorization" not in self.headers:
+                return self._submission_probe(), 200
             token = self._bearer_token()
-            idempotency_key = self._idempotency_key()
+            idempotency_key, expected_latest = self._submission_headers()
             return (
                 self._invoke_bundle_submission(
                     facade,
                     token,
                     idempotency_key,
                     parameters["assignment_id"],
+                    expected_latest=expected_latest,
                 ),
                 202,
             )
@@ -1364,6 +1483,27 @@ class PlatformRequest:
             return facade.issue_assignment_claim(form, cookies), 200
         raise PlatformHTTPError(404, "not_found", "Resource not found")
 
+    def _submission_headers(self, *, probe=False):
+        try:
+            return submission_guard.parse_submission(self.headers, probe=probe)
+        except ValueError as error:
+            code = str(error)
+            if code == "invalid_expected_latest":
+                raise PlatformHTTPError(400, code, "Invalid Autograde-Expected-Latest header") from None
+            raise PlatformHTTPError(400, "invalid_idempotency_key", "A valid Idempotency-Key is required") from None
+
+    def _submission_probe(self):
+        # This branch cannot invoke a facade, create a receipt, or read a body.
+        self._reject_transfer_encoding()
+        if ("Cookie" in self.headers or self._content_type() != ("application/gzip", None)
+                or self._content_length(required=True) != 0):
+            raise PlatformHTTPError(400, "invalid_request", "Invalid submission check")
+        key, baseline = self._submission_headers(probe=True)
+        try:
+            return submission_guard.probe_result(key, baseline)
+        except ValueError:
+            raise PlatformHTTPError(400, "invalid_request", "Invalid submission check") from None
+
     def _invoke_bundle_submission(
         self,
         facade: Any,
@@ -1372,10 +1512,14 @@ class PlatformRequest:
         assignment_id: str,
         *,
         checkpoint: bool = False,
+        expected_latest: Optional[str] = None,
     ) -> Any:
         """Spool one bounded gzip request and keep its lifetime inside the call."""
 
         self._reject_transfer_encoding()
+        options = {}
+        if expected_latest is not None:
+            options["expected_latest"] = expected_latest
         media_type, charset = self._content_type()
         if media_type not in {"application/gzip", "application/x-gzip"} or charset is not None:
             raise PlatformHTTPError(
@@ -1414,6 +1558,7 @@ class PlatformRequest:
                 assignment_id,
                 upload,
                 length,
+                **options,
             )
 
     def _read_json_object(self, max_bytes=None, *, runtime=False) -> Mapping[str, Any]:
@@ -1656,6 +1801,28 @@ class PlatformRequest:
         return result
 
     def _send_error_result(self, error: PlatformHTTPError) -> None:
+        # A personal session may expire before the POST body is read, or during
+        # the final authorization check. Never replay the submission or change cookies.
+        if (error.status == 401 and error.code == 'instructor_login_required'
+                and self.command == 'POST' and re.fullmatch(r'/courses/[a-z0-9_-]{1,96}/instructor/status', self.path)
+                and self.headers.get_all('Origin') == [self.platform_server.public_base_url]
+                and getattr(self.platform_server.facade, 'instructor', None) is not None
+                and any(media.strip().lower() == 'text/html' for media in self.headers.get('Accept', '').split(','))):
+            from .instructor_account_web import status_expired
+            response = status_expired(self.platform_server.facade.instructor)
+            self._send_result(_normalize_result(response, 401))
+            return
+        # Login preflight may reject a stale tab before reading its body.
+        # Keep that 403 and never retry the form or mint a cookie on failure.
+        if (error.status == 403 and error.code == 'instructor_csrf'
+                and self.command == 'POST' and self.path == '/instructor/login'
+                and self.headers.get_all('Origin') == [self.platform_server.public_base_url]
+                and getattr(self.platform_server.facade, 'instructor', None) is not None
+                and any(media.strip().lower() == 'text/html' for media in self.headers.get('Accept', '').split(','))):
+            from .instructor_account_web import stale_login_page
+            response = stale_login_page(self.platform_server.facade.instructor)
+            self._send_result(_normalize_result(response, 403))
+            return
         result = HTTPResult(
             status=error.status,
             body={"error": {"code": error.code, "message": error.safe_message}},
@@ -1677,7 +1844,8 @@ class PlatformRequest:
             headers = _safe_headers(result.headers)
             binary = isinstance(result, HTTPBinaryResult)
             if binary and (not isinstance(result.body, bytes) or headers.get('Content-Type') not in
-                    {'application/pdf', 'application/zip', 'application/octet-stream', 'text/csv; charset=utf-8'} or
+                    {'application/pdf', 'application/zip', 'application/octet-stream', 'text/csv; charset=utf-8',
+                     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'} or
                     not headers.get('Content-Disposition', '').startswith('attachment;')):
                 raise ValueError('invalid private binary attachment')
             body, default_content_type = _encode_body(result.body, status)
@@ -1704,6 +1872,14 @@ class PlatformRequest:
                 self.close_connection = True
             return
 
+        if getattr(self, "_student_login", False):
+            self._student_login = False
+            error = result.body.get("error") if isinstance(result.body, dict) else None
+            busy = status == 503 and isinstance(error, dict) and error.get("code") == "student_auth_busy"
+            self.platform_server.http_activity.student_login_response(status, auth_busy=busy)
+            if busy:
+                emit_operator_event("student_auth_busy", component="http", level="warning",
+                                    request_id=self.operation_request_id)
         self.send_response(status)
         if not any(name.casefold() == 'x-request-id' for name in headers):
             self.send_header('X-Request-ID', getattr(self, 'operation_request_id', ''))
@@ -1725,9 +1901,21 @@ class PlatformRequest:
                         # Browsers also check the destination of the OAuth POST's redirect.
                         value = value.replace("form-action 'self'", "form-action 'self' https://accounts.google.com")
                     from .instructor_browser import SCRIPT_CSP
-                    if b'<script data-instructor-term-import>' in body:
+                    if b'<script data-instructor-session>' in body:
+                        from .instructor_browser import ACCESS_CSP
+                        value += ACCESS_CSP
+                    elif b'<script data-instructor-course-board>' in body:
+                        from .instructor_course_board_browser import SCRIPT_CSP as COURSE_BOARD_CSP
+                        value += COURSE_BOARD_CSP
+                    elif b'<script data-instructor-operations>' in body:
+                        from .instructor_browser import OPERATIONS_CSP
+                        value += OPERATIONS_CSP
+                    elif b'<script data-instructor-term-import>' in body:
                         from .instructor_term_import import SCRIPT_CSP as TERM_IMPORT_CSP
                         value += TERM_IMPORT_CSP
+                    elif b'<script data-instructor-recovery>' in body:
+                        from .instructor_recovery_browser import SCRIPT_CSP as RECOVERY_CSP
+                        value += RECOVERY_CSP
                     elif b'<script data-instructor-case-table>' in body:
                         from .instructor_case_batch import SCRIPT_CSP as CASE_TABLE_CSP
                         value += CASE_TABLE_CSP
@@ -1754,12 +1942,63 @@ class PlatformRequest:
             if name.casefold() not in _SECURITY_HEADER_NAMES:
                 for item in value if isinstance(value, tuple) else (value,):
                     self.send_header(name, item)
+        if binary:
+            self._send_attachment(body)
+            return
         self.end_headers()
         if body:
             try:
                 self.wfile.write(body)
             except (BrokenPipeError, ConnectionResetError, OSError):
                 return
+
+    def _attachment_interrupted(self, stage, completed, error):
+        if isinstance(error, TimeoutError):
+            reason = "timeout"
+        elif isinstance(error, ConnectionError):
+            reason = "disconnect"
+        elif error is None:
+            reason = "short_write"
+        else:
+            reason = "io_error"
+        self.close_connection = True
+        disconnected = getattr(self, "peer_disconnected", None)
+        if disconnected is not None:
+            disconnected.set()  # Do not end a truncated ASGI response as successful.
+        self.platform_server.http_activity.attachment_result(reason)
+        emit_attachment_interrupted(request_id=getattr(self, "operation_request_id", None),
+                                    stage=stage, reason=reason, expected_bytes=self._attachment_size,
+                                    written_bytes=completed)
+
+    def _write_attachment_chunk(self, chunk, *, final):
+        return self.wfile.write(chunk)
+
+    def _send_attachment(self, body: bytes) -> None:
+        # Uvicorn observes backpressure on the NEXT send. Never queue the
+        # entire ZIP in the transport while waiting for a slow downstream.
+        self._attachment_size = len(body)
+        self._attachment_deadline = (time.monotonic() + self.platform_server.request_timeout_seconds
+                                     + len(body) / (512 * 1024))
+        completed = 0
+        stage = "headers"
+        try:
+            self.end_headers()
+            while True:
+                final = len(body) - completed <= _ATTACHMENT_CHUNK_BYTES
+                stage = "finish" if final else "body"
+                if time.monotonic() >= self._attachment_deadline:
+                    raise TimeoutError
+                chunk = body[completed:completed + _ATTACHMENT_CHUNK_BYTES]
+                if self._write_attachment_chunk(chunk, final=final) != len(chunk):
+                    self._attachment_interrupted(stage, completed, None)
+                    return
+                completed += len(chunk)
+                if final:
+                    break
+        except OSError as error:
+            self._attachment_interrupted(stage, completed, error)
+        else:
+            self.platform_server.http_activity.attachment_result()
 
     def _send_file_result(
         self,
@@ -1787,9 +2026,29 @@ class PlatformRequest:
                 limit = MAX_UPDATE_FEED_BYTES if path.name == 'feed.json' else MAX_UPDATE_ARTIFACT_BYTES
             if info.st_size < 0 or info.st_size > limit:
                 raise ValueError("file response is too large")
+            if result.expected_sha256 is not None:
+                # Verify the opened file, not the pathname inspected earlier.
+                # No response headers or bytes have been sent at this point.
+                import hashlib
+                digest = hashlib.sha256()
+                remaining = info.st_size
+                while remaining:
+                    chunk = os.read(descriptor, min(remaining, 1024 * 1024))
+                    if not chunk:
+                        break
+                    digest.update(chunk)
+                    remaining -= len(chunk)
+                if remaining or os.read(descriptor, 1) or "sha256:" + digest.hexdigest() != result.expected_sha256:
+                    raise ValueError("file response does not match receipt")
+                os.lseek(descriptor, 0, os.SEEK_SET)
         except Exception as exc:
             if descriptor is not None:
                 os.close(descriptor)
+            if result.expected_sha256 is not None and allow_fallback:
+                self._send_error_result(PlatformHTTPError(
+                    503, "bundle_delivery_unavailable", "submission source unavailable",
+                ))
+                return
             if isinstance(exc, FileNotFoundError) and result.retained_checkpoint is True:
                 if allow_fallback:
                     self._send_error_result(PlatformHTTPError(
@@ -1836,11 +2095,13 @@ class PlatformRequest:
             self.end_headers()
             with os.fdopen(descriptor, "rb", closefd=True) as source:
                 descriptor = None
-                while True:
-                    chunk = source.read(1024 * 1024)
+                remaining = info.st_size
+                while remaining:
+                    chunk = source.read(min(remaining, 1024 * 1024))
                     if not chunk:
                         break
                     self.wfile.write(chunk)
+                    remaining -= len(chunk)
         except (BrokenPipeError, ConnectionResetError, OSError):
             return
         finally:
@@ -1965,6 +2226,7 @@ def _normalize_result(value: Any, default_status: int) -> HTTPResult | HTTPFileR
             value.status, Path(value.path), value.content_type, value.headers,
             retained_checkpoint=getattr(value, "retained_checkpoint", False),
             public_ide_update=getattr(value, "public_ide_update", False),
+            expected_sha256=getattr(value, "expected_sha256", None),
         )
     # Keep the application layer independent from the transport module while
     # still allowing a small response dataclass for HTML and redirects.

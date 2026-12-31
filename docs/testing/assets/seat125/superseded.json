@@ -1,0 +1,15 @@
+{
+  "diagnostic": "Before explicit clock check the receiving guest failed the backup check.",
+  "log_digests": {
+    "replacement": "8cc31e163c457ca5f72ff1eb1162c8f7e9c1759418fa8237bac7c18d78423227",
+    "source": "bcdd8715a11a5f878c2e19db5400a86719035aaceeee51faa0b0a62d419e53b3"
+  },
+  "operators_notified": false,
+  "passed": false,
+  "received": "backup",
+  "redacted": true,
+  "replacement": "Full cold transfer and clock guard verified on fresh disks",
+  "stage": "target",
+  "stopped": true,
+  "synthetic": true
+}

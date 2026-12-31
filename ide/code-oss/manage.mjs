@@ -11,6 +11,7 @@ import { compilePolicyRuntime } from './policy-runtime.mjs';
 import { nodeCompatibilityPath, prepareNodeCompatibility, verifyNodeCompatibility } from './node-compatibility.mjs';
 import { learnerEnvironment, learnerLayout, prepareLearner, validateLearningOptions, verifyRestrictedLaunch } from './learning-profile.mjs';
 import { sharedSessionLayout, prepareSharedSession, markSessionLaunching, recordSessionProcess,
+  cleanDesktopEnvironment, desktopSessionPaths, prepareDesktopDirectories,
   cleanupSharedSession, superviseSharedChild } from './shared-session.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -326,7 +327,7 @@ export function verify(source, options = {}) {
   return { source, commit: upstream.commit, extensionVersion: marker.extensionVersion, files: expected.size, database: 'unchanged-sqlite', enforcement: false, managedExtensionInstall: true };
 }
 
-export function launchSpec(source, runtime, workspace, platform = process.platform) {
+export function launchSpec(source, runtime, workspace, platform = process.platform, lifetime) {
   const product = readJson(path.join(source, 'product.json'));
   const executable = platform === 'darwin'
     ? path.join(source, '.build/electron', `${product.nameLong}.app`, 'Contents/MacOS', product.nameShort)
@@ -334,8 +335,17 @@ export function launchSpec(source, runtime, workspace, platform = process.platfo
   return { executable, args: [source, '--user-data-dir', path.join(runtime, 'user-data'),
     '--extensions-dir', path.join(runtime, 'extensions'), '--new-window',
     '--shared-data-dir', path.join(runtime, 'shared-data'),
+    ...(lifetime === 'shared' ? ['--use-inmemory-secretstorage'] : []),
     '--disable-extension=GitHub.copilot', '--disable-extension=GitHub.copilot-chat',
     '--disable-extension=vscode.vscode-api-tests', ...(workspace ? [workspace] : [])] };
+}
+
+export function sourceLaunchEnvironment(learner, inherited = process.env, platform = process.platform) {
+  const desktop = platform === 'linux' && inherited.WSL_DISTRO_NAME ? 'wsl' : platform;
+  const env = learner?.lifetime === 'shared'
+    ? { ...cleanDesktopEnvironment(inherited, desktop), ...desktopSessionPaths(learner) }
+    : inherited;
+  return { ...learnerEnvironment(learner, env), VSCODE_DEV: '1', VSCODE_CLI: '1', NODE_ENV: 'development' };
 }
 
 export function validateRuntimePath(runtime, version, platform = process.platform) {
@@ -411,7 +421,7 @@ export function main(args) {
   if (workspace && !learner) requireDirectory(workspace);
   const runtime = learner?.runtime ?? runtimeBase;
   validateRuntimePath(runtime, readJson(path.join(source, 'package.json')).version);
-  const spec = launchSpec(source, runtime, workspace);
+  const spec = launchSpec(source, runtime, workspace, process.platform, lifetime);
   for (const required of [path.join(source, 'out/main.js'), spec.executable]) {
     if (!fs.existsSync(required)) throw new Error(`Code-OSS is not built: ${required}. Follow docs/operations/autograde-ide-poc.md`);
   }
@@ -424,6 +434,7 @@ export function main(args) {
     try {
       const approvedBuiltins = new Set([...git(source, 'ls-tree', '--name-only', 'HEAD:extensions').split('\n'), ...extensionNames]);
       verifyRestrictedLaunch(learner, source, approvedBuiltins);
+      if (lifetime === 'shared') prepareDesktopDirectories(learner);
     } catch (error) {
       if (lifetime === 'shared') cleanupSharedSession(learner);
       throw error;
@@ -447,7 +458,7 @@ export function main(args) {
   if (lifetime === 'shared') markSessionLaunching(learner);
   const child = spawn(spec.executable, spec.args, {
     cwd: source, stdio: 'inherit', shell: false, detached: lifetime === 'shared',
-    env: { ...learnerEnvironment(learner), VSCODE_DEV: '1', VSCODE_CLI: '1', NODE_ENV: 'development' },
+    env: sourceLaunchEnvironment(learner),
   });
   if (lifetime === 'shared') {
     const completion = superviseSharedChild(child, learner);

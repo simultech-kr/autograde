@@ -1,0 +1,15 @@
+{
+  "modules": [
+    "tests/unit/test_retry_update.py",
+    "tests/unit/test_login_update_distribution.py",
+    "tests/unit/test_progress_update.py",
+    "tests/unit/test_login_update_check.py",
+    "tests/unit/test_login_update_report.py",
+    "tests/unit/test_login_update_proof.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 69802501,
+  "tests": 163
+}

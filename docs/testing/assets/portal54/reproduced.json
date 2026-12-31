@@ -1,0 +1,42 @@
+{
+  "added": [],
+  "changed": [
+    "src/autograde/instructor_browser.py",
+    "src/autograde/web_tokens.css",
+    "web/src/components/InstructorUI.tsx",
+    "web/src/components/PortalLocation.tsx",
+    "web/src/components/portal-location.module.css",
+    "web/src/features/student/StudentPortal.tsx",
+    "web/tests/student-course-login.test.ts"
+  ],
+  "checkout_checked": true,
+  "local_documents": [
+    "README.md",
+    "web/README.md"
+  ],
+  "prior_release": "R10.49.53",
+  "production_approved": false,
+  "release": "R10.49.54",
+  "results": {
+    "google": {
+      "identical_archive": true,
+      "previous_sha256": "6b26def385ff084c29b8828c5d3225ef95ebaefc67d3b49a5f7f314a94a0a4c1",
+      "server_sha256": "48d657ee944063c94b3ae0b94b79dbe9cad3c83c9c72d30b38892f27b32c9556",
+      "source_files": 433,
+      "verified_local_links": 34,
+      "wheel_sha256": "ef35b624498c6954e1161f0ea0bba9a5675d02d9b298411a9f0aaadd81d8d073"
+    },
+    "standard": {
+      "identical_archive": true,
+      "previous_sha256": "0a5e8d9e64710f3915e136cb081d8d4a6a048b174dbeef62b1e46cd9ff51255d",
+      "server_sha256": "dcb68cf6a04ab177af70b7649921e740ed7e07855e53b67e406c04fbf0e223c9",
+      "source_files": 433,
+      "verified_local_links": 31,
+      "wheel_sha256": "ef35b624498c6954e1161f0ea0bba9a5675d02d9b298411a9f0aaadd81d8d073"
+    }
+  },
+  "reused_lab": true,
+  "reused_metadata": true,
+  "unchanged_wheel": false,
+  "verified_checkout_files": 430
+}

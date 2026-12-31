@@ -1,0 +1,21 @@
+{
+  "chrome": "159.0.8154.113",
+  "downloads": 6,
+  "in_progress": true,
+  "keyboard": true,
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "recovery": true,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 6,
+  "widths": [
+    1366,
+    375,
+    320
+  ]
+}

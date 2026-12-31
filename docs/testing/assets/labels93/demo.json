@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "tests/unit/test_python_demo_console_unit.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 27203,
+  "tests": 81
+}

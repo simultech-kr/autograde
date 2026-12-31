@@ -1,0 +1,50 @@
+{
+  "commands": {
+    "help-google-mac": "a5e38167918c4585a5413a0910d053b56426ce23eb1c081753b78431f99b51a1",
+    "help-standard-mac": "94ab64660f7ae75e4c8d08950ca875720beaccd4f2320fb5ed3ce4e23cb1c093",
+    "new-google-mac": "a153d5e4c76ed5577408b51727d24c3b85712d9562eb70c471bb848c97cdf3ce",
+    "new-standard-mac": "56da234de8b1655708bb113e567b0d282a272ba7cb9ba65987bf753b28fafcb0",
+    "site-google-mac": "5f211704054c9ee1bfd7ab2a8f76978e3353a23ad8b89ae1cd6c00888887ede6",
+    "site-standard-mac": "5f211704054c9ee1bfd7ab2a8f76978e3353a23ad8b89ae1cd6c00888887ede6",
+    "upgrade-google-mac": "6bed2a4832e53f893be5c1dee5a671a9e6fb405c548298fbdd8d74333003a844",
+    "upgrade-standard-mac": "2f4be2dc485d133e07d777caec6175b7b454592df327746de5f592cea97b972e"
+  },
+  "desk_sha256": "99fcd73f135b5be21c85227c6f92213e231a23196a1345fd5dc1c249edbbf68e",
+  "editions": {
+    "google": {
+      "interrupted": "check_prerequisites",
+      "mismatched_help": "record_mismatch",
+      "new_files": 504,
+      "originals_unchanged": true,
+      "overwrite_rejected": true,
+      "signed_checks": 2,
+      "site_rejected_incomplete": true,
+      "upgrade_files": 5,
+      "wrong_edition_rejected": true,
+      "wrong_publisher_rejected": true
+    },
+    "standard": {
+      "interrupted": "check_prerequisites",
+      "mismatched_help": "record_mismatch",
+      "new_files": 503,
+      "originals_unchanged": true,
+      "overwrite_rejected": true,
+      "signed_checks": 2,
+      "site_rejected_incomplete": true,
+      "upgrade_files": 5,
+      "wrong_edition_rejected": true,
+      "wrong_publisher_rejected": true
+    }
+  },
+  "installed": false,
+  "institutional_approval": false,
+  "passed": true,
+  "platform": "macos-arm64",
+  "production_approved": false,
+  "publisher_verified": false,
+  "release": "3d1ca87cd4ba",
+  "routes_checked": false,
+  "sums_sha256": "0f7a4925dc392afc04609adcc92ea9ef8ffc154234e958dcc445a9560ea283d0",
+  "synthetic": true,
+  "temporary_removed": true
+}

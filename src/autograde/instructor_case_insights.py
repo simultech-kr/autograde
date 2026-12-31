@@ -6,14 +6,24 @@ import json
 from urllib.parse import quote, urlencode
 import re
 
+from .assignment_admin_grader import PYTHON_RUNTIME_HINTS, execution_failure
 from .instructor_responsive import result_table
 from .platform_state import utc_iso
 from .semester_results import MAX_STUDENTS
-from .submission_presentation import VALID_SCORE_SQL
+from .submission_presentation import RELEASED_GRADE_SQL
 
 
 FILTER_LABELS = {'failed': '실패', 'blocked': '미검사', 'resolved': '실패 → 통과',
                  'repeated': '연속 실패', 'regressed': '통과 → 실패'}
+REASON_LABELS = {'mismatch': '출력 불일치', 'runtime': '실행 오류', 'timeout': '시간 초과',
+                 'overflow': '출력량 초과', 'unknown': '원인 미확인'}
+REASON_GUIDANCE = {
+    'mismatch': '공개 예제로 계산 결과를 확인한 뒤 출력 순서, 공백과 마지막 줄바꿈을 비교해 보세요.',
+    'runtime': '공개 예제를 실행해 오류가 난 줄을 찾고 입력 형식, 자료형과 인덱스 범위를 확인해 보세요.',
+    'timeout': '반복문이 끝나는 조건과 입력을 읽는 횟수를 확인하고 입력 크기에 따라 연산이 얼마나 늘어나는지 살펴보세요.',
+    'overflow': '반복문 안의 출력 횟수와 디버깅용 print()를 확인하고 문제에서 요구한 값만 출력해 보세요.',
+    'unknown': '저장된 결과에서 원인을 구분할 수 없습니다. 학생별로 코드와 제출 이력을 확인하세요.',
+}
 _CHANGES = {('failed', 'passed'): 'resolved', ('failed', 'failed'): 'repeated',
             ('passed', 'failed'): 'regressed'}
 
@@ -30,8 +40,8 @@ _CASES = """
           AND d.course_key=a.course_key AND d.deleted_at IS NULL
         WHERE a.assignment_id=:assignment AND a.course_key=:course AND a.active=1 AND a.ready=1
           AND a.rubric_version IN ('fixed-stdio-v1','fixed-stdio-oci-v1')
-          AND (a.opens_at IS NULL OR a.opens_at<=:now)
-          AND (a.result_policy='immediate' OR (a.result_policy='after_deadline' AND a.due_at<=:now))
+          AND (a.opens_at IS NULL OR a.opens_at<=:as_of)
+          AND (a.result_policy='immediate' OR (a.result_policy='after_deadline' AND a.due_at<=:as_of))
           AND NOT EXISTS (SELECT 1 FROM instructor_assignment_deletions x WHERE x.assignment_id=a.assignment_id)
         LIMIT 1
     )
@@ -45,11 +55,53 @@ _CASES = """
 """
 
 
-def _latest_results(db, params, case_count):
+def _reason_projection():
+    """Map only exact, fixed grader headlines. Never return feedback from SQLite."""
+    runtime = execution_failure(1, None, python=True)[0]
+    labels = {
+        '정상 실행되었지만 출력이 요구사항과 다릅니다.': 'mismatch',
+        execution_failure(1, 'time_limit', python=True)[0]: 'timeout',
+        execution_failure(1, 'output_limit', python=True)[0]: 'overflow',
+        runtime: 'runtime',
+        **{f'{runtime} ({key.decode("ascii")})': 'runtime' for key in PYTHON_RUNTIME_HINTS},
+    }
+    # Some large public example sets have this exact notice prepended. Do not
+    # search later lines, which can include arbitrary authors' text and examples.
+    params = {'notice': '공개 예시 일부가 생략될 수 있습니다.\n'}
+    choices = []
+    for index, (text, kind) in enumerate(labels.items()):
+        params[f'headline{index}'] = text
+        choices.append(f"WHEN :headline{index} THEN '{kind}'")
+    sql = f"""
+        CASE WHEN json_valid(g.rubric_json) THEN (
+          SELECT json_group_object(key,
+                   CASE substr(message,1,instr(message || char(10),char(10))-1)
+                        {' '.join(choices)} ELSE 'unknown' END)
+          FROM (
+            SELECT key, CASE WHEN substr(head,1,length(:notice))=:notice
+                             THEN substr(head,length(:notice)+1) ELSE head END AS message
+            FROM (
+              SELECT key, substr(json_extract(value,'$.feedback'),1,128) AS head
+              FROM json_each(g.rubric_json)
+              WHERE key GLOB 'case_[0-9]*' AND type='object'
+                AND json_extract(value,'$.status')='failed'
+            )
+          )
+        ) END
+    """
+    return sql, params
+
+
+_REASON_SQL, _REASON_PARAMS = _reason_projection()
+
+
+def _latest_results(db, params, case_count, *, python=False):
     # Rank before filtering grades so a pending resubmission hides an older
     # result. LEAD deliberately sees a NULL grade for an ineligible receipt:
     # skipping it would compare against an older, unrelated attempt. Keep all
     # rubric text out of the window and project at most two grades per learner.
+    # Share the gradebook's receipt, revision, and publication checks. A case
+    # breakdown additionally requires a policy that exposes individual cases.
     paths = ",".join(f"'$.case_{i}.status'" for i in range(1, case_count + 1))
     return db.execute(f"""
         WITH attempts AS (
@@ -58,17 +110,18 @@ def _latest_results(db, params, case_count):
                 ROW_NUMBER() OVER history AS newest, LEAD(g.rowid) OVER history AS previous_id
             FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id AND s.active=1
             JOIN bundle_submission_requests r ON r.student_id=e.student_id AND r.assignment_id=:assignment
-            LEFT JOIN bundle_submission_receipts c ON c.submission_id=r.submission_id
-              AND c.assignment_id=r.assignment_id AND c.student_id=r.student_id AND c.course_key=e.course_key
-              AND c.source_digest=r.source_digest AND c.received_at=r.received_at
-              AND (c.result_policy='immediate' OR (c.result_policy='after_deadline' AND c.due_at<=:now))
-            LEFT JOIN bundle_submission_results g ON g.submission_id=c.submission_id
-              AND g.student_id=c.student_id AND g.source_digest=c.source_digest AND g.max_score=c.max_score
-              AND r.state='published' AND g.published_at IS NOT NULL AND g.published_at<=:now AND {VALID_SCORE_SQL}
+            JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id AND a.course_key=e.course_key
+            LEFT JOIN bundle_submission_receipts receipt ON receipt.submission_id=r.submission_id
+              AND receipt.assignment_id=r.assignment_id AND receipt.student_id=r.student_id
+              AND receipt.course_key=e.course_key AND receipt.received_at=r.received_at
+              AND receipt.result_policy IN ('immediate','after_deadline')
+            LEFT JOIN bundle_submission_results g ON g.submission_id=receipt.submission_id
+              AND g.student_id=receipt.student_id AND {RELEASED_GRADE_SQL}
             WHERE e.course_key=:course AND e.active=1
             WINDOW history AS (PARTITION BY r.student_id ORDER BY r.received_at DESC,r.rowid DESC)
         )
         SELECT a.receipt_order,a.perfect,a.had_lower_score,
+            {_REASON_SQL if python else 'NULL'} AS reasons,
             CASE WHEN json_valid(g.rubric_json)
                  THEN json_extract(g.rubric_json,'$.compile.status',{paths}) END AS statuses,
             CASE WHEN json_valid(p.rubric_json)
@@ -76,7 +129,7 @@ def _latest_results(db, params, case_count):
         FROM attempts a JOIN bundle_submission_results g ON g.rowid=a.grade_id
         LEFT JOIN bundle_submission_results p ON p.rowid=a.previous_id
         WHERE a.newest=1 ORDER BY a.receipt_order LIMIT :limit
-    """, {**params, 'limit': MAX_STUDENTS + 1})
+    """, {**params, **(_REASON_PARAMS if python else {}), 'limit': MAX_STUDENTS + 1})
 
 
 @dataclass(frozen=True)
@@ -88,13 +141,17 @@ class CaseProjection:
     revision: bytes
 
 
-def parse_case_filter(value):
+def parse_case_filter(value, *, results=False):
     if not isinstance(value, str):
         return None
     if value == 'precheck':
         return ('precheck', None)
     match = re.fullmatch(r'([a-z]+):([1-9]|[1-4][0-9]|50)', value)
-    return (match[1], int(match[2])) if match and match[1] in FILTER_LABELS else None
+    # Keep batch publication, follow-up and backup contracts narrower than
+    # read-only result filters. A reason never selects a whole failure cohort.
+    if match and (match[1] in FILTER_LABELS or results and match[1] in REASON_LABELS):
+        return match[1], int(match[2])
+    return None
 
 
 def _case_statuses(raw):
@@ -108,9 +165,9 @@ def _case_statuses(raw):
     return statuses, check == 'failed' and all(status == 'blocked' for status in statuses)
 
 
-def read_case_insights(db, course_key, assignment_id, case_filter=None):
+def read_case_insights(db, course_key, assignment_id, case_filter=None, *, as_of=None):
     """Project one selected release in the caller's existing read transaction."""
-    params = dict(course=course_key, assignment=assignment_id, now=utc_iso())
+    params = dict(course=course_key, assignment=assignment_id, as_of=as_of or utc_iso())
     criteria = db.execute(_CASES, params).fetchall()
     if not criteria:
         return None
@@ -123,13 +180,15 @@ def read_case_insights(db, course_key, assignment_id, case_filter=None):
     # Swapping students between two cases must invalidate an open page even
     # when the scores and all displayed totals remain unchanged.
     revision = hashlib.sha256(b'case-insights-v2\n')
-    for number, row in enumerate(_latest_results(db, params, len(criteria)), 1):
+    python = criteria[0]['language'] == 'python'
+    for number, row in enumerate(_latest_results(db, params, len(criteria), python=python), 1):
         if number > MAX_STUDENTS:
             return None  # Do not release a partial cohort or a partial filter.
         statuses, precheck = _case_statuses(row['statuses'])
         if statuses is None:
             continue
         previous, _ = _case_statuses(row['previous'])
+        reasons = json.loads(row['reasons']) if row['reasons'] else {}
         total += 1
         perfect += row['perfect']
         improved += row['perfect'] and row['had_lower_score']
@@ -142,6 +201,13 @@ def read_case_insights(db, course_key, assignment_id, case_filter=None):
         flags = []
         for i, (count, status) in enumerate(zip(counts, statuses)):
             count[status] += 1
+            reason = None
+            if python and status == 'failed':
+                reason = reasons.get(f'case_{i+1}', 'unknown')
+                if 'failure_reasons' not in count:
+                    count['failure_reasons'] = dict.fromkeys(REASON_LABELS, 0)
+                count['failure_reasons'][reason] += 1
+                flags.append(':' + reason + ':')
             change = None
             before = previous[i] if previous else None
             if before in ('passed', 'failed') and status != 'blocked':
@@ -153,7 +219,7 @@ def read_case_insights(db, course_key, assignment_id, case_filter=None):
             else:
                 flags.append('-')
             flags.append(status[0])
-            if case_filter and case_filter[1] == i + 1 and case_filter[0] in (status, change):
+            if case_filter and case_filter[1] == i + 1 and case_filter[0] in (status, change, reason):
                 matches.append(row['receipt_order'])
         revision.update(''.join(flags).encode('ascii'))
     if not total:
@@ -218,11 +284,15 @@ def lesson_topics(fields, index):
     return topics
 
 
-def teaching_link(course_key, assignment_id, index):
+def _projection_link(course_key, assignment_id, topic, label, marker):
     path = (f'/courses/{quote(course_key, safe="")}/instructor/assignments/'
-            f'{quote(assignment_id, safe="")}/teach/{index}')
+            f'{quote(assignment_id, safe="")}/teach/{topic}')
     return (f'<a class="button secondary" href="{escape(path)}" target="_blank" rel="noopener noreferrer" '
-            'data-testid="case-teach">수업 설명 화면 열기<span aria-hidden="true"> ↗</span></a>')
+            f'data-testid="{marker}">{label}<span aria-hidden="true"> ↗</span></a>')
+
+
+def teaching_link(course_key, assignment_id, index):
+    return _projection_link(course_key, assignment_id, index, '수업 설명 화면 열기', 'case-teach')
 
 
 def can_teach_precheck(summary):
@@ -234,10 +304,7 @@ def can_teach_precheck(summary):
 def precheck_link(course_key, assignment_id, summary):
     if not can_teach_precheck(summary):
         return ''
-    path = (f'/courses/{quote(course_key, safe="")}/instructor/assignments/'
-            f'{quote(assignment_id, safe="")}/teach/precheck')
-    return (f'<a class="button secondary" href="{escape(path)}" target="_blank" rel="noopener noreferrer" '
-            'data-testid="precheck-teach">문법 점검 예시 열기<span aria-hidden="true"> ↗</span></a>')
+    return _projection_link(course_key, assignment_id, 'precheck', '문법 점검 예시 열기', 'precheck-teach')
 
 
 def precheck_available(state, course_key, assignment_id):
@@ -291,15 +358,99 @@ def _comparison(case, assignment_id, results_path):
             f'<span>직전과 비교 {case["compared"]}명</span>' + ''.join(links) + '</div>')
 
 
-def render_case_insights(state, course_key, assignment_id, *, results_path=None):
-    """Read one consistent release snapshot. Never display a partial cohort."""
+def _reason_breakdown(case, assignment_id, results_path):
+    if not case.get('failure_reasons'):
+        return ''
+    items = ['<span>실패 원인</span>']
+    for kind, label in REASON_LABELS.items():
+        count = case['failure_reasons'][kind]
+        if not count:
+            continue
+        text = f'{label} {count}명'
+        if results_path:
+            query = urlencode({'assignment_id': assignment_id, 'case_filter': f'{kind}:{case["index"]}'})
+            items.append(f'<a class="case-count" href="{escape(results_path + "?" + query)}" '
+                         f'aria-label="테스트 {case["index"]} {text} 보기">{text}</a>')
+        else:
+            items.append(f'<span>{text}</span>')
+    return (f'<div class="case-comparison" data-testid="case-reasons-{case["index"]}">'
+            + ''.join(items) + '</div>')
+
+
+def _teaching_overview(summary, focus, course_key, assignment_id, results_path):
+    """Expose one next step, without copying any learner's feedback or test input."""
+    precheck = summary.get('precheck_failed', 0)
+    selection = topic = None
+    explanation = ''
+    if focus and focus['failed']:
+        index = focus['index']
+        heading = f'먼저 설명할 항목 · 테스트 {index}에서 {focus["failed"]}명 실패'
+        selection, topic = f'failed:{index}', index
+        student_label = '실패한 학생 보기'
+        reasons = focus.get('failure_reasons', {})
+        counts = [f'{label} {reasons[key]}명' for key, label in REASON_LABELS.items() if reasons.get(key)]
+        if counts:
+            explanation = ' · '.join(counts)
+    elif precheck:
+        heading = f'실행 전 점검에서 {precheck}명이 막혔습니다'
+        selection = 'precheck'
+        student_label = '점검에 실패한 학생 보기'
+        if can_teach_precheck(summary):
+            topic = 'precheck'
+        explanation = precheck_guidance(summary['precheck_language'])
+    elif any(case['blocked'] for case in summary['cases']):
+        case = max(summary['cases'], key=lambda c: c['blocked'])
+        heading = f'테스트 {case["index"]} · 미검사 {case["blocked"]}명'
+        selection = f'blocked:{case["index"]}'
+        student_label = '미검사 학생 보기'
+        explanation = '제출 이력에서 문법·컴파일 오류나 앞선 테스트의 시간 초과를 확인하세요.'
+    else:
+        heading = '집계 대상 학생이 모든 테스트를 통과했습니다'
+        if focus and focus['resolved']:
+            topic = focus['index']
+            selection = f'resolved:{topic}'
+            student_label = '수정 후 통과한 학생 보기'
+            explanation = f'테스트 {topic}에서 {focus["resolved"]}명이 직전 제출의 오류를 고쳤습니다.'
+    if topic and topic != 'precheck':
+        criterion = focus['evaluation']
+        if criterion:
+            short = criterion[:100] + ('…' if len(criterion) > 100 else '')
+            explanation = escape(short) + (' · ' + explanation if explanation else '')
+    actions = ''
+    if results_path and selection:
+        query = urlencode({'assignment_id': assignment_id, 'case_filter': selection})
+        actions += (f'<a class="ui-action primary" data-testid="teaching-students" '
+                    f'href="{escape(results_path + "?" + query)}">{student_label}</a>')
+        if topic:
+            label = '문법 설명용 화면 열기' if topic == 'precheck' else f'테스트 {topic} 설명용 화면 열기'
+            actions += _projection_link(course_key, assignment_id, topic, label, 'teaching-projection')
+    actions += '<a class="ui-action secondary" href="#case-insights">테스트별 학습 현황 보기</a>'
+    return ('<section class="ui-panel" data-testid="teaching-overview" aria-labelledby="teaching-heading">'
+            f'<h3 id="teaching-heading">{heading}</h3>'
+            + (f'<p>{explanation}</p>' if explanation else '')
+            + f'<p class="hint">최신 제출의 모든 결과가 공개된 학생 {summary["total"]}명 기준입니다.'
+            + (' 투영할 때는 새로 열린 설명용 탭만 공유하세요.' if results_path and topic else '') + '</p>'
+            + f'<div class="actions">{actions}</div></section>')
+
+
+def assignment_insight_panels(state, course_key, assignment_id, *, results_path=None):
+    """Build the shortcut and full table from one consistent release snapshot."""
     with state._connection() as db:
         db.execute('BEGIN')
         projection = read_case_insights(db, course_key, assignment_id)
     if projection is None:
-        return ''
+        return '', ''
     summary = projection.public
+    focus = teaching_focus(summary['cases'], summary.get('precheck_failed', 0))
+    return (_teaching_overview(summary, focus, course_key, assignment_id, results_path),
+            _case_table(summary, focus, course_key, assignment_id, results_path))
 
+
+def render_case_insights(state, course_key, assignment_id, *, results_path=None):
+    return assignment_insight_panels(state, course_key, assignment_id, results_path=results_path)[1]
+
+
+def _case_table(summary, focus, course_key, assignment_id, results_path):
     body = ('<section class="ui-panel" id="case-insights" aria-labelledby="case-insights-title">'
             '<h3 id="case-insights-title">테스트별 학습 현황</h3>'
             '<p class="hint">현재 수강생 중 최신 제출의 모든 테스트 결과가 공개된 학생만 한 번씩 집계합니다. '
@@ -318,7 +469,6 @@ def render_case_insights(state, course_key, assignment_id, *, results_path=None)
                  f'<strong>{label}</strong><p>이 학생들은 모든 테스트가 미검사로 표시됩니다. '
                  + precheck_guidance(summary['precheck_language']) + '</p>'
                  + (precheck_link(course_key, assignment_id, summary) if results_path else '') + '</div>')
-    focus = teaching_focus(summary['cases'], summary.get('precheck_failed', 0))
     if not focus:
         message = ('실행된 테스트는 모두 통과했습니다. 실행 전 점검에 실패한 학생을 먼저 확인하세요.'
                    if any(c['passed'] for c in summary['cases']) else
@@ -348,6 +498,7 @@ def render_case_insights(state, course_key, assignment_id, *, results_path=None)
         label = f'테스트 {count["index"]}'
         if count['evaluation']:
             label += f'<div class="meta">{escape(count["evaluation"])}</div>'
+        label += _reason_breakdown(count, assignment_id, results_path)
         label += _comparison(count, assignment_id, results_path)
         rows.append((label, number(count, 'failed', '실패'), f'{count["passed"]}명', number(count, 'blocked', '미검사')))
     return body + result_table(

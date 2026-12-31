@@ -20,7 +20,7 @@ function read(name) {
 async function verify() {
   const manifest = read('manifest.json');
   if (digest(manifest) !== pin) throw new Error('manifest');
-  const { extension, files, modules } = JSON.parse(manifest);
+  const { extension, revision, files, modules } = JSON.parse(manifest);
   const sums = { ...files, 'manifest.json': pin, 'Check.mjs': digest(read('Check.mjs')) };
   const expected = Object.keys(sums).sort().map(name => sums[name] + '  ' + name + '\n').join('');
   if (read('SHA256SUMS').toString() !== expected) throw new Error('checksums');
@@ -42,15 +42,16 @@ async function verify() {
     },
   });
   const { main } = await import('./scripts/ide/check-windows-classroom.mjs');
+  const { runGuide } = await import('./scripts/ide/windows-field-guide.mjs');
   const { practiceFiles } = await import('./scripts/ide/check-ubuntu-classroom.mjs');
   const pins = practiceFiles(extension);
   const pkg = JSON.parse(read('extensions/vscode/package.json'));
-  if (typeof main !== 'function' || loaded.size !== modules.length || pkg.version !== extension ||
+  if (typeof main !== 'function' || typeof runGuide !== 'function' || loaded.size !== modules.length || pkg.version !== extension ||
       pkg.autogradePythonManifestSha256 !== pins['resources/local-python/runtime.json'] ||
       files['extensions/vscode/resources/local-practice-worker.mjs'] !== pins['resources/local-practice-worker.mjs']) {
     throw new Error('incompatible checker');
   }
-  return { main, extension };
+  return { main, extension, revision, runGuide };
 }
 
 const args = process.argv.slice(2);
@@ -67,7 +68,13 @@ try {
   report(false, 'kit_integrity', '점검 파일이 없거나 손상되었습니다. 승인된 점검 ZIP을 새 폴더에 다시 푸세요.');
 }
 if (kit) {
-  if (args.includes('--verify-only')) {
+  if (args.includes('--guide')) {
+    if (args.length !== 1) report(false, 'usage', '회차 점검은 --guide 단독으로 실행하세요.');
+    else {
+      try { process.exitCode = await kit.runGuide(kit); }
+      catch { report(false, 'check_failed', '좌석 점검을 중단했습니다. 설치 상태와 실습 계정 권한을 확인하세요.'); }
+    }
+  } else if (args.includes('--verify-only')) {
     if (args.length !== (json ? 2 : 1)) report(false, 'usage', '--verify-only는 --json과만 함께 사용하세요.');
     else report(true, 'kit_verified', '점검 도구 파일만 확인했습니다. 좌석과 서버는 아직 점검하지 않았습니다.', kit.extension);
   } else {

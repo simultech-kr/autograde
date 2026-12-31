@@ -4,6 +4,7 @@ import * as fs from 'node:fs';
 import { compilePolicyRuntime } from './policy-runtime.mjs';
 import { bundleDesktopWorkbench } from './desktop-workbench.mjs';
 import { prepareClassroomDistribution } from './distribution-inventory.mjs';
+import { readInstitutionProfile, institutionProfileSha256 } from './institution-endpoint.mjs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -12,9 +13,10 @@ import { verify, readJson, repoRoot } from './manage.mjs';
 import { runtimePlan, isInside } from './package-macos.mjs';
 import { linuxNodePreflight } from './linux-node-preflight.mjs';
 import { checkPythonPackage } from './windows/check-python-package.mjs';
+import { bundleSeatCheck } from '../../scripts/ide/package-windows-classroom-check.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const runtimeFiles = ['wsl-launcher.mjs', 'shared-session.mjs', 'learning-profile.mjs', 'seat-reporter.mjs', 'runtime-settings.json'];
+const runtimeFiles = ['wsl-launcher.mjs', 'institution-endpoint.mjs', 'shared-session.mjs', 'learning-profile.mjs', 'seat-reporter.mjs', 'runtime-settings.json'];
 const suspicious = /^(?:\.git|\.env(?:\..*)?|\.data(?:-.*)?|\.cache|student_roster\.csv|.*\.(?:pem|p12|pfx|key)|id_(?:rsa|ed25519))$/i;
 const versionPattern = /^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/;
 function present(file) { try { return fs.lstatSync(file); } catch (error) { if (error.code === 'ENOENT') return undefined; throw error; } }
@@ -135,6 +137,12 @@ export function assembleWslPackage({ source, node, nodeLicense, electronRoot, el
   }
   copyFile(node, path.join(destination, 'runtime/bin/node'));
   copyFile(nodeLicense, path.join(destination, 'runtime/LICENSE'));
+  return writeWslRuntime(destination, manifest, launcherRoot);
+}
+
+// Both the native builder and the pinned offline evaluation use the same
+// WSL entry point, permission policy and local Python self-check.
+export function writeWslRuntime(destination, manifest, launcherRoot = here) {
   for (const name of runtimeFiles) copyFile(path.join(launcherRoot, name), path.join(destination, 'autograde', name));
   copyFile(path.join(here, 'windows/check-python.mjs'), path.join(destination, 'autograde/check-python.mjs'));
   copyFile(path.join(repoRoot, 'extensions/vscode/scripts/local-practice-assets.mjs'), path.join(destination, 'autograde/local-practice-assets.mjs'));
@@ -202,12 +210,15 @@ export function packageWsl({ source, node, output, institutionProfile, archive =
     nodeVersion: nodeInfo.version, extensionVersion: checked.extensionVersion, binaryName: product.applicationName,
     approvedBuiltins: editorPlan.approvedBuiltins, upstreamCommit: upstream.commit });
   fs.mkdirSync(path.dirname(output), { recursive: true });
+  if (institutionProfile !== undefined) manifest.institutionProfileSha256 = institutionProfileSha256(readInstitutionProfile(institutionProfile));
   const staging = fs.mkdtempSync(path.join(path.dirname(output), '.autograde-wsl-build-'));
   const payload = path.join(staging, path.basename(output));
   try {
     assembleWslPackage({ source, node, nodeLicense, electronRoot, electronFiles, editorPlan, destination: payload, manifest });
     bundleDesktopWorkbench(source, node, path.join(payload, 'editor/app/out'));
-    prepareClassroomDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: nodeInfo.version, upstreamCommit: upstream.commit}, institutionProfile);
+    bundleSeatCheck(payload, manifest);
+    const distribution = prepareClassroomDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: nodeInfo.version, upstreamCommit: upstream.commit}, institutionProfile);
+    if (distribution.institutionProfileSha256 !== (manifest.institutionProfileSha256 ?? null)) throw new Error('WSL institution profile changed while packaging');
     const python = checkPythonPackage(payload, manifest, cleanBuildEnvironment());
     // Reserve a new empty destination before moving the owned build into place.
     fs.mkdirSync(output, { mode: 0o755 }); fs.renameSync(payload, output); fs.rmdirSync(staging);

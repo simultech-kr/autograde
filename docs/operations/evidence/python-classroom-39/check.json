@@ -1,0 +1,349 @@
+{
+  "version": "R10.49.39",
+  "production_approved": false,
+  "new_install_only": true,
+  "scope": "Internal evaluation only. No personal information or external student submission. No live Google OAuth, Classroom, production school network, physical seat or IDE acceptance.",
+  "installation": {
+    "candidate": "R10.49.39",
+    "editions": {
+      "google": {
+        "google_client_available": true,
+        "manifest_sha256": "903258aba805bd367ca1a9a0e6c465a3fafdd41c4e761aa99ccbcbbb32aa799d",
+        "modified": true,
+        "production_approved": false,
+        "requirements_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+        "schema": "autograde.python-installation.v1",
+        "sha256": "32603aa7cefae8275073ec8536ec934a440b3205563a7e2ca192518c539e4bba",
+        "source_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+        "source_files": 423,
+        "trial": true,
+        "wheel_sha256": "f33f1ed1324520ca0a7c1bd3d9258aba6b93157578a1ec56664fc61f2e9563de"
+      },
+      "standard": {
+        "manifest_sha256": "f457571dcee7bce3b6f1c34f2ac628f3f120a84e16dfc2508538af73f10fdc42",
+        "modified": true,
+        "production_approved": false,
+        "requirements_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+        "schema": "autograde.python-installation.v1",
+        "sha256": "ceb3989d38660d1c12292c756984441da538c5e4cd1956d88f1d8dd83526e9c2",
+        "source_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+        "source_files": 423,
+        "trial": true,
+        "wheel_sha256": "f33f1ed1324520ca0a7c1bd3d9258aba6b93157578a1ec56664fc61f2e9563de"
+      }
+    },
+    "new_install_only": true
+  },
+  "field_lab": {
+    "tested_zip": "aacdd2b8b051b351f7a9e620a34c997d9c13b6f523d1c46123354972ce215c26",
+    "final_zip": "634efbf3341241210051dac959b3c43e3a326bfbd9a0dc9a2ba64f1541072f61",
+    "bytes": 575000291,
+    "changed": [
+      "Autograde-Ubuntu-Field-R10.49.39/RESULTS.html",
+      "Autograde-Ubuntu-Field-R10.49.39/SHA256SUMS"
+    ],
+    "identical_items": 14,
+    "kits": {
+      "arm64": "e7c7b1da0712ebee6dea2eac1733986f1a82d1a52203c3afb4094adac32bda46",
+      "amd64": "3f375e3b4804bcccf24baa6982fa0df9623a823fcad912a639dc898069f11d0a"
+    }
+  },
+  "arm64": {
+    "machine": "Apple Silicon, 8 vCPU, 8 GiB guest, Ubuntu 24.04.5 kernel 6.8.0-163-generic, Python 3.12.3, Node 26.15.1, Docker 29.1.3",
+    "scenario": "Synthetic portal clients, no nonlocal network, 4 workers. Included earlier .38 trial plus one new .38 baseline and two .39 VM trials. Host build/test activity varied. Not a capacity guarantee.",
+    "reports": [
+      {
+        "edition": "standard",
+        "version": 38,
+        "trial": 1,
+        "path": "scripts/distribution_inputs/classroom-4938/standard-ubuntu-4.json",
+        "sha256": "06ad178dbfc9c83f4c58e33a604a885ea68bdafe8a05ccb81c17bb8f18f39abe",
+        "first_receipt": 2.832,
+        "first_visible": 29.866,
+        "final_receipt": 2.807,
+        "final_visible": 32.681
+      },
+      {
+        "edition": "standard",
+        "version": 38,
+        "trial": 2,
+        "path": "scripts/distribution_inputs/classroom-4939/base38/standard/report.json",
+        "sha256": "f9fa11d5b9e916aa3ae9a045714224b4c75eb6a15b1afd123681ef25115ecddb",
+        "first_receipt": 2.55,
+        "first_visible": 32.575,
+        "final_receipt": 2.602,
+        "final_visible": 32.638
+      },
+      {
+        "edition": "standard",
+        "version": 39,
+        "trial": 1,
+        "path": "scripts/distribution_inputs/classroom-4939/trial39/standard/report.json",
+        "sha256": "6b122195a02d8b511d5f0586eb4654ed70d9e7f3b0e2806e1aa8727d4c5433a7",
+        "first_receipt": 1.729,
+        "first_visible": 28.758,
+        "final_receipt": 1.644,
+        "final_visible": 28.671
+      },
+      {
+        "edition": "standard",
+        "version": 39,
+        "trial": 2,
+        "path": "scripts/distribution_inputs/classroom-4939/repeat39/standard/report.json",
+        "sha256": "3f060627125c11cfca47ce58ea074549d83f0dcdd8a3fbfc53c03e06d0d0d1c0",
+        "first_receipt": 1.96,
+        "first_visible": 28.997,
+        "final_receipt": 1.94,
+        "final_visible": 28.971
+      },
+      {
+        "edition": "google",
+        "version": 38,
+        "trial": 1,
+        "path": "scripts/distribution_inputs/classroom-4938/google-ubuntu-4.json",
+        "sha256": "0a433770af484531e84ab48b8e9f223cebe7e200fef31ee200fb2dc6f3e0097d",
+        "first_receipt": 2.433,
+        "first_visible": 29.458,
+        "final_receipt": 2.023,
+        "final_visible": 32.045
+      },
+      {
+        "edition": "google",
+        "version": 38,
+        "trial": 2,
+        "path": "scripts/distribution_inputs/classroom-4939/base38/google/report.json",
+        "sha256": "669380c6bb6fe35efb32149cc6abe9962b4eb803b034506cb94091e36e53b7f5",
+        "first_receipt": 2.417,
+        "first_visible": 29.431,
+        "final_receipt": 3.343,
+        "final_visible": 33.373
+      },
+      {
+        "edition": "google",
+        "version": 39,
+        "trial": 1,
+        "path": "scripts/distribution_inputs/classroom-4939/trial39/google/report.json",
+        "sha256": "8a4dbdf04ef9ed6434db27ec978755798bfc8c4dd557f831cfede01dba21ba38",
+        "first_receipt": 1.749,
+        "first_visible": 28.777,
+        "final_receipt": 1.814,
+        "final_visible": 28.849
+      },
+      {
+        "edition": "google",
+        "version": 39,
+        "trial": 2,
+        "path": "scripts/distribution_inputs/classroom-4939/repeat39/google/report.json",
+        "sha256": "70a725cd9f9d6fa3ebdaed9b19ccad9247d9d5fd670f9b8d10bb687017a64ede",
+        "first_receipt": 1.426,
+        "first_visible": 28.463,
+        "final_receipt": 1.612,
+        "final_visible": 28.659
+      }
+    ],
+    "new_version_submissions": 160
+  },
+  "x86_64": {
+    "mode": "amd64 emulation / files and container guard only / no live grading",
+    "summary": "OK · 4 offline checks, 4 guarded refusals, 2 verified payloads · no live grading"
+  },
+  "mac_docker": {
+    "scenario": "25 direct bundle submissions. Different endpoint from the web trial. Includes concurrent host activity during setup. One run of each variant.",
+    "before": {
+      "OCI_TIMING": {
+        "create": {
+          "calls": 125,
+          "p95_ms": 102.99,
+          "total_seconds": 9.813
+        },
+        "create_admission": {
+          "calls": 125,
+          "p95_ms": 10.87,
+          "total_seconds": 0.448
+        },
+        "grade": {
+          "calls": 25,
+          "p95_ms": 2453.05,
+          "total_seconds": 55.207
+        },
+        "inspect": {
+          "calls": 25,
+          "p95_ms": 43.8,
+          "total_seconds": 0.986
+        },
+        "rm": {
+          "calls": 125,
+          "p95_ms": 50.56,
+          "total_seconds": 5.255
+        },
+        "start": {
+          "calls": 125,
+          "p95_ms": 358.28,
+          "total_seconds": 36.627
+        }
+      },
+      "ISOLATED_CAPACITY": {
+        "admission_to_all_published_seconds": 17.148,
+        "concurrent_admission_seconds": 0.805,
+        "concurrent_replay_seconds": 0.888,
+        "exercise": "bicycle",
+        "grade_calls": 25,
+        "including_fixture_preparation_seconds": 22.226,
+        "language": "python",
+        "load_and_shutdown_seconds": 18.415,
+        "peak_grading_jobs": 4,
+        "peak_registered_containers": 4,
+        "remaining_instance_containers": 0,
+        "students": 25,
+        "unique_receipts": 25,
+        "worker_count": 4
+      }
+    },
+    "after": {
+      "OCI_TIMING": {
+        "create": {
+          "calls": 125,
+          "p95_ms": 101.53,
+          "total_seconds": 10.482
+        },
+        "create_admission": {
+          "calls": 125,
+          "p95_ms": 0.19,
+          "total_seconds": 0.012
+        },
+        "grade": {
+          "calls": 25,
+          "p95_ms": 2132.61,
+          "total_seconds": 51.288
+        },
+        "inspect": {
+          "calls": 25,
+          "p95_ms": 45.59,
+          "total_seconds": 0.963
+        },
+        "rm": {
+          "calls": 125,
+          "p95_ms": 55.41,
+          "total_seconds": 5.527
+        },
+        "start": {
+          "calls": 125,
+          "p95_ms": 294.63,
+          "total_seconds": 33.868
+        }
+      },
+      "ISOLATED_CAPACITY": {
+        "admission_to_all_published_seconds": 15.494,
+        "concurrent_admission_seconds": 0.815,
+        "concurrent_replay_seconds": 0.917,
+        "exercise": "bicycle",
+        "grade_calls": 25,
+        "including_fixture_preparation_seconds": 20.333,
+        "language": "python",
+        "load_and_shutdown_seconds": 16.683,
+        "peak_grading_jobs": 4,
+        "peak_registered_containers": 4,
+        "remaining_instance_containers": 0,
+        "students": 25,
+        "unique_receipts": 25,
+        "worker_count": 4
+      }
+    },
+    "recipe_comparison": "7 passed, 9 deselected in 16.95s",
+    "recipe_fixture": "edad265a4c9e059036f5ed3178e28f9b3232a74f04438834131875cb4cd6f6d1"
+  },
+  "regression": {
+    "suite": "tests/unit/test_{platform_state,bundle_platform_state,platform_service,platform_service_bundle,platform_http_bundle,platform_bundle_worker,python_web_policy,python_web_submission,platform_bundle,platform_grader,platform_runner_image,fixed_stdio_grader,upgrade_recipe_guard,performance_field_briefing,publication_field_briefing,field_briefing,publication_room,teaching_demo,performance_room,build_bicycle_institution,ubuntu_field_4927}.py tests/unit/test_faculty_brief.py",
+    "result": "734 passed in 65.19s (0:01:05)"
+  },
+  "faculty": {
+    "zip": "0ef05d83897615134043da225b629b374ea2e4030c0f067ef12b595b0c68aa05",
+    "bytes": 27849326,
+    "browser": {
+      "chrome": "159.0.8154.113",
+      "offline": true,
+      "external_requests": 0,
+      "viewports": [
+        [
+          1366,
+          880,
+          "light"
+        ],
+        [
+          768,
+          1024,
+          "dark"
+        ],
+        [
+          375,
+          812,
+          "light"
+        ],
+        [
+          320,
+          720,
+          "dark"
+        ]
+      ],
+      "panel_layouts": 12,
+      "links_checked": [
+        "practice",
+        "scores",
+        "results"
+      ],
+      "practice": [
+        60,
+        100
+      ],
+      "previous_best": 60,
+      "delta": 40,
+      "excel_matches": 2,
+      "standard_max_seconds": {
+        "first": {
+          "visible": 28.997,
+          "receipt": 1.96
+        },
+        "final": {
+          "visible": 28.971,
+          "receipt": 1.94
+        }
+      },
+      "screenshots": [
+        "practice-1366.png",
+        "practice-320.png",
+        "results-1366.png",
+        "results-320.png",
+        "run-100.png",
+        "run-60.png",
+        "scores-1366.png",
+        "scores-320.png"
+      ]
+    },
+    "handout": {
+      "Autograde-Python-Faculty-R10.49.39.html": "3a8265fc5edb26a7cae58179442ae147fe76584d09642fd840df2ace2e12b8dd",
+      "Autograde-Python-Faculty-R10.49.39.pdf": "45c86f45cb8101208f37b476a4ba983a27c36fe3a3b79ac86e96611fbcb0507a"
+    }
+  },
+  "operator": [
+    "Ubuntu R10.49.39 · both delivery paths · results .39 · 1366px · light · OK",
+    "Ubuntu R10.49.39 · both delivery paths · results .39 · 768px · dark · OK",
+    "Ubuntu R10.49.39 · both delivery paths · results .39 · 375px · dark · OK",
+    "Ubuntu R10.49.39 · both delivery paths · results .39 · 320px · light · OK"
+  ],
+  "sessions": [
+    "PASS offline Chrome 159.0.8154.113 arm64 1366 light synthetic + measured report",
+    "PASS offline Chrome 159.0.8154.113 arm64 768 dark synthetic + measured report",
+    "PASS offline Chrome 159.0.8154.113 arm64 375 light synthetic + measured report",
+    "PASS offline Chrome 159.0.8154.113 arm64 320 dark synthetic + measured report"
+  ],
+  "screens": {
+    "comparison-google-4-1366.png": "e6776c6c09207caa04c67ad64efbfa9cf1866130a8b6c126637ef9b44108f7da",
+    "comparison-google-4-375.png": "2c45337b9ca1fb73a2f7230da2e1143815d000a20f8484781a590d22d98dfafa",
+    "comparison-standard-4-1366.png": "b2c5ee46665b34d622c32a2d527c541d80de5159585a5c10bc4361e324fa70b1",
+    "comparison-standard-4-375.png": "d3a7a3744073a3f0c2647fe26b871ae26562b9bb56997a6fe4699a3247c5c7c7",
+    "results-1366.png": "8568e068a8896b4000703eb329f99f9e68af19d5c6ca655e3a92ab52e2f32feb",
+    "results-320.png": "1b9dcc4f10b969a990bb8bac8b9104ebb89550a06d57a0b8c3ccdad6ce8ad1a7",
+    "start-1366.png": "dc386d812ae1bd2aa79e1a41d1d0e73cb4714798133dbb6a319c18ac476ebc8d",
+    "start-375.png": "3b2ec0dbc19e9017eadf40852b84a6bf9124c1a5666c94c46059ef1c2f33bb6b"
+  }
+}

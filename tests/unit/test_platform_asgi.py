@@ -64,6 +64,53 @@ def test_ide_route_identifies_only_the_ide_listener_with_no_credentials():
     check(exchange(b"/v1/healthz", facade=portal)[0], 404)
 
 
+MAINTENANCE = b"/student/api/v1/maintenance"
+
+
+@pytest.mark.parametrize("setting,expected", [("23:59", "23:59"), ("/home/operator/private", None), ("", None)])
+def test_maintenance_is_public_cookie_free_and_uses_the_live_clock(monkeypatch, setting, expected):
+    from autograde import platform_portal
+
+    monkeypatch.setenv("AUTOGRADE_MAINTENANCE_UTC", setting)
+    site = platform_portal.CoursePortal({}, b"", ORIGIN, "https://api.example.test")
+    now = 1788825599
+    monkeypatch.setattr(platform_portal, "time", SimpleNamespace(time=lambda: now + .8))
+    for headers in ([], [(b"origin", ORIGIN.encode()), (b"sec-fetch-site", b"same-origin"),
+                        (b"cookie", b"member=old"), *AUTH]):
+        events, reads = exchange(MAINTENANCE, facade=site, headers=headers)
+        data = json.loads(check(events, 200))
+        assert data == {"server_now": now, "daily_utc": expected}
+        assert type(data["server_now"]) is int
+        reply = dict(events[0]["headers"])
+        assert reply[b"content-type"] == b"application/json; charset=utf-8"
+        assert reply[b"cross-origin-resource-policy"] == b"same-origin"
+        assert b"set-cookie" not in reply and b"access-control-allow-origin" not in reply
+        assert not reads and not site.sessions
+        now += 1
+
+
+def test_maintenance_is_get_only_same_origin_and_portal_only(monkeypatch):
+    from autograde.platform_portal import CoursePortal
+
+    monkeypatch.setenv("AUTOGRADE_MAINTENANCE_UTC", "21:49")
+    site = CoursePortal({}, b"", ORIGIN, "https://api.example.test")
+    check(exchange(MAINTENANCE)[0], 404)
+    for options, status in [
+        ({"method": "POST"}, 405), ({"method": "DELETE"}, 405),
+        ({"query": b"daily_utc=18:00"}, 400),
+        ({"headers": [(b"content-length", b"3")], "parts": [b"abc"]}, 400),
+        ({"headers": [(b"origin", b"https://unrelated.example")]}, 403),
+        ({"headers": [(b"origin", b"null")]}, 403),
+        ({"headers": [(b"sec-fetch-site", b"cross-site")]}, 403),
+        ({"headers": [(b"sec-fetch-site", b"same-site")]}, 403),
+    ]:
+        events, reads = exchange(MAINTENANCE, facade=site, **options)
+        assert b"21:49" not in check(events, status)
+        assert not reads
+        if status == 405:
+            assert dict(events[0]["headers"])[b"allow"] == b"GET"
+
+
 @pytest.mark.parametrize("path,query,status", [
     (None, b"", 400), (b"/healthz%2F", b"", 400), (b"/a%5cb", b"", 400),
     (b"//other.invalid", b"", 400), (b"https://other.invalid", b"", 400),

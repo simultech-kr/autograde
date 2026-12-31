@@ -1,14 +1,18 @@
-# Autograde 교수자 웹 · 0~2단계
+# Autograde 교수자·학생 포털
 
-Python·SQLite·채점 서비스를 유지하는 조회 전용 Next.js 화면입니다. 과제·학생 등록과 제출 이력은 기존 Python 화면을 이용합니다. 운영 서버에는 자동 배포되지 않습니다.
+교수자는 수업·분반과 채점 결과를 확인하고, 학생은 수강 신청부터 과제 수령·연습·제출과 점수 확인까지 진행합니다. Next.js가 포털 화면을 제공하고 Python 서버가 인증·권한, SQLite 데이터와 채점을 담당합니다. 일부 작업은 포털에서 Python 화면으로 연결됩니다.
+
+[개발 환경과 실제 화면 구성](../docs/operations/portal-development.md) · [새 작업 환경에서 포털 검증](../docs/testing/portal-checkout.md) · [운영 서버 기동](../docs/operations/pilot-full-stack-launcher.md)
 
 ## 실행
 
-Node.js 26과 npm을 사용합니다. `.nvmrc`의 기본 버전은 26.13.0이며 26.13.1 등 같은 주 버전의 패치도 지원합니다. 기존 Node.js 24는 24.15.0 이상을 지원합니다. 의존성은 lockfile로 고정합니다.
+Node.js 26과 npm을 사용합니다. 개발과 시험의 기준 버전은 `.nvmrc`의 26.15.1입니다. 기존 Node.js 24 환경은 지원 범위 안에서 보안 업데이트를 적용하세요. 의존성은 `package-lock.json`으로 고정합니다. 변경 후에는 기존 `node_modules`와 빌드를 재사용하지 말고 아래 순서로 다시 설치하세요.
 
 ```sh
 cd web
 npm ci
+npm audit --omit=dev
+npm audit
 npm test
 npm run typecheck
 npm run build

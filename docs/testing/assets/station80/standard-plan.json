@@ -1,0 +1,13 @@
+{
+  "cpu": "arm64",
+  "edition": "standard",
+  "enrollment": 20,
+  "limits_ms": {
+    "max": 60000,
+    "p95": 45000
+  },
+  "metric": "web_request_to_visible",
+  "release": "R10.49.62",
+  "schema": "autograde.station-plan.v1",
+  "students": 20
+}

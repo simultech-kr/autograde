@@ -8,10 +8,12 @@ import { verify, readJson, repoRoot } from './manage.mjs';
 import { compilePolicyRuntime } from './policy-runtime.mjs';
 import { bundleDesktopWorkbench } from './desktop-workbench.mjs';
 import { prepareClassroomDistribution } from './distribution-inventory.mjs';
+import { readInstitutionProfile, institutionProfileSha256 } from './institution-endpoint.mjs';
 import { runtimePlan, isInside } from './package-macos.mjs';
 import { fileSha256 } from './package-wsl.mjs';
 import { selectPlatformPrebuilds } from './package-linux.mjs';
 import { checkPythonPackage } from './windows/check-python-package.mjs';
+import { bundleSeatCheck } from '../../scripts/ide/package-windows-classroom-check.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const windowsWslInstallerFiles = Object.freeze([
@@ -95,7 +97,7 @@ export function assembleWindowsPackage({ source, node, nodeLicense, editorPlan, 
   if (pending.length) throw new Error('Unresolved Windows dependency links');
   for (const name of electronFiles) { const relative = windowsRelative(name); copy(path.join(electronRoot, relative), path.join(destination, 'editor/electron', relative)); }
   copy(node, path.join(destination, 'runtime/node.exe')); copy(nodeLicense, path.join(destination, 'runtime/LICENSE'));
-  for (const name of ['windows-native-bootstrap.mjs', 'seat-reporter.mjs', 'runtime-settings.json']) copy(path.join(launcherRoot, name), path.join(destination, 'autograde', name));
+  for (const name of ['windows-native-bootstrap.mjs', 'institution-endpoint.mjs', 'seat-reporter.mjs', 'runtime-settings.json']) copy(path.join(launcherRoot, name), path.join(destination, 'autograde', name));
   copy(path.join(here, 'windows/check-python.mjs'), path.join(destination, 'autograde/check-python.mjs'));
   copy(path.join(repoRoot, 'extensions/vscode/scripts/local-practice-assets.mjs'), path.join(destination, 'autograde/local-practice-assets.mjs'));
   fs.writeFileSync(path.join(destination, 'windows-package.json'), `${JSON.stringify(manifest, null, 2)}\n`, { flag: 'wx' });
@@ -103,7 +105,8 @@ export function assembleWindowsPackage({ source, node, nodeLicense, editorPlan, 
 }
 
 /** Build the Windows side only. No WSL distribution is installed or started. */
-export function bundleWindowsWslLauncher({destination, stage, extensionVersion, powershell, launcherRoot = here, run = execFileSync}) {
+export function bundleWindowsWslLauncher({destination, stage, extensionVersion, profilePin, powershell, launcherRoot = here, run = execFileSync}) {
+  if (profilePin !== undefined && (typeof profilePin !== 'string' || !/^[a-f0-9]{64}$/.test(profilePin))) throw new Error('Invalid WSL launcher institution pin');
   if (!/^\d+\.\d+\.\d+$/.test(extensionVersion ?? '')) throw new Error('Invalid WSL launcher extension version');
   const output = path.join(destination, 'wsl'), compiled = path.join(stage, 'wsl-launcher');
   for (const directory of [output, compiled]) {
@@ -113,10 +116,11 @@ export function bundleWindowsWslLauncher({destination, stage, extensionVersion, 
   for (const name of windowsWslInstallerFiles) regular(path.join(launcherRoot, 'windows', name));
   run(powershell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File',
     path.join(launcherRoot, 'windows/Build-Launcher.ps1'), '-OutputDirectory', compiled,
-    '-ExtensionVersion', extensionVersion, '-RunChecks'], {stdio: 'inherit'});
+    '-ExtensionVersion', extensionVersion, ...(profilePin ? ['-InstitutionProfileSha256', profilePin] : []), '-RunChecks'], {stdio: 'inherit'});
   const generated = ['Autograde IDE.exe', 'Autograde Launcher Checks.exe', 'launcher-version.json'];
   for (const name of generated) regular(path.join(compiled, name));
   const version = readJson(path.join(compiled, 'launcher-version.json'));
+  if (version.institutionProfileSha256 !== profilePin) throw new Error('WSL launcher and native institution profiles differ');
   if (version.schema !== 1 || version.extensionVersion !== extensionVersion || version.assemblyVersion !== `${extensionVersion}.0`) {
     throw new Error('Compiled WSL launcher version does not match the native package');
   }
@@ -140,6 +144,7 @@ export function packageWindows({ source, node, output, institutionProfile, archi
   const editorPlan = selectPlatformPrebuilds(runtimePlan(source, { approvedExtensions }), 'win32', 'x64'); validateWindowsNativeModules(source, editorPlan);
   const manifest = windowsManifest({ version: readJson(path.join(source, 'package.json')).version, extensionVersion: checked.extensionVersion,
     nodeVersion: info.version, upstreamCommit: upstream.commit, binaryName, approvedBuiltins: editorPlan.approvedBuiltins });
+  if (institutionProfile !== undefined) manifest.institutionProfileSha256 = institutionProfileSha256(readInstitutionProfile(institutionProfile));
   fs.mkdirSync(path.dirname(output), { recursive: true }); const stage = fs.mkdtempSync(path.join(path.dirname(output), '.autograde-windows-build-'));
   const payload = path.join(stage, path.basename(output)), compiled = path.join(stage, 'launcher');
   assembleWindowsPackage({ source, node, nodeLicense, editorPlan, electronRoot, electronFiles, destination: payload, manifest });
@@ -147,8 +152,10 @@ export function packageWindows({ source, node, output, institutionProfile, archi
   const powershell = path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
   execFileSync(powershell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(here, 'windows/Build-NativeLauncher.ps1'), '-OutputDirectory', compiled, '-ExtensionVersion', checked.extensionVersion, '-RunChecks'], { stdio: 'inherit' });
   for (const name of ['Autograde IDE.exe', 'Autograde Native Checks.exe']) { if (peArchitecture(path.join(compiled, name)) !== 'x64') throw new Error('Native launcher architecture mismatch'); copy(path.join(compiled, name), path.join(payload, name)); }
-  const wsl = bundleWindowsWslLauncher({destination: payload, stage, extensionVersion: checked.extensionVersion, powershell});
-  prepareClassroomDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: info.version, upstreamCommit: upstream.commit}, institutionProfile);
+  const wsl = bundleWindowsWslLauncher({destination: payload, stage, extensionVersion: checked.extensionVersion, profilePin: manifest.institutionProfileSha256, powershell});
+  bundleSeatCheck(payload, manifest);
+  const distribution = prepareClassroomDistribution(payload, path.join(payload, 'autograde'), {ideVersion: manifest.version, extensionVersion: checked.extensionVersion, nodeVersion: info.version, upstreamCommit: upstream.commit}, institutionProfile);
+  if (distribution.institutionProfileSha256 !== (manifest.institutionProfileSha256 ?? null)) throw new Error('Windows institution profile changed while packaging');
   const python = checkPythonPackage(payload, manifest, env);
   fs.renameSync(payload, output);
   if (archive) {

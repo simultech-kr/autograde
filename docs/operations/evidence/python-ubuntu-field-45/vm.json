@@ -1,0 +1,171 @@
+{
+  "release": "R10.49.45",
+  "system": "Ubuntu 24.04.5 LTS · ARM64 · 8 vCPU · 8 GiB · Docker · Apple Virtualization",
+  "notes": "Fresh offline guest disk per worker count, standard then Google. Shared test host. No physical lab, school network or external Google authentication.",
+  "node": "v26.15.1",
+  "python": "3.12.3",
+  "vm_checksums_matched": true,
+  "clean_shutdowns": 2,
+  "containers_remaining": 0,
+  "bootstrap": "2814c623729bcceb9f2a49fa33fd31e519717271af8ab145bedde73bf72eae84",
+  "delivery": "3fe85df605c0f68b5873d4c62bf7b4a6350fd7dbb8d6a6e9db0eb497fd47bf37",
+  "production_approved": false,
+  "runs": [
+    {
+      "edition": "standard",
+      "workers": 4,
+      "input": "scripts/distribution_inputs/classroom-4945/workers4/standard/report.json",
+      "sha256": "7b1ae5e20ff295c033c99d75a4c2565df41420265bea8960ecf3c726c5260d81",
+      "raw_report_html_sha256": "689f256d406e9b34f93fc2540ed4f517b45031debbf2e9cad8b5aa98a80fc8be",
+      "observed_utc": "2026-12-26T15:10:44.092908+00:00",
+      "max_seconds": {
+        "first": {
+          "receipt": 1.759,
+          "visible": 28.794
+        },
+        "final": {
+          "receipt": 1.518,
+          "visible": 28.547
+        }
+      },
+      "all_checks": 37,
+      "passed": true,
+      "within_30s": true,
+      "synthetic": true,
+      "production_approved": false,
+      "students": 20,
+      "web_submissions": 40,
+      "replays": 8,
+      "improved": 10,
+      "regressed": 10,
+      "portal_results": 40,
+      "previous_verified": 20,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "verified_exports": 2,
+      "verified_logouts": 20,
+      "practice_downloads": 20,
+      "cross_student_denials": 1,
+      "ide_claims": 0
+    },
+    {
+      "edition": "google",
+      "workers": 4,
+      "input": "scripts/distribution_inputs/classroom-4945/workers4/google/report.json",
+      "sha256": "d4b5abb9217a607003d208c1eb87e6777dab1250812f9befd046743bd0579b86",
+      "raw_report_html_sha256": "6bd4195f2cbe169e8a46f37c9abe544e67b894a1e9bba5fd4f260861b9e982c7",
+      "observed_utc": "2026-12-26T15:13:46.689491+00:00",
+      "max_seconds": {
+        "first": {
+          "receipt": 1.644,
+          "visible": 31.665
+        },
+        "final": {
+          "receipt": 1.455,
+          "visible": 31.501
+        }
+      },
+      "all_checks": 37,
+      "passed": true,
+      "within_30s": false,
+      "synthetic": true,
+      "production_approved": false,
+      "students": 20,
+      "web_submissions": 40,
+      "replays": 8,
+      "improved": 10,
+      "regressed": 10,
+      "portal_results": 40,
+      "previous_verified": 20,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "verified_exports": 2,
+      "verified_logouts": 20,
+      "practice_downloads": 20,
+      "cross_student_denials": 1,
+      "ide_claims": 0
+    },
+    {
+      "edition": "standard",
+      "workers": 8,
+      "input": "scripts/distribution_inputs/classroom-4945/workers8/standard/report.json",
+      "sha256": "799686ffd823c15f10f20a80b8e9a3e5ffc8e8d7bb0fde2a7ecaa04edbba45f6",
+      "raw_report_html_sha256": "0950304eb45b2eb0292a8a80c40f17f5c9a966433472ad8b96116be90ed9e945",
+      "observed_utc": "2026-12-26T15:04:21.915276+00:00",
+      "max_seconds": {
+        "first": {
+          "receipt": 2.459,
+          "visible": 29.488
+        },
+        "final": {
+          "receipt": 2.149,
+          "visible": 26.163
+        }
+      },
+      "all_checks": 37,
+      "passed": true,
+      "within_30s": true,
+      "synthetic": true,
+      "production_approved": false,
+      "students": 20,
+      "web_submissions": 40,
+      "replays": 8,
+      "improved": 10,
+      "regressed": 10,
+      "portal_results": 40,
+      "previous_verified": 20,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "verified_exports": 2,
+      "verified_logouts": 20,
+      "practice_downloads": 20,
+      "cross_student_denials": 1,
+      "ide_claims": 0
+    },
+    {
+      "edition": "google",
+      "workers": 8,
+      "input": "scripts/distribution_inputs/classroom-4945/workers8/google/report.json",
+      "sha256": "7b5f60f7666f7e131d990b9d446da6780fedd74362afdc43d7fe936a91a04c72",
+      "raw_report_html_sha256": "c130c77386b231c577218d60c3372b5fb848976efd0051cbfc3a802d77453da6",
+      "observed_utc": "2026-12-26T15:07:25.302564+00:00",
+      "max_seconds": {
+        "first": {
+          "receipt": 2.169,
+          "visible": 32.201
+        },
+        "final": {
+          "receipt": 1.662,
+          "visible": 28.685
+        }
+      },
+      "all_checks": 37,
+      "passed": true,
+      "within_30s": false,
+      "synthetic": true,
+      "production_approved": false,
+      "students": 20,
+      "web_submissions": 40,
+      "replays": 8,
+      "improved": 10,
+      "regressed": 10,
+      "portal_results": 40,
+      "previous_verified": 20,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "verified_exports": 2,
+      "verified_logouts": 20,
+      "practice_downloads": 20,
+      "cross_student_denials": 1,
+      "ide_claims": 0
+    }
+  ]
+}

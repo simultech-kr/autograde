@@ -7,6 +7,23 @@ import {execFileSync, spawnSync} from 'node:child_process';
 
 const nativeOutput = /(?:^|\/)node_modules\/(?:@[^/]+\/)?[^/]+\/build\/Release\/(?:[^/]+\.node|spawn-helper)$/;
 const sourceMarker = /\n\/\/# sourceURL=file:\/\/\/[^\r\n]+(?=\r?\n?$)/;
+const inlineMap = Buffer.from('\n//# sourceMappingURL=data:application/json;base64,');
+
+// A plaintext path scan cannot see build paths or embedded TypeScript inside
+// inline maps. Only remove a terminal Code-OSS map for this precise module.
+function compactModule(bytes, relative) {
+  const offset = bytes.indexOf(inlineMap);
+  if (offset === -1) return bytes;
+  const encoded = bytes.subarray(offset + inlineMap.length).toString('utf8').replace(/\r?\n$/, '');
+  const decoded = Buffer.from(encoded, 'base64');
+  if (!offset || encoded !== decoded.toString('base64')) throw new Error('Invalid terminal source map');
+  let map;
+  try { map = JSON.parse(decoded); } catch { throw new Error('Invalid compiler source map'); }
+  if (map?.version !== 3 || !Array.isArray(map.sources) || map.sources.length !== 1 ||
+      typeof map.sources[0] !== 'string' || !map.sources[0].endsWith('/src/' + relative.slice(4, -3) + '.ts') ||
+      typeof map.mappings !== 'string') throw new Error('Unexpected compiler source map');
+  return bytes.subarray(0, offset + 1);
+}
 
 function stripCompilerSymbols(file) {
   // Do not modify vendor-signed binaries. Apple's linker emits ad-hoc signatures on arm64.
@@ -27,7 +44,7 @@ export function protectMacBuild(editor, source) {
   const roots = [os.homedir(), source].filter(r => path.isAbsolute(r) && r !== path.parse(r).root);
   const needles = [...new Set(roots.flatMap(r => [r + '/', pathToFileURL(r).pathname + '/']))];
   const containsPath = bytes => needles.some(needle => bytes.includes(needle));
-  const counts = {removedSourceUrls: 0, strippedNativeFiles: 0};
+  const counts = {removedSourceUrls: 0, strippedNativeFiles: 0, removedInlineMaps: 0, removedMapBytes: 0};
   const root = fs.realpathSync(editor);
   if (root === fs.realpathSync(source) || !fs.lstatSync(editor).isDirectory()
       || !root.endsWith('/Contents/Resources/editor/app')) throw new Error('Expected staged Mac editor');
@@ -40,9 +57,18 @@ export function protectMacBuild(editor, source) {
       if (!stat.isFile() || stat.nlink !== 1 || stat.size > 256 * 1024 * 1024) {
         throw new Error('Expected an independent staged editor file');
       }
-      const data = fs.readFileSync(file);
-      if (!containsPath(data)) continue;
+      let data = fs.readFileSync(file);
       const relative = path.relative(root, file);
+      if (relative.startsWith('out/') && relative.endsWith('.js')) {
+        const compact = compactModule(data, relative);
+        if (compact !== data) {
+          fs.writeFileSync(file, compact);
+          counts.removedInlineMaps++;
+          counts.removedMapBytes += data.length - compact.length;
+          data = compact;
+        }
+      }
+      if (!containsPath(data)) continue;
       if (relative.startsWith('out/') && relative.endsWith('.js')) {
         const text = data.toString('utf8');
         const marker = text.match(sourceMarker);

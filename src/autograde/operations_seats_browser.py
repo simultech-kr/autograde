@@ -9,6 +9,7 @@ SCRIPT = r"""(() => {
   const status = panel.querySelector('[data-seat-refresh-status]');
   const refresh = panel.querySelector('[data-seat-refresh]');
   if (!body || !template || !search || !status || !refresh) return;
+  const board = typeof operationsBoard === 'function' ? operationsBoard(readiness) : null;
   const filters = ['all', 'attention', 'recent', 'disabled'];
   const tones = new Set(['neutral', 'info', 'success', 'warning', 'error']);
   const modes = new Set(['on_exit', 'next_start']);
@@ -117,33 +118,48 @@ SCRIPT = r"""(() => {
     status.textContent = '서버 기기 보고를 갱신했습니다. 실행 정책 일치는 기기의 자기 보고이며 정리 성공과 별개입니다.'
       + (editing() ? ' 편집 중인 정책 선택은 유지했습니다.' : '');
   };
-  const allowed = () => !stopped && !paused && pageActive && !document.hidden && navigator.onLine;
+  const allowed = () => panel.isConnected && !stopped && !paused && pageActive && !document.hidden && navigator.onLine;
   const stopPending = () => {clearTimeout(timer); timer = null; epoch++; controller?.abort(); controller = null;};
   const schedule = delay => {clearTimeout(timer); timer = null; if (allowed()) timer = setTimeout(poll,delay);};
   const poll = async () => {
     if (!allowed() || controller) return;
-    const generation = ++epoch; controller = new AbortController();
+    const generation = ++epoch, since = performance.now(); controller = new AbortController();
+    const denied = (forget=true) => {
+      stopped = true; refresh.disabled = true; setPoliciesEnabled(false); panel.dataset.seatCurrent = 'false';
+      status.textContent = '로그인 또는 운영 권한을 확인할 수 없어 자동 확인을 중단했습니다. 교수자 화면을 다시 여세요.';
+      board?.outdated('로그인 또는 운영 권한이 변경됐습니다. 운영 화면을 다시 여세요.', true, forget);
+    };
     const timeout = setTimeout(() => {if (generation === epoch) controller?.abort();},5000);
     try {
-      const response = await fetch('/instructor/operations/seats/status', {method:'GET',credentials:'same-origin',cache:'no-store',redirect:'error',
+      const response = await fetch(board ? '/instructor/operations/status' : '/instructor/operations/seats/status', {method:'GET',credentials:'same-origin',cache:'no-store',redirect:'error',
         headers:{Accept:'application/json'},signal:controller.signal});
-      if (generation !== epoch) return;
+      if (generation !== epoch || !panel.isConnected) return;
       if ([401,403,404].includes(response.status)) {
-        stopped = true; refresh.disabled = true; setPoliciesEnabled(false); panel.dataset.seatCurrent = 'false';
-        status.textContent = '로그인 또는 운영 권한을 확인할 수 없어 자동 확인을 중단했습니다. 교수자 화면을 다시 여세요.'; return;
+        denied(response.status !== 404); return;
       }
       if (!response.ok || !(response.headers.get('Content-Type') || '').toLowerCase().includes('application/json')) throw Error('unavailable');
-      const raw = await response.text(); if (generation !== epoch) return;
+      const raw = await response.text(); if (generation !== epoch || !panel.isConnected) return;
       if (raw.length > 16777216) throw Error('too_large');
-      const data = JSON.parse(raw);
-      if (!valid(data) || !data.available) throw Error('unavailable');
+      const packet = JSON.parse(raw);
+      const data = board ? packet?.inventory : packet;
+      if (!valid(data)) throw Error('unavailable');
+      if (board && !board.check(packet, since)) {denied(); return;}
+      if (!data.available) {
+        if (!board) throw Error('unavailable');
+        failures = 0;
+        panel.dataset.seatCurrent = 'false'; setPoliciesEnabled(false);
+        status.textContent = '기기 등록부를 확인할 수 없습니다. 마지막 보고를 표시하며 정책 저장을 잠시 중지합니다.';
+        return;
+      }
       render(data); failures = 0;
     } catch (_) {
-      if (generation !== epoch) return;
+      if (generation !== epoch || !panel.isConnected) return;
       failures++; panel.dataset.seatCurrent = 'false'; setPoliciesEnabled(false);
       status.textContent = failures >= 3 ? '기기 상태 자동 확인을 중단했습니다. 마지막 확인 내용이며, 연결 복구 후 지금 새로고침을 누르세요.'
         : '기기 상태를 확인하지 못했습니다. 표시된 내용은 마지막 확인 상태이며 정책 저장을 잠시 중지합니다.';
       if (failures >= 3) paused = true;
+      board?.outdated(paused ? '자동 확인 중단 · 연결을 복구하고 현황 새로고침을 누르세요.' :
+        '서버 응답 미확인 · 마지막 집계입니다. 자동으로 다시 확인합니다.');
     } finally {
       clearTimeout(timeout);
       if (generation === epoch) {controller = null; schedule(failures ? Math.min(60000,15000 * 2 ** failures) : 15000);}
@@ -163,15 +179,26 @@ SCRIPT = r"""(() => {
   });
   panel.addEventListener('focusout',() => queueMicrotask(reorder));
   panel.addEventListener('submit',() => {pageActive = false; stopPending();});
-  refresh.addEventListener('click',() => {if (!stopped) {paused = false; failures = 0; stopPending(); schedule(0);}});
+  const retry = () => {
+    if (!stopped) {
+      paused = false; failures = 0; stopPending();
+      if (allowed()) schedule(0);
+      else board?.outdated('오프라인 · 연결되면 다시 확인합니다.');
+    }
+  };
+  refresh.addEventListener('click', retry);
+  board?.refresh.addEventListener('click', retry);
   const resume = () => {
     stopPending(); panel.dataset.seatCurrent = 'false';
     if (!navigator.onLine && !stopped) {setPoliciesEnabled(false); status.textContent = '오프라인 · 마지막 확인 내용입니다. 연결되면 다시 확인합니다.';}
+    if (!navigator.onLine && !stopped) board?.outdated('오프라인 · 마지막 집계입니다. 연결되면 다시 확인합니다.');
     if (allowed()) schedule(0);
   };
   document.addEventListener('visibilitychange',resume);
   window.addEventListener('online',resume); window.addEventListener('offline',resume);
   window.addEventListener('pagehide',() => {pageActive = false; stopPending();});
-  window.addEventListener('pageshow',() => {pageActive = true; resume();});
-  applyFilters(); schedule(15000);
+  window.addEventListener('pageshow',event => {if (!pageActive || event.persisted) {pageActive = true; resume();}});
+  applyFilters();
+  if (!navigator.onLine) resume();
+  else schedule(15000);
 })();"""

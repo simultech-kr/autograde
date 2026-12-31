@@ -1,0 +1,23 @@
+{
+  "browser": "159.0.8154.113",
+  "graded": false,
+  "image": "a52970b02d7126aa8f31e4468d1d459055ae10dd81440558316a1412448272bf",
+  "missing_after": 24,
+  "missing_before": 25,
+  "operations": [
+    "login_page",
+    "password_login",
+    "claim",
+    "device_start",
+    "redeem",
+    "token",
+    "download",
+    "submit",
+    "status"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "reloads": 0,
+  "submitted_after": 1,
+  "synthetic": true
+}

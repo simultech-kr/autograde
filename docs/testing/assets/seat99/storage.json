@@ -1,0 +1,46 @@
+{
+  "expanded_apps": [
+    1822686744,
+    1822688086,
+    1822688450
+  ],
+  "fixture_copies": 58656,
+  "preserved": [
+    "handoff",
+    "diagnostics",
+    "prior_reproduction_zip",
+    "reproduction_data",
+    "source_inputs"
+  ],
+  "production_approved": false,
+  "retired_copies": {
+    "extracted": 1822688086,
+    "mac99-recovery/Autograde IDE.app.zip": 615967484,
+    "mac99-recovery/Autograde IDE.app.zip.sha256": 88,
+    "mac99-student/Autograde IDE.app.zip": 615966961,
+    "mac99-student/Autograde IDE.app.zip.sha256": 88,
+    "npm": 100116646,
+    "previous/.venv": 40925567,
+    "previous/source/web/.next": 129636213,
+    "previous/source/web/node_modules": 364068981,
+    "reproduction/operator.zip": 10523553,
+    "reproduction/pinned.zip": 615967308,
+    "server/.venv": 40925567,
+    "server/source/web/.next": 129635551,
+    "server/source/web/node_modules": 364068981
+  },
+  "successful_trials": {
+    "build1": 7142357477,
+    "build2": 7142374935,
+    "build3": 7142380154,
+    "checkpoint": 127876284,
+    "folder": 2438691969,
+    "installed_trial": 3670593326,
+    "layout1": 12414,
+    "pack-tests": 124800,
+    "tests-final": 137544827,
+    "tests1": 137539967,
+    "tests3": 140394491
+  },
+  "total_logical_bytes": 38398503654
+}

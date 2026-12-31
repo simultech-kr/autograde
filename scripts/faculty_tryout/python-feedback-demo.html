@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-@@SCRIPT@@'; form-action 'none'">
+<title>Autograde · Python 교수자 체험 수업</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#112e3a;--quiet:#49606a;--rule:#c9d7d7;--teal:#006b60;--pale:#e4f4ed;--accent:#aa421d}
+body{margin:0;color:var(--ink);background:#fbfaf5;font:16px/1.6 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,.nav,footer,.line,.tag,.presets{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+header,footer,.line{justify-content:space-between}
+main{width:min(1136px,93vw);margin:auto;padding:0 0 1rem}
+header{padding:1.2rem 0}header strong{font-size:1.34rem;letter-spacing:-.05em}
+.brand{display:flex;align-items:center;gap:.58rem}.brand svg{width:32px;height:32px}
+small,.tag,header span,footer span{color:var(--quiet);font-size:.9rem}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:1.7rem}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--rule);border-radius:7px;background:white;min-height:44px;padding:.55rem .9rem;font-weight:640}
+button:enabled:hover{border-color:var(--teal);background:var(--pale);color:var(--teal)}
+button:disabled{cursor:default;opacity:.5}
+button:focus-visible,input:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid #265bde;outline-offset:3px}
+.nav button{text-align:left;color:var(--quiet);background:none;border:0;border-bottom:2px solid var(--rule);border-radius:0;padding:.6rem .35rem}
+.nav button[aria-current]{color:var(--teal);border-bottom:3px solid;background:#eef6f0}
+.nav button:hover:not([aria-current]){background:transparent;border-color:var(--rule);text-decoration:underline;text-underline-offset:4px}
+.nav b{font:600 .83rem ui-monospace,monospace;margin-right:.55rem}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.65rem,3.3vw,2.45rem);line-height:1.25;letter-spacing:-.045em;margin:.4rem 0 .7rem}
+h2{font-size:1.13rem;line-height:1.35}p{color:var(--quiet)}
+.tag{color:var(--teal);font-weight:700;letter-spacing:.025em}
+.cols{display:grid;grid-template-columns:1fr 1.04fr;gap:1rem;margin:1.35rem 0}
+.card{display:flex;flex-direction:column;gap:1rem;min-width:0;background:white;padding:clamp(1rem,2vw,1.55rem);border:1px solid var(--rule);border-radius:12px}
+.dark{background:#103440;color:white;border-color:#103440}
+.dark p,.dark small{color:#cbdee0}.dark b,.dark .tag{color:#8ce8bf}
+pre{margin:0;padding:1rem;background:#0a2934;color:white;border-radius:7px;line-height:1.65;overflow:auto;tab-size:4}
+code{font:500 .96rem/1.65 ui-monospace,Menlo,monospace}
+mark{background:#cef7b9;color:#143c31}
+.number{font-weight:700;font-size:1.7rem;line-height:1.2;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.two>div,.tip,blockquote{margin:0;padding:.85rem 1rem;border-radius:7px;background:var(--pale);color:var(--teal)}
+.two span{display:block}.two small{display:block;color:inherit;margin-bottom:.25rem}
+div.wrong{background:#ffede4;color:var(--accent)}
+input[type=number]{width:7rem;padding:.4rem .6rem;border:1px solid #819d9f;background:#fff;border-radius:6px;font-weight:700;min-height:44px}
+.presets{gap:.4rem}.presets button{padding:.35rem .75rem;font-size:.95rem}
+.label{display:inline-block;padding:3px 9px;background:var(--pale);color:var(--teal);font-weight:650;font-size:.9rem;border-radius:5px}
+.label.wait{background:#ffefcd;color:#87520c}
+label.choice{display:flex;align-items:center;gap:.6rem;min-height:48px;cursor:pointer;padding:.6rem 0;border-bottom:1px solid var(--rule)}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--teal)}
+.choice small{margin-left:auto}
+.primary,.primary:enabled:hover{background:var(--teal);color:white;border-color:transparent}
+.primary:enabled:hover{background:#064d47}
+footer{border-top:1px solid var(--rule);padding:1rem 0}
+.bar{margin-top:auto;display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.bar button{color:var(--teal);font-size:.94rem}
+#status{color:#923c19;font-weight:650}#status:not(:empty){padding:.55rem .8rem;background:#ffede4;border-radius:6px;margin-bottom:1rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem;text-align:left}
+th,td{padding:.78rem .25rem;border-bottom:1px solid var(--rule)}
+td b{color:var(--teal)}
+dialog{padding:0;border:0;color:inherit;border-radius:10px;width:min(95vw,1460px);max-height:95vh;overflow:auto}dialog::backdrop{background:#102932c9}
+dialog .line{position:sticky;top:0;padding:.6rem 1rem;background:white;border-bottom:1px solid var(--rule);z-index:1}
+dialog img{display:block;max-width:100%;max-height:78vh;margin:auto;object-fit:contain}
+dialog.zoom img{max-width:none;max-height:none}
+.shots{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+#restart{min-height:44px;background:none;border:0;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+@media(min-width:791px) and (max-height:800px){header{padding:.42rem 0}.nav{margin-bottom:1rem}.cols{margin:1rem 0}.card{padding:1.2rem;gap:.85rem}footer{padding:.7rem 0}}
+[hidden]{display:none!important}
+@media(max-width:790px){.cols{grid-template-columns:1fr}.nav{margin-bottom:1.2rem}.nav button{text-align:center;font-size:.91rem;padding:.45rem .1rem}.nav b{display:block;margin:0}header{padding:.65rem 0}.number{font-size:1.38rem}code{font-size:.84rem}.card{gap:.85rem}.two>div{padding:.75rem}.bar{gap:.4rem}footer span{order:3;width:100%}dialog .line{padding:.5rem}dialog button{padding:.4rem .6rem}}
+@media(max-width:420px){body{font-size:15px}.nav button{font-size:.84rem}.presets button{padding:.4rem .58rem}pre{padding:.72rem;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}code{font-size:.75rem}th,td{font-size:.85rem}header span{font-size:.81rem}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#006b60"/><path d="m6 23 9-16 10 16M11 17l4 4 10-11" fill="none" stroke="white" stroke-width="2.8" stroke-linejoin="round"/></svg><strong>Autograde</strong></div><span>Python 수업 체험　·　약 3분　·　모의 학생 3명</span></header>
+<noscript>체험하려면 Chrome 또는 Safari에서 JavaScript를 허용하고 이 파일을 열어 주세요.</noscript>
+<nav class="nav" aria-label="수업 순서">
+<button data-step="0" aria-current="step"><b>01</b>오답 찾기</button>
+<button data-step="1"><b>02</b>힌트 전달</button>
+<button data-step="2"><b>03</b>학생의 수정</button>
+<button data-step="3"><b>04</b>재제출 확인</button>
+</nav>
+<p id="status" role="status"></p>
+<section>
+<div class="tag">교수자　/　캠퍼스 자전거 대여료</div>
+<h1 tabindex="-1">같은 60점을 받은 세 학생, 어디서 틀렸을까요?</h1>
+<p>처음 30분은 무료입니다. 이후 10분마다 500원씩, 1분만 남아도 한 구간을 더 받습니다. 최대 요금은 3,000원입니다.</p>
+<div class="cols">
+<div class="card dark"><div class="line"><h2>첫 제출본</h2><span>학생 A　·　60 / 100점</span></div>
+<pre><code>@@FIRST@@</code></pre>
+<p>세 학생 모두 테스트 3을 통과하지 못했습니다. A의 답안은 초과 시간을 10으로 나눈 <b>몫</b>만 셉니다.</p>
+<div class="bar"><button data-shot="desk">시연 수업 화면 보기</button></div>
+</div>
+<div class="card">
+<div class="line"><label for="mins"><b>시간을 바꿔 보세요</b></label><div><input id="mins" type="number" required min="1" max="1440" value="41" aria-describedby="range-note"> 분</div></div>
+<div class="presets" aria-label="경계값 예제"><button>30분</button><button>31분</button><button>40분</button><button>41분</button><button>90분</button></div>
+<small id="range-note">1~1,440분 사이의 정수 한 개를 입력하세요.</small>
+<div id="result" aria-live="polite"><div class="two"><div id="original"><small>첫 답안</small><span class="number" id="first"></span></div><div><small>기대 요금</small><span class="number" id="expected"></span></div></div>
+<p id="why" style="margin-top:1rem"></p></div>
+</div>
+</div>
+</section>
+<section hidden>
+<div class="tag">교수자　/　테스트 3에서 막힌 학생</div>
+<h1 tabindex="-1">A와 B에게만 힌트를 보내 보세요.</h1>
+<p>세 학생이 같은 테스트에서 막혔습니다. A와 B에게는 입력 비교를 안내하고 C의 답안은 따로 검토합니다.</p>
+<div class="cols">
+<div class="card">
+<div class="line"><h2>피드백 대상</h2><span class="label" id="count" aria-live="polite">0명 선택</span></div>
+<div id="roster">
+<label class="choice"><input type="checkbox" value="A"><b>학생 A</b>　990001 <small>1차　60점</small></label>
+<label class="choice"><input type="checkbox" value="B"><b>학생 B</b>　990002 <small>1차　60점</small></label>
+<label class="choice"><input type="checkbox" value="C"><b>학생 C</b>　990003 <small>1차　60점</small></label>
+</div>
+<div class="bar"><button data-shot="compose">교수자 작성 화면</button><button data-shot="confirm">공개 전 확인 화면</button></div>
+</div>
+<div class="card">
+<h2>전달할 내용</h2>
+<blockquote>입력 비교에서 40분과 41분의 대여료를 비교하세요. 초과 시간을 10으로 나눴을 때 나머지가 있으면 몇 구간의 요금을 내야 할까요?</blockquote>
+<p id="preview" aria-live="polite">명단에서 두 학생을 선택한 후 미리보기를 누르세요.</p>
+<div class="bar"><button id="preview-btn">미리보기</button><button hidden data-shot="student" id="student-shot">학생이 본 힌트</button></div>
+</div>
+</div>
+</section>
+<section hidden>
+<div class="tag">학생 A　/　입력 비교와 코드 수정</div>
+<h1 tabindex="-1">나머지 1분을 계산에 넣으면 어떻게 될까요?</h1>
+<p>학생 A가 힌트를 확인하고 이전 제출본을 불러왔습니다. 두 줄을 추가한 뒤 40분과 41분의 출력이 어떻게 달라지는지 비교하세요.</p>
+<div class="cols">
+<div class="card dark">
+<div class="line"><h2 id="code-title">다시 연 첫 답안</h2><small>main.py</small></div>
+<pre><code id="before">@@FIRST@@</code><code hidden id="after">@@FIXED@@</code></pre>
+<div class="bar"><button id="fix">나머지 처리 두 줄 추가</button><button data-shot="editor">포털 편집기 보기</button></div>
+</div>
+<div class="card">
+<div class="line"><h2>연습 결과</h2><span class="label" id="score">공식 점수 60점</span></div>
+<table><thead><tr><th>입력</th><th>내 출력</th><th>기대 요금</th></tr></thead>
+<tbody><tr><th>40분</th><td>500원</td><td>500원</td></tr><tr><th>41분</th><td id="output">500원</td><td>1,000원</td></tr></tbody></table>
+<p class="tip" id="exercise" aria-live="polite">두 입력이 모두 500원입니다. 초과 시간이 11분인 두 번째 입력도 한 구간만 계산했습니다.</p>
+<small id="remaining">연습만으로 공식 성적은 바뀌지 않습니다. 재제출하면 서버가 전체 테스트를 다시 채점합니다.</small>
+</div>
+</div>
+</section>
+<section hidden>
+<div class="tag">교수자　/　피드백 이후 변화</div>
+<h1 tabindex="-1">A는 100점으로 올랐습니다. 다음은 B의 차례입니다.</h1>
+<p>A의 새 답안은 테스트 3과 4를 통과했습니다. 힌트를 받은 두 학생 중 아직 다시 제출하지 않은 학생은 B입니다.</p>
+<div class="cols">
+<div class="card">
+<div class="line"><h2>학생별 제출 결과</h2><span class="label wait">재제출 대기 1명</span></div>
+<table><thead><tr><th>학생</th><th>최신 점수</th><th>이전 최고</th><th>피드백 이후</th></tr></thead>
+<tbody><tr><th>A</th><td><b>100점</b></td><td>60점</td><td><b>+40점</b></td></tr>
+<tr><th>B</th><td>60점</td><td>없음</td><td>재제출 대기</td></tr>
+<tr><th>C</th><td>60점</td><td>없음</td><td>대상 외</td></tr></tbody></table>
+<div class="bar"><button data-shot="followup">교수자 후속 확인</button><button data-shot="diff">A의 코드 비교</button></div>
+</div>
+<div class="card dark"><h2>다음 수업에서 확인할 것</h2>
+<div><b>학생 A　·　이해도 확인</b><p>“이용 시간이 50분에서 51분으로 늘어나면 왜 500원이 추가되나요?”</p></div>
+<div><b>학생 B　·　재시도 지원</b><p>제출본을 불러와 30분과 31분을 비교하고, 나머지가 생기는 입력을 찾도록 안내합니다.</p></div>
+<div><b>학생 C　·　개별 검토</b><p>같은 테스트를 틀려도 원인이 다를 수 있으니 C의 코드를 확인한 뒤 피드백을 정합니다.</p></div>
+</div>
+</div>
+</section>
+<footer><button id="prev" disabled>이전</button><span>오프라인 체험　·　입력과 결과는 저장되거나 전송되지 않습니다.</span><button class="primary" id="next">힌트 전달하기 →</button></footer>
+<div class="line"><small>R10.49.19　·　두 Python 답안의 계산을 재현한 예제입니다. 화면 보기 버튼을 누르면 모의 수업에서 촬영한 포털 화면이 열립니다.</small><button id="restart">체험 초기화</button></div>
+</main>
+<dialog aria-labelledby="shot-title"><div class="line"><h2 id="shot-title"></h2><div class="shots"><button id="zoom">원본 크기</button><button id="close">닫기</button></div></div><img alt=""></dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const screens = @@SHOTS@@;
+const rows = [...document.querySelectorAll("section")];
+const tabs = [...document.querySelectorAll("[data-step]")];
+const choices = [...document.querySelectorAll(".choice input")];
+const modal = document.querySelector("dialog");
+let page = 0, checked = false, published = false, fixed = false, submitted = false;
+function change(i) {
+  rows.forEach((el,j)=>el.hidden=i!==j);
+  tabs.forEach((el,j)=>i===j ? el.setAttribute("aria-current","step") : el.removeAttribute("aria-current"));
+  page=i;
+  $("status").textContent="";
+  $("prev").disabled=!i;
+  $("next").textContent=[published?"전달한 힌트 보기 →":"힌트 전달하기 →",published?"학생 A의 수정 보기 →":checked?"2명에게 공개하기 →":"선택 대상 확인 →",submitted?"재제출 결과 다시 보기 →":"재제출하고 결과 보기 →","처음부터 다시 체험"][i];
+  rows[i].querySelector("h1").focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function explain() {
+  const valid=$("mins").checkValidity();
+  $("result").hidden=!valid;
+  $("mins").setAttribute("aria-invalid",String(!valid));
+  $("range-note").textContent=valid?"1~1,440분 사이의 정수 한 개를 입력하세요.":"입력을 확인하세요. 1부터 1,440까지 정수만 가능합니다.";
+  if (!valid) return;
+  const t=$("mins").valueAsNumber,extra=Math.max(0,t-30);
+  const original=Math.min(6,Math.floor(extra/10)),right=Math.min(6,Math.ceil(extra/10));
+  const won=n=>(n*500).toLocaleString("ko-KR")+"원";
+  $("first").textContent=won(original);
+  $("expected").textContent=won(right);
+  $("original").classList.toggle("wrong",original!==right);
+  $("why").textContent=extra===0?"무료 시간입니다. 31분으로 바꿔 첫 유료 구간을 확인하세요.":
+    extra>=60?"두 답안 모두 최대 요금을 받습니다. 41분에서 차이를 확인하세요.":
+    original===right?"초과 "+extra+"분은 정확히 "+right+"구간입니다. 1분을 더해 보세요.":
+    "초과 "+extra+"분 중 남은 "+(extra%10)+"분이 빠졌습니다. 첫 답안은 "+original+"구간, 실제 요금은 "+right+"구간입니다.";
+}
+$("mins").oninput=explain;
+document.querySelectorAll(".presets button").forEach(b=>b.onclick=()=>{$("mins").value=parseInt(b.textContent,10);explain()});
+function selected() {return choices.filter(c=>c.checked).map(c=>c.value)}
+function refresh() {
+  checked=false;
+  $("count").textContent=selected().length+"명 선택";
+  $("preview").textContent="A와 B를 선택하고 미리보기에서 두 학번을 확인하세요.";
+  $("next").textContent="선택 대상 확인 →";
+  $("status").textContent="";
+}
+choices.forEach(c=>c.onchange=refresh);
+function preview() {
+  $("status").textContent="";
+  checked=selected().join("")==="AB";
+  $("preview").textContent=checked?"미리보기　·　990001 (A), 990002 (B) 두 명에게만 보입니다. 아직 공개되지 않았습니다.":"대상을 다시 확인하세요. A와 B만 선택하고 개별 검토할 C는 제외합니다.";
+  $("next").textContent=checked?"2명에게 공개하기 →":"선택 대상 확인 →";
+  if(checked) $("next").focus();
+  else $("preview").scrollIntoView({block:"center"});
+}
+$("preview-btn").onclick=preview;
+function switchCode(enable) {
+  fixed=enable;
+  $("before").hidden=enable;
+  $("after").hidden=!enable;
+  $("code-title").textContent=enable?"수정한 답안":"다시 연 첫 답안";
+  $("fix").textContent=enable?"두 줄 빼고 다시 비교":"나머지 처리 두 줄 추가";
+  $("output").textContent=enable?"1,000원":"500원";
+  $("exercise").textContent=enable?"두 출력이 기대 요금과 같습니다. 11분을 10으로 나누면 몫 1에 남은 1분으로 한 구간을 더합니다.":"두 입력이 모두 500원입니다. 초과 시간이 11분인 두 번째 입력도 한 구간만 계산했습니다.";
+  $("status").textContent="";
+}
+$("fix").onclick=()=>switchCode(!fixed);
+function reset() {
+  published=false;
+  submitted=false;
+  $("score").textContent="공식 점수 60점";
+  $("remaining").textContent="연습만으로 공식 성적은 바뀌지 않습니다. 재제출하면 서버가 전체 테스트를 다시 채점합니다.";
+  choices.forEach(c=>{c.checked=false;c.disabled=false});
+  $("preview-btn").hidden=false;
+  $("student-shot").hidden=true;
+  $("mins").value="41";
+  explain();refresh();switchCode(false);change(0);
+}
+function forward() {
+  $("status").textContent="";
+  if(page===1 && !published){
+    if(!checked){preview();return}
+    published=true;
+    choices.forEach(c=>c.disabled=true);
+    $("preview").textContent="A와 B에게 공개했습니다. A는 확인했고 C에게는 표시되지 않습니다.";
+    $("student-shot").hidden=false;
+    $("preview-btn").hidden=true;
+    $("next").textContent="학생 A의 수정 보기 →";
+    $("student-shot").focus();
+    return;
+  }
+  if(page===2 && !submitted && !fixed){
+    $("status").textContent="‘나머지 처리 두 줄 추가’를 눌러 41분의 결과를 먼저 확인하세요.";
+    $("fix").focus({preventScroll:true});
+    $("status").scrollIntoView({block:"start"});
+    return;
+  }
+  if(page===2 && !submitted){
+    submitted=true;
+    $("score").textContent="공식 점수 100점";
+    $("remaining").textContent="재제출한 답안은 100점입니다. 여기서 두 답안을 다시 비교해도 제출 기록은 그대로입니다.";
+  }
+  if(page===3){reset();return}
+  change(page+1);
+}
+tabs.forEach((el,i)=>el.onclick=()=>{
+  if(i<=page){change(i);return}
+  if(i>1 && !published){change(1);$("status").textContent="학생 A와 B에게 힌트를 전달한 후 다음 단계로 넘어가세요.";return}
+  if(i>2 && !submitted){
+    change(2);
+    $("status").textContent=fixed?"연습 결과입니다. ‘재제출하고 결과 보기’를 눌러 공식 점수를 확인하세요.":"A의 수정 답안을 확인하고 재제출해 보세요.";
+    return;
+  }
+  change(i);
+});
+$("prev").onclick=()=>change(page-1);
+$("next").onclick=forward;
+$("restart").onclick=reset;
+document.querySelectorAll("[data-shot]").forEach(button=>button.onclick=()=>{
+  const img=modal.querySelector("img");
+  img.src=screens[button.dataset.shot];
+  img.alt=button.textContent;
+  $("shot-title").textContent=button.textContent+" · 화면 캡처";
+  modal.classList.remove("zoom");$("zoom").textContent="원본 크기";
+  modal.showModal();modal.scrollTo(0,0);$("close").focus();
+});
+$("zoom").onclick=()=>{$("zoom").textContent=modal.classList.toggle("zoom")?"화면에 맞추기":"원본 크기"};
+$("close").onclick=()=>modal.close();
+explain();
+</script>
+</body></html>

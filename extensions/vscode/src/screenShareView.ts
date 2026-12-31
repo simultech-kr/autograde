@@ -1,7 +1,7 @@
 import {randomBytes} from "node:crypto";
 import * as path from "node:path";
 import * as vscode from "vscode";
-import type {ClassroomCommandContext} from "./classroomCommands";
+import type {ClassroomCommandContext, ScreenSharePolicy} from "./classroomCommands";
 import {ShareAction, ShareSignal, relayVideoSdp} from "./screenShare";
 import {screenSharePanel} from "./screenSharePanel";
 
@@ -49,29 +49,60 @@ export class ScreenShareView implements vscode.Disposable {
   private disposed = false;
   private nextPoll = 0;
   private readonly stopItem = vscode.window.createStatusBarItem("autograde.stopShare", vscode.StatusBarAlignment.Left, 1000);
-  private readonly timer?: ReturnType<typeof setInterval>;
+  private timer?: ReturnType<typeof setInterval>;
+  private policy?: ScreenSharePolicy;
+  private policyMessage?: string;
   private revision = 0;
 
   constructor(private readonly client: SignalClient, private readonly context: () => ClassroomCommandContext | undefined,
-    private readonly supported: boolean) {
+    private readonly supported: boolean, private readonly refresh: () => void = () => {}) {
     this.stopItem.command = "autograde.stopScreenShare";
-    if (this.supported) this.timer = setInterval(() => this.tick(), 500);
+  }
+  public get unavailableReason(): string | undefined { return this.policyMessage; }
+  private pause(reason?: string): void {
+    clearInterval(this.timer);
+    this.timer = undefined;
+    // Invalidate outstanding polls and confirmation dialogs even without an open panel.
+    this.revision++;
+    this.request = undefined;
+    this.notified = undefined;
+    this.stop();
+    this.nextPoll = 0;
+    if (this.policyMessage !== reason) {
+      this.policyMessage = reason;
+      this.refresh();
+    }
   }
   public reconcile(): void {
     const next = this.supported && !this.disposed ? this.context() : undefined;
     if (sameScope(this.scope, next) || !this.scope && !next) return;
-    this.stop();
     this.scope = next;
-    this.request = undefined;
-    this.notified = undefined;
-    this.nextPoll = 0;
+    this.policy = undefined;
+    this.pause(next ? "교수자 요청에 연결해 이 수업의 창 공유 설정을 확인하고 있습니다." : undefined);
+  }
+  /** Configuration is an optimization only. All consent and LAN checks still run. */
+  public setPolicy(scope: ClassroomCommandContext, policy: ScreenSharePolicy): void {
+    if (!this.supported || this.disposed) return;
+    this.reconcile();
+    if (!sameScope(scope, this.scope) || this.policy === policy) return;
+    if (policy === "legacy" && this.policy !== undefined) return;
+    this.policy = policy;
+    if (policy === "disabled" || policy === "invalid") {
+      this.pause(policy === "disabled" ? "이 수업에서는 IDE 창 공유를 사용하지 않습니다."
+        : "창 공유 설정을 확인할 수 없어 요청 조회를 중지했습니다. 교수자에게 알려 주세요.");
+      return;
+    }
+    if (this.timer) return;
+    this.policyMessage = undefined;
+    this.timer = setInterval(() => this.tick(), 500);
+    this.refresh();
   }
   private tick(): void {
     if (this.disposed) return;
     this.reconcile();
     const now = Date.now();
     if (this.open && now >= this.open.deadline) this.stop();
-    if (!this.polling && this.scope && now >= this.nextPoll) void this.poll(this.scope);
+    if (this.timer && !this.polling && this.scope && now >= this.nextPoll) void this.poll(this.scope);
   }
   private current(open: OpenShare): boolean {
     return this.open === open && !this.disposed && sameScope(open.scope, this.context()) && Date.now() < open.deadline;
@@ -97,6 +128,7 @@ export class ScreenShareView implements vscode.Disposable {
         if (open.approved && !await this.bridge("renew",open.key,String(open.deadline-Date.now()))) {
           this.failed(open); return;
         }
+        if (!this.current(open)) return;
         if (open.approved && share.status === "answered" && share.answer && !open.answered) {
           open.answered = true;
           await this.bridge("answer",open.key,share.answer);
@@ -106,12 +138,18 @@ export class ScreenShareView implements vscode.Disposable {
         this.notified = result.share.share_id;
         void this.prompt(scope, result.share);
       }
-    } catch {
-      if (sameScope(this.scope, scope)) {
-        this.request = undefined;
-        if (this.open) { this.stop(); void vscode.window.showWarningMessage("교내 화면 공유 연결이 끊겨 공유를 중지했습니다."); }
-        this.nextPoll = Date.now() + 15000;
+    } catch (error) {
+      if (this.disposed || this.revision !== revision || !sameScope(scope, this.context())) return;
+      if (error instanceof Error && "status" in error && error.status === 404 &&
+          "code" in error && error.code === "screen_share_disabled") {
+        // A legacy command poll omits the capability. Do not probe again until
+        // a new classroom context or a change in the reported policy.
+        this.pause("이 수업 서버에서는 IDE 창 공유를 사용하지 않습니다.");
+        return;
       }
+      this.request = undefined;
+      if (this.open) { this.stop(); void vscode.window.showWarningMessage("교내 화면 공유 연결이 끊겨 공유를 중지했습니다."); }
+      this.nextPoll = Date.now() + 15000;
     } finally { this.polling = false; }
   }
   public async show(): Promise<void> {
@@ -120,14 +158,19 @@ export class ScreenShareView implements vscode.Disposable {
     if (this.open) { if (this.open.panel) this.open.panel.reveal();
       else void vscode.window.showInformationMessage("IDE 창을 공유하고 있습니다. 상태 표시줄에서 즉시 중지할 수 있습니다."); return; }
     if (!this.scope) { void vscode.window.showInformationMessage("수업에 연결하고 신뢰한 과제 폴더를 여세요."); return; }
+    if (this.policyMessage) { void vscode.window.showInformationMessage(this.policyMessage); return; }
+    const scope = this.scope;
     if (!this.request && !this.polling) await this.poll(this.scope);
+    if (this.disposed || !sameScope(scope, this.context())) return;
+    if (this.policyMessage) { void vscode.window.showInformationMessage(this.policyMessage); return; }
     if (this.request?.status === "requested" && this.scope) await this.prompt(this.scope, this.request);
     else if (!this.prompting) void vscode.window.showInformationMessage("담당 교수자가 교실에서 내 좌석에 공유를 요청하면 이곳에서 승인할 수 있습니다.");
   }
   private async prompt(scope: ClassroomCommandContext, request: Request): Promise<void> {
     if (this.prompting || this.open) return;
     this.prompting = true;
-    const valid = () => !this.disposed && sameScope(scope, this.context()) && this.request?.share_id === request.share_id
+    const revision = this.revision;
+    const valid = () => !this.disposed && this.revision === revision && sameScope(scope, this.context()) && this.request?.share_id === request.share_id
       && this.request.instructor_name === request.instructor_name && this.request.course_key === request.course_key
       && this.request.status === "requested" && Date.parse(this.request.expires_at) > Date.now();
     let previewKey: string | undefined;

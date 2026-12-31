@@ -184,3 +184,67 @@ test("invalid inputs, insecure contexts and prior aborts never create a frame", 
   await assert.rejects(runPublicExamples(runtime,"pass",[""],c.signal), {name:"AbortError"});
   assert.deepEqual(h.prompts,[]);
 });
+
+test("each public input gets a new worker and late replies cannot start another case", async () => {
+  // Substitute the pin values in this test's script only. The course rehearsal
+  // loads the real frame with the complete, pinned binaries over HTTPS.
+  const original = (await GET().text()).split("<script>")[1].split("</script>")[0];
+  const fixture = {...assets, worker:"test worker"};
+  let script = original;
+  for (const [key,value] of Object.entries(fixture)) {
+    const pattern = key === "worker" ? /verify\(worker, \d+, "[a-f0-9]{64}"/
+      : new RegExp(JSON.stringify(key).replaceAll(".", "\\.") + ': \\[\\d+, "[a-f0-9]{64}"');
+    const prefix = key === "worker" ? "verify(worker, " : JSON.stringify(key) + ": [";
+    script = script.replace(pattern, prefix + value.length + ', "' + createHash("sha256").update(value).digest("hex") + '"');
+  }
+  for (const action of ["complete","pagehide","invalid"]) {
+    const parent={}, location={origin:"https://school.example"};
+    const events:Record<string,(event?:unknown)=>void> = {};
+    const replies:unknown[]=[], values:string[][]=[];
+    let live=0;
+    type Reply = (event:unknown)=>void;
+    const handlers:Reply[]=[];
+    const port={onmessage:null as null|((event:unknown)=>Promise<void>), close(){},
+      postMessage(value:unknown){replies.push(structuredClone(value));}};
+    runInNewContext(script, {
+      parent, self:{origin:"null"}, location, isSecureContext:true, crypto, TextEncoder, Blob, URL,
+      MessageChannel:class {
+        port1={onmessage:null as Reply|null,close(){}};
+        port2=this.port1;
+      },
+      Worker:class {
+        constructor(){live++;}
+        terminate(){live--;}
+        postMessage(data:{inputs:string[]}, [channel]:{onmessage:Reply}[]){
+          assert.equal(live,1);
+          values.push(Array.from(data.inputs));
+          handlers.push(channel.onmessage);
+        }
+      },
+      addEventListener(name:string, handler:Reply){events[name]=handler;},
+      removeEventListener(name:string){delete events[name];},
+    });
+    events.message({source:parent,origin:location.origin,data:"ag-python-v1",ports:[port]});
+    await port.onmessage!({data:{worker:fixture.worker, assets, code:"print(1)", inputs:["a","b","a"]}});
+    assert.deepEqual(values, [["a"]]);
+    if (action === "pagehide") {
+      events.pagehide();
+      handlers[0]({data:good});
+      assert.deepEqual(replies,["ag-python-ready-v1"]);
+      assert.equal(values.length,1);
+    } else if (action === "invalid") {
+      handlers[0]({data:{version:runtime.version, results:[row,row]}});
+      assert.deepEqual(replies,["ag-python-ready-v1",null]);
+      assert.equal(values.length,1);
+    } else {
+      for (const key of [0,1,2]) {
+        handlers[key]({data:{version:runtime.version,results:[{...row,stdout:String(key)}]}});
+        handlers[key]({data:null});
+      }
+      assert.deepEqual(values,[["a"],["b"],["a"]]);
+      assert.deepEqual(replies,["ag-python-ready-v1",
+        {version:runtime.version, results:[0,1,2].map(key=>({...row,stdout:String(key)}))}]);
+    }
+    assert.equal(live,0);
+  }
+});

@@ -1,0 +1,26 @@
+{
+  "modules": [
+    "tests/integration/test_archive_extensions.py",
+    "tests/integration/test_assignment_bulk.py",
+    "tests/integration/test_instructor_assignment_bulk.py",
+    "tests/integration/test_instructor_assignment_deletion.py",
+    "tests/integration/test_instructor_student_deadlines.py",
+    "tests/integration/test_instructor_assignment_context.py",
+    "tests/integration/test_course_start.py",
+    "tests/integration/test_live_course_board_auth.py",
+    "tests/integration/test_instructor_assignment_list_controls.py",
+    "tests/integration/test_assignment_deletion.py",
+    "tests/integration/test_assignment_admin.py",
+    "tests/integration/test_course_deadlines.py",
+    "tests/integration/test_individual_deadline_submission.py",
+    "tests/integration/test_accepted_assignment_catalog.py",
+    "tests/integration/test_archive_extension_receipt.py",
+    "tests/unit/test_portal_student_deadlines.py",
+    "tests/unit/test_deadline_lifecycle.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "skipped": 0,
+  "synthetic": true,
+  "tests": 292
+}

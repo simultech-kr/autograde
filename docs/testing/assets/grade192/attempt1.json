@@ -1,0 +1,24 @@
+{
+  "both_verified": false,
+  "editions": {
+    "google": {
+      "state": "waiting"
+    },
+    "standard": {
+      "diagnostics": [
+        "deploy.install.exit_1",
+        "deploy.SIGSEGV",
+        "deploy.npm_failed",
+        "deploy.RuntimeError",
+        "guest_error"
+      ],
+      "failures": 1,
+      "phase": "이전 판 설치 중단",
+      "state": "failed",
+      "timings_ms": []
+    }
+  },
+  "physical_server": false,
+  "production_approved": false,
+  "release": "3405e7cc80d5"
+}

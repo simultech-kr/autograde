@@ -1,0 +1,45 @@
+{
+  "cache_removed": true,
+  "earlier_index": "seat169/source.sha256",
+  "files": 1536,
+  "fixture_compared": true,
+  "logical_bytes": 431646579,
+  "modules": [
+    "classroom55_full",
+    "classroom55_vm",
+    "practice_vm55",
+    "ubuntu_legacy_qa",
+    "ubuntu_seat_release"
+  ],
+  "open_files": 0,
+  "original_error": "Unrecognized input deploy.py",
+  "original_errors": 16,
+  "original_failed": 1,
+  "passed": true,
+  "production_approved": false,
+  "retired": {
+    "pytest-13": {
+      "directories": 109,
+      "files": 218,
+      "links": 6,
+      "logical_bytes": 64783505
+    },
+    "pytest-14": {
+      "directories": 97,
+      "files": 109,
+      "links": 5,
+      "logical_bytes": 52281820,
+      "nested_zip_compared": 16
+    },
+    "pytest-15": {
+      "directories": 410,
+      "files": 1209,
+      "links": 22,
+      "logical_bytes": 314581254,
+      "nested_zip_compared": 16
+    }
+  },
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 152
+}

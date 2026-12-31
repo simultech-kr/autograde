@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수업 진행 · Autograde</title>
+<style nonce="DESK_NONCE">
+:root{color-scheme:light dark;--page:#f5f7fa;--panel:#fff;--ink:#12243c;--muted:#53667a;--line:#dce3ed;--brand:#1754bd;--accent:#eaf2ff;--on:#fff;--positive:#126548;--good:#e6f6ee;--code:#f4f6f9;--warn:#a63825}
+@media(prefers-color-scheme:dark){:root{--page:#101724;--panel:#182333;--ink:#edf4ff;--muted:#b2c3d8;--line:#34465d;--brand:#9fc5ff;--accent:#223854;--on:#112440;--positive:#8ae2b6;--good:#173b32;--code:#101b2d;--warn:#ffab9d}}
+*{box-sizing:border-box}body,h1,h2,p,ol,dl,dd,pre{margin:0}
+body{background:var(--page);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,.top{max-width:1140px;padding-inline:32px;margin:auto}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.top,.flex,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.top{min-height:72px;justify-content:space-between;padding-block:10px}
+.logo{display:grid;place-items:center;width:32px;height:32px;background:var(--brand);color:var(--on);font:800 21px system-ui;border-radius:7px}
+.brand{font-size:18px;letter-spacing:-.5px}.badge,.flag{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;border-radius:5px;padding:4px 9px}
+.badge{color:var(--positive);background:var(--good)}.badge::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.flag{background:var(--accent);color:var(--brand)}.small,footer,dt{font-size:14px;color:var(--muted)}
+time,dd{font-variant-numeric:tabular-nums}time{color:var(--ink);font-weight:660}
+button,summary{cursor:pointer;font:inherit;font-size:15px;font-weight:650}
+button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:9px 16px}
+button:hover{border-color:var(--brand);color:var(--brand)}.primary,.primary:hover{color:var(--on);background:var(--brand);border-color:var(--brand)}
+.primary:hover{filter:brightness(1.1)}button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+[hidden]{display:none!important}main{padding-block:34px}.kicker{color:var(--brand);font-weight:700;letter-spacing:.02em;font-size:14px}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.34;margin:7px 0 24px;letter-spacing:-.04em}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);padding:0;margin-block:0 24px}
+.steps li{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--muted);font-weight:620;padding:10px 0 14px;border-bottom:3px solid var(--line)}
+.steps span{display:grid;place-items:center;border:1px solid var(--line);width:26px;flex:none;aspect-ratio:1;border-radius:50%;font-size:13px}
+.steps [aria-current]{color:var(--brand);border-color:var(--brand)}
+.steps [aria-current] span{background:var(--brand);color:var(--on);border-color:var(--brand)}
+.steps .done span{background:var(--good);color:var(--positive);border-color:transparent}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:20px}
+.box,dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:26px;min-width:0}
+h2{font-size:21px;letter-spacing:-.03em;line-height:1.42}#title{font-size:23px;margin:13px 0 16px}
+#tasks{padding-left:22px}#tasks li{padding:0 0 8px 5px}#tasks li::marker{color:var(--brand);font-weight:700}
+nav{margin:16px 0 12px}#notice{color:var(--warn);margin:12px 0 0}#notice:empty{display:none}
+aside .flex,details .flex,footer{justify-content:space-between}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:14px}dl>div{padding:15px 0;border-top:1px solid var(--line)}
+dd{font-size:19px;font-weight:650;margin-top:4px}#latest{font-size:28px;color:var(--brand)}#previous{font-size:24px}
+details{margin-top:20px}summary{padding-block:6px}details.box{padding-block:15px}
+pre{background:var(--code);border-radius:7px;padding:16px;margin:12px 0;overflow:auto;white-space:pre;font-size:14px}
+footer{margin:18px 0}dialog{max-width:min(420px,90%);padding:25px}dialog p{margin:12px 0 18px}dialog::backdrop{background:#08142399}
+#end{color:var(--warn)}.hint{margin-block:8px}
+#repair{padding:12px 0;border-block:1px solid var(--line);margin-top:14px}
+#repair code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;background:var(--code);padding:10px;border-radius:7px;margin:8px 0}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}main,.top{padding-inline:18px}.box{padding:19px}.steps li{font-size:14px;gap:6px}}
+@media(max-width:560px){.steps li{flex-direction:column;gap:4px;font-size:12px}.steps{gap:3px}.top{gap:6px}.top>.flex:last-child{width:100%;justify-content:space-between}nav button{width:100%}main{padding-top:22px}.badge{font-size:12px}.box{padding-inline:15px}details.box{padding-block:10px}}
+@media(max-width:820px){
+ #desk:is([data-phase=results],[data-phase=retry],[data-phase=waiting],[data-phase=grading_issue]) aside{grid-row:1}
+ aside h2{font-size:17px}dl{grid-template-columns:repeat(4,1fr);gap:8px}
+ dl>div{padding-block:10px}dt{font-size:13px}dd,#latest,#previous{font-size:18px}
+}
+@media(max-width:420px){dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}dl>div{padding-block:5px}}
+</style></head>
+<body>
+<header><div class="top"><div class="flex"><span class="logo" aria-hidden="true">A</span><strong class="brand">Autograde</strong><span class="badge">로컬 모의 수업</span></div>
+<div class="flex"><span class="small"><time id="clock">30:00</time> 남음</span><button id="end">수업 종료</button></div></div></header>
+<main id="desk"><p class="kicker">Python 기초 실습　/　02분반</p><h1>캠퍼스 자전거 대여료 계산하기</h1>
+<ol class="steps" aria-label="수업 진행 단계"><li><span>1</span>과제 복사</li><li><span>2</span>검증·공개</li><li><span>3</span>학생 풀이</li><li><span>4</span>결과 확인</li></ol>
+<div class="grid"><section class="box" aria-labelledby="title">
+<div aria-live="polite"><span class="flag" id="state">수업 확인 중</span><h2 id="title">모의 분반을 준비하고 있습니다</h2></div>
+<ol id="tasks"></ol>
+<details id="repair" hidden>
+<summary>첫 풀이의 3행 수정 예시 보기</summary>
+<p class="small">무료 30분을 1분만 넘겨도 한 구간으로 계산합니다. 정수로 올림하려면 초과 시간에 9를 더한 뒤 10으로 나눕니다.</p>
+<code>    blocks = (extra_minutes + 9) // 10</code>
+<p class="small">들여쓰기를 유지하세요. 31분은 500원, 40분은 500원, 41분은 1,000원입니다.</p>
+</details>
+<nav aria-label="역할별 수업 창"><button id="teacher">교수자 화면 열기</button><button id="learner" hidden>학생 실습 열기</button><button id="results" hidden>교수자 결과 열기</button></nav>
+<p class="small">다른 역할로 전환하려면 Chrome 창 메뉴에서 ‘수업 진행’을 선택하세요. 작업 중인 창은 그대로 유지됩니다.</p>
+<p id="notice" role="alert"></p></section>
+<aside class="box"><div class="flex"><h2>02분반 현황</h2><span class="small" id="connection">연결 중</span></div>
+<dl><div><dt>모의 학생</dt><dd>1명</dd></div><div><dt>공식 제출</dt><dd id="count">—</dd></div>
+<div><dt>최근 점수</dt><dd id="latest">—</dd></div><div><dt>이전 최고점</dt><dd id="previous">—</dd></div></dl>
+<p class="small" id="explain">공개 예제 실행은 공식 제출 횟수와 점수에 포함되지 않습니다.</p>
+</aside></div>
+<details id="sample" class="box" hidden><summary>학생용 첫 풀이 보기</summary>
+<div class="flex"><p class="small hint">일부 입력에서 계산이 틀리는 예시입니다. 학생 실습 편집기의 전체 코드를 아래 예시로 바꿔 보세요.</p>
+<button id="copy-code">예시 코드 복사</button></div><pre tabindex="0" id="code">PARTIAL_SOURCE</pre><p id="copied" role="status" class="small"></p></details>
+<footer><span>임시 수업입니다. 이 창을 닫거나 시간이 끝나면 입력 내용과 점수가 삭제됩니다.</span><button id="refresh">지금 확인</button></footer>
+<dialog id="confirm" aria-labelledby="end-title"><h2 id="end-title">모의 수업을 종료할까요?</h2>
+<p>교수자·학생 창을 닫고 이번 시연의 과제, 코드와 성적을 삭제합니다. 복사한 코드는 클립보드에 남을 수 있습니다.</p>
+<div class="flex"><button id="cancel" autofocus>계속 진행</button><button class="primary" id="finish">종료하고 삭제</button></div></dialog>
+</main>
+<script nonce="DESK_NONCE">
+'use strict';
+const el = id => document.getElementById(id);
+const phases = {
+  copy:[1,'교수자','01분반 과제를 가져오세요','02분반에서 ‘이전 과제 가져오기 → 다른 수업에서 가져오기’를 여세요.','01분반을 선택하고 ‘과제 보기’를 누르세요. 대여료 과제의 ‘내용 확인’을 엽니다.','미래 날짜의 13시 50분을 입력하고 02분반에 비공개 초안을 만드세요.'],
+  policy:[2,'비공개 초안','시연 중 점수가 보이도록 설정하세요','초안의 결과 공개 방식을 ‘채점 완료 즉시 점수와 피드백 공개’로 바꾸고 ‘문제·일정 저장’을 누르세요.','원본 분반에는 영향을 주지 않습니다. 마감 후 공개 설정을 유지하면 학생은 지금 피드백을 볼 수 없습니다.'],
+  validate:[2,'비공개 초안','정답과 오답을 검증하세요','화면 공유를 멈추고 교수자 채점 자료에서 정답과 오답을 확인하세요.','서버 실행을 승인하고 ‘현재 저장 버전 검증 시작’을 누르세요. 정답 100점, 검증용 오답 0점이 기준입니다.'],
+  checking:[2,'검증 중','채점기에서 코드를 확인하고 있습니다','검증이 끝나면 공개 전 확인할 내용을 안내합니다. 교수자 화면에서 진행 상황을 확인하세요.'],
+  failed:[2,'조치 필요','검증 결과를 확인하세요','실패한 항목과 코드를 확인하세요. Docker Desktop이 실행 중인지 확인한 뒤 현재 저장 버전을 다시 검증하세요.'],
+  publish:[2,'검증 통과','브라우저 실습과 함께 공개하세요','학생 화면 미리보기에서 문제와 시작 코드를 확인하세요.','‘학생 공개 → 브라우저 + IDE’를 선택하세요. 연습 ZIP과 공식 제출, 대상 분반을 확인하고 ‘과제와 브라우저 실습 함께 공개’를 누르세요.'],
+  web:[2,'공개 설정 확인','브라우저 실습 권한을 확인하세요','과제 상세에서 연습 ZIP과 웹 공식 제출을 모두 허용하세요.','이미 허용했다면 실습 ZIP이 준비됐는지 확인하세요.'],
+  closed:[2,'일정 확인','현재 제출 가능한 기간이 아닙니다','과제 관리에서 공개 상태와 시작·마감 일시를 확인하세요.'],
+  delayed:[2,'결과 공개 대기','지금은 학생에게 점수가 보이지 않습니다','공개한 과제의 결과 정책을 유지합니다. 즉시 피드백을 시연하려면 수업을 새로 열고 초안에서 결과 공개 방식을 변경하세요.'],
+  solve:[3,'학생','공개 예제를 먼저 실행하세요','아래 ‘학생용 첫 풀이 보기’를 펼쳐 예시를 복사하세요.','학생 창에서 실습을 열고 코드 전체를 바꾸세요. 예제를 실행하면 3개 중 2개를 통과합니다.','‘제출 전 확인하기’에서 분반과 답안을 확인하고 공식 제출하세요.'],
+  waiting:[3,'접수 완료','이번 제출의 결과를 기다리고 있습니다','학생 화면에서 채점 상태를 확인하세요. 이전 제출의 점수는 이번 점수에 표시하지 않습니다.'],
+  grading_issue:[3,'채점 확인 필요','이번 제출의 점수를 확인할 수 없습니다','학생 화면에서 이번 제출의 접수 상태를 확인하세요.'],
+  retry:[3,'학생','31분의 대여료를 확인하세요','학생 화면의 ‘평가 항목’에서 실패한 이유를 확인하세요.','‘과제로 돌아가기 → 작성한 코드 이어서 실습’을 열고 10분 미만의 나머지도 한 구간으로 계산해 보세요.','공개 예제 3개를 모두 통과하면 한 번 더 공식 제출하세요.'],
+  results:[4,'교수자','점수가 바뀐 이유를 확인하세요','교수자 결과 화면에서 ‘이 과제의 제출·미제출 명단’을 여세요.','최신 점수와 이전 최고점을 확인하세요. 두 번 이상 제출했다면 이력에서 ‘직전 제출과 코드 비교’를 엽니다.'],
+  choose:[1,'과제 확인','시연용 과제 한 개를 선택하세요','이 진행 창은 02분반에 자전거 대여료 과제 한 개가 있을 때 안내합니다. 교수자 창에서 과제를 확인하거나 모의 수업을 다시 시작하세요.'],
+  roster:[2,'인원 확인','모의 학생의 수강 상태가 바뀌었습니다','개별 점수 표시는 중지했습니다. 시연을 종료하고 새 모의 수업으로 다시 시작하세요.']
+};
+let seconds=1800, stamp=Date.now(), pending=false, ended=false, old='';
+function paint(s) {
+  const [step,who,title,...tasks]=phases[s.phase];
+  seconds=s.seconds; stamp=Date.now(); tick();
+  el('connection').textContent='확인 '+new Date().toLocaleTimeString('ko-KR',{hour12:false});
+  const key=JSON.stringify([s.phase,s.score,s.count,s.previous,s.reason]);
+  if(old===key) return;
+  old=key;
+  el('desk').dataset.phase=s.phase;
+  el('state').textContent=who;
+  el('title').textContent=s.phase==='retry'&&s.score!==60?'평가 항목에서 실패 원인을 확인하세요':title;
+  if(s.phase==='grading_issue'){
+    const issue={
+      rejected:['제출이 거절됐습니다','학생 화면에서 거절 사유를 확인하고 제출 조건에 맞게 수정한 뒤 다시 제출하세요.'],
+      infra_failed:['채점 환경을 확인하세요','Docker가 실행 중인지 확인하고 교수자 결과에서 해당 접수를 확인하세요.'],
+      assessment_failed:['평가 도중 오류가 발생했습니다','교수자 결과에서 실패한 채점 항목과 접수 상태를 확인하세요.']
+    }[s.reason];
+    if(issue){el('title').textContent=issue[0]; tasks.push(issue[1])}
+  }
+  if(s.phase==='retry'&&s.score!==60) tasks.splice(0,tasks.length,
+     '이 점수는 예시 풀이와 다릅니다. 학생 화면에서 실패한 항목을 열고 힌트를 읽어 보세요.',
+     '실습으로 돌아가 입력 처리, 구간 수 계산과 금액 상한을 확인하고 다시 제출하세요.');
+  el('tasks').replaceChildren(...tasks.map(text=>{const li=document.createElement('li'); li.textContent=text; return li}));
+  document.querySelectorAll('.steps li').forEach((node,i)=>{
+    node.classList.toggle('done',i+1<step);
+    if(i+1===step) node.setAttribute('aria-current','step'); else node.removeAttribute('aria-current');
+    node.firstChild.textContent=i+1<step?'✓':i+1;
+  });
+  el('count').textContent=s.count!=null?s.count+'회':(['copy','policy','validate','checking','failed','publish'].includes(s.phase)?'0회':'—');
+  const mark=n=>n==null?'—':n+'점';
+  el('latest').textContent=mark(s.score); el('previous').textContent=mark(s.previous);
+  el('explain').textContent=s.previous!=null && s.score!=null?
+    (s.score===s.previous?'최근 점수가 이전 최고점과 같습니다.':'이전 최고점 대비 '+(s.score>s.previous?'+':'')+(s.score-s.previous)+'점'):
+    '공개 예제 실행은 공식 제출 횟수와 점수에 포함되지 않습니다.';
+  el('learner').hidden=step<3; el('results').hidden=!s.count;
+  el('teacher').hidden=step===4;
+  el('sample').hidden=!['solve','retry'].includes(s.phase);
+  el('repair').hidden=s.phase!=='retry'||s.score!==60;
+  el('repair').open=false;
+  el('sample').open=false;
+  el('teacher').classList.toggle('primary',step<3);
+  el('learner').classList.toggle('primary',step===3);
+  el('results').classList.toggle('primary',step===4);
+}
+function tick(){
+  const left=Math.max(0,seconds-Math.floor((Date.now()-stamp)/1000));
+  el('clock').textContent=[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+async function refresh(){
+  if(pending||ended) return;
+  pending=true;
+  try{
+    const info=await window.sections('status');
+    if(!info.ok)throw Error();
+    paint(info);
+  }catch{
+    old=''; el('connection').textContent='갱신 실패';
+    el('title').textContent='수업 상태를 다시 확인하세요';
+    el('tasks').replaceChildren(); el('state').textContent='연결 확인';
+    for(const id of ['count','latest','previous'])el(id).textContent='—';
+    for(const id of ['learner','results','sample','repair'])el(id).hidden=true;
+    el('teacher').hidden=false;
+    el('explain').textContent='지금 확인을 누르거나 시연을 다시 시작하세요.';
+  }finally{pending=false}
+}
+for(const id of ['teacher','learner','results']){
+  el(id).onclick=async()=>{
+    el('notice').textContent=''; el(id).disabled=true;
+    try {if(!(await window.sections(id)).ok) throw Error()}
+    catch {el('notice').textContent='창을 열지 못했습니다. 현재 수업 단계를 다시 확인해 주세요.'}
+    finally{el(id).disabled=false; refresh()}
+  };
+}
+el('copy-code').onclick=async()=>{
+  try{await navigator.clipboard.writeText(el('code').textContent);el('copied').textContent='복사했습니다. 예시는 종료 후에도 클립보드에 남을 수 있습니다.'}
+  catch{window.getSelection().selectAllChildren(el('code'));el('copied').textContent='선택한 예시를 ⌘ + C로 복사하세요.'}
+};
+el('refresh').onclick=refresh;
+el('end').onclick=()=>el('confirm').showModal();
+el('cancel').onclick=()=>el('confirm').close();
+el('finish').onclick=()=>{ended=true;window.sections('end')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.addEventListener('focus',refresh);
+setInterval(tick,1000); setInterval(refresh,2500); refresh();
+</script></body></html>

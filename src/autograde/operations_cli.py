@@ -11,8 +11,10 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import tarfile
+import time
 
 from .backup_integrity import SnapshotCheckError
+from .backup_health import recent
 from .deployment_backup import create_snapshot, verify_snapshot, restore_snapshot, rehearse_restore, prune_snapshots
 from .operations import OperationsService, SeatRegistry
 from .operations_grading_engine import check_grading_engine, check_instructor_image
@@ -55,17 +57,44 @@ def preflight(config):
             image = check_instructor_image(runtime, values.get('instructor_runner_image'))
             checks['instructor_image_available'] = image['code'] == 'ok'
     checks['backup_verified'] = False
+    delta = None
+    ide = None
+    rubrics = None
+    publications = None
+    reports = None
     if paths.database.is_file():
-        report = OperationsService(paths).snapshot(force=True)
-        age = report['backup']['age_seconds']
-        checks['backup_verified'] = report['backup']['status'] == 'verified' and age is not None and age < 36 * 3600
+        report = OperationsService(paths, read_only_seats=True).snapshot(force=True)
+        checks['backup_verified'] = recent(report['backup'])
+        delta = report['backup'].get('submission_delta')
+        ide = report['backup'].get('ide_changes')
+        rubrics = report['backup'].get('rubric_changes')
+        publications = report['backup'].get('publication_changes')
+        reports = report['backup'].get('report_changes')
         checks['database_readable'] = report['database'] == 'readable'
-        checks['storage_reserve'] = bool(report['storage'] and report['storage']['free_bytes'] >= 1024 ** 3)
+        checks['storage_reserve'] = bool(report['storage'] and 'storage_low' not in report['alerts'])
     else:
         checks.update(database_readable=False, storage_reserve=False)
     return {'grading_engine': engine, 'instructor_image': image, 'checks': checks,
+            'backup_submission_delta': delta, 'backup_ide_changes': ide,
+            **({'backup_publication_changes': publications} if publications is not None else {}),
+            **({'backup_report_changes': reports} if reports is not None else {}),
+            **({'backup_rubric_changes': rubrics} if rubrics is not None else {}),
             'blocking_checks': [key for key, passed in checks.items() if not passed],
             'production_ready': False, 'required_external_evidence': ['signed_os_packages', 'restore_drill', 'supported_seat_load', 'institution_acceptance']}
+
+
+def _storage_diagnostics(config, paths):
+    """A separate CLI process can inspect disk state but has no live worker pool."""
+    report = OperationsService(paths, read_only_seats=True,
+                               runtime_configured=bool(config.values.get("learning_runtime_socket"))).diagnostics()
+    report["alerts"] = [a for a in report["alerts"] if a != "workers_unavailable"]
+    report["workers"] = {"status": "not_observed"}
+    report["status"] = "attention" if report["alerts"] else "unknown"
+    # Classroom readiness and workspace measurements belong to the server
+    # process. A newly constructed service has no observations for either.
+    report.pop("readiness", None)
+    report.pop("workspace_check", None)
+    return report
 
 
 def check_running(config, report):
@@ -87,7 +116,7 @@ def check_running(config, report):
         except (OSError, ValueError, KeyError, http.client.HTTPException):
             listeners[name] = False
     report['listeners'] = listeners
-    report['workers'] = {'status': 'observed_by_readiness' if all(listeners.values()) else 'unavailable'}
+    report['workers'] = {'status': 'observed_by_readiness' if all(listeners.values()) else 'not_observed'}
     report['alerts'] = [a for a in report['alerts'] if a != 'workers_unavailable']
     if not all(listeners.values()):
         report['alerts'].append('listeners_unavailable')
@@ -141,6 +170,42 @@ def configure(directory, *, api_url, web_url, runner_image, runtime='docker'):
     return {'config': str(directory / 'pilot.csv'), 'next_steps': ['initialize instructor administrator', 'load pinned runtime image', 'configure HTTPS proxy', 'start with --isolated', 'backup and preflight'], 'started': False}
 
 
+def _rehearse(archive, comparison, report):
+    from . import recovery_report
+    from .restore_counts import SubmissionHistoryMismatch
+
+    path = recovery_report.destination(report, comparison["compare_data_root"]) if report else None
+    started = time.monotonic()
+    try:
+        response = {"ok": True, "result": rehearse_restore(archive, **comparison)}
+    except SnapshotCheckError as error:
+        response = {"ok": False, "error": error.code, "message": str(error)}
+        if isinstance(error, SubmissionHistoryMismatch):
+            response["submission_comparison"] = error.summary
+    except (ValueError, OSError, RuntimeError, sqlite3.Error, tarfile.TarError, KeyError, TypeError, EOFError) as error:
+        response = {"ok": False, "error": type(error).__name__,
+                    "message": "복원 연습 실패. 서버 중지·저장 공간·백업 파일·설정 조건을 확인하세요."}
+    elapsed = time.monotonic() - started
+    if path:
+        try:
+            doc = recovery_report.render(response, comparison["sha256"], elapsed)
+            with credential_output(path) as stream:
+                stream.buffer.write(doc.encode("utf-8"))
+                stream.flush()
+                os.fsync(stream.fileno())
+        except OSError:
+            # Preserve a failed rehearsal verdict when its report cannot be written.
+            response["report_written"] = False
+            response["report_message"] = "보고서 저장 실패. 출력 폴더 권한과 여유 공간을 확인하세요."
+            if response["ok"]:
+                response.update(ok=False, error="rehearsal_report_write")
+        else:
+            response["report_written"] = True
+        response["rehearsal_seconds"] = round(elapsed, 3)
+    print(json.dumps(response, ensure_ascii=False))
+    return 0 if response["ok"] else 1
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Autograde 기관 운영·백업·복원')
     commands = parser.add_subparsers(dest='command', required=True)
@@ -151,9 +216,11 @@ def main(argv=None):
     verify = commands.add_parser('verify-backup')
     verify.add_argument('archive')
     verify.add_argument('--sha256')
-    rehearsal = commands.add_parser('rehearse-restore', help='임시 복원 후 과제·제출물·강의자료와 수업 파기 이력을 검사합니다.')
+    rehearsal = commands.add_parser('rehearse-restore', help='과제·제출물·루브릭 평가·강의자료와 IDE 작업 저장본·확장 배포를 임시 복원하고 대조합니다.')
     rehearsal.add_argument('archive')
     rehearsal.add_argument('--sha256', required=True, help='백업 시 별도로 보관한 파일 SHA-256')
+    rehearsal.add_argument('--report', metavar='NEW.html', type=Path,
+                           help='제출·루브릭 평가·IDE 저장·확장 승인 이력 등 복원 연습 결과를 사본 밖에 새 HTML 보고서로 저장')
     export = commands.add_parser('export-closure-history', help='보관·삭제 완료 이력을 학생 정보가 없는 별도 파일에 저장합니다.')
     export.add_argument('--config', required=True)
     export.add_argument('--output', required=True, help='데이터 경로 밖의 새 JSON 파일')
@@ -165,19 +232,22 @@ def main(argv=None):
     history.add_argument('--confirm-external-closure-review', action='store_true',
                          help='기존 DB가 소실되어 기관의 별도 수업 파기 대장과 대조를 마친 경우에만 사용')
     restore.add_argument('--confirm-access-review', metavar='SNAPSHOT_ID',
-                         help='최신 데이터 사본이 없을 때 별도 기록과 권한을 직접 대조한 뒤 복원 시험의 snapshot_id를 지정')
+                         help='최신 사본이 없을 때 제출·점수·루브릭 평가·수강 권한·IDE 저장본·확장 배포를 별도 기록과 직접 대조한 뒤 복원 시험의 snapshot_id를 지정')
     for command in (rehearsal.add_mutually_exclusive_group(), history):
-        command.add_argument('--compare-data-root', help='보관·삭제 이력을 대조할 중지된 기존 설치의 데이터 사본')
+        command.add_argument('--compare-data-root', help='공식 제출·점수·루브릭 평가·권한·보관·삭제·IDE 저장 및 확장 배포 이력을 대조할 중지된 기존 설치의 최신 데이터 사본')
         command.add_argument('--closure-history', help='별도 보관한 최신 파기 이력 파일')
     for command in (rehearsal, restore):
         command.add_argument('--closure-sha256', help='파기 이력 발급 시 외부 대장에 별도 기록한 SHA-256')
     retain = commands.add_parser('prune-backups')
     retain.add_argument('--directory', required=True)
     retain.add_argument('--keep', type=int, default=7)
+    retain.add_argument('--expect-plan-sha256', help='미리 확인한 plan_sha256과 목록 및 보관 개수가 일치할 때만 진행')
     retain.add_argument('--apply', action='store_true')
     for name in ('diagnostics', 'preflight', 'check', 'python-check', 'public-check'):
         sub = commands.add_parser(name)
         sub.add_argument('--config', required=True)
+    submission = commands.add_parser('submission-check', help='학생 답안 없이 IDE 최초 제출과 재제출 헤더 전달 점검')
+    submission.add_argument('--config', required=True)
     register = commands.add_parser('register-seat')
     register.add_argument('--config', required=True)
     register.add_argument('--seat-id', required=True)
@@ -208,13 +278,16 @@ def main(argv=None):
                           closure_history=args.closure_history, closure_sha256=args.closure_sha256)
     try:
         config = load_pilot_config(args.config) if hasattr(args, 'config') else None
-        if args.command == 'public-check':
-            from .operations_public import check_public
-            if not all(config.values.get(k, '').startswith('https://') for k in ('web_public_base_url', 'public_base_url')):
+        if args.command in ('public-check', 'submission-check'):
+            from .operations_public import check_public, check_submission
+            submission_only = args.command == 'submission-check'
+            origins = ('public_base_url',) if submission_only else ('web_public_base_url', 'public_base_url')
+            if not all(config.values.get(k, '').startswith('https://') for k in origins):
                 print(json.dumps({'ok': False, 'error': 'https_required',
-                                  'message': '운영 CSV에 학생 포털과 채점 API의 HTTPS 주소를 모두 설정하세요.'}, ensure_ascii=False))
+                                  'message': ('운영 CSV에 채점 API의 HTTPS 주소를 설정하세요.' if submission_only else
+                                              '운영 CSV에 학생 포털과 채점 API의 HTTPS 주소를 모두 설정하세요.')}, ensure_ascii=False))
                 return 1
-            result = check_public(config.values)
+            result = check_submission(config.values) if submission_only else check_public(config.values)
             ok = result['state'] == 'ok'
             print(json.dumps({'ok': ok, 'result': result}, ensure_ascii=False))
             return 0 if ok else 2
@@ -235,14 +308,15 @@ def main(argv=None):
                 stream.buffer.flush()
                 os.fsync(stream.fileno())
         elif args.command == 'rehearse-restore':
-            result = rehearse_restore(args.archive, **comparison)
+            return _rehearse(args.archive, comparison, args.report)
         elif args.command == 'restore':
             result = restore_snapshot(args.archive, args.target, **comparison,
                                       confirm_external_closure_review=args.confirm_external_closure_review,
                                       confirm_access_review=args.confirm_access_review)
             result['external_closure_review_confirmed'] = args.confirm_external_closure_review
         elif args.command == 'prune-backups':
-            result = prune_snapshots(args.directory, keep=args.keep, apply=args.apply)
+            result = prune_snapshots(args.directory, keep=args.keep, apply=args.apply,
+                                     expect_plan_sha256=args.expect_plan_sha256)
         elif args.command == 'python-check':
             from .operations_python import check_configured_python
             result = check_configured_python(config.values)
@@ -251,7 +325,7 @@ def main(argv=None):
         elif args.command == 'preflight':
             result = preflight(config)
         elif args.command in {'diagnostics', 'check'}:
-            result = OperationsService(paths).diagnostics()
+            result = _storage_diagnostics(config, paths)
             if args.command == 'check':
                 result = check_running(config, result)
         elif args.command in {'register-seat','rotate-seat'}:
@@ -274,12 +348,13 @@ def main(argv=None):
             result = SeatRegistry(paths.root).set_policy(args.seat_id, args.cleanup_mode)
         else:
             result = configure(args.directory, api_url=args.api_url, web_url=args.web_url, runner_image=args.runner_image, runtime=args.runtime)
-        print(json.dumps({'ok': True, 'result': result}, ensure_ascii=False))
-        if args.command == 'preflight' and result['blocking_checks']:
-            return 2
-        if args.command == 'check' and result['status'] != 'ok':
-            return 2
-        return 0
+        # For health checks the exit code and the JSON verdict describe the
+        # same observation. Diagnostics still reports success when the report
+        # was collected, even if it contains operational alerts.
+        attention = ((args.command == 'preflight' and bool(result['blocking_checks']))
+                     or (args.command == 'check' and result['status'] != 'ok'))
+        print(json.dumps({'ok': not attention, 'result': result}, ensure_ascii=False))
+        return 2 if attention else 0
     except SnapshotCheckError as exc:
         print(json.dumps({'ok': False, 'error': exc.code, 'message': str(exc)}, ensure_ascii=False))
         return 1

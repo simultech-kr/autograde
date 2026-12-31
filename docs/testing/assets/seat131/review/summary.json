@@ -1,0 +1,27 @@
+{
+  "copy_mocked": true,
+  "download_checked": true,
+  "external_requests": 0,
+  "invalid_cases_per_screen": 9,
+  "options": 5,
+  "page_sha256": "e29649d3349edaf2d1b93493caa21bc01e1615f4ed96e0a8e4ad064ac6fd9d17",
+  "passed": true,
+  "print_mocked": true,
+  "production_approved": false,
+  "release": "ac34029ae9c2",
+  "scratch_removed": true,
+  "selection_fallback": true,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "tool_sha256": "9ee6f61d6ed760702ae86d50d9a4be6023174b70cdb87dd1ea54f0efda23f9ed",
+  "widths": [
+    320,
+    375,
+    768,
+    1024,
+    1280
+  ]
+}

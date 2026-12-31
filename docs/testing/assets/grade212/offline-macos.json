@@ -1,0 +1,113 @@
+{
+  "editions": {
+    "google": {
+      "artifacts": {
+        "Autograde-Portal-Maintenance-3d1ca87cd4ba.zip": "929ab822bdd1945561f21bf8a1ce63cec1a523d128b2a9bc839d7b69c5739877",
+        "Autograde-Portal-google.zip": "4a38359d18dce756dd69d6cbba6763a5361d24518468cbb47a9ce93e74609e41",
+        "Guide-google-macos-arm64.html": "9010f8b71d37fb573258bfe6ae071c48bb17ff32aaae9f7216ee1c29caf1b298",
+        "Portal-Offline-google-macos-arm64.pyz": "5a8c884bccc5e76bbbb1c3cfb98bd2cc485d7e09b3ab962220598474b734ee65"
+      },
+      "build_network": false,
+      "build_observation": {
+        "npm": {
+          "optional_absent": 32,
+          "present": 66
+        },
+        "python": {
+          "present": 21,
+          "tool": 1
+        }
+      },
+      "build_verified": true,
+      "cpu": "arm64",
+      "edition": "google",
+      "existing_result_preserved": true,
+      "installed": false,
+      "kit_verified": true,
+      "manifest_sha256": "a8ac0a3ec87b5d35c6d53c3079e1a3e6da80eb970bb6bca7b7977015294b525b",
+      "offline_manifest_sha256": "77ef88cadf7a7078db168dd253939ce1c9b6775f371a950167df0a243bc50274",
+      "ok": true,
+      "order_unchanged": true,
+      "prepared_files": 506,
+      "prepared_unchanged": true,
+      "private_permissions": true,
+      "production_approved": false,
+      "python": "3.12.7",
+      "redistribution_approved": false,
+      "refused": [
+        "target",
+        "delivery",
+        "publisher",
+        "offline_signature",
+        "kit",
+        "guide",
+        "location"
+      ],
+      "service_started": false,
+      "sums_sha256": "f02be387d1bbf44b23312d704b9156e2e2c8f0ea2b11cb2d99c6d04ad3eb3d17",
+      "target": "macos-arm64",
+      "tool_sha256": "c12674a9700f0147df85956ac44339190d6a466df5b0d8cc9b190933c32d02b5",
+      "verified_signatures": 2,
+      "web_sha256": "f3f3dfbaa0da4b6ceeb0febe12b4de73bb175e6c6b5d34a3c11b103ff4195681"
+    },
+    "standard": {
+      "artifacts": {
+        "Autograde-Portal-Maintenance-3d1ca87cd4ba.zip": "929ab822bdd1945561f21bf8a1ce63cec1a523d128b2a9bc839d7b69c5739877",
+        "Autograde-Portal-standard.zip": "5d11b00cb410b6abd0233bfde02c485758548e666c554ee837210f1307a3897e",
+        "Guide-standard-macos-arm64.html": "f52e59ac7ea5809b6609b8c1cb5cc7e61da63476e8d80085c3e6c68153293117",
+        "Portal-Offline-standard-macos-arm64.pyz": "ede579eb2b57404038e4f960a113edb031dbdb70aaa24ddc943d71f79c3393ef"
+      },
+      "build_network": false,
+      "build_observation": {
+        "npm": {
+          "optional_absent": 32,
+          "present": 66
+        },
+        "python": {
+          "present": 13,
+          "tool": 1
+        }
+      },
+      "build_verified": true,
+      "cpu": "arm64",
+      "edition": "standard",
+      "existing_result_preserved": true,
+      "installed": false,
+      "kit_verified": true,
+      "manifest_sha256": "a8ac0a3ec87b5d35c6d53c3079e1a3e6da80eb970bb6bca7b7977015294b525b",
+      "offline_manifest_sha256": "77ef88cadf7a7078db168dd253939ce1c9b6775f371a950167df0a243bc50274",
+      "ok": true,
+      "order_unchanged": true,
+      "prepared_files": 505,
+      "prepared_unchanged": true,
+      "private_permissions": true,
+      "production_approved": false,
+      "python": "3.12.7",
+      "redistribution_approved": false,
+      "refused": [
+        "target",
+        "delivery",
+        "publisher",
+        "offline_signature",
+        "kit",
+        "guide",
+        "location"
+      ],
+      "service_started": false,
+      "sums_sha256": "a11ce5b32ed403daad9928f9e11919d4d169100249983f4f8d16c922d2762929",
+      "target": "macos-arm64",
+      "tool_sha256": "c12674a9700f0147df85956ac44339190d6a466df5b0d8cc9b190933c32d02b5",
+      "verified_signatures": 2,
+      "web_sha256": "5171d8bdc46cb7faa301d209d6beb20d252222c4e6c4b0e0814d67b874a7c15d"
+    }
+  },
+  "installed": false,
+  "passed": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "3d1ca87cd4ba",
+  "service_started": false,
+  "synthetic_signer": true,
+  "target": "macos-arm64",
+  "temporary_removed": true
+}

@@ -61,7 +61,11 @@ test('publisher and real HTTPS downloader round-trip all files, executable bits,
   const result = await f.download({minSequence: 1, report: event => events.push(event)});
   verifyPayload(result.payload, f.releaseEnvelope.document);
   assert.equal(fs.readlinkSync(path.join(result.payload, 'App/Current')), 'Contents');
-  assert.equal(fs.statSync(path.join(result.payload, 'App/Contents/MacOS/runner')).mode & 0o111, 0o111);
+  // The signed flag requires an executable for the owner. The installer
+  // must also respect a lab's mask for group and other users.
+  const runner = fs.statSync(path.join(result.payload, 'App/Contents/MacOS/runner')).mode;
+  assert.ok(runner & 0o100);
+  assert.equal(runner & 0o111, 0o111 & ~process.umask());
   assert.equal(fs.existsSync(path.join(path.dirname(result.payload), 'download.agupdate.gz')), false);
   const owner = path.join(path.dirname(result.payload), '.download-owner.json');
   assert.deepEqual(JSON.parse(fs.readFileSync(owner)), {schema: 1, pid: process.pid});

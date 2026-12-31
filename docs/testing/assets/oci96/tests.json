@@ -1,0 +1,86 @@
+{
+  "failed_attempts": [
+    "deployment config assertion on omitted Google default (fixed and rerun)",
+    "offline setup download timeout (paced and rerun)"
+  ],
+  "passed_in_separate_batches": true,
+  "production_approved": false,
+  "suites": {
+    "clean1": {
+      "modules": [
+        "tests/unit/test_qa_run.py",
+        "tests/unit/test_rubric_oci_cleanup.py"
+      ],
+      "summary_sha256": "6708694e75800f0ff64ea69a4ae2bc99c12566b78354afe18efa0ece9f8dc381",
+      "tests": 40
+    },
+    "combined": {
+      "modules": [
+        "tests/isolated/test_rubric_oci.py",
+        "tests/isolated/test_rubric_setup.py"
+      ],
+      "summary_sha256": "84ed24bbb1832db313529551544a21bbcb933118df2d128ab32afedf25b081cd",
+      "tests": 4
+    },
+    "demo1": {
+      "modules": [
+        "tests/isolated/test_classroom_workers.py",
+        "tests/unit/test_deployment_preparation.py",
+        "tests/unit/test_mac_portal_trial.py",
+        "tests/unit/test_portal_source_bundle.py",
+        "tests/unit/test_python_demo_console_unit.py"
+      ],
+      "summary_sha256": "cfe592995957f70f1c0b807b873d13c48966484bda696f3e2c27c2d3e512d867",
+      "tests": 257
+    },
+    "deployment2": {
+      "modules": [
+        "tests/unit/test_deployment_backup.py",
+        "tests/unit/test_deployment_config.py",
+        "tests/unit/test_deployment_runner.py",
+        "tests/unit/test_deployment_web_environment.py"
+      ],
+      "summary_sha256": "282edc0f3ba70d333dfc6c1ddd3dfdf1e9b7283b0ece8b8c57fbdafdb3828ebf",
+      "tests": 329
+    },
+    "institution_kit": {
+      "extracted_from_failed_run": true,
+      "modules": [
+        "tests/unit/test_python_institution_kit.py"
+      ],
+      "source_junit_sha256": "7b0588a67029cf9e06f4cced7cf25210efd2076db5398bdaf790e4088989b5fd",
+      "tests": 374
+    },
+    "media2": {
+      "modules": [
+        "tests/unit/test_lookup_replacement.py",
+        "tests/unit/test_menu_release.py",
+        "tests/unit/test_receipt_replacement.py",
+        "tests/unit/test_server_setup_integrity.py"
+      ],
+      "summary_sha256": "e28f56cfab4f5b5c4fbdad523a210886654beda87161bc4ef943b84480015a70",
+      "tests": 411
+    },
+    "rubric3": {
+      "modules": [
+        "tests/integration/test_connected_rubric_assessment.py",
+        "tests/integration/test_instructor_rubric.py",
+        "tests/integration/test_rubric_assignment_deletion.py",
+        "tests/integration/test_rubric_authoring.py",
+        "tests/integration/test_rubric_auto_authoring.py",
+        "tests/integration/test_rubric_case_evidence.py",
+        "tests/integration/test_rubric_local_workflow.py",
+        "tests/integration/test_rubric_privacy_archive.py",
+        "tests/integration/test_rubric_write_lifecycle.py",
+        "tests/unit/test_pilot_portal_dependencies.py",
+        "tests/unit/test_pilot_portal_drain.py",
+        "tests/unit/test_pilot_portal_runner_image.py",
+        "tests/unit/test_rubric_case_display.py",
+        "tests/unit/test_rubric_engine.py"
+      ],
+      "summary_sha256": "c5c37bbdbe196ef4dbff745c72c057d9affc26a8e6a97fe8334f28ea7e0575c9",
+      "tests": 223
+    }
+  },
+  "tests": 1638
+}

@@ -1,0 +1,28 @@
+{
+  "chrome": "159.0.8154.113",
+  "clear": true,
+  "corrected_in_place": true,
+  "external_requests": 0,
+  "images": {
+    "review-1366.png": "b24ccb1277d8d56caae5d1010e4a93d6dddbfe899ddafdf2bc4271fe71360002",
+    "review-390.png": "5c462eb95c25b23f376e7ef33e069244d982f73adceec8afc493affd957b4de6"
+  },
+  "kit": "27f4c0fa0dc1cfc020d9a2e247fa60d7596ba70c6dfa84f73734587df319e7e9",
+  "passed": true,
+  "print_pages": 1,
+  "production_approved": false,
+  "refused": 18,
+  "reload": true,
+  "reports": [
+    "6875b3bbf38cb0bbe0ca96a8b0b7f02ddec28eabb7e0bf3534464265ee343120",
+    "c09e71c2afa67b7cd354fafbc32e055cc4290215b1628b8f2cc4ff54f2925ab9"
+  ],
+  "synthetic": true,
+  "temporary_file_bytes": 18555,
+  "widths": [
+    1366,
+    768,
+    390,
+    320
+  ]
+}

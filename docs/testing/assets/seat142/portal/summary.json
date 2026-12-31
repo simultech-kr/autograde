@@ -1,0 +1,45 @@
+{
+  "bare_student_probe": true,
+  "bytes": 116273345,
+  "chrome": "159.0.8154.113",
+  "deadline_minutes": [
+    -31,
+    -30,
+    0,
+    30,
+    31
+  ],
+  "files": 473,
+  "images": {
+    "deadline.png": "2d499fa7fe925a14154af820f9c0e08ce8a8d3a54de114b4c6c9b2b304921f30",
+    "student.png": "9e1899fbf0ccbc12d6b8c706f20f668d7abefc7a8811d9269998416c1ca7438b",
+    "teacher.png": "e824a3ff17b670c49cd728afd63b05badff5b7ccc7d61ab8b0b4012388cdca1a"
+  },
+  "layouts": 50,
+  "no_script": true,
+  "passed": true,
+  "preview_silent": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "screens": [
+    "classroom",
+    "results",
+    "static",
+    "student",
+    "teacher"
+  ],
+  "source": "1338e42fcefaac230e1fa4f248f5b2b21cc8e3ce7e53c18cf8fc2a9aeb11d7ac",
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "time_zone": "America/Los_Angeles",
+  "widths": [
+    320,
+    390,
+    768,
+    1101,
+    1366
+  ]
+}

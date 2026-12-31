@@ -1,0 +1,25 @@
+{
+  "active_vm_and_incomplete_trials_included": false,
+  "fixture_attempts_removed": 11,
+  "last_cleanup_volume_free_change": 81920,
+  "per_run_file_bytes": {
+    "browser-units": 786883,
+    "faculty-group01": 163109179,
+    "faculty-group02": 163109179,
+    "final-tests": 5544731,
+    "mac-g01": 1656123453,
+    "mac-g02": 1656118073,
+    "mac-s01": 1638091539,
+    "mac-s02": 1638094295,
+    "portal": 983625447,
+    "quick1": 282755,
+    "unit1": 226517,
+    "verified-staging-copies": 94712
+  },
+  "physical_savings_total": null,
+  "portal_evidence_bytes": 4906014,
+  "retained_mac_evidence_bytes": 111240,
+  "staging_copies_checked": true,
+  "staging_files_removed": 8,
+  "temporary_file_bytes": 7905206763
+}

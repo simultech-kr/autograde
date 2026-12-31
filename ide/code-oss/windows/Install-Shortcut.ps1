@@ -43,8 +43,10 @@ $null = & (Join-Path $PSScriptRoot 'Build-Launcher.ps1') -OutputDirectory $stage
 $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes((Join-Path $stage 'Autograde IDE.exe')))
 $configType = $assembly.GetType('Autograde.WslLauncher.LauncherConfig', $true)
 $argumentType = $assembly.GetType('Autograde.WslLauncher.WindowsArguments', $true)
-$protocolType = $assembly.GetType('Autograde.WslLauncher.SessionProtocol', $true)
-$json = @{schema = 1; distribution = $Distribution; user = $User; installRoot = $LinuxInstallRoot} | ConvertTo-Json -Compress
+$settings = @{schema = 1; distribution = $Distribution; user = $User; installRoot = $LinuxInstallRoot}
+$profileHash = $configType.GetProperty('PackagedInstitutionProfileSha256').GetValue($null, $null)
+if ($profileHash) { $settings.institutionProfileSha256 = $profileHash }
+$json = $settings | ConvertTo-Json -Compress
 $config = $configType.GetMethod('Parse').Invoke($null, [object[]]@($json))
 Assert-NoActiveLauncher $config
 $windowsDirectory = [Environment]::GetFolderPath('Windows')
@@ -81,7 +83,7 @@ try {
         throw 'WSL 환경 확인에 2분 이상 걸렸습니다. 담당자가 WSL 상태를 확인한 뒤 설치를 다시 진행해 주세요.'
     }
     $process.WaitForExit()
-    $protocol = $protocolType.GetConstructor([Type[]]@([bool], [string])).Invoke([object[]]@($true, $Distribution))
+    $protocol = $config.Preflight()
     foreach ($line in ($stdout.Result -split "`r?`n")) { $protocol.Accept($line) }
     $failure = $protocol.ResultError($process.ExitCode)
     if ($failure) { throw $failure }

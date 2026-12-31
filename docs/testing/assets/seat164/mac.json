@@ -1,0 +1,34 @@
+{
+  "archive_sha256": "0ecfa4d7f97cd17a687711eda10fa2d625408dcd81b3ccc4f59ecacccde79e6a",
+  "base_sha256": "49a917e77c37e6f472d1b1a026b38f3033ee193527491e3e334fb43e250effdf",
+  "editor_privacy": {
+    "removedInlineMaps": 6418,
+    "removedMapBytes": 172537202,
+    "removedSourceUrls": 0,
+    "strippedNativeFiles": 0
+  },
+  "extension": "0.5.46",
+  "mac_cdhash": "f172f6be18e8e2200af4306f3dfc3d277b2fca31fa8c9b130040cbc49abb715d",
+  "node": "26.13.0",
+  "passed": true,
+  "production_approved": false,
+  "runtime_files": 245,
+  "scratch_removed": true,
+  "signing": "ad-hoc",
+  "temporary_file_bytes": 2266147800,
+  "updated_files": {
+    "Contents/Resources/autograde/bundle.json": "1a8b8517bd6cb95c7a25255c9bad2aa5abcedbd662de05702eb3a04e9df6e560",
+    "Contents/Resources/autograde/sbom.cdx.json": "3c3c5ddbcf41803de4b8331add6ba64d3e544d98c62094611f163751b593cbe5",
+    "Contents/Resources/editor/app/extensions/autograde/out/api.js": "265483da510439a8dd41328e8fffa27958c653db33b5f02d977a33fa7654eb03",
+    "Contents/Resources/editor/app/extensions/autograde/out/extension.js": "9972320290338c67d8f16c2cf299468c0411a57896d711dfe2c336a46ee767d7",
+    "Contents/Resources/editor/app/extensions/autograde/out/learningHome.js": "7a554b74e1d3a0f94ad48086d1b02408c3c2622ec05f8c1312dcf5f6500ce3c9",
+    "Contents/Resources/editor/app/extensions/autograde/out/receiptCheck.js": "edf2324c17fc3a48d2a395b807dbb9f7da335c9cc0f5d766860bf73e9f05a294",
+    "Contents/Resources/editor/app/extensions/autograde/package.json": "53a1fabcd356f6073d8126b7b1d79c1dbbc3adf0e5bf7a99fd244186439a3116",
+    "Contents/Resources/editor/app/out/vs/code/electron-main/app.js": "4f823e8793e21259cc49a9994dd55e8e68e4e62aabd6625a0e77a9abe334c1fc",
+    "Contents/Resources/editor/app/out/vs/platform/lifecycle/electron-main/lifecycleMainService.js": "0cdcfee8d56ea73de6c4bd998e232f95f631def8a6582c2e639dcc12c6390457",
+    "Contents/Resources/editor/app/out/vs/workbench/workbench.desktop.main.js": "a09a09243ecd4273d64ff3ac8fbf1f3574e64b2c6fd7a98fa583cc87cfae930f"
+  },
+  "upstream": "2d0b7506a36c1d6db9a466440131a8e01eab2289",
+  "vsix_sha256": "bc8ea4dd7a85dc590e404399ea17475e7d021c1ff25da6d7a597d0bc3f2e4684",
+  "zip_bytes": 565151022
+}

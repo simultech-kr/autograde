@@ -1,0 +1,20 @@
+{
+  "modules": [
+    "tests/integration/test_assignment_role_consistency.py",
+    "tests/integration/test_student_assignment_link.py",
+    "tests/integration/test_student_attempt_feedback.py",
+    "tests/integration/test_student_records.py",
+    "tests/integration/test_student_workbench_api.py",
+    "tests/integration/test_instructor_web_api.py",
+    "tests/integration/test_course_open_submissions.py",
+    "tests/unit/test_mac_portal_trial.py",
+    "tests/integration/test_instructor_assignment_list_controls.py",
+    "tests/integration/test_instructor_assignment_bulk.py",
+    "tests/unit/test_instructor_result_labels.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 177939340,
+  "tests": 282
+}

@@ -1,0 +1,50 @@
+#!/bin/bash
+export PATH=/opt/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root TERM=dumb LANG=C.UTF-8
+log() { printf '[VM] %s\n' "$*"; }
+exec </dev/console >/dev/console 2>&1
+log 'booting Ubuntu lab'
+for pair in "proc /proc" "sysfs /sys" "devtmpfs /dev" "tmpfs /run" "devpts /dev/pts" "tmpfs /dev/shm" "cgroup2 /sys/fs/cgroup"; do
+ read -r fs dest <<< "$pair"; mkdir -p "$dest"
+ mountpoint -q "$dest" || mount -t "$fs" "$fs" "$dest"
+done
+chmod 1777 /dev/shm /tmp
+mkdir -p /run/lock /run/user/1000
+chown 1000:1000 /run/user/1000
+mount -o remount,rw / || :
+hostname autograde-qa
+ip link set lo up
+stty -echo || :
+modprobe rtc-pl031 || :
+if [ -s /sys/class/rtc/rtc0/since_epoch ];then date -u -s "@$(cat /sys/class/rtc/rtc0/since_epoch)";fi
+if [ "$(date +%Y)" -lt 2026 ];then date -u -s "@$(head -c 10 /dev/vdb)";fi
+date -u
+uname -smr
+cat /etc/os-release|head -2
+df -h /
+modprobe overlay || :
+dockerd -H unix:///var/run/docker.sock --bridge=none --iptables=false --ip6tables=false --exec-opt native.cgroupdriver=cgroupfs >/var/log/engine 2>&1 &
+daemon=$!
+for step in $(seq 1 90); do test -S /var/run/docker.sock && break; kill -0 "$daemon" || break; sleep 1; done
+for step in $(seq 1 30); do
+  kill -0 "$daemon" || break
+  grep -q "API listen" /var/log/engine && break
+  sleep 1
+done
+tail -4 /var/log/engine
+cd /home/ubuntu
+if test -b /dev/vdb;then chgrp ubuntu /dev/vdb; chmod 660 /dev/vdb; fi
+if test -b /dev/vdc;then chgrp ubuntu /dev/vdc; chmod 440 /dev/vdc; fi
+runuser -u ubuntu -- env HOME=/home/ubuntu USER=ubuntu LANG=C.UTF-8 PATH="$PATH" /bin/bash -c '
+umask 077
+echo "[VM] session user"
+id
+/opt/ag-trial
+echo "[VM] trial result $?"
+docker ps -aq | wc -l
+echo "[VM] complete"'
+log 'stopping engine'
+kill -TERM "$daemon" || :
+sleep 2; sync
+echo 1 >/proc/sys/kernel/sysrq
+echo o >/proc/sysrq-trigger
+sleep 300

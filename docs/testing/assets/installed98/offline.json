@@ -1,0 +1,78 @@
+{
+  "checks": [
+    {
+      "edition": "standard",
+      "width": 320
+    },
+    {
+      "edition": "google",
+      "width": 320
+    },
+    {
+      "edition": "standard",
+      "width": 375
+    },
+    {
+      "edition": "google",
+      "width": 375
+    },
+    {
+      "edition": "standard",
+      "width": 640
+    },
+    {
+      "edition": "google",
+      "width": 640
+    },
+    {
+      "edition": "standard",
+      "width": 641
+    },
+    {
+      "edition": "google",
+      "width": 641
+    },
+    {
+      "edition": "standard",
+      "width": 768
+    },
+    {
+      "edition": "google",
+      "width": 768
+    },
+    {
+      "edition": "standard",
+      "width": 1024
+    },
+    {
+      "edition": "google",
+      "width": 1024
+    },
+    {
+      "edition": "standard",
+      "width": 1440
+    },
+    {
+      "edition": "google",
+      "width": 1440
+    }
+  ],
+  "external_requests": 0,
+  "manuals": {
+    "google": {
+      "links": 16,
+      "shell": 18,
+      "total_members": 474
+    },
+    "standard": {
+      "links": 15,
+      "shell": 17,
+      "total_members": 473
+    }
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "sha256": "c6dc5f00853735144cf011d6a42732ef0077e9039488f94e954280cdc0dcbddc",
+  "temporary_file_bytes": 539517
+}

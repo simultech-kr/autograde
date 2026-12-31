@@ -1,0 +1,20 @@
+{
+  "checked": true,
+  "files": {
+    "Autograde-Classroom-R10.49.60-standard-ubuntu-amd64.zip": {
+      "bytes": 164590647,
+      "edition": "standard",
+      "grader": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+      "kind": "install",
+      "sha256": "618f02ba160864ce1639a5ea4a824c79b817b0afd74a28498dceb195e113b615",
+      "source": "bfa7403fdbb16b65e40d8d271fd0276771bc32dd762347fbe99f3b253ab47a6f",
+      "target": "ubuntu-amd64"
+    }
+  },
+  "internal_only": true,
+  "production_approved": false,
+  "release": "R10.49.60",
+  "signed": false,
+  "sums_sha256": "7cf14ef7b8bcb39cc0dfa2a4171c569d0a32eee415ac9625eb8f8427b0a78b23",
+  "verified": true
+}

@@ -122,8 +122,9 @@ _CURRENT_PROOF = """
 def template(added, unknown, reviews, *, installed=False, release="10.41.14") -> str:
     """Adapt the original offline reader before render() hashes its CSS and JavaScript."""
     notices.check(all(type(n) is int and n >= 0 for n in (added, unknown, reviews)))
-    notices.check(release in ("10.41.14", "10.45.0", "10.46.0", "10.46.1", "10.47.0", "10.48.0", "10.48.1"))
-    current = release in ("10.45.0", "10.46.0", "10.46.1", "10.47.0", "10.48.0", "10.48.1") and not installed
+    integrated = ("10.45.0", "10.46.0", "10.46.1", "10.47.0", "10.48.0", "10.48.1", "10.49.0", "10.49.2")
+    notices.check(release in ("10.41.14", *integrated))
+    current = release in integrated and not installed
     sbom, review = (s.replace("10.41.14", release) for s in (SBOM, REVIEW))
     page = notices.TEMPLATE.read_text(encoding="utf-8")
     jumps = f"""<div class="jumps" role="group" aria-label="검토 항목 바로 보기">

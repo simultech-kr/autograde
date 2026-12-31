@@ -1,0 +1,30 @@
+R10.49.57 · Mac용 서버의 개인 교수자 로그인, 공용 PC와 성적 보존 시험
+
+실행 조건
+Apple Silicon Mac 한 대에서 전용 일반 사용자, Python 3.12, 로컬 Node.js 26, npm, Chrome과 Playwright, Nginx, 로컬 Docker를 사용한다. 설치판이 지정하는 linux/arm64 Python 채점기 이미지가 이미 등록돼 있어야 한다. 학교 서버, 기존 운영 경로, 외부 OAuth와 실계정은 쓰지 않는다. 127.0.0.1의 TCP 18080~18082와 UDP 18082가 비어 있어야 한다. 앞 단계가 실패하면 중단한다.
+
+재현 명령 · 저장소 루트에서 Bash로 실행
+set -eu
+umask 077
+out="$(cd ../output && pwd -P)"
+run="$(mktemp -d)"
+run="$(cd "$run" && pwd -P)"
+# PATH에 node, npm, nginx, docker가 있고 python3.12에는 서버와 QA 의존성이 있어야 한다.
+# 이전 버전의 서버 ZIP과 .57 서버·갱신 ZIP은 원래 이름과 폴더 구조로 같은 out 안에 둔다.
+for edition in standard google; do
+    for mode in install update; do
+        mkdir -p "$run/mac-$mode"
+        python3.12 -IB tests/isolated/check_seat_release.py "$mode" --media "$out" \
+            --edition "$edition" --output "$run/mac-$mode/$edition.json"
+    done
+done
+python3.12 -ISB tests/isolated/check_seat_acceptance.py --evidence "$run" \
+    --server "$out/Autograde-Server-R10.49.57" --update "$out/Autograde-Portal-Update-R10.49.57" \
+    --output "$run/acceptance.json"
+
+판정 범위
+* 신규 설치에서는 MFA와 첫 수업, 명단 연결, 과제 공개, 60점과 100점 제출을 확인한다. 보존한 원래 설치 경로에서 새 사본을 설치해 복원하고, 이전 IDE 세션이 폐기됐는지와 다음 제출의 최신 60점·이전 최고 100점을 확인한다.
+* 갱신에서는 기존 .56에서 .57로 전환하고 중단 복구와 CSS 누락 복구를 각각 확인한다. 새 답안을 제출한 뒤 프로그램만 .56으로 되돌려 세 제출 원본·성적·초안·자료·권한과 MFA가 유지되는지 확인한다. 복귀 후에는 .57의 공용 PC 기능을 사용할 수 없다.
+* 두 시나리오 모두 .57의 Nginx를 거쳐 상태 조회의 비로그인 거부와 캐시 금지를 확인한다. 실제 60.25초 대기 후 결과·실습 교실 조회가 자동 연장되지 않는지 확인하고, 잘못된 CSRF로 연장할 때 403, 정상 입력으로 연장할 때 1,800초, 로그아웃 후 기존 쿠키로 401을 확인한다. 30분 경과를 실제 시간으로 기다리는 시험은 아니다.
+* 결과 목록의 자동 갱신을 끄고 실습 교실의 학생 창, 수강생 검색, 내 계정 입력을 각각 열어 둔다. 브라우저의 포커스 에뮬레이션을 해제한 뒤 응답 지연과 오프라인을 재현한다. Python 화면과 Next.js에서 각각 로그아웃하고 동일 사용자의 새 로그인으로도 기존 탭이 다시 열리지 않는지 확인한다.
+* 모든 계정과 답안은 합성 데이터다. Chrome의 오프라인 설정을 사용했다. 실제 학교 프록시, 여러 물리 좌석에서의 사용자 교대, 실 Google 계정과 운영 인증서는 포함하지 않는다. 새 시험에서 실행 시간과 파일 지문은 바뀔 수 있다.

@@ -1,0 +1,24 @@
+{
+  "trial": true,
+  "production_approved": false,
+  "version": "R10.49.46",
+  "files": {
+    "Autograde-Python-Update-R10.49.46.zip": {
+      "bytes": 20743122,
+      "sha256": "fff68ba17f12cb91e7cd06648c288f364db5ed63d628f57bd33bbaa9311f2157"
+    },
+    "Autograde-Python-Showcase-R10.49.46.pdf": {
+      "bytes": 357103,
+      "sha256": "3620f3426903a0b74deccf1aac720a0f0db62f1765279c059de2c88933bbec9b"
+    },
+    "Autograde-Python-Showcase-R10.49.46.html": {
+      "bytes": 9355293,
+      "sha256": "c9461332c09063d7aa334daf5784754fa25e28aaa962cd96a55b37f86e835d1f"
+    }
+  },
+  "checksums": {
+    "classroom.py": "1d0626c9f61b331a5fa23eee483c06a5e269d865aa2c5c69d16cbc90e2471c1c",
+    "maintain.py": "8e4463d6bd450407fad97b1bf71da985af419ac8a7cf338542d6ef6ccc6ced31",
+    "START.html": "ee522b94df18ce3d539748638f539945c29844859a71ac25747db61d67249650"
+  }
+}

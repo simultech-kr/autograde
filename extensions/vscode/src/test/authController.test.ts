@@ -172,6 +172,78 @@ test("guest sign-out invalidates a pending first claim before its late token res
   assert.deepEqual(authenticationChanges, [false]);
 });
 
+function loginFixture() {
+  const origin = "https://grade.example.edu";
+  const transport = { getBaseUrl: () => origin } as ApiTransport;
+  const tokens = new TokenManager(transport);
+  const first = { access_token: "first-access", refresh_token: "first-refresh", expires_in: 300 };
+  const second = { access_token: "second-access", refresh_token: "second-refresh", expires_in: 300 };
+  const changes: boolean[] = [];
+  const client = {
+    transport, tokens,
+    createDeviceAuthorization: async () => ({
+      device_code: "device-code", user_code: "USER-CODE",
+      verification_uri: origin + "/activate", expires_in: 300,
+    }),
+    revokeCurrentSession: () => tokens.clear(),
+  } as unknown as AutogradeClient;
+  informationResponses = ["grade.example.edu에서 로그인"];
+  warningResponses = [];
+  warningCalls = [];
+  openedUrls = [];
+  return { origin, client, tokens, first, second, changes };
+}
+
+test("device authorization finishing after guest logout cannot sign the previous student back in", async () => {
+  const { client, tokens, first, changes } = loginFixture();
+  const controller = new AuthenticationController(client, "0.6", value => { changes.push(value); }, async () => {
+    await controller.signOut();
+    return first;
+  });
+  await assert.rejects(controller.signIn(), (error: unknown) => error instanceof ApiError && error.code === "login_required");
+  assert.equal(await tokens.hasSession(), false);
+  assert.deepEqual(changes, [false]);
+});
+
+test("device login does not reopen a previous student's browser prompt after an identity change", async () => {
+  const { client, tokens, origin, second, first, changes } = loginFixture();
+  const authorize = client.createDeviceAuthorization;
+  client.createDeviceAuthorization = async (...args) => {
+    await tokens.storeSession(second, origin);
+    return authorize(...args);
+  };
+  const controller = new AuthenticationController(client, "0.6", value => { changes.push(value); }, async () => first);
+  await assert.rejects(controller.signIn(), (error: unknown) => error instanceof ApiError && error.code === "login_required");
+  assert.deepEqual(openedUrls, []);
+  assert.equal(await tokens.getAccessToken(), second.access_token);
+  assert.deepEqual(changes, []);
+});
+
+test("a stale revoke error cannot offer to clear the next student's session", async () => {
+  const { client, tokens, origin, first, second, changes } = loginFixture();
+  await tokens.storeSession(first, origin);
+  warningResponses = ["이 기기에서만 로그아웃"];
+  client.revokeCurrentSession = async () => {
+    await tokens.storeSession(second, origin);
+    throw new Error("offline");
+  };
+  const controller = new AuthenticationController(client, "0.6", value => { changes.push(value); });
+  assert.equal(await controller.signOut(), false);
+  assert.deepEqual(warningCalls, []);
+  assert.equal(await tokens.getAccessToken(), second.access_token);
+  assert.deepEqual(changes, []);
+});
+
+test("a confirmed account replacement still accepts the new student's device login", async () => {
+  const { client, tokens, origin, first, second, changes } = loginFixture();
+  await tokens.storeSession(first, origin);
+  warningResponses = ["기존 세션 종료 후 다시 로그인"];
+  const controller = new AuthenticationController(client, "0.6", value => { changes.push(value); }, async () => second);
+  await controller.signIn();
+  assert.deepEqual(changes, [false, true]);
+  assert.equal(await tokens.getAccessToken(), second.access_token);
+});
+
 test("repeated sign-in revokes the current session before creating a new authorization", async () => {
   warningResponses = ["기존 세션 종료 후 다시 로그인"];
   informationResponses = [undefined];
@@ -246,16 +318,18 @@ test("sign-in cannot install returned tokens if the origin flips at the store bo
   openedUrls = [];
   const originalOrigin = "https://grade.example.edu";
   const changedOrigin = "https://other-grade.example.edu";
-  let originReads = 0;
+  let origin = originalOrigin;
   const transport = {
-    getBaseUrl: () => {
-      originReads += 1;
-      return originReads <= 3 ? originalOrigin : changedOrigin;
-    },
+    getBaseUrl: () => origin,
     request: async () => { throw new Error("unexpected request"); },
     requestBytes: async () => { throw new Error("unexpected request"); },
   } as unknown as ApiTransport;
   const tokens = new TokenManager(transport);
+  const store = tokens.storeSession.bind(tokens);
+  tokens.storeSession = (response, expectedOrigin) => {
+    origin = changedOrigin;
+    return store(response, expectedOrigin);
+  };
   const returnedTokens: TokenResponse = {
     access_token: "access-from-original-origin",
     refresh_token: "refresh-from-original-origin",
@@ -284,7 +358,7 @@ test("sign-in cannot install returned tokens if the origin flips at the store bo
     (error: unknown) => error instanceof ApiError && error.code === "login_required",
   );
 
-  assert.equal(originReads, 4);
+  assert.equal(origin, changedOrigin);
   assert.equal(await tokens.hasSession(), false);
   assert.deepEqual(authenticationChanges, []);
   assert.deepEqual(openedUrls, [`${originalOrigin}/activate`]);

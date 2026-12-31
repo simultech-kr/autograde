@@ -2,14 +2,19 @@ import {submissionState, timeText, type Assignment, type CourseData, type Receip
 
 export type ScoreRow = {title_context?:string; assignment_id: string; title: string; assignment_key: string; due_at?:string|null; receipt?: Receipt; missingIsUnknown: boolean; assignment?: Assignment};
 
-/** One shared course timer. Reopening a result never restarts the receipt's first minute. */
+/** Bound fast reads by server receipt time, including after a reload. */
+export const activeGradingSeconds = 120;
 export function scoreRefreshSeconds(now: number, row?: Receipt, receivedAt = row?.received_at) {
   if (!receivedAt) return 15;
   const age = now - Date.parse(receivedAt);
-  if (!(age >= 0 && age < 60_000)) return 15;
-  // A POST can precede its first matching row. Grading and publication also
-  // commit separately, so wait for the same public score the card can display.
-  if (!row || ["received", "accepted", "queued", "running", "graded"].includes(row.state)) return 3;
+  if (!(age >= 0 && age < activeGradingSeconds * 1000)) return 15;
+  // Do not extend the speculative window before the exact receipt appears.
+  if (!row) return age < 60_000 ? 3 : 15;
+  if (row.publication_wait) return 15;
+  // Only active grader slots need one-second reads. Keep queued seats
+  // on the existing three-second course timer across minute one.
+  if (row.state === "running") return 1;
+  if (["received", "accepted", "queued", "graded"].includes(row.state)) return 3;
   return row.state === "published" && !submissionState(row).scored ? 3 : 15;
 }
 
@@ -65,17 +70,28 @@ export function scoreChange(row: Receipt, history: Receipt[]) {
   return {version: prior.version, delta};
 }
 
-/** Bound to the already authenticated course projection; no student selector. */
+/** Only a later version of the same assignment can supersede the followed receipt. */
+export function newerSubmission(data: CourseData, attempt?: Receipt | null) {
+  if (!attempt || data.assignment_scope !== attempt.assignment_id) return;
+  return data.overview.latest.find(item => item.assignment_id === attempt.assignment_id &&
+    item.submission_id !== attempt.submission_id && item.version > attempt.version);
+}
+
+/** The server orders receipts by microsecond and insertion order. Date.parse loses both tie breakers. */
 export function scoreRows(overview: CourseData["overview"]): ScoreRow[] {
-  const latest = new Map(overview.latest.map(row => [row.assignment_id, row]));
-  const rows: ScoreRow[] = overview.assignments.map(assignment => ({
-    assignment, title_context: assignment.title_context, assignment_id: assignment.assignment_id, title: assignment.title, assignment_key: assignment.assignment_key, due_at:assignment.due_at,
-    receipt: latest.get(assignment.assignment_id), missingIsUnknown: !latest.has(assignment.assignment_id) && (assignment.has_submission ?? overview.latest_truncated),
-  }));
-  const seen = new Set(rows.map(row => row.assignment_id));
-  for (const receipt of overview.latest) if (!seen.has(receipt.assignment_id)) {
-    rows.push({assignment_id: receipt.assignment_id, title: receipt.title, assignment_key: receipt.assignment_key, receipt, missingIsUnknown: false});
-    seen.add(receipt.assignment_id);
+  const remaining = new Map(overview.assignments.map(task => [task.assignment_id, task]));
+  const rows: ScoreRow[] = overview.latest.map(receipt => {
+    const assignment = remaining.get(receipt.assignment_id);
+    remaining.delete(receipt.assignment_id);
+    const {title, title_context, assignment_id, assignment_key} = assignment ?? receipt;
+    return {assignment, title, title_context, assignment_id, assignment_key, due_at:assignment?.due_at,
+      receipt, missingIsUnknown:false};
+  });
+  // Keep the server's deadline order for assignments outside the receipt window.
+  for (const assignment of remaining.values()) {
+    const {title, title_context, assignment_id, assignment_key, due_at} = assignment;
+    rows.push({assignment, title, title_context, assignment_id, assignment_key, due_at,
+      missingIsUnknown:assignment.has_submission ?? overview.latest_truncated});
   }
   return rows;
 }
@@ -119,7 +135,7 @@ export function scoreRowState(row: ScoreRow, now = Date.now(), stale = false) {
   }
 }
 
-export function visibleCourseAssignments(overview: CourseData["overview"], filter: string, now: number, submittingId: string | null = null, stale = false, unresolved: readonly string[] = []) {
+export function visibleCourseAssignments(overview: CourseData["overview"], filter: string, now: number, submittingId: string | null = null, stale = false, pinned: readonly string[] = []) {
   const latest = new Map(overview.latest.map(receipt => [receipt.assignment_id, receipt]));
   return overview.assignments.map(assignment => {
     const receipt = latest.get(assignment.assignment_id);
@@ -127,9 +143,9 @@ export function visibleCourseAssignments(overview: CourseData["overview"], filte
     const state = scoreRowState({...assignment, assignment, receipt, missingIsUnknown}, now, stale);
     return {assignment, receipt, state, missingIsUnknown};
   }).filter(({assignment, receipt, state, missingIsUnknown}) => {
-    // Unmounting this row aborts the pending POST. Let the server decide if
-    // it arrived in time, even when the "open" filter changes on a clock tick.
-    if (assignment.assignment_id === submittingId || unresolved.includes(assignment.assignment_id)) return true;
+    // A deadline tick or grade change must not abort a pending submission
+    // or destroy an open report. Only pin rows in the current projection.
+    if (assignment.assignment_id === submittingId || pinned.includes(assignment.assignment_id)) return true;
     switch (filter) {
       case "open": return !receipt && !missingIsUnknown && assignmentOpen(assignment, now);
       case "pending": return state.stage >= 0 && state.stage <= 2;
@@ -139,4 +155,20 @@ export function visibleCourseAssignments(overview: CourseData["overview"], filte
       default: return true;
     }
   });
+}
+// A reservation is a hint for the next read. Only a new course response can
+// enable the assignment. Allow for second-precision server timestamps.
+export function reservationDelay(opensAt: string, serverTime: string): number {
+  return Math.min(15_000, Math.max(1_000, Date.parse(opensAt) - Date.parse(serverTime) + 200));
+}
+
+export function remainingOpeningTime(seconds: number): string {
+  if (seconds <= 0) return "시작 확인 중";
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor(seconds / 3600) % 24;
+  const minutes = Math.floor(seconds / 60) % 60;
+  if (days) return hours ? `${days}일 ${hours}시간 남음` : `${days}일 남음`;
+  if (hours) return minutes ? `${hours}시간 ${minutes}분 남음` : `${hours}시간 남음`;
+  const rest = seconds % 60;
+  return (minutes ? `${minutes}분 ` : "") + `${rest}초 남음`;
 }

@@ -1,5 +1,7 @@
 # 교내 LAN에서 학생 IDE 창 보기
 
+[수업별 IDE 창 공유 설정](classroom-polling.md) · [Mac 0.5.41과 두 서버의 검증 결과](../testing/classroom-polling.md)
+
 교수자는 **실습 교실 → 학생 카드 → IDE 요청 → 실습 화면 → IDE 창 공유 요청**에서 한 학생에게 요청합니다. 학생은 요청한 교수자와 수업을 확인하고 **이 창 미리보기 → 이 교수자에게 공유 시작**을 누릅니다. 현재 Autograde IDE 창 하나가 공유됩니다. 교수자는 첫 영상 프레임이 도착하면 창 내용을 볼 수 있습니다. 학생은 자신의 IDE에서 중지하고, 교수자는 보기 창에서 종료할 수 있습니다. 다른 학생이나 수업으로 전환할 때는 새 승인이 필요합니다.
 
 Mac은 0.5.23부터, Windows x64 네이티브와 기관 실행기로 연 WSL2/WSLg 학생 IDE는 0.5.24부터 이 흐름을 제공합니다. Windows 네이티브 좌석에서는 MSVC 설치 여부와 무관하게 창을 공유합니다. WSLg 좌석은 Windows의 WSL 바로가기와 배포판 안의 Linux 편집기 패키지를 같은 버전으로 맞춥니다. 일반 VS Code Remote-WSL 창과 Visual Studio용 VSIX는 별도 클라이언트입니다. [Windows 시험 절차](../testing/windows-classroom-acceptance.md)

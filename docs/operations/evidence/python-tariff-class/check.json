@@ -1,0 +1,359 @@
+{
+  "date": "2026-12-26",
+  "candidate": "R10.49.35",
+  "production_approved": false,
+  "new_install_only": true,
+  "environment": {
+    "macOS": "27.2.1 arm64",
+    "python": "3.12.7",
+    "node": "26.13.0",
+    "nginx": "1.31.10",
+    "docker": "28.5.2",
+    "stack": "Extracted standard archive, production Next.js build, Nginx HTTPS, ASGI, SQLite, Docker"
+  },
+  "method": "One fresh synthetic section per run on loopback. One Chrome and 39 scripted enrollments. Forty independent HTTPS clients sign in, download, submit in two synchronized waves and restore. Four workers. Each fifth client replays its own request once per wave. Unique source per receipt. CSV and ZIP files verified for both policies.",
+  "latency": "Seconds, nearest rank p95 per wave. Receipt and visibility start before sending each answer. Publication is measured from server receipt. Visibility includes polling.",
+  "classroom": {
+    "cleanup": true,
+    "exports": [
+      "latest",
+      "best"
+    ],
+    "first": {
+      "publication_seconds": {
+        "max": 21.554,
+        "p95": 21.442
+      },
+      "receipt_seconds": {
+        "max": 0.559,
+        "p95": 0.479
+      },
+      "visibility_seconds": {
+        "max": 24.596,
+        "p95": 24.514
+      }
+    },
+    "improved": 20,
+    "login": {
+      "max": 4.461,
+      "p95": 4.211
+    },
+    "practice": {
+      "max": 0.851,
+      "p95": 0.851
+    },
+    "recovery": {
+      "other_student_denied": 1,
+      "restore_seconds": {
+        "max": 0.316,
+        "p95": 0.309
+      },
+      "stale_denied": 1,
+      "verified_latest": 40
+    },
+    "regressed": 20,
+    "replays": 16,
+    "resubmit": {
+      "publication_seconds": {
+        "max": 21.697,
+        "p95": 21.469
+      },
+      "receipt_seconds": {
+        "max": 0.376,
+        "p95": 0.344
+      },
+      "visibility_seconds": {
+        "max": 24.85,
+        "p95": 24.401
+      }
+    },
+    "retries": {
+      "first": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "login": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "logout": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "practice": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "recovery": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "resubmit": {
+        "web_429": 0,
+        "web_busy": 0
+      }
+    },
+    "scratch_before_teardown": {
+      "bretry_": {
+        "files": 0,
+        "folders": 0,
+        "logical_bytes": 0
+      },
+      "bsub_": {
+        "files": 480,
+        "folders": 80,
+        "logical_bytes": 304920
+      },
+      "validation_": {
+        "files": 12,
+        "folders": 2,
+        "logical_bytes": 7595
+      }
+    },
+    "students": 40,
+    "submitted": 80,
+    "synthetic": true,
+    "teacher_retries": 0,
+    "workers": 4
+  },
+  "baseline": {
+    "candidate": "R10.49.34",
+    "sha256": "02b8cb9ee6f32a3cd2b2f6141ba3c2f08e9ddcedf97fb3d7ec3738ef852b702c",
+    "classroom": {
+      "cleanup": true,
+      "exports": [
+        "latest",
+        "best"
+      ],
+      "first": {
+        "publication_seconds": {
+          "max": 20.837,
+          "p95": 20.735
+        },
+        "receipt_seconds": {
+          "max": 0.972,
+          "p95": 0.856
+        },
+        "visibility_seconds": {
+          "max": 22.178,
+          "p95": 21.994
+        }
+      },
+      "improved": 20,
+      "login": {
+        "max": 4.463,
+        "p95": 4.213
+      },
+      "practice": {
+        "max": 0.871,
+        "p95": 0.87
+      },
+      "recovery": {
+        "other_student_denied": 1,
+        "restore_seconds": {
+          "max": 0.3,
+          "p95": 0.291
+        },
+        "stale_denied": 1,
+        "verified_latest": 40
+      },
+      "regressed": 20,
+      "replays": 16,
+      "resubmit": {
+        "publication_seconds": {
+          "max": 21.503,
+          "p95": 21.134
+        },
+        "receipt_seconds": {
+          "max": 0.645,
+          "p95": 0.531
+        },
+        "visibility_seconds": {
+          "max": 24.685,
+          "p95": 24.579
+        }
+      },
+      "retries": {
+        "first": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "login": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "logout": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "practice": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "recovery": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "resubmit": {
+          "web_429": 0,
+          "web_busy": 0
+        }
+      },
+      "students": 40,
+      "submitted": 80,
+      "synthetic": true,
+      "teacher_retries": 0,
+      "workers": 4
+    }
+  },
+  "fault_test": {
+    "separate_chrome_session": true,
+    "synthetic_students": 20,
+    "submitting": 1,
+    "source_posts": 2,
+    "first": "Intercept a real 202 after acceptance and return a truncated 503. First manual lookup gets HTML 429. Both Retry-After delays observed. Second lookup recovers the same ID without source.",
+    "second": "Interrupt two GET responses with a truncated 503 and HTML 408. Verify 100 for this attempt, 60 previous best.",
+    "grade_write": "Separate SQLite tests cover contention, unacknowledged commit, rollback and manual publication. No forced database contention during the full classroom run."
+  },
+  "transfer": {
+    "mac": "1.4.0",
+    "instructor_zip_sha256": "0338c85a07f8ed5553ed40a21c0ca30267b53a9a531ad9dbea92618cf9854bf6",
+    "enrolled": 20,
+    "submitted_students": 1,
+    "attempts": [
+      60,
+      100
+    ],
+    "not_submitted": 19,
+    "standard_import_verified": true
+  },
+  "packaging": {
+    "candidate": "R10.49.35",
+    "editions": {
+      "google": {
+        "backend_files": 265,
+        "sha256": "bd0b44da68e82333d9cce7ae0f4e30cfdfa4688dcf149941773008c87b99048e",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "66bc4da811fb5da96281934a23a06ded445968af9c7252e9a94f1fbf3bfb0ff9"
+      },
+      "standard": {
+        "backend_files": 265,
+        "sha256": "12f2be9ab3bf1c73bab688c0d2dd525b95132989f02284f48f11989b2d41578d",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "66bc4da811fb5da96281934a23a06ded445968af9c7252e9a94f1fbf3bfb0ff9"
+      }
+    },
+    "input_comparison_only": true
+  },
+  "mac_preview": {
+    "name": "Autograde-Python-Mac-Preview.zip",
+    "sha256": "c1b815b80c1486a2acb19d25ef064871b0a913cb43d184a4d6dfcfa950bc8846",
+    "size_bytes": 165634237,
+    "application_files": 7820,
+    "prepared_files_bytes": 414845408,
+    "changed_after_trial": false,
+    "signature": "ad-hoc",
+    "notarized": false,
+    "production_approved": false,
+    "classroom_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "CLEAN",
+      "PASSED"
+    ],
+    "architecture": "arm64",
+    "minimum_macos": "15.0"
+  },
+  "lifecycle": {
+    "cancelled_at_author": true,
+    "command_pipe_eof_cleanup": true,
+    "duplicate_refused": true,
+    "early_eof_rejected": true,
+    "elapsed_seconds": 48.85,
+    "finish_cleanup": true,
+    "isolated_from_injected_environment": true,
+    "resource_change_rejected": true,
+    "sha256": "c1b815b80c1486a2acb19d25ef064871b0a913cb43d184a4d6dfcfa950bc8846",
+    "tested_synthetic": true,
+    "two_chrome_desks_ready": true
+  },
+  "verification": {
+    "python_selected": 982,
+    "web": 497,
+    "typescript": true,
+    "offline_install": [
+      "standard",
+      "google"
+    ]
+  },
+  "limitations": [
+    "Single Mac simulation, no physical classroom throughput guarantee.",
+    "No live Google credentials, no live network or production database.",
+    "Scratch counts are logical sizes in a disposable test. Original bundles and filesystem overhead excluded.",
+    "No Developer ID or notarization. Separate physical-machine test and redistribution sign-off pending."
+  ],
+  "presentation": {
+    "sha256": "b800533d6e8fad8358b49a8426f3e66f5ada8893bc6d0cdae601cd945f208b7f",
+    "captures": "R10.49.34",
+    "load": "R10.49.35",
+    "widths": [
+      320,
+      375,
+      768,
+      1366
+    ],
+    "offline": true,
+    "external_requests": 0,
+    "sections": 6
+  },
+  "mac_offline": {
+    "custom": {
+      "40": 500,
+      "41": 1000
+    },
+    "errors": [],
+    "external_requests": 0,
+    "fee_31": [
+      0,
+      500
+    ],
+    "guide_images": 10,
+    "guide_sha256": "4e9b8402dd0cdad41499c97072e7d085d88f02de07c12bbc26cd2b094b41afa9",
+    "guide_widths": [
+      1280,
+      320
+    ],
+    "offline_chrome": "159.0.8154.113",
+    "practice_matches_student_html": true,
+    "public_passes": [
+      2,
+      3
+    ],
+    "reset_checked": true,
+    "student_sha256": "6eaa5c454defae8c582da82529eb9f43625192f09165076be58cc386228147a3"
+  }
+}

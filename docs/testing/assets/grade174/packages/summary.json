@@ -1,0 +1,24 @@
+{
+  "candidate_bytes": 24135567,
+  "candidate_sha256": "44c35de88b39c2c002966fc0816baa83c3b87e4433a32137aef5149ee8e98749",
+  "editions": {
+    "google": {
+      "python_modules": 278,
+      "source_files": 480,
+      "wheel_sha256": "53def865f1e61ce0cbff8436d64e8bc2e805e916dd1047fab5cc3f54e60b7cc5",
+      "zip_sha256": "61d58da19ac44c9137eed6c032c73853829665c508a7359b6ebd4f094735d29d"
+    },
+    "standard": {
+      "python_modules": 278,
+      "source_files": 480,
+      "wheel_sha256": "53def865f1e61ce0cbff8436d64e8bc2e805e916dd1047fab5cc3f54e60b7cc5",
+      "zip_sha256": "de22cc994148bc36028e8bacd30c25c3a36d7917b38ee92c68d4c3a6abf2627f"
+    }
+  },
+  "inputs_sha256": "ab406a64aaa4a4596c0261b5e27951746a302d786213aa215d44544c64884bf5",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "source_commit": "c8c3f245d854dd262029d099c54c2e8368e77a5e",
+  "trial_sha256": "e0df926ededcf2102acde16c7db83e90b23ddc41dd55e8a9987cab76d8e58f0d"
+}

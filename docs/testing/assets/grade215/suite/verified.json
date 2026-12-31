@@ -1,0 +1,21 @@
+{
+  "modules": [
+    "school_installed",
+    "school_installed_command",
+    "installed_pack_wheels",
+    "inspection_cli",
+    "deadlines_inspect",
+    "deadlines_opening",
+    "deadlines_school",
+    "deadlines_components",
+    "school_evidence",
+    "deadlines_offline",
+    "offline_disclosure",
+    "school_receiver_archive",
+    "school_intake_package"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "skipped": 0,
+  "tests": 248
+}

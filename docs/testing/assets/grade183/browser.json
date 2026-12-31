@@ -1,0 +1,39 @@
+{
+  "checked_existing_reports": true,
+  "chrome": "159.0.8154.113",
+  "delivery_signature_checked": false,
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "external_requests": 0,
+  "includes_server": false,
+  "installations": 0,
+  "installed": false,
+  "layouts": 400,
+  "passed": true,
+  "printed_expiry": true,
+  "production_approved": false,
+  "release": "e0d6c0c18db4",
+  "sums_sha256": "6090cb824ac1dcb2da50eda082bff053194816e9db0179193d312f2354c676a2",
+  "temporary_removed": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "tool_files": 9,
+  "verified": true,
+  "widths": [
+    320,
+    375,
+    390,
+    560,
+    561,
+    768,
+    920,
+    921,
+    1024,
+    1366
+  ],
+  "zip_sha256": "37706ecaa34000f5d6617ff5b49d42137d03c5dd7ca821b82366de54a445abf1"
+}

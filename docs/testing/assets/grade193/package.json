@@ -1,0 +1,15 @@
+{
+  "entries": {
+    "Portal-Check.pyz": "e64bf027738153d67a7b249f14e49c469f4434727a17b1064cf49899cd21fbd1",
+    "SHA256SUMS": "4d49a88ef825609924390d686d92d8ad3bac56b476ca719d349369b10845f4fd",
+    "START.html": "204f53f3831e69bb782bd8c84bdcaf7d2b8491db939a3c3525b804ce7de669ca"
+  },
+  "production_approved": false,
+  "releases": [
+    "3405e7cc80d5",
+    "e0d6c0c18db4"
+  ],
+  "verified": true,
+  "zip_bytes": 82921,
+  "zip_sha256": "93fa8f7640b26435348a7da9f46c2cb4591d209fbfb6e94e8dd59bfaae96046f"
+}

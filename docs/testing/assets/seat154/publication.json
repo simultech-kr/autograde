@@ -1,0 +1,17 @@
+{
+  "modules": [
+    "first_class_release",
+    "first_class_recovery",
+    "ubuntu_release",
+    "publication_handout",
+    "operations_identity",
+    "install_assist_bundle",
+    "seat_guided_delivery",
+    "guided_delivery",
+    "board_guided_delivery"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 267
+}

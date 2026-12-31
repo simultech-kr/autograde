@@ -155,6 +155,7 @@ namespace Autograde.WslLauncher
             try
             {
                 var config = LauncherConfig.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "launcher.json"), Encoding.UTF8));
+                config.ValidateInstallation();
                 bool created;
                 using (var lease = new Mutex(true, config.MutexName(), out created))
                 {

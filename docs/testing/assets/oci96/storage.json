@@ -1,0 +1,105 @@
+{
+  "failed_diagnostics_retained_bytes": 277562,
+  "logical_bytes_removed": 754158724,
+  "passed_modules_in_mixed_run": {
+    "combined_run_passed": false,
+    "fileset_count": 818,
+    "passed_module_scratch_removed": true,
+    "passed_modules": {
+      "tests.unit.test_deployment_backup": 18,
+      "tests.unit.test_deployment_runner": 199,
+      "tests.unit.test_deployment_web_environment": 7,
+      "tests.unit.test_lookup_replacement": 10,
+      "tests.unit.test_menu_release": 366,
+      "tests.unit.test_python_institution_kit": 374,
+      "tests.unit.test_receipt_replacement": 21,
+      "tests.unit.test_server_setup_integrity": 13
+    },
+    "production_approved": false,
+    "source_junit_sha256": "7b0588a67029cf9e06f4cced7cf25210efd2076db5398bdaf790e4088989b5fd",
+    "temporary_file_bytes": 188237126,
+    "untouched_module": "tests.unit.test_deployment_config"
+  },
+  "physical_reclaim_measured": false,
+  "production_approved": false,
+  "successful_scratch": {
+    "clean1": {
+      "summary_sha256": "6708694e75800f0ff64ea69a4ae2bc99c12566b78354afe18efa0ece9f8dc381",
+      "temporary_file_bytes": 11579
+    },
+    "combined": {
+      "summary_sha256": "84ed24bbb1832db313529551544a21bbcb933118df2d128ab32afedf25b081cd",
+      "temporary_file_bytes": 1428333
+    },
+    "compare1": {
+      "summary_sha256": "9d00aa6fa4ab10cfd492ceb813460bf804a49ad0f4ffb39f8d6e168b6a7d3a87",
+      "temporary_file_bytes": 38598859
+    },
+    "demo1": {
+      "summary_sha256": "cfe592995957f70f1c0b807b873d13c48966484bda696f3e2c27c2d3e512d867",
+      "temporary_file_bytes": 15520235
+    },
+    "deployment2": {
+      "summary_sha256": "282edc0f3ba70d333dfc6c1ddd3dfdf1e9b7283b0ece8b8c57fbdafdb3828ebf",
+      "temporary_file_bytes": 115431257
+    },
+    "finalc": {
+      "summary_sha256": "7c0160f31b07648a43061b4b6f384466a954a9b82aefd789effd6a9c3a7389fe",
+      "temporary_file_bytes": 461859
+    },
+    "finalcpp": {
+      "summary_sha256": "04028077d0b69195561dd35d5b7e80cd883497d92be8a465dd52e0b1231c90f7",
+      "temporary_file_bytes": 464958
+    },
+    "finalpython": {
+      "summary_sha256": "66bd8aed16d20e0fa2c884063c8900e38b913b099cbb11e05228ad31ab9ef980",
+      "temporary_file_bytes": 459041
+    },
+    "media2": {
+      "summary_sha256": "e28f56cfab4f5b5c4fbdad523a210886654beda87161bc4ef943b84480015a70",
+      "temporary_file_bytes": 4749230
+    },
+    "nativec1": {
+      "summary_sha256": "cb0aa8ecd2d6854946f589e07c202e10f334e74c4c0474ffb6bf6e9330a06840",
+      "temporary_file_bytes": 463123
+    },
+    "nativecpp1": {
+      "summary_sha256": "1ef416d34b2df7a0889c1a8ccc00888803321335116763b884ad616b9c4a7bd7",
+      "temporary_file_bytes": 464240
+    },
+    "python3": {
+      "summary_sha256": "d39c45d59bb716932c1f1a9b419f73624ab676d5ef94e63aee6b1fc84379e55e",
+      "temporary_file_bytes": 459124
+    },
+    "rubric1": {
+      "summary_sha256": "9ee6250a09814f735f1b0bdfc299458be58022ef8fd29faf7140dbd277fc273b",
+      "temporary_file_bytes": 127638531
+    },
+    "rubric2": {
+      "summary_sha256": "9ee6250a09814f735f1b0bdfc299458be58022ef8fd29faf7140dbd277fc273b",
+      "temporary_file_bytes": 127638531
+    },
+    "rubric3": {
+      "summary_sha256": "c5c37bbdbe196ef4dbff745c72c057d9affc26a8e6a97fe8334f28ea7e0575c9",
+      "temporary_file_bytes": 127528303
+    },
+    "trial1": {
+      "summary_sha256": "b1b6d65f896da4af30da84e571a2036bba065acf8519f2ca36ef7c4ddfccccea",
+      "temporary_file_bytes": 419788
+    },
+    "trial2": {
+      "summary_sha256": "a75b7c52db3e1f1de26efad06cc2e21861acc85c68e0d236055cf660e6323a88",
+      "temporary_file_bytes": 458036
+    },
+    "wizard1": {
+      "summary_sha256": "8151686b042420d223cbdc43b756a913802a2dca3b757ec4f2c3fef5e6ca0381",
+      "temporary_file_bytes": 44217
+    },
+    "wizard2": {
+      "summary_sha256": "89489e9f807ba2aec6cd4a34830d7561a964b63fe5e61647f10e4a66f44de665",
+      "temporary_file_bytes": 44373
+    }
+  },
+  "superseded_capture_bytes": 3637981,
+  "superseded_captures": 24
+}

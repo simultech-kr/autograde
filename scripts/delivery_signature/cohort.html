@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@SCRIPT@@'; style-src 'sha256-@@STYLE@@'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 · 배포 파일 확인 | Autograde</title>
+<style>@@CSS@@
+:root{--blue:#006359;--soft:#e7f5f1;--bg:#f4f7f7;--ink:#112f39}
+@media(prefers-color-scheme:dark){:root{--blue:#98ebd3;--soft:#183e3a;--bg:#102027;--ink:#effaf9;--paper:#172e39}}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--soft);border-radius:10px;margin-top:16px}
+.tabs button{flex:1;font-weight:600;color:var(--muted);background:transparent;border-color:transparent}
+.tabs [aria-pressed=true]{background:var(--paper);color:var(--blue);border-color:var(--line)}
+.columns{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+#needed li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 9px;margin:0}
+#needed li small{grid-column:1/-1;color:var(--muted);font-size:13px}
+code{display:block;font-size:13px;overflow-wrap:anywhere;color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline-offset:2px}
+#reset,#save{margin-top:14px;font-weight:600;cursor:pointer}
+#save{color:var(--blue)}
+#hint{margin-top:10px;min-height:40px}
+#trust{padding-left:13px;border-left:3px solid var(--line)}
+#result{scroll-margin-top:22px}
+#result[data-state=partial]{background:var(--warnbg);color:var(--alert)}
+#result:focus{outline:none}#result:focus-visible{outline:2px solid}
+#receipt{margin-top:12px}summary{font-weight:600}
+@media(min-width:761px) and (max-height:940px){
+header>div{min-height:54px}main{padding-top:14px}.eyebrow{display:none}h1{font-size:27px;margin-bottom:5px}
+section,aside{padding:17px 21px}.columns{margin-top:14px}
+label,.tabs,.primary{margin-top:10px}#hint{min-height:0;margin:6px 0}
+input,select,button{min-height:42px;padding:6px 11px}
+#trust input::file-selector-button,input::file-selector-button{min-height:32px;padding:5px 10px}
+}
+@media(max-width:760px){.columns{grid-template-columns:1fr}.tabs button{font-size:15px;padding:6px}.intro{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div><b><span class="mark" aria-hidden="true">&gt;_</span>Autograde</b><span class="tag">@@EDITION@@</span></div></header>
+<main>
+<p class="eyebrow">Python 수업 · 오프라인 점검</p>
+<h1>받은 ZIP을 열기 전에 확인하세요</h1>
+<p class="intro">@@SOURCE@@ 이 화면은 PC에서만 작동하며 파일을 전송하지 않습니다.</p>
+<noscript>검사하려면 JavaScript 사용이 가능한 브라우저 또는 전산 담당자용 검증 도구가 필요합니다.</noscript>
+<div class="columns">
+<section aria-labelledby="inputTitle">
+<h2 id="inputTitle">받은 자료</h2>
+<div class="tabs" role="group" aria-label="수령 대상">
+<button type="button" id="instructor" aria-pressed="true">교수자</button>
+<button type="button" id="@@OTHER@@" aria-pressed="false">@@AUDIENCE@@</button>
+</div>
+<p class="hint" id="hint"></p>
+<label for="files" id="pick">교수자용 ZIP 한 개</label>
+<input type="file" id="files" accept=".zip" aria-describedby="hint">
+<label for="mode">확인할 범위</label>
+<select id="mode">
+<option value="signature">파일과 발행자 서명 확인</option>
+<option value="contents">파일 내용만 대조 · 서명 없는 시연용</option>
+</select>
+<div id="trust">
+<label for="proof">배포 목록 서명 파일</label>
+<input id="proof" type="file" accept=".sig" aria-describedby="signatureHint">
+<p class="hint" id="signatureHint">배포자가 제공한 delivery.json.sig를 선택하세요.</p>
+<label for="fp">별도 경로로 확인한 발행자 공개키 지문</label>
+<input id="fp" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="SHA256:…" autocapitalize="off" aria-describedby="trustHint">
+<p class="hint" id="trustHint">학교 담당자에게 따로 확인하세요. 비밀번호와 개인키는 입력하지 마세요.</p>
+</div>
+<p class="hint" id="localOnly" hidden>선택한 파일을 이 도구의 검수 목록과 대조합니다. 배포자의 신원은 확인할 수 없습니다.</p>
+<button type="button" class="primary" id="run">서명과 파일 확인</button>
+</section>
+<aside aria-labelledby="outputTitle">
+<h2 id="outputTitle">확인할 파일</h2>
+<ol id="needed"></ol>
+<div id="result" tabindex="-1" role="status" data-state="idle" aria-live="polite" aria-atomic="true">
+<h3 id="headline">파일을 선택하세요</h3>
+<p id="explain">선택한 자료에 맞는 안내를 여기에 표시합니다.</p>
+</div>
+@@COPY@@<div id="receipt" hidden>
+<button type="button" id="save">수령 기록 저장</button>
+<p class="hint">검사 결과와 파일·서명 지문을 JSON으로 저장합니다. 수령 기록 자체에는 서명이 없습니다.</p>
+</div>
+<button type="button" id="reset">입력 지우기</button>
+<details><summary>결과에 따라 어떻게 해야 하나요?</summary>
+<p><b>서명과 파일 일치</b> · 담당자에게 해당 발행자의 지문이 유효한지, 배포와 설치가 승인됐는지 확인하세요.</p>
+<p><b>내용 일치 · 발행자 미확인</b> · 파일을 검수 목록과 대조했습니다. 배포자 확인이 필요하면 서명을 별도로 받으세요.</p>
+<p><b>파일 불일치</b> · 파일을 열지 마세요. 해당 버전의 원본을 다시 받고 전체 파일을 다시 선택하세요.</p>
+</details>
+</aside>
+</div>
+<footer>이 화면도 학교가 확인한 경로에서 받아 사용하세요. 프로그램 실행 및 설치, 운영 승인과 수업 정보 수집은 수행하지 않습니다.</footer>
+</main>
+<script>@@SSH@@
+@@LOGIC@@</script>
+</body>
+</html>

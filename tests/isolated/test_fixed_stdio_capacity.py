@@ -11,6 +11,7 @@ import http.client
 from importlib.resources import files
 import json
 from math import ceil
+from pathlib import Path
 import subprocess
 import threading
 import time
@@ -18,7 +19,7 @@ from uuid import uuid4
 
 import pytest
 
-from autograde.fixed_stdio_grader import PortalContainerGrader
+from autograde.fixed_stdio_grader import PortalContainerGrader, RECIPE
 from autograde.platform_auth import secret_digest
 from autograde.platform_bundle import BundleStore
 from autograde.platform_bundle_worker import BundleSubmissionProcessor, BundleSubmissionWorker
@@ -35,13 +36,21 @@ STUDENTS = 25
 WORKERS = 4
 COURSE = "qa"
 SECRET = b"isolated-capacity-synthetic-key!!"
+RECIPE_SHA256 = hashlib.sha256(RECIPE).hexdigest()
+SPLIT_RUN = RECIPE_SHA256 == "19fb0b668394001f4e390bc6f029b4a2f1cc7afd7261f1bc2367350fc8721e25"
+COMPILED_ATTACH = RECIPE_SHA256 in {
+    "d2a9597413af7b7bb03bda3f407fc1e5810e327cedca34cb1e515e63b51dbb80",
+    "960f466e1070ac9bd5445a9cb91c620c1e555d646572c22b13a44d06bcf2193b",
+}
+SHARED_INSPECT = COMPILED_ATTACH or RECIPE_SHA256 == "ad9e4f2fd11e1f2eeeb4d9a8727680c0a5fc5dd26daac2144d3e7de0f6da91d2"
 
 
 class MeasuredRuntime(SubprocessExecutor):
     """Aggregate command durations without keeping names, arguments or student data."""
 
     def __init__(self):
-        self.timings = {phase: [] for phase in ('inspect', 'create_admission', 'create', 'start', 'rm', 'grade')}
+        self.timings = {phase: [] for phase in ('inspect', 'create_admission', 'create', 'start', 'rm',
+                                                'run', 'ps', 'grade')}
         self.local = threading.local()
         self.lock = threading.Lock()
 
@@ -51,8 +60,11 @@ class MeasuredRuntime(SubprocessExecutor):
 
     def run(self, argv, **kwargs):
         phase = 'inspect' if argv[1] == 'image' else argv[1]
+        if phase == 'inspect':
+            assert argv[2] == 'inspect' and argv[-1] == self.local.image
+            self.local.inspections += 1
         before = time.monotonic()
-        if phase == 'create':
+        if phase in {'create', 'run'}:
             # Includes argument construction and admission to the lifecycle lock.
             self.record('create_admission', before - self.local.entered_case)
         try:
@@ -73,12 +85,22 @@ class MeasuredGrader(PortalContainerGrader):
         super().__init__(executor=MeasuredRuntime(), **kwargs)
         self.stats_lock = threading.Lock()
         self.active_jobs = self.peak_jobs = self.grade_calls = 0
+        self.job_counts = []
+
+    def _check_image(self, image):
+        assert image == self.executor.local.image
+        super()._check_image(image)
+        self.executor.local.logical_checks += 1
 
     def _execute_case(self, image, request, timeout):
+        self.executor.local.cases += 1
         self.executor.local.entered_case = time.monotonic()
         return super()._execute_case(image, request, timeout)
 
     def grade(self, **request):
+        job = self.executor.local
+        job.image = request["runner_image"]
+        job.logical_checks = job.inspections = job.cases = 0
         started = time.monotonic()
         with self.stats_lock:
             self.active_jobs += 1
@@ -90,21 +112,38 @@ class MeasuredGrader(PortalContainerGrader):
             self.executor.record('grade', time.monotonic() - started)
             with self.stats_lock:
                 self.active_jobs -= 1
+                self.job_counts.append((job.logical_checks, job.inspections, job.cases))
 
 
-def create_session(state, index, token):
+def verify_checks(jobs, inspections, *, shared, workshop):
+    """Each grade checks its image exactly once, including followers of an in-flight check."""
+    assert len(jobs) == STUDENTS
+    assert sum(physical for _, physical, _ in jobs) == inspections
+    assert ceil(STUDENTS / WORKERS) <= inspections <= STUDENTS
+    for logical, physical, cases in jobs:
+        if shared:
+            assert logical == 1 and physical in (0, 1)
+        else:
+            # Before .49 the grade called the inspector directly, once per job.
+            assert logical == 0 and physical == 1
+        if workshop:
+            assert cases == 5
+    return sum(logical if shared else physical for logical, physical, _ in jobs)
+
+
+def create_session(state, index, token, *, course=COURSE):
     now = datetime.now(timezone.utc)
     identity = state.upsert_local_student(student_key=f"QA-CAPACITY-{index:02d}",
         auth_subject=f"synthetic:capacity:{index}", at=now)
-    state.upsert_enrollment(student_id=identity.id, course_key=COURSE, at=now)
+    state.upsert_enrollment(student_id=identity.id, course_key=course, at=now)
     device = hashlib.sha256(f"capacity-device-{index}".encode()).hexdigest()
     user = hashlib.sha256(f"capacity-user-{index}".encode()).hexdigest()
     state.create_device_authorization(authorization_id=f"dev_capacity_{index}", device_code_hash=device,
-        user_code_hmac=user, course_key=COURSE, device_label=f"synthetic client {index}",
+        user_code_hmac=user, course_key=course, device_label=f"synthetic client {index}",
         expires_at=now + timedelta(minutes=5), at=now)
     state.approve_device_authorization(user_code_hmac=user, auth_subject=identity.auth_subject,
-        course_key=COURSE, at=now)
-    state.consume_device_authorization(device_code_hash=device, course_key=COURSE,
+        course_key=course, at=now)
+    state.consume_device_authorization(device_code_hash=device, course_key=course,
         session_id=f"ses_capacity_{index}", token_family_id=f"fam_capacity_{index}",
         access_token_hash=secret_digest(SECRET, "access", token),
         access_token_expires_at=now + timedelta(hours=1),
@@ -139,6 +178,7 @@ def request(server, method, path, token, body=None, headers=None):
 
 @pytest.mark.parametrize("language,workshop", [
     pytest.param("c", False, id="c"), pytest.param("python", False, id="python"),
+    pytest.param("cpp", False, id="cpp"),
     pytest.param("python", True, id="python-workshop"),
 ])
 def test_twenty_five_concurrent_receipts_four_actual_oci_workers(authoring, tmp_path, record_property, language, workshop):
@@ -171,6 +211,10 @@ def test_twenty_five_concurrent_receipts_four_actual_oci_workers(authoring, tmp_
                 'import sys\nassert sys.version_info[:2] == (3, 12) and sys.flags.isolated\n'
                 'print("Hello, World!")\n'
                 f"# synthetic independent student {index}\n")
+        elif language == "cpp":
+            (source / "main.cpp").write_text(
+                '#include <iostream>\nint main(){std::cout << "Hello, World!\\n";}\n'
+                f"/* synthetic independent student {index} */\n")
         else:
             (source / "main.c").write_text(
                 '#include <stdio.h>\nint main(void){puts("Hello, World!");return 0;}\n'
@@ -268,14 +312,25 @@ def test_twenty_five_concurrent_receipts_four_actual_oci_workers(authoring, tmp_
         "--filter", "label=io.autograde.instance=" + instance], capture_output=True, text=True, timeout=15)
     assert inventory.returncode == 0 and not inventory.stdout.strip()
     timing = grader.executor.summary()
-    if workshop:
-        # One fresh sandbox per input. The first runs probe and syntax checks
-        # before the first student process, without a separate startup.
-        assert timing['inspect']['calls'] == STUDENTS
-        for phase in ('create_admission', 'create', 'start', 'rm'):
-            assert timing[phase]['calls'] == 5 * STUDENTS
+    logical_checks = verify_checks(grader.job_counts, timing["inspect"]["calls"],
+                                   shared=SHARED_INSPECT, workshop=workshop)
+    assert logical_checks == timing["grade"]["calls"] == STUDENTS
+    # Compiled Hello World has a toolchain probe, a compile and one input.
+    # Python performs its probe and syntax checks inside the first sandbox.
+    cases = 5 if workshop else (1 if language == "python" else 3)
+    assert all(count == cases for _, _, count in grader.job_counts)
+    assert timing['create_admission']['calls'] == cases * STUDENTS
+    attached = not SPLIT_RUN if language == "python" else COMPILED_ATTACH
+    if Path(admin.grading_runtime).name.casefold() in {"docker", "docker.exe"} and attached:
+        assert timing['run']['calls'] == cases * STUDENTS
+        assert not {'create', 'start', 'rm', 'ps'} & timing.keys()
+    else:
+        assert "run" not in timing
+        for phase in ('create', 'start', 'rm'):
+            assert timing[phase]['calls'] == cases * STUDENTS
     print("\nOCI_TIMING " + json.dumps(timing, sort_keys=True))
     metrics = {"language": language, "students": STUDENTS, "worker_count": WORKERS, "unique_receipts": len(receipts),
+        "logical_image_checks": logical_checks,
         "exercise": "bicycle" if workshop else "hello-world",
         "grade_calls": grader.grade_calls, "peak_grading_jobs": grader.peak_jobs,
         "peak_registered_containers": peak_registered_containers, "remaining_instance_containers": 0,

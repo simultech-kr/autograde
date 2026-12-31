@@ -237,16 +237,18 @@ def test_credentials_rechecked_after_read_and_expired_sessions_show_login(portal
     assert b'name="password"' in request(web, '/courses/come3105/portal', cookie=token)[2]
 
 
-def test_bounded_read_model_keeps_best_outside_visible_history(portal, tmp_path):
+def test_bounded_read_model_keeps_best_outside_visible_history(portal, tmp_path, monkeypatch):
     web, api, services, _, _ = portal
     _, auth = connect(api, claim(web, 'come3105'))
+    # Freeze the admission clock before issuing all three immutable receipts.
+    service = services['come3105']
+    instant = service._aware_now()
+    monkeypatch.setattr(service, '_now', lambda: instant)
     first = submit(portal, tmp_path, number=1, token=auth['access_token'], score=10, published=True)
     second = submit(portal, tmp_path, number=2, token=auth['access_token'], score=4, published=True)
     third = submit(portal, tmp_path, number=3, token=auth['access_token'])
-    state = services['come3105'].state
-    # Equal timestamp tie-breaking must follow receipt insertion order.
-    with state._write() as db:
-        db.execute('UPDATE bundle_submission_requests SET received_at=? WHERE submission_id IN (?,?,?)', ('2026-10-28T01:00:00.000000Z', first, second, third))
+    state = service.state
+    assert len({state.get_bundle_submission(sid).received_at for sid in (first, second, third)}) == 1
     credential = state.get_student_password_credential(student_key='20260001', course_key='come3105')
     result = submission_overview(state, credential, limit=1)
     assert result['history_truncated'] and len(result['history']) == 1

@@ -1,0 +1,102 @@
+{
+  "archive_sha256": "a0891d7c70b3b85a37158f2669fb0ec3394767e60473f670b08ffc9e6f8dc741",
+  "class": {
+    "cross_student_denials": 1,
+    "final_receipt_seconds": {
+      "max": 0.165,
+      "p95": 0.158
+    },
+    "final_result_seconds": {
+      "max": 10.6,
+      "p95": 10.59
+    },
+    "final_visible_seconds": {
+      "max": 12.334,
+      "p95": 12.218
+    },
+    "first_receipt_seconds": {
+      "max": 0.258,
+      "p95": 0.229
+    },
+    "first_result_seconds": {
+      "max": 10.504,
+      "p95": 10.47
+    },
+    "first_visible_seconds": {
+      "max": 12.289,
+      "p95": 12.26
+    },
+    "ide_claims": 0,
+    "improved": 10,
+    "portal_results": 40,
+    "practice_downloads": 20,
+    "practice_seconds": {
+      "max": 0.15,
+      "p95": 0.149
+    },
+    "previous_verified": 20,
+    "regressed": 10,
+    "replays": 8,
+    "retries": {
+      "web_429": 0,
+      "web_busy": 0
+    },
+    "retry_stages": {
+      "export": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "final": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "first": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "login": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "logout": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "practice": {
+        "web_429": 0,
+        "web_busy": 0
+      }
+    },
+    "setup_seconds": {
+      "max": 1.952,
+      "p95": 1.828
+    },
+    "students": 20,
+    "submissions": 40,
+    "verified_exports": 2,
+    "verified_logouts": 20,
+    "web_submissions": 40,
+    "workers": 4
+  },
+  "edition": "standard",
+  "guidance": {
+    "acknowledged": 20,
+    "messages": 20,
+    "other_student_denied": 1,
+    "replay_verified": 1,
+    "retained": 20,
+    "stale_denied": 1
+  },
+  "platform": "macOS arm64",
+  "restore": {
+    "other_student_denied": 1,
+    "restore_seconds": {
+      "max": 0.159,
+      "p95": 0.153
+    },
+    "stale_denied": 1,
+    "verified_latest": 20
+  },
+  "school_lan": false,
+  "synthetic": true
+}

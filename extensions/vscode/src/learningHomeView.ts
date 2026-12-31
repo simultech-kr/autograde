@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import * as vscode from "vscode";
 import { learningHomeAction, learningHomeBlockedReason, learningHomeCommand, learningHomeDiscoverySelection, learningHomeEditMessage, learningHomeFormMessage,
-  learningConnection, renderLearningHome, type LearningHomeForm, type LearningHomeState } from "./learningHome";
+  learningConnection, learningHomeToolsMessage, renderLearningHome, type LearningHomeForm, type LearningHomeState, type LearningHomeTools } from "./learningHome";
 
 export interface LearningHomeCallbacks {
   claim(code: string, expectedServer: string): Promise<void>;
@@ -23,6 +23,7 @@ export class LearningHomeView implements vscode.Disposable {
   private scope = "";
   private initialForm?: LearningHomeForm;
   private discoveryOpen = false;
+  private tools?: LearningHomeTools;
   private feedback?: string;
   private inputGeneration = 0;
 
@@ -65,7 +66,8 @@ export class LearningHomeView implements vscode.Disposable {
   private stateScope(state: LearningHomeState): string {
     return JSON.stringify([state.authenticated, state.trusted, state.hasWorkspace, state.sessionGeneration, state.serviceBaseUrl,
       state.studentPortalBaseUrl, state.sharedSession, state.sessionNeedsRestart, state.assignment?.id, state.assignment?.remotePracticeEnabled,
-      state.hasAssignmentFolder, state.assignment?.deliveryMode, state.assignment?.environmentPackage, state.localPracticeAvailable]);
+      state.hasAssignmentFolder, state.assignment?.deliveryMode, state.assignment?.environmentPackage, state.localPracticeAvailable,
+      state.assignment?.receiptCheck]);
   }
 
   private actionState(): LearningHomeState {
@@ -83,7 +85,7 @@ export class LearningHomeView implements vscode.Disposable {
     this.deferredRefresh = false;
     this.nonce = randomUUID();
     this.panel.webview.html = renderLearningHome(state, this.nonce, {
-      initialForm: this.initialForm, feedback: this.feedback, discoveryOpen: this.discoveryOpen,
+      initialForm: this.initialForm, feedback: this.feedback, discoveryOpen: this.discoveryOpen, tools: this.tools,
     });
     this.initialForm = undefined;
   }
@@ -114,6 +116,9 @@ export class LearningHomeView implements vscode.Disposable {
       "type" in message && message.type === "learningReady" && "nonce" in message && message.nonce === this.nonce) {
       this.refreshConnection(); return;
     }
+    // A toggle never re-renders the current page or captures any form data.
+    const tools = learningHomeToolsMessage(message, this.nonce);
+    if (tools) { this.tools = tools; return; }
     const editing = learningHomeEditMessage(message, this.nonce);
     if (editing !== undefined) {
       this.dirty = editing;
@@ -232,6 +237,7 @@ export class LearningHomeView implements vscode.Disposable {
     this.feedback = undefined;
     this.initialForm = undefined;
     this.discoveryOpen = false;
+    this.tools = undefined;
   }
 
   private clearListeners(): void { for (const listener of this.listeners.splice(0)) listener.dispose(); }

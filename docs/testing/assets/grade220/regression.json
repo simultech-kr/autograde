@@ -1,0 +1,32 @@
+{
+  "modules": [
+    "grading_records",
+    "grading_events",
+    "grading_report",
+    "grading_check",
+    "grading_recovery",
+    "platform_events",
+    "platform_bundle_worker",
+    "recovery_progress",
+    "classwork_site",
+    "classwork_ubuntu",
+    "classwork_update",
+    "classwork_update_recovery",
+    "deadlines_site",
+    "deadlines_ubuntu",
+    "history_site",
+    "history_ubuntu",
+    "history_x86_inputs",
+    "history_x86_lesson",
+    "history_progress",
+    "ubuntu_seat_reuse",
+    "ubuntu_connection_update",
+    "ubuntu_login_host",
+    "stable_run"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 636
+}

@@ -1,0 +1,22 @@
+{
+  "modules": [
+    "classroom61_builder",
+    "classroom55_builder",
+    "classroom55_check",
+    "classroom55_install",
+    "classroom55_receipt",
+    "classroom61_start",
+    "classroom61_lesson",
+    "evaluation_start",
+    "site61_room",
+    "site61_guide",
+    "site61_evidence",
+    "qa_run",
+    "institution_release_check"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 198017559,
+  "tests": 443
+}

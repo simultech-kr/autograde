@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "fresh_arm64"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 33702333,
+  "tests": 21
+}

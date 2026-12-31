@@ -1,0 +1,21 @@
+{
+  "measured_total_bytes": 34764947424,
+  "mode": "diagnose",
+  "observed_free_space_change_bytes": {
+    "preparation_and_base": 6644043776,
+    "verified_clone_and_tar": 3132116992
+  },
+  "physical_total_measured": false,
+  "production_approved": false,
+  "regression_runs": 1,
+  "release": "R10.49.62",
+  "retained_vm_evidence_bytes": 4217446,
+  "scratch_removed": true,
+  "target": "ubuntu-arm64",
+  "temporary_file_bytes": {
+    "preparation_and_base": 17259067308,
+    "regression_tests": 74043968,
+    "verified_clone_and_tar": 17431836148
+  },
+  "test_cases_per_run": 37
+}

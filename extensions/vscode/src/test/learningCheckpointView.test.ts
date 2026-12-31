@@ -13,6 +13,7 @@ interface Uri {scheme: string; authority: string; fsPath: string}
 const uri = (fsPath: string): Uri => ({scheme: "file", authority: "", fsPath});
 let trusted = true, parent = "", afterPick = () => {}, afterDialog = () => {};
 let informationChoice: string | undefined, afterInformation = () => {};
+let recoveryDialog: {modal?: boolean; detail?: string} | undefined;
 const messages: string[] = [];
 let documents: {isDirty: boolean; uri: Uri; save(): Promise<boolean>}[] = [];
 const stub = {
@@ -21,7 +22,16 @@ const stub = {
   workspace: {get isTrusted() {return trusted;}, get textDocuments() {return documents;}},
   window: {
     createStatusBarItem: () => ({show() {}, hide() {}, dispose() {}, text: "", tooltip: "", command: ""}),
-    showInformationMessage: async (message: string) => {messages.push(message); afterInformation(); return informationChoice;},
+    showInformationMessage: async (message: string, options?: typeof recoveryDialog,
+      ...choices: {title: string; isCloseAffordance?: boolean}[]) => {
+      messages.push(message);
+      if (choices.length) {
+        recoveryDialog = options;
+        assert.deepEqual(choices.filter(c => c.isCloseAffordance).map(c => c.title), ["현재 폴더 계속 사용"]);
+      }
+      afterInformation();
+      return choices.find(c => c.title === informationChoice);
+    },
     showWarningMessage: async (message: string) => {messages.push(message);},
     showQuickPick: async (items: unknown[]) => {afterPick(); return items[0];},
     showOpenDialog: async () => {afterDialog(); return [uri(parent)];},
@@ -33,7 +43,7 @@ loader._load = original;
 
 async function fixture(shared = false) {
   trusted = true; messages.length = 0; documents = []; afterPick = () => {}; afterDialog = () => {};
-  informationChoice = undefined; afterInformation = () => {};
+  informationChoice = undefined; recoveryDialog = undefined; afterInformation = () => {};
   const root = await realpath(await mkdtemp(path.join(tmpdir(), "autograde-checkpoint-"))), workspace = path.join(root, "workspace"), current = path.join(workspace, "assignment");
   await mkdir(current, {recursive: true}); await writeFile(path.join(current, "main.cpp"), "current");
   await writeWorkspaceMarker(current, {schemaVersion: 1, serviceBaseUrl: "https://school.test", assignmentId: "a1"});
@@ -76,6 +86,26 @@ test("autosave writes only matching assignment dirty documents and refuses faile
   } finally {await f.close();}
 });
 
+test("save now and shared exit both accept their own dirty document's didSave without a second upload", async () => {
+  for (const exiting of [false, true]) {
+    const f = await fixture(true);
+    try {
+      const own = {uri: uri(path.join(f.current, "main.cpp")), isDirty: true, async save() {
+        await writeFile(this.uri.fsPath, "dirty editor content");
+        this.isDirty = false;
+        f.view.recordEdit(this.uri); // extension.ts onDidSaveTextDocument
+        return true;
+      }};
+      documents = [own];
+      f.view.recordEdit(own.uri);
+      assert.equal(await (exiting ? f.view.flushBeforeExit() : f.view.saveNow(false)), true);
+      assert.equal(f.state.uploads, 1);
+      assert.equal(f.view.autosaver.getStatus().receipt?.archive_sha256, (await createSubmissionBundle(f.current)).sha256);
+      assert.equal(await readFile(own.uri.fsPath, "utf8"), "dirty editor content");
+    } finally {await f.close();}
+  }
+});
+
 test("new shared assignment discovers earlier server work once per authenticated assignment without uploading the template", async () => {
   const f = await fixture(true);
   try {
@@ -83,11 +113,26 @@ test("new shared assignment discovers earlier server work once per authenticated
     f.state.busy = false; informationChoice = "현재 폴더 계속 사용";
     await f.view.offerRecovery(); assert.equal(f.state.listings, 1);
     assert.match(messages[0]!, /이전 서버 작업 저장본 1개/);
+    assert.equal(recoveryDialog?.modal, true, "recovery must not disappear behind earlier download notices");
+    assert.match(recoveryDialog?.detail ?? "", /새 폴더/);
     await f.view.offerRecovery(); assert.equal(f.state.listings, 1);
     assert.equal(f.state.uploads, 0); assert.equal(f.state.reads, 0);
     assert.equal(await readFile(path.join(f.current, "main.cpp"), "utf8"), "current");
     f.state.scope = {...f.state.scope!, generation: 2};
     await f.view.offerRecovery(); assert.equal(f.state.listings, 2);
+  } finally {await f.close();}
+});
+
+test("dismissing the shared-seat recovery dialog leaves the starter intact and permits manual recovery", async () => {
+  const f = await fixture(true);
+  try {
+    await f.view.offerRecovery();
+    assert.equal(f.state.connected, ""); assert.equal(f.state.reads, 0);
+    assert.equal(f.state.uploads, 0);
+    await f.view.restore();
+    assert.equal(f.state.reads, 1);
+    assert.equal(await readFile(path.join(f.current, "main.cpp"), "utf8"), "current");
+    assert.equal(await readFile(path.join(f.state.connected, "main.cpp"), "utf8"), "server code");
   } finally {await f.close();}
 });
 
@@ -102,6 +147,9 @@ test("accepting the recovery offer restores a separate folder and retains the do
     assert.equal(await readFile(path.join(f.state.connected, "main.cpp"), "utf8"), "server code");
     assert.equal((await readWorkspaceMarker(f.state.connected))?.assignmentId, "a1");
     await f.view.offerRecovery(); assert.equal(f.state.listings, 2, "Intentional restore must not reoffer history");
+    assert.equal(await f.view.flushBeforeExit(), true);
+    assert.match(f.view.exitEvidence(), /복원한 서버 작업본과 일치 · 새 저장 없음/);
+    assert.equal(f.state.uploads, 0);
   } finally {await f.close();}
 });
 

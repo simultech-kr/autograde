@@ -1,0 +1,18 @@
+{
+  "attempts": {
+    "delivery": {
+      "logical_bytes": 362147173,
+      "original_sha256": "0ab61d5ed6ad1572066fa62965ef4fa51d98915163670c37214e4c4a3a22c5dc"
+    },
+    "units": {
+      "logical_bytes": 49173679,
+      "original_sha256": "f1146a9f85b7a87414e25ce7865423ccf63023783623809eb45bd887dd6d7fac"
+    }
+  },
+  "passed": true,
+  "prior_tests": 616,
+  "production_approved": false,
+  "repeated_tests": 628,
+  "safety_rechecked": true,
+  "same_delivery": true
+}

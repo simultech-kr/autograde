@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src '@@STYLE@@';script-src '@@SCRIPT@@';base-uri 'none';form-action 'none'">
+<title>설치 구성 검토 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--bg:#f5f7fa;--ink:#182539;--muted:#536379;--line:#d3dce6;--blue:#164faa;--tint:#eaf2ff;--amber:#83470e;--warm:#fff5df;--green:#126553;--mint:#e5f6f0}
+@media(prefers-color-scheme:dark){
+ :root{--paper:#1b2638;--bg:#111a28;--ink:#eef3fb;--muted:#b5c2d6;--line:#43536a;--blue:#a4caff;--tint:#203c60;--amber:#ffd695;--warm:#412f1b;--green:#86e3ca;--mint:#184038}
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{width:min(1220px,94%);margin:auto}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+header .row{padding:14px 0;font-size:.9rem}
+header strong{font-size:1.32rem;letter-spacing:-.05em}
+header strong::before{content:"";display:inline-block;width:13px;height:13px;border:4px solid var(--blue);border-radius:50% 50% 0 50%;margin-right:9px;vertical-align:-2px}
+header span,small,footer,.muted,label,#count{color:var(--muted);font-size:.89rem}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.3;letter-spacing:-.035em}
+h1{font-size:clamp(1.72rem,3vw,2.15rem)}
+h2{font-size:1.42rem}
+h3{font-size:1rem}
+.heading{margin:22px 0 8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,input,select,textarea,a{min-height:44px;color:inherit;font:inherit}
+button,select,input,textarea{border:1px solid var(--line);border-radius:7px;padding:8px 13px;background:var(--paper)}
+button,a{cursor:pointer;font-weight:650}
+button:hover,a:hover{background:var(--tint);color:var(--blue)}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:#1955b5;border-color:#1955b5;color:white}
+.primary:hover{background:#10428f;color:white}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,textarea,select{display:block;color:var(--ink);width:100%;font-size:1rem;margin-top:4px}
+textarea{resize:vertical;min-height:85px}
+#message{font-size:.91rem;color:var(--blue);margin:5px 0 12px}
+#message.error,#error{color:var(--amber);font-weight:650}
+#error{margin:2rem auto}
+#states{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#states button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 18px}
+#states b{font-size:1.45rem;font-variant-numeric:tabular-nums}
+#states [aria-pressed=true]{color:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--tint)}
+.filters{display:grid;grid-template-columns:2fr 1.2fr 1.2fr auto;align-items:end;gap:12px;margin:16px 0}
+.workspace{display:grid;grid-template-columns:34% 1fr;gap:16px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+aside{position:sticky;top:10px}
+.bar{border-bottom:1px solid var(--line);padding:12px 16px;font-size:.95rem}
+#list{overflow:auto;max-height:clamp(310px,65vh,780px);padding:3px}
+#list button{display:grid;width:100%;gap:4px;grid-template-columns:1fr auto;align-items:center;border:0;border-radius:0;text-align:left;padding:12px 13px;border-bottom:1px solid var(--line)}
+#list button:last-child{border-bottom:0}
+#list button:focus-visible{outline-offset:-3px}
+#list [aria-current=true]{box-shadow:inset 4px 0 var(--blue);background:var(--tint);color:var(--blue)}
+#list small{grid-column:1/-1;font-weight:450;font-size:.83rem}
+.tag{display:inline-block;background:var(--bg);color:var(--muted);font-size:.8rem;border-radius:5px;padding:3px 7px}
+.tag[data-state="1"]{color:var(--green);background:var(--mint)}
+.tag[data-state="2"]{color:var(--amber);background:var(--warm)}
+article{padding:clamp(15px,2vw,26px)}
+article h2{margin:7px 0}
+#category,#links a{color:var(--blue)}
+#category,.control{font-weight:650;font-size:.92rem}
+#summary,#remaining{margin-top:5px}
+.section{margin-top:18px}
+.question{background:var(--warm);color:var(--amber);padding:14px 16px;border-radius:8px}
+.control{display:block;color:var(--ink);margin-top:13px}
+#links{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:6px;max-height:clamp(175px,30vh,340px);overflow:auto;padding:4px}
+#links a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:6px;text-underline-offset:3px;font-size:.92rem}
+#links a::after{content:"↗"}
+#empty{padding:30px}
+footer{padding:22px 0 34px}
+footer code{font-size:.82rem}
+@media(max-width:840px){
+ .workspace{grid-template-columns:1fr;gap:12px}
+ aside{position:static}
+ #list{max-height:210px}
+ .filters,#states{grid-template-columns:1fr 1fr;gap:8px}
+ #states button{padding:7px 10px;font-size:.93rem}
+ #states b{font-size:1.2rem}
+ .actions{width:100%}
+ .actions button{flex:auto;font-size:.92rem;padding:8px}
+ .heading{margin-top:16px}
+ .bar{padding:8px 12px}
+}
+@media(max-width:440px){
+ .filters{grid-template-columns:1fr}
+ .filters label:first-child{grid-column:1/-1}
+ .actions button:first-child{width:100%}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><strong>Autograde</strong><span>오프라인 검토 · <b id="release"></b></span></div></header>
+<p class="wrap" role="alert" id="error">검토 자료를 열 수 없습니다. 원본 폴더의 START.html을 JavaScript가 허용된 브라우저로 여세요.</p>
+<main class="wrap" id="app" hidden>
+ <div class="row heading">
+  <h1>설치 구성 검토</h1>
+  <div class="actions">
+   <input type="file" id="file" accept=".json,.csv" hidden>
+   <button id="load">기록 불러오기</button>
+   <button id="csv">CSV 내보내기</button>
+   <button class="primary" id="json">JSON 저장</button>
+  </div>
+ </div>
+ <p id="intro" class="muted"></p>
+ <p id="message" role="status"></p>
+ <div id="states" role="group" aria-label="검토 상태 필터"></div>
+ <div class="filters">
+  <label>검색<input type="search" id="query" placeholder="구성 요소, 확인 내용, 파일명" autocomplete="off" spellcheck="false"></label>
+  <label>확인할 내용<select id="task"><option value="">모든 유형</option></select></label>
+  <label>설치 대상<select id="target"><option value="">모든 대상</option></select></label>
+  <button id="reset">필터 초기화</button>
+ </div>
+ <div class="workspace">
+  <aside class="panel" aria-label="검토 목록">
+   <div class="row bar"><strong>구성 요소</strong><span id="count" role="status"></span></div>
+   <div id="list"></div>
+  </aside>
+  <p class="panel" id="empty" hidden>조건에 맞는 항목이 없습니다. 검색어를 바꾸거나 필터를 초기화하세요.</p>
+  <article class="panel" id="detail" aria-labelledby="name">
+   <div class="row"><span id="category"></span><button id="back">목록으로</button></div>
+   <h2 id="name" tabindex="-1"></h2>
+   <p class="muted" id="meta"></p>
+   <div class="section question"><h3>확인할 사항</h3><p id="remaining"></p></div>
+   <div class="section"><h3>현재 근거</h3><p id="summary"></p></div>
+   <div class="section"><div class="row"><h3 id="files"></h3><small>새 탭에서 열림</small></div><div id="links"></div></div>
+   <label class="control">검토 상태<select id="result"></select></label>
+   <label class="control">메모<textarea rows="3" id="note" placeholder="확인한 파일과 추가로 요청할 자료를 적으세요." maxlength="2000" spellcheck="false" autocomplete="off"></textarea></label>
+   <div class="row"><small>개인정보, 비밀번호, 인증 키는 입력하지 마세요.</small><small id="length"></small></div>
+   <div class="row section"><button id="prev">이전 항목</button><button id="next">다음 항목</button></div>
+  </article>
+ </div>
+ <footer>설치 구성 명세 SHA-256 · <code id="pin"></code></footer>
+</main>
+<script id="data" type="application/json">@@JSON@@</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const outcomes = ["검토 전","사실 확인","추가 자료 필요"];
+const format = "autograde-readiness-review-v1";
+const digest = value => typeof value==="string" && /^[a-f0-9]{64}$/.test(value);
+const text = value => typeof value==="string" && value.trim()!=="";
+const keys = (obj, fields) => obj && typeof obj==="object" && !Array.isArray(obj)
+  && Object.keys(obj).length===fields.length && fields.every(field=>Object.hasOwn(obj,field));
+function relative(path) {
+  return text(path) && path.split("/").every(part=>text(part) && part===part.trim() && part!=="." && part!=="..")
+    && !/[\\:%?#\u0000-\u001f\u007f]/.test(path);
+}
+function valid(data) {
+  return data && data.release==="R10.49.22" && digest(data.report_sha256) && Array.isArray(data.rows)
+    && data.rows.length===36 && new Set(data.rows.map(r=>r.id)).size===data.rows.length
+    && data.rows.every(r=>digest(r.id) && [r.name,r.group,r.task,r.summary,r.remaining].every(text)
+      && typeof r.version==="string" && (r.declared===null || typeof r.declared==="string")
+      && Array.isArray(r.targets) && r.targets.length && r.targets.every(text)
+      && Array.isArray(r.links) && r.links.every(l=>relative(l.path) && text(l.label)));
+}
+function el(type, content) {
+  const node=document.createElement(type);
+  node.textContent=content;
+  return node;
+}
+function message(value, error=false) {
+  $("message").classList.toggle("error",error);
+  $("message").textContent=value;
+}
+function targetLabel(target) {
+  const [edition,os]=target.split("/");
+  return ({"standard":"표준판","google":"Google 선택판"}[edition]||edition)+" · "
+    +({"macos-arm64":"Mac ARM64","ubuntu-amd64":"Ubuntu AMD64"}[os]||os);
+}
+function groupLabel(group) {
+  return ({"browser":"브라우저 실습","python":"Python 패키지","npm":"웹 패키지",
+    "npm-nested":"웹 내부 구성","server":"기관 서버"}[group]||group);
+}
+function describe(row) {
+  const options=[...new Set(row.targets.map(v=>targetLabel(v).split(" · ").at(-1)))];
+  return [groupLabel(row.group),row.version||"버전 미확인",...options].join(" · ");
+}
+let report, rows, records, current, selection=[], filter="", dirty=false;
+function counts(matches) {
+  for(const b of $("states").children) {
+    b.setAttribute("aria-pressed",String(b.value===filter));
+    b.lastChild.textContent=matches.filter(r=>!b.value || records.get(r.id).state===b.value).length;
+  }
+}
+function show(row, focus=false) {
+  current=row;
+  $("empty").hidden=!!row;
+  $("detail").hidden=!row;
+  if(!row) return;
+  const idx=selection.indexOf(row);
+  for(const button of $("list").children) button.setAttribute("aria-current",String(button.value===row.id));
+  $("category").textContent=row.task;
+  $("name").textContent=row.name;
+  const editions=[...new Set(row.targets.map(v=>targetLabel(v).split(" · ")[0]))];
+  $("meta").textContent=[describe(row),"라이선스 표기 "+(row.declared||"미기재"),editions.join(", ")].join(" · ");
+  $("summary").textContent=row.summary;
+  $("remaining").textContent=row.remaining;
+  $("files").textContent="근거 파일 "+row.links.length+"개";
+  $("links").replaceChildren(...row.links.map(link=>{
+    const a=el("a",link.label);
+    a.href=link.path.split("/").map(encodeURIComponent).join("/");
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    a.title=link.path;
+    return a;
+  }));
+  $("links").scrollTop=0;
+  const record=records.get(row.id);
+  $("note").value=record.note;
+  $("length").textContent=record.note.length+" / 2,000";
+  $("result").value=record.state;
+  $("prev").disabled=idx===0;
+  $("next").disabled=idx===selection.length-1;
+  if(focus) $("name").focus();
+}
+function render() {
+  const q=$("query").value.trim().toLowerCase(), task=$("task").value, target=$("target").value;
+  const matches=rows.filter(r=>(!task || r.task===task)
+    && (!target || r.targets.includes(target)) && [r.name,r.group,describe(r),r.declared,r.summary,r.remaining,r.task,
+      ...r.links.flatMap(l=>[l.label,l.path])].join(" ").toLowerCase().includes(q));
+  counts(matches);
+  selection=matches.filter(r=>!filter || records.get(r.id).state===filter);
+  $("count").textContent=selection.length+" / "+rows.length+"건";
+  $("list").replaceChildren(...selection.map(r=>{
+    const b=el("button",""), state=records.get(r.id).state, tag=el("span",state);
+    b.value=r.id;
+    tag.className="tag";
+    tag.dataset.state=outcomes.indexOf(state);
+    b.append(el("span",r.name),tag,el("small",describe(r)));
+    b.onclick=()=>show(r,true);
+    return b;
+  }));
+  show(selection.includes(current)?current:selection[0]);
+  const active=$("list").querySelector('[aria-current="true"]');
+  if(active) $("list").scrollTop=active.offsetTop-$("list").firstChild.offsetTop;
+}
+function reset() {
+  $("query").value=$("task").value=$("target").value=filter="";
+  render();
+}
+function edit() {
+  const record=records.get(current.id);
+  record.note=$("note").value;
+  record.state=$("result").value;
+  $("length").textContent=record.note.length+" / 2,000";
+  dirty=true;
+  if(filter && filter!==record.state) filter="";
+  if(document.activeElement!==$("note")) render();
+  message("저장하지 않은 기록이 있습니다. 창을 닫기 전에 JSON 또는 CSV로 저장하세요.");
+}
+function snapshot() {
+  return {format,release:report.release,report_sha256:report.report_sha256,records:rows.map(r=>records.get(r.id))};
+}
+const columns=["형식","배포 버전","명세 SHA-256","항목 ID","그룹","구성 요소","버전","설치 대상","검토 상태","메모"];
+function csvCells(r) {
+  return [format,report.release,report.report_sha256,r.id,r.group,r.name,r.version,r.targets.join(" | ")];
+}
+// Quote all cells and escape spreadsheet formula prefixes reversibly.
+const unsafe=/^(?:'|\s*[=+@\-]|[\t\r\n])/u;
+const protect=s=>unsafe.test(s)?"'"+s:s;
+function csvFile() {
+  const data=rows.map(r=>{
+    const v=records.get(r.id);
+    return [...csvCells(r),v.state,v.note];
+  });
+  return "\ufeff"+[columns,...data].map(row=>row.map(s=>'"'+protect(s).replaceAll('"','""')+'"').join(",")).join("\r\n")+"\r\n";
+}
+function save(kind) {
+  const json=kind==="json";
+  const blob=new Blob([json?JSON.stringify(snapshot(),null,2):csvFile()],{type:json?"application/json":"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="Autograde-"+report.release+"-review."+kind;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  dirty=false;
+  message("전체 "+rows.length+"건을 내보냈습니다. 다운로드 폴더에서 "+a.download+" 파일을 확인하세요.");
+}
+function check(ok) {
+  if(!ok) throw Error("invalid record");
+}
+// Read the exact quoted CSV dialect we write, including commas, escaped quotes and multiline notes.
+function readCSV(raw) {
+  const field=/"((?:[^"]|"")*)"(,|\r?\n|$)/y;
+  let cells=[], lines=[];
+  while(field.lastIndex<raw.length) {
+    const m=field.exec(raw);
+    check(m && cells.length<columns.length && lines.length<=rows.length);
+    const value=m[1].replaceAll('""','"');
+    cells.push(value);
+    if(m[2]!==",") {
+      check(cells.length===columns.length);
+      lines.push(cells);
+      cells=[];
+    }
+  }
+  check(!cells.length && lines.length===rows.length+1 && columns.every((name,i)=>lines[0][i]===name));
+  return lines.slice(1).map(c=>{
+    const row=rows.find(r=>r.id===c[3]);
+    check(row && csvCells(row).every((value,i)=>protect(value)===c[i]));
+    const note=c[9].startsWith("'")?c[9].slice(1):c[9];
+    check(protect(note)===c[9]);
+    return {id:row.id,state:c[8],note:note.replaceAll("\r\n","\n")};
+  });
+}
+function readJSON(raw) {
+  const obj=JSON.parse(raw);
+  check(keys(obj,["format","release","report_sha256","records"]) && obj.format===format
+    && obj.release===report.release && obj.report_sha256===report.report_sha256);
+  return obj.records;
+}
+async function loadFile(file) {
+  if(!file) return;
+  $("load").disabled=true;
+  try {
+    check(file.size<=1024*1024 && /\.(json|csv)$/i.test(file.name));
+    const raw=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+    const input=/\.csv$/i.test(file.name)?readCSV(raw):readJSON(raw);
+    check(Array.isArray(input) && input.length===rows.length);
+    const next=new Map();
+    for(const v of input) {
+      check(keys(v,["id","state","note"]) && records.has(v.id) && !next.has(v.id)
+        && outcomes.includes(v.state) && typeof v.note==="string" && v.note.length<=2000
+        && !/[\u0000-\u0008\u000b-\u001f\u007f]/.test(v.note));
+      next.set(v.id,v);
+    }
+    if(dirty && !confirm("저장하지 않은 메모와 상태를 불러온 기록으로 바꿀까요?")) return;
+    records=next;
+    dirty=false;
+    reset();
+    message("전체 "+rows.length+"건을 불러왔습니다. 검토 상태는 운영 승인에 영향을 주지 않습니다.");
+  } catch {
+    message("기록을 불러오지 못했습니다. 같은 배포판과 명세에서 내보낸 JSON 또는 CSV인지 확인하세요. 현재 기록은 그대로입니다.",true);
+  } finally {
+    $("load").disabled=false;
+  }
+}
+function start() {
+  report=JSON.parse($("data").textContent);
+  if(!valid(report)) return;
+  rows=report.rows;
+  records=new Map(rows.map(({id})=>[id,{id,state:outcomes[0],note:""}]));
+  $("release").textContent=report.release;
+  $("pin").textContent=report.report_sha256;
+  $("intro").textContent="기술 확인 "+rows.length+"건 · 근거 파일을 열고 검토 상태를 기록하세요. 이 기록으로 라이선스나 운영이 승인되지는 않습니다.";
+  message("자동 저장되지 않습니다. JSON 또는 CSV로 저장하면 이 화면에서 이어서 검토할 수 있습니다.");
+  for(const value of ["",...outcomes]) {
+    const b=el("button",value||"전체");
+    b.value=value;
+    b.append(el("b",""));
+    b.onclick=()=>{filter=value;render()};
+    $("states").append(b);
+    if(value) $("result").add(new Option(value,value));
+  }
+  for(const v of new Set(rows.map(r=>r.task))) $("task").add(new Option(v,v));
+  for(const v of new Set(rows.flatMap(r=>r.targets))) $("target").add(new Option(targetLabel(v),v));
+  $("query").oninput=$("task").onchange=$("target").onchange=render;
+  $("reset").onclick=()=>{reset();$("query").focus()};
+  $("back").onclick=()=>$("list").querySelector('[aria-current="true"]').focus();
+  $("prev").onclick=()=>show(selection[selection.indexOf(current)-1],true);
+  $("next").onclick=()=>show(selection[selection.indexOf(current)+1],true);
+  $("note").oninput=$("result").onchange=edit;
+  $("json").onclick=()=>save("json");
+  $("csv").onclick=()=>save("csv");
+  $("load").onclick=()=>$("file").click();
+  $("file").onchange=()=>{const file=$("file").files[0];$("file").value="";loadFile(file)};
+  window.addEventListener("beforeunload",event=>{if(dirty){event.preventDefault();event.returnValue=""}});
+  reset();
+  $("app").hidden=false;
+  $("error").hidden=true;
+}
+start();
+</script>
+</body>
+</html>

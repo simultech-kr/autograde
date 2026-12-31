@@ -1,0 +1,32 @@
+{
+  "all_csharp_checks": 428,
+  "history_checks": 45,
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "sdk": "8.0.427",
+  "sha256": {
+    "extensions/visualstudio/Autograde.Checks/AssignmentDocumentChecks.cs": "f3d057bf4754af3e95dba8d1437f0fd613b056f26861ae74bc52b836709a436c",
+    "extensions/visualstudio/Autograde.Checks/AssignmentSelectionChecks.cs": "efdb70652c24b80aae5f2bc2f56670c6a1382aa9a2488e6983d75b15da2fb09f",
+    "extensions/visualstudio/Autograde.Checks/Autograde.Checks.csproj": "505c4b9b2191b5e14b5aaf60c826e3d1ed9747ed7c8ba5b09fdcd0b7b4ca5bca",
+    "extensions/visualstudio/Autograde.Checks/ExamControlChecks.cs": "8ea57b03df112f4183964ae8f459e22e7376430a12c31d8b6bf05189116bf6c3",
+    "extensions/visualstudio/Autograde.Checks/ExceptionChecks.cs": "f2910c26a6902d871eef5c25e36f0f7560ac58be13344776a4d740a963a007a6",
+    "extensions/visualstudio/Autograde.Checks/GradingPollerChecks.cs": "0b90cf8d567616c2ce5c68f457240d0a7561f97dbfa1068fd750ccaf1be5b679",
+    "extensions/visualstudio/Autograde.Checks/Program.cs": "b5e139b20d4b6558e7d3515dbe2ed00bab9651fc9e5ba2a80580033033e9c3dc",
+    "extensions/visualstudio/Autograde.Checks/ResultPresentationChecks.cs": "25f7496b3c59091c93ebd2781fa39d5f359bef1254bee1e68ef78b2c4ca6e32f",
+    "extensions/visualstudio/Autograde.Checks/SubmissionHistoryChecks.cs": "fcc2b3ada31a2cc8d5f58967cf43481eed7ac22407df4d6ae01626c70c35ee40",
+    "extensions/visualstudio/Autograde.Checks/WorkspaceBindingChecks.cs": "dcc2a7c948d5f6276b8048bf5bd56073e848b7d8784ba44b9199a8d195a4966d",
+    "extensions/visualstudio/Autograde.Core/AssignmentDocument.cs": "b9c23244f5987f228f009fd48a4152d7988cd9ea6c042677894b486dc96363a1",
+    "extensions/visualstudio/Autograde.Core/AssignmentSelection.cs": "bc6f0cf491e0c7c3eaa129b630d6be7786843fa19a269157867e6efe2db5372c",
+    "extensions/visualstudio/Autograde.Core/Autograde.Core.csproj": "450c4c23ce25beef7a1e14f3a7c1c69db340d7bc869640edec6a9dd2219f165f",
+    "extensions/visualstudio/Autograde.Core/Bundle.cs": "fcd0a0abdc8c00473b4f4d652d12bd31d88abd0334c1bca48508ef9a0cb256f1",
+    "extensions/visualstudio/Autograde.Core/DownloadDiagnostic.cs": "edd797b53ef8211e8c0ba0484aae26b86251af08ce5197f6c7a5ec110766b5a1",
+    "extensions/visualstudio/Autograde.Core/ExamControlClient.cs": "ed153b697eef86ab2c167f1b13aeb808172ca97ddd92f5dbd77a13db35d951e2",
+    "extensions/visualstudio/Autograde.Core/GradingPoller.cs": "50726da167116ccfbe9b0401d526cdbc7c1fd8f18ab1fe7bc85c2975e4b01104",
+    "extensions/visualstudio/Autograde.Core/ResultPresentation.cs": "66f96b28ef62b9974e21a771f1e3211e347b313217c6fcdf1c48da81acdbd35a",
+    "extensions/visualstudio/Autograde.Core/ServiceClient.cs": "abc826f925e5ad0359ef3382d2c1191df89839e5d72ce0054c2513349e294d6e",
+    "extensions/visualstudio/Autograde.Core/SubmissionHistory.cs": "d6722efc46af2664eeb10489ef663673bd9c690438c69e8a112b67a9adfd9142",
+    "extensions/visualstudio/Autograde.Core/WorkspaceBinding.cs": "1538ac211cb525d35a815e249480a2823b59e7e40ee81f7a536d7c653b5b2be0"
+  },
+  "temporary_file_bytes": 2269987
+}

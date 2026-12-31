@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{{css_hash}}'; script-src 'sha256-{{js_hash}}'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>구성 명세와 고지 검토 · Autograde</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header>
+  <div class="wrap masthead">
+    <strong class="brand"><svg width="27" height="27" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#205ed7"/><path d="m6 14 5 5L22 8" stroke="white" stroke-width="2.7" fill="none" stroke-linecap="round"/></svg>Autograde</strong>
+    <span class="edition">기관 평가용</span>
+  </div>
+</header>
+<main class="wrap">
+  <p id="load" role="status">자료를 읽고 있습니다. 화면이 바뀌지 않으면 JavaScript 설정을 확인하고 ZIP을 모두 풀어 START.html을 여세요.</p>
+  <div id="ready" hidden>
+    <section class="heading" aria-labelledby="title">
+      <div>
+        <p class="byline"><strong id="profile"></strong><code id="release"></code></p>
+        <h1 id="title">구성 명세와 고지 검토</h1>
+        <p>신청한 설치판과 기종이 맞는지 확인한 뒤 패키지에 포함된 고지와 별도로 수집한 자료를 대조하세요.</p>
+      </div>
+      <button id="pendingGo" aria-controls="pending" type="button">
+        <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5.8v5m0 3v.3"/></svg>
+        <span id="pendingCount"></span>
+        <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6"/></svg>
+      </button>
+    </section>
+
+    <section id="files" aria-label="검토 문서">
+      <div>
+        <h2>웹 포털</h2>
+        <p id="portalStats"></p>
+        <div id="portalFiles" class="links"></div>
+      </div>
+      <div>
+        <h2 id="graderTitle">Python 채점기</h2>
+        <p id="graderStats"></p>
+        <div id="graderFiles" class="links"></div>
+      </div>
+      <div>
+        <h2>전체 검토 목록</h2>
+        <p>구성 요소별 출처와 파일 지문</p>
+        <div id="indexFile" class="links"></div>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section aria-labelledby="sourceTitle">
+        <h2 class="sectionTitle" id="sourceTitle">소스에서 찾은 고지</h2>
+        <p id="sourceStats"></p>
+        <div class="filters">
+          <label>검색
+            <input type="search" id="query" placeholder="이름, 버전, 파일 경로" autocomplete="off" spellcheck="false">
+          </label>
+          <label>사용 영역
+            <select id="group">
+              <option value="all">전체</option>
+              <option value="vips">이미지 처리</option>
+              <option value="env">환경 설정</option>
+            </select>
+          </label>
+          <button id="reset" type="button">초기화</button>
+        </div>
+        <div class="caption"><strong id="found" role="status"></strong><span>원문은 새 탭에서 열립니다.</span></div>
+        <div id="libraries"></div>
+        <p id="empty" hidden>일치하는 자료가 없습니다. 검색어를 줄이거나 조건을 초기화하세요.</p>
+      </section>
+      <aside>
+        <section id="pending" aria-labelledby="pendingTitle">
+          <h2 class="sectionTitle" id="pendingTitle" tabindex="-1">직접 고지가 없는 패키지</h2>
+          <p>설치 파일에서 고지 전문을 찾지 못했습니다. 항목을 열어 보충 자료와 확인할 내용을 살펴보세요.</p>
+          <div id="gaps"></div>
+          <p class="note">Next.js에 내장된 <code>client-only</code>와 <code>server-only</code>의 고지 적용 범위도 확인해야 합니다.</p>
+          <button type="button" id="toSearch" aria-controls="query">고지 검색으로 돌아가기</button>
+        </section>
+        <section class="bounds" aria-labelledby="limits">
+          <h2 id="limits">검토 범위</h2>
+          <p>소스 자료에는 개발 도구와 시험 파일의 고지도 포함됩니다. 각 바이너리에서 실제로 사용한 범위와 소스 제공 조건을 별도로 확인하세요.</p>
+          <details><summary>채점기와 포털의 명세 범위</summary>
+            <p>포털은 설치 입력 기준입니다. 운영체제와 IDE 등 전체 시스템을 포함하지 않습니다.</p>
+            <ul id="graderLimits"></ul>
+          </details>
+          <details><summary>설치 파일 지문 · SHA-256</summary><dl id="hashes"></dl></details>
+        </section>
+      </aside>
+    </div>
+    <footer>오프라인 검토용 자료입니다. 재배포와 기관 운영은 별도 승인이 필요합니다.</footer>
+  </div>
+</main>
+<template id="packet">{{packet}}</template>
+<script>{{js}}</script>
+</body>
+</html>

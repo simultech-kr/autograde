@@ -8,7 +8,7 @@ import s from "./student.module.css";
 import w from "./workbench.module.css";
 
 export function StudentMaterials({data, onRefresh, navigationScope}: {navigationScope?: string; data: CourseData; onRefresh?: () => void}) {
-  const {option: format, choose: setFormat, query, search: setQuery} = useStudentListHistory(navigationScope, "materials/" + data.course.course_key, ["all", "pdf", "zip"], {csrf:data.csrf});
+  const {option: format, choose: setFormat, query, search: setQuery, pageNumber: page, goToPage: setPage} = useStudentListHistory(navigationScope, "materials/" + data.course.course_key, ["all", "pdf", "zip"], {csrf:data.csrf});
   const [busy, setBusy] = useState(""), [message, setMessage] = useState(""), [error, setError] = useState("");
   const controller = useRef<AbortController | null>(null), active = useRef(true), urls = useRef(new Set<string>());
   const context = `${data.student_key}:${data.csrf}:${data.course.course_key}`;
@@ -37,7 +37,7 @@ export function StudentMaterials({data, onRefresh, navigationScope}: {navigation
     } finally {clearTimeout(timeout); if (controller.current === request) controller.current = null; if (active.current) setBusy("");}
   }
   const catalog = data.materials;
-  const [page, setPage] = useState(1), [retry, setRetry] = useState(0);
+  const [retry, setRetry] = useState(0);
   const [response, setResponse] = useState<{key: string; result?: MaterialCatalog; error?: string} | null>(null);
   const summary = useRef<HTMLParagraphElement>(null), focusPage = useRef(false);
   const term = query.trim(), filters = Boolean(term || format !== "all");
@@ -80,13 +80,13 @@ export function StudentMaterials({data, onRefresh, navigationScope}: {navigation
     }
   }, [shownPage, waiting, current?.error]);
   function clearFilters() {
-    setPage(1); void setQuery(""); setFormat("all");
+    void setQuery(""); setFormat("all");
   }
   const availability = {open:"다운로드 가능", scheduled:"배포 시작 전", closed:"배포 종료"};
   return <section aria-labelledby="student-materials-heading">
     <div className={s.sectionHeading}><div><h2 id="student-materials-heading">받을 자료</h2><p className={s.muted}>본인에게 배정된 자료와 수업 공통 자료입니다. 수령 코드 없이 바로 받을 수 있습니다.</p></div>{catalog && <span className={s.badge}>전체 {catalog.total ?? catalog.items.length}개</span>}</div>
     {!catalog ? <div className={s.empty}><h3>자료 목록을 불러오지 못했습니다</h3><p>새로고침해 주세요. 계속되면 교수자에게 서버 업데이트 상태를 확인해 주세요.</p>{onRefresh && <button className={s.secondary} onClick={onRefresh}>자료 목록 새로고침</button>}</div> : <>
-      {catalog.items.length > 0 && <div className={w.filters}><label>자료 검색<input type="search" maxLength={maxSearchLength} placeholder="자료명 또는 파일명" value={query} onChange={event=>{setPage(1); void setQuery(event.target.value);}} /></label><label>파일 형식<select value={format} onChange={event=>{setPage(1); setFormat(event.target.value);}}><option value="all">모든 파일</option><option value="pdf">PDF</option><option value="zip">ZIP</option></select></label></div>}
+      {catalog.items.length > 0 && <div className={w.filters}><label>자료 검색<input type="search" maxLength={maxSearchLength} placeholder="자료명 또는 파일명" value={query} onChange={event=>void setQuery(event.target.value)} /></label><label>파일 형식<select value={format} onChange={event=>setFormat(event.target.value)}><option value="all">모든 파일</option><option value="pdf">PDF</option><option value="zip">ZIP</option></select></label></div>}
       {error && <div className={s.error} role="alert"><p>{error}</p>{onRefresh && <button className={s.secondary} onClick={onRefresh}>자료 목록 새로고침</button>}</div>}
       {message && <p className={s.notice} role="status">{message}</p>}
       <p className={w.meta} role="status" tabIndex={-1} ref={summary}>{waiting ? "전체 자료에서 검색 중…" : current?.error ? "" : total

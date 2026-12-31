@@ -119,6 +119,49 @@ def test_fresh_install_requires_matching_preview_and_student_download(tmp_path, 
     assert "private" not in json.dumps(result)
 
 
+@pytest.mark.skipif(os.name != "posix", reason="Handover requires private POSIX files")
+def test_handover_preflight_checks_private_inputs_without_consuming_them(tmp_path):
+    base = tmp_path.resolve()
+    site, transfer, report = base / "site", base / "private", base / "result.json"
+    qa.check_handover_paths("source", site, transfer, report)
+    assert not any(base.iterdir())
+    with pytest.raises(ValueError):
+        qa.check_handover_paths("source", site, transfer, site)
+    for target in (site, site / "nested", base / "missing" / "nested", Path("relative")):
+        with pytest.raises(ValueError):
+            qa.check_handover_paths("source", site, target, report)
+    transfer.mkdir(mode=0o700)
+    with pytest.raises(ValueError):
+        qa.check_handover_paths("source", site, transfer, report)
+    with pytest.raises(ValueError, match="expected.json"):
+        qa.check_handover_paths("recover", site, transfer, report)
+    for name in ("expected.json", "synthetic.json", "backup.tar.gz", "before-rotation.tar.gz"):
+        (transfer / name).touch(mode=0o600)
+    (transfer / "latest").mkdir(mode=0o700)
+    qa.check_handover_paths("recover", site, transfer, report)
+    with pytest.raises(ValueError):
+        qa.check_handover_paths("recover", site, transfer, transfer / "report.json")
+    transfer.chmod(0o755)
+    with pytest.raises(ValueError):
+        qa.check_handover_paths("recover", site, transfer, report)
+    transfer.chmod(0o700)
+    proof = transfer / "synthetic.json"
+    proof.chmod(0o644)
+    with pytest.raises(ValueError, match="synthetic.json"):
+        qa.check_handover_paths("recover", site, transfer, report)
+    proof.chmod(0o600)
+    alias = base / "alias"
+    alias.symlink_to(transfer, target_is_directory=True)
+    with pytest.raises(ValueError):
+        qa.check_handover_paths("recover", site, alias, report)
+    backup = transfer / "backup.tar.gz"
+    backup.unlink()
+    backup.symlink_to(transfer / "before-rotation.tar.gz")
+    with pytest.raises(ValueError, match="backup.tar.gz"):
+        qa.check_handover_paths("recover", site, transfer, report)
+    assert proof.is_file() and not report.exists() and not site.exists()
+
+
 def test_recovery_requires_source_digest_and_final_logout(tmp_path, monkeypatch):
     root = tmp_path / "kit/source"
     root.mkdir(parents=True)
@@ -131,15 +174,17 @@ def test_recovery_requires_source_digest_and_final_logout(tmp_path, monkeypatch)
              "Recovered installation · MFA, gradebook, 3 verified sources, 60 -> 100 -> 60, previous 100, logout"]
 
     def pretend(command, **kwargs):
-        return subprocess.CompletedProcess(command, 0, stdout=("\n".join(lines + [json.dumps(status)])).encode())
+        return subprocess.CompletedProcess(command, 0, stdout=("\n".join(lines + [receipt])).encode())
 
     monkeypatch.setattr(qa.subprocess, "run", pretend)
     call = (root, tmp_path / "python", args, tmp_path / "archive", None, {}, {})
+    receipt = json.dumps(status)
     qa.run_tests(*call)
-    status["sha256"] = "2" * 64
-    with pytest.raises(qa.Failure, match="evidence"):
-        qa.run_tests(*call)
-    status["sha256"] = args.sha256
+    for receipt in ("[]", "null", "{", json.dumps(dict(status, sha256="2" * 64)),
+                    '{"stopped": false, ' + json.dumps(status)[1:]):
+        with pytest.raises(qa.Failure, match="evidence"):
+            qa.run_tests(*call)
+    receipt = json.dumps(status)
     lines.pop()
     with pytest.raises(qa.Failure, match="evidence"):
         qa.run_tests(*call)
@@ -208,6 +253,124 @@ def classroom(tmp_path, monkeypatch):
     monkeypatch.setattr(qa.subprocess, "run", pretend)
     state.run = run
     return state
+
+
+@pytest.mark.skipif(os.name != "posix", reason="The installed server rehearsal requires POSIX")
+@pytest.mark.parametrize("failure,marker", [
+    (None, ""), (1, "INSTALL_TIMEOUT initial 900"), (2, "INSTALL_TIMEOUT repeat 120"),
+])
+def test_install_pair_has_independent_deadlines_and_sanitized_output(monkeypatch, capsys, failure, marker):
+    monkeypatch.syspath_prepend(str(ROOT / "tests/isolated"))
+    from test_python_institution_install import _verify_install_pair
+
+    calls = []
+
+    def run(command, limit):
+        calls.append((command, limit))
+        if len(calls) == failure:
+            raise subprocess.TimeoutExpired(["private command"], limit, output=b"private output")
+        return {"status": "installed" if len(calls) == 1 else "already-installed"}
+
+    if failure:
+        with pytest.raises(AssertionError, match="time limit") as error:
+            _verify_install_pair(run)
+        assert "private" not in str(error.value)
+    else:
+        _verify_install_pair(run)
+    assert calls == [("install", 900), ("install", 120)][:failure]
+    output = capsys.readouterr()
+    assert output.out.strip() == marker and not output.err
+
+
+@pytest.mark.skipif(os.name != "posix", reason="The installed server rehearsal requires POSIX")
+@pytest.mark.parametrize("start_ok,stop,expected", [
+    (False, {"running": False}, subprocess.CalledProcessError),
+    (False, {"running": True}, AssertionError),
+    (False, {"running": False, "portal_shutdown": "unknown"}, AssertionError),
+    (True, {"running": False}, AssertionError),
+    (True, {"running": False, "portal_shutdown": "forced"}, AssertionError),
+    (True, {"running": False, "portal_shutdown": "clean"}, None),
+])
+def test_installed_portal_cleanup_after_start(monkeypatch, tmp_path, start_ok, stop, expected):
+    monkeypatch.syspath_prepend(str(ROOT / "tests/isolated"))
+    from test_python_institution_install import _running_installation
+
+    marker = tmp_path / "src/autograde/workshops/faculty/author_draft.js"
+    marker.parent.mkdir(parents=True)
+    marker.touch()
+    deployment = tmp_path / "scripts/deploy"
+    deployment.mkdir(parents=True)
+    (deployment / "deployment_config.py").write_text("ASGI_PORTAL_GRACE = 75")
+    (deployment / "supervisor.py").write_text("supports_stop_report = True")
+    refused = subprocess.CalledProcessError(2, "start", output=b"port in use")
+    calls = []
+
+    def run(command):
+        calls.append(command)
+        if command == "start":
+            if not start_ok:
+                raise refused
+            return {"checks": {"portal": True}}
+        return stop
+
+    if expected is None:
+        with _running_installation(run, tmp_path):
+            calls.append("active")
+    else:
+        with pytest.raises(expected) as error, _running_installation(run, tmp_path):
+            calls.append("active")
+        if expected is subprocess.CalledProcessError:
+            assert error.value is refused
+    assert calls == (["start", "active", "stop"] if start_ok else ["start", "stop"])
+
+
+@pytest.mark.parametrize("marker,stage", [
+    ("INSTALL_TIMEOUT initial 900", "install_timeout"),
+    ("INSTALL_TIMEOUT repeat 120", "repeat_install_timeout"),
+])
+@pytest.mark.parametrize("outer_timeout", [True, False])
+def test_install_timeout_report_uses_only_the_verified_stage(classroom, capsys, marker, stage, outer_timeout):
+    classroom.lines = [marker]
+    classroom.exit, classroom.timeout = 1, outer_timeout
+    result = classroom.run("--web-class-size", "20")
+    assert not result["passed"] and result["failed_stage"] == stage
+    assert result["guidance"] == qa.HELP[stage] and marker.split()[-1] in result["guidance"]
+    assert "web_capacity" not in result["runs"][0]
+    out = capsys.readouterr()
+    assert result["guidance"] in out.out and "private" not in out.out + out.err
+
+
+@pytest.mark.parametrize("lines,stage", [
+    (["elapsed 900 s", "TimeoutExpired"], "install"),
+    ([" INSTALL_TIMEOUT initial 900"], "install"),
+    (["INSTALL_TIMEOUT initial 900 private"], "evidence"),
+    (["INSTALL_TIMEOUT repeat 900"], "evidence"),
+    (["INSTALL_TIMEOUT initial 900", "INSTALL_TIMEOUT repeat 120"], "evidence"),
+    ([qa.COMMON["runtime"], "INSTALL_TIMEOUT initial 900"], "evidence"),
+])
+def test_install_timeout_is_not_guessed_from_ambiguous_output(classroom, lines, stage):
+    classroom.lines, classroom.exit = lines, 1
+    result = classroom.run()
+    assert not result["passed"] and result["failed_stage"] == stage
+
+
+def test_install_timeout_marker_cannot_be_accepted_after_success(classroom):
+    classroom.lines.append("INSTALL_TIMEOUT repeat 120")
+    result = classroom.run()
+    assert not result["passed"] and result["failed_stage"] == "evidence"
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Handover requires private POSIX files")
+def test_handover_cli_reports_incomplete_transfer_before_install_or_report(classroom, tmp_path, capsys):
+    qa.main.__globals__["sys"].platform = "linux"
+    transfer = tmp_path.resolve() / "credentials"
+    transfer.mkdir(mode=0o700)
+    with pytest.raises(SystemExit) as exc:
+        classroom.run("--role", "recover", "--site", str(transfer.parent / "site"), "--handover", str(transfer))
+    assert exc.value.code == 2
+    message = capsys.readouterr().err
+    assert "expected.json" in message and str(transfer) not in message
+    assert classroom.command is None and not (tmp_path / "result.json").exists()
 
 
 @pytest.mark.parametrize("outcome", ["missing", "interrupted", "passed"])
@@ -1383,6 +1546,30 @@ def test_web_class_evidence_is_distinct_from_ide(classroom, capsys, n):
     assert "IDE 수령 0건" in out and "제출 요청부터 점수 확인까지" in out
 
 
+@pytest.mark.parametrize("case", ["ok", "missing", "duplicate", "stale", "owner", "count",
+                                  "unexpected", "bool", "delay", "nonfinite", "oversize"])
+def test_current_install_requires_one_complete_private_restore_wave(classroom, tmp_path, case, capsys):
+    (tmp_path / "kit/source" / qa.WEB_SUBMISSION).write_text("def restore(): pass")
+    classroom.lines.append("Web submission verified · fresh, replay, withdrawal and IDE result")
+    data = dict(verified_latest=20, stale_denied=1, other_student_denied=1,
+                restore_seconds=dict(p95=.20, max=.25))
+    data.update({"stale": dict(stale_denied=0), "owner": dict(other_student_denied=0),
+                 "count": dict(verified_latest=19), "unexpected": dict(answer="private"),
+                 "bool": dict(stale_denied=True), "delay": dict(restore_seconds=dict(p95=2, max=1)),
+                 "nonfinite": dict(restore_seconds=dict(p95=1, max=float("inf")))}.get(case, {}))
+    marker = "WEB_RESTORE_METRICS " + json.dumps(data) + (" " * 512 if case == "oversize" else "")
+    classroom.lines.extend([marker] * {"missing": 0, "duplicate": 2}.get(case, 1))
+    classroom.lines.append("WEB_CLASS_METRICS " + json.dumps(web_capacity(20)))
+    result = classroom.run("--web-class-size", "20")
+    out = capsys.readouterr().out
+    if case == "ok":
+        assert result["passed"] and result["runs"][0]["web_capacity"]["restore"] == data
+        assert "최신 제출본 20건 복원" in out
+    else:
+        assert not result["passed"] and result["failed_stage"] == "web_capacity_restore"
+        assert "private" not in out and "web_capacity" not in result["runs"][0]
+
+
 @pytest.mark.parametrize("change", [
     {"practice_downloads": 20}, {"ide_claims": False}, {"ide_claims": 1}, {"web_submissions": 21},
     {"cross_student_denials": 0}, {"first_visible_seconds": {"max": 1, "p95": 3}},
@@ -1407,3 +1594,44 @@ def test_web_class_failure_points_to_the_correct_stage(classroom, stage):
     result = classroom.run("--web-class-size", "21")
     assert result["failed_stage"] == "web_capacity_" + stage
     assert result["guidance"] == qa.WEB_CLASS_STAGES[stage]
+
+
+def test_web_retry_counts_by_stage_survive_the_cli(classroom, capsys):
+    data = web_capacity(20)
+    data["retries"]["web_429"] = 19
+    stages = {name: dict(web_429=0, web_busy=0) for name in "login practice first final export logout".split()}
+    stages["login"]["web_429"] = 19
+    stages["final"]["web_busy"] = 1
+    data["retry_stages"] = stages
+    classroom.lines.append("WEB_CLASS_METRICS " + json.dumps(data))
+    result = classroom.run("--web-class-size", "20")
+    assert result["passed"] and result["runs"][0]["web_capacity"] == data
+    output = capsys.readouterr().out
+    assert "로그인·수업 열기 · 요청 제한(429) 19회" in output
+    assert "재제출·점수 확인 · 요청 제한(429) 0회 · 제출 서버 지연 1회" in output
+
+
+@pytest.mark.parametrize("previous,candidate", qa.CASE_UPDATES.items())
+@pytest.mark.parametrize("fault", (None, "cross-edition", "wrong-order", "duplicate", "partial", *qa.CASE_REVIEW))
+def test_case_upgrade_requires_both_drafts_and_revert(classroom, grade_transition, previous, candidate, fault):
+    if fault == "cross-edition":
+        candidate, = set(qa.CASE_UPDATES.values()) - {candidate}
+    sys.argv[sys.argv.index("--sha256") + 1] = candidate
+    evidence = [line for key, line in qa.CASE_REVIEW.items() if key != fault]
+    if fault == "wrong-order":
+        evidence.reverse()
+    if fault == "duplicate":
+        evidence.append(evidence[-1])
+    if fault == "partial":
+        evidence[-1] += " skipped"
+    classroom.lines.extend(evidence)
+    report = grade_transition.run(previous)
+    fresh, upgrade = report["runs"]
+    assert fresh["passed"] and qa.CASE_REVIEW.keys().isdisjoint(fresh["checks"])
+    assert report["passed"] is (fault is None)
+    if fault == "cross-edition":
+        assert report["failed_stage"] == "input"
+    else:
+        assert all(upgrade["checks"][key] for key in qa.CASE_REVIEW) is (fault is None)
+        if fault:
+            assert report["failed_stage"] == "evidence"

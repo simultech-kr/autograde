@@ -1,0 +1,44 @@
+{
+  "pages": [
+    "results",
+    "classroom",
+    "students",
+    "account"
+  ],
+  "focus": "Chrome foreground transitions with focus emulation disabled",
+  "delayed_status_returns": 4,
+  "hidden_under_curtain": true,
+  "paused_results": true,
+  "classroom_dialog": true,
+  "roster_filter": true,
+  "login_control_desktop_and_phone": true,
+  "repeated_escape_covered": true,
+  "shielded_page_titles": true,
+  "offline_retry": true,
+  "online_recovery": true,
+  "logout_from_html": true,
+  "logout_from_next": true,
+  "same_account_new_scope_refused": true,
+  "history_after_logout": true,
+  "widths": [
+    375,
+    1366
+  ],
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "chrome": "159.0.8154.113",
+  "node": "v26.13.0",
+  "python": "3.12.7",
+  "synthetic": true,
+  "local_nginx_https": true,
+  "physical_seats": false,
+  "asgi": true,
+  "private_state_removed": true,
+  "mfa": true,
+  "official_grade": true,
+  "browser_errors": 0,
+  "server_errors": 0,
+  "temporary_server_removed": true
+}

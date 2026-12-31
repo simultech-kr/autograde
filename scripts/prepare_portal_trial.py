@@ -1,4 +1,4 @@
-"""Prepare a private Mac installation of the R10.48 two-role Python trial."""
+"""Prepare a private Mac installation of the R10.49.2 two-role Python trial."""
 from __future__ import annotations
 
 import argparse
@@ -19,9 +19,9 @@ from zipfile import ZipFile
 HERE = Path(__file__).resolve().parent / "portal_trial"
 APP_NAME = "Autograde Python.app"
 KIT = "Autograde-Institution-Python.tar.gz"
-KIT_PIN = "e7b921160a03e1a2ced11b39f750ae249bb72a4edf711aed16cf850988775d30"
+KIT_PIN = "c5f02bc35ee7c8d79312b127b12347625e136fd631354ea8d1feb293c82afc81"
 TOOLS = "check-python-institution.pyz"
-TOOLS_PIN = "873a91fec746a917a341ae9ac9f67b8a8057fd9a834ab79dc3182be10a8e6875"
+TOOLS_PIN = "4f0d2ffcfcf2e61726b9da04406ab2234552527c5234f1f646b18c9e3933e92c"
 LIBRARY_PIN = "99a59cbae994e1a02d77ca8be951e4226fb874a28154be843e03e0b3aba09640"
 SERVER = Path("Autograde-Institution-Python/source")
 HELPERS = ("scripts/demo_python_class.py", "tests/isolated/classroom_https.py")
@@ -32,7 +32,7 @@ def read_at(path, expected):
         raise ValueError(f"정상 설치 파일이 필요합니다. {path.name}")
     data = path.read_bytes()
     if sha256(data).hexdigest() != expected:
-        raise ValueError(f"시연 앱 10.48.1용 원본을 확인하세요. {path.name}")
+        raise ValueError(f"시연 앱 10.49.2용 원본을 확인하세요. {path.name}")
     return data
 
 
@@ -126,15 +126,17 @@ def bundle(output, *, notice_digest=None):
         (resources / "Library.py").write_bytes(library)
         if __package__:
             from .build_trial_board import board_bytes
+            from .portal_trial.install import VERSION, BUILD
         else:
             sys.path.insert(0, str(HERE.parent))
             try:
                 from build_trial_board import board_bytes
+                from portal_trial.install import VERSION, BUILD
             finally:
                 sys.path.pop(0)
         (resources / "teaching_board.html").write_bytes(board_bytes())
         for name in ("trial.py", "trial_cohort.py", "trial_insights.py", "trial_examples.py", "trial_drafts.py",
-                     "trial_review.py", "trial_import.py", "trial_receipts.py",
+                     "trial_review.py", "trial_import.py", "trial_receipts.py", "trial_settlement.py",
                      "trial_term.py", "trial_storage.py", "trial_vault.py", "trial_recovery.py", "guide.html"):
             shutil.copyfile(HERE / name, resources / name)
         minimum = "15.0" if portable else "13.0"
@@ -142,7 +144,7 @@ def bundle(output, *, notice_digest=None):
                         HERE / "Launcher.swift"], check=True, timeout=180)
         info = dict(CFBundleName="Autograde 수업 시연", CFBundleDisplayName="Autograde 수업 시연",
                     CFBundleIdentifier="kr.simultech.autograde.python.trial", CFBundleExecutable="AutogradeTrial",
-                    CFBundlePackageType="APPL", CFBundleShortVersionString="10.48.1", CFBundleVersion="1048.1",
+                    CFBundlePackageType="APPL", CFBundleShortVersionString=VERSION, CFBundleVersion=BUILD,
                     CFBundleIconFile="Class.icns", CFBundleDevelopmentRegion="ko",
                     LSMinimumSystemVersion=minimum, NSHighResolutionCapable=True)
         (new / "Contents/Info.plist").write_bytes(plistlib.dumps(info))

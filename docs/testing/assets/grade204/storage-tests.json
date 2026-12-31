@@ -1,0 +1,11 @@
+{
+  "passed": 132,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_retired_trial_copies.py": "1587289bfec92070fcdb98755eab932e0b2f353d30219344cfcd1eef0bd7926e",
+    "tests/unit/test_teaching_checks.py": "e9ca98fd02ce03430615e80e404d87ca4dc0f7fbe1cf096dcde93d85de1de966",
+    "tests/unit/test_workshop_staging.py": "d7298ff627748c7d82aefe49abd1c6078e58efec008e42a4264bd411b787b936"
+  }
+}

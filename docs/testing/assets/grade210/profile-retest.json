@@ -1,0 +1,13 @@
+{
+  "actual_interruption_in_first_run": false,
+  "corrected_profile": "server/deployment.json",
+  "driver_sha256": "1902b2687dc944b51075c10e1893ea06b39f2e8f62f8b8bea3843294ac4ba5ae",
+  "edition": "standard",
+  "failed_log_sha256": "9116dc33c8a55e5d268cd7281933bf26cd7e8447183d38dfb6d8f6342affc28f",
+  "lessons_or_packages_changed": false,
+  "old_driver_sha256": "0b4b41257a15095995a2b5d1ecec01fe86ebe9f33db60ee6d90c93009fac7e3b",
+  "original_problem": "installation_request_profile_used_before_first_upgrade",
+  "production_approved": false,
+  "removed_temporary_files_bytes": 17437650465,
+  "rerun_verified": "fcbb2e74094c4903d4c7119295284ab66ae053ee1fb0a9edad7df803037df159"
+}

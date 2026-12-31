@@ -1,0 +1,66 @@
+{
+  "node": {
+    "mac_node": {
+      "cancelled": 0,
+      "fail": 0,
+      "pass": 439,
+      "skipped": 2,
+      "tests": 441,
+      "todo": 0
+    },
+    "modules": [
+      "scripts/ide/build-inputs.test.mjs",
+      "scripts/ide/build-pipeline.test.mjs",
+      "scripts/ide/build-resume.test.mjs",
+      "scripts/ide/build-runtime-resume.test.mjs",
+      "scripts/ide/build-windows-quick-wrapper.test.mjs",
+      "scripts/ide/build-windows-quick.test.mjs",
+      "scripts/ide/local-build.test.mjs",
+      "scripts/ide/windows-quick-baseline.test.mjs",
+      "scripts/ide/windows-quick-discovery.test.mjs",
+      "scripts/ide/check-windows-classroom.test.mjs",
+      "scripts/ide/package-windows-classroom-check.test.mjs",
+      "scripts/ide/windows-field-guide.test.mjs",
+      "ide/code-oss/release-channel.test.mjs",
+      "ide/code-oss/package-windows.test.mjs",
+      "ide/code-oss/package-wsl.test.mjs",
+      "ide/code-oss/package-linux.test.mjs",
+      "ide/code-oss/package-macos.test.mjs",
+      "ide/code-oss/windows-native-bootstrap.test.mjs",
+      "ide/code-oss/wsl-launcher.test.mjs",
+      "ide/code-oss/windows-launcher-version.test.mjs"
+    ],
+    "passed": true,
+    "production_approved": false,
+    "scratch_removed": true,
+    "skipped": [
+      "ok 88 - PowerShell resolves packaged WSL launcher versions before a nearby checkout and rejects damaged markers",
+      "ok 189 - Windows PowerShell wrapper forwards optional paths without prompts from another working directory"
+    ],
+    "temporary_file_bytes": 163899
+  },
+  "production_approved": false,
+  "python": {
+    "passed": true,
+    "production_approved": false,
+    "scratch_removed": true,
+    "suites": [
+      "package_linux_seat",
+      "collect_linux_seat",
+      "linux_python_demo",
+      "python_linux_trial",
+      "linux_workbench_rotation",
+      "package_macos_seat",
+      "seat_polling",
+      "linux_seat_polling",
+      "package_wsl_seat",
+      "collect_windows_seat",
+      "prepare_windows_seat",
+      "verified_builds",
+      "verified_seat_copies",
+      "qa_run"
+    ],
+    "temporary_file_bytes": 3812090,
+    "tests": 330
+  }
+}

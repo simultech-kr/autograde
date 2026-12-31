@@ -1,0 +1,63 @@
+{
+  "archive_pins": {
+    "Autograde-Continuity-R10.49.63.zip": "37e7124f08c8f9a7fde9969a8ccffc48e17edcb6efe42d089da3acf810b67837",
+    "Autograde-Portal-Update-R10.49.63.zip": "bbe3d1ae72665f3075378a4da707b1ef2d6402d4c3630ef173d222e04bfb1513",
+    "Autograde-Replacement-R10.49.63.zip": "4d956acad119e43b171f61df237839976471d6f0f152025c70d3614f7cf18337"
+  },
+  "automated_test_count": 460,
+  "external_google_account_tested": false,
+  "handoff": [
+    {
+      "bytes_checked": 139363455,
+      "checked": true,
+      "edition": "standard",
+      "installation_tested": false,
+      "production_approved": false,
+      "publisher_verified": false,
+      "release": "R10.49.63",
+      "restore_tested": false,
+      "sha256": {
+        "Autograde-Compact-standard-macos-arm64.zip": "e6314488920e6bcade329467908698e4febaaf115af03793460ba9f35e52e4a8",
+        "Autograde-Continuity-R10.49.63.zip": "37e7124f08c8f9a7fde9969a8ccffc48e17edcb6efe42d089da3acf810b67837",
+        "Autograde-Portal-Update-R10.49.63.zip": "bbe3d1ae72665f3075378a4da707b1ef2d6402d4c3630ef173d222e04bfb1513",
+        "Autograde-Replacement-R10.49.63.zip": "4d956acad119e43b171f61df237839976471d6f0f152025c70d3614f7cf18337"
+      },
+      "signed": false,
+      "target": "macos-arm64"
+    },
+    {
+      "bytes_checked": 191438739,
+      "checked": true,
+      "edition": "standard",
+      "installation_tested": false,
+      "production_approved": false,
+      "publisher_verified": false,
+      "release": "R10.49.63",
+      "restore_tested": false,
+      "sha256": {
+        "Autograde-Classroom-R10.49.62-standard-ubuntu-amd64.zip": "ef1dc5274065126ff646f5c6991dfbea32f0bb3e386115cad5f683ff05912778",
+        "Autograde-Continuity-R10.49.63.zip": "37e7124f08c8f9a7fde9969a8ccffc48e17edcb6efe42d089da3acf810b67837",
+        "Autograde-Portal-Update-R10.49.63.zip": "bbe3d1ae72665f3075378a4da707b1ef2d6402d4c3630ef173d222e04bfb1513",
+        "Autograde-Replacement-R10.49.63.zip": "4d956acad119e43b171f61df237839976471d6f0f152025c70d3614f7cf18337"
+      },
+      "signed": false,
+      "target": "ubuntu-amd64"
+    }
+  ],
+  "mac_npm": "11.20.0",
+  "modules": 21,
+  "node_mac": "v26.13.0",
+  "node_preflight": {
+    "refused_before_staging": [
+      "check_mac_lookup_recovery",
+      "check_mac_lookup_continuity"
+    ],
+    "version": "v25.8.1"
+  },
+  "original_physical_host_replaced": false,
+  "production_approved": false,
+  "release": "R10.49.63",
+  "signed": false,
+  "student_distribution_allowed": false,
+  "synthetic": true
+}

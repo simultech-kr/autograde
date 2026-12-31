@@ -1,0 +1,66 @@
+{
+  "apt_network": true,
+  "editions": {
+    "google": {
+      "actual_google_signin": false,
+      "arch": "amd64",
+      "archive_sha256": "a3fce23bd067ac1734a534f8febdfbcc5e29de3377fed4deea9916194b813529",
+      "checker_sha256": "136a60cd5c5bde4b1d9d2a100276ca62b9d6d3070709e4791d94718627dae409",
+      "docker_socket_denied": true,
+      "edition": "google",
+      "google_dependencies": true,
+      "installed_recovery_modules": true,
+      "machine": "x86_64",
+      "native_imports": true,
+      "node": "v26.15.1",
+      "npm_packages": 66,
+      "pip_check": true,
+      "python": "3.12.3",
+      "qa_packages": 0,
+      "routes": {
+        "instructor_portal": true,
+        "next": true,
+        "student_portal": true
+      },
+      "ubuntu": "24.04",
+      "web_runtime_sha256": "d16e00c7e5cdd4249e7932e8f6aa14e44570646064e528e9189de338b53969a3",
+      "wheel_sha256": "36162376565246adf73be929d889c98c27b87b146c8b37650d7233ed6a9b98f6"
+    },
+    "standard": {
+      "actual_google_signin": false,
+      "arch": "amd64",
+      "archive_sha256": "b389b41a3d08af8e53c346ded28de9fa444825afbf91029ea9bcf4db326fb102",
+      "checker_sha256": "136a60cd5c5bde4b1d9d2a100276ca62b9d6d3070709e4791d94718627dae409",
+      "docker_socket_denied": true,
+      "edition": "standard",
+      "google_dependencies": false,
+      "installed_recovery_modules": true,
+      "machine": "x86_64",
+      "native_imports": true,
+      "node": "v26.15.1",
+      "npm_packages": 66,
+      "pip_check": true,
+      "python": "3.12.3",
+      "qa_packages": 0,
+      "routes": {
+        "instructor_portal": true,
+        "next": true,
+        "student_portal": true
+      },
+      "ubuntu": "24.04",
+      "web_runtime_sha256": "fb566b708614ae90f9eee028d7fbe72508850f99d8d57755c2d9c7413ece9547",
+      "wheel_sha256": "36162376565246adf73be929d889c98c27b87b146c8b37650d7233ed6a9b98f6"
+    }
+  },
+  "grading_tested": false,
+  "input_tar_bytes": {
+    "google": 230297600,
+    "standard": 230287360
+  },
+  "install_network": false,
+  "node_sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+  "production_approved": false,
+  "real_workstations": false,
+  "temporary_resources_removed": true,
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2"
+}

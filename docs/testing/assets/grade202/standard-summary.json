@@ -1,0 +1,176 @@
+{
+  "archive_sha256": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+  "backup_receipts": 2,
+  "bytes": 923766094,
+  "certificate_reason": true,
+  "checked_both_signatures": true,
+  "checks": {
+    "backup": "warning",
+    "exports": "ok",
+    "external": "warning",
+    "next": "ok",
+    "portal": "ok",
+    "validation": "ok",
+    "workers": "ok"
+  },
+  "declined_before_prepare": true,
+  "entry_sha256": "b177b3a63a7d7bda1f6c95df98b2d3b9941a68fb8c55601b208d3bf9a1514a96",
+  "external_certificate_warning": true,
+  "external_provider": false,
+  "google_available": false,
+  "history_count": 1,
+  "history_download": true,
+  "history_read_only": true,
+  "history_teacher_denied": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "inspection": {
+    "after_class": {
+      "https": [],
+      "internal": [],
+      "ok": true,
+      "portal": "ok",
+      "present": 79,
+      "routes": "passed",
+      "target": "macos-arm64"
+    },
+    "installed": {
+      "https": null,
+      "internal": null,
+      "ok": true,
+      "portal": "not_checked",
+      "present": 79,
+      "routes": "not_checked",
+      "target": "macos-arm64"
+    },
+    "started": {
+      "https": [],
+      "internal": [],
+      "ok": true,
+      "portal": "ok",
+      "present": 79,
+      "routes": "passed",
+      "target": "macos-arm64"
+    },
+    "stopped": {
+      "https": [
+        "api",
+        "api_route",
+        "instructor_login",
+        "instructor_portal",
+        "next",
+        "student_bootstrap",
+        "student_portal",
+        "web"
+      ],
+      "internal": [
+        "api",
+        "api_route",
+        "instructor_login",
+        "instructor_portal",
+        "next",
+        "student_bootstrap",
+        "student_portal",
+        "web"
+      ],
+      "ok": false,
+      "portal": "internal",
+      "present": 79,
+      "routes": "failed",
+      "target": "macos-arm64"
+    }
+  },
+  "latest": 60,
+  "mfa": true,
+  "modified": false,
+  "offline_installed": true,
+  "offline_verified": true,
+  "operator_warning_visible": true,
+  "operator_zip": "standard",
+  "passed": true,
+  "platform": "macos",
+  "prepared_files": 503,
+  "previous_best": 100,
+  "privileged_status_denied": true,
+  "production_approved": false,
+  "python_validation": [
+    100,
+    0
+  ],
+  "reader_sha256": "e05a55131d889c4b3c8b77896030416cb8841fc756dc146057bfd0d64e8831a8",
+  "readiness_fields": [
+    "checked_at",
+    "checking",
+    "checks",
+    "fresh_for_seconds",
+    "python_available",
+    "retry_after_seconds",
+    "schema",
+    "stale",
+    "state"
+  ],
+  "real_local_grading": true,
+  "real_portal": true,
+  "release": "3405e7cc80d5",
+  "release_id": "classroom-0ad88b327a9f9230",
+  "release_name_registered": false,
+  "repeated_install": true,
+  "report_progress": {
+    "enrolled": 2,
+    "filters_checked": true,
+    "linked_scores": [
+      100,
+      60
+    ],
+    "peer_isolated": true,
+    "saved": 1,
+    "submitted": 1,
+    "teacher_history": true,
+    "versions": 3
+  },
+  "retained_empty_directories": 4,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "setup_active": true,
+  "setup_create": true,
+  "setup_ready": true,
+  "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+  "source_files": 487,
+  "stopped": true,
+  "support_fingerprint": "0ad88b327a9f9230",
+  "synthetic": true,
+  "teacher_scoped": true,
+  "temporary_signer": true,
+  "tools": {
+    "Receive.py": "a14c101e29a119cb897f55d1d4b7f3b9f78bb93ad5b1f697c78d031310b81fc8",
+    "intake/Offline-Intake.pyz": "c39b42f5a4b51bd5905135805fd87fa8c38357a25cac5ceb51f48396c5c3370f",
+    "site/Inspect.pyz": "a846f2ade56c6b1b8399fdcf1076506acb7baa56bf98c97b63ac0581118537ea"
+  },
+  "trial_sha256": "59a68ccaef38921cd6d29f219b09421681476b1a9cc7134cce6f449de7ac8c2e",
+  "ttl_present": true,
+  "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+  "worker_card": "ok",
+  "worker_count": 2
+}

@@ -37,7 +37,7 @@ def verify_setup(app, team_id):
             from mac_trial_sign import verify_setup as verify
         finally:
             sys.path.pop(0)
-    verify(app, team_id)
+    return verify(app, team_id)
 
 
 CONTENTS = setup.APP + "/Contents/"
@@ -201,9 +201,10 @@ def finalize(app, team, output):
 def process(args):
     if not re.fullmatch("[A-Z0-9]{10}", args.team_id) or not re.fullmatch("[a-f0-9]{64}", args.sha256):
         raise ValueError("10자리 Team ID와 별도로 확인한 64자리 SHA-256이 필요합니다.")
-    profile = args.keychain_profile
-    if not profile.isprintable() or not profile.strip() or profile.startswith("-"):
-        raise ValueError("키체인에 저장된 공증 프로필 이름이 필요합니다.")
+    if args.action != "verify":
+        profile = args.keychain_profile
+        if not profile.isprintable() or not profile.strip() or profile.startswith("-"):
+            raise ValueError("키체인에 저장된 공증 프로필 이름이 필요합니다.")
     source = args.archive
     if (source.suffix != ".zip" or source.is_symlink() or not source.is_file()
             or not 0 < source.stat().st_size <= setup.install.LIMIT + (64 << 20)):
@@ -219,7 +220,11 @@ def process(args):
         if setup.digest(archive) != args.sha256:
             raise ValueError("설치 ZIP의 SHA-256이 다릅니다.")
         app = extract(archive, stage)
-        verify_setup(app, args.team_id)
+        signature = verify_setup(app, args.team_id)
+        if args.action == "verify":
+            return dict(status="Verified", sha256=args.sha256, team_id=args.team_id,
+                        signature=signature, submitted=False, notarization_checked=False,
+                        production_approved=False)
         if args.action == "submit":
             return submit(args, archive, receipt)
         result = check(args, receipt)
@@ -233,11 +238,13 @@ def process(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="action", required=True)
-    for name in ("submit", "status", "finalize"):
+    for name in ("verify", "submit", "status", "finalize"):
         command = commands.add_parser(name, allow_abbrev=False)
         command.add_argument("--archive", type=Path, required=True)
         command.add_argument("--sha256", type=str.lower, required=True)
         command.add_argument("--team-id", required=True)
+        if name == "verify":
+            continue
         command.add_argument("--keychain-profile", required=True)
         if name == "submit":
             command.add_argument("--submit-to-apple", action="store_true", required=True)

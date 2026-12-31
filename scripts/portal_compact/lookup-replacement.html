@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>새 장비로 모의 수업 복원하기 · Autograde R10.49.63</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--paper:#fff;--ink:#14263d;--muted:#455b73;--line:#d3dce6;--accent:#104ba9;--wash:#eaf1ff;--warn:#753a11;--notice:#fff1d9}
+@media(prefers-color-scheme:dark){:root{--bg:#101721;--paper:#172435;--ink:#eff5ff;--muted:#bdcee3;--line:#41546c;--accent:#a9ceff;--wash:#233b5b;--warn:#ffdaab;--notice:#422d19}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1064px,92%);margin:auto}
+nav,nav div,.intro,.links{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+nav{justify-content:space-between;padding:10px 0;min-height:68px}
+nav b{font-size:21px;letter-spacing:-.5px}
+nav b:before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;border:4px solid var(--accent);border-top-width:9px;border-radius:5px;vertical-align:-3px}
+a,summary{color:var(--accent);font-weight:650;text-underline-offset:4px}
+nav a,.links a{display:inline-flex;align-items:center;min-height:44px}
+nav a{text-decoration:none;font-size:15px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.intro{gap:10px;font-size:14px;color:var(--muted)}
+.intro b,.role{display:inline-block;border-radius:5px;background:var(--wash);color:var(--accent);font-size:14px;font-weight:700;padding:3px 9px}
+main{padding:34px 0 0}
+h1,h2,h3{line-height:1.35;letter-spacing:-.035em}
+h1{font-size:clamp(28px,4vw,40px);margin:10px 0}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:6px 0;color:var(--muted)}
+p strong{color:var(--ink)}
+aside{color:var(--warn);background:var(--notice);border-left:4px solid currentColor;padding:13px 17px;margin:20px 0}
+section{margin:16px 0;padding:22px;border-radius:12px;background:var(--paper);border:1px solid var(--line);scroll-margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:18px 0}
+article{border-top:2px solid var(--line);padding-top:12px}
+code,pre{font:14px/1.65 ui-monospace,"SFMono-Regular",Consolas,monospace;word-break:break-word}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:6px;padding:16px;margin:14px 0}
+details{border-top:1px solid var(--line);margin-top:12px}
+summary{cursor:pointer;padding:13px 0;min-height:48px}
+ul{list-style:none;padding:0;margin:0 0 16px}
+li{margin-top:7px}
+.row{display:flex;align-items:baseline;gap:12px;margin:18px 0 7px;flex-wrap:wrap}
+.row h3{margin:0}
+label{display:flex;align-items:flex-start;gap:11px;min-height:48px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--accent)}
+.links{margin-top:10px;gap:20px}
+footer{color:var(--muted);font-size:14px;padding-bottom:26px}
+@media(max-width:810px){nav{gap:2px}nav div,.row{gap:10px}main{padding-top:20px}section{padding:16px}.grid{grid-template-columns:1fr;gap:9px}pre{padding:12px}.links{gap:6px 18px}}
+@media print{
+ :root{color-scheme:light;--bg:white;--paper:white;--ink:black;--muted:#252525;--line:#aaa;--accent:#17345b;--warn:#402308;--notice:white;--wash:white}
+ body{font-size:10pt;line-height:1.45}nav,main,footer{width:100%;padding:0}nav{min-height:28px}nav div,.links,details{display:none}
+ section{padding:10px;margin:10px 0}h1{font-size:19pt}h2{font-size:14pt}h3{font-size:11pt}pre,code{font-size:9pt}
+ .grid{display:block;margin:8px 0}article{padding-top:6px}article,pre,label,.row{break-inside:avoid}.row,h2,h3{break-after:avoid}
+ #restore{break-before:page}label{min-height:34px;padding:7px 0}input{width:15px;height:15px}
+}
+</style>
+</head>
+<body id="top">
+<header><nav aria-label="교체 설치 안내"><b>Autograde</b><div>
+<a href="#prepare">준비물</a><a href="#build">설치 파일</a><a href="#restore">복원 점검</a><a href="README.md">전체 절차</a>
+</div></nav></header>
+<main>
+<div class="intro"><b>기관 전산 담당자</b> R10.49.63 · 미서명 내부 시험본</div>
+<h1>새 장비로 모의 수업 복원하기</h1>
+<p>R10.49.62에서 <strong>R10.49.63으로 갱신한 뒤 새 백업을 만든 서버</strong>를 같은 판으로 옮깁니다. 새 장비의 운영체제·CPU·로그인 방식과 <code>installation_id</code>, <code>install_dir</code> 절대 경로가 원본과 같아야 합니다.</p>
+<aside><strong>중지한 원본을 보존하세요.</strong> .62 백업만 있거나 원본의 최신 자료와 직접 대조할 수 없다면 중단하세요. 격리된 모의 수업 전용입니다. 실제 학생 자료 사용, 실수업·운영 적용, 정식 서명과 승인 전 판매·외부 배포는 금지합니다.</aside>
+<section id="prepare">
+<h2>1. 입력 ZIP 세 개 확인</h2>
+<p>각 ZIP의 SHA-256을 <strong>별도 신뢰 경로로 받은 관리 대장</strong>과 대조하세요. 지문이 없거나 다르면 중단합니다.</p>
+<div class="grid">
+<article><h3>.63 교체 도구</h3><code>Autograde-Replacement-R10.49.63.zip</code>
+<p>새 비공개 폴더에 풀고 동봉한 <code>SHA256SUMS</code>로 내부 파일도 확인합니다.</p></article>
+<article><h3>.62 설치 재료</h3><code>--previous</code>
+<p>원본에 맞는 통합 ZIP 하나 또는 그 안의 <code>server/</code>에 있는 Compact ZIP 하나를 선택합니다.</p></article>
+<article><h3>.63 갱신 원본</h3><code>Autograde-Portal-Update-R10.49.63.zip</code>
+<p>새 장비에서는 ZIP 그대로 사용합니다. 원본 장비에서는 백업할 때 압축을 푼 도구를 사용합니다.</p></article>
+</div>
+<details><summary>장비별 .62 설치 ZIP 이름 확인</summary>
+<h3>표준판</h3>
+<ul>
+<li><code>Autograde-Classroom-R10.49.62-standard-ubuntu-amd64.zip</code></li>
+<li><code>Autograde-Classroom-R10.49.62-standard-ubuntu-arm64.zip</code></li>
+<li><code>Autograde-Classroom-R10.49.62-standard-macos-arm64.zip</code></li>
+</ul>
+<h3>Google 연동판</h3>
+<ul>
+<li><code>Autograde-Classroom-R10.49.62-google-ubuntu-amd64.zip</code></li>
+<li><code>Autograde-Classroom-R10.49.62-google-ubuntu-arm64.zip</code></li>
+<li><code>Autograde-Classroom-R10.49.62-google-macos-arm64.zip</code></li>
+</ul>
+<p>내부 ZIP을 쓰는 경우 Ubuntu x86-64 표준판은 <code>server/Autograde-Compact-standard-ubuntu-amd64.zip</code>입니다. <a href="README.md">전체 절차 2절</a>에서 나머지 이름과 지문 대조 방법을 확인하세요.</p>
+</details>
+</section>
+<section id="build">
+<h2>2. 새 장비에서 설치 파일 생성과 검사</h2>
+<p><a href="README.md">전체 절차 1~2절</a>의 준비와 지문 대조를 마친 뒤 일반 계정의 Bash에서 진행합니다. 아래는 Ubuntu x86-64 표준판 예시입니다. 네 경로를 실제 절대 경로로 바꾸고 <code>kit</code>은 아직 없는 새 폴더로 지정하세요.</p>
+<pre><code>umask 077
+helper=/srv/media/replacement-63
+previous=/srv/media/62/Autograde-Classroom-R10.49.62-standard-ubuntu-amd64.zip
+update=/srv/media/Autograde-Portal-Update-R10.49.63.zip
+kit=/srv/media/kit-63
+
+python3.12 -ISB "$helper/Autograde-Replacement.pyz" \
+  --previous "$previous" --update "$update" --output "$kit" &amp;&amp;
+python3.12 -ISB "$helper/Autograde-Replacement.pyz" --verify "$kit"</code></pre>
+<p><strong>두 결과</strong>에서 <code>ok=true</code>, <code>release=R10.49.63</code>과 원본에 맞는 <code>edition</code>·<code>target</code>을 확인하세요. 여기까지는 파일 검사만 끝난 상태입니다.</p>
+<p>출력 폴더에는 .63용 Compact ZIP, <code>Autograde-Setup.pyz</code>, <code>Autograde-Operate.pyz</code> 세 개만 둡니다. 이름이 같은 .62 도구와 섞지 마세요.</p>
+</section>
+<section id="restore">
+<h2>3. 복원 전후 점검</h2>
+<p><a href="README.md">README.md 3~7절</a>에서 명령과 중단 조건을 확인하며 진행하세요. 아래 표시는 작업 보조용입니다. 결과는 별도 대장에 기록하세요.</p>
+<div class="row"><span class="role">원본 장비</span><h3>3절 · 마지막 변경까지 보존</h3></div>
+<label><input type="checkbox" autocomplete="off"><span>새 제출을 닫고 채점을 마쳤습니다. 쓰기와 자동 재기동을 막고 <code>running=false</code> 및 .63의 <code>up-to-date</code>를 확인했습니다.</span></label>
+<label><input type="checkbox" autocomplete="off"><span>중지한 상태에서 새 백업을 만들고 <code>snapshot_id</code>와 <code>backup_sha256</code>을 기록했습니다. 백업과 원본의 최신 <code>data</code> 전체 사본을 각각 보호해 옮겼습니다.</span></label>
+<div class="row"><span class="role">새 장비</span><h3>4~5절 · 빈 설치에 한 번만 복원</h3></div>
+<label><input type="checkbox" autocomplete="off"><span>같은 설치 ID와 절대 경로로 설치했습니다. 관리자 생성과 기동을 보류하고 빈 <code>data</code>를 확인했습니다.</span></label>
+<label><input type="checkbox" autocomplete="off"><span>중지한 원본의 최신 사본과 대조해 <code>rehearsed</code> 및 백업 ID를 확인했습니다. 일치한 백업만 복원해 <code>restored</code>와 같은 ID를 확인했습니다.</span></label>
+<div class="row"><span class="role">새 장비</span><h3>6~7절 · 새 백업 대조와 모의 수업</h3></div>
+<label><input type="checkbox" autocomplete="off"><span>기동 전에 복원한 장비에서 새 백업을 만들고 <strong>새 장비의 현재 데이터</strong>와 대조했습니다. 이 장비만 기동하고 내부·HTTPS 및 <code>ready</code>를 확인했습니다.</span></label>
+<label><input type="checkbox" autocomplete="off"><span>다시 로그인해 수강·공개 범위, 제출·채점 기록과 IDE 저장본을 대조했습니다. 모의 재제출 후 학생과 교수자 양쪽에서 새 접수 한 건과 최신·이전 최고점을 확인했습니다.</span></label>
+<aside><strong>불일치하거나 중간에 멈췄다면</strong> 복원을 반복하지 마세요. 새 접수를 막고 두 장비와 백업을 보존하세요. 담당자에게는 마지막 단계와 오류 코드만 전달합니다.</aside>
+<div class="links"><a href="README.md">전체 명령과 중단 시 대처 보기</a><a href="#top">맨 위로</a></div>
+</section>
+</main>
+<footer>비공개 채점 자료 포함 · 학생 배포 금지 · 이 안내 화면은 외부 요청과 데이터 전송 없이 작동합니다.</footer>
+</body>
+</html>

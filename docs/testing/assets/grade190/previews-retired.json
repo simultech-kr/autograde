@@ -1,0 +1,312 @@
+{
+  "logical_bytes": 4911112,
+  "removed_copies": [
+    {
+      "copy": "build/portal49/nav/assignments-1366.png",
+      "logical_bytes": 145964,
+      "retained": "docs/testing/assets/portal49/assignments-1366.png",
+      "sha256": "c8d44e36de363e75d4ca420b3ca10add23ff99e87007393e8d5c03867a5c178f"
+    },
+    {
+      "copy": "build/portal49/nav/assignments-320.png",
+      "logical_bytes": 56027,
+      "retained": "docs/testing/assets/portal49/assignments-320.png",
+      "sha256": "d9265c22c7f27693c1427dce483f20f3203cc3ae118766256cbae68e788b8f5c"
+    },
+    {
+      "copy": "build/portal49/nav/assignments-375.png",
+      "logical_bytes": 57311,
+      "retained": "docs/testing/assets/portal49/assignments-375.png",
+      "sha256": "f54b670c4fa92f0f28d825cf39b3dd4e2e3e267f743bd5f9931097806f9c3437"
+    },
+    {
+      "copy": "build/portal49/nav/chooser-1366.png",
+      "logical_bytes": 79911,
+      "retained": "docs/testing/assets/portal49/chooser-1366.png",
+      "sha256": "a6e4791b103706659361ad0c50b8b59245cacc0ec76e54a6a8bf9587e1d278e3"
+    },
+    {
+      "copy": "build/portal49/nav/chooser-320.png",
+      "logical_bytes": 50928,
+      "retained": "docs/testing/assets/portal49/chooser-320.png",
+      "sha256": "039beba9ba684f932c645a1f7314dda73edebb4e2703c2f1833dbf651c72c76d"
+    },
+    {
+      "copy": "build/portal49/nav/chooser-375.png",
+      "logical_bytes": 51580,
+      "retained": "docs/testing/assets/portal49/chooser-375.png",
+      "sha256": "7e60281c88d506497f3ec3020275b1c1151b147f2897e38fd9fd022573a6ae84"
+    },
+    {
+      "copy": "build/portal49/nav/classroom-1366.png",
+      "logical_bytes": 119516,
+      "retained": "docs/testing/assets/portal49/classroom-1366.png",
+      "sha256": "1a7d624ef747b188cf7bde89d88d86ffc048f5a255cdff88b663617ccc4c0f1f"
+    },
+    {
+      "copy": "build/portal49/nav/classroom-320.png",
+      "logical_bytes": 52569,
+      "retained": "docs/testing/assets/portal49/classroom-320.png",
+      "sha256": "2a85457b0833a64dfcb6a79bf5dee76cc9dc228bf26dadd7004f3688cdc865c4"
+    },
+    {
+      "copy": "build/portal49/nav/classroom-375.png",
+      "logical_bytes": 56037,
+      "retained": "docs/testing/assets/portal49/classroom-375.png",
+      "sha256": "f7ea2f8cbc30ee04cc9e667098cba64789468b85e4e86cf17b7c8913d37f76a4"
+    },
+    {
+      "copy": "build/portal49/nav/course-1366.png",
+      "logical_bytes": 116621,
+      "retained": "docs/testing/assets/portal49/course-1366.png",
+      "sha256": "1068d7a9606fc9a398ed052afa099a042c0b6bcba693984eb4ffe6997d96416d"
+    },
+    {
+      "copy": "build/portal49/nav/course-320.png",
+      "logical_bytes": 57318,
+      "retained": "docs/testing/assets/portal49/course-320.png",
+      "sha256": "9ee63ac71e0da73f25ced6126b5d3f2ff91d0c954913063b086c2c1873001f94"
+    },
+    {
+      "copy": "build/portal49/nav/course-375.png",
+      "logical_bytes": 58739,
+      "retained": "docs/testing/assets/portal49/course-375.png",
+      "sha256": "657dffcda815fc02ef8b200b327e10b0bf0ab5f12403f566e90a934a8e32cbf9"
+    },
+    {
+      "copy": "build/portal49/nav/home-1366.png",
+      "logical_bytes": 107922,
+      "retained": "docs/testing/assets/portal49/home-1366.png",
+      "sha256": "0f1ed3967ce72ec6d7c33593ea90bf75a1fb02af913f573c7eb6db5bd8907af2"
+    },
+    {
+      "copy": "build/portal49/nav/home-320.png",
+      "logical_bytes": 40215,
+      "retained": "docs/testing/assets/portal49/home-320.png",
+      "sha256": "3865ec4b923e8118bad82764568851d455c7ef1cffca87dcad68455b43048347"
+    },
+    {
+      "copy": "build/portal49/nav/home-375.png",
+      "logical_bytes": 47421,
+      "retained": "docs/testing/assets/portal49/home-375.png",
+      "sha256": "e82f5b5b46b1e6cb38962889f6eb469940aa90ede660f3b72e043ed3e27bc389"
+    },
+    {
+      "copy": "build/portal49/nav/results-1366.png",
+      "logical_bytes": 146810,
+      "retained": "docs/testing/assets/portal49/results-1366.png",
+      "sha256": "553f8b8433a2b34fef148f6931298d3a40f119afb041d0b28a97fdc22352baeb"
+    },
+    {
+      "copy": "build/portal49/nav/results-320.png",
+      "logical_bytes": 57686,
+      "retained": "docs/testing/assets/portal49/results-320.png",
+      "sha256": "0b212086da83190689870cd105cbf0f494ee858ad7808daa4663a2b33a0d6c82"
+    },
+    {
+      "copy": "build/portal49/nav/results-375.png",
+      "logical_bytes": 64507,
+      "retained": "docs/testing/assets/portal49/results-375.png",
+      "sha256": "68115115a977029b6cd344d6a8b502740f560a1698fedc46b212a56bb80a7127"
+    },
+    {
+      "copy": "build/portal49/nav/student-materials-1366.png",
+      "logical_bytes": 101311,
+      "retained": "docs/testing/assets/portal49/student-materials-1366.png",
+      "sha256": "4a44d383adc7013829617d5d4c2eb1e1f04ea1bb113d87e2edc86276101879f9"
+    },
+    {
+      "copy": "build/portal49/nav/student-materials-320.png",
+      "logical_bytes": 56468,
+      "retained": "docs/testing/assets/portal49/student-materials-320.png",
+      "sha256": "890e52bf53e3c7b42b4ba94c2278b8ef586b21533315ee5cbf23d49ad0f4868c"
+    },
+    {
+      "copy": "build/portal49/nav/student-materials-375.png",
+      "logical_bytes": 61650,
+      "retained": "docs/testing/assets/portal49/student-materials-375.png",
+      "sha256": "00cdf2fddfd578fa47fd2b17cf4a2710eedad527d595865611874fdd97df3498"
+    },
+    {
+      "copy": "build/portal49/nav/student-practice-1366.png",
+      "logical_bytes": 92230,
+      "retained": "docs/testing/assets/portal49/student-practice-1366.png",
+      "sha256": "86536546c93e5709d057e66598857d2019357f1699e81de0355eaf3138cb8498"
+    },
+    {
+      "copy": "build/portal49/nav/student-practice-320.png",
+      "logical_bytes": 58343,
+      "retained": "docs/testing/assets/portal49/student-practice-320.png",
+      "sha256": "1652111c1b1d0cf6631b3b6b3ed472273bc1486b0004917f32e91563d345c1f4"
+    },
+    {
+      "copy": "build/portal49/nav/student-practice-375.png",
+      "logical_bytes": 60252,
+      "retained": "docs/testing/assets/portal49/student-practice-375.png",
+      "sha256": "1a96ea80c395e0bbd2605dcc108a458f407e2a909dcccb35f595269d5634f95e"
+    },
+    {
+      "copy": "build/portal49/nav/student-scores-1366.png",
+      "logical_bytes": 104949,
+      "retained": "docs/testing/assets/portal49/student-scores-1366.png",
+      "sha256": "79c0fa1b4ad46b918c2c68ba8c1ecb09f64a95732216adb61ce10a0171c41a94"
+    },
+    {
+      "copy": "build/portal49/nav/student-scores-320.png",
+      "logical_bytes": 65243,
+      "retained": "docs/testing/assets/portal49/student-scores-320.png",
+      "sha256": "4e5d46c2119bd548d5225a5cc75488591e158ff2cdac0ff7c67b1c448520c668"
+    },
+    {
+      "copy": "build/portal49/nav/student-scores-375.png",
+      "logical_bytes": 71973,
+      "retained": "docs/testing/assets/portal49/student-scores-375.png",
+      "sha256": "37a79e4c980f3f83a9959139c9d996f3e1fdf515b4692dbbad76daf0c6efea49"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/admin-1366.png",
+      "logical_bytes": 97461,
+      "retained": "docs/testing/assets/portal-navigation/admin-1366.png",
+      "sha256": "c6084947d6359f997dddca49154cdb3f883a2167e5a9c2352fab1942f5bad712"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/admin-375.png",
+      "logical_bytes": 59524,
+      "retained": "docs/testing/assets/portal-navigation/admin-375.png",
+      "sha256": "13f78b0349eec4f16c5aa9472dbf9007703451c2959c038de41e5da01f37a39a"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/assignments-1366.png",
+      "logical_bytes": 133536,
+      "retained": "docs/testing/assets/portal-navigation/assignments-1366.png",
+      "sha256": "b3f24d37bfc2cc403437429f070309fd10921392cf98adadbdf7748a368471c6"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/assignments-375.png",
+      "logical_bytes": 52169,
+      "retained": "docs/testing/assets/portal-navigation/assignments-375.png",
+      "sha256": "20a03c717433483db91c3607e27bce6edb18b429eb4b7c17fc5a16ee00b3afcd"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/chooser-1366.png",
+      "logical_bytes": 79911,
+      "retained": "docs/testing/assets/portal-navigation/chooser-1366.png",
+      "sha256": "a6e4791b103706659361ad0c50b8b59245cacc0ec76e54a6a8bf9587e1d278e3"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/chooser-375.png",
+      "logical_bytes": 51580,
+      "retained": "docs/testing/assets/portal-navigation/chooser-375.png",
+      "sha256": "7e60281c88d506497f3ec3020275b1c1151b147f2897e38fd9fd022573a6ae84"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/classroom-1366.png",
+      "logical_bytes": 119010,
+      "retained": "docs/testing/assets/portal-navigation/classroom-1366.png",
+      "sha256": "d789c304555f24af78d1a1ec0d4cc43e7ac3557c539a4a9bf5251806c0034fe5"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/classroom-375.png",
+      "logical_bytes": 55601,
+      "retained": "docs/testing/assets/portal-navigation/classroom-375.png",
+      "sha256": "976dc3fbc2bcfad0592d7209d48a189de2be9292e661cacd67bf404de2df2d40"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/course-1366.png",
+      "logical_bytes": 116621,
+      "retained": "docs/testing/assets/portal-navigation/course-1366.png",
+      "sha256": "1068d7a9606fc9a398ed052afa099a042c0b6bcba693984eb4ffe6997d96416d"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/course-375.png",
+      "logical_bytes": 58739,
+      "retained": "docs/testing/assets/portal-navigation/course-375.png",
+      "sha256": "657dffcda815fc02ef8b200b327e10b0bf0ab5f12403f566e90a934a8e32cbf9"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/home-1366.png",
+      "logical_bytes": 107922,
+      "retained": "docs/testing/assets/portal-navigation/home-1366.png",
+      "sha256": "0f1ed3967ce72ec6d7c33593ea90bf75a1fb02af913f573c7eb6db5bd8907af2"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/home-375.png",
+      "logical_bytes": 47421,
+      "retained": "docs/testing/assets/portal-navigation/home-375.png",
+      "sha256": "e82f5b5b46b1e6cb38962889f6eb469940aa90ede660f3b72e043ed3e27bc389"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/results-1366.png",
+      "logical_bytes": 146901,
+      "retained": "docs/testing/assets/portal-navigation/results-1366.png",
+      "sha256": "47bc001e4cc4c1af953442faf34e1f6021c40b9b34ad7d5cc95c22ddc4c8d26b"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/results-375.png",
+      "logical_bytes": 64507,
+      "retained": "docs/testing/assets/portal-navigation/results-375.png",
+      "sha256": "68115115a977029b6cd344d6a8b502740f560a1698fedc46b212a56bb80a7127"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/sections-1366.png",
+      "logical_bytes": 119702,
+      "retained": "docs/testing/assets/portal-navigation/sections-1366.png",
+      "sha256": "9fbbc29884d5732e9ee105fd1fcdfc42c091be637f503fc8f1fde32e956b7167"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/sections-375.png",
+      "logical_bytes": 63742,
+      "retained": "docs/testing/assets/portal-navigation/sections-375.png",
+      "sha256": "6c8955f4977637727a4007bc8ef1e1bef9bdb83506b1d0b5ca890ef3f069e4d2"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/student-materials-1366.png",
+      "logical_bytes": 100465,
+      "retained": "docs/testing/assets/portal-navigation/student-materials-1366.png",
+      "sha256": "a63b8cb84ba6636f44d19c81a636ae5d17ac5109a6500b8639fc9feec6e61e34"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/student-materials-375.png",
+      "logical_bytes": 61395,
+      "retained": "docs/testing/assets/portal-navigation/student-materials-375.png",
+      "sha256": "54fc039ffec83540f7ad5e3d41e5a61650746eeba57c11f4c802288a67ca6748"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/student-practice-1366.png",
+      "logical_bytes": 91211,
+      "retained": "docs/testing/assets/portal-navigation/student-practice-1366.png",
+      "sha256": "4daadfe2daf62158169958d4edc3c42edae849b0337ec4dab660dfb8b4528803"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/student-practice-375.png",
+      "logical_bytes": 60094,
+      "retained": "docs/testing/assets/portal-navigation/student-practice-375.png",
+      "sha256": "0df86a65aded7404eb94bff99e4927afc27e2ff8cc3f28bfb81634f7874199e8"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/student-scores-1366.png",
+      "logical_bytes": 103808,
+      "retained": "docs/testing/assets/portal-navigation/student-scores-1366.png",
+      "sha256": "ede8f4b7069104809d9bfca86a8e4c92858fc4db10c6b5b2cfc8d81c60b858a2"
+    },
+    {
+      "copy": "build/python-professor-check/navigation-review/check04/student-scores-375.png",
+      "logical_bytes": 71238,
+      "retained": "docs/testing/assets/portal-navigation/student-scores-375.png",
+      "sha256": "3b74ca3fab51bf9abec71cf0026056bcbe6d206eb4b6377057ec2d667894f117"
+    },
+    {
+      "copy": "build/x86-room54/guide3/guide-1100.png",
+      "logical_bytes": 522949,
+      "retained": "docs/testing/assets/x86-room54/guide-1100.png",
+      "sha256": "cd97f4342bc7e52809d34d5b51ea3fb5a7f88f101353ba57c5d83cb456055460"
+    },
+    {
+      "copy": "build/x86-room54/guide3/guide-390.png",
+      "logical_bytes": 486104,
+      "retained": "docs/testing/assets/x86-room54/guide-390.png",
+      "sha256": "d9119faf6b053ece3e882588464c8dd059f0ce5983a72719f4aaecf9475db298"
+    }
+  ],
+  "tracked_files_removed": 0
+}

@@ -1,0 +1,12 @@
+{
+  "archive_sha256": "0ecfa4d7f97cd17a687711eda10fa2d625408dcd81b3ccc4f59ecacccde79e6a",
+  "checksums_sha256": "b11b9317d1de7702c340c0570cbaa40f0671509c0abbcf496b0749a34cc1d65c",
+  "editor": {
+    "changed_code": 3,
+    "modules": 7444,
+    "removed_bytes": 172537202,
+    "removed_maps": 6418
+  },
+  "extension": "0.5.46",
+  "production_approved": false
+}

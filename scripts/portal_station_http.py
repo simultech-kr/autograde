@@ -36,9 +36,9 @@ _ASSET = re.compile(r"/app/_next/static/(?:[A-Za-z0-9_~-][A-Za-z0-9._~-]*/)*"
                     r"[A-Za-z0-9_~-][A-Za-z0-9._~-]*\.(js|css)")
 _STUDENT = re.compile(r"/app/_next/static/chunks/app/student/page-[0-9a-f]+\.js")
 _FRAME = "/app/python-lab/frame"
-# Pin the R10.34 route's actual bridge. A matching header and response from
+# Pin the public route's actual bridge. A matching header and response from
 # another deployment are not evidence of this release.
-_FRAME_SHA = "84e82d6f06470a08b43c8608ffb3075494182e3ca6d0c2e9ace70a459a751a7f"
+_FRAME_SHA = "2b3686562626696074ebc08659457149c7709f8a6b20020b95732ff23e711747"
 _FRAME_CSP = {
     "default-src 'none'", "base-uri 'none'", "form-action 'none'", "connect-src 'none'",
     "frame-ancestors 'self'", "sandbox allow-scripts", "worker-src blob:",

@@ -7,7 +7,12 @@ does not unexpectedly acquire its own card background.
 from importlib.resources import files
 
 
-THEME_CSS = files("autograde").joinpath("web_tokens.css").read_text(encoding="utf-8") + """
+# One packaged asset for Webpack and the wheel. A projected slide, login or
+# student response should not carry the instructor's navigation component.
+_PACKAGED = files("autograde").joinpath("web_tokens.css").read_text(encoding="utf-8")
+DESIGN_TOKENS, NAVIGATION_CSS = _PACKAGED.split("/* instructor-navigation */", 1)
+FACULTY_SEAT_CSS = NAVIGATION_CSS.split("/* end-faculty-seat */", 1)[0]
+THEME_CSS = DESIGN_TOKENS + """
 body {
   background: var(--page);
   color: var(--text);
@@ -79,6 +84,8 @@ button:disabled, input:disabled, select:disabled, textarea:disabled {
   border-radius: var(--radius-sm);
   transform: translateY(calc(-100% - 20px));
 }
+/* Off-viewport transforms alone can overlap content in tall page captures. */
+.skip-link:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 .skip-link:focus { transform: none; }
 
 /* Explicit shell regions, not every semantic header/main on a page. */

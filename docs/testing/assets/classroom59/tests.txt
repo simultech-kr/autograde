@@ -1,0 +1,54 @@
+R10.49.59 통합 설치본 대조
+
+저장소 루트에서 Bash와 Python 3.12로 실행한다. 설치본과 기준 자료는 이번 판으로 맞춘다.
+새 설치본 6개와 갱신 ZIP, 수령 도구가 있는 제작 환경에서만 실행한다.
+브라우저 검사는 Playwright와 Chrome이 필요하다. 실제 학교 계정은 사용하지 않는다.
+
+set -eu
+umask 077
+media="$(cd ../output && pwd -P)"
+kits="$media/Autograde-Classroom-R10.49.59"
+pin=d606d92b3feef15b7210e59f687551b4f3d34b8f2046136809531b66c52195e8
+run="$(mktemp -d)"
+run="$(cd "$run" && pwd -P)"
+
+python3.12 -ISB scripts/build_classroom55.py --release 59 --with-update --media "$media" --output "$kits" --check
+python3.12 -ISB scripts/check_classroom55_components.py --release 59 --media "$media" --kits "$kits" --sha256 "$pin"
+python3.12 -ISB tests/isolated/check_classroom55_media.py --release 59 --media "$media" --kits "$kits" --sha256 "$pin" --output "$run/media"
+python3.12 -IB tests/isolated/check_classroom55_flow.py --release 59 --media "$media" --kits "$kits" --sha256 "$pin" --output "$run/flow"
+python3.12 -IB tests/isolated/check_classroom55_guide.py --release 59 --kits "$kits" --output "$run/layout"
+
+실패 판단
+통합 ZIP, 서버 전용 ZIP, 좌석 점검 도구 또는 채점기가 서로 다른 판이면 설치를 멈춘다.
+선택 화면에서 다른 장비를 골라도 갱신 파일은 .58에서 .59로 가는 동일한 한 개를 가리켜야 한다.
+학생 안내에 설치 도구나 교수자 전용 링크가 포함되면 배포를 멈춘다.
+메뉴 이동, 가로 넘침, 글자 잘림, 외부 요청, 콘솔 오류는 모두 0이어야 한다.
+
+재현 범위
+media.json의 58개 검사는 파일과 검사 명령의 응답을 다룬다. 이 단계에서는 서버를 켜거나 채점하지 않는다.
+실제 설치·복원은 ../site59/tests.txt, 수령 파일의 검증은 ../receipt59/tests.txt에 별도 수록했다.
+교내망과 외부 인증, 발행자 승인과 라이선스 검토는 별도 절차다.
+
+이전 배포판이 모두 있는 제작 PC에서는 다음 명령으로 12묶음을 다시 검사한다.
+prior.json에 기록한 각 reviewed_record의 지문을 확인하고 결과를 JSON 객체로 대조한다.
+
+for number in 55 56 57 58; do
+  python3.12 -ISB scripts/build_site55.py --release "$number" --output "$media/Autograde-Seats-R10.49.$number" --check > "$run/site$number.json"
+  python3.12 -ISB scripts/build_classroom55.py --release "$number" --with-update --media "$media" --output "$media/Autograde-Classroom-R10.49.$number" --check > "$run/classroom$number.json"
+  python3.12 -ISB scripts/build_classroom55_receipt.py prepare --release "$number" --media "$media" --output "$media/Autograde-Receipt-R10.49.$number" --check > "$run/receipt$number.json"
+done
+python3.12 -ISB - "$run" <<'PY'
+from hashlib import sha256
+import json, pathlib, sys
+base = pathlib.Path('docs/testing/assets')
+evidence = json.loads((base / "classroom59/prior.json").read_bytes())
+assert set(evidence["records"]) == {f"R10.49.{n}" for n in (55, 56, 57, 58)}
+for version, areas in evidence["records"].items():
+    assert set(areas) == {"site", "classroom", "receipt"}
+    for area, record in areas.items():
+        old = (base / record["reviewed_record"]).read_bytes()
+        assert sha256(old).hexdigest() == record["reviewed_sha256"]
+        new = pathlib.Path(sys.argv[1]) / f"{area}{version.rsplit('.', 1)[1]}.json"
+        assert json.loads(new.read_bytes()) == json.loads(old)
+print("이전판 12묶음 일치")
+PY

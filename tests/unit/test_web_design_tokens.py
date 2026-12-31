@@ -10,7 +10,7 @@ try:
 except ModuleNotFoundError:  # Python 3.10, provided by pytest.
     import tomli as tomllib
 
-from autograde.web_theme import THEME_CSS
+from autograde.web_theme import DESIGN_TOKENS, NAVIGATION_CSS, THEME_CSS
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,7 +21,9 @@ GLOBAL = ROOT / 'web/src/styles/globals.css'
 def test_both_renderers_consume_the_same_packaged_tokens():
     packaged = files('autograde').joinpath('web_tokens.css').read_text(encoding='utf-8')
     assert packaged == TOKENS.read_text(encoding='utf-8')
-    assert THEME_CSS.startswith(packaged)
+    assert packaged == DESIGN_TOKENS + '/* instructor-navigation */' + NAVIGATION_CSS
+    assert THEME_CSS.startswith(DESIGN_TOKENS)
+    assert 'header.ag-faculty' in NAVIGATION_CSS and 'header.ag-faculty' not in THEME_CSS
     stylesheet = GLOBAL.read_text(encoding='utf-8')
     imported = re.findall(r'@import\s+"([^"]+)"\s*;', stylesheet)
     assert len(imported) == 1

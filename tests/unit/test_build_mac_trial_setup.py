@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import plistlib
+import runpy
 import shutil
 from struct import pack
 import sys
@@ -21,6 +22,7 @@ finally:
 
 ICON = b"icns\x00\x00\x00\x0cdata"
 PRIVATE = ".local/python/bin/python3.12"
+SERVER = b"synthetic server"
 
 
 @pytest.fixture(autouse=True)
@@ -29,11 +31,23 @@ def test_tree(monkeypatch):
         {PRIVATE: [sha256(b"private").hexdigest(), True]}))
 
 
-def payload(path, *, version="10.48.1", extra=b"", corrupt=False, icon=ICON, private=b"private"):
-    info = dict(CFBundleShortVersionString=version, CFBundleVersion="1048.1", LSMinimumSystemVersion="15.0", CFBundleIconFile="Class.icns",
+def test_finder_and_isolated_checks_target_the_same_release_as_the_installer():
+    engine = (setup.HERE / "SetupEngine.swift").read_text()
+    assert f'static let version = "{setup.VERSION}"' in engine
+    assert f'static let build = "{setup.BUILD}"' in engine
+    pytest.importorskip("pwd", reason="Mac setup checks use POSIX user accounts")
+    for script in ("check_mac_trial_setup.py", "check_mac_trial_first_install.py"):
+        check = runpy.run_path(str(Path(__file__).resolve().parents[1] / "isolated" / script))
+        assert (check["VERSION"], check["BUILD"], check["INSTALL"]) == (
+            setup.VERSION, setup.BUILD, setup.install.INSTALL_DIR)
+
+
+def payload(path, *, version=setup.VERSION, build=setup.BUILD, extra=b"", corrupt=False, icon=ICON, private=b"private"):
+    info = dict(CFBundleShortVersionString=version, CFBundleVersion=build, LSMinimumSystemVersion="15.0", CFBundleIconFile="Class.icns",
                 CFBundleIdentifier="kr.simultech.autograde.python.trial", CFBundleExecutable="AutogradeTrial")
     parts = {setup.CLASS + "Info.plist": plistlib.dumps(info), setup.CLASS + "Resources/Class.icns": icon,
-             setup.CLASS + "MacOS/AutogradeTrial": b"executable", ".local/" + setup.install.GRADER: b"grader"}
+             setup.CLASS + "MacOS/AutogradeTrial": b"executable", ".local/" + setup.install.GRADER: b"grader",
+             setup.notices.SERVER_WHEEL: SERVER}
     if private is not None:
         parts[PRIVATE] = private
     index = json.dumps({k: [sha256(v).hexdigest(), v == b"executable" or k == PRIVATE]
@@ -56,8 +70,11 @@ def builder(tmp_path, monkeypatch):
     return source, payload(source), tmp_path / "new package.zip"
 
 
-def test_original_icon_and_independent_digest_required(builder):
+def test_original_icon_and_independent_digest_required(builder, monkeypatch):
     path, pin, _ = builder
+    with pytest.raises(ValueError, match="서버 패키지"):
+        setup.reviewed_icon(path, pin)
+    monkeypatch.setitem(setup.notices.WHEEL_PINS, setup.VERSION, sha256(SERVER).hexdigest())
     with pytest.raises(ValueError, match="고지"):
         setup.reviewed_icon(path, pin)
     with patch.object(setup.notices, "verify") as verified:
@@ -76,6 +93,7 @@ def test_classroom_branch_never_accepts_a_self_attested_parent(builder):
 @pytest.mark.parametrize("kwargs, text", [
     ({"private": None}, "전용 Python"), ({"private": b"substitute"}, "전용 Python"),
     ({"version": "10.41.1"}, "버전"), ({"version": "10.46.0"}, "버전"), ({"version": "10.46.1"}, "버전"), ({"version": "10.47.0"}, "버전"),
+    ({"version": "10.49.0"}, "버전"), ({"build": "1049.0"}, "버전"),
     ({"extra": b"\nraise SystemExit(7)"}, "프로그램"),
     ({"corrupt": True}, "내용"), ({"icon": b"icns"}, "아이콘"),
 ])
@@ -105,7 +123,8 @@ def test_no_unapproved_host_or_overwrite(builder):
         setup.build(source, pin, output.with_name("other.zip"))
 
 
-@pytest.mark.parametrize("change", ["digest", "payload", "signature", "source", "race", "target", "plist", "none"])
+@pytest.mark.parametrize("change", ["digest", "payload", "signature", "source", "race", "target", "plist",
+                                    "old_version", "old_build", "none"])
 def test_only_verified_round_trip_can_be_published(builder, monkeypatch, change):
     source, pin, output = builder
     calls = []
@@ -119,7 +138,9 @@ def test_only_verified_round_trip_can_be_published(builder, monkeypatch, change)
         contents = stage / setup.APP / "Contents"
         (contents / "Resources").mkdir(parents=True)
         (contents / "MacOS").mkdir()
-        info = {"LSMinimumSystemVersion": "27.0" if change == "plist" else "15.0"}
+        info = {"LSMinimumSystemVersion": "27.0" if change == "plist" else "15.0",
+                "CFBundleShortVersionString": "10.49.0" if change == "old_version" else setup.VERSION,
+                "CFBundleVersion": "1049.0" if change == "old_build" else setup.BUILD}
         for name, key in setup.SOURCES.items():
             (sources / name).write_text(name)
             info[key] = setup.digest(sources / name)

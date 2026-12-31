@@ -1,0 +1,15 @@
+{
+  "completed_class_bytes": 5011743496,
+  "css_present_in_both_installers": true,
+  "first_build_passed": false,
+  "interrupted_class_retained": true,
+  "production_approved": false,
+  "removed": true,
+  "retained_empty_directories": 16,
+  "retry_build_passed": true,
+  "retry_web_record": "8a850fa97b3c47f7e26ffcde0aa0f1712242ccfdaa2d44691b787c5aa5c00baf",
+  "superseded_bytes": 580127599,
+  "superseded_stage": "web_verifier_missing_shared_css",
+  "synthetic": true,
+  "total_bytes": 5591871095
+}

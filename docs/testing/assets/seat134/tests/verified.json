@@ -1,0 +1,21 @@
+{
+  "errors": 0,
+  "failed": 0,
+  "modules": [
+    "guided_delivery",
+    "guided_handout",
+    "installed_check",
+    "operations_identity",
+    "publication_handoff",
+    "publication_handout",
+    "ubuntu_course_preflight",
+    "ubuntu_release",
+    "stable_run",
+    "institution_receiving",
+    "install_assist_bundle"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "skipped": 0,
+  "tests": 407
+}

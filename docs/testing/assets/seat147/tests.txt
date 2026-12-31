@@ -1,0 +1,18 @@
+reg2
+441 passed in 157.15s (0:02:37)
+
+focused
+84 passed in 29.25s
+
+web-students
+ℹ tests 388
+ℹ suites 0
+ℹ pass 388
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56654.247875
+
+menu4
+64 layouts and 10 deadline checks verified

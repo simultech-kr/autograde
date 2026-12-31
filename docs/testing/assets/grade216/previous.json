@@ -1,0 +1,52 @@
+{
+  "archived_source": {
+    "src/autograde/operations_readiness.py": "3177a795d1122cf30f66e88566ba2b8833e3b098daa1db6254badba929c36190"
+  },
+  "checksums": {
+    "grade209": {
+      "media": 9,
+      "records": 5,
+      "source": 12
+    },
+    "grade210": {
+      "media": 14,
+      "records": 12,
+      "source": 8
+    },
+    "grade211": {
+      "media": 33,
+      "records": 15,
+      "source": 14
+    },
+    "grade212": {
+      "media": 247,
+      "records": 26,
+      "source": 27
+    },
+    "grade213": {
+      "media": 248,
+      "records": 17,
+      "source": 93
+    },
+    "grade214": {
+      "media": 249,
+      "records": 15,
+      "source": 141
+    },
+    "grade215": {
+      "media": 250,
+      "records": 41,
+      "source": 198
+    }
+  },
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "entries": 1674,
+  "live_test": false,
+  "production_approved": false,
+  "records_verified": true,
+  "release": "3d1ca87cd4ba",
+  "unique_media": 250
+}

@@ -1,0 +1,107 @@
+{
+  "base_revision": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "git_dirty": true,
+  "groups": {
+    "evidence3": {
+      "count": 43,
+      "modules": [
+        "tests/integration/test_restore_rubrics.py"
+      ]
+    },
+    "guards2": {
+      "count": 244,
+      "modules": [
+        "tests/unit/test_backup_tree_completeness.py",
+        "tests/unit/test_operations_cli.py",
+        "tests/unit/test_operations_monitor.py",
+        "tests/unit/test_operations_portal.py",
+        "tests/unit/test_qa_run.py",
+        "tests/unit/test_rubric_case_display.py",
+        "tests/unit/test_rubric_engine.py",
+        "tests/unit/test_rubric_oci_cleanup.py",
+        "tests/unit/test_verified_builds.py",
+        "tests/unit/test_workspace_storage.py"
+      ]
+    },
+    "health2": {
+      "count": 335,
+      "modules": [
+        "tests/integration/test_operations_readiness_http.py",
+        "tests/unit/test_backup_health.py",
+        "tests/unit/test_backup_ide_health.py",
+        "tests/unit/test_backup_rubric_health.py",
+        "tests/unit/test_deployment_backup.py",
+        "tests/unit/test_operations.py",
+        "tests/unit/test_operations_ide_changes.py",
+        "tests/unit/test_operations_readiness.py"
+      ]
+    },
+    "institution2": {
+      "count": 5,
+      "modules": [
+        "tests/isolated/test_rubric_oci.py",
+        "tests/isolated/test_rubric_setup.py",
+        "tests/isolated/test_rubric_restore.py"
+      ]
+    },
+    "kit1": {
+      "count": 374,
+      "modules": [
+        "tests/unit/test_python_institution_kit.py"
+      ]
+    },
+    "privacy1": {
+      "count": 97,
+      "modules": [
+        "tests/integration/test_rubric_privacy_archive.py",
+        "tests/unit/test_course_admin.py",
+        "tests/unit/test_course_deletion.py",
+        "tests/unit/test_course_deletion_files.py",
+        "tests/unit/test_course_deletion_runtime.py",
+        "tests/unit/test_course_privacy_archive.py"
+      ]
+    },
+    "release2": {
+      "count": 382,
+      "modules": [
+        "tests/unit/test_deployment_runner.py",
+        "tests/unit/test_recovery_report.py",
+        "tests/unit/test_upgrade_release.py"
+      ]
+    },
+    "restores1": {
+      "count": 210,
+      "modules": [
+        "tests/unit/test_restore_cms_publications.py",
+        "tests/unit/test_restore_extensions.py",
+        "tests/unit/test_restore_identity.py",
+        "tests/unit/test_restore_lab_reports.py",
+        "tests/unit/test_restore_learning_checkpoints.py",
+        "tests/unit/test_restore_rehearsal.py",
+        "tests/unit/test_restore_seats.py",
+        "tests/unit/test_restore_students.py",
+        "tests/unit/test_restore_students_publications.py",
+        "tests/unit/test_restore_submission_history.py"
+      ]
+    }
+  },
+  "passed": 1690,
+  "pinned_commit": false,
+  "production_approved": false,
+  "rubric_source_sha256": {
+    "src/autograde/backup_rubric_health.py": "e4896004126ed5af7f4971c8beba513c44f33ac57dc85cfdf67c46f289922620",
+    "src/autograde/instructor_rubric.py": "4bbcaedaeea3553dad05a16b89009221c9ec1c7b05019e08c804db647cc37114",
+    "src/autograde/instructor_rubric_assessment.py": "752901d4053885cf317b41c8835d5fed4aee64bc10fbbb5777797401cdbdeb94",
+    "src/autograde/restore_rubrics.py": "03373d0d5e8702f84abfa401822a87f178843bb90b15fd7c827d4f51f6da85dc",
+    "src/autograde/rubric_assessment.py": "5a10acd68564524c6359e00a78755e007c87fee9d08101145ba12f0b8419d6d6",
+    "src/autograde/rubric_authoring.py": "fcb1afcf22d81d4b75574eb4da09973fa06ded524033ab66538f890d7f47e9d9",
+    "src/autograde/rubric_cases.py": "7d04c448b6dbdc57e8dd4657c7a423c90ad91cb9699a60ff68e82b32dd76d4ba",
+    "src/autograde/rubric_catalog.py": "ab059a048927f2c3a0979c0913d53b394e5d164026c2e733a8de627f3d30b864",
+    "src/autograde/rubric_composition.py": "62185e17d9bd67eec5aecb50bd6b0192e584d3c8d00253f50262db5ecb5243f5",
+    "src/autograde/rubric_engine.py": "fb837c226c7ddb136919186ca57159538098330d55f065e18d5229e5718d350d",
+    "src/autograde/rubric_store.py": "e9246d3e6480be70d6eae04a52c52c25fd72e4765d311548cecaee4986d4d442"
+  },
+  "skipped": 0,
+  "synthetic": true,
+  "trial_source_count": 456
+}

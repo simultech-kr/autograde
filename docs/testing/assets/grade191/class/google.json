@@ -1,0 +1,181 @@
+{
+  "archive_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+  "bytes": 1259634308,
+  "certificate_reason": true,
+  "exports": [
+    "latest",
+    "best"
+  ],
+  "external_certificate_warning": true,
+  "first": {
+    "receipt_seconds": {
+      "max": 0.673,
+      "p95": 0.544
+    },
+    "replays": 8,
+    "visible_seconds": {
+      "max": 53.224,
+      "p95": 52.87
+    }
+  },
+  "google_available": true,
+  "google_connection": {
+    "both_callback_orders": true,
+    "disconnect": true,
+    "installed_wheel": true,
+    "scoped_cookies": true,
+    "scratch_removed": true,
+    "session_bound_courses": true,
+    "stale_callback_rejected": true,
+    "stale_disconnect_rejected": true,
+    "student_remains_active": true,
+    "synthetic_provider": true
+  },
+  "gradebook_roundtrip": true,
+  "gradebook_students": 40,
+  "hardware_seats": 0,
+  "history_count": 3,
+  "history_download": true,
+  "history_read_only": true,
+  "history_teacher_denied": true,
+  "ide": 20,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "local_https": true,
+  "mfa": true,
+  "modified": false,
+  "operator_zip": "google",
+  "overlap": {
+    "checking_at_first_poll": true,
+    "passed_after_drain": true,
+    "receipts": 80,
+    "ungraded": 40,
+    "validation": "busy",
+    "wave": "second"
+  },
+  "passed": true,
+  "platform": "macos",
+  "privileged_status_denied": true,
+  "production_approved": false,
+  "published": 80,
+  "python_validation": [
+    100,
+    0
+  ],
+  "release_id": "classroom-4f838f86eedd63ef",
+  "release_name_registered": false,
+  "replacement_restore": true,
+  "replays": 8,
+  "report_progress": {
+    "ide_scores": [
+      100,
+      60
+    ],
+    "peer_isolated": true,
+    "revisions": 6,
+    "saved": 2,
+    "submitted": 40,
+    "unsaved": 38,
+    "web_scores": [
+      60,
+      100
+    ]
+  },
+  "restored": {
+    "exports": [
+      "latest",
+      "best"
+    ],
+    "ide_sessions_rejected": 20,
+    "instructor_session_rejected": true,
+    "other_downloads_denied": 40,
+    "receipts": 80,
+    "repeat_backup": true,
+    "report_revisions": 6,
+    "source_downloads": 80,
+    "totals": 40,
+    "web_sessions_rejected": 40
+  },
+  "retained_empty_directories": 4,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "second": {
+    "receipt_seconds": {
+      "max": 0.457,
+      "p95": 0.41
+    },
+    "replays": 0,
+    "visible_seconds": {
+      "max": 34.916,
+      "p95": 33.799
+    }
+  },
+  "setup_seconds": {
+    "max": 4.486,
+    "p95": 4.275
+  },
+  "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+  "source_files": 487,
+  "stopped": true,
+  "students": 40,
+  "submissions": 80,
+  "support_fingerprint": "4f838f86eedd63ef",
+  "synthetic": true,
+  "teacher_scoped": true,
+  "trial_sha256": "f7d1c6ad4f3889010baf5cfb62f1ae34b4c6dfe7d038962f27514eb1b0d3feec",
+  "ttl_present": true,
+  "validation_sequence": [
+    "[validation.python_passed]",
+    "[validation.python_busy]",
+    "[validation.python_passed]"
+  ],
+  "verified_backup_receipts": 80,
+  "web": 20,
+  "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+  "worker_card": "ok",
+  "worker_count": 2
+}

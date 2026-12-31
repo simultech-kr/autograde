@@ -1,6 +1,8 @@
 """Instructor-only Classroom adapter with temporary, session-bound read access."""
 from dataclasses import dataclass
+import secrets
 import threading
+import time
 
 from .google_provider import GoogleProviderError
 from .institution_plugins import PLUGIN_IDS, enabled_plugins
@@ -13,6 +15,7 @@ class _Grant:
     expires: float
     token: str
     generation: int
+    reference: str
 
 
 class GoogleClassroomPlugin:
@@ -28,9 +31,25 @@ class GoogleClassroomPlugin:
     def generation(flags):
         return flags.classroom_generation
 
-    def disconnect(self, sid):
+    def disconnect(self, sid, *, reference=None):
         with self._lock:
+            if reference is not None:
+                current = self._grants.get(sid)
+                if not current or current.expires <= self.host.clock() or current.reference != reference:
+                    return False
             self._grants.pop(sid, None)
+            return True
+
+    def connection(self, session):
+        # Display only an opaque version and expiry, never a token, email or sid.
+        grant = self._grant(session)
+        if grant:
+            # The access check uses a monotonic deadline, not a Unix timestamp.
+            # Translate only the remaining duration to a wall time for display.
+            remaining = grant.expires - self.host.clock()
+            if remaining > 0:
+                return {'reference': grant.reference, 'expires': time.time() + remaining}
+        return None
 
     def _prune(self, flags):
         now = self.host.clock()
@@ -43,15 +62,23 @@ class GoogleClassroomPlugin:
             raise GoogleProviderError('Classroom 조회 권한을 확인하세요.')
         # Google redirects may omit the Strict cookie. Only the instructor
         # session initiating this request can subsequently use the grant.
-        with self._lock:
+        # Reconnect and logout use the same lock order. No provider I/O here.
+        with host._lock, self._lock:
+            if not host._current(flow):
+                return host.notice('이전 연결 요청이 종료되었습니다. 교수자 화면에서 현재 연결을 확인하세요.',
+                                   teacher=True, status=403)
             self._prune(flags)
             if len(self._grants) >= 200:
-                return host.notice('잠시 후 다시 연결하세요.', teacher=True, status=503)
-            self._grants[flow.teacher] = _Grant(host.clock() + 600, identity.access_token, flow.generation)
+                return host.notice('잠시 후 다시 연결하세요.', teacher=True, status=503, flow=flow)
+            self._grants[flow.teacher] = _Grant(host.clock() + 600, identity.access_token, flow.generation,
+                                                secrets.token_hex(16))
         return host.notice('Google Classroom에 연결했습니다. 10분 안에 수업을 선택하고 명단을 확인하세요.',
-                           teacher=True, status=200)
+                           teacher=True, status=200, flow=flow)
 
     def _grant(self, session):
+        if not self.host.teacher_active(session['sid']):
+            self.host.disconnect(session['sid'])
+            return None
         flags = enabled_plugins(self.host.portal)
         with self._lock:
             self._prune(flags)

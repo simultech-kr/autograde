@@ -1,0 +1,129 @@
+{
+  "archives": {
+    "Autograde-Python-Bicycle-Mac-1.10/Autograde-Python-Mac-Preview.zip": "26bf0ceb3073612e994f5b749e25f66d098a81e8de07edcdf72b47e59211f7d3",
+    "Autograde-Python-Delivery-Review-1.10-R10.49.41.zip": "8cb35e94c3aadeb4278cf6389430e6617d9a6f9ab481b1fe4083094260bcd973",
+    "Autograde-Python-Notice-Sources-1.10-R10.49.41.zip": "009387b981f4711674d3419c3c944b0395b8b9d445f22828a22ac9a15ef43454",
+    "Autograde-Python-Parent-Versions-1.10-R10.49.41.md": "712cd13cbb6ec2f52737513a5da13901da1710f0c248d7bebe8310414124c283"
+  },
+  "components": 628,
+  "flags": {
+    "notice": 11,
+    "review": 243,
+    "version": 15
+  },
+  "local_app_pair": {
+    "candidate": "R10.49.41",
+    "editions": {
+      "google": {
+        "backend_files": 269,
+        "sha256": "2305542b007fe8364c4b3e7f84928964204ac44833d0916096bd7c5b32f11e68",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa"
+      },
+      "standard": {
+        "backend_files": 269,
+        "sha256": "a0891d7c70b3b85a37158f2669fb0ec3394767e60473f670b08ffc9e6f8dc741",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa"
+      }
+    },
+    "input_comparison_only": true
+  },
+  "mac": {
+    "archive": "26bf0ceb3073612e994f5b749e25f66d098a81e8de07edcdf72b47e59211f7d3",
+    "directories": 1116,
+    "files": 7837,
+    "natives": 72,
+    "original": "20224c6d5f2ef60f44ea247dba1341afcfcac574b4751086d7cb02d992a898fc",
+    "payload": "35042851ce2eed9520a90150a1805e0864b4e1e391dacd47016e891d96cfd500",
+    "reviewed": true,
+    "size": 180247480
+  },
+  "notice_texts": 349,
+  "practice": {
+    "file": "Contents/Resources/Python-Class.html",
+    "sha256": "294d6b7735398a1b88e72f5e42358e67bd4442297d44e0ec3624a1d2dccebe01",
+    "shared_files": 367,
+    "shared_source_sha256": "d4af3f0295000cca66aa1624a53ef5f3e7165ddae650379744e531b91b793849"
+  },
+  "production_approved": false,
+  "review_browser": {
+    "chrome": "159.0.8154.113",
+    "views": [
+      {
+        "exceptions": 0,
+        "external_requests": 0,
+        "scheme": "light",
+        "width": 1366
+      },
+      {
+        "exceptions": 0,
+        "external_requests": 0,
+        "scheme": "dark",
+        "width": 320
+      },
+      {
+        "exceptions": 0,
+        "external_requests": 0,
+        "scheme": "light",
+        "width": 375
+      },
+      {
+        "exceptions": 0,
+        "external_requests": 0,
+        "scheme": "dark",
+        "width": 768
+      }
+    ]
+  },
+  "review_check": {
+    "app_files": 7837,
+    "matched": true,
+    "production_approved": false,
+    "review_files": 360,
+    "server_editions": 2
+  },
+  "sections": {
+    "files": {
+      "check_section_rehearsal.py": "a8c5bd8d0124131c27c8136b90cc365fcb13dd54a748d736e073d5c10cbd2a6c",
+      "section_lesson.py": "001d3c0fa40e174c90e1335d0d546a8068988b04485c8b6c7db64a44ac4eea3f",
+      "section_rehearsal.html": "679326d74d7e25fbea590e860f57bc8d3b49e82aaa21478f2d41a7b3bbcba21d",
+      "section_rehearsal.py": "d0470358dbeecc2af1b212e8bc0e0c74b7267540e38a8a62e3ae6a84ab8f3ed8",
+      "section_room.py": "ad96bd5456da0ed3e920dac68bffa7e7e9f01a77abf4dc44f7e0e1d820b792a7",
+      "section_student_journey.py": "49e2d0880e67368d775505e125f3e3b47927e293e4ab419db039ed72c786cee8",
+      "section_teacher_journey.py": "a4237a47acc9c6d3f787e1bb8a6c1a7501a55e3b90a6dafa24088b1ab8054d83"
+    },
+    "performance_release": "R10.49.40",
+    "stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "CHECKCOPY",
+      "CHECKPUBLISH",
+      "CHECKRESTORE",
+      "CHECKRETRY",
+      "CHECKRESULTS",
+      "CLEAN",
+      "PASSED"
+    ]
+  }
+}

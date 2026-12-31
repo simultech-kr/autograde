@@ -176,6 +176,25 @@ def validate_and_publish(page, path, course, draft_id, admin, *, capture=None):
     assert [c["score"] for c in draft["latest_check"]["details"]["cases"]] == [100, 60]
     page.goto(path)
     errors = []
+    if capture:
+        comparison = page.locator("[data-check-passed]")
+        expect(comparison).to_contain_text("정답은 2개 모두 통과")
+        expect(comparison).to_contain_text("오답은 2번에서 출력이 달랐습니다")
+        expect(comparison).to_contain_text("공개 60 / 60점 · 비공개 0 / 40점")
+        comparison.locator("summary").click()
+        expect(comparison.locator("li")).to_have_count(2)
+        expect(comparison.locator("li").last).to_contain_text("출력 불일치")
+        assert "-10 1" not in comparison.text_content()
+        for width, scheme in ((375, "dark"), (1280, "light")):
+            page.set_viewport_size({"width": width, "height": 900})
+            page.emulate_media(color_scheme=scheme)
+            assert comparison.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+            if folder := os.environ.get("AUTOGRADE_HANDOFF_PREVIEW"):
+                comparison.screenshot(path=Path(folder) / f"verified-cases-{width}.png")
+        comparison.locator('a[href="#test_1_output"]').click()
+        expect(page.locator("#test_1_output")).to_be_focused()
+        expect(page.locator("#test_1_output")).to_have_value("-9\n")
+        expect(page.locator('form[action$="/publish"] [name=confirm]')).not_to_be_checked()
 
     def record_error(_):
         errors.append("preview script error")
@@ -215,7 +234,112 @@ def validate_and_publish(page, path, course, draft_id, admin, *, capture=None):
         page.context.remove_listener("weberror", record_error)
 
 
-def test_teacher_writes_new_problem_in_browser_then_student_submits(isolated_image, isolated_runtime, request, tmp_path):
+def test_first_draft_save_never_navigates_away_on_error_or_reposts_on_recovery(isolated_image, isolated_runtime, request):
+    channel = request.config.getoption("--python-editor-browser")
+    if not channel:
+        pytest.skip("Use --python-editor-browser chrome with Playwright and local Chrome")
+    from playwright.sync_api import sync_playwright, expect
+
+    demo = runpy.run_path(str(ROOT / "scripts/demo_python_class.py"))
+    with demo["classroom"](isolated_image, isolated_runtime) as session, sync_playwright() as pw:
+        web, _, course, teacher, _, admin, _ = session
+        origin = web.public_base_url
+        root = origin + f"/courses/{course}/instructor"
+        auth = "Basic " + base64.b64encode(("instructor:" + teacher).encode()).decode()
+        browser = pw.chromium.launch(channel=channel, headless=True)
+        context = browser.new_context(locale="ko-KR", viewport={"width": 375, "height": 850})
+        page = context.new_page()
+        page.set_default_timeout(6000)
+        errors, posts, reads = [], [], []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+
+        def interrupt(route):
+            req = route.request
+            if not req.url.startswith(origin + "/"):
+                return route.abort()
+            headers = {**req.headers, "Authorization": auth}
+            if req.method == "POST" and req.url == root + "/drafts":
+                posts.append(req.url)
+                if len(posts) == 1:
+                    return route.fulfill(status=413, body="proxy error")
+                if len(posts) == 2:
+                    return route.fulfill(status=403, body="session expired")
+                if len(posts) == 3:
+                    return route.abort("failed")
+                assert route.fetch(headers=headers, max_redirects=0).status == 200
+                return route.abort("failed")  # committed before the connection failed
+            if "/creation-status?" in req.url:
+                reads.append(req.url)
+                assert req.method == "GET" and "description" not in req.url and "csrf" not in req.url
+            return route.continue_(headers=headers)
+
+        context.route("**/*", interrupt)
+        editor = root + "/assignments/new?q=search&page=2"
+        assert page.goto(editor).ok
+        form = page.locator("#assignment-author form")
+        title = "학생용 문제 설명 확인"
+        form.locator("[name=title]").fill(title)
+        description = form.locator("[name=description]")
+        description.fill("두 정수를 더하세요.")
+        due = form.locator("[name=due_at]")
+        none = form.locator("[name=no_deadline]")
+        policy = form.locator("[name=result_policy]")
+        submit = form.locator("button[type=submit]")
+        message = form.locator("[data-creation-message]")
+        recovery = form.locator("[data-creation-recover]")
+        opened = form.locator("[data-created-draft]")
+        expect(recovery).to_be_hidden()
+        expect(opened).to_be_hidden()
+        form.locator("summary").click()
+        submit.click()
+        expect(due).to_be_visible()
+        assert "마감 없음을 선택" in due.evaluate("el => el.validationMessage")
+        none.check()
+        assert due.evaluate("el => el.checkValidity()")
+        policy.select_option("after_deadline")
+        expect(none).not_to_be_checked()
+        none.check()
+        submit.click()
+        assert "마감 이후 공개" in due.evaluate("el => el.validationMessage")
+        form.locator("[name=opens_at]").fill("2038-11-01T14:00")
+        due.fill("2038-11-01T13:59")
+        submit.click()
+        assert "수령 시작 이후" in due.evaluate("el => el.validationMessage")
+        assert not posts
+        due.fill("2038-11-01T14:30")
+        expect(none).not_to_be_checked()
+        for hint in ("전송 한도", "로그인", "첫 저장 결과"):
+            submit.click()
+            expect(message).to_contain_text(hint)
+            expect(description).to_have_value("두 정수를 더하세요.")
+            assert page.url == editor
+        expect(submit).to_be_disabled()
+        recovery.click()
+        expect(message).to_contain_text("저장 기록이 없습니다")
+        expect(submit).to_be_enabled()
+        assert len(posts) == 3 and len(reads) == 1 and not admin.list_drafts(course)
+        submit.click()
+        expect(recovery).to_be_visible()
+        description.fill("첫 요청 후에 입력한 문장")
+        recovery.click()
+        expect(message).to_contain_text("전송 후 수정한 내용")
+        expect(description).to_have_value("첫 요청 후에 입력한 문장")
+        expect(submit).to_be_disabled()
+        assert len(posts) == 4 and len(reads) == 2
+        draft, = admin.list_drafts(course)
+        with context.expect_page() as tab:
+            opened.click()
+        stored = tab.value
+        expect(stored.locator("#draft-problem [name=description]")).to_have_value("두 정수를 더하세요.")
+        assert stored.url == root + "/drafts/" + draft["draft_id"] + "?q=search&page=2"
+        assert stored.evaluate("window.opener === null")
+        assert page.url == editor and not errors
+        assert page.evaluate("!sessionStorage.length && !localStorage.length")
+        browser.close()
+
+
+@pytest.mark.parametrize("mixed", [False, True], ids=["python-only", "mixed"])
+def test_teacher_writes_new_problem_in_browser_then_student_submits(isolated_image, isolated_runtime, request, tmp_path, mixed):
     channel = request.config.getoption("--python-editor-browser")
     if not channel:
         pytest.skip("Use --python-editor-browser chrome with Playwright and local Chrome")
@@ -224,6 +348,9 @@ def test_teacher_writes_new_problem_in_browser_then_student_submits(isolated_ima
     demo = runpy.run_path(str(ROOT / "scripts/demo_python_class.py"))
     with demo["classroom"](isolated_image, isolated_runtime) as session, sync_playwright() as pw:
         web, api, course, teacher, pins, admin, bundles = session
+        if mixed:
+            from autograde.assignment_languages import authoring_languages
+            admin.languages = authoring_languages(isolated_runtime)
         origin = web.public_base_url
         root = origin + f"/courses/{course}/instructor"
         auth = "Basic " + base64.b64encode(("instructor:" + teacher).encode()).decode()
@@ -254,13 +381,29 @@ def test_teacher_writes_new_problem_in_browser_then_student_submits(isolated_ima
         expect(create.locator("input[name=mode]")).to_have_value("direct")
         expect(create.locator("[name=title]")).to_have_value("")
         expect(create.locator("[name=description]")).to_have_value("")
-        expect(page.locator(".assignment-hello input[name=mode]")).to_have_value("template")
+        expect(page.locator(".assignment-hello input[name=mode][value=template]")).to_have_count(5 if mixed else 1)
         language = create.locator("select[name=language]")
         expect(language).to_have_value("python")
-        expect(language.locator("option")).to_have_count(1)
-        expect(create.locator("select[name=platform]")).to_have_count(0)
-        expect(create.locator("input[name=platform]")).to_have_value("linux")
+        expect(language.locator("option")).to_have_count(3 if mixed else 1)
+        if mixed:
+            platform = create.locator("select[name=platform]")
+            expect(platform.locator("[value=windows]")).to_be_disabled()
+            language.select_option("cpp")
+            platform.select_option("windows")
+            language.select_option("python")
+            expect(platform).to_have_value("linux")
+            expect(create.locator("input[name=mode]")).to_have_value("direct")
+        else:
+            expect(create.locator("select[name=platform]")).to_have_count(0)
+            expect(create.locator("input[name=platform]")).to_have_value("linux")
         create.locator("[name=title]").fill("부호가 있는 두 정수의 합")
+        if mixed:
+            # Opening a separate environment check must not discard the custom problem.
+            page.locator(".assignment-hello summary").click()
+            page.once("dialog", lambda dialog: dialog.dismiss())
+            page.locator(".assignment-hello button").first.click()
+            expect(create.locator("[name=title]")).to_have_value("부호가 있는 두 정수의 합")
+            assert not admin.list_drafts(course)
         explanation = create.locator("[name=description]")
         # Reproduce an entire multi-line replacement and a submit within one
         # frame, without reading or writing the operator's clipboard.
@@ -604,6 +747,8 @@ def test_teacher_writes_new_problem_in_browser_then_student_submits(isolated_ima
         assert form.evaluate("form => form.checkValidity()")
         form.locator('[name=due_at]').fill("2039-12-05T19:30")
         expect(form.locator('[name=no_deadline]')).not_to_be_checked()
+        form.locator("[data-import-preview]").click()
+        expect(form.locator("[data-import-summary]")).to_be_visible()
         form.get_by_role("button", name="비공개 초안으로 가져오기").click()
         expect(page.locator("[data-draft-revision]")).to_have_text("1")
         path = page.url.split("?")[0]

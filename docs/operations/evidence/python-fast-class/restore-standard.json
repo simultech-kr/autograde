@@ -1,0 +1,60 @@
+{
+  "title": "02 · 70점 이상 최장 연속 통과",
+  "validated_scores": [
+    100,
+    60
+  ],
+  "explicit_publications": 1,
+  "teacher_comparison": true,
+  "teacher_score_delta": 40,
+  "submissions": [
+    60,
+    100
+  ],
+  "failed_cases_with_hints": 2,
+  "previous_best": 60,
+  "first_score_preserved": true,
+  "non_submitters_blank": 2,
+  "student_downloads_verified": true,
+  "checks": {
+    "assignments": 1,
+    "submission_receipts": 1,
+    "material_objects": 0,
+    "assignment_history_compared": true,
+    "submission_history_compared": true,
+    "seat_history_compared": true,
+    "closure_history_compared": true,
+    "reference_closures": 0,
+    "closure_history_source": "installation",
+    "external_digest_checked": true,
+    "identity_history_compared": true,
+    "legacy_roster_omitted": false
+  },
+  "raw_submission_id_removed": true,
+  "post_archive_backup_scanned": true,
+  "draft_restored_exactly": true,
+  "draft_hidden_from_peer": true,
+  "previous_browser_session_rejected": true,
+  "previous_device_session_rejected": true,
+  "transfer_receipt_preserved": true,
+  "damaged_history_refused": [
+    "submission_history_mismatch",
+    "assignment_history_mismatch"
+  ],
+  "repeated_on": [
+    "rehearse-restore",
+    "restore"
+  ],
+  "synthetic": true,
+  "loopback": true,
+  "teacher_drafts_before_restore": 2,
+  "teacher_drafts_after_restore": 2,
+  "browser": "159.0.8154.113",
+  "grading": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "production_approved": false,
+  "backend": "wheel",
+  "trial": true,
+  "temporary_class_removed": true,
+  "release": "R10.49.46",
+  "archive": "144e2ea474e84ffda1256ae7652991591dd329b8072eedd73e6b93edabe52c8d"
+}

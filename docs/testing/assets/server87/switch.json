@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "tests/unit/test_lookup_switch.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 141181515,
+  "tests": 8
+}

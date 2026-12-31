@@ -1,0 +1,100 @@
+{
+  "archive": "Autograde-Python-Update-R10.49.36.zip",
+  "bytes": 20204678,
+  "field_verified": false,
+  "files": {
+    "README.md": "89fd20f33cd561764ed154caee9e930aa1e66b3c66a5ab1904a44087fa1a2d99",
+    "maintain.py": "a13e67e87d87353920a66dab61452fecd22f99d979e113e47a9b55136959e2f8",
+    "proxy-review.py": "bd18a0e603f14b6915a59c5252bf8e8ad108efb3803f9eedc51ff8c5db8fa3ed",
+    "proxy/config/nginx-autograde-next.locations.conf.example": "f5571cd9b457499dd9bdd3d73187a194f84739f49a2c20d7e639c20ae6b6975a",
+    "proxy/config/nginx-autograde-portal.conf.example": "7c286756215ae31ef4b36c23ac79f257b7ea19dbb1d9050370a0de0b01438a78",
+    "proxy/deployment_config.py": "801a0b58fb92c2d85f08e2d42a59c4d3d180d07e0dc45ef8e89237b10e0c15ab",
+    "scripts/deploy/upgrade_compatibility.py": "f4b1298ec568fc084ca83e695bd240cfa6ead55a241f522762d9200b46e13938",
+    "scripts/deploy/upgrade_release.py": "3e959dd472c28d9e81752305541cbcf1262cab30dfd6e08d63298344d5ce5188",
+    "scripts/deploy/upgrade_web.py": "fbfade14b6e9f3f66e7f693a5c6312cb2984bfe18c6f7f871d96d00e1294eec0",
+    "server/google.tar.gz": "7a22c9cc2fa82b675193226d376016119d4cb93ddac70496a270c1cb707ec7ed",
+    "server/standard.tar.gz": "66ca31be089478b4b0a36db47f71b83ae8431fcd62f36918d2d779edc5a39ebf"
+  },
+  "full_trials": [
+    {
+      "backup_restore_restart": true,
+      "crash_recovery": true,
+      "css_failure_recovered": true,
+      "draft_existing_before_switch": false,
+      "edition": "standard",
+      "exact_source_and_version_checks": 2,
+      "exercise_seconds": 150.02,
+      "feedback_acknowledgements": true,
+      "from_version": "R10.49.32",
+      "google_configuration_preserved_offline": false,
+      "latest": 100,
+      "no_op_repeat": true,
+      "passed": true,
+      "portal_mfa": true,
+      "previous_best": 60,
+      "schema_during_switch": 28,
+      "source_sha256": "40285f928d02b6c24572b6e6d729290734903171d36cf5c8759a3e4a9326a2ab",
+      "stopped_db_config_unchanged": true,
+      "to_version": "R10.49.36"
+    },
+    {
+      "backup_restore_restart": true,
+      "crash_recovery": true,
+      "css_failure_recovered": true,
+      "draft_existing_before_switch": true,
+      "edition": "google",
+      "exact_source_and_version_checks": 3,
+      "exercise_seconds": 174.1,
+      "feedback_acknowledgements": true,
+      "from_version": "R10.49.35",
+      "google_configuration_preserved_offline": true,
+      "latest": 100,
+      "no_op_repeat": true,
+      "passed": true,
+      "portal_mfa": true,
+      "previous_best": 60,
+      "schema_during_switch": 28,
+      "source_sha256": "bd0b44da68e82333d9cce7ae0f4e30cfdfa4688dcf149941773008c87b99048e",
+      "stopped_db_config_unchanged": true,
+      "to_version": "R10.49.36"
+    }
+  ],
+  "host": {
+    "arch": "arm64",
+    "node": "v26.13.0",
+    "platform": "Darwin",
+    "python": "3.12.7",
+    "sqlite": "3.45.3"
+  },
+  "live_google": false,
+  "production_approved": false,
+  "production_deployed": false,
+  "proxy_loopback": {
+    "nginx": "nginx version: nginx/1.31.10",
+    "real_accounts": false,
+    "real_uploads": false,
+    "synthetic_requests": {
+      "before": {
+        "assignment": 429,
+        "gradebook": 429,
+        "students": 36
+      },
+      "candidate": {
+        "assignment": 204,
+        "gradebook": 204,
+        "students": 36
+      }
+    }
+  },
+  "repeat_identical": true,
+  "schema": "autograde.python-institution-upgrade-check.v1",
+  "scope": "Only two synthetic full install, switch, restart and restore trials. No reverse transition after a completed switch.",
+  "sha256": "7df10316f299b90c5d85e0950a82e0f43fa33a5ed927af7d6e6e7e01a1fe3411",
+  "unchanged_cli_planning_fixtures": {
+    "rejected": 80,
+    "transition": 8,
+    "unchanged": 2,
+    "web_builds": 3
+  },
+  "unit_tests_passed": 157
+}

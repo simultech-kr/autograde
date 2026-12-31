@@ -6,6 +6,7 @@ must be saved with calculated values before an uncached formula can be imported.
 from __future__ import annotations
 
 from datetime import date, datetime, time
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 from io import BytesIO
 import math
 import re
@@ -13,7 +14,7 @@ from zipfile import BadZipFile, ZipFile
 
 from defusedxml.ElementTree import iterparse
 from openpyxl import Workbook, load_workbook
-from openpyxl.styles import Font, PatternFill
+from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils.cell import coordinate_to_tuple, get_column_letter
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -21,19 +22,56 @@ MAX_EXPANDED_BYTES = 40 * 1024 * 1024
 MAX_STUDENTS = 5000
 MAX_COLUMNS = 100
 MAX_VALUE_LENGTH = 2000
+_HEADER_LENGTH = 120
 
 
 class GradebookFormatError(ValueError):
     pass
 
 
-def _text(value, label, limit=120):
+def _text(value, label, limit=_HEADER_LENGTH):
     if not isinstance(value, str) or not value.strip() or len(value.strip()) > limit:
         raise GradebookFormatError(f'{label}: 1~{limit}자의 내용을 입력하세요.')
     value = value.strip()
     if any(ord(char) < 32 or ord(char) == 127 for char in value):
         raise GradebookFormatError(f'{label}: 줄바꿈이나 제어 문자를 제거하세요.')
     return value
+
+
+def _validate_xml(stream, orientation):
+    """Fully parse every part, deferring any grade-table issue until sheet selection."""
+    row_limit, column_limit = ((MAX_STUDENTS + 1, MAX_COLUMNS + 1)
+                               if orientation == 'rows' else (MAX_COLUMNS + 1, MAX_STUDENTS + 1))
+    too_large = (f'최대 학생 {MAX_STUDENTS:,}명, 점수 항목 {MAX_COLUMNS}개까지 올릴 수 있습니다. '
+                 '불필요한 먼 셀을 지워 주세요.')
+    problem = None
+    last_row = cells_in_row = 0
+    for _event, node in iterparse(stream, events=('end',)):
+        if problem is None:
+            tag = node.tag.rsplit('}', 1)[-1]
+            try:
+                if tag == 'mergeCell':
+                    problem = '병합된 셀이 있습니다. 학번·점수 표의 셀 병합을 해제한 뒤 다시 올려 주세요.'
+                elif tag == 'row':
+                    # A distant empty row can generate a large gap even with no cell references.
+                    row = int(node.attrib.get('r', last_row + 1))
+                    if row <= last_row:
+                        problem = '행 위치가 올바르지 않습니다.'
+                    elif row > row_limit:
+                        problem = too_large
+                    last_row, cells_in_row = row, 0
+                elif tag == 'c':
+                    reference = node.attrib.get('r', '')
+                    if not re.fullmatch(r'[A-Za-z]{1,3}[1-9][0-9]{0,6}', reference):
+                        raise ValueError
+                    row, column = coordinate_to_tuple(reference)
+                    cells_in_row += 1
+                    if row > row_limit or column > column_limit or cells_in_row > column_limit:
+                        problem = too_large
+            except ValueError:
+                problem = '셀 위치가 올바르지 않습니다.'
+        node.clear()
+    return problem
 
 
 def _validate_package(data, filename, orientation):
@@ -53,6 +91,7 @@ def _validate_package(data, filename, orientation):
             required = {'[Content_Types].xml', 'xl/workbook.xml', 'xl/_rels/workbook.xml.rels'}
             if not required.issubset({item.filename for item in entries}):
                 raise GradebookFormatError('올바른 .xlsx 통합 문서가 아닙니다.')
+            problems = {}
             for item in entries:
                 name = item.filename.lower()
                 if item.flag_bits & 1 or 'vbaproject' in name or name.startswith('xl/externallinks/'):
@@ -64,19 +103,8 @@ def _validate_package(data, filename, orientation):
                 if not name.endswith(('.xml', '.rels')):
                     continue
                 with package.open(item) as stream:
-                    for _event, node in iterparse(stream, events=('end',)):
-                        if name.startswith('xl/worksheets/') and node.tag.rsplit('}', 1)[-1] == 'mergeCell':
-                            raise GradebookFormatError('병합된 셀이 있습니다. 학번·점수 표의 셀 병합을 해제한 뒤 다시 올려 주세요.')
-                        if name.startswith('xl/worksheets/') and node.tag.rsplit('}', 1)[-1] == 'c':
-                            try:
-                                row, column = coordinate_to_tuple(node.attrib['r'])
-                            except (KeyError, ValueError):
-                                raise GradebookFormatError('셀 위치가 올바르지 않습니다.') from None
-                            row_limit, column_limit = ((MAX_STUDENTS + 1, MAX_COLUMNS + 1)
-                                                       if orientation == 'rows' else (MAX_COLUMNS + 1, MAX_STUDENTS + 1))
-                            if row > row_limit or column > column_limit:
-                                raise GradebookFormatError(f'최대 학생 {MAX_STUDENTS:,}명, 점수 항목 {MAX_COLUMNS}개까지 올릴 수 있습니다. 불필요한 먼 셀을 지워 주세요.')
-                        node.clear()
+                    problems[item.filename] = _validate_xml(stream, orientation)
+            return problems
     except GradebookFormatError:
         raise
     except Exception as error:
@@ -112,6 +140,8 @@ def _student_key(value, cell, fallback):
     if value is None or cell is None:
         raise GradebookFormatError(f'{location}: 학번이 비어 있습니다. 학번을 입력하거나 해당 학생을 지워 주세요.')
     if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if '%' in (cell.number_format or ''):
+            raise GradebookFormatError(f'{location}: 학번에는 백분율 서식을 사용할 수 없습니다. 학번을 텍스트로 입력하세요.')
         if value < 0 or int(value) != value or value >= 10 ** 15:
             raise GradebookFormatError(f'{location}: 학번은 텍스트 형식으로 입력하세요.')
         digits = str(int(value))
@@ -122,30 +152,57 @@ def _student_key(value, cell, fallback):
     return _text(value, f'{location} 학번', 255)
 
 
+def _score_value(value, cell):
+    if not isinstance(value, (int, float)):
+        return value
+    style = cell.number_format or ''
+    if '%' not in style:
+        return value
+    match = re.fullmatch(r'0(?:\.(0{1,15}))?%', style)
+    if not match:
+        raise GradebookFormatError(
+            f'{cell.coordinate}: 지원하지 않는 백분율 서식입니다. 0%, 0.0%, 0.00% 등 고정 소수점 서식을 사용하거나 '
+            '표시할 값을 텍스트로 입력하세요.')
+    places = len(match.group(1) or '')
+    # Decimal formatting scales by 100 and rounds ties away from zero like Excel.
+    with localcontext() as context:
+        context.rounding = ROUND_HALF_UP
+        return format(Decimal(str(value)), f'.{places}%')
+
+
 def parse_workbook(data, filename, *, orientation='rows', sheet_name='', student_column='학번'):
-    _validate_package(data, filename, orientation)
+    problems = _validate_package(data, filename, orientation)
     workbook = saved = None
     try:
         workbook = load_workbook(BytesIO(data), read_only=True, data_only=False, keep_links=False)
+        visible = [sheet.title for sheet in workbook.worksheets if sheet.sheet_state == 'visible']
+        if not visible or (sheet_name and sheet_name not in visible):
+            raise GradebookFormatError('표시된 워크시트를 찾을 수 없습니다. 숨김을 해제하고 차트가 아닌 점수 시트 이름을 확인하세요.')
+        selected = sheet_name or visible[0]
+        sheet = workbook[selected]
+        # The package part is determined by workbook relationships, not the tab number.
+        problem = problems[sheet._worksheet_path]
+        if problem:
+            raise GradebookFormatError(f'“{selected}” 시트: {problem} 다른 표를 읽으려면 시트 이름을 지정하세요.')
         saved = load_workbook(BytesIO(data), read_only=True, data_only=True, keep_links=False)
-        if sheet_name and sheet_name not in workbook.sheetnames:
-            raise GradebookFormatError('선택한 시트가 없습니다. 시트 이름을 확인하세요.')
-        selected = sheet_name or workbook.sheetnames[0]
-        sheet, cached = workbook[selected], saved[selected]
+        cached = saved[selected]
         # Ignore forged or stale dimension metadata. Package cell coordinates
         # were bounded above; resetting prevents iterating a million empty rows.
         sheet.reset_dimensions()
         cached.reset_dimensions()
-        cells = list(sheet.iter_rows())
-        saved_cells = list(cached.iter_rows())
+        cells, matrix = [], []
+        for row, results in zip(sheet.iter_rows(), cached.iter_rows(), strict=True):
+            cells.append(list(row))
+            matrix.append([_value(cell, result) for cell, result in zip(row, results, strict=True)])
         if not cells:
             raise GradebookFormatError('시트가 비어 있습니다. 첫 행에 학번과 점수 항목을 입력하세요.')
         width = max(map(len, cells))
-        matrix = [[_value(cell, saved_cells[r][c]) for c, cell in enumerate(row)] + [None] * (width - len(row))
-                  for r, row in enumerate(cells)]
+        for row, values in zip(cells, matrix):
+            row.extend([None] * (width - len(row)))
+            values.extend([None] * (width - len(values)))
         if orientation == 'columns':
             matrix = [list(row) for row in zip(*matrix)]
-            cells = [list(row) for row in zip(*[list(row) + [None] * (width - len(row)) for row in cells])]
+            cells = list(zip(*cells))
         while matrix and not any(value is not None for value in matrix[-1]):
             matrix.pop()
         while matrix and matrix[0] and not any(row[-1] is not None for row in matrix):
@@ -167,15 +224,17 @@ def parse_workbook(data, filename, *, orientation='rows', sheet_name='', student
                 continue
             location = (f'{get_column_letter(student_index + 1)}{row_number}' if orientation == 'rows'
                         else f'{get_column_letter(row_number)}{student_index + 1}')
-            key = _student_key(values[student_index], cells[row_number - 1][student_index], location)
+            row_cells = cells[row_number - 1]
+            key = _student_key(values[student_index], row_cells[student_index], location)
             if key in seen:
                 raise GradebookFormatError(f'{location}: 학번 {key}가 중복되었습니다. 학생마다 하나의 항목만 남겨 주세요.')
             seen.add(key)
             rows.append({'student_key': key, 'source_row': row_number,
-                         'values': {f'column_{index + 1}': value for index, value in enumerate(values) if index != student_index}})
+                         'values': {f'column_{index + 1}': _score_value(value, row_cells[index])
+                                    for index, value in enumerate(values) if index != student_index}})
         if not rows:
             raise GradebookFormatError('학생 행이 없습니다. 학번과 점수를 입력하세요.')
-        return {'sheet_name': selected, 'sheet_names': workbook.sheetnames, 'columns': columns, 'rows': rows}
+        return {'sheet_name': selected, 'sheet_names': visible, 'columns': columns, 'rows': rows}
     except GradebookFormatError:
         raise
     except Exception as error:
@@ -185,6 +244,109 @@ def parse_workbook(data, filename, *, orientation='rows', sheet_name='', student
             workbook.close()
         if saved is not None:
             saved.close()
+
+
+def _semester_headers(assignments):
+    # Keep the score columns in report order. Excel stores literal strings so
+    # there is no CSV apostrophe prefix. Reserve 이름 as in the existing CSV.
+    if not assignments:
+        raise GradebookFormatError('정산에 포함할 과제를 한 개 이상 선택하세요.')
+    if len(assignments) + 1 > MAX_COLUMNS:
+        raise GradebookFormatError(
+            f'성적표는 총점 포함 {MAX_COLUMNS}개 항목까지 등록할 수 있습니다. '
+            f'정산할 과제를 {MAX_COLUMNS - 1}개 이하로 선택하세요.')
+    labels = []
+    used = {'학번', '이름', '총점'}
+    for index, assignment in enumerate(assignments, 1):
+        title = assignment['title']
+        if not isinstance(title, str) or not title.strip():
+            raise GradebookFormatError(f'{index}번째 과제의 제목을 확인하세요.')
+        title = ' '.join(title.split())
+        occurrence = 1
+        while True:
+            suffix = '' if occurrence == 1 else f' ({occurrence})'
+            limit = _HEADER_LENGTH - len(suffix)
+            base = title if len(title) <= limit else title[:limit - 1].rstrip() + '…'
+            label = base + suffix
+            if label not in used:
+                break
+            occurrence += 1
+        labels.append(_text(label, f'{index}번째 과제명'))
+        used.add(label)
+    return ['학번', *labels, '총점']
+
+
+def _semester_sheet(headers, rows):
+    workbook = Workbook()
+    try:
+        sheet = workbook.active
+        sheet.title = '성적'
+        sheet.freeze_panes = 'B2'
+        sheet.append(headers)
+        for cell in sheet[1]:
+            cell.data_type = 's'
+            cell.font = Font(bold=True, color='FFFFFF')
+            cell.fill = PatternFill('solid', fgColor='2455A6')
+            cell.alignment = Alignment(wrap_text=True, vertical='center')
+            sheet.column_dimensions[cell.column_letter].width = min(44, max(16, len(cell.value) * 2 + 5))
+        sheet.column_dimensions['A'].width = min(48, max(18, max(len(row[0]) for row in rows) + 6))
+        for index, values in enumerate(rows, 2):
+            sheet.append(values)
+            key = sheet.cell(index, 1)
+            key.data_type = 's'
+            key.number_format = '@'
+        sheet.auto_filter.ref = sheet.dimensions
+        output = BytesIO()
+        workbook.save(output)
+        return output.getvalue()
+    finally:
+        workbook.close()
+
+
+def semester_workbook(report) -> bytes:
+    """Produce a re-importable draft from the selected semester snapshot.
+
+    CSV and ZIP retain former students with submissions. A gradebook can be
+    published only for the active roster. Exclude names from public score fields.
+    """
+    headers = _semester_headers(report['assignments'])
+    rows = []
+    for student in report['students']:
+        if not student['active']:
+            continue
+        if len(rows) >= MAX_STUDENTS:
+            raise GradebookFormatError(f'성적표는 현재 수강생 {MAX_STUDENTS:,}명까지 등록할 수 있습니다.')
+        key = _text(student['student_key'], '학번', 255)
+        if key != student['student_key']:
+            raise GradebookFormatError('학번 앞뒤에 공백이 있습니다. 수강 명단의 학번을 확인하세요.')
+        values = [cell['score'] for cell in student['cells']] + [student['total']]
+        if len(values) != len(headers) - 1:
+            raise GradebookFormatError('정산 과제와 점수 열이 일치하지 않습니다. 정산 결과를 다시 확인하세요.')
+        for column, value in enumerate(values, 2):
+            if value is not None and (type(value) not in (float, int) or value < 0
+                                      or (type(value) is float and not math.isfinite(value))):
+                raise GradebookFormatError(f'{get_column_letter(column)}{len(rows) + 2}: 정산 점수를 확인하세요.')
+        rows.append([key, *values])
+    if not rows:
+        raise GradebookFormatError('성적표를 만들 현재 수강생이 없습니다. 수강 명단을 확인하세요.')
+    try:
+        data = _semester_sheet(headers, rows)
+    except (ValueError, OverflowError) as exc:
+        raise GradebookFormatError('엑셀에 기록할 수 없는 값입니다. 학번·과제명·점수를 확인하세요.') from exc
+    # Use the actual upload reader, including its XML, size and duplicate-key
+    # guards. Excel serialization can silently round even finite Python floats.
+    parsed = parse_workbook(data, 'semester.xlsx')
+    columns = parsed['columns']
+    if [c['label'] for c in columns] != headers[1:] or len(parsed['rows']) != len(rows):
+        raise GradebookFormatError('엑셀 변환 후 항목이나 학생 수가 달라졌습니다. 점수 CSV를 사용하세요.')
+    for index, (source, actual) in enumerate(zip(rows, parsed['rows']), 2):
+        if actual['student_key'] != source[0]:
+            raise GradebookFormatError(f'A{index}: 엑셀 변환 후 학번이 달라졌습니다. 수강 명단을 확인하세요.')
+        for column, spec in enumerate(columns, 2):
+            if actual['values'][spec['key']] != source[column - 1]:
+                raise GradebookFormatError(
+                    f'{get_column_letter(column)}{index}: 엑셀 변환 후 점수가 달라졌습니다. 원래 점수는 CSV에서 확인하세요.')
+    return data
 
 
 def template_workbook(student_keys=()):

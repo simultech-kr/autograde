@@ -1,0 +1,95 @@
+{
+  "admin_readiness_checked": true,
+  "backup_rehearsed": true,
+  "build_change_refused": true,
+  "check_root_absent": true,
+  "checked_components": 81,
+  "checked_files": 13810,
+  "clean_stops": 2,
+  "csv_zip_verified": true,
+  "docker": true,
+  "edition": "standard",
+  "elapsed_seconds": 119.1,
+  "external_google_account_tested": false,
+  "google_local_check": false,
+  "inspected": true,
+  "installed": true,
+  "kit_sha256": "3e835bfcc43b17d9ee86cb21631581f9e7ac886deb94f26466b89eb9b782c0a9",
+  "loopback": true,
+  "mfa_login": true,
+  "navigation": {
+    "catalog_served": true,
+    "grade_filters_retained": true,
+    "next_pages_verified": 2,
+    "readiness_restricted": true,
+    "same_course_menu": true,
+    "source_parent_verified": true,
+    "student_return_served": true,
+    "task_count": 15
+  },
+  "ok": true,
+  "page_sha256": null,
+  "platform": "linux",
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best": 100,
+  "production_approved": false,
+  "reinstall_refused": true,
+  "release": "R10.49.51",
+  "restored": false,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "server_sha256": "19520e23c40310a04198b1dd7efcbaf02baaf3059bf1eac5ed1539b1e8cb1176",
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "tool_sha256": "bfddaf1cf48656dddb4622051632d7e401b3177caad039b74cd4c33b9166259f",
+  "web_build_verified": true,
+  "wheel_sha256": "480b64f74dad7cbc4b101b959079c94294b6306a565c3f2b4d34d6c327996dfe"
+}

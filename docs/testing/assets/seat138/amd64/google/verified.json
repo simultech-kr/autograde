@@ -1,0 +1,182 @@
+{
+  "cpu": "Nehalem-v1",
+  "edition": "google",
+  "emulated": true,
+  "inputs": {
+    "ag-init": "3df70daacb36c92b30876d84835c5ce8bada0ab8f7c71cfef127463d68e821de",
+    "ag-trial": "b11660a131059d5120fd6659a441e27ff7e80a482424e9c0932a1e976e6ca220",
+    "assemble": "180569baa23edb349723bc4b5ae3e50ba9c867cc2942ac1c19d9232740d95c8a",
+    "offline_install_guest.py": "88e4a024a8f9a0a4cb96dbc46e82f0979097e716a81d41daef37e2364a0c552f",
+    "ubuntu_course_preflight.py": "3ad430a2b07b57dadf65bb891513c5eaa234ac31bda8aad7bc486a1f52cbb3b5"
+  },
+  "node": "24.18.0",
+  "node_sha256": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+  "passed": true,
+  "physical_server": false,
+  "preflight": "ready",
+  "production_approved": false,
+  "release": "f199b2ad85c3",
+  "report": {
+    "actual_google_signin": false,
+    "arch": "amd64",
+    "editions": {
+      "google": {
+        "admin_created": true,
+        "archive_sha256": "bcd7cbd01de593489d4cc554acd591a633d96006f40b4c7417b075df1431ea10",
+        "cache_removed": true,
+        "changed_profile_blocked": true,
+        "checks": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "edition": "google",
+        "google_dependency": true,
+        "grade_tested": true,
+        "grader_registered": true,
+        "handout_sha256": "ac2bdb9cb66e5adada86c0e46053793815c19954b785b1a5513714396f92edd4",
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "image": "docker.io/library/autograde-kit-python-312-4427763a1ba36f5a@sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+        "installer_sha256": "bea6192cd10d4f09f055ed7b6e87d897b2b43d166cf6f9fc90f31de9b1786ce4",
+        "lesson": {
+          "accepted_without_submission": true,
+          "admin_mfa": true,
+          "api_revoked": true,
+          "best_csv": 100,
+          "board": [
+            {
+              "accepted": 0,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 0,
+              "resubmitted": 0,
+              "submitted": 0,
+              "waiting": 0
+            },
+            {
+              "accepted": 1,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 0,
+              "resubmitted": 0,
+              "submitted": 0,
+              "waiting": 0
+            },
+            {
+              "accepted": 1,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 1,
+              "resubmitted": 0,
+              "submitted": 1,
+              "waiting": 0
+            },
+            {
+              "accepted": 1,
+              "enrolled": 1,
+              "errors": 0,
+              "published": 1,
+              "resubmitted": 1,
+              "submitted": 1,
+              "waiting": 0
+            }
+          ],
+          "board_logout_revoked": true,
+          "distinct_sources": true,
+          "instructor_logged_out": true,
+          "latest_csv": 60,
+          "official_counts": [
+            0,
+            1,
+            1
+          ],
+          "overview": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "portal_and_api_agree": true,
+          "previous_best": 100,
+          "published_scores": [
+            100,
+            60
+          ],
+          "ready_students": [
+            0,
+            1
+          ],
+          "scoped_board": true,
+          "starter_verified": true,
+          "student_logged_out": true
+        },
+        "python_probe": {
+          "negative_score": 0,
+          "solution_score": 100,
+          "tests_per_answer": 5
+        },
+        "rehearsal": {
+          "archive_verified": true,
+          "counts": {
+            "published": 2,
+            "receipts": 2,
+            "results": 2
+          },
+          "identity_compared": true,
+          "offline_checks_passed": true,
+          "restored": false,
+          "wrong_pin_rejected": true
+        },
+        "release_id": "classroom-36beaee7124a9464",
+        "repeated_install": true,
+        "restarted": true,
+        "runtime_sha256": "e3463bc0922df25fef0bb55b0c114eb2bc1acfd53d30e19b1443e1441759c73c",
+        "service_running": true,
+        "source_manifest_sha256": "36beaee7124a946439b742dff4f489b93cacf86dc890278eddba6126e8bb5b69",
+        "stopped": true,
+        "synthetic_google_config": true
+      }
+    },
+    "interfaces": [
+      "lo"
+    ],
+    "offline": true,
+    "operator_zip": "google",
+    "passed": true,
+    "production_approved": false,
+    "release": "f199b2ad85c3",
+    "synthetic": true,
+    "ubuntu": "24.04"
+  },
+  "report_sha256": "943beba6feda77c002e29f23b6bf7e74f719d7574452aa3fe3699ad356b51b2f",
+  "synthetic": true,
+  "temporary_bytes": 225654406,
+  "transcript_sha256": "95402c0f4f51a188543c49bd3b8ed796f38d3974b817e3dd6ff4a5f49c0d86af",
+  "vcpus": 2
+}

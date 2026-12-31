@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "tests/integration/test_instructor_trial_kit.py",
+    "tests/unit/test_first_admin_deploy.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 31
+}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {beforeHistoryWindow, canStartAssignment, historicalComparison, previousBest, scoreChange, scoreFollowUp, scoreRefreshSeconds, scoreRows, scoreRowState, visibleCourseAssignments} from "../src/features/student/scoreboard.ts";
+import {beforeHistoryWindow, canStartAssignment, historicalComparison, newerSubmission, previousBest, scoreChange, scoreFollowUp, scoreRefreshSeconds, scoreRows, scoreRowState, visibleCourseAssignments} from "../src/features/student/scoreboard.ts";
 import type {CourseData, Receipt} from "../src/features/student/model.ts";
 
 const row: Receipt = {assignment_id: "a1", assignment_key: "p1", title: "Practice", submission_id: "s2", received_at: "2026-11-01T01:00:00Z", state: "queued", code_version: "c".repeat(64), score: null, max_score: null, published_at: null, version: 2, previous_best_id: "s1", previous_best_score: 9, previous_best_max_score: 10};
@@ -13,14 +13,21 @@ test("fast score reads are bounded by the receipt, including an incomplete publi
   const at = Date.parse(row.received_at);
   for (const state of ["received", "accepted", "queued", "running", "graded", "published"]) {
     const pending = {...row, state};
-    assert.equal(scoreRefreshSeconds(at + 59_999, pending), 3);
-    assert.equal(scoreRefreshSeconds(at + 60_000, pending), 15);
+    assert.equal(scoreRefreshSeconds(at + 59_999, pending), state === "running" ? 1 : 3);
+    assert.equal(scoreRefreshSeconds(at + 60_000, pending), state === "running" ? 1 : 3);
+    assert.equal(scoreRefreshSeconds(at + 119_999, pending), state === "running" ? 1 : 3);
+    assert.equal(scoreRefreshSeconds(at + 120_000, pending), 15);
   }
   const published = {...row, state:"published", score:0, max_score:10, published_at:row.received_at};
   assert.equal(scoreRefreshSeconds(at, published), 15);
   assert.equal(scoreRefreshSeconds(at, {...published, published_at:null}), 3);
   assert.equal(scoreRefreshSeconds(at, undefined, row.received_at), 3);
   assert.equal(scoreRefreshSeconds(at + 60_000, undefined, row.received_at), 15);
+  for (const publication_wait of ["manual", "after_deadline"] as const) {
+    assert.equal(scoreRefreshSeconds(at + 5000, {...row, state:"graded", publication_wait}), 15);
+    assert.equal(scoreRefreshSeconds(at + 61_000, {...row, state:"graded", publication_wait}), 15);
+  }
+  assert.equal(scoreRefreshSeconds(at, {...row, received_at:"invalid"}), 15);
   assert.equal(scoreRefreshSeconds(at - 1, row), 15);
   assert.equal(scoreRefreshSeconds(at, undefined), 15);
   for (const state of ["result_pending", "rejected", "infra_failed", "assessment_failed", "failed", "unknown"]) {
@@ -115,9 +122,24 @@ test("bounded data never labels an unlisted receipt as non submission", () => {
 test("latest receipts outside the bounded assignment page remain visible once", () => {
   const data = overview(); data.assignments = data.assignments.slice(1);
   const rows = scoreRows(data);
-  assert.deepEqual(rows.map(item => item.assignment_id), ["a2", "a1"]);
-  assert.equal(rows[1].receipt?.submission_id, "s2");
+  assert.deepEqual(rows.map(item => item.assignment_id), ["a1", "a2"]);
+  assert.equal(rows[0].receipt?.submission_id, "s2");
   assert.deepEqual(scoreRows({...data, assignments: [], latest: []}), []);
+});
+
+test("a newer attempt must be another version of this scoped assignment", () => {
+  const newer = {...row, submission_id:"s3", version:3};
+  const data = {assignment_scope:"a1", overview:overview()} as CourseData;
+  data.overview.latest = [{...newer, assignment_id:"a2"}];
+  assert.equal(newerSubmission(data,row), undefined);
+  for (const other of [row, {...newer,version:2}, {...newer,version:1}, {...newer,submission_id:"s2"}]) {
+    data.overview.latest = [other];
+    assert.equal(newerSubmission(data,row), undefined);
+  }
+  data.overview.latest = [newer];
+  assert.equal(newerSubmission(data,null), undefined);
+  assert.equal(newerSubmission({...data, assignment_scope:"a2"},row), undefined);
+  assert.equal(newerSubmission(data,row),newer);
 });
 
 test("revision needs a valid published partial score and the same currently accessible assignment", () => {
@@ -203,5 +225,7 @@ test("open assignments stay selectable when the course receipt list is truncated
     {...untouched, assignment_id: "older", has_submission: true},
     {...untouched, assignment_id: "unknown", has_submission: undefined}];
   assert.deepEqual(visibleCourseAssignments(data, "open", now).map(item => item.assignment.assignment_id), ["a2"]);
-  assert.deepEqual(scoreRows(data).slice(0, 4).map(item => item.missingIsUnknown), [false, false, true, true]);
+  const rest = scoreRows(data).filter(item => !item.receipt);
+  assert.deepEqual(rest.map(item => item.assignment_id), data.assignments.map(item => item.assignment_id));
+  assert.deepEqual(rest.map(item => item.missingIsUnknown), [false, false, true, true]);
 });

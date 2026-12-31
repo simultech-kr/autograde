@@ -1,0 +1,27 @@
+[Unit]
+Description=Autograde R10.49.62 dedicated temporary grading engine
+Documentation=https://docs.docker.com/reference/cli/dockerd/
+After=local-fs.target
+AssertPathExists=/etc/autograde-grader/daemon.json
+AssertPathExists=!/run/docker.sock
+AssertPathExists=!/run/docker.pid
+AssertPathExists=!/run/autograde-grader
+
+[Service]
+Type=notify
+RuntimeDirectory=autograde-grader
+RuntimeDirectoryMode=0711
+RuntimeDirectoryPreserve=no
+TemporaryFileSystem=/run/autograde-grader/data:rw,nosuid,nodev,size=1536M,mode=0700
+ExecStartPre=/usr/bin/getent group autograde-engine
+ExecStartPre=/usr/bin/install -d -m 0755 /run/autograde-grader/client
+ExecStartPre=/usr/bin/dockerd --validate --config-file=/etc/autograde-grader/daemon.json
+ExecStart=/usr/bin/dockerd --config-file=/etc/autograde-grader/daemon.json
+ExecStartPost=/usr/bin/nsenter --target=${MAINPID} --mount -- /usr/bin/findmnt -rn -M /run/autograde-grader/data -t tmpfs -O nosuid,nodev
+ExecStartPost=/usr/bin/nsenter --target=${MAINPID} --mount -- /usr/bin/test -d /run/autograde-grader/data/docker/containerd/daemon
+TimeoutStartSec=120
+TimeoutStopSec=120
+Delegate=yes
+KillMode=mixed
+Restart=no
+TasksMax=infinity

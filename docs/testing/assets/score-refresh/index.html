@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:">
+<title>점수가 아직 보이지 않을 때 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172643;--accent:#184eb8;--line:#c7d5e6;--muted:#425b79;--paper:white;--soft:#eff5ff}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{border-bottom:1px solid var(--line)}
+nav,main,footer{max-width:1104px;margin:auto;padding:0 22px}
+nav{display:flex;align-items:center;gap:0 22px;flex-wrap:wrap;min-height:64px}
+nav strong{margin-right:auto;font-size:1.1rem}a{color:var(--accent);text-underline-offset:4px}
+nav a,footer a{display:inline-flex;min-height:44px;align-items:center;font-size:.9rem}
+h1,h2,h3{line-height:1.35;letter-spacing:-.035em;margin:0 0 12px}
+h1{font-size:clamp(1.85rem,4.4vw,2.9rem)}h2{font-size:1.6rem}
+main>section{padding:40px 0;border-bottom:1px solid var(--line)}
+p{margin:6px 0 14px;max-width:70ch}.eyebrow{font-weight:700;color:var(--accent);font-size:.86rem}
+.path{padding:16px 20px;background:var(--soft);border-left:4px solid var(--accent);margin-top:20px}
+fieldset,figure{margin:0;border:none;padding:0;min-width:0}
+legend{font-weight:650;margin:8px 0}
+fieldset{display:flex;gap:8px;flex-wrap:wrap}
+label{display:flex;gap:7px;align-items:center;padding:8px 14px;border-radius:6px;min-height:44px;border:1px solid var(--line);cursor:pointer}
+input{accent-color:var(--accent);margin:0;width:16px;height:16px}
+label:has(:checked){background:var(--soft);color:var(--accent);border-color:var(--accent);font-weight:650}
+:focus-visible,label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+figure{margin:14px 0}
+figcaption{color:var(--muted);padding-bottom:10px;font-size:.94rem}
+img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+.shots{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.shots a:focus-visible{display:block}
+section:has(#wait:checked) .done,section:has(#done:checked) .wait,
+section:has(#slow:checked) .cleared,section:has(#cleared:checked) .slow{display:none}
+details{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+summary{color:var(--accent);font-weight:600;cursor:pointer;min-height:44px;padding-top:8px}
+footer{padding-block:20px;color:var(--muted)}footer a{margin-right:20px}
+@media(max-width:700px){nav,main,footer{padding-inline:16px}nav{gap:0 16px}nav strong{width:100%;margin-top:12px}
+main>section{padding:28px 0}.shots{grid-template-columns:minmax(0,1fr);gap:0}.shots figure+figure{margin-top:0}label{padding:7px 9px;font-size:.9rem}}
+@media(prefers-color-scheme:dark){:root{--paper:#101a2b;--ink:#f6f8ff;--accent:#a7caff;--line:#435b79;--muted:#cad7e8;--soft:#1d314d}}
+@media print{nav,fieldset,footer{display:none}main>section{break-before:page}main>section:first-child{break-before:auto}.shots,figure{display:block!important;break-inside:avoid}img{max-height:70vh}}
+</style>
+<header><nav aria-label="화면 안내"><strong>Autograde</strong><a href="#student">학생</a><a href="#operations">운영자</a><a href="#checks">시험 결과</a></nav></header>
+<main>
+<section id="student">
+<p class="eyebrow">학생 포털 · 내 수업 → 분반 → 내 점수</p>
+<h1>점수가 아직 보이지 않을 때</h1>
+<p>접수번호와 버전을 먼저 확인하세요. 채점 중에는 이번 점수가 미확정으로 보입니다. 오른쪽의 이전 최고점은 이번 답안을 제외한 기록입니다.</p>
+<p class="path"><strong>같은 답안은 다시 제출하지 않아도 됩니다.</strong> 상태가 2분 이상 바뀌지 않으면 분반, 과제명, 접수번호를 교수자에게 알려 주세요. 수동 공개나 마감 후 공개라면 안내된 공개 시점을 확인하세요.</p>
+<fieldset><legend>같은 제출의 전후 화면</legend>
+<label><input type="radio" name="student" id="wait" checked>채점 중</label>
+<label><input type="radio" name="student" id="done">점수 공개 후</label></fieldset>
+<div class="shots wait">
+<figure><figcaption>PC · 버전 2의 점수가 아직 없습니다. 화면을 누르면 원본이 열립니다.</figcaption><a href="waiting-1280.png"><img src="waiting-1280.png" alt="PC에서 접수 1분 뒤에도 채점 중인 상태와 이전 최고점 10점"></a></figure>
+<figure><figcaption>휴대폰 폭 · 어두운 테마</figcaption><a href="waiting-375.png"><img src="waiting-375.png" alt="휴대폰 폭에서 현재 점수 미확정과 이전 최고점이 분리된 모습"></a></figure>
+</div>
+<div class="shots done">
+<figure><figcaption>PC · 이번 6점, 이전 최고 10점, 직전 대비 4점 하락</figcaption><a href="score-1280.png"><img src="score-1280.png" alt="이번 제출과 이전 최고점을 나란히 표시한 결과"></a></figure>
+<figure><figcaption>휴대폰 폭 · 어두운 테마</figcaption><a href="score-375.png"><img src="score-375.png" alt="전체 점수와 새로고침을 한 줄에서 선택하고 평가 항목과 수정 힌트를 볼 수 있는 화면"></a></figure>
+</div>
+<details><summary>수강 신청 뒤 수업이 열리지 않을 때</summary>
+<p>내 수업이나 수강 선택 화면을 열어 두세요. 대기 중인 수업이 있으면 30초마다 명단 연결을 확인합니다. 검색이나 비밀번호 입력을 마친 뒤 입력 칸 밖을 선택하세요. 바로 확인하려면 ‘명단 연결 다시 확인’을 누르세요.</p>
+<p>명단과 연결되어도 다른 분반이 표시되면 교수자에게 수업명과 신청한 분반을 알려 주세요. 비밀번호와 IDE 수령 코드는 보내지 마세요.</p></details>
+</section>
+<section id="operations">
+<p class="eyebrow">관리자 · 서버·실습실 운영 → 채점 현황</p>
+<h2>채점이 늦는지, 공개를 기다리는지 확인하세요</h2>
+<p>채점 대기는 실행 순서를 기다리는 답안입니다. 채점 중은 실행을 시작한 답안입니다. 서버 전체 수치를 본 뒤 해당 분반의 제출·채점 현황에서 접수번호를 대조하세요.</p>
+<fieldset><legend>같은 운영 화면에서 상황 비교</legend>
+<label><input type="radio" name="ops" id="slow" checked>대기·실행 지연</label>
+<label><input type="radio" name="ops" id="cleared">결과 공개 대기</label></fieldset>
+<figure class="slow"><figcaption>대기와 채점이 각각 5분을 넘었습니다. 작업자 가동 수와 과제 실행 제한을 확인하세요.</figcaption><a href="operations.png"><img src="operations.png" alt="채점 대기 1건과 채점 중 1건의 최장 소요 시간과 조치 안내"></a></figure>
+<figure class="cleared"><figcaption>채점이 끝났습니다. 과제의 공개 방식과 연장된 마감 시각을 확인하세요.</figcaption><a href="operations-cleared.png"><img src="operations-cleared.png" alt="대기와 채점 중 건수가 0으로 바뀐 뒤 결과 공개 대기 안내가 나타난 화면"></a></figure>
+<details><summary>모바일 운영 화면 보기</summary>
+<a href="operations-mobile.png"><img src="operations-mobile.png" alt="작은 화면에서 두 열로 정렬한 대기·진행·접수·실패 통계와 채점 지연 안내"></a></details>
+</section>
+<section id="checks">
+<p class="eyebrow">개발 소스 · 모의 계정과 합성 답안</p>
+<h2>어떻게 확인했나요?</h2>
+<p class="path"><strong>48명 동시 제출 · 채점 작업자 1개</strong><br>공개된 점수를 95%가 확인하기까지 첫 제출은 12.0초에서 1.4초로, 재제출은 11.7초에서 1.5초로 줄었습니다. 같은 장비에서 각각 한 번 측정한 HTTPS 응답 기준입니다. 재제출 때 조회 횟수는 610회에서 621회로 늘었습니다.</p>
+<p>실제 Chrome에서 채점이 진행 중인 과제 링크를 다시 열고 1분이 지난 뒤 시험 점수를 공개했습니다. 화면에 점수가 표시되기까지 PC 폭에서 1.290초, 휴대폰 폭에서 1.293초가 걸렸습니다. 채점 자체에 걸린 시간은 이 값에 포함되지 않습니다.</p>
+<p>320~1280px의 8가지 너비에서 두 조회 버튼의 높이와 위치, 가로 넘침을 검사했습니다. 운영 화면은 현황 갱신, 연결 끊김과 복구, 로그인 변경, 자바스크립트를 끈 경우를 포함해 확인했습니다.</p>
+<p>화면의 학번과 접수번호, 장애는 시험을 위해 만든 예시입니다. 이 변경은 R10.49.58 설치본에 포함되지 않습니다.</p>
+</section>
+</main>
+<footer><a href="browser.json">점수 화면 측정값</a><a href="operations.json">운영 화면 시험 기록</a><a href="summary.json">동시 제출 측정값</a><a href="../../score-refresh.md">재현 절차와 한계</a></footer>
+</html>

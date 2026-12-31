@@ -24,7 +24,7 @@ export interface LearningCheckpointScope {
   readonly authority: string;
 }
 export interface LearningCheckpointStatus {
-  readonly state: "inactive" | "waiting" | "saving" | "saved" | "retrying" | "failed" | "unavailable";
+  readonly state: "inactive" | "waiting" | "saving" | "saved" | "restored" | "retrying" | "failed" | "unavailable";
   readonly savedAt?: string;
   /** Last acknowledged server object; retained during retries, never presented as the current edit. */
   readonly receipt?: LearningCheckpoint;
@@ -54,7 +54,7 @@ export function sameLearningScope(a: LearningCheckpointScope | undefined, b: Lea
 }
 export function learningCheckpointLabel(status: LearningCheckpointStatus): string {
   const labels = { inactive: "대기 · 연결된 과제 폴더 없음", waiting: status.savedAt ? "현재 변경 저장 대기" : "변경 대기 · 이 세션에서 아직 서버 저장 안 됨",
-    saving: "서버 저장 중", saved: "서버 저장 확인됨", retrying: "저장 실패 · 연결 확인 후 재시도 대기",
+    saving: "서버 저장 중", saved: "서버 저장 확인됨", restored: "복원한 서버 작업본과 일치 · 새 저장 없음", retrying: "저장 실패 · 연결 확인 후 재시도 대기",
     failed: "자동 저장 중단 · 파일·연결 확인 후 지금 저장을 누르세요", unavailable: "저장 불가 · 서버 지원 또는 인증 확인 필요" };
   return `${labels[status.state]}${status.savedAt ? ` · 마지막 성공 ${new Date(status.savedAt).toLocaleString()}` : ""}${status.receipt ? ` · 서버 보관 v${status.receipt.version} (${status.receipt.checkpoint_id}, SHA-256 ${status.receipt.archive_sha256.slice(0, 12)})` : ""}${status.restored ? ` · 마지막 복원 v${status.restored.version} (${new Date(status.restored.created_at).toLocaleString()} 저장본)` : ""}`;
 }
@@ -85,7 +85,7 @@ export class LearningCheckpointAutosaver {
 
   constructor(private readonly options: {
     currentScope(): LearningCheckpointScope | undefined;
-    capture(scope: LearningCheckpointScope, saveDirty: boolean, current: () => boolean): Promise<SubmissionBundle | undefined>;
+    capture(scope: LearningCheckpointScope, saveDirty: boolean, current: () => boolean, beforeArchive: () => void): Promise<SubmissionBundle | undefined>;
     upload(scope: LearningCheckpointScope, bundle: SubmissionBundle, signal: AbortSignal, idempotencyKey: string): Promise<LearningCheckpointReceipt>;
     onStatus(status: LearningCheckpointStatus): void;
     /** Shared sessions start from downloaded templates; preserve prior server work until an edit. */
@@ -114,7 +114,7 @@ export class LearningCheckpointAutosaver {
     this.reconcile();
     if (this.scope) {
       this.observedEdit = true; this.editRevision++;
-      if (this.status.state === "saved") this.update({...this.status, state: "waiting"});
+      if (this.status.state === "saved" || this.status.state === "restored") this.update({...this.status, state: "waiting"});
     }
   }
   recordRestored(checkpoint: LearningCheckpoint): void {
@@ -134,7 +134,7 @@ export class LearningCheckpointAutosaver {
     this.blocked = false; this.attempts = 0; this.attemptedHash = undefined;
     this.update({...this.status, state: "waiting"});
     await this.run(true, preserveStarter);
-    return this.current(scope, revision) && this.status.state === "saved";
+    return this.current(scope, revision) && (this.status.state === "saved" || (preserveStarter && this.status.state === "restored"));
   }
   abortCurrent(): void { this.flight?.controller.abort(); }
   dispose(): void {
@@ -158,9 +158,21 @@ export class LearningCheckpointAutosaver {
     flight.promise = Promise.resolve().then(async () => {
       try {
         const baselineCapture = !this.baseline && (!force || preserveStarter && !this.observedEdit);
-        const capturedEditRevision = this.editRevision;
-        const bundle = await this.options.capture(scope, !baselineCapture, current);
+        const restored = preserveStarter && this.options.baselineOnlyUntilChange && !this.savedHash && !this.observedEdit
+          ? this.status.restored : undefined;
+        // Saving a dirty document emits didSave before the archive is read.
+        // Any edit during the actual read or upload must still invalidate it.
+        let capturedEditRevision = this.editRevision;
+        const bundle = await this.options.capture(scope, !baselineCapture || Boolean(restored), current,
+          () => { capturedEditRevision = this.editRevision; });
         if (!bundle || !current()) return;
+        // Exiting an untouched, verified restore must never promote an older
+        // version over a newer one or fabricate a fresh upload receipt.
+        if (restored && restored === this.status.restored && !this.observedEdit &&
+            bundle.sha256 === restored.archive_sha256 && capturedEditRevision === this.editRevision) {
+          this.update({state: "restored", restored});
+          return;
+        }
         if (baselineCapture) { this.baseline = bundle.sha256; return; }
         if (!force && bundle.sha256 === this.savedHash) {
           this.update({...this.status, state: capturedEditRevision === this.editRevision ? "saved" : "waiting"}); return;

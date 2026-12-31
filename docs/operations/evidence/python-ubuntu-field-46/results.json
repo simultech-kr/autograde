@@ -1,0 +1,25 @@
+{
+  "browser": "159.0.8154.113",
+  "widths": [
+    320,
+    1280
+  ],
+  "first_and_final": true,
+  "workers": [
+    4,
+    8
+  ],
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "limits": [
+    0,
+    15,
+    60,
+    30
+  ],
+  "print_pages": 1,
+  "external_requests": 0,
+  "production_approved": false
+}

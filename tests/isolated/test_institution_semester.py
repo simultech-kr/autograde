@@ -246,7 +246,7 @@ def _exercise(demo, teacher, root, web, api, admin, screens, *, batch=False, ope
         csrf=csrf, code="py105", name="Python 학기 실습", year="2026", semester="2",
         section="05", description="합성 수업"))
     course = base.split("/")[2]
-    teacher.request(base + "/status", expected=(303,), form=dict(csrf=csrf, confirm="yes", status="active"))
+    installation._start_course(teacher, base, csrf)
     pin = installation.enroll_one(demo, teacher, course, STUDENT)
     portal = demo["Browser"](web)
     token = portal.request("/student/api/bootstrap")["result"]["csrf"]

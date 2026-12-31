@@ -1,0 +1,615 @@
+{
+  "cases": [
+    {
+      "checks": [
+        "설치용 6종과 갱신용 두 판의 브라우저 실습 ZIP이 같습니다. 런타임 5개는 Pyodide 0.27.7 공식 코어 및 npm과 일치합니다.",
+        "배포한 표준 라이브러리의 설정 파일이 공식 static-libraries와 xbuildenv의 빌드 설정과 바이트 단위로 같습니다.",
+        "CPython 3.12.7 참조 원본 2개의 고지 머리말이 서버 wheel과 일치합니다. 공개 패치 10개에 해당 모듈 경로가 없습니다."
+      ],
+      "id": "component-0001",
+      "remaining": "객체 목록에서 구분되지 않는 구현 선택과 추가 패치는 빌드 담당자의 컴파일 기록으로 확인하세요.",
+      "sources": [
+        {
+          "name": "pyodide-core-0.27.7.tar.bz2",
+          "sha256": "9bc8f127db6c590b191b9aee754022cb41b1a36c7bac233776c11c5ecb541be8",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/pyodide-core-0.27.7.tar.bz2"
+        },
+        {
+          "name": "pyodide.tgz",
+          "sha256": "89d5d952675eb08e11286e52c7238f1248ce71726e896db9703e73bef23dc343",
+          "url": "https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz"
+        },
+        {
+          "name": "pyodide.tar.gz",
+          "sha256": "7147e54d4561eb65a916136b8cda10869118a1db39be401f7e01ac0f701ef679",
+          "url": "https://codeload.github.com/pyodide/pyodide/tar.gz/8250fdc3dc7bfd587fd8f4cc267e173095c58445"
+        },
+        {
+          "name": "static-libraries-0.27.7.tar.bz2",
+          "sha256": "ff68f39a64295bffb96e64d8fc46e19d375b1ec092b29c64653f894b9e8d747e",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/static-libraries-0.27.7.tar.bz2"
+        },
+        {
+          "name": "xbuildenv-0.27.7.tar.bz2",
+          "sha256": "0c2e7db42efa5d1dac38b50f8b3d659a1e3885d0a233494831b8206281307d52",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/xbuildenv-0.27.7.tar.bz2"
+        },
+        {
+          "name": "Python-3.12.7.tgz",
+          "sha256": "73ac8fe780227bf371add8373c3079f42a0dc62deff8d612cd15a618082ab623",
+          "url": "https://www.python.org/ftp/python/3.12.7/Python-3.12.7.tgz"
+        }
+      ],
+      "summary": "실제 배포 설정의 _blake2 객체 3개가 공식 정적 라이브러리에 같은 이름으로 있습니다."
+    },
+    {
+      "checks": [
+        "설치용 6종과 갱신용 두 판의 브라우저 실습 ZIP이 같습니다. 런타임 5개는 Pyodide 0.27.7 공식 코어 및 npm과 일치합니다.",
+        "배포한 표준 라이브러리의 설정 파일이 공식 static-libraries와 xbuildenv의 빌드 설정과 바이트 단위로 같습니다.",
+        "CPython이 지정한 bb3d0dc8 배포본과 파일 4개 중 3개의 지문이 같습니다. 네 파일의 고지 머리말도 대조했습니다."
+      ],
+      "id": "component-0006",
+      "remaining": "다른 지문 1건과 별도 라이브러리의 실제 링크 내역을 확인하세요.",
+      "sources": [
+        {
+          "name": "pyodide-core-0.27.7.tar.bz2",
+          "sha256": "9bc8f127db6c590b191b9aee754022cb41b1a36c7bac233776c11c5ecb541be8",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/pyodide-core-0.27.7.tar.bz2"
+        },
+        {
+          "name": "pyodide.tgz",
+          "sha256": "89d5d952675eb08e11286e52c7238f1248ce71726e896db9703e73bef23dc343",
+          "url": "https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz"
+        },
+        {
+          "name": "pyodide.tar.gz",
+          "sha256": "7147e54d4561eb65a916136b8cda10869118a1db39be401f7e01ac0f701ef679",
+          "url": "https://codeload.github.com/pyodide/pyodide/tar.gz/8250fdc3dc7bfd587fd8f4cc267e173095c58445"
+        },
+        {
+          "name": "static-libraries-0.27.7.tar.bz2",
+          "sha256": "ff68f39a64295bffb96e64d8fc46e19d375b1ec092b29c64653f894b9e8d747e",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/static-libraries-0.27.7.tar.bz2"
+        },
+        {
+          "name": "xbuildenv-0.27.7.tar.bz2",
+          "sha256": "0c2e7db42efa5d1dac38b50f8b3d659a1e3885d0a233494831b8206281307d52",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/xbuildenv-0.27.7.tar.bz2"
+        },
+        {
+          "name": "Python-3.12.7.tgz",
+          "sha256": "73ac8fe780227bf371add8373c3079f42a0dc62deff8d612cd15a618082ab623",
+          "url": "https://www.python.org/ftp/python/3.12.7/Python-3.12.7.tgz"
+        },
+        {
+          "name": "hacl.tgz",
+          "sha256": "cc3ed28cce79ef34e49c3f342fe1f9db7398d55dd56ff64026c35e2e3646cc85",
+          "url": "https://codeload.github.com/hacl-star/hacl-star/tar.gz/bb3d0dc8d9d15a5cd51094d5b69e70aa09005ff0"
+        }
+      ],
+      "summary": "배포 설정과 정적 라이브러리에서 HACL 객체 3개, 설정에서 별도 라이브러리 의존성 1건을 확인했습니다."
+    },
+    {
+      "checks": [
+        "설치용 6종과 갱신용 두 판의 브라우저 실습 ZIP이 같습니다. 런타임 5개는 Pyodide 0.27.7 공식 코어 및 npm과 일치합니다.",
+        "배포한 표준 라이브러리의 설정 파일이 공식 static-libraries와 xbuildenv의 빌드 설정과 바이트 단위로 같습니다.",
+        "HACL 공급본과 2개는 동일하고 3개는 다릅니다. 나머지 1개는 CPython 갱신 스크립트의 생성 대상입니다.",
+        "target.h 머리말과 배포 고지의 해당 문구가 같습니다."
+      ],
+      "id": "component-0007",
+      "remaining": "개별 헤더의 실제 포함 여부와 독립 KaRaMeL 커밋은 공급자에게 확인하세요.",
+      "sources": [
+        {
+          "name": "pyodide-core-0.27.7.tar.bz2",
+          "sha256": "9bc8f127db6c590b191b9aee754022cb41b1a36c7bac233776c11c5ecb541be8",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/pyodide-core-0.27.7.tar.bz2"
+        },
+        {
+          "name": "pyodide.tgz",
+          "sha256": "89d5d952675eb08e11286e52c7238f1248ce71726e896db9703e73bef23dc343",
+          "url": "https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz"
+        },
+        {
+          "name": "pyodide.tar.gz",
+          "sha256": "7147e54d4561eb65a916136b8cda10869118a1db39be401f7e01ac0f701ef679",
+          "url": "https://codeload.github.com/pyodide/pyodide/tar.gz/8250fdc3dc7bfd587fd8f4cc267e173095c58445"
+        },
+        {
+          "name": "static-libraries-0.27.7.tar.bz2",
+          "sha256": "ff68f39a64295bffb96e64d8fc46e19d375b1ec092b29c64653f894b9e8d747e",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/static-libraries-0.27.7.tar.bz2"
+        },
+        {
+          "name": "xbuildenv-0.27.7.tar.bz2",
+          "sha256": "0c2e7db42efa5d1dac38b50f8b3d659a1e3885d0a233494831b8206281307d52",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/xbuildenv-0.27.7.tar.bz2"
+        },
+        {
+          "name": "Python-3.12.7.tgz",
+          "sha256": "73ac8fe780227bf371add8373c3079f42a0dc62deff8d612cd15a618082ab623",
+          "url": "https://www.python.org/ftp/python/3.12.7/Python-3.12.7.tgz"
+        },
+        {
+          "name": "hacl.tgz",
+          "sha256": "cc3ed28cce79ef34e49c3f342fe1f9db7398d55dd56ff64026c35e2e3646cc85",
+          "url": "https://codeload.github.com/hacl-star/hacl-star/tar.gz/bb3d0dc8d9d15a5cd51094d5b69e70aa09005ff0"
+        }
+      ],
+      "summary": "CPython 빌드 명세에 KaRaMeL 지원 헤더 6개가 있고 배포 설정에 해당 포함 경로가 있습니다."
+    },
+    {
+      "checks": [
+        "설치용 6종과 갱신용 두 판의 브라우저 실습 ZIP이 같습니다. 런타임 5개는 Pyodide 0.27.7 공식 코어 및 npm과 일치합니다.",
+        "Emscripten 3.1.58 SDK의 DEPS가 가리키는 LLVM 리비전 0a8cd1ed와 배포 WASM의 Clang 빌드 표지가 일치합니다.",
+        "WASM에 보이는 경로 14개를 SDK 원본 지문과 연결했습니다. compiler-rt 고지 원문이 같습니다."
+      ],
+      "id": "component-0008",
+      "remaining": "컴파일러 리비전과 내장 라이브러리를 구분해 최종 링크한 객체의 기록을 확인하세요.",
+      "sources": [
+        {
+          "name": "pyodide-core-0.27.7.tar.bz2",
+          "sha256": "9bc8f127db6c590b191b9aee754022cb41b1a36c7bac233776c11c5ecb541be8",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/pyodide-core-0.27.7.tar.bz2"
+        },
+        {
+          "name": "pyodide.tgz",
+          "sha256": "89d5d952675eb08e11286e52c7238f1248ce71726e896db9703e73bef23dc343",
+          "url": "https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz"
+        },
+        {
+          "name": "pyodide.tar.gz",
+          "sha256": "7147e54d4561eb65a916136b8cda10869118a1db39be401f7e01ac0f701ef679",
+          "url": "https://codeload.github.com/pyodide/pyodide/tar.gz/8250fdc3dc7bfd587fd8f4cc267e173095c58445"
+        },
+        {
+          "name": "emsdk-build.json",
+          "sha256": "733b33afdc9662ced6eb53b315cb879fa6b4912fe0cc06eca62f03d8707378c2",
+          "url": "https://raw.githubusercontent.com/emscripten-core/emsdk/3.1.58/emscripten-releases-tags.json"
+        },
+        {
+          "name": "DEPS.b64",
+          "sha256": "978f40c185a93be2798be4616b4b1787c80cbdd7f4db362d413dd399c854d07f",
+          "url": "https://chromium.googlesource.com/emscripten-releases/+/a4d4afb626c5010f6ccda4638b8d77579a63782e/DEPS?format=TEXT"
+        },
+        {
+          "name": "emscripten.tar.gz",
+          "sha256": "88a6f4e617f14c42a2a07f06a0a7dd4b5a46c9878eb19013ba5a62845452a150",
+          "url": "https://codeload.github.com/emscripten-core/emscripten/tar.gz/a41843e0860e52c948c1fce20307933c6631c800"
+        }
+      ],
+      "summary": "배포 WASM의 컴파일러 표지와 SDK 릴리스의 의존성 기록을 연결했습니다."
+    },
+    {
+      "checks": [
+        "설치용 6종과 갱신용 두 판의 브라우저 실습 ZIP이 같습니다. 런타임 5개는 Pyodide 0.27.7 공식 코어 및 npm과 일치합니다.",
+        "stackframe.ts가 최초 이식 커밋 b46e4a57과 바이트 단위로 같습니다. 동봉한 고지도 Git 원문과 같습니다.",
+        "npm 및 코어의 JavaScript가 실제 실습 워커에 각각 한 번씩 포함됩니다."
+      ],
+      "id": "component-0010",
+      "remaining": "TypeScript 이식본의 독립 버전 표기와 최종 빌드 기록을 확인하세요.",
+      "sources": [
+        {
+          "name": "pyodide-core-0.27.7.tar.bz2",
+          "sha256": "9bc8f127db6c590b191b9aee754022cb41b1a36c7bac233776c11c5ecb541be8",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/pyodide-core-0.27.7.tar.bz2"
+        },
+        {
+          "name": "pyodide.tgz",
+          "sha256": "89d5d952675eb08e11286e52c7238f1248ce71726e896db9703e73bef23dc343",
+          "url": "https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz"
+        },
+        {
+          "name": "pyodide.tar.gz",
+          "sha256": "7147e54d4561eb65a916136b8cda10869118a1db39be401f7e01ac0f701ef679",
+          "url": "https://codeload.github.com/pyodide/pyodide/tar.gz/8250fdc3dc7bfd587fd8f4cc267e173095c58445"
+        },
+        {
+          "name": "port.ts",
+          "sha256": "f1ac1bce24f9a936957975f6205cf49337c46f6b32591e807f168ca377b392a4",
+          "url": "https://raw.githubusercontent.com/pyodide/pyodide/b46e4a572d16dd96eb29b49f87fd8d34c2bc9c2e/src/js/vendor/stackframe/stackframe.ts"
+        }
+      ],
+      "summary": "공식 npm 소스 맵의 두 TypeScript 파일이 Pyodide 0.27.7 Git 원본과 같습니다."
+    },
+    {
+      "checks": [
+        "설치용 6종과 갱신용 두 판의 브라우저 실습 ZIP이 같습니다. 런타임 5개는 Pyodide 0.27.7 공식 코어 및 npm과 일치합니다.",
+        "Emscripten 3.1.58 SDK의 DEPS가 가리키는 LLVM 리비전 0a8cd1ed와 배포 WASM의 Clang 빌드 표지가 일치합니다.",
+        "SDK 1,628개 중 2개는 변경됐고 7개는 SDK 쪽에만 있습니다. 두 원본과 배포한 COPYRIGHT가 같습니다.",
+        "Pyodide SDK 패치 7개에서 system/lib 또는 tools/system_libs 경로를 직접 교체한 흔적은 없습니다."
+      ],
+      "id": "component-0012",
+      "remaining": "소스 트리 차이가 실제 링크 결과에 반영됐는지 최종 libc 링크 목록으로 확인하세요.",
+      "sources": [
+        {
+          "name": "pyodide-core-0.27.7.tar.bz2",
+          "sha256": "9bc8f127db6c590b191b9aee754022cb41b1a36c7bac233776c11c5ecb541be8",
+          "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/pyodide-core-0.27.7.tar.bz2"
+        },
+        {
+          "name": "pyodide.tgz",
+          "sha256": "89d5d952675eb08e11286e52c7238f1248ce71726e896db9703e73bef23dc343",
+          "url": "https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz"
+        },
+        {
+          "name": "pyodide.tar.gz",
+          "sha256": "7147e54d4561eb65a916136b8cda10869118a1db39be401f7e01ac0f701ef679",
+          "url": "https://codeload.github.com/pyodide/pyodide/tar.gz/8250fdc3dc7bfd587fd8f4cc267e173095c58445"
+        },
+        {
+          "name": "emsdk-build.json",
+          "sha256": "733b33afdc9662ced6eb53b315cb879fa6b4912fe0cc06eca62f03d8707378c2",
+          "url": "https://raw.githubusercontent.com/emscripten-core/emsdk/3.1.58/emscripten-releases-tags.json"
+        },
+        {
+          "name": "DEPS.b64",
+          "sha256": "978f40c185a93be2798be4616b4b1787c80cbdd7f4db362d413dd399c854d07f",
+          "url": "https://chromium.googlesource.com/emscripten-releases/+/a4d4afb626c5010f6ccda4638b8d77579a63782e/DEPS?format=TEXT"
+        },
+        {
+          "name": "emscripten.tar.gz",
+          "sha256": "88a6f4e617f14c42a2a07f06a0a7dd4b5a46c9878eb19013ba5a62845452a150",
+          "url": "https://codeload.github.com/emscripten-core/emscripten/tar.gz/a41843e0860e52c948c1fce20307933c6631c800"
+        },
+        {
+          "name": "musl.tgz",
+          "sha256": "628b621bb178266bc28afd2d4790eb5a984dc3ff47fc98ef7179c74ef3f12e40",
+          "url": "https://codeload.github.com/emscripten-core/musl/tar.gz/21b82592770f6441cc1c4b2c4ddb1c18a0f6c14b"
+        }
+      ],
+      "summary": "SDK 릴리스가 지정한 Emscripten 소스와 musl 비교본의 파일 1,619개가 같습니다."
+    }
+  ],
+  "compiler": {
+    "clang_marker_offset": 5630647,
+    "compiler_rt_paths": {
+      "lib/builtins/absvdi2.c": "92d89adc501e3f8aba30f49f68e99df1ecfb5941569d7f213331700836f5b467",
+      "lib/builtins/absvsi2.c": "d84648b8427d3dd5d56c29b722af46e7ffa80e59ac1bc040633d29214e317d89",
+      "lib/builtins/absvti2.c": "d7b75e01b9450ddb6cfeb2fa0aa85ca32ffc1018ea2e7edfbac6ac7e265aa776",
+      "lib/builtins/addvdi3.c": "60c8121c6ca71ff698704b9ee1e5124a86197de4480674d781edd2e4a076d262",
+      "lib/builtins/addvsi3.c": "36ad0fa5e9a6c26ea0e5fd9cfece1699bc8904cc7af8e6034138f2193cd88ae0",
+      "lib/builtins/addvti3.c": "8bb4138eaa9a5580fc27e7f9e8512f08091be3ba469e64382b853e2a7ce01c3c",
+      "lib/builtins/clear_cache.c": "2bcbcc8d1dd2f0b417186132ec88557fd4f7db8bfd893b6a78d335dd04686567",
+      "lib/builtins/int_mulv_impl.inc": "32ea5403907d722e371e3255efc230a6cc8df7a9cd5522af0c1354959c1f89b2",
+      "lib/builtins/negvdi2.c": "cef1901164610459f0d22bd10717412bf492b758652466ca2479bec40f5f6b32",
+      "lib/builtins/negvsi2.c": "89cb0f85dc13ea577aaa0a9d7124ae22350cd3eda51e7b61eb26d33481444b2d",
+      "lib/builtins/negvti2.c": "fa30f03177dfd64510531742c17bb9d5bbc1c23ca2d264a2c2a104bb143e2227",
+      "lib/builtins/subvdi3.c": "87c709b9eae4cfa4c81ffad2967964ee55452d6bac32ea074e4706b839f2e863",
+      "lib/builtins/subvsi3.c": "c40d701faa479e0b947abb669fcb87625d98f9e4fbe54474e4c08b4e048ef56b",
+      "lib/builtins/subvti3.c": "781bce9495ca7f1d2bc703a76b15700809ebac7b5ad1ae7adb86cfba9d1aece2"
+    },
+    "emscripten_revision": "a41843e0860e52c948c1fce20307933c6631c800",
+    "libc_differences": {
+      "config.mak": {
+        "fork": null,
+        "sdk": "c3eb12e803756c90410aad13ace0fa61b450fb93e0dbb742392e0cd51ab4049c"
+      },
+      "src/internal/progname.c": {
+        "fork": null,
+        "sdk": "51d5fe47275dc62b92ad16709c58734be9fd5fa432fb212c9ecfc0f1dd9e378b"
+      },
+      "src/internal/proxying_notification_state.h": {
+        "fork": null,
+        "sdk": "9d3999f4a3fa494676c203d078c01013860e49dcc8fc727013b2494e5c1ad6b9"
+      },
+      "src/internal/version.h": {
+        "fork": null,
+        "sdk": "5098e3a8f94aacf5587a6cb22b8b1699919876fc269f6a7e9d3a96521b07f4b6"
+      },
+      "src/linux/statx.c": {
+        "fork": "bb1c8fdabcda1a67aa29927a492f91854e958dfc9ad878fdeff7334c343fc9dd",
+        "sdk": "583af7afad93d254d9b8e46a2824a0284e459ad13d48ccc7b635755a5e9fd53d"
+      },
+      "src/math/log2_small.c": {
+        "fork": null,
+        "sdk": "f80ab2145f156b8a986cd1303b9753d10631e75a03502a7067c4a38c4849484e"
+      },
+      "src/math/log_small.c": {
+        "fork": null,
+        "sdk": "017fe474291d5cbad5f2b57c53200ca645248dd7ea87e149ddfdf78ffd32af0d"
+      },
+      "src/math/pow_small.c": {
+        "fork": null,
+        "sdk": "2a1a2469efafd354c3acc689a14e0c498c94d3577c7bd746462e1b644e3c379d"
+      },
+      "src/thread/pthread_join.c": {
+        "fork": "3c0bbca0d6d6b84552f6982456f7880dee3ef13bb83f7304388bf9afe17b6463",
+        "sdk": "c492436ab717c336f60a52d55176814d5db208906b9d79b1adac64a9b5d269c4"
+      }
+    },
+    "llvm_project_revision": "0a8cd1ed1f4f35905df318015b0dbcb69d81d7c2",
+    "manifest": "a4d4afb626c5010f6ccda4638b8d77579a63782e",
+    "system_libs": "09a1668346bb195093ccfad8e17f85fc46e0d2cb15f58cbe08e81e613dd7ca41"
+  },
+  "configuration": {
+    "config_sha256": "68d1b35c565992f6f4e4c399209e964deaf9dc53dba3e08006151ff576c40a66",
+    "objects": {
+      "Modules/_blake2/blake2b_impl.o": "1365c3dfaf9244b789ce8b2accf886b9876f1f9e7285c8d831b1663375a4ac52",
+      "Modules/_blake2/blake2module.o": "3f3f9f8ee32a06baafa9aef4c184a14ca0e2754c826110bdfab641d8ad8005da",
+      "Modules/_blake2/blake2s_impl.o": "0c2ae4ccf2cc4a812900c25e878cd12dd6aa23a407e608935d61a417daca28b3",
+      "Modules/_hacl/Hacl_Hash_MD5.o": "50a8b13cf68c9b159fc556da786c1a8017f773850e93661b7a07928f5eac7e0f",
+      "Modules/_hacl/Hacl_Hash_SHA1.o": "437f6ab4bae1544147a2aaafd23a17e0f2651d02c9ce6374e0010720b5ad1a45",
+      "Modules/_hacl/Hacl_Hash_SHA3.o": "ad93aa5ef764fa4e4cbb8cc28199a94864b0a071a3f943eab9680266d6b47111"
+    },
+    "separate_dependency": "Modules/_hacl/libHacl_Hash_SHA2.a",
+    "static_library": "340e9f7c1dad7ac549537565f3dac3d577a32086033a94c10787c7d0a8913ef9"
+  },
+  "independent_binary_versions_confirmed": false,
+  "index_sha256": "6b34efa0996062e8d84956c0850ce715d43ce9e056eafaed506d11a2e1c8260a",
+  "inputs_sha256": "8ce512ca0b44c6835e6ee15b500b7e6c00fe0af0861f46028b1a84137661831e",
+  "packages": {
+    "archives": {
+      "Autograde-Portal-Update-R10.49.57.zip": {
+        "editions": [
+          "google",
+          "standard"
+        ],
+        "sha256": "cdb2ee93fcb662a130ce3a267c739d3e2b3b8f0ac85af88771ee0f975167cc8f"
+      },
+      "Autograde-Server-R10.49.57-google-macos-arm64.zip": {
+        "editions": [
+          "google"
+        ],
+        "sha256": "88cfb20a607a8a43c0ad52f0e709eda9d1412aa1778fd888728ee0c4c960b11d"
+      },
+      "Autograde-Server-R10.49.57-google-ubuntu-amd64.zip": {
+        "editions": [
+          "google"
+        ],
+        "sha256": "a8195e707f30056d2f1a0e2cef6acc6392a42bd54a47a60e7d362dfefd78ce49"
+      },
+      "Autograde-Server-R10.49.57-google-ubuntu-arm64.zip": {
+        "editions": [
+          "google"
+        ],
+        "sha256": "db2b7473cb58a5aaae4f030861e34f9d4bbd60c0a99cb9aa78f33b437615baf3"
+      },
+      "Autograde-Server-R10.49.57-standard-macos-arm64.zip": {
+        "editions": [
+          "standard"
+        ],
+        "sha256": "229c4cf9a4d53bee591d3d62271746d4e57925cca57dcc687c5446474efe9692"
+      },
+      "Autograde-Server-R10.49.57-standard-ubuntu-amd64.zip": {
+        "editions": [
+          "standard"
+        ],
+        "sha256": "cc2121b106937d82a191e5bc8f3721b89de19d9f20878d94909a41319761aae5"
+      },
+      "Autograde-Server-R10.49.57-standard-ubuntu-arm64.zip": {
+        "editions": [
+          "standard"
+        ],
+        "sha256": "fa79bce0ee59d8f61b6228b01c29894a6d577b0aea766ba8f01d5128dd11ec51"
+      }
+    },
+    "lab": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+    "notices": {
+      "component-0001": "61c528dbcae262013d1408cd24e7f9e6ab224c34752049f65c2b8eff033d3d2c",
+      "component-0006": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c",
+      "component-0007": "f2b3ad16a2033c21396032ff826d30b820979c1cec89bd36029edd74f1ad3779",
+      "component-0008": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "component-0010": "899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420",
+      "component-0012": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    "wheel": "f4bd07e24471381188fe0d69833d6934b9a99d5eadfd606f315c36ab8f80cfb0"
+  },
+  "patches": {
+    "cpython": {
+      "cpython/patches/0001-Public-pymain_run_python.patch": {
+        "sha256": "96bd79599825d6b5d03d4db1b2c30733013392ca773e28354c5e0d30647a46fe",
+        "touched": [
+          "Modules/main.c"
+        ]
+      },
+      "cpython/patches/0002-Add-emscripten-platform-support-to-ctypes.util.find_.patch": {
+        "sha256": "e4119156434adc2a4c8ba3ebe3669c28c6fae3cb9bcc398710174a018a161464",
+        "touched": [
+          "Lib/ctypes/util.py"
+        ]
+      },
+      "cpython/patches/0003-Allow-multiprocessing.connection-top-level-import.patch": {
+        "sha256": "94371de93a24489aaaaa158bf9e2ad3217115b746d0f034b034b877bf63a2d5c",
+        "touched": [
+          "Lib/multiprocessing/connection.py"
+        ]
+      },
+      "cpython/patches/0004-Make-Emscripten-trampolines-work-with-JSPI.patch": {
+        "sha256": "2e2b7d31418f31929512f1c28016a0cf09707398f60fb72ae24314e60cf1fe78",
+        "touched": [
+          "Include/internal/pycore_emscripten_trampoline.h",
+          "Include/internal/pycore_object.h",
+          "Include/internal/pycore_runtime.h",
+          "Objects/descrobject.c",
+          "Objects/methodobject.c",
+          "Python/emscripten_trampoline.c",
+          "Python/pylifecycle.c",
+          "Python/pystate.c",
+          "configure",
+          "configure.ac"
+        ]
+      },
+      "cpython/patches/0005-Use-wasm-gc-based-call-adaptor-if-available.patch": {
+        "sha256": "1c0e6ef0f08067886b3d02c89b4d134aee486642062cfcb24467f7088ecb5038",
+        "touched": [
+          "Include/internal/pycore_emscripten_trampoline.h",
+          "Include/internal/pycore_runtime.h",
+          "Python/emscripten_trampoline.c",
+          "Python/pylifecycle.c",
+          "Python/pystate.c"
+        ]
+      },
+      "cpython/patches/0006-Fix-LONG_BIT-constant-to-be-always-32bit.patch": {
+        "sha256": "8a5de481d55c5ecfe90971035a0cf55de5c4ecb5cb8bcc57dd25c38dc01a4fd2",
+        "touched": [
+          "Include/pyport.h"
+        ]
+      },
+      "cpython/patches/0007-Warn-if-ZoneInfo-is-imported-without-tzdata.patch": {
+        "sha256": "3eaedd9840a0e99953d29a90662f971a3a4ac1954d198aa8e53956442c6847cd",
+        "touched": [
+          "Lib/zoneinfo/_common.py"
+        ]
+      },
+      "cpython/patches/0008-Add-call-to-JsProxy_GetMethod-to-help-remove-tempora.patch": {
+        "sha256": "5b38ddb1758f8b167f8c6d837aed6d0766192eb899de47513657952eeb4f8d9e",
+        "touched": [
+          "Objects/object.c"
+        ]
+      },
+      "cpython/patches/0009-Make-from-x-import-aware-of-jsproxy-modules.patch": {
+        "sha256": "69e65dabca891485dfe69e7a923bdbf03c30a9345454860ba4d23bc5afdeb0a6",
+        "touched": [
+          "Python/intrinsics.c"
+        ]
+      },
+      "cpython/patches/0009-Skip-wasm-gc-on-iOS-Safari-where-it-s-broken.patch": {
+        "sha256": "adc0c190411ddc63139f128fd854a24be624eb1d3d15c6f5f9682b550bd788fe",
+        "touched": [
+          "Python/emscripten_trampoline.c"
+        ]
+      }
+    },
+    "emsdk": {
+      "emsdk/patches/0001-Add-back-fs.findObject-and-fs.readFile-in-loadLibDat.patch": {
+        "sha256": "299f3506c52ad249a3e2d825894a1b76048089a86be92b76c918fef8a9933193",
+        "touched": [
+          "src/library_dylink.js"
+        ]
+      },
+      "emsdk/patches/0002-Add-useful-error-when-symbol-resolution-fails.patch": {
+        "sha256": "12613cacdec44a1af289fbe12052a8d4f449754dabac806f4d21a649c33362ba",
+        "touched": [
+          "src/library_dylink.js"
+        ]
+      },
+      "emsdk/patches/0003-Changes-for-JSPI.patch": {
+        "sha256": "a8188210cb27b82671947818e5fd4fb0ff7c7aabec2acce8bd3b4770b0fd65d4",
+        "touched": [
+          "src/library.js",
+          "src/library_dylink.js",
+          "src/parseTools.mjs",
+          "src/preamble.js"
+        ]
+      },
+      "emsdk/patches/0004-Upstream-PR-https-github.com-emscripten-core-emscrip.patch": {
+        "sha256": "073f623eac0dda731d223f49481bef133baaabb2cf52983bcb95a47d643b880e",
+        "touched": [
+          "src/library_dylink.js"
+        ]
+      },
+      "emsdk/patches/0005-Raise-when-no-argument-is-given.patch": {
+        "sha256": "5fef0f1fa1d187f21902230b0829dfa84538be71d5500d74eb3786df04c622d5",
+        "touched": [
+          "emcc.py"
+        ]
+      },
+      "emsdk/patches/0006-Make-RTLD_LOCAL-work-correctly-for-preloaded-DSOs-21.patch": {
+        "sha256": "d885512b21b02f2baa5ecc36320731baf16e584a1cc43f34de430a2f6298fabb",
+        "touched": [
+          "src/library_dylink.js"
+        ]
+      },
+      "emsdk/patches/0007-Make-seek-work-on-dev-null-22886.patch": {
+        "sha256": "a6d69bf8f2b5c769671cc3d2fb92223a257a71d70f6a7c6d1348193905a828b7",
+        "touched": [
+          "src/library_fs.js"
+        ]
+      }
+    }
+  },
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.57",
+  "runtime": {
+    "files": {
+      "pyodide-lock.json": "9c45b916001a750f4102fc287494f3eab215909c7535c626a20db80fd6333e2c",
+      "pyodide.asm.js": "6b4c90de5b7172873f04f21884d0e9d2274e305fe32116558fe3e4fbe3618d51",
+      "pyodide.asm.wasm": "a50dd1843f805a0b7c45b61037ee0d7b26dfe85efe0e18ef95a34ad24e401f5f",
+      "pyodide.js": "b4cb23a53aba19c221659b9fb40a2f18281d685691dc06647fb0afd0681baf98",
+      "python_stdlib.zip": "16611534726e5d8ac2bd8f926410b2dcb8d6f49aa24913463533b457a2115c16"
+    },
+    "lock": {
+      "abi_version": "2024_0",
+      "arch": "wasm32",
+      "platform": "emscripten_3_1_58",
+      "python": "3.12.7",
+      "version": "0.27.7"
+    }
+  },
+  "signed": false,
+  "stackframe": {
+    "pyodide.js.map": "e47348f701f7e16646a903fbb8f631491dab2f0eb95abf0f50f91520c2bd3b42",
+    "src/js/vendor/stackframe/LICENSE": "899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420",
+    "src/js/vendor/stackframe/error-stack-parser.ts": "06cb52d1e4ae6a0f9c3f349ba4751b1839dfe7a3515f74373f0a7fab62c52b8d",
+    "src/js/vendor/stackframe/stackframe.ts": "f1ac1bce24f9a936957975f6205cf49337c46f6b32591e807f168ca377b392a4"
+  },
+  "vendored": {
+    "blake2_notice_headers": {
+      "Modules/_blake2/impl/blake2b-ref.c": "07b257d44e9cc2d95d4911629c92138feafd16d63fef0a5fa7b38914dfd82349",
+      "Modules/_blake2/impl/blake2s-ref.c": "9715c00d0f11587a139b07fa26678e6d26e44d3d4910b96158d158da2b022bfb"
+    },
+    "refresh_sha256": "d8b79058056e8ed823d3191ab98a45196379989c51aafa918d4005f4bfeec7ab",
+    "vendor_files": {
+      "Modules/_hacl/Hacl_Hash_MD5.c": {
+        "identical": true,
+        "path": "dist/gcc-compatible/Hacl_Hash_MD5.c",
+        "sha256": "f71cf6a0e8f09354c2af2c785a1d36e0cba7613a589be01ca8a3d8478f4c8874",
+        "vendor_sha256": "f71cf6a0e8f09354c2af2c785a1d36e0cba7613a589be01ca8a3d8478f4c8874"
+      },
+      "Modules/_hacl/Hacl_Hash_SHA1.c": {
+        "identical": true,
+        "path": "dist/gcc-compatible/Hacl_Hash_SHA1.c",
+        "sha256": "5b29bd9951646861e0e19427be5d923a5bab7a4516824ccc068f696469195eec",
+        "vendor_sha256": "5b29bd9951646861e0e19427be5d923a5bab7a4516824ccc068f696469195eec"
+      },
+      "Modules/_hacl/Hacl_Hash_SHA2.c": {
+        "identical": false,
+        "path": "dist/gcc-compatible/Hacl_Hash_SHA2.c",
+        "sha256": "30638efb75c8b185bb09c3df6977e3f3c5d21a1e696218cf7ade6bc4d5201b31",
+        "vendor_sha256": "e1d16de5cb2986d6bbace62fc07d12d4b31e816b3d423a53c04909bd07d4c92c"
+      },
+      "Modules/_hacl/Hacl_Hash_SHA3.c": {
+        "identical": true,
+        "path": "dist/gcc-compatible/Hacl_Hash_SHA3.c",
+        "sha256": "17c0db96d40d1849f02546d5f55428fa89b61b07748d5b5df45cec25c5f29c0f",
+        "vendor_sha256": "17c0db96d40d1849f02546d5f55428fa89b61b07748d5b5df45cec25c5f29c0f"
+      },
+      "Modules/_hacl/include/krml/FStar_UInt128_Verified.h": {
+        "identical": false,
+        "path": "dist/karamel/krmllib/dist/minimal/FStar_UInt128_Verified.h",
+        "sha256": "455e94f24a0900deda7e6e36f4714e4253d32cea077f97e23f90c569a717bc48",
+        "vendor_sha256": "f3bacc22f5cf8d49201d7bd943f24f23c555e937f94a34b9d7c69388de5efb60"
+      },
+      "Modules/_hacl/include/krml/FStar_UInt_8_16_32_64.h": {
+        "identical": false,
+        "path": "dist/karamel/krmllib/dist/minimal/FStar_UInt_8_16_32_64.h",
+        "sha256": "65decdb74c24049aa19430462a51219250cfc65d8c162778e42df88b3142fa42",
+        "vendor_sha256": "a24ab0e9d1c40e19e6091598b9c91e4bcdd9b773ad00cccc09a4133cb5dc61c1"
+      },
+      "Modules/_hacl/include/krml/fstar_uint128_struct_endianness.h": {
+        "identical": true,
+        "path": "dist/karamel/krmllib/dist/minimal/fstar_uint128_struct_endianness.h",
+        "sha256": "fe57e1bc5ce3224d106e36cb8829b5399c63a68a70b0ccd0c91d82a4565c8869",
+        "vendor_sha256": "fe57e1bc5ce3224d106e36cb8829b5399c63a68a70b0ccd0c91d82a4565c8869"
+      },
+      "Modules/_hacl/include/krml/internal/target.h": {
+        "identical": false,
+        "path": "dist/karamel/include/krml/internal/target.h",
+        "sha256": "d16a59f37a1d4982626870e370889eb9d332a9ad035661b8062f549fc734d061",
+        "vendor_sha256": "58de767703e6401ba2a97b5a76d9ed950576b3dd09d9cc85873dbbb77e062ea0"
+      },
+      "Modules/_hacl/include/krml/lowstar_endianness.h": {
+        "identical": true,
+        "path": "dist/karamel/include/krml/lowstar_endianness.h",
+        "sha256": "3734c7942bec9a434e16df069fa45bdcb84b130f14417bc5f7bfe8546272d9f5",
+        "vendor_sha256": "3734c7942bec9a434e16df069fa45bdcb84b130f14417bc5f7bfe8546272d9f5"
+      },
+      "Modules/_hacl/include/krml/types.h": {
+        "generated_by": "Modules/_hacl/refresh.sh",
+        "sha256": "de7444c345caa4c47902c4380500356a3ee7e199d2aab84fd8c4960410154f3d"
+      }
+    },
+    "vendor_revision": "bb3d0dc8d9d15a5cd51094d5b69e70aa09005ff0"
+  }
+}

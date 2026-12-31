@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "failed": [
+    "test_classroom_and_signin_complete_in_either_order[True-intents0]",
+    "test_classroom_and_signin_complete_in_either_order[True-intents1]",
+    "test_classroom_and_signin_complete_in_either_order[False-intents0]",
+    "test_classroom_and_signin_complete_in_either_order[False-intents1]",
+    "test_cancel_and_retry_preserves_other_pending_tab[teacher-student]",
+    "test_cancel_and_retry_preserves_other_pending_tab[student-teacher]",
+    "test_late_provider_response_cannot_clear_other_tabs_binding[teacher-student]",
+    "test_late_provider_response_cannot_clear_other_tabs_binding[student-teacher]",
+    "test_repeated_student_attempt_supersedes_only_student_tab",
+    "test_premature_renewal_does_not_cancel_signin",
+    "test_renewal_proof_does_not_replace_login_or_interrupt_classroom[order0]",
+    "test_renewal_proof_does_not_replace_login_or_interrupt_classroom[order1]",
+    "test_refused_renewal_preserves_session_and_pending_signin"
+  ],
+  "temporary_removed": true,
+  "tests_sha256": "86bdd76a8da860d5984905fe8b4f1fae18e752f4c9ca6b7c7d715c2eb08ab87b",
+  "source_sha256": "352fa09f2357aa22a92000c981acba3236c08906429e0d12fe3858dce929e96e",
+  "production_approved": false
+}

@@ -1,0 +1,19 @@
+{
+  "checks_sha256": "fb2f4dc3dfd91845b8c2c56ec6bafccb4981d7776d63d350d884a142bdd126a3",
+  "modules": {
+    "tests/integration/test_course_portal.py": 11,
+    "tests/integration/test_instructor_runtime.py": 16,
+    "tests/integration/test_instructor_web_api.py": 28,
+    "tests/integration/test_operations_readiness_http.py": 21,
+    "tests/integration/test_student_browser_sessions.py": 17,
+    "tests/integration/test_student_registration.py": 17,
+    "tests/integration/test_student_shared_browser.py": 22,
+    "tests/integration/test_student_submission_guidance.py": 11
+  },
+  "passed": true,
+  "portal_sha256": "6f6c4f5634f4c5217d15737232600b450322cda3d3df60f667acf643ef0b2e44",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 184902679,
+  "tests": 143
+}

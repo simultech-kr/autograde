@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모의 수업 점검 결과 · Autograde</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#192b41;font:16px/1.6 system-ui,sans-serif;
+word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:auto;padding:32px 24px}
+header,.metrics{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+header{justify-content:space-between;font-weight:650;color:#304c6c}
+header strong{font-size:20px;color:#1049ac}header span{font-size:14px}
+h1{margin:32px 0 6px;font-size:clamp(26px,4vw,36px);line-height:1.3;letter-spacing:-.04em}
+h2{font-size:19px;letter-spacing:-.02em;margin:0 0 12px}p{margin:0;color:#42566e}
+section,aside{margin-top:18px;padding:22px 24px;border:1px solid #d7e0ed;border-radius:14px;background:white;
+break-inside:avoid}
+.metrics{background:#123960;color:white;border:0;gap:16px}
+.metrics div{flex:1 1 158px;font-size:14px;color:#d3e6fa}
+.metrics b{display:block;font-size:26px;color:white;line-height:1.4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}dl{margin:0}
+dl div{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #e1e8ef}
+dd{margin:0;text-align:right;font-weight:650;color:#006954}section p,footer{font-size:14px;margin-top:12px}
+aside{border-left:5px solid #bd6700;background:#fffbef}ol{padding-left:22px;margin:0}li+li{margin-top:6px}
+footer{color:#42566e}footer span{display:inline-block;margin-right:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:20px 14px}
+section,aside{padding:16px}.metrics div{flex-basis:calc(50% - 8px)}.metrics b{font-size:22px}}
+@media print{@page{margin:12mm}body{background:white;font-size:11pt}main{padding:0}
+.metrics{background:white;border:1px solid #d7e0ed}.metrics b,.metrics div{color:#192b41}
+h1{margin-top:14px}section,aside{padding:12px 14px;margin-top:12px}}
+</style></head>
+<body><main>
+<header><strong>Autograde</strong><span>Google 연동형 · Ubuntu · 관리자용</span></header>
+<h1>모의 수업과 복구 점검을 통과했습니다</h1>
+<p>가상 학생 40명이 웹과 IDE 경로로 두 차례 제출했습니다. 실제 실습실 운영 승인은 아직 남아 있습니다.</p>
+<section class="metrics" aria-label="핵심 결과">
+<div>웹 · IDE 참여<b>20명 · 20명</b></div>
+<div>접수 후 결과 공개<b>80 / 80건</b></div>
+<div>마감 후 접수 내역 확인<b>80건</b></div>
+<div>복원 후 원본 대조<b>80건 일치</b></div>
+</section>
+<div class="grid">
+<section><h2>제출과 채점</h2><dl>
+<div><dt>첫 제출 접수</dt><dd>7.411초</dd></div>
+<div><dt>마감 직전 재제출 접수</dt><dd>3.389초</dd></div>
+<div><dt>첫 제출 접수부터 결과 공개까지</dt><dd>123.735초</dd></div>
+</dl><p>각 시간은 40건 중 95%가 처리된 시점입니다. 재시작 때 남은 38건도 모두 공개됐습니다.</p></section>
+<section><h2>복구와 접근 권한</h2><dl>
+<div><dt>이전 학생 세션 차단</dt><dd>40명</dd></div>
+<div><dt>다른 학생 코드 접근 차단</dt><dd>40건</dd></div>
+<div><dt>복구 후 재제출 · 이전 최고점</dt><dd>60점 · 100점</dd></div>
+</dl><p>같은 장비의 별도 데이터베이스에 복원했습니다. 추가 제출 1건을 포함해 81건을 다시 백업했습니다.</p></section>
+</div>
+<aside><h2>운영 승인 전 확인할 사항</h2><ol>
+<li>학교 네트워크에서 실제 학생용 PC로 로그인하고 과제 수령부터 결과 조회까지 확인하세요. Google 계정 로그인과 수업 연결도 확인하세요.</li>
+<li>별도 장비에서 모의 수업 백업을 복원하고 제출물과 점수, 접근 권한을 대조하세요.</li>
+<li>담당자가 두 결과를 검토해 승인한 뒤 실제 수업을 시작하세요.</li>
+</ol></aside>
+<footer><span>시험용 임시 파일 정리 완료</span><span>설치본 SHA-256 앞 12자리 8fcca8ba4976</span><span>시험 키트 b35a27437c02</span></footer>
+</main></body></html>

@@ -1,0 +1,39 @@
+{
+  "edition": "standard",
+  "first_rejected_stale_backup": true,
+  "installed_version_after_failure_confirmed": false,
+  "native_hardware": false,
+  "operation": "guided-apply",
+  "passed": false,
+  "previous_grades": [
+    60,
+    100
+  ],
+  "production_approved": false,
+  "release": "R10.49.63",
+  "rollback_verified": false,
+  "root_cause_known": false,
+  "source_inputs_preserved": true,
+  "student_data_after_failure_verified": false,
+  "synthetic": true,
+  "target": "ubuntu-amd64",
+  "updated_edition_verified": false,
+  "vm_files": {
+    "guest.log": {
+      "bytes": 7694,
+      "sha256": "ba9bf5cebede2ea00a519ab13bf02438ada71005539edd6009cdcc75f21e24d2"
+    },
+    "input.tar": {
+      "bytes": 318269440,
+      "sha256": "1970e2747eda53cd39c4c12d3c17260522bda41a64a69cac537c445a68e9ef5d"
+    },
+    "report.raw": {
+      "bytes": 4194304,
+      "sha256": "609fb9c7e66488ac290be6d7b8d9fbaa16b6a0b04ba3e9ee94d06db7ee9e9cdf"
+    },
+    "staged.sha256": {
+      "bytes": 7693,
+      "sha256": "55214202a1e34ca6c7f2948c1af4b51b6d0677921d8eba6f79da7ad400aac4d5"
+    }
+  }
+}

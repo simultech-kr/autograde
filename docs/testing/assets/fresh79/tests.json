@@ -1,0 +1,23 @@
+{
+  "modules": [
+    "classroom62_builder",
+    "classroom62_pages",
+    "classroom61_builder",
+    "classroom61_evidence",
+    "classroom61_lesson",
+    "classroom61_start",
+    "admin_verifier",
+    "receipt_continuity",
+    "receipt_institution",
+    "institution_release_check",
+    "receipt_replacement",
+    "receipt_scope",
+    "receipt_source",
+    "qa_run"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 239477916,
+  "tests": 240
+}

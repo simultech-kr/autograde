@@ -1,0 +1,16 @@
+{
+  "passed": 233,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_assisted_delivery.py": "b1826632e86d5b1bdb69135d565fc51e9da39e54523706633535931f87a92b80",
+    "tests/unit/test_assisted_delivery_guide.py": "ccfa479837a83cd228bc5bc9d2bd13d50663d4fc5c7ddc38084c6e5aed4c56cf",
+    "tests/unit/test_build_portal_offline.py": "2fecf15ad1ddcebc2f75680a8336fbbdde8b7ed3a3c2f4ef82ab5f69a789a30a",
+    "tests/unit/test_history_delivery.py": "e415202985f9efe36728e12ff1531e4b6d1d29a2c9451564946f3884b403fdf6",
+    "tests/unit/test_history_desk.py": "0ea83f9d27bf77b6af66e368d6f23b99486dcc2dcc6a12c86113b06e75387137",
+    "tests/unit/test_offline_order.py": "37285fc6dc580d45a23953ea3f2a82d69782570e301001deb6fc0defc6f25a6a",
+    "tests/unit/test_portal_kit_ubuntu.py": "0e5ef103272caf59ee33bb37e0956972313f35f98b1de3a59a315d6d8ac51e34",
+    "tests/unit/test_portal_offline.py": "d7103820c122ca282b39e6dce33369bd13b5b21d316ffbd3bab6b480ebb2d966"
+  }
+}

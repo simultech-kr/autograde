@@ -1,0 +1,2873 @@
+{
+  "cases": [
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "이 구성요소에 직접 연결된 고지 원문이 검토 목록에 없습니다.",
+        "해당 폴더의 파일 57개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "dist/constants.d.ts": "4e068d102ee540afed68da6bbdb4604ea751ea16d4c0b759b2d9a99d415d6252",
+            "dist/constants.js": "a64d39c2c4e613f85a93aea2ff432725b4e4a59ea8db174f22c92949c9d916e7",
+            "dist/fontkit/index.js": "46d99b59b83287d148de5655cbaab3408e46d05a8b636db5f5fc65cd1c0caf4f",
+            "dist/format-available-values.d.ts": "e844d92cb63d8d2888c517d1da64a104bef5d637dd8e8cd8ff7bb51b93d669c1",
+            "dist/format-available-values.js": "ab147db398ebd4e65cff8bf0272c5ba3209abef3bd5fc6fab794d6f4971f261a",
+            "dist/google/fetch-css-from-google-fonts.d.ts": "fad6444fdca4658c6a696b89c5361b080d0414c6eaebfccb4a728f43e738febf",
+            "dist/google/fetch-css-from-google-fonts.js": "7b279a573e0d7830c009de535e9289a8040fd37f22282b78373815a7b4eed95d",
+            "dist/google/fetch-font-file.d.ts": "4b4c09b5dd24957dde3f533e027688c93c6faa0f1ebd9008fe9b7e776da8963e",
+            "dist/google/fetch-font-file.js": "c9476e7ff5b1baf16b07262c1891e8c22da205638ac65ab552ee978d7b925539",
+            "dist/google/fetch-resource.d.ts": "2eb15c95eb9f2f10ed06d487539838708713a9464310b2adf7456a0e27e312ef",
+            "dist/google/fetch-resource.js": "2aa946c7d175d3cffd5acb1beec308efdfc1cdf701605a4e782d88dcc7dabddf",
+            "dist/google/find-font-files-in-css.d.ts": "f6ae029ae04ee1b14cc742f4a1d739cd9acaa5f4ce669268646165d1e9e708a9",
+            "dist/google/find-font-files-in-css.js": "42c1fd2f37ffde6cdcc4ab5484c1075c2e32ec4ad67a420c298f60f81a7279a7",
+            "dist/google/font-data.json": "38b02f8710e2541230b3810608a8a21de5813ee0c2ade7c5b6bc31fa4294e279",
+            "dist/google/get-fallback-font-override-metrics.d.ts": "5b93451536467c2560ad8ca1729e753ad2e3bbc055a36eb93810c04bd171d0b7",
+            "dist/google/get-fallback-font-override-metrics.js": "70dd4b48f502c8447e948f7903d15e1ed78c8c6cab931f7010d32a181c53bc74",
+            "dist/google/get-font-axes.d.ts": "2fe44c8c6d567c28d1649e35317618ffb4443a29522982fd242a8f97bfbee363",
+            "dist/google/get-font-axes.js": "1b93cbd36a32f87080436151c51675d3a723ff1d3631a01c4c5fefc28fdd2188",
+            "dist/google/get-google-fonts-url.d.ts": "73aba7f1e5df5e6e4a1990cf8bd00b98c08c6f5b09f02f8458effb28e10ebd68",
+            "dist/google/get-google-fonts-url.js": "256637af1238a792fa8ad55c4dd8d38e4ec895ce94946dac2250c97be0ea3008",
+            "dist/google/get-proxy-agent.d.ts": "a91d9cc36dd3cda544ab9b1fa92b660af5db41f34acc6f2764f390168987cbbd",
+            "dist/google/get-proxy-agent.js": "bcda6974f34469ed2614afc68a455b70e5ebe707ac5c9b65e9ae60b5e1ea3e38",
+            "dist/google/google-fonts-metadata.d.ts": "5a51a17bb46f9aa8daadb4f925afd1a532e7c7cb8d32f9393906826c3998e325",
+            "dist/google/google-fonts-metadata.js": "b5c19cb9a2b12f0644bbe36107ff8dbfd1a73946465a6b1ed00d2a333e8a9c3c",
+            "dist/google/index.d.ts": "54a99ba46c134a0f697cf3539249cb97efb159ae7d0b4b2881208a6563bafbc0",
+            "dist/google/index.js": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230",
+            "dist/google/loader.d.ts": "036cb44edb246a54f63b495be4fc0c38220cafa8f10210ad33d30a913a6812a3",
+            "dist/google/loader.js": "4543a03ce3505386ad1e2b3cbee93d7adb58f6420acff09af940d0733820e6f9",
+            "dist/google/retry.d.ts": "953afe0adac95418e3af2c4d678f881b8ff8706381041b7d8407818a219b07f4",
+            "dist/google/retry.js": "c26beb7606ec68afbc6fdd97569810f1dfe159c1c11b08d75b3e5a1256d69734",
+            "dist/google/sort-fonts-variant-values.d.ts": "7248efbde564fc2a0179e7388f65f138b67954fc66cd523af908a54f5c1d55ec",
+            "dist/google/sort-fonts-variant-values.js": "f8cd7012d2961907743507d8722bf8a63d79af2c5756e4ebc6c7f88d13690801",
+            "dist/google/validate-google-font-function-call.d.ts": "dd959f5c572c7c67a28cd3d791289665b05277a962e2ce69120cc5e505724894",
+            "dist/google/validate-google-font-function-call.js": "016f493cade5f06df1e1317da81882b0624153b2b037e9f73654d9892c8259ce",
+            "dist/local/get-fallback-metrics-from-font-file.d.ts": "98a0729d97230c17ecd544dc0760bcf8232b1da85345dfb9abe0df108ed9f6e6",
+            "dist/local/get-fallback-metrics-from-font-file.js": "e7deb6c8446e2e01a29373d969f008d4bb529aadb13ebfa76a3894949788d4ec",
+            "dist/local/index.d.ts": "8f6c5ed472c91dc2d8b6d5d4b18617c611239a0d0d0ad15fb6205aec62e369ca",
+            "dist/local/index.js": "c2fb0c5eab10e60a52ae751cba1049cb8f6b4bdf9da51d5d23b7d59a40cb69ac",
+            "dist/local/loader.d.ts": "5a31424215b45ad88ad63a6230823e3bc8d70786d4a2a0a2e148e8c1896b20b5",
+            "dist/local/loader.js": "c913cfca1f96b037a11a4755f9b0dd894decb32751042ea5dcb2880d66d797c9",
+            "dist/local/pick-font-file-for-fallback-generation.d.ts": "e186d5bc26fd4508ee4feb51509b30c8d2b0aadbc4560f6396d59610d50c4f4b",
+            "dist/local/pick-font-file-for-fallback-generation.js": "087242f8eac720f2f76b1a13526c30e3a75b1961c10424f750ac0fbc8a6fdb44",
+            "dist/local/validate-local-font-function-call.d.ts": "513f95be1937aae4d6b0e5c96d98908fa363c7e445a6aef388bf18a5f2164028",
+            "dist/local/validate-local-font-function-call.js": "a64d3542878a8fd2d34c43b99a672abfbf1df48d6888d3aa410871bb11b40654",
+            "dist/next-font-error.d.ts": "cf48245afa389ef9c4069df03dbeef7a80e5e9a438bf989b934470a5b091c650",
+            "dist/next-font-error.js": "65f1f637a4ca26c716ca86e096ccd1667897df276b31560a2d7e7f4b597067f9",
+            "dist/types.d.ts": "fe93c474ab38ac02e30e3af073412b4f92b740152cf3a751fdaee8cbea982341",
+            "dist/types.js": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230",
+            "google/index.d.ts": "aa11af1f1a0f4a8778ffe02db25d6cd0e571941cf969b29a6ade816d1c4cc1e8",
+            "google/index.js": "4f3176f9f9f3c3a2f13a58630cf78e02db5cece4b0670159af2bef5f20542c6e",
+            "google/loader.d.ts": "386af8b39f00edb13822c89cf37852d5df2d20ee090d39c5f88d22e75b55127c",
+            "google/loader.js": "1c5bfdd2669415b65f1bf8fd038a401b05db55e29dfa248379bae59a08be899e",
+            "local/index.d.ts": "fcdde2bdd8bb877a6165269e4b27dec409c1083aa21f00f3560939e1559d479f",
+            "local/index.js": "e1883a4fcd472e4fe815b6593c1f70e30ce6c0133d0d6e031a505e4ab71569ed",
+            "local/loader.d.ts": "5ab5e220903885545712629010f08357e090064c23e0ea2c12765bce72f8691f",
+            "local/loader.js": "bbe53250146ec87f2115f1b448e6573bef4d2b3e19a8048adcd5cce45bfb6cb0",
+            "package.json": "c99740a4da3ab17fdbfed0b601e2e8084a7a9463f62a13e5a7ed106648976586"
+          },
+          "prefix": "package/dist/compiled/@next/font/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [],
+          "google/ubuntu-amd64": [],
+          "google/ubuntu-arm64": [],
+          "standard/macos-arm64": [],
+          "standard/ubuntu-amd64": [],
+          "standard/ubuntu-arm64": []
+        }
+      },
+      "id": "component-0093",
+      "remaining": "fontkit 2.0.2와 dfa 1.2.0의 고지 원문, brotli와 @swc/helpers의 적용 범위를 확인하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 57개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "이 구성요소에 직접 연결된 고지 원문이 검토 목록에 없습니다.",
+        "해당 폴더의 파일 3개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "error.js": "7d211552731db17e1ff8635eea0970ef57ecc91b04b95536b9fa5abbfafaec26",
+            "index.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "package.json": "4d6342705767832f299b9a59c28e4275bcf02db19472732f93f67d979441df8f"
+          },
+          "prefix": "package/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "client-only 0.0.1",
+          "sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+          "url": "https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [],
+          "google/ubuntu-amd64": [],
+          "google/ubuntu-arm64": [],
+          "standard/macos-arm64": [],
+          "standard/ubuntu-amd64": [],
+          "standard/ubuntu-arm64": []
+        }
+      },
+      "id": "component-0043",
+      "remaining": "이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.",
+      "sources": [
+        {
+          "name": "client-only 0.0.1",
+          "sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+          "url": "https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 3개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "이 구성요소에 직접 연결된 고지 원문이 검토 목록에 없습니다.",
+        "해당 폴더의 파일 3개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "error.js": "7d211552731db17e1ff8635eea0970ef57ecc91b04b95536b9fa5abbfafaec26",
+            "index.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "package.json": "4d6342705767832f299b9a59c28e4275bcf02db19472732f93f67d979441df8f"
+          },
+          "prefix": "package/dist/compiled/client-only/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [],
+          "google/ubuntu-amd64": [],
+          "google/ubuntu-arm64": [],
+          "standard/macos-arm64": [],
+          "standard/ubuntu-amd64": [],
+          "standard/ubuntu-arm64": []
+        }
+      },
+      "id": "component-0114",
+      "remaining": "이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 3개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "이 구성요소에 직접 연결된 고지 원문이 검토 목록에 없습니다."
+      ],
+      "evidence": {
+        "profiles": {
+          "google/macos-arm64": [],
+          "google/ubuntu-amd64": [],
+          "google/ubuntu-arm64": [],
+          "standard/macos-arm64": [],
+          "standard/ubuntu-amd64": [],
+          "standard/ubuntu-arm64": []
+        }
+      },
+      "id": "component-0261",
+      "remaining": "제품 책임자가 권리 주체와 기관의 설치·복제·갱신 범위를 확정하고 계약 문서와 대조하세요.",
+      "sources": [],
+      "summary": "두 판의 갱신 파일과 6개 설치본에서 자체 wheel과 변경 파일 11개, 추가 파일 1개의 지문이 일치합니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "이 구성요소에 직접 연결된 고지 원문이 검토 목록에 없습니다.",
+        "해당 폴더의 파일 3개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "empty.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "index.js": "2c4720b71eb03e5f75a83d43e6fd83c0446aa172a58a4d6ffbd74ecad72ba7b5",
+            "package.json": "e4b0cc01e2e0349c51c694fa97d8a642eb8322521ca1444b20bd1842594b4339"
+          },
+          "prefix": "package/dist/compiled/server-only/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [],
+          "google/ubuntu-amd64": [],
+          "google/ubuntu-arm64": [],
+          "standard/macos-arm64": [],
+          "standard/ubuntu-amd64": [],
+          "standard/ubuntu-arm64": []
+        }
+      },
+      "id": "component-0201",
+      "remaining": "이 버전의 저작권 표시와 고지 전문을 배포자에게 확인하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 3개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "이 구성요소에 직접 연결된 고지 원문이 검토 목록에 없습니다.",
+        "해당 폴더의 파일 2개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "package.json": "e87b50fb2eb256e59fa61d95ff0fb4e93529edcbc261eafca05d8b78abd8d612",
+            "unistore.js": "07778c2ade6946d68cf6ea692ee2fef915cb8c18019ef2158507e32fbf2d2a1c"
+          },
+          "prefix": "package/dist/compiled/unistore/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [],
+          "google/ubuntu-amd64": [],
+          "google/ubuntu-arm64": [],
+          "standard/macos-arm64": [],
+          "standard/ubuntu-amd64": [],
+          "standard/ubuntu-arm64": []
+        }
+      },
+      "id": "component-0221",
+      "remaining": "3.4.1에 적용할 원문을 요청하세요. 과거 고지는 이력을 대조할 때만 사용하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 2개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 3건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 2개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "package.json": "828b12b4e497121b9a04735e1defeeb93dfde3c7531ce7b89b568ed520c86b4e",
+            "packages-bundle.js": "1a20ee41e0ac0a702c4fa96a1b85530a14f8bc35a58c38df5cd0e3e738cc3c8e"
+          },
+          "prefix": "package/dist/compiled/babel-packages/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                397
+              ],
+              "matched_bytes": 1105,
+              "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+            },
+            {
+              "lines": [
+                4826
+              ],
+              "matched_bytes": 1080,
+              "sha256": "6f4c7b718dfeb381d4b8fd3afedcd832567cc8e4f0afd96cdfec9301f9661aa3"
+            },
+            {
+              "lines": [
+                5613
+              ],
+              "matched_bytes": 1075,
+              "sha256": "9c28c6a1000f03729e61798619a982805c70faa4430e32446c42c3769f5ec968"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                397
+              ],
+              "matched_bytes": 1105,
+              "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+            },
+            {
+              "lines": [
+                4826
+              ],
+              "matched_bytes": 1080,
+              "sha256": "6f4c7b718dfeb381d4b8fd3afedcd832567cc8e4f0afd96cdfec9301f9661aa3"
+            },
+            {
+              "lines": [
+                5613
+              ],
+              "matched_bytes": 1075,
+              "sha256": "9c28c6a1000f03729e61798619a982805c70faa4430e32446c42c3769f5ec968"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                397
+              ],
+              "matched_bytes": 1105,
+              "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+            },
+            {
+              "lines": [
+                4077
+              ],
+              "matched_bytes": 1080,
+              "sha256": "6f4c7b718dfeb381d4b8fd3afedcd832567cc8e4f0afd96cdfec9301f9661aa3"
+            },
+            {
+              "lines": [
+                4864
+              ],
+              "matched_bytes": 1075,
+              "sha256": "9c28c6a1000f03729e61798619a982805c70faa4430e32446c42c3769f5ec968"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                218
+              ],
+              "matched_bytes": 1105,
+              "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+            },
+            {
+              "lines": [
+                4534
+              ],
+              "matched_bytes": 1080,
+              "sha256": "6f4c7b718dfeb381d4b8fd3afedcd832567cc8e4f0afd96cdfec9301f9661aa3"
+            },
+            {
+              "lines": [
+                5321
+              ],
+              "matched_bytes": 1075,
+              "sha256": "9c28c6a1000f03729e61798619a982805c70faa4430e32446c42c3769f5ec968"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                218
+              ],
+              "matched_bytes": 1105,
+              "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+            },
+            {
+              "lines": [
+                4534
+              ],
+              "matched_bytes": 1080,
+              "sha256": "6f4c7b718dfeb381d4b8fd3afedcd832567cc8e4f0afd96cdfec9301f9661aa3"
+            },
+            {
+              "lines": [
+                5321
+              ],
+              "matched_bytes": 1075,
+              "sha256": "9c28c6a1000f03729e61798619a982805c70faa4430e32446c42c3769f5ec968"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                218
+              ],
+              "matched_bytes": 1105,
+              "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76"
+            },
+            {
+              "lines": [
+                3785
+              ],
+              "matched_bytes": 1080,
+              "sha256": "6f4c7b718dfeb381d4b8fd3afedcd832567cc8e4f0afd96cdfec9301f9661aa3"
+            },
+            {
+              "lines": [
+                4572
+              ],
+              "matched_bytes": 1075,
+              "sha256": "9c28c6a1000f03729e61798619a982805c70faa4430e32446c42c3769f5ec968"
+            }
+          ]
+        }
+      },
+      "id": "component-0106",
+      "remaining": "개별 입력에만 버전이 있습니다. 번들의 제작 근거와 외부 참조 14개, 고지 적용 범위를 검토하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 2개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 12개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "LICENSE": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88",
+            "body.js": "2c2aff098cf44c90acfe5ccd1bf6ac24a879531ae64c52f76ce13d9960d8bdff",
+            "constants.js": "2e0f11d1ba87ce83219dff50325be48704931af5cd03a749fe710590bfd5bfb5",
+            "data-url.js": "9f820a24256840c477d8f0630f9fae813f826e7644355933bb8ab66a59058a34",
+            "formdata-parser.js": "51c6f86a8389d0db242c8d6f82f70c1f7b5c35373044ecaff69d9ab5331f22a0",
+            "formdata.js": "088c46f0d348d24cc689a6bf79db810038bf0327b72ec6005ad26400e1b85623",
+            "global.js": "6b38813b82ec8d5002009640515d35f83ab96d4f8e0066d71fae89324079a289",
+            "headers.js": "3a581380ced63ee942d4fa87a1c73eacb4e44d456b35d4c0e696e595126d89eb",
+            "index.js": "f56025b36c8835360197728c467bc744549bf91138e3e92858afd14b5d737d22",
+            "request.js": "7705a479eaf56089db390a227b14d76e51cd676028d28bc0ae48bd6d6f959542",
+            "response.js": "851520e91226ecfc8421037b6c5a894c3b7a91013e9988d74a32f08cb3ae94ad",
+            "util.js": "ec9176e20950a338ae1a61400f21cdd9c0997b016114d92e9749b9281fcccc48"
+          },
+          "prefix": "package/lib/web/fetch/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "undici 8.14.1",
+          "sha256": "9819815615cee4bb63cdab40ae6cc46b5956970c001ba6b27670338de42c1979",
+          "url": "https://registry.npmjs.org/undici/-/undici-8.14.1.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                5838
+              ],
+              "matched_bytes": 1070,
+              "sha256": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                5838
+              ],
+              "matched_bytes": 1070,
+              "sha256": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                5089
+              ],
+              "matched_bytes": 1070,
+              "sha256": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                5546
+              ],
+              "matched_bytes": 1070,
+              "sha256": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                5546
+              ],
+              "matched_bytes": 1070,
+              "sha256": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                4797
+              ],
+              "matched_bytes": 1070,
+              "sha256": "a21d6c8d3fc631198b97e57584697f7f9c37805c71c6cf9a12e4442b40394b88"
+            }
+          ]
+        }
+      },
+      "id": "component-0220",
+      "remaining": "undici-fetch 1.0.0-rc.4는 비교용입니다. 내장 코드의 변경 이력과 고지 범위를 확인하세요.",
+      "sources": [
+        {
+          "name": "undici 8.14.1",
+          "sha256": "9819815615cee4bb63cdab40ae6cc46b5956970c001ba6b27670338de42c1979",
+          "url": "https://registry.npmjs.org/undici/-/undici-8.14.1.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 12개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 3개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "index.d.ts": "0d891735a21edc75df51f3eb995e18149e119d1ce22fd40db2b260c5960b914e",
+            "index.js": "078a208032232fcedaa17a3471421688e4be15f5cb71cb1f189d0514b393ed94",
+            "package.json": "84dec8086a6d6a1176ff52a54dbc4542aeca7241214a0cf7d5af2870ee422db2"
+          },
+          "prefix": "package/dist/compiled/@edge-runtime/cookies/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                10445
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                10445
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                9021
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                10153
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                10153
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                8729
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ]
+        }
+      },
+      "id": "component-0087",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 3개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 3개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "index.d.ts": "a702ce917730375bf79ce61b54152c6e1d2d525b05364d8ef907d4bd349f2b5f",
+            "index.js": "2947a158434e3de30291ea1d0b888fe57d6ef4fc84125096e12fb3a4370d8579",
+            "package.json": "04d31884423b345e3abddc712adc85e10347ccf057630b23a930f1ba9af56708"
+          },
+          "prefix": "package/dist/compiled/@edge-runtime/ponyfill/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                10445
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                10445
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                9021
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                10153
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                10153
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                8729
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ]
+        }
+      },
+      "id": "component-0088",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 3개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 30개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "abort-controller.d.ts": "4fc7f16af4249651424b5e60ab94ab5dc317a462f1182ae6e49ab3044a349fda",
+            "abort-controller.js.LEGAL.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "abort-controller.js.text.js": "aea89210daca9e960a4ea2527fd9f393120c3348c1f170e584180e711d210d98",
+            "console.d.ts": "d7576081f5fbfd79774bc2b867a6e3228ada9e15457c85f099a13d3acf28fd1e",
+            "console.js.LEGAL.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "console.js.text.js": "ecce4f5d3a06e7f4f81f134dfc2458514b69a774fd9f444b848e003eda94714f",
+            "crypto.d.ts": "85aa71f7089fccb1fb123e08a3c562c5aa328772aa81f6052a114feccde2b515",
+            "crypto.js": "cd25eaef9257d212b3a845f6d4c89394a20ab8c3fb62c32df3b04f1d032e9c30",
+            "crypto.js.LEGAL.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "events.d.ts": "e6982e2407b76b823cd9020565e303df53263c5e0c529659218d3955962f7674",
+            "events.js.LEGAL.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "events.js.text.js": "5d1edce76ef9091f8055162c0b803d42b7c72909c855792a58bf37e5c69329d2",
+            "fetch.d.ts": "8194c1d3ad866441ac11b46121a782e6e7458b10d12bc39a72d7dedabb2f84da",
+            "fetch.js": "1577109d1e286a11e66bb56ba3dfa07d53d6c0e0610c08fed994f82838bb7658",
+            "fetch.js.LEGAL.txt": "da2a4ed932064e8eace052f31df1c34d8222a9241a38f8cbb97536a04a9936d9",
+            "index.d.ts": "3850036a40d57589d8c07d5182b9334ddbbf5642692fd4c858590f0f1f83324c",
+            "index.js": "be20f1fa5e356c1582311fe8d98f9cfe50227b79e9dd024b03c7192a78edd22b",
+            "index.js.LEGAL.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "load.d.ts": "495944876a009f4e57bc0853f3a7f4f1a0706e027645bde5a4ade80794af49fd",
+            "load.js": "d36b91e07ff16e770688afc5578702030e7eccaa3de59303cd6b0cef0707d230",
+            "load.js.LEGAL.txt": "da2a4ed932064e8eace052f31df1c34d8222a9241a38f8cbb97536a04a9936d9",
+            "package.json": "ee5dfbcb78d0c753908a0643fc23d7486cf4478872789bca8722a88f71d5c213",
+            "stream.js": "7f1b043b0ab0ed3b6b31d1376f0571fbcd0803e08ed38364191c43e06cd9e8ae",
+            "stream.js.LEGAL.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "timers.d.ts": "5890e406c5b8933fb158d25af50727ecc3edffd46e9a9e2e510c66417c89d767",
+            "timers.js.LEGAL.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "timers.js.text.js": "72e4ec2522e2b3cd1071bd76f6616dccc2b05ebafd133f22fb48ee3940145c13",
+            "url.d.ts": "4b7f74b772140395e7af67c4841be1ab867c11b3b82a51b1aeb692822b76c872",
+            "url.js.LEGAL.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "url.js.text.js": "cca6037acfe0858eda39683de9b4817d67a849366ba31a2b12c8a27e576d14e3"
+          },
+          "prefix": "package/dist/compiled/@edge-runtime/primitives/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                10445
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                10445
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                9021
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                10153
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                10153
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                8729
+              ],
+              "matched_bytes": 1078,
+              "sha256": "e4f76a7a19ef2989dd79339bd3abf8afcf1d6f065e5a10c76c19415ffd727eb3"
+            }
+          ]
+        }
+      },
+      "id": "component-0089",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 30개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 4개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "README.md": "d9749351b98624c72b1183db9b577a39d7be192f7380e1220c486b30dacdf979",
+            "dist/index.d.ts": "dd80b1e600d00f5c6a6ba23f455b84a7db121219e68f89f10552c54ba46e4dc9",
+            "dist/index.js": "c3100f65b6072118fb1bc458c8cdcb9c5dc9d7c6f07128a91e7baa61423ec2c4",
+            "package.json": "21b69ed9b6c706fe13652d69e366d17d1a78708678dfb8d319650513fd737c54"
+          },
+          "prefix": "package/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "@next/env 16.4.6",
+          "sha256": "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0",
+          "url": "https://registry.npmjs.org/@next/env/-/env-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                10514
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                10514
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                9090
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                10198
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                10198
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                8774
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ]
+        }
+      },
+      "id": "component-0031",
+      "remaining": "@next/env 빌드에 포함된 코드에 이 고지가 적용되는지 확인하세요.",
+      "sources": [
+        {
+          "name": "@next/env 16.4.6",
+          "sha256": "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0",
+          "url": "https://registry.npmjs.org/@next/env/-/env-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 4개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 2종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 3개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다.",
+        "기록된 커밋의 다음 소스에서 0.1.0 선언과 11개 패키지의 Rust 파일 116개, 원본 명세 11개가 모두 일치합니다.",
+        "Parcel은 코드 6개와 명세가 일치합니다. SWC 소스맵은 9.3.4와 10.0.2의 같은 경로 15개가 모두 다릅니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "README.md": "147093bfcbd0d2d966965acd83354452e1fa523a0a6f4ab490c9f3ecc58f1663",
+            "next-swc.darwin-arm64.node": "b0f699b32ecd5651ef416299ec0a57b3b7a003e7d85f3a2afb7ae078dc103ae3",
+            "package.json": "78837d08e220cb4caab5fea9926742a5fb68b6c57b0e3d1a0ddae103e71e62fe"
+          },
+          "prefix": "package/",
+          "prior_match": true,
+          "revisited": [
+            "parcel_sourcemap-2.1.1",
+            "react_compiler-0.1.0",
+            "react_compiler_ast-0.1.0",
+            "react_compiler_diagnostics-0.1.0",
+            "react_compiler_hir-0.1.0",
+            "react_compiler_inference-0.1.0",
+            "react_compiler_lowering-0.1.0",
+            "react_compiler_optimization-0.1.0",
+            "react_compiler_reactive_scopes-0.1.0",
+            "react_compiler_ssa-0.1.0",
+            "react_compiler_typeinference-0.1.0",
+            "react_compiler_validation-0.1.0",
+            "swc_sourcemap-10.0.2"
+          ],
+          "rust_candidates": 256
+        },
+        "package": {
+          "name": "@next/swc-darwin-arm64 16.4.6",
+          "sha256": "c8433695d1c2580d44caf1e99ff07b8b7c3928f810ebdcd9b2b0f38152a11e30",
+          "url": "https://registry.npmjs.org/@next/swc-darwin-arm64/-/swc-darwin-arm64-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                10514
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                10198
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ]
+        }
+      },
+      "id": "component-0032",
+      "remaining": "실제 링크 범위, 배포 절차와 두 소스맵의 정확한 고지 원문을 공급자와 확인하세요. 경로만으로 링크 여부를 판정할 수 없습니다.",
+      "sources": [
+        {
+          "name": "@next/swc-darwin-arm64 16.4.6",
+          "sha256": "c8433695d1c2580d44caf1e99ff07b8b7c3928f810ebdcd9b2b0f38152a11e30",
+          "url": "https://registry.npmjs.org/@next/swc-darwin-arm64/-/swc-darwin-arm64-16.4.6.tgz"
+        },
+        {
+          "name": "parcel_sourcemap-2.1.1",
+          "sha256": "485b74d7218068b2b7c0e3ff12fbc61ae11d57cb5d8224f525bd304c6be05bbb",
+          "url": "https://static.crates.io/crates/parcel_sourcemap/parcel_sourcemap-2.1.1.crate"
+        },
+        {
+          "name": "react_compiler-0.1.0",
+          "sha256": "6ca80ae76ce91cbd2c347038c980fa1733471a624b63288511fa21767863bca7",
+          "url": "https://static.crates.io/crates/react_compiler/react_compiler-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_ast-0.1.0",
+          "sha256": "762b331e942c1f46a58fd25bc2c508614b572c7eb2473b920560dc92229f9433",
+          "url": "https://static.crates.io/crates/react_compiler_ast/react_compiler_ast-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_diagnostics-0.1.0",
+          "sha256": "6aae39deeee41c1e3e5898ec06f5466199492970045f10d1ab63d1242b0b08e4",
+          "url": "https://static.crates.io/crates/react_compiler_diagnostics/react_compiler_diagnostics-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_hir-0.1.0",
+          "sha256": "d2969c88af5ebf820294b8744306582deed137073332dabff604805892c4c2ff",
+          "url": "https://static.crates.io/crates/react_compiler_hir/react_compiler_hir-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_inference-0.1.0",
+          "sha256": "aacf1d04f0a760b4d99ac3f1403c066c3a3b5e37b77572758a63a9fbb301d7ef",
+          "url": "https://static.crates.io/crates/react_compiler_inference/react_compiler_inference-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_lowering-0.1.0",
+          "sha256": "6fc700386926cec178593691d45bf20887992c71e2b37b029678a3dba94b3df8",
+          "url": "https://static.crates.io/crates/react_compiler_lowering/react_compiler_lowering-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_optimization-0.1.0",
+          "sha256": "b4c0df5475d0415d5b4b03c5d871e33290bc55d5de2c39b94a55857765d88f86",
+          "url": "https://static.crates.io/crates/react_compiler_optimization/react_compiler_optimization-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_reactive_scopes-0.1.0",
+          "sha256": "152a2bff4b1afab2264deaac8a3d2030e025ead2d1991c3675c625b83543fa6c",
+          "url": "https://static.crates.io/crates/react_compiler_reactive_scopes/react_compiler_reactive_scopes-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_ssa-0.1.0",
+          "sha256": "f26df0c17dfeef6b611fb608cb22e5f391beddad656b7a3bd6b7b3d16be25072",
+          "url": "https://static.crates.io/crates/react_compiler_ssa/react_compiler_ssa-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_typeinference-0.1.0",
+          "sha256": "533c10b9a9d1d912f673361a21c92b6dd18c58a1985a175a760047a45856865e",
+          "url": "https://static.crates.io/crates/react_compiler_typeinference/react_compiler_typeinference-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_validation-0.1.0",
+          "sha256": "d07e9fd1f0baa57011b0eb7c50b3d206313a8723bbc448f603d984cdd25afd75",
+          "url": "https://static.crates.io/crates/react_compiler_validation/react_compiler_validation-0.1.0.crate"
+        },
+        {
+          "name": "swc_sourcemap-10.0.2",
+          "sha256": "0c421e5e39e43a4b1b70c07922d7bffd5c22e8eff1340c0b15d0bfd0328822ee",
+          "url": "https://static.crates.io/crates/swc_sourcemap/swc_sourcemap-10.0.2.crate"
+        },
+        {
+          "name": "react-code",
+          "sha256": "b215959fdaf930ac03a2f6f8de61b457e23c75bfa8b4de4b9708a4f475f95ab4",
+          "url": "https://codeload.github.com/facebook/react/tar.gz/a2942732b7959cab5ad382e17eb120458e7ccc75"
+        },
+        {
+          "name": "parcel",
+          "sha256": "96c05034adfdea8d96aace85143255a6ae3a4db14c68f5203b40102c7ff68931",
+          "url": "https://codeload.github.com/parcel-bundler/source-map/tar.gz/a136bd6ba9f1d3cded501ae824341be0a54c5ce3"
+        },
+        {
+          "name": "swc-9",
+          "sha256": "de08ef00f816acdd1a58ee8a81c0e1a59eefef2093aefe5611f256fa6b64c4d7",
+          "url": "https://static.crates.io/crates/swc_sourcemap/swc_sourcemap-9.3.4.crate"
+        }
+      ],
+      "summary": "바이너리에 기록된 Rust 경로 256개 중 React 관련 11건의 버전 차이를 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 2종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 3개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다.",
+        "기록된 커밋의 다음 소스에서 0.1.0 선언과 11개 패키지의 Rust 파일 116개, 원본 명세 11개가 모두 일치합니다.",
+        "Parcel은 코드 6개와 명세가 일치합니다. SWC 소스맵은 9.3.4와 10.0.2의 같은 경로 15개가 모두 다릅니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "README.md": "51237b67abf6f129819a5159e50722e3cd6e7cd172544ee31ca57ae7bc9b2eeb",
+            "next-swc.linux-x64-gnu.node": "7af1dc4c46f19dccf485964112ad89f20fc5573c9992d8444bf489783b2abe76",
+            "package.json": "805341bb66c5db12e19ab2113a7d54039053db0d39685d862640ae845fb16dba"
+          },
+          "prefix": "package/",
+          "prior_match": true,
+          "revisited": [
+            "parcel_sourcemap-2.1.1",
+            "react_compiler-0.1.0",
+            "react_compiler_ast-0.1.0",
+            "react_compiler_diagnostics-0.1.0",
+            "react_compiler_hir-0.1.0",
+            "react_compiler_inference-0.1.0",
+            "react_compiler_lowering-0.1.0",
+            "react_compiler_optimization-0.1.0",
+            "react_compiler_reactive_scopes-0.1.0",
+            "react_compiler_ssa-0.1.0",
+            "react_compiler_typeinference-0.1.0",
+            "react_compiler_validation-0.1.0",
+            "swc_sourcemap-10.0.2"
+          ],
+          "rust_candidates": 262
+        },
+        "package": {
+          "name": "@next/swc-linux-x64-gnu 16.4.6",
+          "sha256": "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d",
+          "url": "https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                10514
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                10198
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ]
+        }
+      },
+      "id": "component-0033",
+      "remaining": "실제 링크 범위, 배포 절차와 두 소스맵의 정확한 고지 원문을 공급자와 확인하세요. 경로만으로 링크 여부를 판정할 수 없습니다.",
+      "sources": [
+        {
+          "name": "@next/swc-linux-x64-gnu 16.4.6",
+          "sha256": "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d",
+          "url": "https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz"
+        },
+        {
+          "name": "parcel_sourcemap-2.1.1",
+          "sha256": "485b74d7218068b2b7c0e3ff12fbc61ae11d57cb5d8224f525bd304c6be05bbb",
+          "url": "https://static.crates.io/crates/parcel_sourcemap/parcel_sourcemap-2.1.1.crate"
+        },
+        {
+          "name": "react_compiler-0.1.0",
+          "sha256": "6ca80ae76ce91cbd2c347038c980fa1733471a624b63288511fa21767863bca7",
+          "url": "https://static.crates.io/crates/react_compiler/react_compiler-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_ast-0.1.0",
+          "sha256": "762b331e942c1f46a58fd25bc2c508614b572c7eb2473b920560dc92229f9433",
+          "url": "https://static.crates.io/crates/react_compiler_ast/react_compiler_ast-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_diagnostics-0.1.0",
+          "sha256": "6aae39deeee41c1e3e5898ec06f5466199492970045f10d1ab63d1242b0b08e4",
+          "url": "https://static.crates.io/crates/react_compiler_diagnostics/react_compiler_diagnostics-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_hir-0.1.0",
+          "sha256": "d2969c88af5ebf820294b8744306582deed137073332dabff604805892c4c2ff",
+          "url": "https://static.crates.io/crates/react_compiler_hir/react_compiler_hir-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_inference-0.1.0",
+          "sha256": "aacf1d04f0a760b4d99ac3f1403c066c3a3b5e37b77572758a63a9fbb301d7ef",
+          "url": "https://static.crates.io/crates/react_compiler_inference/react_compiler_inference-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_lowering-0.1.0",
+          "sha256": "6fc700386926cec178593691d45bf20887992c71e2b37b029678a3dba94b3df8",
+          "url": "https://static.crates.io/crates/react_compiler_lowering/react_compiler_lowering-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_optimization-0.1.0",
+          "sha256": "b4c0df5475d0415d5b4b03c5d871e33290bc55d5de2c39b94a55857765d88f86",
+          "url": "https://static.crates.io/crates/react_compiler_optimization/react_compiler_optimization-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_reactive_scopes-0.1.0",
+          "sha256": "152a2bff4b1afab2264deaac8a3d2030e025ead2d1991c3675c625b83543fa6c",
+          "url": "https://static.crates.io/crates/react_compiler_reactive_scopes/react_compiler_reactive_scopes-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_ssa-0.1.0",
+          "sha256": "f26df0c17dfeef6b611fb608cb22e5f391beddad656b7a3bd6b7b3d16be25072",
+          "url": "https://static.crates.io/crates/react_compiler_ssa/react_compiler_ssa-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_typeinference-0.1.0",
+          "sha256": "533c10b9a9d1d912f673361a21c92b6dd18c58a1985a175a760047a45856865e",
+          "url": "https://static.crates.io/crates/react_compiler_typeinference/react_compiler_typeinference-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_validation-0.1.0",
+          "sha256": "d07e9fd1f0baa57011b0eb7c50b3d206313a8723bbc448f603d984cdd25afd75",
+          "url": "https://static.crates.io/crates/react_compiler_validation/react_compiler_validation-0.1.0.crate"
+        },
+        {
+          "name": "swc_sourcemap-10.0.2",
+          "sha256": "0c421e5e39e43a4b1b70c07922d7bffd5c22e8eff1340c0b15d0bfd0328822ee",
+          "url": "https://static.crates.io/crates/swc_sourcemap/swc_sourcemap-10.0.2.crate"
+        },
+        {
+          "name": "react-code",
+          "sha256": "b215959fdaf930ac03a2f6f8de61b457e23c75bfa8b4de4b9708a4f475f95ab4",
+          "url": "https://codeload.github.com/facebook/react/tar.gz/a2942732b7959cab5ad382e17eb120458e7ccc75"
+        },
+        {
+          "name": "parcel",
+          "sha256": "96c05034adfdea8d96aace85143255a6ae3a4db14c68f5203b40102c7ff68931",
+          "url": "https://codeload.github.com/parcel-bundler/source-map/tar.gz/a136bd6ba9f1d3cded501ae824341be0a54c5ce3"
+        },
+        {
+          "name": "swc-9",
+          "sha256": "de08ef00f816acdd1a58ee8a81c0e1a59eefef2093aefe5611f256fa6b64c4d7",
+          "url": "https://static.crates.io/crates/swc_sourcemap/swc_sourcemap-9.3.4.crate"
+        }
+      ],
+      "summary": "바이너리에 기록된 Rust 경로 262개 중 React 관련 11건의 버전 차이를 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 2개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "constants.json": "92fbd2596dc1cb9ff728c8df2ff2002413f205a7636c50dbbd7a814531304127",
+            "package.json": "57ff101ce1ee4f9ff1cd717424bfc9ba13db28c0ed99e7ce06ff8e4f080a56f2"
+          },
+          "prefix": "package/dist/compiled/constants-browserify/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                3938
+              ],
+              "matched_bytes": 1100,
+              "sha256": "53d5a4d4ca32e79b1295ee95e99f31e8e29b653599457e6fa7ed602f723ba282"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                3938
+              ],
+              "matched_bytes": 1100,
+              "sha256": "53d5a4d4ca32e79b1295ee95e99f31e8e29b653599457e6fa7ed602f723ba282"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                3235
+              ],
+              "matched_bytes": 1100,
+              "sha256": "53d5a4d4ca32e79b1295ee95e99f31e8e29b653599457e6fa7ed602f723ba282"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                3671
+              ],
+              "matched_bytes": 1100,
+              "sha256": "53d5a4d4ca32e79b1295ee95e99f31e8e29b653599457e6fa7ed602f723ba282"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                3671
+              ],
+              "matched_bytes": 1100,
+              "sha256": "53d5a4d4ca32e79b1295ee95e99f31e8e29b653599457e6fa7ed602f723ba282"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                2968
+              ],
+              "matched_bytes": 1100,
+              "sha256": "53d5a4d4ca32e79b1295ee95e99f31e8e29b653599457e6fa7ed602f723ba282"
+            }
+          ]
+        }
+      },
+      "id": "component-0119",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 2개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 2개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "css.escape.js": "0fd3a13a0ecd6f73bb42f5185567725b479a187150df25bad6b8ba59e19a3845",
+            "package.json": "e3c39d2d316b2ab8279f5da3de0b4eea09a7965303bec13234bf52104698f23f"
+          },
+          "prefix": "package/dist/compiled/css.escape/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                3357
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                3357
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                2654
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                3090
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                3090
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                2387
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ]
+        }
+      },
+      "id": "component-0125",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 2개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 2개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "index.js": "f36165f0ee65e68440d529314eb4a0d456183b11e74f82c3c128286080f4949e",
+            "package.json": "7884ade4aa4ccd6fa4c15a37591172fccc6b543e3cc6c1a0fef7888f39d1b39e"
+          },
+          "prefix": "package/dist/compiled/data-uri-to-buffer/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                6217
+              ],
+              "matched_bytes": 1124,
+              "sha256": "aa7c09d3ff3c4302fb26fb696cd1b2e24dcc71846c80406d037b021342e78e0e"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                6217
+              ],
+              "matched_bytes": 1124,
+              "sha256": "aa7c09d3ff3c4302fb26fb696cd1b2e24dcc71846c80406d037b021342e78e0e"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                5468
+              ],
+              "matched_bytes": 1124,
+              "sha256": "aa7c09d3ff3c4302fb26fb696cd1b2e24dcc71846c80406d037b021342e78e0e"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                5925
+              ],
+              "matched_bytes": 1124,
+              "sha256": "aa7c09d3ff3c4302fb26fb696cd1b2e24dcc71846c80406d037b021342e78e0e"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                5925
+              ],
+              "matched_bytes": 1124,
+              "sha256": "aa7c09d3ff3c4302fb26fb696cd1b2e24dcc71846c80406d037b021342e78e0e"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                5176
+              ],
+              "matched_bytes": 1124,
+              "sha256": "aa7c09d3ff3c4302fb26fb696cd1b2e24dcc71846c80406d037b021342e78e0e"
+            }
+          ]
+        }
+      },
+      "id": "component-0126",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 2개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 2개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "index.js": "f146fbf4977635ba017bf35feed14ff06a208ea1463c2a52c620bf57473e600f",
+            "package.json": "00884de8effb02adaab8ea8fce8d0ac9240dee19df517eb87dc35cdf5ba8ed79"
+          },
+          "prefix": "package/dist/compiled/http-proxy-agent/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                4128
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                4128
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                3425
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                3861
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                3861
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                3158
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ]
+        }
+      },
+      "id": "component-0138",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 2개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 2개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "index.js": "3d44971a19f69ad5271bad3dad76338cfc223a09625df29097b846bbb994d6b0",
+            "package.json": "144ceffc497b5f331153c9d291f682f5264595c7b8711baa1d93de5f53897c4e"
+          },
+          "prefix": "package/dist/compiled/https-proxy-agent/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                4128
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                4128
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                3425
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                3861
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                3861
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                3158
+              ],
+              "matched_bytes": 1124,
+              "sha256": "5aa012c5c5e970177d1ff9144121a598fa082434391061504b2d77a70289097f"
+            }
+          ]
+        }
+      },
+      "id": "component-0140",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 2개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 2개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "package.json": "4d69f3d2928226148fd39c2b9724d60c560ca13f01729937964ea3bfb4e2e19b",
+            "punycode.js": "c3b33fe4072ae13ed22b4fa61959e70853005c5df208fade776fc5ada5f674dc"
+          },
+          "prefix": "package/dist/compiled/punycode/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                3357
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                3357
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                2654
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                3090
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                3090
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                2387
+              ],
+              "matched_bytes": 1076,
+              "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a"
+            }
+          ]
+        }
+      },
+      "id": "component-0178",
+      "remaining": "두 버전 표기의 차이와 2.1.1 원문의 적용 범위를 확인하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 2개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 2건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 5개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "README.md": "ade6061f7c778cdd868d9b0f711530e4c1ec1f33767222ce33bb05e295bf6f0c",
+            "package.json": "32052572b41c2a890ed0854798c48454cc5991dcaafe5fb1718a4253046acfd3",
+            "saxes.d.ts": "a795d722f71f114bbb73ad6fbde87c11e3b64af808f91183e1db601ff456d37f",
+            "saxes.js": "d00e2ba27ed7d6ac961d03ff14d6b8c0eb5bf063ed2c996c22c6df06ac121423",
+            "saxes.js.map": "bf0ebc4bc6bec1a50bf91fab8b5460212e753becea10409082edac58fa8c7d6c"
+          },
+          "prefix": "package/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "saxes 6.0.0",
+          "sha256": "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db",
+          "url": "https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                329
+              ],
+              "matched_bytes": 3010,
+              "sha256": "0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e"
+            },
+            {
+              "lines": [
+                3818
+              ],
+              "matched_bytes": 407,
+              "sha256": "4e9bfee1d0ed0a8bdacbdc1acf0a999b17054aa7bfc52eff00e869472be2a5cc"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                329
+              ],
+              "matched_bytes": 3010,
+              "sha256": "0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e"
+            },
+            {
+              "lines": [
+                3818
+              ],
+              "matched_bytes": 407,
+              "sha256": "4e9bfee1d0ed0a8bdacbdc1acf0a999b17054aa7bfc52eff00e869472be2a5cc"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                329
+              ],
+              "matched_bytes": 3010,
+              "sha256": "0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e"
+            },
+            {
+              "lines": [
+                3115
+              ],
+              "matched_bytes": 407,
+              "sha256": "4e9bfee1d0ed0a8bdacbdc1acf0a999b17054aa7bfc52eff00e869472be2a5cc"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                150
+              ],
+              "matched_bytes": 3010,
+              "sha256": "0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e"
+            },
+            {
+              "lines": [
+                3551
+              ],
+              "matched_bytes": 407,
+              "sha256": "4e9bfee1d0ed0a8bdacbdc1acf0a999b17054aa7bfc52eff00e869472be2a5cc"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                150
+              ],
+              "matched_bytes": 3010,
+              "sha256": "0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e"
+            },
+            {
+              "lines": [
+                3551
+              ],
+              "matched_bytes": 407,
+              "sha256": "4e9bfee1d0ed0a8bdacbdc1acf0a999b17054aa7bfc52eff00e869472be2a5cc"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                150
+              ],
+              "matched_bytes": 3010,
+              "sha256": "0fac2374380621b22e6b50451057721a9c52935b02d16d106a9f04897f061d0e"
+            },
+            {
+              "lines": [
+                2848
+              ],
+              "matched_bytes": 407,
+              "sha256": "4e9bfee1d0ed0a8bdacbdc1acf0a999b17054aa7bfc52eff00e869472be2a5cc"
+            }
+          ]
+        }
+      },
+      "id": "component-0064",
+      "remaining": "개발 도구를 포함한 전달본에 저작자 목록과 고지문을 함께 제공할지 확인하세요.",
+      "sources": [
+        {
+          "name": "saxes 6.0.0",
+          "sha256": "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db",
+          "url": "https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 5개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "별도 npm 패키지의 7.8.6 버전과 ISC 원문이 교체 기록과 일치합니다. 교체 전후 고지 지문도 같습니다."
+      ],
+      "evidence": {
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                351,
+                3833,
+                4523
+              ],
+              "matched_bytes": 764,
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                351,
+                3833,
+                4523
+              ],
+              "matched_bytes": 764,
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                351,
+                3130,
+                3820
+              ],
+              "matched_bytes": 764,
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                172,
+                3566,
+                4256
+              ],
+              "matched_bytes": 764,
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                172,
+                3566,
+                4256
+              ],
+              "matched_bytes": 764,
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                172,
+                2863,
+                3553
+              ],
+              "matched_bytes": 764,
+              "sha256": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
+            }
+          ]
+        },
+        "standalone": {
+          "name": "semver 7.8.6",
+          "sha256": "c6584c324e8b1e5d0403c6c16ee2b25dd61567c13f0449a58820350c21cd71bf",
+          "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz"
+        }
+      },
+      "id": "component-0198",
+      "remaining": "교체 범위를 확인하고 실제 배포 시점에 적용한 내역을 보관하세요.",
+      "sources": [
+        {
+          "name": "semver 7.8.6",
+          "sha256": "c6584c324e8b1e5d0403c6c16ee2b25dd61567c13f0449a58820350c21cd71bf",
+          "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz"
+        }
+      ],
+      "summary": "6개 설치본과 갱신본 두 판의 교체 코드와 버전 표기가 일치합니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 2개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "package.json": "07c28ab21f75001cd3c5f0e49a2171bc5c55536b55296b4fc9425810a01bea8a",
+            "setImmediate.js": "faae9e2b01b8745634004de8ae83ecc63475856557c3e03ae16c5ac3d0bae3a1"
+          },
+          "prefix": "package/dist/compiled/setimmediate/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                8492
+              ],
+              "matched_bytes": 1102,
+              "sha256": "c4b4ad3a5746f1f5249a6dd90396ec519264e1bb02e01e48a6522c48a3a97cb4"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                8492
+              ],
+              "matched_bytes": 1102,
+              "sha256": "c4b4ad3a5746f1f5249a6dd90396ec519264e1bb02e01e48a6522c48a3a97cb4"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                7743
+              ],
+              "matched_bytes": 1102,
+              "sha256": "c4b4ad3a5746f1f5249a6dd90396ec519264e1bb02e01e48a6522c48a3a97cb4"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                8200
+              ],
+              "matched_bytes": 1102,
+              "sha256": "c4b4ad3a5746f1f5249a6dd90396ec519264e1bb02e01e48a6522c48a3a97cb4"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                8200
+              ],
+              "matched_bytes": 1102,
+              "sha256": "c4b4ad3a5746f1f5249a6dd90396ec519264e1bb02e01e48a6522c48a3a97cb4"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                7451
+              ],
+              "matched_bytes": 1102,
+              "sha256": "c4b4ad3a5746f1f5249a6dd90396ec519264e1bb02e01e48a6522c48a3a97cb4"
+            }
+          ]
+        }
+      },
+      "id": "component-0202",
+      "remaining": "별도 원문의 적용 범위를 배포 전에 검토하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 2개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 2건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 2개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "index.js": "704c6006f09b17e2e7e387a254f2cba84c25859418cd3a44b895f899281c556f",
+            "package.json": "afb2563fe191f4e7eecc9e6bf1131f07da3f855e6e51b2d517206ae737b343b0"
+          },
+          "prefix": "package/dist/compiled/string-hash/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                8198
+              ],
+              "matched_bytes": 214,
+              "sha256": "bfc3944b6957df9cd115cbc6db32870d8d88f8e8839fcc49589e20e6d4de1bcd"
+            },
+            {
+              "lines": [
+                4292,
+                5713
+              ],
+              "matched_bytes": 7047,
+              "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                8198
+              ],
+              "matched_bytes": 214,
+              "sha256": "bfc3944b6957df9cd115cbc6db32870d8d88f8e8839fcc49589e20e6d4de1bcd"
+            },
+            {
+              "lines": [
+                4292,
+                5713
+              ],
+              "matched_bytes": 7047,
+              "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                7449
+              ],
+              "matched_bytes": 214,
+              "sha256": "bfc3944b6957df9cd115cbc6db32870d8d88f8e8839fcc49589e20e6d4de1bcd"
+            },
+            {
+              "lines": [
+                3589,
+                4964
+              ],
+              "matched_bytes": 7047,
+              "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                7906
+              ],
+              "matched_bytes": 214,
+              "sha256": "bfc3944b6957df9cd115cbc6db32870d8d88f8e8839fcc49589e20e6d4de1bcd"
+            },
+            {
+              "lines": [
+                4025,
+                5421
+              ],
+              "matched_bytes": 7047,
+              "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                7906
+              ],
+              "matched_bytes": 214,
+              "sha256": "bfc3944b6957df9cd115cbc6db32870d8d88f8e8839fcc49589e20e6d4de1bcd"
+            },
+            {
+              "lines": [
+                4025,
+                5421
+              ],
+              "matched_bytes": 7047,
+              "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                7157
+              ],
+              "matched_bytes": 214,
+              "sha256": "bfc3944b6957df9cd115cbc6db32870d8d88f8e8839fcc49589e20e6d4de1bcd"
+            },
+            {
+              "lines": [
+                3322,
+                4672
+              ],
+              "matched_bytes": 7047,
+              "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+            }
+          ]
+        }
+      },
+      "id": "component-0209",
+      "remaining": "배포본의 선언과 공식 참조문이 이 내장 코드에 적용되는지 확인하세요.",
+      "sources": [
+        {
+          "name": "next 16.4.6",
+          "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+          "url": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+        }
+      ],
+      "summary": "배포 패키지에서 2개 파일을 대조했습니다."
+    },
+    {
+      "checks": [
+        "설치본 6종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "해당 폴더의 파일 3개 모두 선행 검토의 파일 목록과 바이트 단위로 일치합니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "LICENSE.md": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9",
+            "no-simd.js": "ece090d1e2e962e0de7428bf542b900b373876e5cf1d7eda43e5cd08a92bf9b7",
+            "simd.js": "3bc5b7120aa8732d6a1fb2692714d549d4025aa27482ba3b47e7b80ff74f23cc"
+          },
+          "prefix": "package/lib/milo/",
+          "prior_match": true
+        },
+        "package": {
+          "name": "undici 8.14.1",
+          "sha256": "9819815615cee4bb63cdab40ae6cc46b5956970c001ba6b27670338de42c1979",
+          "url": "https://registry.npmjs.org/undici/-/undici-8.14.1.tgz"
+        },
+        "profiles": {
+          "google/macos-arm64": [
+            {
+              "lines": [
+                8764
+              ],
+              "matched_bytes": 787,
+              "sha256": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9"
+            }
+          ],
+          "google/ubuntu-amd64": [
+            {
+              "lines": [
+                8764
+              ],
+              "matched_bytes": 787,
+              "sha256": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9"
+            }
+          ],
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                8015
+              ],
+              "matched_bytes": 787,
+              "sha256": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9"
+            }
+          ],
+          "standard/macos-arm64": [
+            {
+              "lines": [
+                8472
+              ],
+              "matched_bytes": 787,
+              "sha256": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9"
+            }
+          ],
+          "standard/ubuntu-amd64": [
+            {
+              "lines": [
+                8472
+              ],
+              "matched_bytes": 787,
+              "sha256": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                7723
+              ],
+              "matched_bytes": 787,
+              "sha256": "ca5cc852fbcbe4598fe1f8b04c103c8073a64fa9cbb14b358bfdd87232ae8bd9"
+            }
+          ]
+        }
+      },
+      "id": "component-0219",
+      "remaining": "제공할 고지의 적용 범위와 설치 후 열람 위치를 확인하세요.",
+      "sources": [
+        {
+          "name": "undici 8.14.1",
+          "sha256": "9819815615cee4bb63cdab40ae6cc46b5956970c001ba6b27670338de42c1979",
+          "url": "https://registry.npmjs.org/undici/-/undici-8.14.1.tgz"
+        }
+      ],
+      "summary": "Milo 원문을 npm 내부 파일과 6종의 고지문 양쪽에서 찾았습니다."
+    },
+    {
+      "checks": [
+        "설치본 2종에서 지정 파일과 검토 목록의 SHA-256이 일치합니다.",
+        "각 설치본의 NOTICES.txt에서 연결된 고지 원문 1건을 확인했습니다. 앞뒤 공백만 제외했습니다.",
+        "기록된 커밋의 다음 소스에서 0.1.0 선언과 11개 패키지의 Rust 파일 116개, 원본 명세 11개가 모두 일치합니다.",
+        "Parcel은 코드 6개와 명세가 일치합니다. SWC 소스맵은 9.3.4와 10.0.2의 같은 경로 15개가 모두 다릅니다."
+      ],
+      "evidence": {
+        "implementation": {
+          "files": {
+            "README.md": "0e11596ccb496c263c1092ea17780fc8aa3804580a21a2cdab625154bf8c5e53",
+            "next-swc.linux-arm64-gnu.node": "6150688d2acfbe336797518835b2ea915da72f5c39e0ec737809e94802885f8a",
+            "package.json": "d19d3a2d6ad638f19dfd7c3f078bd98761e20b26b72c9398b07fbc2a46422133"
+          },
+          "prefix": "package/",
+          "prior_match": false,
+          "revisited": [
+            "parcel_sourcemap-2.1.1",
+            "react_compiler-0.1.0",
+            "react_compiler_ast-0.1.0",
+            "react_compiler_diagnostics-0.1.0",
+            "react_compiler_hir-0.1.0",
+            "react_compiler_inference-0.1.0",
+            "react_compiler_lowering-0.1.0",
+            "react_compiler_optimization-0.1.0",
+            "react_compiler_reactive_scopes-0.1.0",
+            "react_compiler_ssa-0.1.0",
+            "react_compiler_typeinference-0.1.0",
+            "react_compiler_validation-0.1.0",
+            "swc_sourcemap-10.0.2"
+          ],
+          "rust_candidates": 259
+        },
+        "package": {
+          "name": "@next/swc-linux-arm64-gnu 16.4.6",
+          "sha256": "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+          "url": "https://registry.npmjs.org/@next/swc-linux-arm64-gnu/-/swc-linux-arm64-gnu-16.4.6.tgz"
+        },
+        "profiles": {
+          "google/ubuntu-arm64": [
+            {
+              "lines": [
+                9090
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ],
+          "standard/ubuntu-arm64": [
+            {
+              "lines": [
+                8774
+              ],
+              "matched_bytes": 1078,
+              "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+            }
+          ]
+        }
+      },
+      "id": "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+      "remaining": "실제 링크 범위, 배포 절차와 두 소스맵의 정확한 고지 원문을 공급자와 확인하세요. 경로만으로 링크 여부를 판정할 수 없습니다.",
+      "sources": [
+        {
+          "name": "@next/swc-linux-arm64-gnu 16.4.6",
+          "sha256": "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f",
+          "url": "https://registry.npmjs.org/@next/swc-linux-arm64-gnu/-/swc-linux-arm64-gnu-16.4.6.tgz"
+        },
+        {
+          "name": "parcel_sourcemap-2.1.1",
+          "sha256": "485b74d7218068b2b7c0e3ff12fbc61ae11d57cb5d8224f525bd304c6be05bbb",
+          "url": "https://static.crates.io/crates/parcel_sourcemap/parcel_sourcemap-2.1.1.crate"
+        },
+        {
+          "name": "react_compiler-0.1.0",
+          "sha256": "6ca80ae76ce91cbd2c347038c980fa1733471a624b63288511fa21767863bca7",
+          "url": "https://static.crates.io/crates/react_compiler/react_compiler-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_ast-0.1.0",
+          "sha256": "762b331e942c1f46a58fd25bc2c508614b572c7eb2473b920560dc92229f9433",
+          "url": "https://static.crates.io/crates/react_compiler_ast/react_compiler_ast-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_diagnostics-0.1.0",
+          "sha256": "6aae39deeee41c1e3e5898ec06f5466199492970045f10d1ab63d1242b0b08e4",
+          "url": "https://static.crates.io/crates/react_compiler_diagnostics/react_compiler_diagnostics-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_hir-0.1.0",
+          "sha256": "d2969c88af5ebf820294b8744306582deed137073332dabff604805892c4c2ff",
+          "url": "https://static.crates.io/crates/react_compiler_hir/react_compiler_hir-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_inference-0.1.0",
+          "sha256": "aacf1d04f0a760b4d99ac3f1403c066c3a3b5e37b77572758a63a9fbb301d7ef",
+          "url": "https://static.crates.io/crates/react_compiler_inference/react_compiler_inference-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_lowering-0.1.0",
+          "sha256": "6fc700386926cec178593691d45bf20887992c71e2b37b029678a3dba94b3df8",
+          "url": "https://static.crates.io/crates/react_compiler_lowering/react_compiler_lowering-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_optimization-0.1.0",
+          "sha256": "b4c0df5475d0415d5b4b03c5d871e33290bc55d5de2c39b94a55857765d88f86",
+          "url": "https://static.crates.io/crates/react_compiler_optimization/react_compiler_optimization-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_reactive_scopes-0.1.0",
+          "sha256": "152a2bff4b1afab2264deaac8a3d2030e025ead2d1991c3675c625b83543fa6c",
+          "url": "https://static.crates.io/crates/react_compiler_reactive_scopes/react_compiler_reactive_scopes-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_ssa-0.1.0",
+          "sha256": "f26df0c17dfeef6b611fb608cb22e5f391beddad656b7a3bd6b7b3d16be25072",
+          "url": "https://static.crates.io/crates/react_compiler_ssa/react_compiler_ssa-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_typeinference-0.1.0",
+          "sha256": "533c10b9a9d1d912f673361a21c92b6dd18c58a1985a175a760047a45856865e",
+          "url": "https://static.crates.io/crates/react_compiler_typeinference/react_compiler_typeinference-0.1.0.crate"
+        },
+        {
+          "name": "react_compiler_validation-0.1.0",
+          "sha256": "d07e9fd1f0baa57011b0eb7c50b3d206313a8723bbc448f603d984cdd25afd75",
+          "url": "https://static.crates.io/crates/react_compiler_validation/react_compiler_validation-0.1.0.crate"
+        },
+        {
+          "name": "swc_sourcemap-10.0.2",
+          "sha256": "0c421e5e39e43a4b1b70c07922d7bffd5c22e8eff1340c0b15d0bfd0328822ee",
+          "url": "https://static.crates.io/crates/swc_sourcemap/swc_sourcemap-10.0.2.crate"
+        },
+        {
+          "name": "react-code",
+          "sha256": "b215959fdaf930ac03a2f6f8de61b457e23c75bfa8b4de4b9708a4f475f95ab4",
+          "url": "https://codeload.github.com/facebook/react/tar.gz/a2942732b7959cab5ad382e17eb120458e7ccc75"
+        },
+        {
+          "name": "parcel",
+          "sha256": "96c05034adfdea8d96aace85143255a6ae3a4db14c68f5203b40102c7ff68931",
+          "url": "https://codeload.github.com/parcel-bundler/source-map/tar.gz/a136bd6ba9f1d3cded501ae824341be0a54c5ce3"
+        },
+        {
+          "name": "swc-9",
+          "sha256": "de08ef00f816acdd1a58ee8a81c0e1a59eefef2093aefe5611f256fa6b64c4d7",
+          "url": "https://static.crates.io/crates/swc_sourcemap/swc_sourcemap-9.3.4.crate"
+        }
+      ],
+      "summary": "바이너리에 기록된 Rust 경로 259개 중 React 관련 11건의 버전 차이를 대조했습니다."
+    }
+  ],
+  "index_sha256": "6b34efa0996062e8d84956c0850ce715d43ce9e056eafaed506d11a2e1c8260a",
+  "license_review_complete": false,
+  "production_approved": false,
+  "profiles": {
+    "2b4838c8753399adae028257d14ceb00569b2871fc0644cb57d95e5f7ed3c7e0": {
+      "release/school_autograde-0.1.0-py3-none-any.whl": "f4bd07e24471381188fe0d69833d6934b9a99d5eadfd606f315c36ab8f80cfb0",
+      "scripts/deploy/web_vendor/provenance.json": "0324ca5c4e4fd362a1d60db7d6003fcaedbfc439709813822a5d1a3229a55013",
+      "scripts/deploy/web_vendor/semver/LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+      "scripts/deploy/web_vendor/semver/index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+      "scripts/deploy/web_vendor/semver/package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf"
+    },
+    "6fb7a3dbd85d0a0968dc43908b761aac7e65a5a8fe71d8c7945c82e461024b61": {
+      "release/school_autograde-0.1.0-py3-none-any.whl": "f4bd07e24471381188fe0d69833d6934b9a99d5eadfd606f315c36ab8f80cfb0",
+      "scripts/deploy/web_vendor/provenance.json": "0324ca5c4e4fd362a1d60db7d6003fcaedbfc439709813822a5d1a3229a55013",
+      "scripts/deploy/web_vendor/semver/LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+      "scripts/deploy/web_vendor/semver/index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+      "scripts/deploy/web_vendor/semver/package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf"
+    },
+    "google/macos-arm64": {
+      "file": "Autograde-Server-R10.49.57-google-macos-arm64.zip",
+      "notices_sha256": "cc880f04f1a3a974eeb8aa5ece2009ef25af4e7c50586ee0943dbd4a46b65a2a",
+      "server_sha256": "6fb7a3dbd85d0a0968dc43908b761aac7e65a5a8fe71d8c7945c82e461024b61"
+    },
+    "google/ubuntu-amd64": {
+      "file": "Autograde-Server-R10.49.57-google-ubuntu-amd64.zip",
+      "notices_sha256": "5ac50b2e36cfc6ca423410c808e1af41fb9e3cdc8f24755d14ccdb2a935eb4f0",
+      "server_sha256": "6fb7a3dbd85d0a0968dc43908b761aac7e65a5a8fe71d8c7945c82e461024b61"
+    },
+    "google/ubuntu-arm64": {
+      "file": "Autograde-Server-R10.49.57-google-ubuntu-arm64.zip",
+      "notices_sha256": "a74892ec30ed6ed98bb12a09a4c78a06f4f2d7af4c7f02f684dc8b2ec7d22ea5",
+      "server_sha256": "6fb7a3dbd85d0a0968dc43908b761aac7e65a5a8fe71d8c7945c82e461024b61"
+    },
+    "standard/macos-arm64": {
+      "file": "Autograde-Server-R10.49.57-standard-macos-arm64.zip",
+      "notices_sha256": "152a903e381b9ac414c8cf2736c6c0202822ca29b3b050f4569eac0d6145871b",
+      "server_sha256": "2b4838c8753399adae028257d14ceb00569b2871fc0644cb57d95e5f7ed3c7e0"
+    },
+    "standard/ubuntu-amd64": {
+      "file": "Autograde-Server-R10.49.57-standard-ubuntu-amd64.zip",
+      "notices_sha256": "b001ad35e1108a53a94d8d8dea7fa6bd5d13f64ca1c0783c17ff8f3b72f19a52",
+      "server_sha256": "2b4838c8753399adae028257d14ceb00569b2871fc0644cb57d95e5f7ed3c7e0"
+    },
+    "standard/ubuntu-arm64": {
+      "file": "Autograde-Server-R10.49.57-standard-ubuntu-arm64.zip",
+      "notices_sha256": "efc46d872a2549aa8674c58db808fb46754b9cd609aeebfbfa1dd2eafbe0ddea",
+      "server_sha256": "2b4838c8753399adae028257d14ceb00569b2871fc0644cb57d95e5f7ed3c7e0"
+    },
+    "update/google": {
+      "file": "Autograde-Portal-Update-R10.49.57.zip",
+      "server_sha256": "6fb7a3dbd85d0a0968dc43908b761aac7e65a5a8fe71d8c7945c82e461024b61"
+    },
+    "update/standard": {
+      "file": "Autograde-Portal-Update-R10.49.57.zip",
+      "server_sha256": "2b4838c8753399adae028257d14ceb00569b2871fc0644cb57d95e5f7ed3c7e0"
+    }
+  },
+  "redistribution_approved": false,
+  "release": "R10.49.57",
+  "swc": {
+    "lineage": {
+      "changed": [
+        "compiler/Cargo.toml",
+        "compiler/crates/react_compiler/Cargo.toml",
+        "compiler/crates/react_compiler_ast/Cargo.toml",
+        "compiler/crates/react_compiler_diagnostics/Cargo.toml",
+        "compiler/crates/react_compiler_hir/Cargo.toml",
+        "compiler/crates/react_compiler_inference/Cargo.toml",
+        "compiler/crates/react_compiler_lowering/Cargo.toml",
+        "compiler/crates/react_compiler_optimization/Cargo.toml",
+        "compiler/crates/react_compiler_reactive_scopes/Cargo.toml",
+        "compiler/crates/react_compiler_ssa/Cargo.toml",
+        "compiler/crates/react_compiler_typeinference/Cargo.toml",
+        "compiler/crates/react_compiler_utils/Cargo.toml",
+        "compiler/crates/react_compiler_validation/Cargo.toml",
+        "compiler/packages/babel-plugin-react-compiler-rust/native/Cargo.toml"
+      ],
+      "commit": "a2942732b7959cab5ad382e17eb120458e7ccc75",
+      "parent": "ff7445e636429ab26ce3d388535a79c845d88c94",
+      "projection_sha256": "23ce520e541820cb308839c31554d1a8a52ef8d6b6d3653e7d37d68a1449c850",
+      "tree": "f081debef38bd473e1f4ef365ed53138b9ac470d",
+      "url": "https://api.github.com/repos/facebook/react/commits/a2942732b7959cab5ad382e17eb120458e7ccc75"
+    },
+    "react": {
+      "react_compiler-0.1.0": {
+        "Cargo.toml": "645da0862507bf0683c084f8cae3cc8cd5d8843245eb16bcfd47cf6ba944477f",
+        "src/debug_print.rs": "4c165a79f98cef36405b747fa33f7134be753b8be7aab806c84174154219f180",
+        "src/entrypoint/compile_result.rs": "6248e40f0e5764d87573d8d13eb406427796b2f808abb842345a3d8758e016e1",
+        "src/entrypoint/gating.rs": "e5352373b0eb394fc345d226d76466f67a6e1c41ef907cc0b64b6aa8fbef35f1",
+        "src/entrypoint/imports.rs": "0b7d3a5fa77c97311d5984e85f9f0d919ce84b50a75eb2dd649a1778ef4d1b1f",
+        "src/entrypoint/mod.rs": "3526b115e1bf8f2025e9f4f86683b16a0fdf51ec170087133d5b35a07b8a6710",
+        "src/entrypoint/pipeline.rs": "3e77b9b24328ed100acccb1e9e55688f78eb8b1c92c65169433c400578c864f7",
+        "src/entrypoint/plugin_options.rs": "19bcdcb978dda54a91d59de139e92abd9858b7d50bf28623b98dadc959ec83c7",
+        "src/entrypoint/program.rs": "5b1cb17caf0797af2ff438dfca32adadb31b85f722ecf66d3b36274fe1a7cde7",
+        "src/entrypoint/suppression.rs": "4ebeecd8c521c1895d57c64bd91978882d48212005204eb06dc1d007e1cba832",
+        "src/entrypoint/validate_source_locations.rs": "09478f47df9fa1f48a13c614d9ed3c94af89d0e60757d39d13f2ed2d0f148e89",
+        "src/fixture_utils.rs": "a8db43838ac087389209c1e41ba7d27b68b7c7b9929ed5c65e740d767c37bc14",
+        "src/lib.rs": "527f25209e17b531d9b2a3c9e577ce7dfe05df51c06c2588d95ecc66c539a211",
+        "src/timing.rs": "5138f3297648ffb7119792ce9302b022521e8b50b6d0779af05a973aad64d60c"
+      },
+      "react_compiler_ast-0.1.0": {
+        "Cargo.toml": "e669850d80383cd25c66cad921875fe6319c082d80dafc7144a51c0290679ed6",
+        "src/common.rs": "ce8a006369531181277d64141b318481df791e7a1a862c731c21d1613927a396",
+        "src/declarations.rs": "3f1403103043d1abacb0102b4014803ff442a8c0eeba98a4fc16bda372ea07cb",
+        "src/expressions.rs": "514f7dc31db34a2642b9814f3b2327165bcf4d6f60886aa2e7edfb9229438f41",
+        "src/jsx.rs": "1711624f7465b8ec8d2e7b03e7e972944c7ff50bfe64442734a4fe5dc6ecc252",
+        "src/lib.rs": "c71b4903e40350721f7cda7de7563e7248ff07d64e232b85e56de8277b9503b9",
+        "src/literals.rs": "faccff504ce4d8a763d96870d348bfefe6d6977cdc73da9a661fc046d65b87ef",
+        "src/operators.rs": "80ec95f8b7370873bd56a22dca3f5c4aeb21ddeb4f3998d061bec68ef635a51e",
+        "src/patterns.rs": "8d50e58aeb95146b49e6e03f6d2111c9d5177b8ba7694da70bada2e0f61eb65f",
+        "src/scope.rs": "8cf3633b20c1b880313e9b08faa98f87d48644d271b6f38bffc7abe01f2b4e3e",
+        "src/statements.rs": "dad942ec04e612187bd9e06d88e6da3d619008b115b5a2f3b51a0fde34f6ec40",
+        "src/visitor.rs": "6424a993b9b17b6201a57d802193dc37b249f133ceb891382d6ae28c4d5a99a5",
+        "tests/deep_nesting.rs": "4dc974785462d0c49cbe38e2b094c36ffb48a929e2c2978b831ef623719ab765",
+        "tests/round_trip.rs": "381027a818ba81d2d1d13a637d9cd89cae5adb37af2fa05bf92cc15559b8c9ea",
+        "tests/scope_resolution.rs": "0d8a34fba5fb358f7a0c942e2884222db9ad5bfad2494ae072e94ce6f7fc5690"
+      },
+      "react_compiler_diagnostics-0.1.0": {
+        "Cargo.toml": "e17fad18648f1f24c26f744cdf26041ea53528ea2de7a325858bdba1790f8c2a",
+        "src/code_frame.rs": "bea78c4b3c2bc364e9411546b0f9d0250699e999ca5bdbc87453f898c929b0fb",
+        "src/js_string.rs": "49146ba4a5c41dd7a8cf4347cfd37ad48c4c6f325285a68b146001e5be4f2d60",
+        "src/lib.rs": "937da7c7449bbdfe8418fe8895b925cb8aec7fc265c3f34e653a7006b1b22fb2"
+      },
+      "react_compiler_hir-0.1.0": {
+        "Cargo.toml": "f67ca003450ac7beaffbb1d49f622326fbd6e1a41d5a1259ba59447609747ff3",
+        "src/default_module_type_provider.rs": "ba34a6e58510da2d0e321f012dae85351e7bd342ab731d3704b7914737a3c712",
+        "src/dominator.rs": "48ec4854fe7e818e577e2c76bed6468700a0b0f5822b848634561e620f3318a5",
+        "src/environment.rs": "e76286c3c9a851a2b576976c28dd23d3ee02d623192696e77516583cb80efcf5",
+        "src/environment_config.rs": "4a7550762d16a01f00b2f40f69d33ee09d04886aebc52a33b867402a3ad3402f",
+        "src/globals.rs": "d0076c871c44b56e60080adb97c92d9a2a496469d261a73c0f42341ffa841a58",
+        "src/lib.rs": "7e5922ba0a184e4614ba8acb3e998d4e588517118cac4d96171817872ea2f355",
+        "src/object_shape.rs": "156e5c346e0e217b3347bb783a06e76c6eba12a4683158379111b26b1a065da7",
+        "src/print.rs": "bcd8a6f6fe75ce4b0d5d57ae6677c88d3fc1346c69eb5cb1480776698b3c84b5",
+        "src/reactive.rs": "a72911bd71e86ea64a3af729d0c33b9b220ad1d09cfaeb61f451f1cff8c9a26d",
+        "src/type_config.rs": "ae1cd7effd3d4a0976a62b5e63d3d614c5775b5c410abf82507266754f055007",
+        "src/visitors.rs": "4f3caf374395621e10a3315827609ded1116871d3e2b1e0c8f019f9fa5c368d4"
+      },
+      "react_compiler_inference-0.1.0": {
+        "Cargo.toml": "2624dbf7a0eb2b604a3ffbc8398574c78e235a0d532198c676e7a6a819432ed7",
+        "src/align_method_call_scopes.rs": "dac65185c97002d466fa492f6022b968a895b8a1e14df39983275c869c9fe500",
+        "src/align_object_method_scopes.rs": "4e1405b8120c007299113bee093d660d2b495fc22c62479b349fcb5abcc518e6",
+        "src/align_reactive_scopes_to_block_scopes_hir.rs": "c9ef1703ff75e2c4d847027838a266da41aaf858676ddc38ef1524bb61819a0f",
+        "src/analyse_functions.rs": "3ceab90d7fa72437f3011ffaeeee0f721afcbfe53882b2dc6df2d600abbdaac9",
+        "src/build_reactive_scope_terminals_hir.rs": "448340937c03fd61af2868054686d4be7c2fe871ec4d4e137222bf5cb5a7d445",
+        "src/flatten_reactive_loops_hir.rs": "c0ede4b56d13f93ef9339dbf2240babf784e4d34d32ffec4b706c469f74ee884",
+        "src/flatten_scopes_with_hooks_or_use_hir.rs": "8465fe2acf72272a1d0882d83130c0c942a7e1b8793bc7129dd477eab4924c11",
+        "src/infer_mutation_aliasing_effects.rs": "866c5d8a75f0482a6e85c2098c349f96909c759c686352809f78220b581004ce",
+        "src/infer_mutation_aliasing_ranges.rs": "486937d12c218f233d2bfa44fa4c6f99718daaf3d3de60daba1cffe89c882dc9",
+        "src/infer_reactive_places.rs": "3847c1974ee85600f85853b9521b64ab50da9b58300e29a755fc708eebeaab1c",
+        "src/infer_reactive_scope_variables.rs": "0099743ca47388d6199e0fb491e8a099eb18abb7c6770b02daa7ff9a29152eb8",
+        "src/lib.rs": "b28aac1aa0f7ffe463d11d10bd641231c67e599dad8a13d411742d8f16caff65",
+        "src/memoize_fbt_and_macro_operands_in_same_scope.rs": "360ac27babfe974e71f644c47ee8ace5475991184a8dcc8ceff4cafee9e34187",
+        "src/merge_overlapping_reactive_scopes_hir.rs": "126f4e23faff8f5150dbed85a72d92f3922cc7de4fe7b246c123c4078b5e0aba",
+        "src/propagate_scope_dependencies_hir.rs": "75ae3a07643bf64f40a18163fefc288fc4343f4748b1b9169e109b061d02cb9e"
+      },
+      "react_compiler_lowering-0.1.0": {
+        "Cargo.toml": "2cef18cad0e17341d01f77c5c9668dd238a0c2d1743120be46a8cd21dd2c5bc5",
+        "src/build_hir.rs": "992bf2315e85b18672ff0ceb36a5a1b067b671d0e9a147debbcf889315c1b89f",
+        "src/find_context_identifiers.rs": "82f8c80a4e4591aafcbc946407965f94371ca10ee40d68676c6b96a9ba56da00",
+        "src/hir_builder.rs": "a87110e967bab39520141b7ca2d79bc2b3de05ab61ef32937a3d1a6d66e55115",
+        "src/identifier_loc_index.rs": "2e7b37b6d3ecf24deb1911d2e2c437ae317039edbe801758ff6571de4b0e2a82",
+        "src/lib.rs": "01538e734e10668bc6398e1a992ea7a665b4240d54f329f3805d1bee14571ed5",
+        "tests/unknown_statement_lowering.rs": "3f730b1507ca38b6b3dad0be4ace41b4933c6a530c7a8ed1c069f36efca4ce6f"
+      },
+      "react_compiler_optimization-0.1.0": {
+        "Cargo.toml": "c3edd70ce19d0292602fffa1b97ec8d9d33d62b068e992434a8df5ab2f19713e",
+        "src/constant_propagation.rs": "de1f4e957da3ab4916505385e4a6019c173bc570b7f79b2cd6ec1150e4a7222f",
+        "src/dead_code_elimination.rs": "1e43374d28a0f63b3f1bf33cc5b53adc7cde775d31845667fd4871b9854b13e3",
+        "src/drop_manual_memoization.rs": "84f6b811f49eefbd7e6e1e853220b230ee7e373cfb5ba9aac36c6dd2cab6a910",
+        "src/inline_iifes.rs": "bd69b9afd9566ae4de26676d90b4f428689bf38258bf20ca70fe9a8d8878c4d7",
+        "src/lib.rs": "868ba63c55e5cca2fc5d87b0a40dc3e747eb694a41962caebfa4157b8c23fd3e",
+        "src/merge_consecutive_blocks.rs": "4024525f1a4309f24e5ddafa13a41e72316fa3cffb32fa96a0b9db070fdf18b9",
+        "src/name_anonymous_functions.rs": "589994828cd9873c61217f07f9cc44228ee5d7adc2440725135f82eb86ff90fd",
+        "src/optimize_for_ssr.rs": "1e12280e9d1a62e88467be9672d16532ae5410e72d93b0c8a657b61cf3c911c8",
+        "src/optimize_props_method_calls.rs": "ed61da0c97c0e51c0423a80639bfa890dcc700a839838b2659b04e14eca5805e",
+        "src/outline_functions.rs": "cc86ca3e495983d8cd27b9b054d09dfdf31243579c2aea45a818110a92d060cc",
+        "src/outline_jsx.rs": "eb175a33bd6b861da6501546275be64f8ebef114c695d0b5fa5fd141f9bc9057",
+        "src/prune_maybe_throws.rs": "3b89e4a800ebd206451e72cb4d786128a9fcac89c2d06e4eaaa6bf1c85599d68",
+        "src/prune_unused_labels_hir.rs": "7ab8997e98abdfd7e9869f4491489018e4b12ea88dc133fddb002b5da3c32214"
+      },
+      "react_compiler_reactive_scopes-0.1.0": {
+        "Cargo.toml": "353c460541f7bca4a608adbff7d3d7aea57d2c980481635308e94af01773c9f5",
+        "src/assert_scope_instructions_within_scopes.rs": "2fb5dd8a2aecd26291f022b6bbdbee5f2c2cfc9a37deb01ae3526eb5bda8df9d",
+        "src/assert_well_formed_break_targets.rs": "87f426cd826e70fcbd5b353502c0f9d43c21352fa20cd49856d248b233641658",
+        "src/build_reactive_function.rs": "8e2021fb13f4665bb8c1133e00c01932dc06e92a6df0855611b246a6df77b60f",
+        "src/codegen_reactive_function.rs": "71abbb0c526da81f9c1eb165c8bf6c44b3621b77880574bc0a0e7f934d195a5e",
+        "src/extract_scope_declarations_from_destructuring.rs": "1c7c704952ead0b295451a9093d79ed8d6a2ae3cfa551264cfc4a6c76d00a1dd",
+        "src/lib.rs": "18fea218f0cdaf4803c25592bc1f4b87abcd1d40de08898fc676bcc8bd8486d8",
+        "src/merge_reactive_scopes_that_invalidate_together.rs": "582064ea637d70e9f4278e62f0e95d349b2e6996d3d584dadc68e7348e41fe17",
+        "src/print_reactive_function.rs": "ab1b4dcb73980588e7498348863d6d1f4048e1568f53fbab9a1e2b2b71477f2c",
+        "src/promote_used_temporaries.rs": "a259eb02e8a35d5f2e7f0dd5762b1b7c69f0f220abb0eceabbd79caac5e290a1",
+        "src/propagate_early_returns.rs": "1ee88d0996661ab5c6bf77b9b2293ba0a74592cb4a07726d56729b6472757e60",
+        "src/prune_always_invalidating_scopes.rs": "828a9cd94e416fe7b9a704e6eff933767d7483a5cbf75267eb61d5d153cd401b",
+        "src/prune_hoisted_contexts.rs": "873fe82825f08f5067a680170d8f587ca152d07986aee01e70e381157ce47c28",
+        "src/prune_non_escaping_scopes.rs": "106d3bf7749d22765fcb72f005fbdd04c2539382aa31d37b4bc37a24e13a1b8a",
+        "src/prune_non_reactive_dependencies.rs": "1b294a3552cd78016846bb92c0d8685c48f4438c24adce36c0be5613823d2d54",
+        "src/prune_unused_labels.rs": "69038f930f9fcd36091a0382021c4ad3e48c3d08ae81a82db55fa00c5c4a0187",
+        "src/prune_unused_lvalues.rs": "477a7da8cec4ebdebc8e676c8d275b9df623fcd99b57552ee8dc560bf28c3c10",
+        "src/prune_unused_scopes.rs": "62c66717cdd1cd37ae98f98a65b6ac4861a4db13e0407b096e6934d4f9dabf74",
+        "src/rename_variables.rs": "7475df8e88b042a1b520e8ff951379fb5ac29d281c195d03be7d4b0e2be8a1e8",
+        "src/stabilize_block_ids.rs": "ee50038412f32ad94383953f205957a7081c04fd0debfb3fab4e2030a57e4f3b",
+        "src/visitors.rs": "98dd7fcf4b2cc77f36cb47af7b7c5eca922be853b1605b7c3e202c1b09cb6e71"
+      },
+      "react_compiler_ssa-0.1.0": {
+        "Cargo.toml": "fe40e0dbe6596bce817219aead58258fb9cd43f5d8220c4c1182515ad3de4153",
+        "src/eliminate_redundant_phi.rs": "5b84adc87ce6a96a116dec24d01e7dc9cdf6f56c5ecafddf090de7734730d575",
+        "src/enter_ssa.rs": "593501af51a8a50bf296c76ffd72c8e8d007dcf3d0e4e462aaab75c980419b01",
+        "src/lib.rs": "faa4e53ff45a1682ffad1fc3e8d866cf257804d41b81c86fcee116c022a84614",
+        "src/rewrite_instruction_kinds_based_on_reassignment.rs": "9fb93acfd4b57de1c68e3c082ca08a54a1bf4b4bca98b6ed181cdc5b4e47eda6"
+      },
+      "react_compiler_typeinference-0.1.0": {
+        "Cargo.toml": "b43b38f51c8209d10a5cf7425e5cd59560cfe21b8056414458b8410de3343219",
+        "src/infer_types.rs": "44a415bfe1ee105235f69186d1a0b38858b1ca769a9a55c59cbc65a14b116b1c",
+        "src/lib.rs": "ccaab0c7881b54d34d842c1aec958e94e2b9f83bc605ad61a07c2d233357774d"
+      },
+      "react_compiler_validation-0.1.0": {
+        "Cargo.toml": "9d6dbd86a493c8f1f2589bae3e0f5580db48642ff6c439f913b8c44005ad6856",
+        "src/lib.rs": "1bdd1d1427e6e0bc4b904c583683d840cb1a9e6158b62adef98399982d4460a7",
+        "src/validate_context_variable_lvalues.rs": "b4086414b4f3151aa2656712bc4eb44259de84042acc1691586f95be930b79b4",
+        "src/validate_exhaustive_dependencies.rs": "d055f2fc70cee32c9f813362f0b1c030c6d7c7e253f78f5947f8e4e15dd68c75",
+        "src/validate_hooks_usage.rs": "c195cd70bd962e6552128dd1868fa78970f4b5e394db8c83887ff885044f44d8",
+        "src/validate_locals_not_reassigned_after_render.rs": "954dec570533731af8fbd9a263d4753d76711231c794b20a491a29c6ef3c5a8d",
+        "src/validate_no_capitalized_calls.rs": "51004c5839ec24c6ced60023f319100541d76bc3c0cd23efcc270b9b672cb5bd",
+        "src/validate_no_derived_computations_in_effects.rs": "28347cbda905052c4b2d0250ed94ed2d8a7b2b17566fb3400ff30e526cd134b8",
+        "src/validate_no_freezing_known_mutable_functions.rs": "a760e8b67936397979247a859f4dc898f453513d9efe9916bc08700155ee6332",
+        "src/validate_no_jsx_in_try_statement.rs": "9a94787a352abad5efd0f0666aa51e4494472404d21c7b4b607425b31f294b65",
+        "src/validate_no_ref_access_in_render.rs": "bd6d6dbda7ee029c5a2ff6375b29e0b438ace3017f31134edf5f459d3d17dfbf",
+        "src/validate_no_set_state_in_effects.rs": "8006b4d32ee755c7c9e8b3e9eb84ff6a83fa513ab341d52b5e3c2e8a04d4b2fd",
+        "src/validate_no_set_state_in_render.rs": "b88235cef243aee33e7f66a48117afe285552875e9775e40dbcc884f671f92c1",
+        "src/validate_preserved_manual_memoization.rs": "f90c93f0dd562b79db0723c7b028ac0659ea45636324110c883f2d10578d288e",
+        "src/validate_static_components.rs": "67b0168100e9b8f2057c72383000da4aea83f967a4f800418bd4d35910ed8455",
+        "src/validate_use_memo.rs": "378346a1b255eef0aa4b4e42524009398ca9fe07faaaa8e302185af2918c727f"
+      }
+    },
+    "react_notice_sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+    "root_version": "0.1.0",
+    "source_inputs": [
+      {
+        "name": "parcel_sourcemap-2.1.1",
+        "sha256": "485b74d7218068b2b7c0e3ff12fbc61ae11d57cb5d8224f525bd304c6be05bbb",
+        "url": "https://static.crates.io/crates/parcel_sourcemap/parcel_sourcemap-2.1.1.crate"
+      },
+      {
+        "name": "react_compiler-0.1.0",
+        "sha256": "6ca80ae76ce91cbd2c347038c980fa1733471a624b63288511fa21767863bca7",
+        "url": "https://static.crates.io/crates/react_compiler/react_compiler-0.1.0.crate"
+      },
+      {
+        "name": "react_compiler_ast-0.1.0",
+        "sha256": "762b331e942c1f46a58fd25bc2c508614b572c7eb2473b920560dc92229f9433",
+        "url": "https://static.crates.io/crates/react_compiler_ast/react_compiler_ast-0.1.0.crate"
+      },
+      {
+        "name": "react_compiler_diagnostics-0.1.0",
+        "sha256": "6aae39deeee41c1e3e5898ec06f5466199492970045f10d1ab63d1242b0b08e4",
+        "url": "https://static.crates.io/crates/react_compiler_diagnostics/react_compiler_diagnostics-0.1.0.crate"
+      },
+      {
+        "name": "react_compiler_hir-0.1.0",
+        "sha256": "d2969c88af5ebf820294b8744306582deed137073332dabff604805892c4c2ff",
+        "url": "https://static.crates.io/crates/react_compiler_hir/react_compiler_hir-0.1.0.crate"
+      },
+      {
+        "name": "react_compiler_inference-0.1.0",
+        "sha256": "aacf1d04f0a760b4d99ac3f1403c066c3a3b5e37b77572758a63a9fbb301d7ef",
+        "url": "https://static.crates.io/crates/react_compiler_inference/react_compiler_inference-0.1.0.crate"
+      },
+      {
+        "name": "react_compiler_lowering-0.1.0",
+        "sha256": "6fc700386926cec178593691d45bf20887992c71e2b37b029678a3dba94b3df8",
+        "url": "https://static.crates.io/crates/react_compiler_lowering/react_compiler_lowering-0.1.0.crate"
+      },
+      {
+        "name": "react_compiler_optimization-0.1.0",
+        "sha256": "b4c0df5475d0415d5b4b03c5d871e33290bc55d5de2c39b94a55857765d88f86",
+        "url": "https://static.crates.io/crates/react_compiler_optimization/react_compiler_optimization-0.1.0.crate"
+      },
+      {
+        "name": "react_compiler_reactive_scopes-0.1.0",
+        "sha256": "152a2bff4b1afab2264deaac8a3d2030e025ead2d1991c3675c625b83543fa6c",
+        "url": "https://static.crates.io/crates/react_compiler_reactive_scopes/react_compiler_reactive_scopes-0.1.0.crate"
+      },
+      {
+        "name": "react_compiler_ssa-0.1.0",
+        "sha256": "f26df0c17dfeef6b611fb608cb22e5f391beddad656b7a3bd6b7b3d16be25072",
+        "url": "https://static.crates.io/crates/react_compiler_ssa/react_compiler_ssa-0.1.0.crate"
+      },
+      {
+        "name": "react_compiler_typeinference-0.1.0",
+        "sha256": "533c10b9a9d1d912f673361a21c92b6dd18c58a1985a175a760047a45856865e",
+        "url": "https://static.crates.io/crates/react_compiler_typeinference/react_compiler_typeinference-0.1.0.crate"
+      },
+      {
+        "name": "react_compiler_validation-0.1.0",
+        "sha256": "d07e9fd1f0baa57011b0eb7c50b3d206313a8723bbc448f603d984cdd25afd75",
+        "url": "https://static.crates.io/crates/react_compiler_validation/react_compiler_validation-0.1.0.crate"
+      },
+      {
+        "name": "swc_sourcemap-10.0.2",
+        "sha256": "0c421e5e39e43a4b1b70c07922d7bffd5c22e8eff1340c0b15d0bfd0328822ee",
+        "url": "https://static.crates.io/crates/swc_sourcemap/swc_sourcemap-10.0.2.crate"
+      },
+      {
+        "name": "react-code",
+        "sha256": "b215959fdaf930ac03a2f6f8de61b457e23c75bfa8b4de4b9708a4f475f95ab4",
+        "url": "https://codeload.github.com/facebook/react/tar.gz/a2942732b7959cab5ad382e17eb120458e7ccc75"
+      },
+      {
+        "name": "parcel",
+        "sha256": "96c05034adfdea8d96aace85143255a6ae3a4db14c68f5203b40102c7ff68931",
+        "url": "https://codeload.github.com/parcel-bundler/source-map/tar.gz/a136bd6ba9f1d3cded501ae824341be0a54c5ce3"
+      },
+      {
+        "name": "swc-9",
+        "sha256": "de08ef00f816acdd1a58ee8a81c0e1a59eefef2093aefe5611f256fa6b64c4d7",
+        "url": "https://static.crates.io/crates/swc_sourcemap/swc_sourcemap-9.3.4.crate"
+      }
+    ],
+    "source_maps": {
+      "parcel_sourcemap-2.1.1": {
+        "manifest_license": "MIT",
+        "source": {
+          "Cargo.toml": "aaa388dbe4866c71599c36caef491fd71a3b7606e4294681f1e28fb46587ab31",
+          "src/lib.rs": "1d7e8b45a952ab217cec5b9d73be79ea1653727d918a9d74c1560ac2c0a8547a",
+          "src/mapping.rs": "2a7414a28f156372f598d054f6dcbf24e67dfa793a2a13b0f30067ee6dc28506",
+          "src/mapping_line.rs": "e60740559542a77949215f18ad0a38f81cb4562924dfe579b849c4850a8689dc",
+          "src/sourcemap_error.rs": "01aa6b6aa0b334019be577367f1841cbdd1478c338c335e58b43d51748a13fbb",
+          "src/utils.rs": "9dc369efa1dec1646672020e7767b1ec415efc15065c7a8fe45998a917f30094",
+          "src/vlq_utils.rs": "b840122fd15b2410447a3f449d0a143a6b5a58ae47c1965dba301425b7590895"
+        },
+        "standalone_license_found": false
+      },
+      "swc_sourcemap-10.0.2": {
+        "comparison": [
+          {
+            "older": "a1963745024204565f81e46aa3ce2510e0b87583718c772a9cfd9a9799318cea",
+            "path": "src/builder.rs",
+            "published": "0beb3e725c7dbef2a903322569d04be53e23c31232c388deecd380affc0caf60"
+          },
+          {
+            "older": "606c0aeb942bf79e14f1b07ce095074f2ec62cb42f70c747964cc8d02891e013",
+            "path": "src/decoder.rs",
+            "published": "2acaf65b91261af8b5c42a492c7a6648cc6fe252db0f5680bed919254472242b"
+          },
+          {
+            "older": "668a509ccb5670f237186530ead5d21aaca0c13196ace5b44b92a80ccac26b11",
+            "path": "src/detector.rs",
+            "published": "d35cdf6eae4d3fd58eac9fb7c73637c6d7c1f816091515f90a2a846ce8b4d4a0"
+          },
+          {
+            "older": "407c6a888fb88a809cb935b115223f55630cc31cc27271acc30e9be364b7f13c",
+            "path": "src/encoder.rs",
+            "published": "a1f5c0ccfa9c4ccd9eff0e2237e4cc8a678cdd412508d8850215517c0c0ef53a"
+          },
+          {
+            "older": "e5dd13b8d5eb08d8fd5a083fbd7ead1bfa93a78a3d5226582ee8ce809482efd4",
+            "path": "src/errors.rs",
+            "published": "d6958c82b55c738b8d22c5f506b7de6a5c764aeca976001ac59d9b184448a9be"
+          },
+          {
+            "older": "b4a2c750cbb49977fe8b2668dfe433aed595f24a11e1f18d66a8824e6876c551",
+            "path": "src/hermes.rs",
+            "published": "20ec26e09928256ae98a15e576f3bb4e51fc403108521a4acd35ffd1986a84f1"
+          },
+          {
+            "older": "71f9ea418d0728caa70454f8462c2614200d6ab2b560acb0e0a0f9a81fdf0a04",
+            "path": "src/js_identifiers.rs",
+            "published": "0ef3f8a45d7d14164755795e1dc1968b50f8b8ae9033c65e5b6c2341efa5e6c7"
+          },
+          {
+            "older": "25c4f2dc9e2fc45311cd5c3980b83e5a1fac1b97d17e18113c91e246d1dd7b37",
+            "path": "src/jsontypes.rs",
+            "published": "5795a124b765bfc50aa27b037bc52bc098f7b6cd4e5e677304b3093156851830"
+          },
+          {
+            "older": "6c5426794c6a032048fef409273c8a739535a64666df2551a954991d0b8e8192",
+            "path": "src/lazy/mod.rs",
+            "published": "fb54b35339488d5c595aecc422d4872fe310f4622ff68a8f74cb5a39a71e22c3"
+          },
+          {
+            "older": "4561a69e37db91cf3acc4fff9c4f1c87a22c7e2fe3b0ea3a7dbec9403eb32f2f",
+            "path": "src/lib.rs",
+            "published": "577541f2a0b07e9e200ef1ec08d8cbf661dda6e37998dae0af445ee64a224e9a"
+          },
+          {
+            "older": "6daa78bf29195a013c77ffb4a1a6592655ad4ae983242cc4609bad61a6d36d02",
+            "path": "src/ram_bundle.rs",
+            "published": "1d4ae02fd0f1cca94f72d5bfc9799721095be18138d36c85221d95318636a94e"
+          },
+          {
+            "older": "700f8665601638dacdbac6f1e176fac708694e66a16df345ef8b202f1119ff8f",
+            "path": "src/sourceview.rs",
+            "published": "a9b9b82cea526eef2eb57928f5487c694c189cd5b90881863b23f60bceb35ecd"
+          },
+          {
+            "older": "48d1b52d991a96e70164960cf39535f02e2cb48520c144c3cadcfaf907879dc7",
+            "path": "src/types.rs",
+            "published": "5e6e6b50d7afcf0c9f5693b1f4573c4194afae726b79de19cac47008337ceebc"
+          },
+          {
+            "older": "446a5fe442751d574fa304cf1c9c8d5e9a7dd684ea3ce3a34d7fb7870d1199f4",
+            "path": "src/utils.rs",
+            "published": "66e72f5a9b2a7d40b3f6810d8f17410b7fb2165fc24cccd1882e67b39fd016c4"
+          },
+          {
+            "older": "065f4d132bd0adeb26e6a3439622962c78df0e92cb62dc2596494eeca8a4082c",
+            "path": "src/vlq.rs",
+            "published": "240ae302ab83b5ed9506f3f70a72db21bc7d9ba182c8100386a7e11101b504a2"
+          }
+        ],
+        "current_license_file_found": false,
+        "manifest_license": "BSD-3-Clause",
+        "notice_transfer_allowed_by_tool": false,
+        "previous_notice_sha256": "7516e1cf340213f60d96bca77bb012882dbf80e7cca5922c914174f605d9ef71",
+        "previous_version": "9.3.4"
+      }
+    },
+    "workspace_sha256": "d5264bb001b6bac4fa0950b0c8e1faad1ca9638734d8fe32f6be40e25b45fe09"
+  }
+}

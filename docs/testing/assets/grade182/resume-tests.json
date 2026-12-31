@@ -1,0 +1,12 @@
+{
+  "deselected": 247,
+  "filter": "next_retry or interrupted_install or retry_rejects_replaced or failed_install_preserves_intended or installed_release_is_idempotent or pending_install_keeps_target or unmanaged_existing_directory",
+  "passed": 33,
+  "production_approved": false,
+  "remote_services": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_deployment_runner.py": "648ac4b255b201fcef1ef5a7188a728940a959afe0b36d48c0e0b8fbb9165ab0"
+  }
+}

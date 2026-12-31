@@ -1,0 +1,52 @@
+{
+  "cli_sha256": "454fe2cf03b2272b5361ee419a9724053a5d8bb0dcacf88b5e4e0cc98174c2e9",
+  "cpu": "amd64",
+  "emulated": true,
+  "image": "sha256:9116b511fe5eb74b0ac2a06c8c7086a48dc4833218a013345e3b0a2557e761b0",
+  "installed_code_executed": false,
+  "network": false,
+  "passed": true,
+  "per_edition": {
+    "json": true,
+    "refused": [
+      "wrong_edition",
+      "wrong_root",
+      "upgrade",
+      "changed_js"
+    ],
+    "text": true
+  },
+  "production_approved": false,
+  "readonly_container": true,
+  "results": {
+    "google": {
+      "edition": "google",
+      "ok": true,
+      "production_approved": false,
+      "python_files": 308,
+      "release": "7b9bba1fb0d4",
+      "runtime_verified": false,
+      "source_files": 480,
+      "status": "files-match",
+      "web_files": 103,
+      "web_payload_sha256": "49878dfa9f7f4224358f02bfce38ec8950b77c427f8ccb9fcc6e1ed16a16b284"
+    },
+    "standard": {
+      "edition": "standard",
+      "ok": true,
+      "production_approved": false,
+      "python_files": 308,
+      "release": "7b9bba1fb0d4",
+      "runtime_verified": false,
+      "source_files": 480,
+      "status": "files-match",
+      "web_files": 103,
+      "web_payload_sha256": "c4f7c03db7b9a3becd055446be4315ab9e4a88c192e758a71ca986f722b91b83"
+    }
+  },
+  "service_started": false,
+  "synthetic": true,
+  "temporary_removed": true,
+  "trial_sha256": "164786d724330fbe5607db9545a7f0255c8c6a23643c0c3374176caeee46bcf4",
+  "ubuntu": "24.04"
+}

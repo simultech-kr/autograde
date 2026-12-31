@@ -1,0 +1,14 @@
+{
+  "busy_scratch": true,
+  "modules": [
+    "first_admin_deploy",
+    "python_institution_kit",
+    "guided_units_retry",
+    "stable_run",
+    "qa_run"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": false,
+  "tests": 541
+}

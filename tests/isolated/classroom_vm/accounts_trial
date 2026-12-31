@@ -1,0 +1,41 @@
+#!/bin/bash
+# This entry point runs only as the unprivileged user inside the disposable VM.
+set -euo pipefail
+umask 077
+export LANG=C.UTF-8 TERM=dumb PYTHONUNBUFFERED=1
+cd "$HOME"
+[[ "$(id -u)" == 1000 && -b /dev/vdb && -b /dev/vdc && "$(uname -m)" == aarch64 ]]
+[[ "$(ls /sys/class/net)" == lo && -z "$(docker image ls -q)" ]]
+date -u
+node --version
+python3.12 --version
+docker --version
+uname -smr
+# The field bundle supplies only the offline test interpreter and grader.
+unzip -q arm64.zip -d field
+python3.12 -ISB field/prepare.pyz --edition google --bundle "$HOME/deps.zip" \
+    --cache "$HOME/qa-cache" --install-grader > /dev/null
+python3.12 -IB -m venv checks
+checks/bin/python -IB -m pip install -q --no-index --no-deps --disable-pip-version-check qa-cache/wheels/*.whl
+# QA imports the shipped model. The installed service always uses its own kit.
+base=Autograde-Server-R10.49.55
+unzip -p "media/$base/$base-standard-ubuntu-arm64.zip" Autograde-Compact-standard-ubuntu-arm64.zip > qa.zip
+unzip -p qa.zip server.tar.gz | tar -xzf - --strip-components=2 Autograde-Institution-Python/source/src
+exercise=tests/isolated/check_account_release.py
+checks/bin/python -IB "$exercise" --help >/dev/null
+offset=1
+for edition in standard google; do
+    echo "START $edition"
+    date -u
+    checks/bin/python -IB "$exercise" @MODE@ --media "$HOME/media" --edition "$edition" --output "$HOME/$edition.json"
+    test -z "$(docker ps -aq)"
+    test -z "$(find /tmp \( -name 'ag-setup-*' -o -name 'ag-first-*' -o -name 'ag-account-*' \) -print -quit)"
+    test "$(stat -c %s "$edition.json")" -lt 64000
+    sha256sum "$edition.json"
+    dd if="$edition.json" of=/dev/vdb seek="$offset" bs=1M conv=notrunc
+    offset=2
+    sync
+    echo "CLEAN $edition"
+    date -u
+done
+echo FINISHED

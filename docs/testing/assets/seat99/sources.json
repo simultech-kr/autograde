@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "sha256": {
+    "extension.ts": "5e274efcb35cc839b505f78f4db93e90bb57f6c6af3a458beff2b1e690429eaa",
+    "learningCheckpoint.ts": "e120e63081df1145d627d4e8635fad1e1c96b9e47fee697212fcbdd2356e83ea",
+    "learningCheckpointView.ts": "7ff00ad6c9597b9a91e764444d2e4ae7a89a0c2a2b2049ef011f00f7da82c437",
+    "test/learningCheckpoint.test.ts": "13d6fc576e70a75bcd402dbc64473ae9ce3a9c14833f0ca69bcdfa3e42f6e061",
+    "test/learningCheckpointView.test.ts": "06f8386202253ac929f5f0e5580bbde46a211ef11b492f2e12383d30c99e0ec6"
+  },
+  "temporary_file_bytes": 140394491,
+  "vscode": {
+    "files": 68,
+    "passed": 900
+  }
+}

@@ -22,3 +22,9 @@ def course_location_labels(courses):
     labels = {course['course_key']: course_location_label(course) for course in courses}
     counts = Counter(labels.values())
     return {key: label if counts[label] == 1 else f'{label} · {key}' for key, label in labels.items()}
+
+
+def google_join_hint(linked):
+    if linked:
+        return 'CSV와 마지막으로 동기화한 Classroom 명단에 모두 있는 이메일로 Google 계정에 로그인한 학생만 새로 연결됩니다.'
+    return '학생이 CSV에 등록한 Google 계정으로 로그인하면 수업에 연결됩니다.'

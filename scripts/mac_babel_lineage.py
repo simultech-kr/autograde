@@ -22,7 +22,7 @@ BUNDLE_JS = "1a20ee41e0ac0a702c4fa96a1b85530a14f8bc35a58c38df5cd0e3e738cc3c8e"
 MANIFEST = b'{"name":"babel-packages","main":"./packages-bundle.js"}\n'
 # The same reviewed inputs are present in these full Mac builds. The
 # catalog, parent catalog and parent SBOM hashes are distinct for each one.
-RELEASES = ("10.46.1", "10.47.0", "10.48.0", "10.48.1")
+RELEASES = ("10.46.1", "10.47.0", "10.48.0", "10.48.1", "10.49.0", "10.49.2")
 
 
 def _check(ok):

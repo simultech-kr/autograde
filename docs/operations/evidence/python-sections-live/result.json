@@ -1,0 +1,33 @@
+{
+  "student": {
+    "scores": [
+      60,
+      100
+    ],
+    "previous_best": 60,
+    "submissions": 2,
+    "feedback": true,
+    "practice_passed": [
+      2,
+      3
+    ]
+  },
+  "teacher_validation": [
+    100,
+    0
+  ],
+  "next_results": true,
+  "original_unchanged": true,
+  "result_diff": true,
+  "isolated_roles": true,
+  "reopened_learner": true,
+  "restored_logins": [
+    "teacher",
+    "learner"
+  ],
+  "practice_withdraw_and_restore": true,
+  "chrome": "159.0.8154.113",
+  "desktop": "1280x720",
+  "mobile": "375x810 dark",
+  "cleaned": true
+}

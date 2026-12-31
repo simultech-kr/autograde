@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src @STYLE@; script-src @SCRIPT@; form-action 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'">
+<title>시연 파일 확인 · Autograde Python 10.49.2</title>
+<style>
+:root{--bg:#f5f7fa;--surface:#fff;--ink:#152b3a;--soft:#516679;--edge:#d5dfe8;--main:#1554bc;--tint:#eaf2ff;--good:#086049;--okbg:#e5f6ef;--warn:#824705;--warnbg:#fff1d4;--bad:#a32427;--badbg:#ffebeb}
+@media(prefers-color-scheme:dark){:root{--bg:#10171f;--surface:#192431;--ink:#f1f5f9;--soft:#b4c4d5;--edge:#394b61;--main:#98c1ff;--tint:#203958;--good:#80edc4;--okbg:#193f36;--warn:#ffd695;--warnbg:#47351c;--bad:#ffb7b2;--badbg:#4e252b}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.62 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--surface);border-bottom:1px solid var(--edge)}
+.wrap{width:min(1050px,93%);margin:auto}
+nav,.row,.tabs,.links{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+nav,.row{justify-content:space-between}
+nav{padding:13px 0}
+nav b{font-size:18px;letter-spacing:-.6px}
+nav b span{color:var(--main)}
+label,summary,button,a{cursor:pointer}
+a{color:var(--main);text-underline-offset:4px}
+button,.button,.links a{font:inherit;font-weight:620;padding:10px 16px;border:1px solid var(--edge);border-radius:8px;background:var(--surface);color:var(--ink);text-decoration:none;line-height:1.55;display:inline-flex;align-items:center;justify-content:center}
+button[hidden]{display:none}
+#save{margin-bottom:10px;color:var(--main)}
+button:hover,.links a:hover{border-color:var(--main)}
+button[aria-pressed=true]{background:var(--tint);border-color:var(--main);color:var(--main)}
+:focus-visible,.button:focus-within{outline:3px solid var(--main);outline-offset:4px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.27;letter-spacing:-1.3px;margin:31px 0 8px}
+h2{font-size:22px;line-height:1.38;letter-spacing:-.6px}
+h3{font-size:17px;line-height:1.45}
+p,small{color:var(--soft)}
+small{font-size:13px}
+section,.panel{margin:21px 0;border-radius:14px;background:var(--surface);border:1px solid var(--edge);padding:clamp(16px,3vw,26px)}
+.panel{display:grid;gap:25px;grid-template-columns:1.12fr 1fr;align-items:center}
+#drop{border:1.5px dashed var(--main);background:var(--tint);text-align:center;border-radius:10px;padding:24px 14px;display:grid;gap:10px;justify-items:center}
+#drop.hover{outline:3px solid var(--main)}
+.button{color:white;background:#1854b8;border:none;position:relative;padding:11px 22px}
+.button:hover{background:#103e8d}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#status{padding:12px 15px;background:var(--bg);border-radius:9px;margin:11px 0;display:grid;gap:2px}
+#status[data-state=ok]{background:var(--okbg);color:var(--good)}
+#status[data-state=bad]{background:var(--badbg);color:var(--bad)}
+#status span{font-size:14px}
+.tag{padding:4px 10px;border-radius:6px;font-size:13px;font-weight:680;color:var(--warn);background:var(--warnbg)}
+.tag.blue{color:var(--main);background:var(--tint)}
+summary{font-weight:620;color:var(--main);padding:10px 0}
+.hash,code{display:block;font:13px/1.55 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;white-space:normal}
+.hash{margin-top:8px;padding:11px;background:var(--bg);border-radius:6px}
+.hash b{display:block;margin-bottom:5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 12px;background:var(--bg);padding:16px;border-radius:9px;gap:10px}
+.steps div{display:grid;gap:3px;padding:0 12px}
+.steps div+div{border-left:1px solid var(--edge);padding-left:clamp(12px,3vw,34px)}
+.steps strong{font-size:25px;letter-spacing:-.5px}
+.steps div:last-child strong{color:var(--warn)}
+.tabs{margin:20px 0 12px;gap:7px}
+.tabs button{padding:9px 13px}
+article{display:grid;grid-template-columns:26% 1fr;gap:16px;border-top:1px solid var(--edge);padding:17px 0}
+article[hidden]{display:none}
+article h3{margin-bottom:7px}
+article p{margin:4px 0}
+article details{font-size:14px}
+article summary{padding:6px 0}
+.links{margin-top:15px;gap:9px}
+.links a{font-size:14px;color:var(--main)}
+.note{background:var(--bg);padding:12px 16px;border-radius:8px;margin-top:8px;font-size:14px}
+footer{padding-bottom:32px}
+@media(max-width:720px){.panel,article{grid-template-columns:1fr;gap:12px}.steps{padding:13px;gap:0}.steps div,.steps div+div{padding:0 8px}.steps strong{font-size:21px}.steps small{line-height:1.4}.tabs button{padding:10px;font-size:14px}.links a{flex-grow:1}}
+@media(max-width:405px){.steps{grid-template-columns:1fr;gap:7px}.steps div,.steps div+div{display:flex;justify-content:space-between;align-items:center;border:none}.tabs button{flex-grow:1}}
+@media print{body{background:white;color:black}.tabs,#drop,.links{display:none}.panel{display:block}article{break-inside:avoid}section{border:none;padding:0}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="문서 정보"><b>Autograde <span>Python</span></b><span class="tag">Mac 10.49.2 · 내부 평가용</span></nav></header>
+<main class="wrap">
+<h1>시연 파일 확인</h1>
+<p>수업 준비 전에 교수자용 ZIP이 시험에 사용한 파일과 일치하는지 확인하세요.</p>
+<noscript>Chrome에서 JavaScript를 허용하면 파일을 대조할 수 있습니다. 검토 기록은 delivery.json에 있습니다.</noscript>
+<div class="panel">
+<div id="drop">
+<h3>압축을 풀기 전의 ZIP을 놓으세요</h3>
+<small>교수자 통합본 · 설치 앱 · 5분 체험 중 하나</small>
+<label class="button">파일 선택<input type="file" accept=".zip" id="file" aria-label="대조할 ZIP 파일 선택"></label>
+<small>이 브라우저 안에서만 읽습니다. 파일을 전송하거나 실행하지 않습니다.</small>
+</div>
+<div>
+<h2>파일 대조 결과</h2>
+<div role="status" aria-live="polite" aria-atomic="true" id="status"><b>파일 선택 대기 중</b><span>전체 파일의 SHA-256을 비교합니다.</span></div>
+<button id="save" type="button" hidden>이 파일의 확인 기록 저장</button>
+<p>일치하더라도 배포자 서명과 공증은 별도로 확인해야 합니다. Mac이 실행을 차단하면 설치를 멈추고 5분 체험을 이용하세요.</p>
+<details><summary>대조 기준과 SHA-256 보기</summary><div id="pins"></div></details>
+</div></div>
+<section>
+<div class="row"><h2>오픈소스 검토 현황</h2><span class="tag">추가 확인 필요</span></div>
+<div class="steps">
+<div><small>앱의 원래 검토 목록</small><strong>19건</strong></div>
+<div><small>추가로 확인한 버전</small><strong>10건</strong></div>
+<div><small>남은 검토 항목</small><strong>9건</strong></div>
+</div>
+<p>설치본의 목록은 그대로 두고 보완 자료와 대조했습니다. 아래는 시험한 경량판 기준입니다. 원본 파일을 찾지 못한 경우에도 다른 번들에 포함된 코드는 추가로 확인해야 합니다.</p>
+<div class="tabs" role="group" aria-label="검토 항목 선택">
+<button aria-pressed="true" data-filter="all">전체 9</button>
+<button aria-pressed="false" data-filter="version">버전 미확인 4</button>
+<button aria-pressed="false" data-filter="notice">고지 원문 5</button>
+</div>
+<div id="items"></div>
+<details class="note"><summary>대조 범위와 한계</summary><p id="scope"></p><p id="overlap"></p></details>
+</section>
+<section>
+<h2>근거 자료</h2>
+<p>각 문서는 새 탭에서 열립니다. 출처 문서에서 외부 링크를 누르면 인터넷 연결이 필요합니다.</p>
+<div class="links">
+<a href="notices/START.html" target="_blank" rel="noopener">앱의 고지 원문</a>
+<a href="Autograde-Python-10.49.2-Supplement/START.html" target="_blank" rel="noopener">보완한 구성 명세</a>
+<a href="Lineage-10.49.2/START.html" target="_blank" rel="noopener">9건의 출처와 조치</a>
+<a href="Babel-10.49.2/START.html" target="_blank" rel="noopener">Babel 입력 자료</a>
+</div>
+<div class="links">
+<a download href="delivery.json">제작 시 검토 자료 · JSON</a>
+<a download href="Autograde-Python-10.49.2-Supplement/Autograde-Python-10.49.2-supplement.cdx.json">전체판 구성 명세 저장 · CycloneDX</a>
+</div>
+</section>
+<footer><small>모의 수업 검토 자료입니다. 실습실 검증, 교수자 인수 평가 및 판매 승인 절차는 별도로 진행합니다.</small></footer>
+</main>
+<script>
+"use strict";
+const report=@REPORT@;
+const get=id=>document.getElementById(id);
+function put(host,tag,text,cls){
+  const el=document.createElement(tag);
+  el.textContent=text;
+  if(cls)el.className=cls;
+  host.append(el);
+  return el;
+}
+const names=["교수자 통합본","경량 설치 앱","5분 체험"];
+for(const [i,file] of report.files.entries()){
+  const group=put(get("pins"),"div","","hash");
+  put(group,"b",names[i]+" · "+file.bytes.toLocaleString("ko-KR")+" B");
+  put(group,"code",file.name);
+  put(group,"code",file.sha256);
+}
+let current=0;
+let receipt=null;
+function saveBytes(name,data){
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+}
+get("save").onclick=()=>{
+  if(receipt)saveBytes(receipt.file.replace(/\.zip$/,"-check.json"),JSON.stringify(receipt,null,2));
+};
+const documents=["@DOWNLOAD0@","@DOWNLOAD1@"];
+document.querySelectorAll(".links a[download]").forEach((el,i)=>{
+  el.onclick=e=>{
+    e.preventDefault();
+    saveBytes(el.getAttribute("href").split("/").pop(),Uint8Array.from(atob(documents[i]),c=>c.charCodeAt(0)));
+  };
+});
+function statusText(state,title,text){
+  get("save").hidden=true;
+  receipt=null;
+  const host=get("status");
+  host.replaceChildren();
+  host.dataset.state=state;
+  put(host,"b",title);
+  put(host,"span",text);
+}
+async function compare(files){
+  const token=++current;
+  const file=files[0];
+  if(files.length!==1)return statusText("bad","한 번에 파일 하나만 선택하세요.","교수자 통합본 또는 안에 들어 있는 ZIP을 선택하세요.");
+  const idx=report.files.findIndex(x=>x.bytes===file.size);
+  if(idx<0)return statusText("bad","파일 크기가 다릅니다.","설치를 멈추고 압축을 풀거나 다시 압축하지 않은 원본 ZIP을 받으세요.");
+  statusText("busy","대조 중입니다.",names[idx]+"의 전체 내용을 확인하고 있습니다.");
+  try{
+    const raw=await file.arrayBuffer();
+    if(current!==token)return;
+    const bytes=await crypto.subtle.digest("SHA-256",raw);
+    if(current!==token)return;
+    const value=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,"0")).join("");
+    if(value===report.files[idx].sha256){
+      statusText("ok",names[idx]+" 일치","기준 파일명은 "+report.files[idx].name+"입니다.");
+      receipt={schema:"autograde.mac-receiving-check.v1",release:report.release,
+        file:report.files[idx].name,bytes:file.size,sha256:value,matched:true,
+        client_time:new Date().toISOString(),evaluation_only:true,publisher_verified:false,
+        production_approved:false,license_review_complete:false};
+      get("save").hidden=false;
+    }else statusText("bad","내용이 다릅니다.","크기는 같지만 SHA-256이 다릅니다. 설치하지 말고 담당자에게 원본을 다시 요청하세요.");
+  }catch{
+    if(current===token)statusText("bad","파일을 확인할 수 없습니다.","로컬 디스크에 저장하고 Chrome에서 다시 선택하세요.");
+  }
+}
+window.addEventListener("pageshow",e=>{
+  if(e.persisted){
+    current++;
+    statusText("waiting","파일 선택 대기 중","파일을 다시 선택해 현재 내용을 확인하세요.");
+  }
+});
+get("file").onchange=e=>{compare(e.target.files);e.target.value="";};
+const drop=get("drop");
+document.addEventListener("dragover",e=>e.preventDefault());
+document.addEventListener("drop",e=>e.preventDefault());
+drop.addEventListener("dragover",()=>drop.classList.add("hover"));
+drop.addEventListener("dragleave",()=>drop.classList.remove("hover"));
+drop.addEventListener("drop",e=>{drop.classList.remove("hover");compare(e.dataTransfer.files);});
+const states={
+  shared_lab:"5분 체험과 설치된 실습실에서 같은 실행 자료를 확인했습니다.",
+  direct:"경량판에 같은 경로와 내용의 파일이 남아 있습니다.",
+  relocated:"원래 경로는 빠졌지만 다른 경로에 내용이 같은 파일이 남아 있습니다.",
+  unmatched:"경량판 웹 파일에서 원본과 완전히 일치하는 파일을 찾지 못했습니다."
+};
+for(const item of report.items){
+  const article=put(get("items"),"article","");
+  const heading=put(article,"div","");
+  const version=item.reasons.includes("version_unknown");
+  article.dataset.kind=version?"version":"notice";
+  put(heading,"h3",item.name+(item.version?" "+item.version:""));
+  put(heading,"span",version?"버전 미확인":"고지 원문",version?"tag":"tag blue");
+  put(heading,"small"," · "+item.catalog_row+"번");
+  const body=put(article,"div","");
+  put(body,"b",states[item.presence]);
+  put(body,"p",item.action);
+  const more=put(body,"details","");
+  put(more,"summary","확인 근거와 파일 경로");
+  put(more,"p",item.summary);
+  const match=Object.values(report.overlap.files).find(f=>f.catalog_row===item.catalog_row);
+  if(match){
+    const count=match.matched_files;
+    const length=Math.max(0,...match.matches.map(m=>m.bytes));
+    const detail=count?" · 가장 긴 공통 구간 "+length.toLocaleString("ko-KR")+"바이트":"";
+    put(more,"p","63바이트 이상 일치한 웹 스크립트 "+count+"개"+detail);
+  }
+  put(more,"code",item.source,"hash");
+  for(const [name,file] of Object.entries(item.files||{})){
+    for(const path of file.matches)put(more,"code",name+" → "+path);
+  }
+}
+for(const button of document.querySelectorAll(".tabs button")){
+  button.onclick=()=>{
+    for(const el of document.querySelectorAll(".tabs button"))el.setAttribute("aria-pressed",String(button===el));
+    for(const a of document.querySelectorAll("article"))a.hidden=button.dataset.filter!=="all"&&button.dataset.filter!==a.dataset.kind;
+  };
+}
+get("scope").textContent="설치 파일 "+report.installed_files.toLocaleString("ko-KR")+"개를 대조했습니다. 경량판 웹 의존성 "+report.runtime.files+"개를 포함합니다. 5분 체험과 앱에서 실행 파일 5개와 고지 9건이 일치했습니다. 빈 파일은 동일 코드의 근거로 사용하지 않았습니다.";
+get("overlap").textContent=report.overlap.summary;
+</script>
+</body>
+</html>

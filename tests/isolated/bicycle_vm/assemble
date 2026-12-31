@@ -1,0 +1,18 @@
+#!/bin/bash
+# Run only inside our throwaway Ubuntu builder with the exported guest on stdin.
+set -euo pipefail
+cd "$(mktemp -d)"
+mkdir root
+tar -xf - -C root
+install -m 755 /qa/ag-init root/usr/sbin/ag-init
+printf '%s\n' "$1" > root/etc/ag-shared
+echo '{"features":{"containerd-snapshotter":true}}' > root/etc/docker/daemon.json
+echo '127.0.0.1 localhost autograde-faculty-qa' >root/etc/hosts
+: >root/etc/resolv.conf
+echo 'autograde-faculty-qa' >root/etc/hostname
+rm -f root/.dockerenv
+cp root/boot/initrd.img initrd
+gzip -dc root/boot/vmlinuz >Image
+truncate -s 4G root.img
+mke2fs -t ext4 -m 1 -L grading-qa -F -q -d root root.img >&2
+tar -cSf - Image initrd root.img

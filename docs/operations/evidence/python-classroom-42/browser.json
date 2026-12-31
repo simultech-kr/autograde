@@ -1,0 +1,26 @@
+{
+  "retry_delays_ms": [
+    2091,
+    2010,
+    2234
+  ],
+  "retry_after_seconds": 2,
+  "recovery_latest_edit": true,
+  "repeated_limit_stopped": true,
+  "explicit_status_required": true,
+  "concurrent_write_preserved": true,
+  "rejected_manual_actions_without_replay": [
+    "enable",
+    "save",
+    "restore",
+    "delete"
+  ],
+  "mobile_width": 375,
+  "theme": "dark",
+  "blur_cancelled": true,
+  "seat_handover_verified": true,
+  "official_requests": 0,
+  "synthetic": true,
+  "limited_by": "private-nginx",
+  "browser": "159.0.8154.113"
+}

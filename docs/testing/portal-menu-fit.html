@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' file:;style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none';base-uri 'none'">
+<title>수업 메뉴 · 화면 비교 | Autograde</title>
+<style>
+:root{color-scheme:light dark;--ink:#152742;--muted:#4b5e74;--line:#cfd9e5;--soft:#f1f5f9;--page:white;--blue:#1556b1;--tint:#edf4ff;--green:#0a6857;--warn:#8d4700;--sample:#33445e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.58 system-ui,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main,footer{margin:auto;width:min(94%,1440px)}
+header,nav,.options,.counter,.group{display:flex;align-items:center}
+header,.options,.counter{justify-content:space-between;gap:16px}
+header{border-bottom:1px solid var(--line);padding:18px 0}
+header strong{font-size:21px;letter-spacing:-.8px;display:flex;align-items:center;gap:10px}
+header strong:before{content:"A";display:grid;place-items:center;background:var(--blue);color:var(--page);width:34px;height:34px;border-radius:7px}
+header span,footer,small{color:var(--muted);font-size:14px}
+h1{font-size:clamp(24px,3vw,33px);letter-spacing:-1.2px;margin:22px 0 4px}
+p{margin:0}main>p{color:var(--muted)}
+nav{margin:22px 0 0;gap:24px;border-bottom:1px solid var(--line)}
+a{color:var(--blue);text-underline-offset:3px}
+nav a,button{min-height:44px;line-height:1.4;text-align:center;display:inline-grid;place-items:center;padding:12px 10px;background:none;color:var(--muted);font-size:15px;font-weight:650}
+nav a{text-decoration:none;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--blue);border-color:var(--blue)}
+nav a:hover,button:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button{font-family:inherit;cursor:pointer;border:0;min-width:82px}
+.group{border:1px solid var(--line);border-radius:7px;padding:3px}
+.group button{border-radius:5px}
+.group button[aria-pressed=true]{color:var(--page);background:var(--blue)}
+.options{margin:16px 0}
+.note{background:var(--soft);border-left:4px solid var(--blue);padding:12px 18px}
+#insight{line-height:1.6}
+#stat{color:var(--green);font-variant-numeric:tabular-nums}
+#stat[data-mode=before]{color:var(--warn)}
+.counter{padding:16px 0 10px;flex-wrap:wrap}
+.counter a{font-size:14px}
+.frame{display:grid;align-items:start;justify-items:center;border-radius:6px;border:1px solid var(--line);background:var(--soft);overflow:hidden}
+img{max-width:100%;height:auto;display:block;box-shadow:0 0 0 1px var(--line)}
+footer{padding:18px 0 34px}
+footer a{margin-right:18px;display:inline-block;padding:12px 0}
+@media(prefers-color-scheme:dark){:root{--ink:#f0f4fc;--muted:#bccbe0;--line:#465976;--soft:#202f42;--page:#101d2e;--blue:#9ac5ff;--green:#77e0ba;--warn:#ffd193}}
+@media(max-width:740px){header,main,footer{width:92%}header span{font-size:12px}.options{gap:10px;align-items:stretch;flex-direction:column}.options small{text-align:center}.group button{flex:1}nav{gap:0;display:grid;grid-template-columns:repeat(4,1fr)}nav a{padding:8px 2px;font-size:14px;min-height:58px}.counter{gap:6px}.note{padding:10px 12px}.note p{font-size:15px}}
+</style>
+</head>
+<body>
+<header><strong>Autograde</strong><span>포털 화면 비교</span></header>
+<main>
+<h1>수업 메뉴가 같은 자리에 있나요?</h1>
+<p>화면을 고른 다음 ‘수정 전’과 ‘수정 후’를 번갈아 눌러 메뉴 위치를 비교하세요.</p>
+<nav aria-label="비교할 화면">
+<a href="#faculty">교수자 설정</a><a href="#practice">실습 과제</a><a href="#materials">학습 자료</a><a href="#long-course">긴 수업명</a>
+</nav>
+<div class="options">
+<div class="group" role="group" aria-label="화면 버전"><button data-state="before">수정 전</button><button data-state="after" aria-pressed="true">수정 후</button></div>
+<small id="size"></small>
+</div>
+<section aria-live="polite">
+<div class="note"><p id="insight"></p></div>
+<div class="counter"><strong id="stat"></strong><a id="full" href="assets/menu-fit/after/faculty.png" target="_blank" rel="noopener">원본 크기로 열기 ↗</a></div>
+</section>
+<div class="frame"><img id="shot" src="assets/menu-fit/after/faculty.png" alt="교수자 수업 설정"></div>
+</main>
+<footer>합성 수업과 임시 계정으로 촬영한 Chrome 화면입니다. 수정 후 화면의 변경 사항은 R10.49.54 설치본과 갱신본에 포함됩니다.
+<p><a href="assets/menu-fit/before/report.json">수정 전 측정값</a><a href="assets/menu-fit/after/report.json">수정 후 측정값</a><a href="portal-section-menu.html#access">교수자 권한 전환 비교</a></p>
+</footer>
+<script>
+const data = {
+ faculty: ["1366 × 768", "왼쪽 맨 아래 ‘수업 설정’을 확인하세요. 항목 12개가 한 화면에 들어갑니다. 더 낮은 화면에서는 본문을 그대로 두고 메뉴만 스크롤합니다.", "‘수업 설정’이 화면 아래에 가려짐 · 770–814px", "‘수업 설정’ 전체 표시 · 710–754px"],
+ practice: ["680 × 900", "‘실습 과제’에서 메뉴의 기준 위치를 확인하세요. ‘학습 자료’로 전환하면 같은 수업에서 경로 문구가 바뀔 때의 차이를 볼 수 있습니다.", "수업 탭 시작점 344px", "수업 탭 시작점 344px"],
+ materials: ["680 × 900", "같은 수업의 ‘실습 과제’와 비교하세요. 돌아가기와 현재 탭은 그대로 두고, 공간이 부족할 때 경로 안에서 반복되는 수업명만 줄였습니다.", "수업 탭 시작점 388px · 44px 내려감", "수업 탭 시작점 344px · 이동 없음"],
+ "long-course": ["830 × 900", "긴 과목명은 제목에서 전부 확인할 수 있습니다. 보조 경로가 제목이나 수업 탭의 자리를 밀어내지 않도록 정리했습니다.", "긴 수업명 · 점수 화면", "긴 수업명 · 현재 탭과 분반 표시"]
+};
+let state="after";
+const by=id=>document.getElementById(id);
+function update(){
+ const hash=location.hash.slice(1), key=Object.hasOwn(data,hash)?hash:"faculty";
+ const scene=data[key], src="assets/menu-fit/"+state+"/"+key+".png";
+ document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+key?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ document.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.state===state)));
+ by("size").textContent="원본 화면 "+scene[0]+"px";
+ by("insight").textContent=scene[1];by("stat").textContent=scene[state==="before"?2:3];by("stat").dataset.mode=state;
+ by("shot").src=src;by("full").href=src;
+ by("shot").alt=document.querySelector("nav a[aria-current]").textContent+" · "+document.querySelector("button[aria-pressed=true]").textContent+" · "+by("stat").textContent;
+}
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>{state=b.dataset.state;update()});
+window.addEventListener("hashchange",update);update();
+</script></body></html>

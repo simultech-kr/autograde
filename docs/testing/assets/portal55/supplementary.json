@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "sources": {
+      "files": [
+        "tests/unit/test_followup_audit.py",
+        "tests/unit/test_followup_registry.py",
+        "tests/unit/test_followup_dossier.py",
+        "tests/unit/test_followup_arm_node.py",
+        "tests/unit/test_followup_arm_wheels.py",
+        "tests/unit/test_followup_npm_origins.py",
+        "tests/unit/test_followup_first_party.py",
+        "tests/unit/test_followup_responses.py",
+        "tests/unit/test_followup_report.py",
+        "tests/unit/test_followup_worklist.py"
+      ],
+      "passed": 341,
+      "result": "341 passed in 53.41s"
+    },
+    "accounts_and_walkthrough": {
+      "files": [
+        "tests/unit/test_account_acceptance.py",
+        "tests/unit/test_account_handbook.py",
+        "tests/unit/test_practice_vm.py",
+        "tests/unit/test_walkthrough_bundle.py"
+      ],
+      "passed": 105,
+      "result": "105 passed in 3.78s"
+    }
+  },
+  "base": "regression.json",
+  "total_tests": 2825,
+  "distinct_files": 55
+}

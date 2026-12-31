@@ -311,6 +311,15 @@ def test_recommended_third_example_only_after_two_matching_public_results(change
     assert not picker.project(state, NOW, SAMPLES)["thirdExample"]
 
 
+def test_picker_keeps_server_numbers_instead_of_renumbering_filtered_choices():
+    picker = trial.AssignmentPicker("bicycle")
+    tasks = [exercise("bicycle", title_context="과제 37 · 마감일 미설정"),
+             exercise("addition", title_context="과제 101 · 마감일 미설정")]
+    start = picker.project(dict(assignments=tasks, latest=[]), NOW, SAMPLES)
+    assert {row["title"] for row in start["assignments"]} == {
+        "과제 37 · 두 수의 합 · 마감일 미설정", "과제 101 · 두 수의 합 · 마감일 미설정"}
+
+
 def test_switch_is_by_release_never_by_title_or_course_order():
     picker = trial.AssignmentPicker("bicycle")
     tasks = [exercise(key, title_context="마감일 미설정 · 과제 구분 " + key)

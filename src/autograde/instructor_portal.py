@@ -11,17 +11,17 @@ from html import escape
 from .institution_plugins import enabled_plugins
 from .portal_runtime_view import STATES as RUNTIME_STATES, overview as runtime_overview, time_label
 from .instructor_design import navigation_icon, task_card
-from .course_labels import SEMESTER, section_label
-from .instructor_navigation import (can_manage_courses, can_manage_reports, can_view_student_results,
-                                    course_section, navigation_groups, results_url, student_results_url)
+from .course_labels import SEMESTER, section_label, course_location_labels
+from .platform_state import PlatformNotFound
+from .instructor_trial import KIT_STYLE, can_offer_kit, kit_panel
+from .instructor_navigation import (can_manage_courses, can_manage_reports, can_review_semester, can_view_student_results,
+                                    course_section, course_groups, portal_groups, task_groups, task_destination,
+                                    results_url, student_results_url, instructor_caption)
 
 
 STATUS = {'active': '운영', 'preparation': '준비', 'archived': '보관'}
 
 STYLE = """
-.instructor-header + .shell > nav.portal-navigation{display:block}
-.portal-nav-group{margin:0 0 20px;min-width:0}
-.portal-nav-label{font-size:.75rem;letter-spacing:.02em;color:var(--muted);margin:0 16px 4px;font-weight:650}
 .portal-intro{max-width:72ch;color:var(--muted);margin-bottom:20px}
 .portal-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:0;border-block:1px solid var(--border);margin:20px 0 24px}
 .portal-metrics>div{padding:16px;min-width:0;background:var(--surface-raised)}
@@ -54,13 +54,10 @@ STYLE = """
 .portal-runtime-card h3{margin:0 0 8px}.portal-runtime-card dl{margin:0}.portal-runtime-card dt{font-size:.85rem;color:var(--muted)}
 .portal-runtime-card dd{margin:0 0 12px}.portal-runtime-card code{font-size:.85rem}
 @media(max-width:760px){
- .instructor-header + .shell > nav.portal-navigation{display:flex;gap:12px;flex-wrap:wrap;padding:12px}
- .portal-nav-group{flex:1 1 180px;margin:0}.portal-nav-links{display:flex;flex-wrap:wrap}
- .portal-nav-label{margin:0 8px 4px}.instructor-header + .shell > nav.portal-navigation a{padding:8px;font-size:.875rem;margin:0}
  .portal-course-grid,.portal-workflow-grid{grid-template-columns:minmax(0,1fr)}
  .portal-course-card,.portal-workflow-card{padding:16px}.portal-tools button{width:100%}
 }
-"""
+""" + KIT_STYLE
 
 
 def _e(value):
@@ -74,25 +71,90 @@ def course_caption(course):
     return f'{year} · {semester} · {section}'
 
 
-def navigation(web, course, current_path):
-    groups = navigation_groups(web, course)
-    selected = current_path
-    base = web._base(course) if course else ''
-    if course and (section := course_section(base, current_path)):
-        selected = results_url(web, course) if section == 'submissions' else base + '/' + section
-    active = None
-    for _, links in groups:
-        for url, _ in links:
-            if selected == url or (url not in {'/', '/instructor', base} and selected.startswith(url + '/')):
-                active = url
-    output = []
-    for index, (label, links) in enumerate(groups):
-        entries = ''.join(f'<a href="{_e(url)}" {"aria-current=page" if url == active else ""}>{navigation_icon(url)}<span>{_e(title)}</span></a>'
-                          for url, title in links)
+def portal_header(web, current_path, switch='', *, choosing=False):
+    identity = instructor_caption(web.principal)
+    account = instructor_caption(web.principal, include_username=True)
+    primary, *utilities = portal_groups(web)
+
+    def link(item):
+        href = item['href']
+        current = (not choosing and (current_path == href or
+                   (href not in {'/', '/instructor'} and current_path.startswith(href + '/'))))
+        marker = ' aria-current=page' if current else ''
+        return f'<a href="{_e(href)}"{marker}>{_e(item["label"])}</a>'
+
+    primary_links = ''.join(link(item) for item in primary['items'])
+    seat = getattr(web, 'browser_seat', None)
+    logout = ''
+    if seat:
+        logout = ('<form method="post" action="/instructor/logout" class="ag-logout">'
+                  f'<input type="hidden" name="csrf" value="{_e(seat["csrf"])}">'
+                  '<button type="submit" data-faculty-logout>로그아웃</button></form>')
+    utility_links = ''.join(f'<div role="group" aria-label="{_e(group["label"])}">' +
+                            ''.join(link(item) for item in group['items']) +
+                            (logout if any(item['id'] == 'account' for item in group['items']) else '')
+                            + '</div>' for group in utilities)
+    marker = (f' data-faculty-scope="{_e(seat["scope"])}" data-faculty-ttl="{int(seat["remaining_seconds"])}"'
+              if seat else '')
+    utility_title = '계정·포털' if any(item['id'] == 'account' for g in utilities for item in g['items']) else '포털 이동'
+    return ('<header class="instructor-header ag-faculty"><a class="instructor-brand" href="/instructor">'
+            '<span class="instructor-brand-mark" aria-hidden="true">A</span>'
+            f'<div><h1 class="ag-title">Autograde 교수자 포털</h1><small title="{_e(account)}">{_e(identity)}</small></div></a>'
+            f'<nav class="ag-primary" aria-label="교수자 포털 메뉴">{primary_links}</nav>{switch}'
+            f'<details class="ag-utility"{marker}><summary>{utility_title}</summary>'
+            f'<nav aria-label="포털 이동">{utility_links}</nav></details></header>')
+
+
+def navigation(web, course, current_path, visible_courses, task=None):
+    direct = {}
+    if course:
+        direct = {item['id']: item for group in course_groups(web, course) for item in group['items']}
+        base = web._base(course)
+        section = course_section(base, current_path)
+        task = 'home' if current_path == base else 'results' if section == 'submissions' else section
+    groups = task_groups(web, visible_courses)
+    output, active = [], None
+    for index, group in enumerate(groups):
+        entries = []
+        for item in group['items']:
+            key = item['id']
+            href = direct.get(key, item)['href']
+            other = bool(course and key not in direct)
+            if key == task and not other:
+                active = item
+            marker = ' aria-current=page' if active is item else ''
+            note = '<small>다른 수업</small>' if other else ''
+            entries.append(f'<a data-task="{key}" href="{_e(href)}"{marker}>{navigation_icon(key)}'
+                           f'<span>{_e(item["label"])}</span>{note}</a>')
         output.append(f'<div class="portal-nav-group" role="group" aria-labelledby="portal-nav-{index}">'
-                      f'<h2 id="portal-nav-{index}" class="portal-nav-label">{_e(label)}</h2>'
-                      f'<div class="portal-nav-links">{entries}</div></div>')
-    return ''.join(output)
+                      f'<h2 id="portal-nav-{index}" class="portal-nav-label">{_e(group["label"])}</h2>'
+                      f'<div class="portal-nav-links">{"".join(entries)}</div></div>')
+    if not output:
+        output.append('<p class="ag-empty">담당 수업을 등록하면 수업 메뉴가 표시됩니다.</p>')
+    summary = active['label'] if active else '수업 선택'
+    sidebar = ('<details class="portal-menu ag-task-menu" open><summary><span>수업 메뉴</span>'
+               f'<strong>{_e(summary)}</strong></summary><nav class="portal-navigation" aria-label="수업 메뉴">'
+               + ''.join(output) + '</nav></details>')
+    return sidebar, active
+
+
+def choose_course(web, task):
+    courses = web.courses.list_courses()
+    labels = course_location_labels(courses)
+    choices = []
+    for course in courses:
+        target = task_destination(web, course, task)
+        if target:
+            title = target['label']
+            label = labels[course['course_key']]
+            status = STATUS.get(course['status'], course['status'])
+            choices.append(f'<a href="{_e(target["href"])}"><span>{_e(label)}</span>'
+                           f'<small>{_e(status)}</small><span aria-hidden="true">→</span></a>')
+    if not choices:
+        raise PlatformNotFound()
+    return (f'{title} · 수업 선택',
+            f'<p class="portal-intro">{_e(title)} 화면을 열 수업을 선택하세요. 이용 가능한 분반만 표시됩니다.</p>'
+            f'<div data-course-choices>{"".join(choices)}</div>')
 
 
 def _metrics(values, label):
@@ -164,6 +226,8 @@ def portal_home(web, query):
             body += (f'<a href="{_e(results_url(web, course))}">제출·채점 현황</a>'
                      f'<a href="{_e(base)}/classroom">실습 교실</a></div></article>')
         body += '</div>'
+    if can_offer_kit(web):
+        body += kit_panel(first_visit=not courses and not search and status == 'all')
     if can_manage_courses(web):
         body += ('<div class="ui-task-launcher"><div><h3>교과목과 분반을 함께 관리하세요</h3>'
                  '<p>새 수업을 등록하거나, 같은 교과목의 분반별 학생·제출 현황을 비교할 수 있습니다.</p></div>'
@@ -195,8 +259,8 @@ def course_workflows(web, course):
                        '학번이나 이름으로 학생을 찾아 모든 과제의 점수와 제출 코드를 한 번에 받습니다.'))
     if can_manage_reports(web, course):
         review.append((base + '/reports', '실습 보고서', 'Python 과제별 양식을 설정하고 학생의 코드, 실행 결과와 작성 이력을 확인합니다.'))
-    if getattr(web, 'gradebook', None) is not None:
-        review.append((base + '/gradebook', '엑셀 성적표 공개', '중간·기말·출석 등 엑셀 항목을 학번으로 연결해 학생에게 본인 점수만 공개합니다.'))
+    if getattr(web, 'gradebook', None) is not None and can_review_semester(web):
+        review.append((base + '/gradebook', '성적표 관리', '시험·출석 엑셀과 실습 점수를 합치고, 학생별 공개 내용을 먼저 확인합니다.'))
     if web.rubrics:
         review.append((base + '/rubrics', '평가 기준·루브릭', '루브릭의 평가 항목을 준비하고 학생 제출본에 적용합니다.'))
     review.append((base + '/settings', '수업 설정', '수업명·학기·분반과 운영 상태를 변경하고 수업 종료 절차를 진행합니다.'))
@@ -212,13 +276,14 @@ def course_workflows(web, course):
 def course_summary(web, course):
     # Existing service reads a single latest-submission snapshot; do not enumerate
     # students × assignments or fetch individual submission histories here.
-    summary = next((item for item in web.courses.management_overview() if item['course_key'] == course['course_key']), None)
-    if summary is None:
+    rows = web.courses.management_overview(course_keys={course['course_key']})
+    if not rows:
         return ''
+    summary, = rows
     return (_metrics([('수강 중', summary['active_students']), ('활성 공개 과제', summary['active_assignments']),
                       ('최신 접수', summary['submitted']), ('채점·공개 대기', summary['waiting']),
                       ('처리 오류', summary['errors'])], '현재 수업 요약') +
-            '<p class="portal-summary-note">최신 접수는 활성 학생 × 활성 공개 과제의 최신 제출 건수입니다. '
+            '<p class="portal-summary-note">활성 공개 과제에는 마감 후에도 공개 중인 과제가 포함되고, 공개 예약 과제는 제외됩니다. 최신 접수는 활성 학생 × 활성 공개 과제의 최신 제출 건수입니다. '
             '공개된 총점이 만점이어도 교수자의 최종 평가·수료 판정을 의미하지 않습니다. '
             '미제출 여부·마감·점수는 제출·채점 현황에서 개별 확인하세요.</p>')
 

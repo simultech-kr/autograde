@@ -1,0 +1,18 @@
+{
+  "note": "Logical bytes removed after verification. Not a measure of freed physical disk space.",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 17586331430,
+  "trials": {
+    "run1": {
+      "scratch_removed": true,
+      "summary_sha256": "1c88c5f40a8b226f6d2c345cd3580840eb7911c7ef3601104c69c191579d0a50",
+      "temporary_file_bytes": 17586068922
+    },
+    "tests1": {
+      "scratch_removed": true,
+      "summary_sha256": "0e17935504c8ffc23336bca7a7cb854948abf96e6936c0e923247bf8e872031e",
+      "temporary_file_bytes": 262508
+    }
+  }
+}

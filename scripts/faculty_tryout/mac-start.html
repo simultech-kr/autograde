@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-n/cWAzLqMsD5FRXbnxQsOmUZLlQV7kNtn503oqEPdNA='; form-action 'none'; base-uri 'none'">
+<title>Autograde · 교수자용 Python 수업 시연</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f8f7;--paper:#fff;--ink:#172d33;--muted:#49636b;--line:#d2dedc;--teal:#006951;--wash:#e1f3ec;--focus:#1671cc}
+*{box-sizing:border-box}
+body{font:16px/1.62 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);margin:0;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header>div,main,footer{width:min(92%,1080px);margin:auto}
+header>div,.actions,.score{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header>div{min-height:74px;padding:12px 0}
+header b{font:780 21px system-ui;letter-spacing:-1px}
+header span{color:var(--muted);margin-left:auto;font-size:14px}
+.logo{font:bold 17px/33px monospace;background:#006951;color:white;width:33px;text-align:center;border-radius:7px}
+h1,h2,h3,p{margin:0} h1{font-size:clamp(28px,3.55vw,43px);letter-spacing:-.055em;line-height:1.28;margin:10px 0 17px}
+h2{font-size:23px;letter-spacing:-.6px;margin-bottom:12px} h3{font-size:18px;margin-top:22px}
+p,li,footer{color:var(--muted)} p{max-width:62ch}
+a{color:var(--teal);text-underline-offset:4px;font-weight:650}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+a.button{display:inline-block;border:1px solid var(--line);border-radius:7px;text-decoration:none;padding:11px 17px;background:var(--paper)}
+a.primary{background:#006951;color:white;border-color:#006951}
+a.button:hover{box-shadow:0 0 0 2px var(--teal)}
+.actions{margin-top:22px}
+.hero{padding:clamp(26px,5vw,62px) 0;display:grid;grid-template-columns:1.3fr 1fr;gap:42px;align-items:center}
+.eyebrow,summary span{color:var(--teal);font-weight:700;font-size:14px}
+.demo{border-radius:14px;background:#103e38;color:#f5fffa;padding:24px 26px}
+.demo h2{font-size:16px;font-weight:550;margin-bottom:22px;color:#bce6d8}
+.chart{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;text-align:center;gap:16px}
+.chart div{display:grid;gap:5px;font-size:14px;color:#d7efe8}
+.chart b{font-size:24px;letter-spacing:-.6px;color:white}
+.chart span{height:40px;background:#81b9a9;border-radius:4px 4px 0 0}
+.chart div:nth-child(2) span{height:68px;background:#88e8b3}
+.score{justify-content:space-between;margin-top:16px;padding-top:13px;border-top:1px solid #508173;font-variant-numeric:tabular-nums;font-size:15px}
+details{border:1px solid var(--line);border-radius:9px;background:var(--paper);margin-bottom:10px}
+summary{padding:16px 22px;font-size:17px;font-weight:700;cursor:pointer}
+summary span{margin:0 16px 0 5px}
+summary:hover{color:var(--teal)}
+section{scroll-margin-block-start:20px}
+.inside{border-top:1px solid var(--line);padding:20px 26px 24px}
+.inside p{max-width:88ch}ol{padding-left:24px}li+li{margin-top:9px}li::marker{color:var(--teal);font-weight:750}
+strong{color:var(--ink)}
+.tip{padding:13px 17px;background:var(--wash);font-size:15px;border-radius:6px}
+code{font-size:14px;white-space:normal;word-break:break-all}
+footer{font-size:14px;padding:18px 0 36px}
+@media(max-width:800px){.hero{grid-template-columns:1fr;gap:24px}.demo{padding:18px}.demo h2{margin-bottom:10px}header span{width:100%}header>div{gap:6px 10px}summary{padding:14px;font-size:16px}summary span{margin:0 8px 0 2px}.inside{padding:16px}.actions a.button{flex:1 1 175px;text-align:center}.score{gap:6px}}
+@media(prefers-color-scheme:dark){:root{--bg:#101920;--paper:#18272e;--ink:#effaf8;--muted:#c1d0d5;--line:#39525a;--teal:#78e6bd;--wash:#163d36;--focus:#83bcff}}
+@media print{a.button,.logo,.chart span{display:none}details,.demo{break-inside:avoid}body{font-size:12px}.demo *{color:#142728!important}}
+</style>
+</head>
+<body>
+<header><div><div class="logo" aria-hidden="true">&gt;_</div><b>Autograde</b>　Python 수업<span>교수자용 · 내부 평가판 10.49.2</span></div></header>
+<main>
+<section class="hero" aria-labelledby="title">
+<div><p class="eyebrow">5분 체험 · Python 기초</p>
+<h1 id="title">어떤 코드가 학생의 점수를<br>바꿨을까요?</h1>
+<p>자전거 대여료를 계산하는 코드에서 1분 차이가 만든 오류를 고쳐 보세요. 학생의 재제출 이력을 따라가며 피드백과 채점 기준을 확인합니다.</p>
+<div class="actions"><a class="button primary" href="workshop/lesson.html">Python 코드 실행해 보기 →</a><a class="button" href="workshop/lesson.html#history">교수자 시점으로 보기</a></div></div>
+<div class="demo"><h2>모의 학생 한 명의 제출 기록</h2>
+<div class="chart"><div><b>60점</b><span></span>첫 제출</div><div><b>100점</b><span></span>수정 후</div><div><b>60점</b><span></span>마지막 제출</div></div>
+<div class="score"><b>최신 제출　60점</b><b>최고점　100점</b></div></div>
+</section>
+<section aria-labelledby="live">
+<h2 id="live">Mac에서 직접 수업 진행하기</h2>
+<details open><summary><span>01</span>수업 앱 설치와 실행</summary>
+<div class="inside">
+<p>위의 체험은 Chrome에서 오프라인으로 실행됩니다. 직접 제출하고 채점할 때는 <strong>Apple Silicon Mac · macOS 15 이상 · Chrome · Docker Desktop</strong>이 필요합니다. Python과 Node.js는 앱에 들어 있습니다.</p>
+<ol>
+<li>Docker Desktop을 실행합니다. 설치 ZIP을 Finder에서 풀고 <strong>Autograde Python Setup</strong>을 여세요. 기관에서 출처를 확인한 시험본만 사용하세요.</li>
+<li><strong>설치 시작</strong>을 누릅니다. 이미지 등록이 필요한 경우 등록 권한을 확인한 뒤 진행합니다. 정답 100점, 오답 0점을 확인하고 <strong>수업 시작</strong>을 누르세요.</li>
+<li>다음부터는 Finder에서 ⌘⇧G를 누른 뒤 <code>~/Applications/AutogradeTrial-1049-2</code>를 열어 <strong>Autograde Python</strong>을 실행합니다.</li>
+</ol>
+<p class="tip">기존 앱을 종료하기 전에는 학생 성적과 답안을 보관하세요. 새 앱은 별도 폴더에 설치됩니다. macOS가 실행을 차단하면 위의 5분 체험을 사용하세요.</p>
+<div class="actions"><a class="button" href="Autograde-Python-Classroom-Setup-10.49.2-arm64.zip" download>경량 설치 ZIP 저장 · 175 MB</a><a href="Autograde-Python-Workshop-10.49.2.zip" download>설치 없는 체험 ZIP 저장 · 7.6 MB</a></div>
+</div></details>
+<details><summary><span>02</span>과제 제출과 재제출 비교</summary>
+<div class="inside"><ol>
+<li><strong>캠퍼스 자전거 대여료 계산하기 → 60점 예시로 실습</strong>을 누릅니다. 예제 실행에서 31분 요금이 500원 대신 0원으로 나오는 이유를 확인합니다.</li>
+<li><strong>제출 전 확인하기 → 본인 작성 확인 → 이 코드로 공식 제출</strong> 순으로 진행합니다. 모의 학생의 첫 결과와 평가 항목별 힌트를 확인합니다.</li>
+<li>Dock에서 Autograde를 눌러 안내 창으로 돌아갑니다. 100점 예시로 제출한 뒤, 세 번째에는 60점 예시로 다시 제출합니다. <strong>직전 제출과 비교</strong>에서 누락된 조건과 40점 차이를 확인하세요.</li>
+<li><strong>분반 현황 → 모의 학생 제출 추가 → 두 답안 제출하기</strong>를 누릅니다. 제출 2명과 미제출 1명을 확인하고 <strong>수업 설명 화면 열기</strong>에서 이름과 점수를 가린 채 오류 원인을 설명합니다.</li>
+</ol>
+<p class="tip">실제 학생 정보는 입력하지 마세요. 별도 문제를 출제할 때는 교수자 화면의 캠퍼스 카페 예제 3개를 사용해도 됩니다.</p></div></details>
+<details><summary><span>03</span>종료 전 성적과 답안 보관</summary>
+<div class="inside"><ol>
+<li><strong>시연 종료</strong>를 누르고 분반 전체 정산 기준을 선택하세요. 위 예시에서 최신 제출은 3차 60점, 공개 최고점은 2차 100점을 반영합니다.</li>
+<li><strong>세 파일 한 번에 저장</strong>을 누릅니다. 완료 후 표시된 다운로드 폴더에서 <code>check.html</code>을 열고 같은 폴더의 <code>grades.csv</code>와 <code>submissions.zip</code>을 선택합니다. 채점 중이면 결과가 공개된 뒤 다시 저장합니다.</li>
+<li>다음 수업에 사용할 문제와 채점 자료는 <strong>학기 수업 보관</strong>에서 따로 저장합니다. 모든 파일을 확인한 뒤 <strong>종료하고 삭제</strong>를 누릅니다.</li>
+</ol>
+<p class="tip">임시 수업은 종료할 때 삭제됩니다. 저장한 파일은 남습니다. 교수자용 과제 ZIP에는 정답과 비공개 테스트가 들어 있으므로 학생에게 배포하지 마세요.</p>
+<div class="actions"><a href="evidence/results.png">실제 저장 화면 보기</a><a href="workshop/classroom-20.html">20명 동시 제출 시험 결과 보기</a></div></div></details>
+</section></main>
+<footer>교수자 전용 자료입니다. 학생 배포 시에는 과제별 학생용 연습 ZIP을 사용하세요. 외부 배포용 서명과 공증은 완료되지 않았습니다.</footer>
+</body></html>

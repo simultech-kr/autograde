@@ -1,0 +1,26 @@
+{
+  "loopback": true,
+  "passed": 433,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_assisted_delivery.py": "b1826632e86d5b1bdb69135d565fc51e9da39e54523706633535931f87a92b80",
+    "tests/unit/test_assisted_delivery_guide.py": "ccfa479837a83cd228bc5bc9d2bd13d50663d4fc5c7ddc38084c6e5aed4c56cf",
+    "tests/unit/test_assisted_guest_diagnostics.py": "df7b0cd8d94e8cc1b941a73aac192b6daf3e7708c8ac83f21a3a2ca63b33e85a",
+    "tests/unit/test_assisted_receipts.py": "76e7bc31087eb2ece075eca5004ca1650e694c377a547f48447e9ad23c433639",
+    "tests/unit/test_assisted_ubuntu.py": "d52b9572cbdf667b0e94a28696b2d8d87162f1a3311bbc200323a773561e0daa",
+    "tests/unit/test_grade_storage.py": "2b8dd37baa0d73e886fc3fa651b27f121b5c068c151a815024c993cdbda128d8",
+    "tests/unit/test_gradebook_delivery.py": "d45b978c80e952a7715a94d5e66dcbab891be415a49136dfe1165dfe43646892",
+    "tests/unit/test_gradebook_delivery_records.py": "e84e5b44307a63c38ff80a128eed452d080c4e168da8518e9702402118b834c0",
+    "tests/unit/test_gradebook_guest.py": "f1c213607b5e8101642c9ae9a086289120684b20328e4b9d367408baa1b7b336",
+    "tests/unit/test_gradebook_site.py": "60821187d1606e877ace5ada75f2ab406fabf00fd5e6804a60f68aaee4726aff",
+    "tests/unit/test_gradebook_site_trial.py": "cc0424cbab28b0253bd190a3ba312b08e7bc4bc0f4fbaa98b0b3e40169f4bd75",
+    "tests/unit/test_gradebook_ubuntu.py": "b68f196021decbe2f5e446b68ef3e7514d0d34b9d9f9f375ec3915268c41cd00",
+    "tests/unit/test_gradebook_update.py": "35f3b69040767f590908c5c217236a46420e80bcc5f5c59d89d33b567773ce06",
+    "tests/unit/test_qa_storage.py": "c714342cdf2979e4ec150f30826ad7dfdf6df32f19726d974cfdeddee3c02be3",
+    "tests/unit/test_stable_retry.py": "0016e2227efc58fdc625eb6dc5a794cceeb7dc367bfc5f20b796902a95bae300",
+    "tests/unit/test_stable_run.py": "3dd643c7284771112e31eb46759594f3f6a79d1540baea5a6d640e8c0f5a4a57",
+    "tests/unit/test_workspace_storage.py": "c080c92dd7e2060c9f961594b60eb9ad1df73ac7121f8cb97f25d376f1a8f6ba"
+  }
+}

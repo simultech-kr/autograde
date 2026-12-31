@@ -1,0 +1,52 @@
+{
+  "backend": "wheel",
+  "browser_practice": [
+    2,
+    3
+  ],
+  "chrome": "159.0.8154.113",
+  "csv_graded": 1,
+  "csv_non_submitters_blank": 2,
+  "edition": "standard",
+  "explicit_publications": 1,
+  "external_requests": 0,
+  "google_login_exercised": false,
+  "grader": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "https_loopback": true,
+  "instructor_sha256": "1812a7819b142c1ad8f80d7f9b167c19b489d80d252976b8bce2a913f07196c6",
+  "navigation": {
+    "course_tasks": 13,
+    "keyboard": true,
+    "live_classroom": true,
+    "student_tabs": 3
+  },
+  "next_built": true,
+  "practice_download_sha256": "2c1d8d4278db51744ce23504e3ded71d6ba8acaf3f4f7e41396f4404e7b6e00b",
+  "previous_best": 60,
+  "private_io_visible": false,
+  "production_approved": false,
+  "readiness": {
+    "instructor_portal": true,
+    "next": true,
+    "student_bootstrap": true,
+    "student_portal": true
+  },
+  "score_change": 40,
+  "single_draft": true,
+  "standard_sha256": "1134fe3d9aa662795943a47bfca6edfbe95e9067460bc92c3c32b66a0ac14217",
+  "starter_sha256": "9ba95f39249716bb8efa3225dacf9e6633fb50ed079e6ac8da6754c32ecbdd24",
+  "submissions": [
+    60,
+    100
+  ],
+  "synthetic": true,
+  "teacher_code_comparison": true,
+  "temporary_class_removed": true,
+  "title": "02 · 70점 이상 최장 연속 통과",
+  "two_hints": true,
+  "validated_scores": [
+    100,
+    60
+  ],
+  "version": "portal-trial-1134fe3d9aa6"
+}

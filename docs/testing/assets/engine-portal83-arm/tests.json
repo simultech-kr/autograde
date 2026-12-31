@@ -1,0 +1,12 @@
+{
+  "guest_started_by_unit_tests": false,
+  "modules": [
+    "engine_portal83",
+    "engine_unit83"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 161908,
+  "tests": 78
+}

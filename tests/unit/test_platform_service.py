@@ -1128,16 +1128,20 @@ def test_concurrent_device_exchanges_leave_exactly_one_active_session(
         thread.join(timeout=5)
 
     assert len(outcomes) == 2
-    assert all(isinstance(item, dict) for item in outcomes)
-    valid = 0
-    for item in outcomes:
-        try:
-            service.get_me(item["access_token"])
-        except PlatformAPIError as invalid:
-            assert invalid.code == "invalid_token"
-        else:
-            valid += 1
-    assert valid == 1
+    winner, = [item for item in outcomes if isinstance(item, dict)]
+    rejected, = [item for item in outcomes if isinstance(item, PlatformAPIError)]
+    # The losing request can observe the denial before or after entering
+    # the transaction. Neither path may issue a second token family.
+    assert rejected.status == 400
+    assert rejected.code in {"access_denied", "invalid_grant"}
+    assert service.get_me(winner["access_token"])["github"]["id"] == 101
+    refreshed = service.refresh_tokens({"refresh_token": winner["refresh_token"]})
+    assert service.get_me(refreshed["access_token"])["github"]["id"] == 101
+    with sqlite3.connect(state.database) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM platform_token_families").fetchone()[0] == 1
+        assert connection.execute(
+            "SELECT COUNT(*) FROM platform_refresh_tokens WHERE state = 'active'"
+        ).fetchone()[0] == 1
 
 
 def test_overlapping_refresh_requests_share_one_rotation_but_later_reuse_revokes(

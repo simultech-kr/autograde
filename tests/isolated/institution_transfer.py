@@ -11,7 +11,7 @@ from playwright.sync_api import expect
 
 from autograde.python_workshop import build_workshop
 from python_transfer_source import _check
-from test_python_lesson_export import COURSE_SHELL, LEGACY_SHELL, PAGE, _unpack_page
+from test_python_lesson_export import PREVIOUS_COURSE_SHELL, LEGACY_SHELL, PAGE, _expected_course_shell, _unpack_page
 
 
 def reviewed_sample(path, digest, samples):
@@ -114,8 +114,11 @@ def practice(teacher, portal, demo, course, assignment, sample, root):
         assert z.namelist() == [PAGE]
         shell, lessons = _unpack_page(z.read(PAGE))
         assert _unpack_page(original.read(PAGE))[0] == LEGACY_SHELL
-        has_editor = (root / "source/src/autograde/python_faculty.py").is_file()
-        assert shell == (COURSE_SHELL if has_editor else LEGACY_SHELL)
+        source = root / "source/src/autograde"
+        if (source / "workshops/faculty/case_runner.js").is_file():
+            assert shell == _expected_course_shell((source / "python_lab_browser.py").read_bytes())
+        else:
+            assert shell == (PREVIOUS_COURSE_SHELL if (source / "python_faculty.py").is_file() else LEGACY_SHELL)
     doc = sample["doc"]
     assert lessons == [dict(id="assigned", topic="수업 과제", title=doc["title"], task=doc["description"],
                             starter=sample["starter"], cases=[dict(name="기본 덧셈", input="2 3\n", output="5\n")])]

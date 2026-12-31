@@ -1,0 +1,7 @@
+SKIPPED [1] tests/unit/test_deployment_launchers.py:67: PowerShell unavailable; Windows/WSL2 live acceptance remains separate
+SKIPPED [2] tests/unit/test_deployment_launchers.py:123: Requires PowerShell on a POSIX host with a disposable wsl.exe shim
+SKIPPED [8] tests/unit/test_deployment_launchers.py:144: Requires PowerShell on a POSIX host with a disposable wsl.exe shim
+SKIPPED [2] tests/unit/test_deployment_launchers.py:158: Requires PowerShell on a POSIX host with a disposable wsl.exe shim
+SKIPPED [1] tests/unit/test_deployment_launchers.py:165: Requires PowerShell on a POSIX host with a disposable wsl.exe shim
+SKIPPED [2] tests/unit/test_deployment_launchers.py:173: Requires PowerShell on a POSIX host with a disposable wsl.exe shim
+941 passed, 16 skipped in 139.06s (0:02:19)

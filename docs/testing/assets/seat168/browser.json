@@ -1,0 +1,29 @@
+{
+  "checks_sha256": "58d3e2fdb79e97a2a3cd3e4fcb899f1ac40d843a2059b41ae72a8052a4679a7d",
+  "chrome": true,
+  "disconnect": true,
+  "editor_renewal_grade": 100,
+  "first_callbacks": [
+    "teacher",
+    "student"
+  ],
+  "grading_image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "inputs_sha256": "95856d59f59b61140ed71174967a259d618c63d7599534ff247ed288144ff0b1",
+  "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+  "passed": true,
+  "preview_sha256": "d9b083c608b476b9ef5cac5144a3f56716d2e4e317ac2b689c8fb46b7bbb5fc1",
+  "production_approved": false,
+  "provider": "local",
+  "proxy": "nginx-https",
+  "scratch_bytes": 118472745,
+  "scratch_removed": true,
+  "student_remains_active": true,
+  "synthetic": true,
+  "teacher_logout": true,
+  "transport": "uvicorn-asgi",
+  "widths": [
+    320,
+    390,
+    1280
+  ]
+}

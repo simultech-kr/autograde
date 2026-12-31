@@ -1,0 +1,136 @@
+{
+  "classes": {
+    "c": {
+      "cases": 3,
+      "language": "c",
+      "official_before_after": [
+        0,
+        5,
+        10
+      ],
+      "previous_best": 5,
+      "private_totals": [
+        null,
+        50,
+        100
+      ],
+      "production_approved": false,
+      "retained": "c-corrected.png",
+      "screenshots": {
+        "corrected.png": "aed90ac8685637f9525286d6a44144210319fdc67d9515fcfca569cbcf18aeb2",
+        "not-run.png": "514920cb780d134af50491c269df42a1ea3dd24d676b3f05c0db206e9e3f3dc1",
+        "partial.png": "76d4ee1303858bdbb318ae0b0a692b83c5e5cb9ede5dc33113849012ce669175"
+      },
+      "submissions": 3
+    },
+    "cpp": {
+      "cases": 3,
+      "language": "cpp",
+      "official_before_after": [
+        0,
+        5,
+        10
+      ],
+      "previous_best": 5,
+      "private_totals": [
+        null,
+        50,
+        100
+      ],
+      "production_approved": false,
+      "retained": "cpp-not-run.png",
+      "screenshots": {
+        "corrected.png": "dbca4c82f80dec18be3d4c5bdb9f5f7418204c5182745da6b3d4e0362da0cd95",
+        "not-run.png": "be1921087ec71e5a75d87f0dd26de58b05f8c06e904767a16cae6520f78a3a01",
+        "partial.png": "f14a0d2fed08a812f86c4fa0f0a6fc143e6ab0a872f0863fc0a1953e24f9c54a"
+      },
+      "submissions": 3
+    },
+    "python": {
+      "cases": 5,
+      "language": "python",
+      "official_before_after": [
+        0,
+        60,
+        100
+      ],
+      "previous_best": 60,
+      "private_totals": [
+        null,
+        50,
+        100
+      ],
+      "production_approved": false,
+      "retained": "python-partial.png",
+      "screenshots": {
+        "corrected.png": "4df2d92711360b13d59082125b29dbdb6c8e47e6985c594e4832edbb87938e88",
+        "not-run.png": "59359fd67cbb42f86bb93aa54a31f5625deb0ab3f02e4a8fe40b462a5a334105",
+        "partial.png": "ad99c4166f366c25d69a0f696ffde5cb45851406556fcafa4d40b928800ce5ec"
+      },
+      "submissions": 3
+    }
+  },
+  "images": {
+    "compiled": "docker.io/library/autograde-fixed-stdio@sha256:7b3e83b50d666f77eb5bc3faf45438a122263945ab4715c821a6ca8ec85e6159",
+    "python": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6"
+  },
+  "inputs_sha256": {
+    "scripts/demo_python_class.py": "18835ef7853cf4b1586bd123bbcd6bc6f5eeede53be9c0ce0eaf5bffcf072609",
+    "scripts/deploy/deploy.py": "f0b46d0a2cec964a996b5746124f57f2ba8c26273057cb29baea21af15a0c3e6",
+    "scripts/deploy/deployment_config.py": "801a0b58fb92c2d85f08e2d42a59c4d3d180d07e0dc45ef8e89237b10e0c15ab",
+    "scripts/deploy/installation_profile.py": "e338e5c9805fe66372e64114616c55d63ef131c9d9543eebba82d539cd05b058",
+    "scripts/deploy/supervisor.py": "0504d2a2803845112a4fd75ddf8ff4e4e87ec0661b6a6afa703a0d4dd904df89",
+    "scripts/maintenance/qa_run.py": "6cb32ec9f53316385b28223c0ed9438a910765591036ba7bb58dc86c1537d978",
+    "scripts/portal_setup/page.py": "89bf126ad991c224e2e559f9d797325e49b5ee4049555de513998746cc709db3",
+    "scripts/qa_files.py": "efa611e5172fd7874af0f2e50b26e6bfd2ab169bf05c3e967fb88fbf93337fb4",
+    "src/autograde/assignment_admin.py": "1202741c829b86d3f39196e6e1eeb4dbd66166f40cb45578d7edec78a4e0bcc0",
+    "src/autograde/assignment_admin_grader.py": "e8d5926b7d46aa3cd6cd6637d5245e3813a710498208aee55bd1b119b1526e5b",
+    "src/autograde/backup_integrity.py": "56f61f25b41a5f4764bd70c95337207c026a49d73d74fe3d3a918699a3944cb3",
+    "src/autograde/backup_rubric_health.py": "e4896004126ed5af7f4971c8beba513c44f33ac57dc85cfdf67c46f289922620",
+    "src/autograde/course_admin.py": "5ffbbeb59e514297650215c7c90dceef1ff79e655ff93a779ef57e3e46609ceb",
+    "src/autograde/course_deletion.py": "e4798b19cf2368fcb0b99d78ff512820c61bdfc73898179bf8079aa318d950d7",
+    "src/autograde/course_deletion_runtime.py": "a568419696ff63e975461bef5b621c185144a49b37fb7e8b0a6cb6b8f9032bd1",
+    "src/autograde/course_privacy_archive.py": "73512394ec5ebc5eefbcf2f79880e47fe62944fa8c6272ee8de7809a21a1b91c",
+    "src/autograde/course_privacy_files.py": "04ed51cf544cc54d31818ee1d39b443b89c7368ac63a48ded2ad4a1fe3dc243d",
+    "src/autograde/deployment_backup.py": "7f9e8e7595e9a4c3c44a73cbe462a3f001405acdf48e9a95e977cd4a4f014473",
+    "src/autograde/instructor_rubric.py": "4bbcaedaeea3553dad05a16b89009221c9ec1c7b05019e08c804db647cc37114",
+    "src/autograde/instructor_rubric_assessment.py": "752901d4053885cf317b41c8835d5fed4aee64bc10fbbb5777797401cdbdeb94",
+    "src/autograde/instructor_web.py": "ecd56fa2f067a6e6543be9680f9b1f511e28c5f27e95146b56bb58f935d816fa",
+    "src/autograde/operations_cli.py": "516b010edd01ed7050e4857fab705605f06d1d7116669f49f62cac8d3ca81082",
+    "src/autograde/pilot_config.py": "127c96d93e8316e6d7c9c43b95b7069bfcaa3b23a8a589dc95a82c7c630444d8",
+    "src/autograde/pilot_portal_cli.py": "3acbe9c8fbf8bc25956e88a8b94921fc6233626498950029455d368e0cbf62ad",
+    "src/autograde/platform_bundle_worker.py": "8d72195fb05f2e13d09af17afa456217048251ce94a9bacba841af23c723e3c8",
+    "src/autograde/platform_state.py": "20cd6096e4d7ae868f440c50b298d36fe4ff5242122bfbcfbcb2a639a32262a2",
+    "src/autograde/published_grade.py": "e84dc9489be61b0f96b8c0f5c95f1d0b26182bc7b8a4400a65a144d8b8297e60",
+    "src/autograde/recovery_report.py": "935b603cb0e42dd3cd4bbe05f9e5bad9c0ed6d77fafce0ae0f4364134d2423a3",
+    "src/autograde/restore_rubrics.py": "03373d0d5e8702f84abfa401822a87f178843bb90b15fd7c827d4f51f6da85dc",
+    "src/autograde/rubric_assessment.py": "5a10acd68564524c6359e00a78755e007c87fee9d08101145ba12f0b8419d6d6",
+    "src/autograde/rubric_authoring.py": "fcb1afcf22d81d4b75574eb4da09973fa06ded524033ab66538f890d7f47e9d9",
+    "src/autograde/rubric_cases.py": "7d04c448b6dbdc57e8dd4657c7a423c90ad91cb9699a60ff68e82b32dd76d4ba",
+    "src/autograde/rubric_catalog.py": "ab059a048927f2c3a0979c0913d53b394e5d164026c2e733a8de627f3d30b864",
+    "src/autograde/rubric_engine.py": "fb837c226c7ddb136919186ca57159538098330d55f065e18d5229e5718d350d",
+    "src/autograde/rubric_store.py": "e9246d3e6480be70d6eae04a52c52c25fd72e4765d311548cecaee4986d4d442",
+    "src/autograde/workshops/python_bicycle/instructor/partial.py": "b33e4bdeed80d7cfc354081c41e2c64fd617cee7dd6e380f356edc7c35e3755d",
+    "src/autograde/workshops/python_bicycle/instructor/solution.py": "e535bba9015f24849c9fa98b565a36a09a1e6051309063579c874abed01ade89",
+    "src/autograde/workshops/python_bicycle/instructor/tests.json": "e6bb40c7af0120347b3c89ddc1b692abf5959212a622d9d378251f315770a879",
+    "tests/isolated/check_institution_rubrics.py": "dbf2ac4d938f8de54f5d72a0cd0d334db11cda198c48eb8ced9e364f53cb125c",
+    "tests/isolated/check_setup_page.py": "4f09df73663a71e15c53a6883d32f1402fc440c864d15858eb23f25ed5ac449b",
+    "tests/isolated/classroom_https.py": "635687f912fd1006bebcd7ab9769767848f5918f692cd2995878b22ce7553454",
+    "tests/isolated/conftest.py": "566ca3cbecfc139cec29d243e250c3aef90ee6431a1546ff45ea2d6749528eb6",
+    "tests/isolated/test_python_https_classroom.py": "c36da974d0249553c48fd04557eb05d6492c5c4309cc0f167da6986ba997ff45",
+    "tests/isolated/test_rubric_oci.py": "fe0101c1fbd10b7c5c5bc36ed8c0e9448463fcbec09eefe7278163672424ff51",
+    "tests/isolated/test_rubric_restore.py": "dc44f0c265102ca1612af9cebc6678982d128a47dbd56af689d1efa55b9089dc",
+    "tests/isolated/test_rubric_setup.py": "dff23467761bd47736ad7f9905f3f5178551d70a5870a229bddfc9523c93ad9a",
+    "web/.next/BUILD_ID": "f97648a97773322f84db6d083c761baf7571576c0a61593405af734447f8ac01"
+  },
+  "passed": true,
+  "production_approved": false,
+  "restore": {
+    "retained": "restore.html",
+    "sha256": "fd80ad584dee4cce27f6beae116fdf98e9e7ec928f89af2a15951e2a3513e4dc"
+  },
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 1435501,
+  "tests": 5
+}

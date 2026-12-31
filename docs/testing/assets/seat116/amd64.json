@@ -1,0 +1,64 @@
+{
+  "apt_network": true,
+  "editions": {
+    "google": {
+      "actual_google_signin": false,
+      "arch": "amd64",
+      "archive_sha256": "285d56598852ed42044f7e3f44eecae08fed4c2fb241ef2385d492c8638bfb02",
+      "checker_sha256": "81eb32c8520ed3ccbf8a565c6f07d290ef0dec62c8fe86f94afebe92ead0b1a9",
+      "docker_socket_denied": true,
+      "edition": "google",
+      "google_dependencies": true,
+      "machine": "x86_64",
+      "native_imports": true,
+      "node": "v26.15.1",
+      "npm_packages": 66,
+      "pip_check": true,
+      "python": "3.12.3",
+      "qa_packages": 0,
+      "routes": {
+        "instructor_portal": true,
+        "next": true,
+        "student_portal": true
+      },
+      "ubuntu": "24.04",
+      "web_runtime_sha256": "1f93c064adc313ed8730862c5df4c5d786180255e59869791609b01a1dbff29e",
+      "wheel_sha256": "5f730fda1ade2a10bf34ff2b34a7a7939c0d98c466ec5b1c9fd0e432566e7fb5"
+    },
+    "standard": {
+      "actual_google_signin": false,
+      "arch": "amd64",
+      "archive_sha256": "4b3ec0e6cf3aa4a34f8faaa216f11e53e1b0837419215363e7c3002aed200e66",
+      "checker_sha256": "81eb32c8520ed3ccbf8a565c6f07d290ef0dec62c8fe86f94afebe92ead0b1a9",
+      "docker_socket_denied": true,
+      "edition": "standard",
+      "google_dependencies": false,
+      "machine": "x86_64",
+      "native_imports": true,
+      "node": "v26.15.1",
+      "npm_packages": 66,
+      "pip_check": true,
+      "python": "3.12.3",
+      "qa_packages": 0,
+      "routes": {
+        "instructor_portal": true,
+        "next": true,
+        "student_portal": true
+      },
+      "ubuntu": "24.04",
+      "web_runtime_sha256": "d8ac3e731083771c719ea0c65b78b0d187609565312d6559e534d2f437bb8a8d",
+      "wheel_sha256": "5f730fda1ade2a10bf34ff2b34a7a7939c0d98c466ec5b1c9fd0e432566e7fb5"
+    }
+  },
+  "grading_tested": false,
+  "input_tar_bytes": {
+    "google": 230277120,
+    "standard": 230266880
+  },
+  "install_network": false,
+  "node_sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+  "production_approved": false,
+  "real_workstations": false,
+  "temporary_resources_removed": true,
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2"
+}

@@ -1,0 +1,30 @@
+{
+  "external_google_account_tested": false,
+  "field_acceptance": false,
+  "guest_log_sha256": "7826b1c35d0d2707075f6dc05a4985d8c62211072d7e58af18d85a80589ecf98",
+  "inputs_sha256": "ce729af94e782a9ccfda4561dff98589f873f5b179d45cd89dbeb016ab20778e",
+  "measurements_verified": true,
+  "observations": {
+    "01-w4.json": "6f6c6a69c68ed5633b06d94cf6b520f938828a89a09551f6e6bf2a04bab6d878",
+    "01-w4.resources.json": "fbadff4a88fa963981bef02cd8f7ee8eb8f76f92037d7c58dddc01531ce8b89e",
+    "02-w8.json": "4924159f5b9bf221fd5fc60ce6f9963956091495adf674ec8bed87d2e47721d1",
+    "02-w8.resources.json": "132b7ce28075cb7cc6682a1e9e959c2a3860a67c2946d856758c3b2f862032f5",
+    "03-w8.json": "f71b6ce53b38ce08e5b155826ab7186a91d8041cb761f4e8c73d3612cc7b603a",
+    "03-w8.resources.json": "4f46c5cbcaf92b175049ce72566a802a705183631a344ab1bdc42c69b61c4d83",
+    "04-w4.json": "d352e32af866b64479db503a031a0a0f294642de6e2bfa15df2415f33b9660d1",
+    "04-w4.resources.json": "a6061858aee41f1a744623d47764b06d934babdc9cbde72e6a340a1f8b9b4c52"
+  },
+  "physical_hardware_verified": false,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "report_disk_sha256": "76cc6e787097788dfd1f3a17b816b08f1596deb7303ef350d021f753054b502b",
+  "sequence": [
+    4,
+    8,
+    8,
+    4
+  ],
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "virtual_machine": true
+}

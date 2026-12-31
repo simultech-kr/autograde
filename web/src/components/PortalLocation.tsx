@@ -12,18 +12,20 @@ export function PortalLink({onFollow, ...props}: Omit<ComponentPropsWithoutRef<"
   }} />;
 }
 
-export function PortalLocation({ancestors, current, backLabel}: {
-  ancestors: Destination[]; current: string; backLabel: string;
+export function PortalLocation({ancestors, current, backLabel, compactOnMobile, contextLabel}: {
+  ancestors: Destination[]; current: string; backLabel: string; compactOnMobile?: boolean; contextLabel?: string;
 }) {
   const parent = ancestors[ancestors.length - 1];
-  return <div className={styles.locationRow}>
+  return <div className={styles.locationRow} data-compact={compactOnMobile || undefined}>
     {parent && <PortalLink className={styles.back} data-parent-link href={parent.href} onFollow={parent.onFollow}>
       <span aria-hidden="true">←</span> {backLabel}
     </PortalLink>}
     <nav className={styles.breadcrumb} aria-label="현재 위치">
-      {ancestors.map(({href, label, onFollow}) => <Fragment key={href}>
-        <PortalLink href={href} onFollow={onFollow}>{label}</PortalLink><span aria-hidden="true">/</span>
+      {ancestors.map(({href, label, onFollow}, index) => <Fragment key={href}>
+        <PortalLink href={href} onFollow={onFollow} className={compactOnMobile && index > 0 ? styles.context : undefined}
+          title={compactOnMobile && index > 0 ? label : undefined}>{label}</PortalLink><span aria-hidden="true">/</span>
       </Fragment>)}
+      {contextLabel && <><span className={styles.context} title={contextLabel}>{contextLabel}</span><span aria-hidden="true">/</span></>}
       <span aria-current="page">{current}</span>
     </nav>
   </div>;

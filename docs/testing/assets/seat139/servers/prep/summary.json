@@ -1,0 +1,15 @@
+{
+  "blank_disks_removed": true,
+  "blank_images_prepared": 1,
+  "busy_scratch": true,
+  "passed": true,
+  "production_approved": false,
+  "release": "f199b2ad85c3",
+  "scratch_removed": false,
+  "synthetic": true,
+  "temporary_file_bytes": 15111572957,
+  "trials": {
+    "google": "c3cd819919601077fbcc2bbb995fb2b6d439b28d94a40e2ab58065141741c881",
+    "standard": "decd9b50ff217edae379abe2f0f07901c2e63306a644f6ab408565e9a32df75e"
+  }
+}

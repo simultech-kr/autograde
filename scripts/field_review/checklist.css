@@ -1,0 +1,21 @@
+#tasks label:has(input:disabled){cursor:default}
+#tasks label:has(input:disabled) b{color:var(--soft)}
+button:disabled{color:var(--soft);background:var(--bg);border-color:var(--border);cursor:default}
+#readinessPair{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)}
+#readinessPair .line{justify-content:flex-start}
+#windowText{font-size:.95rem;font-weight:650;font-variant-numeric:tabular-nums}
+#windowNote,#fileNotice:not(:empty){margin-block:.6rem}
+#verdict{font-weight:600}
+.record{margin:1.15rem 0}
+.record .line{justify-content:flex-start}
+#reference{border-left:.24rem solid var(--line);padding:.9rem;margin-top:1rem;background:var(--bg)}
+#reference .line{justify-content:space-between}
+#reference ul{margin-bottom:0;padding-left:1.3rem}
+#reference li{margin:.3rem 0}
+#fileReview[hidden]{display:none}
+@media(max-width:420px){.record button{width:100%}}
+@media print{
+#readinessPair,#finish{break-inside:avoid}
+#windowNote,#taskHint{display:none}
+#verdict,#windowText,#count{color:black}
+}

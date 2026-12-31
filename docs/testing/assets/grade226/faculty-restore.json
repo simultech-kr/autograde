@@ -1,0 +1,12 @@
+{
+  "status": "eligible",
+  "sha256": "3381c8882d719750ba0530a61115bd0f43331afc3e3f2b6c6ec854eb5e78bb4e",
+  "retained_sha256": "2ccde212a7decc789c3a3a0786e974d8f815873e0331916293dbfa669d34e129",
+  "bytes": 210914434,
+  "checked": 83,
+  "retained": "build/python-class-demo/python-faculty-r1048-1/Autograde-Python-Setup-10.48.1-arm64.zip",
+  "copy": "build/python-class-demo/python-faculty-r1048-1/Autograde-Python-Trial-10.48.1-arm64.pyz",
+  "restored_to_temporary": true,
+  "refused_overwrite": true,
+  "temporary_removed": true
+}

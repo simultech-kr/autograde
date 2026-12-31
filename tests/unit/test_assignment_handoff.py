@@ -14,6 +14,28 @@ RELEASE = dict(assignment_id='a_5-Y', visibility='open', active=True, ready=True
 ORIGIN = 'https://portal.example.edu:20010/'
 
 
+@pytest.mark.parametrize("policy, guidance", [
+    ("immediate", "채점이 끝나면 점수와 피드백"),
+    ("score_only", "점수만 공개됩니다"),
+    ("after_deadline", "마감이 연장되면 공개도 늦어집니다"),
+    ("manual", "교수자가 공개하면"),
+])
+@pytest.mark.parametrize("web", [True, False])
+def test_public_notice_matches_grading_policy_without_copying_private_fields(policy, guidance, web):
+    release = dict(RELEASE, language="python", result_policy=policy, max_score=120.25, score=77.01)
+    page = student_handoff(COURSE, release, ORIGIN, web_enabled=web)
+    notice = unescape(re.search(r'<textarea[^>]+>(.*?)</textarea>', page, re.S)[1])
+    assert "120.25점 만점" in notice and guidance in notice
+    assert "77.01" not in page and "private-" not in page
+    assert "data-handoff-policy" in page and "마감 2026-12-19 00:30 KST" in notice
+    assert guidance in page.split("data-handoff-policy>")[1].split("</p>")[0]
+
+
+def test_unknown_policy_and_invalid_maximum_cannot_leak_into_announcements():
+    page = student_handoff(COURSE, dict(RELEASE, result_policy="private-label", max_score="private-score"), ORIGIN)
+    assert "private-" not in page and "data-handoff-policy" not in page
+
+
 def test_notice_is_plain_public_text_with_canonical_url_and_real_deadline():
     page = student_handoff(COURSE, RELEASE, ORIGIN)
     notice = unescape(re.search(r'<textarea[^>]+>(.*?)</textarea>', page, re.S)[1])

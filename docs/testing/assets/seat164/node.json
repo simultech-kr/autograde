@@ -1,0 +1,18 @@
+{
+  "cancelled": 0,
+  "fail": 0,
+  "files": {
+    "ide/code-oss/mac-build-privacy.test.mjs": "f4899cfcd95fdfdb714593efc8d0992eafd8859055323be8e730f3719bedb214",
+    "ide/code-oss/mac-launcher.test.mjs": "36c41be9fd266e729b6e4b6432d9be1109a29a967363e8909e180323227c58c5",
+    "ide/code-oss/mac-shared-close.test.mjs": "3de77287cace6e9806b227533d9cb19eab9e5296dbaca48c7826195ff38db6f0",
+    "ide/code-oss/package-macos.test.mjs": "caef6ba542ad5e5624b0ee4dddf6a8fe4724ea59101f157b629bf11f6e0d8f7d",
+    "ide/code-oss/shared-session.test.mjs": "4e7ccd7853f71e3114ed62eb99f41be38e69ed8980bec22108ef6a5487ce5159",
+    "scripts/ide/demo-macos-seat.test.mjs": "40f23c27081a7d42a0139703ab7f3718cef060dc842379fd24a74ac775590507"
+  },
+  "pass": 90,
+  "skipped": 0,
+  "suites": 0,
+  "tests": 90,
+  "todo": 0,
+  "version": "v26.13.0"
+}

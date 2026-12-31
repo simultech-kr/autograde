@@ -1,5 +1,7 @@
 # Mac 실습실용 Autograde IDE 앱
 
+Apple Silicon용 0.5.40 내부 시험판은 [학생용 시작 안내](../guide/mac-seat-0540.html)와 [전산 담당자의 설치·교대 점검](mac-seat-0540.md)을 먼저 확인하세요. [확인한 설치본과 시험 범위](../testing/mac-seat-0540.md)는 ZIP 지문으로 구분합니다.
+
 **Python 수업을 시연하는 교수자**는 [Autograde Class](instructor-mac.md)에서 수업을 시작하고 교수자 화면의 **학생 실습 → 학생 IDE 열기**로 들어간다. 아래 실습실용 앱을 직접 실행하면 해당 임시 수업에 연결되지 않는다.
 
 학생은 `Autograde IDE.app` 아이콘을 클릭하여 실습을 시작한다. 앱에는 실행에 필요한 Node.js,

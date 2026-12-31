@@ -1,0 +1,18 @@
+{
+  "modules": [
+    "package_macos_seat",
+    "check_macos_progress",
+    "ide_receipt_preview",
+    "verified_builds",
+    "package_linux_seat",
+    "collect_windows_seat",
+    "package_wsl_seat",
+    "collect_linux_seat",
+    "python_linux_trial"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 3562945,
+  "tests": 279
+}

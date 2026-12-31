@@ -1,0 +1,29 @@
+{
+  "dependencies_sha256": "55488b13de29c1abb1f286c79fc88b45f1d10e28bf2cab26169dcc441f42d0c8",
+  "extension": "0.5.40",
+  "files": {
+    "out/localPractice.js": "c0d2488b166175723dd614ad26052e50660a1c5c9fb25b88a1e62b7200540153",
+    "out/practiceExamples.js": "0c84280fdb7de1cd64daedfdfdec53070524b023417aecf26bd390aec1d3762a",
+    "resources/local-practice-worker.mjs": "ae8be2827dcbb7144dacf532bc542e451fc687be1d524be183cec5a1bb3adbc3",
+    "resources/local-python/runtime.json": "93d9137edb6493c60e9c802198c5851764b8a1812817e45286c4574a9709dd6d"
+  },
+  "inputs_match_before_after": true,
+  "node": "v26.13.0",
+  "old_039_control": "fef498b10dafdb390c13fff4ac034584fccb1e051c447749675cbd5fdf534c2b",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "source_sha256": "e456dfb60c97c993ed5a97c3a936de45e1c20adc79f4786ff4c212cc1d780505",
+  "temporary_file_bytes": 131385668,
+  "tests": {
+    "check-practice-build": 1,
+    "check-ubuntu-classroom-python": 4,
+    "check-windows-classroom": 33,
+    "extension": 895,
+    "package-windows-classroom-check": 6,
+    "shared-session": 37,
+    "windows-field-guide": 26,
+    "wsl-launcher": 26
+  },
+  "vscode_sha256": "e6120a0c1e40a4483088582f7174d77dfeab028c4039046b6783a15004941b85"
+}

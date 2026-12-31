@@ -1,0 +1,25 @@
+{
+  "modules": [
+    "station61",
+    "station61_trial",
+    "station61_report",
+    "station61_capacity",
+    "station61_capacity_report",
+    "station61_validate",
+    "station61_guest",
+    "ide_rehearsal",
+    "amd64_final_trial",
+    "account_x86",
+    "final_vm_evidence",
+    "ubuntu_ide_release",
+    "qa_run",
+    "station61_bundle",
+    "station61_start",
+    "station61_evidence"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 304658299,
+  "tests": 696
+}

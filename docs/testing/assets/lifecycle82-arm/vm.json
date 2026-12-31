@@ -1,0 +1,24 @@
+{
+  "classroom": "google",
+  "external_google_account_tested": false,
+  "field_acceptance": false,
+  "guest_log_sha256": "f02d71305b94e949e2f6fc4a85efcf2a9dc3d63ac07e896e9e18b28d960ce54a",
+  "init_sha256": "42ae2f487d4a425599235bdefe05562d9704ff5f9eac26abb3b9ee402c8b729d",
+  "inputs_sha256": "55b86db7201415fd344ba6c2ec9a766b70b53d6b9064513b4317e9fba2b5a235",
+  "measurements_verified": true,
+  "observations": {
+    "capacity.json": "6a54ac525a5bf1a012aeee846d3e68b1c18b9645278d6cbe9cb2b1d58d20471c",
+    "durations.json": "71cf7818f1fce0a43783f09b500264cc601ae65dc226b6e48ef4c2148d5d2928",
+    "resources.json": "bf7d8d92109fc13f987033049a4504cc671278daed244eb7a41220ca73117fec",
+    "summary.json": "d95c2a59f8baf0e3270aa2c30f844a27e8d553ecc669a4f0501083de08670ac7"
+  },
+  "physical_hardware_verified": false,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "report_disk_sha256": "7ede4bc91a23a047501f8db845bd9bf3f98ecf8ed3f34cb413e7f04f79fe482d",
+  "students": 40,
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "virtual_machine": true,
+  "workers": 8
+}

@@ -1,0 +1,146 @@
+{
+  "google_trial_excluded": true,
+  "observed_volume_free_difference": null,
+  "prior_failed_trials_kept": true,
+  "production_approved": false,
+  "synthetic": true,
+  "total_logical_bytes": 3409720620,
+  "trial_file_bytes": 3409720620,
+  "verified_runs": [
+    {
+      "bytes": 18234724,
+      "summary_sha256": "5b0a32cd78e6999c89cda44a6997ebfe31e98b4c835578fa4c5ed12cd5289bc0",
+      "trial": "history92/legacy1"
+    },
+    {
+      "bytes": 79136442,
+      "summary_sha256": "54c7ffaeb76f822e219b6c968ab7371091edad0c5ae64d5e83acae274fa447d2",
+      "trial": "history92/source2"
+    },
+    {
+      "bytes": 473356952,
+      "summary_sha256": "407a345149c920654c550be3928c2aff919ef170ebabd756a3a6d3aa478ef721",
+      "trial": "history92/quick1"
+    },
+    {
+      "bytes": 2364163,
+      "summary_sha256": "b03777ad2b1cec761beea591fd3608fe60119bb7cf694c9fe5fa7d747ae52383",
+      "trial": "history92/chrome-retry1"
+    },
+    {
+      "bytes": 118904630,
+      "summary_sha256": "467b5fb09c7b1aa8aed278e21bea9888a001a3d5efa051bb5077457e01586a5d",
+      "trial": "history92/extras1"
+    },
+    {
+      "bytes": 473356455,
+      "summary_sha256": "b493efe9ba5e8458159259c298be509f5b8118526100b62fc9739a7f0e0f13c5",
+      "trial": "history92/quick2"
+    },
+    {
+      "bytes": 2364163,
+      "summary_sha256": "67201020feb89f99ce930aba3d88d9a6b5effa3fbe85c3cebdee55ae83ecc0d7",
+      "trial": "history92/quick2-chrome"
+    },
+    {
+      "bytes": 15233768,
+      "summary_sha256": "5e84a3cf3bd037d5d50066d24834b25b7addd7b3b19ff6e69ab0633a48b4040b",
+      "trial": "history92/http-final"
+    },
+    {
+      "bytes": 32412146,
+      "summary_sha256": "e23f84a1af7e062569d9088debfb872dce5d94212205863fb1efc5710e3f6a51",
+      "trial": "history92/paths"
+    },
+    {
+      "bytes": 473445641,
+      "summary_sha256": "4dea5be661232a08972226c6babc41732be16aa089b5d4f5602a81fcb2b47969",
+      "trial": "history92/navigation"
+    },
+    {
+      "bytes": 0,
+      "summary_sha256": "caa3803c2f6c2ba2ef703cea299c1c161dd702a865c77315878a0e804dcd0726",
+      "trial": "history92/keyboard"
+    },
+    {
+      "bytes": 473356315,
+      "summary_sha256": "dbfa0cdced326b4d5d6f64bec91d1acee6f9e12bda5754e84286bd7d0f0eb2e4",
+      "trial": "history92/visual"
+    },
+    {
+      "bytes": 2364163,
+      "summary_sha256": "5b3551cec1395511fe5a06a131771f25843564ef9fcfce5c34e22469220203b3",
+      "trial": "history92/visual-student_records"
+    },
+    {
+      "bytes": 23393010,
+      "summary_sha256": "fcf97ac5fe285c979cd759251afe14c2a6eeadda94417fbb775eb0d4f82ed06b",
+      "trial": "history92-code/test2"
+    },
+    {
+      "bytes": 23397344,
+      "summary_sha256": "7666d4469b8fdccb93f188dd35ec9a050aa09c5f319b1e765d6a898ce62c2ab3",
+      "trial": "history92-code/test3"
+    },
+    {
+      "bytes": 4963245,
+      "summary_sha256": "cf2b63e1f811a6a037e11fb65b13cacf797ecc897f7da05c0d881be608e2a7a3",
+      "trial": "history92-code/http1"
+    },
+    {
+      "bytes": 4963301,
+      "summary_sha256": "4bca02e82cb978372a22a7e69c572387ebbccac19841bc8138520b0eb27c0e3f",
+      "trial": "history92-code/http3"
+    },
+    {
+      "bytes": 4963333,
+      "summary_sha256": "cfcd42728aaa581b74eb7c6d1ae1dcbf26025b8121ca04e50d6f3b4a8d2aca7f",
+      "trial": "history92-code/http4"
+    },
+    {
+      "bytes": 4963261,
+      "summary_sha256": "1266d1f3949898a94ad83f2ae994b9b63d6daf392b317387e6baef84836ca81c",
+      "trial": "history92-code/http5"
+    },
+    {
+      "bytes": 2269987,
+      "summary_sha256": "a75409e0db8e3db51b1e3e7e7d5a69d0612b485a458ae1fe87988798348daf14",
+      "trial": "history92-vs/core01"
+    },
+    {
+      "bytes": 2334157,
+      "summary_sha256": "244d2ad9aff9fecb2588c65f301b0d0a08955b5a9e2330b73371553abb5b3a9e",
+      "trial": "history92-vs/compile01"
+    },
+    {
+      "bytes": 5293522,
+      "summary_sha256": "bdf3b64934a152541cf6f90bbc8769dd6fc9b558d293ff2326de80f054ca90c3",
+      "trial": "history92-vs/service01"
+    },
+    {
+      "bytes": 5294021,
+      "summary_sha256": "c3e2feb3f73f28d08ed91972d32625b0f2219bd9ce126cf10f0f624b86fea37e",
+      "trial": "history92-vs/service02"
+    },
+    {
+      "bytes": 2336043,
+      "summary_sha256": "33445ac303380d4b7cf1c91104c209eca73e09f16c35b92103b80731f342870b",
+      "trial": "history92-vs/compile02"
+    },
+    {
+      "bytes": 5294021,
+      "summary_sha256": "b1caff1d10abf03270a7fecbef2b8096ed1dbc12d5fae9af560d7e6f83943d0b",
+      "trial": "history92-vs/service03"
+    },
+    {
+      "bytes": 1153361650,
+      "summary_sha256": "ec8c3b669b094aeaa5c8ff2477d16738de50c0ffe3a1ba86724bceedaaabc86a",
+      "trial": "history92/portal3/server-fixtures"
+    },
+    {
+      "bytes": 2364163,
+      "summary_sha256": "214611416243a99ba911a02d74065c4365d17d7757f0aed47f469e0e98f777d3",
+      "trial": "history92/portal3/screens/student_records"
+    }
+  ]
+}

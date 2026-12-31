@@ -16,6 +16,7 @@ from test_submission_timeline import scenario
 
 TEACHER = '/instructor/api/v1/courses/come3105/classroom/students/20260001/screen-share'
 IDE = '/v1/classroom/screen-share'
+COMMANDS = '/v1/classroom/commands/poll'
 CLIENT = 'synthetic-macos-001'
 PROOF = 'synthetic-proxy-proof-fixture-value-for-tests'
 SECRET = b'synthetic-turn-password-only-for-isolated-test'
@@ -149,6 +150,44 @@ def test_no_offline_student_or_other_instructor_can_take_over(room, api):
         db.execute("UPDATE classroom_clients SET closed_at=last_seen_at WHERE client_session_id=?",(CLIENT,))
     assert teacher('poll',data={'share_id':first}) == (200,{'share':None})
     assert teacher('request')[0] == 409
+
+
+def test_command_poll_reports_only_authenticated_course_configuration(api, tmp_path):
+    _, token, *_ = scenario(api[0], tmp_path)
+    assert report(api, token, 'workspace_opened', 1)[0] == 200
+    ide = api[0][1]
+    headers = {'Authorization': 'Bearer ' + token}
+    request = {'client_session_id': CLIENT}
+
+    def check(enabled):
+        # The regular command route does not receive LAN proxy credentials.
+        status, body = post(ide, COMMANDS, request, headers=headers, proof=None)
+        assert status == 200 and body['commands'] == []
+        assert set(body) == {'commands', 'server_time', 'screen_share_enabled'}
+        assert body['screen_share_enabled'] is enabled
+
+    check(False)
+    ide.screen_sharing = ScreenSharing(SharePolicy(
+        {**CONFIG, 'course_keys': ['come2201']}, SECRET, PROOF.encode()))
+    check(False)
+    ide.screen_sharing = ScreenSharing(SharePolicy(CONFIG, SECRET, PROOF.encode()))
+    check(True)
+    assert post(ide, IDE, {**request, 'action': 'poll'}, headers=headers, proof=None)[0] == 403
+    # A pending request has no effect on the payload or the student signalling lease.
+    ide.screen_sharing.transact('teacher', 'come3105', '20260001', CLIENT, {'action': 'request'},
+                                teacher='teacher', teacher_session='personal', name='담당 교수자')
+    check(True)
+    assert not next(iter(ide.screen_sharing.sessions.values())).student_seen
+    for body, auth, expected in [
+        (request, None, 401),
+        ({'client_session_id': 'foreign-client'}, headers, 403),
+        ({**request, 'course_key': 'come2201'}, headers, 400),
+        ({**request, 'screen_share_enabled': True}, headers, 400),
+    ]:
+        status, error = post(ide, COMMANDS, body, headers=auth)
+        assert status == expected and 'screen_share_enabled' not in error
+    ide.screen_sharing = None
+    check(False)
 
 
 def test_policy_disabled_and_requires_private_secret_and_relay(api, tmp_path):

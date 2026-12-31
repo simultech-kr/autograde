@@ -1,0 +1,19 @@
+{
+  "checks_sha256": "374faddd4ce0d5000e10d9b231daaa1fc448ce79b67453d1926cfcca886c0ba0",
+  "modules": {
+    "tests/unit/test_course_admin.py": 34,
+    "tests/unit/test_fixed_stdio_grader.py": 203,
+    "tests/unit/test_instructor_browser_sessions.py": 22,
+    "tests/unit/test_instructor_identity.py": 22,
+    "tests/unit/test_platform_grader.py": 41,
+    "tests/unit/test_platform_worker.py": 7,
+    "tests/unit/test_student_scores_view.py": 4,
+    "tests/unit/test_web_design_shell.py": 12
+  },
+  "passed": true,
+  "portal_sha256": "5b0a83c422a7af21d6b155432ff8e380314eabfb87e562527425c7aa3ae6b53c",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 50086966,
+  "tests": 345
+}

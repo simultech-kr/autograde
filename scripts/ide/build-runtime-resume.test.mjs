@@ -4,7 +4,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { parseOptions, publishArchive, validateArtifact, validatePackageCheckpoint, builtExtensionPaths, nativeEnvironmentFingerprint, preserveQuickRuntimeProof, runtimeWslPolicy } from './build-runtime.mjs';
+import { parseOptions, publishArchive, validateArtifact, validatePackageCheckpoint, builtExtensionPaths, nativeEnvironmentFingerprint, preserveQuickRuntimeProof, runtimeWslPolicy,
+  recordBuildInstitution, packageRuntime } from './build-runtime.mjs';
+import { readBuildInstitution } from './build-institution.mjs';
+import { applyInstitutionProfile } from '../../ide/code-oss/distribution-inventory.mjs';
 import { openBuildJournal, buildStateFilename } from './build-resume.mjs';
 import { snapshotPaths, snapshotMatches } from './build-inputs.mjs';
 
@@ -34,6 +37,95 @@ test('resume defaults false while Linux WSL packaging is mandatory with or witho
   for (const extra of [['--resume', 'false'], ['--resume=true'], ['--unknown'], ['--source', '/other'], ['--output'], ['--resume', '--resume']]) {
     assert.throws(() => parseOptions([...cli, ...extra]), /Usage/);
   }
+});
+
+test('full build accepts one explicit public profile and refuses missing, repeated and switch-like paths', () => {
+  const args = ['--institution-profile', 'operator files/school.json'];
+  assert.equal(parseOptions([...cli, ...args, '--resume']).institutionProfile, args[1]);
+  for (const extra of [[args[0]], [args[0], '--local'], [...args, ...args]]) {
+    assert.throws(() => parseOptions([...cli, ...extra]), /Usage/);
+  }
+});
+
+const profileFor = id => ({schema:'autograde.ide-institution.v1', institutionId:id,
+  portalUrl:`https://${id}.example:20010`, apiUrl:`https://${id}.example:20000`});
+
+for (const kind of ['windows', 'wsl', 'macos', 'linux']) {
+  test(`${kind} resume verifies staged settings, reuses an equivalent profile and repackages a changed profile without recompiling`, t => {
+    const f = fixture(t);
+    const target = {windows:'windows-x64', wsl:'linux-x64', linux:'linux-x64', macos:'macos-arm64'}[kind];
+    const identity = {target, local:true};
+    const campus = path.join(f.directory, '학교 공개 설정.json');
+    const alias = path.join(f.directory, 'equivalent.json');
+    const checks = path.join(f.output, buildStateFilename);
+    fs.mkdirSync(f.source);
+    let compiles = 0, packages = 0;
+    function attempt(file, corrupt = false) {
+      const institution = readBuildInstitution(file);
+      const journal = openBuildJournal({...f, identity, resume:fs.existsSync(f.output)});
+      try {
+        recordBuildInstitution(journal, target, institution);
+        journal.step('overlay-verification', {key:'compile'}, () => ++compiles);
+        journal.step('launcher-and-policy-tests', {key:'checks'}, () => true);
+        const suffix = ['windows', 'macos'].includes(kind) ? '.zip' : '.tar.gz';
+        return packageRuntime({journal, kind, basename:'trial', suffix, inputs:{pipeline:'pipeline', ide:'ide'},
+          institution, product:{nameShort:'Autograde IDE', applicationName:'autograde-ide'}, node:process.execPath, env:{},
+          run(command, args) {
+            // Stub just the native packager and CLI. Use the production profile
+            // writer, reader, checksum publication and durable journal unchanged.
+            if (args[0] !== `ide/code-oss/package-${kind}.mjs`) return;
+            assert.equal(command, process.execPath);
+            const directory = args[args.indexOf('--output') + 1];
+            assert.deepEqual(args.slice(7), file ? ['--institution-profile', path.resolve(file)] : []);
+            const runtime = path.join(directory, kind === 'macos' ? 'Contents/Resources/autograde' : 'autograde');
+            fs.mkdirSync(runtime, {recursive:true});
+            const settings = path.join(runtime, 'runtime-settings.json');
+            fs.writeFileSync(settings, '{}');
+            if (file) applyInstitutionProfile(runtime, file);
+            if (corrupt) fs.writeFileSync(settings, '{}');
+            archive(path.dirname(directory), path.basename(directory) + suffix, fs.readFileSync(settings));
+            packages++;
+          }});
+      } finally { journal.close(); }
+    }
+    const plain = attempt();
+    assert.equal(Object.hasOwn(plain, 'institutionProfileSha256'), false);
+    fs.writeFileSync(campus, JSON.stringify(profileFor('school-a')));
+    const first = attempt(campus);
+    assert.ok(first.checks.includes(`${kind}-institution-profile`));
+    assert.equal(first.institutionProfileSha256, readBuildInstitution(campus).sha256);
+    assert.equal(validatePackageCheckpoint(f.output, kind, first), false);
+    assert.equal(validatePackageCheckpoint(f.output, kind, plain, readBuildInstitution(campus)), false);
+    const journalBytes = fs.readFileSync(checks, 'utf8');
+    assert.ok(!journalBytes.includes('school-a') && !journalBytes.includes(path.basename(campus)));
+    assert.throws(() => attempt(), /--institution-profile/);
+    assert.equal(fs.readFileSync(checks, 'utf8'), journalBytes);
+    fs.writeFileSync(alias, JSON.stringify({...profileFor('school-a'), portalUrl:'https://SCHOOL-A.example:20010/'}, null, 2));
+    assert.deepEqual(attempt(alias), first);
+    fs.writeFileSync(campus, JSON.stringify(profileFor('school-b')));
+    const before = fs.readdirSync(f.output).sort();
+    assert.throws(() => attempt(campus, true), /Build stage package-/);
+    assert.deepEqual(fs.readdirSync(f.output).sort(), before);
+    assert.throws(() => attempt(), /--institution-profile/);
+    const next = attempt(campus);
+    assert.notEqual(first.artifact.sha256, next.artifact.sha256);
+    assert.notEqual(first.institutionProfileSha256, next.institutionProfileSha256);
+    assert.ok(validateArtifact(f.output, first.artifact));
+    assert.equal(compiles, 1);
+    assert.equal(packages, 4);
+  });
+}
+
+test('a failed first institution run still requires an explicit profile on resume', t => {
+  const f = fixture(t), target = 'windows-x64', identity = {target};
+  const campus = path.join(f.directory, 'school.json');
+  fs.writeFileSync(campus, JSON.stringify(profileFor('test')));
+  const journal = openBuildJournal({...f, identity});
+  try { recordBuildInstitution(journal, target, readBuildInstitution(campus)); }
+  finally { journal.close(); }
+  const retry = openBuildJournal({...f, identity, resume:true});
+  try { assert.throws(() => recordBuildInstitution(retry, target, null), /--institution-profile/); }
+  finally { retry.close(); }
 });
 
 test('new Linux builds include WSL without making other native targets produce Linux payloads', t => {

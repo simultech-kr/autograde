@@ -1,0 +1,17 @@
+{
+  "action": "rehearse",
+  "edition": "google",
+  "external_google_account_tested": false,
+  "passed": true,
+  "physical_hardware_verified": false,
+  "production_approved": false,
+  "program_sha256": "820656c07a72f8ccf15beee07c43fa3c6361298a81d1a20867899439f73efea2",
+  "release": "R10.49.62",
+  "sha256": {
+    "RESULT.html": "1233b12cd6dec3395c7edbe2fb796c849ecaf0eed94aeb0c47e1461041a8477a",
+    "receipt.json": "cbaac09d312f7c8378b980df970c04c2385a52d555f9fb949724306e02dd1c89"
+  },
+  "signed": false,
+  "synthetic": true,
+  "target": "ubuntu-arm64"
+}

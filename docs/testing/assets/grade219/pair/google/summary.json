@@ -1,0 +1,547 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "receipt": {
+    "guest_result": {
+      "after_restore": {
+        "deadline_grants": 2,
+        "gradebook_preserved": true,
+        "other_downloads_denied": true,
+        "personal_material_verified": true,
+        "receipts": 4,
+        "report_evidence_preserved": true,
+        "report_revisions": 3,
+        "withdrawn_consent_preserved": true
+      },
+      "after_rollback": {
+        "deadline_grants": 2,
+        "gradebook_preserved": true,
+        "other_downloads_denied": true,
+        "personal_material_verified": true,
+        "receipts": 4,
+        "report_evidence_preserved": true,
+        "report_revisions": 3,
+        "withdrawn_consent_preserved": true
+      },
+      "archive_sha256": "4a38359d18dce756dd69d6cbba6763a5361d24518468cbb47a9ce93e74609e41",
+      "bytes": 2497377456,
+      "comparisons": [
+        {
+          "offline_match": true,
+          "receipts": 2,
+          "revisions": 2
+        },
+        {
+          "offline_match": true,
+          "receipts": 2,
+          "revisions": 2
+        },
+        {
+          "offline_match": true,
+          "receipts": 2,
+          "revisions": 3
+        },
+        {
+          "offline_match": true,
+          "receipts": 4,
+          "revisions": 3
+        },
+        {
+          "offline_match": true,
+          "receipts": 4,
+          "revisions": 3
+        },
+        {
+          "offline_match": true,
+          "receipts": 4,
+          "revisions": 3
+        },
+        {
+          "offline_match": true,
+          "receipts": 4,
+          "revisions": 3
+        },
+        {
+          "offline_match": true,
+          "receipts": 4,
+          "revisions": 3
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "UPD-BACKUP-STALE",
+          "cpu": "arm64",
+          "elapsed_seconds": 0,
+          "message": "백업 이후 수업 내용이 바뀌었거나 최신 백업이 아닙니다.",
+          "next_action": "작업 종료 후 upgrade-plan으로 현재 상태를 먼저 확인하세요. 모든 쓰기를 멈추고 현재 판의 새 백업을 만들어 복원 연습을 반복하세요. 이전 백업은 보존하세요.",
+          "ok": false,
+          "operation": "upgrade",
+          "platform": "linux",
+          "release": "7e38d1d20d87",
+          "signal": null,
+          "stage": "backup",
+          "state": "unknown"
+        },
+        {
+          "code": "UPD-RECOVER",
+          "cpu": "arm64",
+          "elapsed_seconds": 0,
+          "message": "중단된 전환의 복구가 필요합니다.",
+          "next_action": "서버와 자동 재시작을 중지하고 전환 작업 종료를 확인하세요. 같은 도구와 ZIP으로 중단 복구 절차를 따르세요.",
+          "ok": false,
+          "operation": "upgrade-plan",
+          "platform": "linux",
+          "release": "7e38d1d20d87",
+          "signal": null,
+          "stage": "recovery",
+          "state": "recovery_required"
+        },
+        {
+          "code": "UPD-BACKUP-STALE",
+          "cpu": "arm64",
+          "elapsed_seconds": 3,
+          "message": "백업 이후 수업 내용이 바뀌었거나 최신 백업이 아닙니다.",
+          "next_action": "작업 종료 후 upgrade-plan으로 현재 상태를 먼저 확인하세요. 모든 쓰기를 멈추고 현재 판의 새 백업을 만들어 복원 연습을 반복하세요. 이전 백업은 보존하세요.",
+          "ok": false,
+          "operation": "rollback",
+          "platform": "linux",
+          "release": "7e38d1d20d87",
+          "signal": null,
+          "stage": "backup",
+          "state": "unknown"
+        },
+        {
+          "code": "UPD-RECOVER",
+          "cpu": "arm64",
+          "elapsed_seconds": 0,
+          "message": "중단된 전환의 복구가 필요합니다.",
+          "next_action": "서버와 자동 재시작을 중지하고 전환 작업 종료를 확인하세요. 같은 도구와 ZIP으로 중단 복구 절차를 따르세요.",
+          "ok": false,
+          "operation": "upgrade-plan",
+          "platform": "linux",
+          "release": "7e38d1d20d87",
+          "signal": null,
+          "stage": "recovery",
+          "state": "recovery_required"
+        }
+      ],
+      "external_certificate_warning": true,
+      "field_checks": {
+        "after_recovery": {
+          "edition": "google",
+          "https": null,
+          "installation": "release",
+          "internal": null,
+          "ok": false,
+          "production_approved": false,
+          "release": "7e38d1d20d87",
+          "routes": "not_checked"
+        },
+        "restored": {
+          "edition": "google",
+          "https": [],
+          "installation": "verified",
+          "internal": [],
+          "ok": true,
+          "production_approved": false,
+          "release": "7e38d1d20d87",
+          "routes": "passed"
+        },
+        "rollback_recovered": {
+          "edition": "google",
+          "https": null,
+          "installation": "verified",
+          "internal": null,
+          "ok": true,
+          "production_approved": false,
+          "release": "7e38d1d20d87",
+          "routes": "not_checked"
+        },
+        "rolled_back": {
+          "edition": "google",
+          "https": null,
+          "installation": "release",
+          "internal": null,
+          "ok": false,
+          "production_approved": false,
+          "release": "7e38d1d20d87",
+          "routes": "not_checked"
+        },
+        "stopped_files": {
+          "edition": "google",
+          "https": null,
+          "installation": "verified",
+          "internal": null,
+          "ok": true,
+          "production_approved": false,
+          "release": "7e38d1d20d87",
+          "routes": "not_checked"
+        },
+        "upgraded": {
+          "edition": "google",
+          "https": [],
+          "installation": "verified",
+          "internal": [],
+          "ok": true,
+          "production_approved": false,
+          "release": "7e38d1d20d87",
+          "routes": "passed"
+        },
+        "wrong_edition": {
+          "edition": "standard",
+          "https": null,
+          "installation": "edition",
+          "internal": null,
+          "ok": false,
+          "production_approved": false,
+          "release": "7e38d1d20d87",
+          "routes": "not_checked"
+        }
+      },
+      "final_state": {
+        "deadline_grants": 2,
+        "integrity_checked": true,
+        "migration_verified": true,
+        "receipts": 4,
+        "report_revisions": 3,
+        "schema": 29
+      },
+      "google_available": true,
+      "guest": {
+        "architecture": "aarch64",
+        "boot_id": "f4825d62-bc2e-47a1-b015-298eb0f84160",
+        "checker_sha256": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+        "containers_remaining": 0,
+        "network_interfaces": [
+          "lo"
+        ],
+        "node": "v26.15.1",
+        "python": "3.12.3",
+        "ubuntu": "24.04"
+      },
+      "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "initial": {
+        "deadline_grants": 1,
+        "integrity_checked": true,
+        "migration_verified": true,
+        "receipts": 2,
+        "report_revisions": 2,
+        "schema": 29
+      },
+      "interruptions": [
+        {
+          "action": "upgrade",
+          "after_source_move": true,
+          "data_config_unchanged": true,
+          "recovered": "previous-restored",
+          "repeat_no_pending": true,
+          "report_revisions": 2,
+          "restore_rehearsal": true,
+          "same_runtime": true,
+          "submission_receipts": 2
+        },
+        {
+          "action": "rollback",
+          "after_source_move": true,
+          "data_config_unchanged": true,
+          "recovered": "previous-restored",
+          "repeat_no_pending": true,
+          "report_revisions": 3,
+          "restore_rehearsal": true,
+          "same_runtime": true,
+          "submission_receipts": 4
+        }
+      ],
+      "local_https": true,
+      "maintenance": "Autograde-Portal-Maintenance-7e38d1d20d87.zip",
+      "maintenance_sha256": "5fde58ee110ad1d7081947386f5cef530a873c5ab19776252e20b87f4d2fbc71",
+      "mfa": true,
+      "modified": false,
+      "operator_zip": "google",
+      "passed": true,
+      "platform": "ubuntu",
+      "privileged_status_denied": true,
+      "production_approved": false,
+      "python_validation": [
+        100,
+        0
+      ],
+      "release_id": "classroom-5b6dce664de9ddc3",
+      "replacement_restore": true,
+      "report_state": {
+        "deadline_grants": 1,
+        "integrity_checked": true,
+        "migration_verified": true,
+        "receipts": 2,
+        "report_revisions": 3,
+        "schema": 29
+      },
+      "report_update": {
+        "preserved": {
+          "deadline_grants": 1,
+          "gradebook_preserved": true,
+          "other_downloads_denied": true,
+          "personal_material_verified": true,
+          "receipts": 2,
+          "report_evidence_preserved": true,
+          "report_revisions": 2,
+          "withdrawn_consent_preserved": true
+        },
+        "previous_student_cookies_rejected": true,
+        "readiness_checked": true,
+        "receipts": 2,
+        "report_only_warning": true,
+        "report_revisions": 3,
+        "submission_delta": 0
+      },
+      "restored_to_new_install": true,
+      "resubmissions": {
+        "checked_exports": [
+          "latest",
+          "best"
+        ],
+        "deadline_grants": 2,
+        "deadline_students_checked": 2,
+        "gradebook_preserved": true,
+        "latest": [
+          60,
+          100
+        ],
+        "other_downloads_denied": true,
+        "personal_material_verified": true,
+        "previous_best": [
+          100,
+          60
+        ],
+        "receipts": 4,
+        "report_evidence_preserved": true,
+        "report_revisions": 3,
+        "stale_archive_rejected": true,
+        "withdrawn_consent_preserved": true
+      },
+      "routes": [
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        },
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        },
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        },
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        },
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        },
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        },
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        }
+      ],
+      "scratch_removed": true,
+      "source_commit": "3d1ca87cd4bab7af79e563882b7354489ce38dfb",
+      "source_files": 489,
+      "stale_report_rejected": true,
+      "stopped": true,
+      "superseded_backup_rejected": true,
+      "switches": [
+        {
+          "action": "upgrade",
+          "backup_checks": 2,
+          "installed_tree_matched": true,
+          "no_pending": true,
+          "proxy_changed": false,
+          "schema_verification": {
+            "data_changed": false,
+            "from_schema": 29,
+            "to_schema": 29,
+            "verified": true
+          },
+          "status": "upgraded",
+          "unchanged_files": 44
+        },
+        {
+          "action": "rollback",
+          "backup_checks": 2,
+          "installed_tree_matched": true,
+          "no_pending": true,
+          "proxy_changed": false,
+          "schema_verification": {
+            "data_changed": false,
+            "from_schema": 29,
+            "to_schema": 29,
+            "verified": true
+          },
+          "status": "rolled-back",
+          "unchanged_files": 47
+        },
+        {
+          "action": "upgrade",
+          "backup_checks": 2,
+          "installed_tree_matched": true,
+          "no_pending": true,
+          "proxy_changed": false,
+          "schema_verification": {
+            "data_changed": false,
+            "from_schema": 29,
+            "to_schema": 29,
+            "verified": true
+          },
+          "status": "upgraded",
+          "unchanged_files": 49
+        }
+      ],
+      "synthetic": true,
+      "target_commit": "7e38d1d20d87abd2196773b41fe089cbe69626a9",
+      "target_sha256": "0affad167e7f8fef7e173b94cf7f2326c54ed1155d9ea1b2e3d8b422c0a77900",
+      "teacher_scoped": true,
+      "ttl_present": true,
+      "updater_sha256": "9e7e9a89113b6f818ad0127eedf4beccf7bf193ad143460a403a2b31eb091122",
+      "wheel_sha256": "76abdf0045f46de819a5085bb590146e1220fb19723d35ba1a9f360b1e5f4572",
+      "worker_card": "ok",
+      "worker_count": 2
+    },
+    "inputs_sha256": "7d576f96b7164e1059dd628e3da6479ec67dd6b6681e698ee7c6067ceefd5a69",
+    "report_sha256": "294270c80786d554bd4199da247b3f102cee92b6bf4d5559bef350025330d433"
+  },
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 17433515500
+}

@@ -1,0 +1,70 @@
+{
+  "exercises": [
+    {
+      "title": "01 · 75점 이상 받은 횟수",
+      "sha256": "eb5b2ff412871c63ffbc571268334a2c16ab115d94e69cca990b723e512214db",
+      "practice_examples": 3,
+      "feedback_items": 2,
+      "submission_scores": [
+        60,
+        100
+      ],
+      "previous_best": 60
+    },
+    {
+      "title": "02 · 80점 이상 최장 연속 통과",
+      "sha256": "527a3e6903abac68ebc597ab006dfcc202b8aa26052653976e8af6a8bb8f4011",
+      "practice_examples": 3,
+      "feedback_items": 2,
+      "submission_scores": [
+        60,
+        100
+      ],
+      "previous_best": 60
+    },
+    {
+      "title": "03 · 상위 4개 점수의 평균",
+      "sha256": "ae449e190255864685d7e4d8f6e18a24e581d530e1a67675b0ae01518474974f",
+      "practice_examples": 3,
+      "feedback_items": 2,
+      "submission_scores": [
+        60,
+        100
+      ],
+      "previous_best": 60
+    }
+  ],
+  "synthetic_courses": 1,
+  "synthetic_students": 3,
+  "receipts": 6,
+  "semester_points": 300,
+  "blank_non_submitters": 2,
+  "instructor_browser_errors": 0,
+  "private_drafts": 3,
+  "automatic_grading_jobs": 0,
+  "automatic_publications": 0,
+  "reviewed_zip_files": 1,
+  "duplicates_blocked": 3,
+  "identical_retry_same_receipt": true,
+  "changed_selection_conflict": true,
+  "changed_digest_rejected": true,
+  "confirmation_resets": true,
+  "drafts_hidden_from_students": true,
+  "student_receipt_denied": true,
+  "incorrect_csrf_rejected": true,
+  "review_and_receipt_widths": [
+    1320,
+    375,
+    320
+  ],
+  "chrome": "159.0.8154.113",
+  "version": "R10.49.43",
+  "edition": "standard",
+  "sha256": "9974ee2fc3bd65bd54972d3a6e2d6b1fc75f90d974c2d085c2cc96018c3767b0",
+  "grading": "Docker",
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "loopback": true,
+  "class_removed": true,
+  "teacher_package_sha256": "da9eae00e3848ac32766549f33124277dc299f841d5b18ac5c714badc006352a",
+  "production_approved": false
+}

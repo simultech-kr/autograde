@@ -1,0 +1,32 @@
+[
+  {
+    "bytes": 209585367,
+    "case": "10.41.4",
+    "checked": 3,
+    "copy": "build/python-class-demo/python-trial-private-r1041-4/Autograde-Python-Trial-10.41.4-arm64.pyz",
+    "retained": "build/python-class-demo/python-trial-private-r1041-4/Autograde-Python-Setup-10.41.4-arm64.zip",
+    "retained_sha256": "32242583863fc2914fabc21451abce2a19003d224fec2b020ef1babfd01a5dda",
+    "sha256": "2647824f7a22b9ae90d8e6c8dc6882e0a68fec8cb180751a133796476e3444a6",
+    "status": "packed"
+  },
+  {
+    "bytes": 211095715,
+    "case": "10.49.2",
+    "checked": 2,
+    "copy": "build/python-professor-check/live492.MYHpvP/Autograde-Python-Trial-10.49.2-arm64.pyz",
+    "retained": "build/python-professor-check/live492.MYHpvP/Autograde-Python-Setup-10.49.2-arm64.zip",
+    "retained_sha256": "a4d009038f29ef6c546731e36a41e6585a599a788a7b9449454ef3a8a2752f49",
+    "sha256": "fd6a0f1c02e6cf3a0e5fbd27bb6e6f06edf47806ffc0ed76184f08fb9e8fd62d",
+    "status": "packed"
+  },
+  {
+    "bytes": 128663742,
+    "case": "10.49.4",
+    "checked": 34,
+    "copy": "build/python-professor-check/notice.yOa3Xd/Autograde-Python-Classroom-10.49.4-arm64.pyz",
+    "retained": "../output/python-classroom-mac-1049-4/Autograde-Python-Classroom-Setup-10.49.4-arm64.zip",
+    "retained_sha256": "2344749d6a11f381a5cb7720a8c0ca610989b3740dd49683143a4bcb82258202",
+    "sha256": "ec7493b291a7e38a54078812371485ee128234c09498dbb9d097cf8846b3b09f",
+    "status": "packed"
+  }
+]

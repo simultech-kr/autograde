@@ -1,0 +1,59 @@
+{
+  "browser": "159.0.8154.113",
+  "checks": [
+    {
+      "color": "dark",
+      "enter": true,
+      "fit": true,
+      "range_guard": true,
+      "scope": "assignment",
+      "tab": true,
+      "version_preserved": true,
+      "width": 320
+    },
+    {
+      "color": "light",
+      "enter": true,
+      "fit": true,
+      "range_guard": true,
+      "scope": "course",
+      "tab": true,
+      "version_preserved": true,
+      "width": 375
+    },
+    {
+      "color": "light",
+      "enter": true,
+      "fit": true,
+      "range_guard": true,
+      "scope": "assignment",
+      "tab": true,
+      "version_preserved": true,
+      "width": 1366
+    },
+    {
+      "color": "dark",
+      "enter": true,
+      "fit": true,
+      "range_guard": true,
+      "scope": "course",
+      "tab": true,
+      "version_preserved": true,
+      "width": 768
+    }
+  ],
+  "java_script_enabled": false,
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "source": {
+    "src/autograde/student_portal.py": "054dbee8c8dd4ecd5537a697ba1c650f76ffbb693ef109df8f61d7a341d2fac4",
+    "src/autograde/student_portal_data.py": "f1688eeb425fa5beeef112c93a19f420c530a7625ab450eb3f674ff65b0e3f93",
+    "src/autograde/student_portal_view.py": "17a25a87ec5428fab0727b6e10645fd6f3b272d4a989616aa52f463097b159ec",
+    "src/autograde/student_records.py": "df1bbfa2f4a0b0420c45c300dee63b0a42acb67c3576c55a54f300a5b996f599",
+    "src/autograde/student_scores_view.py": "3b36fd428d39176124dd0e740f65ceefdeaff1ac9ba5f81634cd1f0100c688e5",
+    "tests/integration/test_student_records_html.py": "37c786a521a37095bb63d4ca992745b6c0af7f570b34f4f43d9f65cc91ab7e7b"
+  },
+  "synthetic": true,
+  "temporary_file_bytes": 1360964
+}

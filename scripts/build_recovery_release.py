@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -60,14 +61,24 @@ def build(source, output):
     if output.suffix != ".zip" or output.parent.resolve() != output.parent or os.path.lexists(output):
         raise ValueError("Specify a new ZIP in a regular directory")
     files = _reports()
+    # R10.11 embedded the same checker in both launchers. Read its source as
+    # data only, after validating the exact PYZ already required by this kit.
+    checker = "Autograde-Check.pyz"
+    files[checker] = _read(source / checker, 64 << 20, PINS[checker])
+    with zipfile.ZipFile(io.BytesIO(files[checker])) as archive:
+        entry = archive.getinfo("__main__.py")
+        if not 0 < entry.file_size <= 1 << 20:
+            raise ValueError("Invalid recovery checker source")
+        original = archive.read(entry)
     builder = runpy.run_path(str(HERE / "build_recovery_trial.py"))["build"]
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         staging = Path(tmp)
-        if builder(staging / TRIAL) != LAUNCHER_SHA:
+        if builder(staging / TRIAL, r1011_checker=original) != LAUNCHER_SHA:
             raise ValueError("Rehearse and review the updated launcher before packaging")
         files[TRIAL] = _read(staging / TRIAL, 1 << 20, LAUNCHER_SHA)
         for name, pin in PINS.items():
-            files[name] = _read(source / name, 64 << 20, pin)
+            if name != checker:
+                files[name] = _read(source / name, 64 << 20, pin)
         files["SHA256SUMS"] = "".join(
             f"{hashlib.sha256(raw).hexdigest()}  {name}\n" for name, raw in sorted(files.items())
         ).encode()

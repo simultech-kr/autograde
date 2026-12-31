@@ -1,0 +1,23 @@
+{
+  "chrome": "159.0.8154.113",
+  "clipboard_stub": true,
+  "copies": 8,
+  "delayed_response_ignored": true,
+  "downloads": 8,
+  "explicit_update": true,
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "readiness_refresh": true,
+  "support_jump": true,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 4,
+  "widths": [
+    320,
+    1366
+  ]
+}

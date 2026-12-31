@@ -111,6 +111,50 @@ def test_practice_form_checks_full_case_count_private_cases_and_exact_utf8_bytes
     assert save(server, browser, native_path, revision='1', **fields)[0] == 400
 
 
+def test_direct_creation_receipt_is_idempotent_private_and_read_only(isolated):
+    server, browser, _ = isolated
+    service = set_languages(browser, ('python',))
+    base = BASE + '/drafts'
+    form, = [f for f in Forms(browser.get(BASE + '/assignments/new').body).forms
+             if f['fields'].get('mode') == 'direct']
+    fields = dict(form['fields'], title='수강생에게 보여 주지 않을 초안', description='임시 설명',
+                  inline_create='yes', due_at='2038-11-01T13:50')
+    key = fields['creation_key']
+    url = base + '/creation-status?creation_key=' + key
+
+    def post(**changes):
+        return send(server, base, urlencode(fields | changes).encode(),
+                    'application/x-www-form-urlencoded', browser=browser)
+
+    def status():
+        code, headers, raw = download(server, url, browser=browser)
+        assert code == 200 and headers['Cache-Control'] == 'no-store' and 'Set-Cookie' not in headers
+        return json.loads(raw)
+
+    assert status() == dict(ok=True, creation_key=key, course_key='come2201', draft_id=None)
+    assert download(server, url, browser=browser, authorization=None)[0] == 401
+    assert download(server, url + '&extra=1', browser=browser)[0] == 400
+    assert post(creation_key='')[0] == 400
+    assert post(csrf='bad')[0] == 403
+    code, _, raw = post(due_at='')
+    assert code == 400 and json.loads(raw)['error']['code'] == 'draft_input'
+    assert not service.list_drafts('come2201')
+    code, headers, raw = post()
+    assert code == 200 and headers['Cache-Control'] == 'no-store'
+    draft, = service.list_drafts('come2201')
+    ident = draft['draft_id']
+    assert json.loads(raw) == status() == dict(ok=True, creation_key=key, course_key='come2201', draft_id=ident)
+    assert service.created_draft_id('other-course', key) is None
+    assert post()[2] == raw
+    assert post(description='커밋 이후 편집')[0] == 409
+    assert len(service.list_drafts('come2201')) == 1
+    assert service.get_draft('come2201', ident)['description'] == fields['description']
+    service.delete_draft('come2201', ident, revision=1)
+    assert download(server, url, browser=browser)[0] == 404
+    assert post()[0] == 404
+    assert not service.list_drafts('come2201')
+
+
 def test_python_only_new_problem_never_inherits_fixed_example_grading(isolated):
     server, browser, _ = isolated
     service = set_languages(browser, ('python',))
@@ -120,7 +164,7 @@ def test_python_only_new_problem_never_inherits_fixed_example_grading(isolated):
 
     def creation_forms(body):
         forms = [f for f in Forms(body).forms if f['action'] == BASE + '/drafts']
-        assert len({f['fields']['creation_key'] for f in forms}) == len(forms) == 8 + len(CAFE)
+        assert len({f['fields']['creation_key'] for f in forms}) == len(forms) == 9 + len(CAFE)
         return {f['fields'].get('mode', 'workshop'): f for f in forms}
 
     def submit(form, **fields):
@@ -149,6 +193,64 @@ def test_python_only_new_problem_never_inherits_fixed_example_grading(isolated):
     example = service.get_draft('come2201', headers['Location'].split('/')[-1])
     assert (example['mode'], example['language'], example['title']) == ('template', 'python', 'Hello World')
     assert not example['published_assignment_id'] and example['max_score'] == 10
+
+
+@pytest.mark.parametrize('language,platform', [('python', 'linux'), ('c', 'windows'), ('cpp', 'linux')])
+def test_mixed_new_problem_recovery_keeps_direct_mode_and_language(isolated, language, platform):
+    server, browser, service = isolated
+    status, _, raw = download(server, BASE + '/assignments/new?q=lab&page=2', browser=browser)
+    assert status == 200
+    page = raw.decode()
+    author = page.split('id="assignment-author"', 1)[1].split('</section>', 1)[0]
+    assert 'Hello World' not in author and 'Hello, World!' not in author and '<select id="mode"' not in author
+    assert '<option value="python" selected>' in author
+    assert Fields(author).inputs['title']['value'] == ''
+    direct, = Forms(author).forms
+    assert direct['fields']['mode'] == 'direct' and 'data-dirty-guard' in direct
+    text = dict(language=language, platform=platform, title='합계 <1>', description='두 수를 더하세요.\n다음 줄')
+    for patch in (dict(due_at=''), dict(mode='template', no_deadline='yes')):
+        status, _, recovered = submit_workshop(server, browser, direct['fields'] | text | patch)
+        assert status == 400 and not service.list_drafts('come2201')
+        html = recovered.decode()
+        restored, = [f for f in Forms(html).forms if 'data-recovered' in f]
+        assert restored['fields'] == direct['fields']
+        assert Fields(html).inputs['title']['value'] == text['title'] and text['description'] in html
+        assert f'<option value="{language}" selected>' in html
+        assert f'<option value="{platform}" selected>' in html
+        if patch.get('mode') == 'template':
+            assert 'Hello World 고정 채점' in html
+    status, headers, _ = submit_workshop(server, browser, restored['fields'] | text | dict(no_deadline='yes'))
+    assert status == 303
+    path, context = headers['Location'].split('?')
+    assert context == 'q=lab&page=2'
+    saved = service.get_draft('come2201', path.split('/')[-1])
+    assert all(saved[key] == value for key, value in text.items())
+    assert saved['mode'] == 'direct' and not saved['tests'] and not saved['uploads']
+    if language == 'python':
+        assert saved['negative_score'] == 0
+        assert 'data-python-editor="grading"' in browser.get(path).body
+
+
+def test_mixed_fixed_examples_have_separate_keys_without_custom_fields(isolated):
+    server, browser, service = isolated
+    _, _, raw = download(server, BASE + '/assignments/new', browser=browser)
+    forms = [f for f in Forms(raw.decode()).forms if f['action'] == BASE + '/drafts']
+    assert len({f['fields']['creation_key'] for f in forms}) == len(forms)
+    examples = [f for f in forms if f['fields'].get('mode') == 'template']
+    assert {(f['fields']['language'], f['fields']['platform']) for f in examples} == {
+        ('python', 'linux'), ('c', 'linux'), ('c', 'windows'), ('cpp', 'linux'), ('cpp', 'windows')}
+    for example in examples:
+        assert 'data-dirty-guard' not in example and example['data-form-kind'] == 'workshop'
+        values = example['fields']
+        status, headers, _ = submit_workshop(server, browser, values)
+        assert status == 303
+        assert submit_workshop(server, browser, values)[1]['Location'] == headers['Location']
+        saved = service.get_draft('come2201', headers['Location'].split('/')[-1])
+        assert (saved['language'], saved['platform']) == (values['language'], values['platform'])
+        assert (saved['mode'], saved['title'], saved['max_score']) == ('template', 'Hello World', 10)
+    status, _, error = submit_workshop(server, browser, values | {'language': 'unsupported'})
+    assert status == 400 and not any('data-recovered' in form for form in Forms(error.decode()).forms)
+    assert len(service.list_drafts('come2201')) == len(examples)
 
 
 def test_python_only_new_problem_and_templates_match_the_installed_grader(isolated):
@@ -250,7 +352,7 @@ def workshop_forms(server, browser):
     assert status == 200
     page = content.decode()
     forms = [f['fields'] for f in Forms(page).forms if f['action'] == BASE + '/drafts' and 'preset' in f['fields']]
-    assert [f['preset'] for f in forms] == ['python-addition', *CAFE, 'python-bicycle', *LESSONS]
+    assert [f['preset'] for f in forms] == ['python-addition', 'python-bicycle', 'python-bicycle-custom', *LESSONS, *CAFE]
     assert len({f['creation_key'] for f in forms}) == len(forms)
     return page, {f['preset']: f for f in forms}
 
@@ -342,7 +444,7 @@ def test_unavailable_cafe_disables_only_cafe_and_rejects_stale_form(isolated, mo
     status, _, raw = submit_workshop(server, browser, stale[CAFE[0]])
     assert status == 400 and b'secret-cafe-fixture' not in raw and not service.list_drafts('come2201')
     presets = {f['fields']['preset']: f['fields'] for f in Forms(page).forms if 'preset' in f['fields']}
-    assert set(presets) == {'python-addition', 'python-bicycle', *LESSONS}
+    assert set(presets) == {'python-addition', 'python-bicycle', 'python-bicycle-custom', *LESSONS}
     assert submit_workshop(server, browser, presets['python-02-signal'])[0] == 303
     draft, = service.list_drafts('come2201')
     assert draft['title'] == LESSONS['python-02-signal'][0]
@@ -382,6 +484,49 @@ def test_addition_quick_start_is_one_private_editable_draft(isolated):
     [same] = service.list_drafts('come2201')
     assert same['revision'] == 2 and same['tests'] == draft['tests']
     assert unzip(download(server, path + '/downloads/starter.zip', browser=browser)[2])['main.py'].decode() == '# 다른 시작 코드\n'
+
+
+def test_bicycle_is_in_first_choices_with_all_and_only_public_examples(isolated):
+    server, browser, _ = isolated
+    page, forms = workshop_forms(server, browser)
+    assert page.index('data-workshop="python-bicycle"') < page.index('id="semester-lessons"')
+    assert page.count('id="offline-author"') == 1 and 'href="#offline-author"' in page
+    card = page.split('data-workshop="python-bicycle"', 1)[1].split('</article>', 1)[0]
+    assert card.index('예제 초안 만들기') < card.index('<details>')
+    assert [f['fields'] for f in Forms(card).forms] == [forms['python-bicycle']]
+    assert card.count('<dt>입력') == card.count('<dd>출력') == 3
+    for time, cost in (('30', '0'), ('50', '1000'), ('31', '500')):
+        assert f'입력 <code>{time}</code></dt><dd>출력 <code>{cost}</code>' in card
+    for private in ('<code>63</code>', '<code>125</code>', '세 구간을 채운 뒤', '두 시간 넘게', 'extra_minutes'):
+        assert private not in card
+
+
+@pytest.mark.parametrize('file,missing', [
+    ('python_bicycle/instructor/tests.json', '자전거 시연'),
+    ('python_lessons.json', '주제별 실습'),
+    ('python_semester.json', '학기 실습'),
+])
+def test_missing_optional_workshop_does_not_block_other_drafts(isolated, monkeypatch, tmp_path, file, missing):
+    from autograde import python_semester
+    server, browser, admin = isolated
+    _, previous = workshop_forms(server, browser)
+    resources = tmp_path / 'workshops'
+    shutil.copytree(python_workshop.files('autograde').joinpath('workshops'), resources)
+    (resources / file).unlink()
+    monkeypatch.setattr(python_workshop, 'files', lambda _: tmp_path)
+    monkeypatch.setattr(python_semester, 'files', lambda _: tmp_path)
+    status, _, raw = download(server, BASE + '/assignments/new', browser=browser)
+    page = raw.decode()
+    assert status == 200 and missing + ' 자료를 불러오지 못했습니다' in page
+    assert 'id="assignment-author"' in page and 'data-python-quick-start' in page
+    assert 'data-cafe-preset=' in page and '/assignments/import' in page
+    assert ('data-workshop="python-bicycle"' in page) == (missing != '자전거 시연')
+    assert ('data-workshop="python-02-signal"' in page) == (missing != '주제별 실습')
+    assert ('id="semester-lessons"' in page) == (missing == '자전거 시연')
+    if missing != '학기 실습':
+        status, _, content = submit_workshop(server, browser, previous['python-bicycle' if missing == '자전거 시연' else 'python-02-signal'])
+        assert status == 400 and str(tmp_path).encode() not in content and not admin.list_drafts('come2201')
+    assert submit_workshop(server, browser, previous['python-addition'])[0] == 303
 
 
 def test_lesson_cards_post_their_own_private_draft_and_preserve_search(isolated):
@@ -439,13 +584,56 @@ def test_disabling_python_rejects_already_open_lesson_forms(isolated):
     assert not service.list_drafts('come2201')
 
 
+def test_personalized_tariff_uses_guarded_receipt_and_strict_course_scoped_fields(isolated):
+    server, browser, service = isolated
+    page, forms = workshop_forms(server, browser)
+    values = forms['python-bicycle-custom']
+    form, = [f for f in Forms(page).forms if f.get('data-form-kind') == 'tariff']
+    assert 'data-dirty-guard' in form and form['fields'] == values
+    assert 'extra_minutes' not in page and 'negative.py' not in page
+    inputs = Fields(page).inputs
+    values = values | {k: inputs[k]['value'] for k in ('free_minutes', 'block_minutes', 'block_fee', 'fee_limit')}
+    assert values['free_minutes'] == '20' and values['fee_limit'] == '3600'
+
+    def post(params):
+        return submit_workshop(server, browser, params)
+
+    inline = values | dict(inline_create='yes', free_minutes='25', block_fee='700', fee_limit='4200')
+    assert post(inline | dict(csrf='bad'))[0] == 403
+    for changed in (dict(fee_limit='200'), dict(block_fee='1.5'), dict(block_minutes='0'), dict(creation_key=''),
+                    dict(preset='python-bicycle'), dict(title='다른 문제'), dict(language='cpp'), dict(inline_create='no')):
+        assert post(inline | changed)[0] == 400
+    assert post({k: v for k, v in inline.items() if k != 'block_fee'})[0] == 400
+    assert post([*inline.items(), ('free_minutes', '30')])[0] == 400
+    status, _, recovered = post(values | dict(fee_limit='100'))
+    assert status == 400 and Fields(recovered.decode()).inputs['fee_limit']['value'] == '100'
+    restored, = [f for f in Forms(recovered.decode()).forms if 'data-recovered' in f]
+    assert restored['data-form-kind'] == 'tariff' and restored['fields']['creation_key'] == values['creation_key']
+    assert not service.list_drafts('come2201')
+    status, headers, raw = post(inline)
+    assert status == 200 and headers['Cache-Control'] == 'no-store'
+    draft, = service.list_drafts('come2201')
+    assert draft['title'] == '자전거 대여료 · 25분 무료, 15분당 700원, 최대 4,200원'
+    assert not draft['published_assignment_id'] and not draft['latest_check']
+    assert [t['input'].strip() for t in draft['tests'] if t.get('practice')] == ['25', '55', '26']
+    assert json.loads(raw) == dict(ok=True, creation_key=inline['creation_key'], course_key='come2201',
+                                  draft_id=draft['draft_id'])
+    assert post(inline)[2] == raw and post(inline | dict(block_fee='750'))[0] == 409
+    assert post(values | dict(free_minutes='25', block_fee='700', fee_limit='4200'))[1]['Location'].endswith(
+        draft['draft_id'] + '?q=practice&visibility=draft&page=2')
+    assert len(service.list_drafts('come2201')) == 1
+
+
 def test_private_workshop_is_idempotent_and_reviewable_before_validation(isolated):
     server, browser, assignments = isolated
     status, _, page = download(server, BASE + '/assignments/new?q=practice&visibility=draft', browser=browser)
     assert status == 200 and '예제 초안 만들기'.encode() in page
     forms = [f for f in Forms(page.decode()).forms if f['action'] == BASE + '/drafts']
     preset = next(f['fields'] for f in forms if f['fields'].get('preset') == 'python-bicycle')
-    assert len({f['fields']['creation_key'] for f in forms}) == len(forms) == 7 + len(CAFE)
+    assert len({f['fields']['creation_key'] for f in forms}) == len(forms)
+    assert len([f for f in forms if 'preset' in f['fields']]) == 7 + len(CAFE)
+    assert len([f for f in forms if f['fields'].get('mode') == 'direct']) == 1
+    assert len([f for f in forms if f['fields'].get('mode') == 'template']) == 5
     assert preset['q'] == 'practice' and preset['visibility'] == 'draft'
 
     def submit(**changes):

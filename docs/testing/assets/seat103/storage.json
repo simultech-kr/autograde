@@ -1,0 +1,25 @@
+{
+  "breakdown": {
+    "compile": 130727112,
+    "current": 1263053622,
+    "guide1": 0,
+    "legacy": 1263046910,
+    "linux2": 570,
+    "node1": 26484,
+    "rebuild": 550868763,
+    "reused_linux_toolchain_fixture": 150405120,
+    "sealed": 1263050861,
+    "units1": 3651434,
+    "units2": 3698551,
+    "verified_temporary_kit": 550868763
+  },
+  "excluded": [
+    "previous Ubuntu and Mac work",
+    "Docker storage",
+    "unmeasured files"
+  ],
+  "physical_savings_measured": false,
+  "retained_release_input_vsix_bytes": 5372576,
+  "retired_logical_bytes": 5179398190,
+  "student_delivery_bytes": 550883081
+}

@@ -1,0 +1,30 @@
+{
+  "copies": {
+    "guest1": {
+      "allocated_disk_bytes": 8619417600,
+      "copy_logical_bytes": 17436955851,
+      "disk_busy": true
+    },
+    "guest3": {
+      "allocated_disk_bytes": 7508992000,
+      "copy_logical_bytes": 17436954818,
+      "disk_busy": true
+    }
+  },
+  "logical_bytes_removed_by_resume": 0,
+  "observed": "2026-12-29T17:40:11+00:00",
+  "physical_reclaimed_bytes": null,
+  "proofs_sha256": "38bf045639ace7d5acdcacdd6869f0371f95eeb2dba89b83934cd0c8b0efa8d8",
+  "queue_locked": true,
+  "root_img_inventory_at_observation": {
+    "legacy": 2,
+    "legacy_allocated": 16128409600,
+    "other": 1,
+    "pending": 1,
+    "total": 4,
+    "total_allocated": 29281656832,
+    "total_logical": 64424509440
+  },
+  "scope": "operator-rehearsal-58b007f9d7f6",
+  "ticket_sha256": "ce15e98ea44d4b6082dc1f1e0dbb7c8a31b2095cbb779ad016f7fa6148c36d0e"
+}

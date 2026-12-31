@@ -641,6 +641,8 @@ export function normalizeSubmission(payload: unknown): SubmissionSummary | undef
   const receivedAt = firstString(raw, ["received_at"]);
   return {
     id,
+    ...(typeof raw.assignment_id === "string" ? {assignmentId: raw.assignment_id} : {}),
+    ...(typeof raw.source_size_bytes === "number" ? {sourceSize: raw.source_size_bytes} : {}),
     receivedAt: receivedAt && Number.isFinite(Date.parse(receivedAt)) ? receivedAt : undefined,
     previousBest: previousBest(raw.previous_best),
     state: firstString(raw, ["state", "status"]) ?? "received",

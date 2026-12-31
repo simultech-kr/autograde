@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>Autograde · Python 수업 사례 · 자전거 대여료</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#112e3a;--teal:#006b60;--muted:#425e65;--line:#c3d6d5;--green:#e4f4ed;--warm:#a63e19}
+body{margin:auto;color:var(--ink);background:#fff;font:15.5px/1.54 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.021em;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+main{width:210mm;max-width:100%;margin:auto;padding:11mm 14mm 9mm}
+header,footer,h2,.title{display:flex;align-items:center;gap:10px}
+header,footer{justify-content:space-between;color:var(--muted);font-size:14px;font-weight:550}
+header{padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.title{font-size:21px;color:var(--ink);letter-spacing:-.04em;font-weight:800}
+svg{width:28px;height:28px}
+h1{letter-spacing:-.054em;font-size:35px;line-height:1.23;margin:21px 0 10px}
+p{margin:0}
+h2{font-size:20px;letter-spacing:-.036em;margin:19px 0 5px;line-height:1.35}
+h2 span{font-size:15px;letter-spacing:.018em;font-weight:750;color:var(--teal)}
+table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;margin-top:11px;text-align:left}
+th,td{padding:6px 13px;border-bottom:1px solid var(--line)}
+thead th{background:#eef4f3;font-weight:650;color:#2d5158}
+.ok{color:var(--teal);font-weight:700}
+.wrong{color:var(--warm);font-weight:700}
+figure{margin:13px auto 0}
+img{display:block;width:100%;max-width:100%;height:auto}
+figcaption{font-size:13px;color:var(--muted);text-align:right;margin-top:5px}
+.result{margin:11px 0 10px;display:grid;grid-template-columns:1.04fr 1fr 1fr;background:#edf4f3}
+.result p{padding:11px 15px;color:#36575e;font-size:14px}
+.result p:first-child{background:var(--green);color:#09534a}
+.result strong{display:block;color:var(--ink);font-size:17px;letter-spacing:-.035em}
+.result p:first-child strong{color:var(--teal)}
+footer{border-top:1px solid #8da5a6;padding-top:11px;margin-top:15px;font-size:13px}
+@media screen and (max-width:650px){main{padding:20px}h1{font-size:28px}header,footer{flex-wrap:wrap}th,td{padding:6px;font-size:14px}.result{display:block}h2{align-items:baseline}}
+</style>
+<main>
+<header><div class="title"><svg viewBox="0 0 30 30" aria-hidden="true"><rect fill="#006b60" width="30" height="30" rx="7"/><path d="M5 21L12 7l9 14m-8-6l5-6 7 12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Autograde</div><span>Python 수업 사례　/　정수 나눗셈과 조건문</span></header>
+<h1>자전거를 41분 빌려도 500원일까요?</h1>
+<p>처음 30분은 무료입니다. 이후 10분마다 500원씩 받고, 1분이라도 남으면 한 구간을 더 계산합니다.<br>최대 요금은 3,000원입니다. 세 학생이 같은 실수로 60점을 받았습니다.</p>
+<h2><span>01</span> 40분과 41분을 비교해 오답의 원인을 찾습니다</h2>
+<p>31분과 63분 테스트에서 틀렸습니다. 초과 시간을 10으로 나눈 몫만 사용하면 어떻게 될까요?</p>
+<table>
+<thead><tr><th>이용 시간</th><th>초과 시간</th><th>첫 답안</th><th>기대 요금</th><th>결과</th></tr></thead>
+<tbody>
+<tr><th>40분</th><td>10분</td><td>500원</td><td>500원</td><td class="ok">일치</td></tr>
+<tr><th>41분</th><td>11분</td><td class="wrong">500원</td><td>1,000원</td><td class="wrong">한 구간 누락</td></tr>
+</tbody></table>
+<h2><span>02</span> 같은 오류가 난 학생에게 힌트를 한 번에 보냅니다</h2>
+<p>교수자는 실패한 테스트에서 세 답안을 비교합니다. 이 수업에서는 A와 B만 선택해 힌트를 보냅니다.<br>학생은 자신의 답안에 달린 의견을 읽고 교수자에게 확인을 알릴 수 있습니다.</p>
+<figure><img src="@@STUDENT@@" width="658" height="257" alt="확인한 교수자 피드백. 입력 비교에서 40분과 41분의 대여료를 비교하세요. 초과 시간을 10으로 나눴을 때 나머지가 있으면 몇 구간의 요금을 내야 할까요?"><figcaption>학생 A의 첫 제출본에 남은 피드백과 확인 시각 · 모의 수업 화면</figcaption></figure>
+<h2><span>03</span> 재제출한 학생과 아직 도움이 필요한 학생을 구분합니다</h2>
+<p>A는 나머지가 있으면 한 구간을 더하도록 코드를 고칩니다. 연습을 통과해도 공식 점수는 60점입니다.<br>수정한 답안을 다시 제출하고 채점이 끝나면 다섯 테스트를 모두 통과해 100점으로 바뀝니다.</p>
+<div class="result">
+<p><strong>A　60점 → 100점</strong>확인 후 재제출 완료</p>
+<p><strong>B　60점</strong>힌트 전달 · 재제출 대기</p>
+<p><strong>C　60점</strong>이번 힌트 대상에서 제외</p>
+</div>
+<p>교수자는 A의 두 제출본에서 바뀐 코드를 확인하고, 재제출 대기 목록에서 B를 찾아 다음 지도를 이어갑니다.</p>
+<footer><span>Autograde　/　교수자용 · R10.49.19</span><span>모의 학생으로 진행한 수업 예시입니다.</span></footer>
+</main>
+</html>

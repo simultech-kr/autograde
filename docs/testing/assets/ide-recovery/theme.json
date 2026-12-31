@@ -1,0 +1,13 @@
+{
+  "modules": [
+    "web_theme",
+    "web_design_shell",
+    "operations_portal",
+    "operations_monitor"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 415380,
+  "tests": 83
+}

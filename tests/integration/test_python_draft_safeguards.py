@@ -8,7 +8,7 @@ import subprocess
 import pytest
 
 from autograde.assignment_admin import AssignmentAdminService, RunnerImageAvailabilityChecker, _archive_files
-from test_instructor_web import BASE, setup
+from test_instructor_web import AUTH, BASE, setup
 
 
 @pytest.fixture
@@ -148,7 +148,7 @@ def test_private_input_cannot_be_released_in_visible_feedback_or_examples(teache
     sample = "11 29\n-41 59\n"
     private = {"input": sample, "public": False}
     public = {"input": "1 2\n", "public": True}
-    fields = {"tests": [private, public]}
+    fields = {"tests": [private, public], "description": "정수 쌍을 입력하세요."}
     if key == "description":
         fields[key] = "예제\n11 29\r\n-41 59\r\n끝"
     elif key in ("hint", "evaluation"):
@@ -162,10 +162,40 @@ def test_private_input_cannot_be_released_in_visible_feedback_or_examples(teache
     assert admin.get_draft("come2201", draft_id)["latest_check"] is None
 
 
+@pytest.mark.parametrize("location", ["description", "hint", "main.py"])
+def test_single_line_answer_in_visible_material_never_reaches_grading(teacher, location):
+    browser, admin, draft_id, path = teacher
+    answer = "print(sum(map(int, input().split())))"
+    solution = _archive_files({"main.py": ("# my key\n" + answer + "\n").encode()})
+    admin.upload_zip("come2201", draft_id, 1, "solution", solution)
+    if location == "main.py":
+        starter = _archive_files({"main.py": ("# TODO · " + answer + "\nprint(0)").encode()})
+        admin.upload_zip("come2201", draft_id, 2, "starter", starter)
+    elif location == "hint":
+        admin.update_draft("come2201", draft_id, 2, description="두 정수를 더하세요.",
+                           tests=[{"input": "1 4\n", "hint": f"예시 `{answer}`"}])
+    else:
+        admin.update_draft("come2201", draft_id, 2, description="문제\n~~~python\n" + answer + "\n~~~")
+    response = browser.post(path + "/checks", revision="3", trusted_code="yes")
+    assert response.status == 400 and "정답 코드 전체" in response.body and answer not in response.body
+    assert admin.get_draft("come2201", draft_id)["latest_check"] is None
+
+
+@pytest.mark.parametrize("copy", ["테스트 -10 1 연습", "입력 «-10 1».", "(-10 1)"])
+def test_private_example_in_prose_is_rejected_without_blocking_numeric_prefixes(teacher, copy):
+    _, admin, draft_id, _ = teacher
+    tests = [{"input": "-10 1\n"}, {"input": "-10 1 2\n", "public": True}]
+    admin.update_draft("come2201", draft_id, 1, tests=tests, description=copy)
+    with pytest.raises(ValueError, match="과제 설명에 비공개 테스트 입력 전체"):
+        admin.queue_check("come2201", draft_id, 2, True)
+    admin.update_draft("come2201", draft_id, 2, description="입력 -10 10, -10 1.5 또는 -110 1")
+    assert admin.queue_check("come2201", draft_id, 3, True)["status"] == "queued"
+
+
 def test_revised_public_explanation_and_change_note_cannot_bypass_guard(teacher, monkeypatch):
     _, admin, draft_id, _ = teacher
     monkeypatch.setattr(admin, "_validate", lambda job: simulate_image_check(admin, job))
-    admin.update_draft("come2201", draft_id, 1, tests=[{"input": "hidden12345\n"}])
+    admin.update_draft("come2201", draft_id, 1, description="계산 문제", tests=[{"input": "hidden12345\n"}])
     admin.queue_check("come2201", draft_id, 2, True)
     assert admin.run_one()
     assignment_id = admin.publish("come2201", draft_id, 2).assignment_id
@@ -205,6 +235,64 @@ def test_cached_success_cannot_publish_private_example_even_with_score_only(teac
     with pytest.raises(ValueError, match="비공개 테스트 입력 전체"):
         admin.publish("come2201", draft_id, 2)
     assert admin.get_draft("come2201", draft_id)["published_assignment_id"] is None
+
+
+def test_prior_validation_kept_but_exposed_one_line_solution_requires_correction(teacher, monkeypatch):
+    browser, admin, draft_id, path = teacher
+    course = "come2201"
+    answer = "print(sum(map(int, input().split())))"
+    admin.upload_zip(course, draft_id, 1, "solution", _archive_files({"main.py": (answer + "\n").encode()}))
+    student = _archive_files({"main.py": ("# 풀이 예시 " + answer + "\nprint(0)\n").encode()})
+    admin.upload_zip(course, draft_id, 2, "starter", student)
+    monkeypatch.setattr(admin, "_validate", lambda job: simulate_image_check(admin, job))
+    with monkeypatch.context() as old:
+        old.setattr(admin, "_check_python_starter", lambda *args: None)
+        job = admin.queue_check(course, draft_id, 3, True)
+        assert admin.run_one()
+        prior = admin.get_draft(course, draft_id)
+        assert prior["can_publish"]
+    current = admin.get_draft(course, draft_id)
+    assert not current["can_publish"] and "학생용 main.py에 정답 코드 전체" in current["disclosure_blocker"]
+    assert current["latest_check"] == prior["latest_check"] and current["uploads"] == prior["uploads"]
+    assert current["revision"] == 3 and not current["published_assignment_id"]
+    for url in (path, BASE + "/checks/" + job["job_id"]):
+        page = browser.get(url)
+        assert page.status == 200 and current["disclosure_blocker"] in page.body
+        assert "학생 공개 보류 · 자료 수정 필요" in page.body and "현재 버전 검증 통과" not in page.body
+        assert "아래 학생 공개 영역에서 별도로 승인" not in page.body and answer not in page.body
+        assert "학생에게 과제 공개</button>" not in page.body and "data-student-preview-link target=" not in page.body
+        assert 'disabled aria-describedby="draft-disclosure-blocker"' in page.body
+    stale = browser.web.request("GET", path + "/student-preview", {"revision": "3", "check": job["job_id"]},
+                                browser.cookies, authorization=AUTH)
+    assert stale.status == 409 and answer not in stale.body
+    for action, confirmation in (("checks", {"trusted_code": "yes"}), ("publish", {"confirm": "yes"})):
+        response = browser.post(path + "/" + action, revision="3", **confirmation)
+        assert response.status == 400 and answer not in response.body
+    assert admin.get_check(course, job["job_id"]) == prior["latest_check"]
+    admin.upload_zip(course, draft_id, 3, "starter", _archive_files({"main.py": b"# TODO\nprint(0)\n"}))
+    updated = admin.get_draft(course, draft_id)
+    assert "disclosure_blocker" not in updated and not updated["can_publish"]
+    admin.queue_check(course, draft_id, 4, True)
+    assert admin.run_one() and admin.get_draft(course, draft_id)["can_publish"]
+    assert "학생에게 과제 공개</button>" in browser.get(path).body
+    admin.publish(course, draft_id, 4)
+    assert not admin.state.get_bundle_assignment(prior["latest_check"]["assignment_id"]).ready
+    assert admin.get_check(course, job["job_id"]) == prior["latest_check"]
+
+
+def test_metadata_poll_and_edit_do_not_rescan_archives_of_validated_draft(teacher, monkeypatch):
+    browser, admin, draft_id, path = teacher
+    course = "come2201"
+    monkeypatch.setattr(admin, "_validate", lambda job: simulate_image_check(admin, job))
+    job = admin.queue_check(course, draft_id, 1, True)
+    assert admin.run_one()
+    monkeypatch.setattr(admin, "_check_python_starter", lambda *args: pytest.fail("unexpected ZIP inspection"))
+    draft, = admin.list_drafts(course)
+    assert draft["delivery_review_required"] and not draft["can_publish"]
+    assert browser.get(BASE + "/assignments").status == 200
+    assert browser.get(BASE + "/checks/" + job["job_id"] + "/status").status == 200
+    assert browser.post(path, revision="1", title="다음 실습").status == 303
+    assert not admin.get_draft(course, draft_id)["can_publish"]
 
 
 def test_all_faculty_examples_pass_server_disclosure_checks():

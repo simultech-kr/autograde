@@ -1,0 +1,22 @@
+{
+  "trial": true,
+  "production_approved": false,
+  "modified": false,
+  "source_commit": "98d4db2c08589bce33d7154c1010dac491bd88f7",
+  "editions": {
+    "standard": {
+      "file": "Autograde-Portal-standard.zip",
+      "zip_sha256": "2c33fa342780ee21a0d323768e593723ffb7ca241b009ab6b4a1e56a03c84c3a",
+      "server_sha256": "954dbb7f6eee72643843bb59d3bcff8def6e8c4dd08febdc767506f342690a16",
+      "wheel_sha256": "c963854ad859be688e73636d62399fbc4bf99946c6c524089b8c5a5555a31878",
+      "manifest_sha256": "5ac17bdbcc8e8be3936bbd32b09a7294cb8146635fb480247c0e5c7bc7313fe6"
+    },
+    "google": {
+      "file": "Autograde-Portal-google.zip",
+      "zip_sha256": "e701703e5cda3dd10e4b469e1f8500a2958c1fcf913c8794fe2369139cf3377c",
+      "server_sha256": "932ab3ebde63f1a76c74f7c00652b9b6c66bb4602ac004e175c2c1d3b813cd87",
+      "wheel_sha256": "c963854ad859be688e73636d62399fbc4bf99946c6c524089b8c5a5555a31878",
+      "manifest_sha256": "a21eae840dd5a237be90cf1ae0312857a1423296614d22251bd74619ffde7a1c"
+    }
+  }
+}

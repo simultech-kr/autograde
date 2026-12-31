@@ -1,0 +1,101 @@
+{
+  "chrome": "159.0.8154.113",
+  "sha256": "c9461332c09063d7aa334daf5784754fa25e28aaa962cd96a55b37f86e835d1f",
+  "bytes": 9355293,
+  "synthetic": true,
+  "server_submission": false,
+  "offline": true,
+  "test_code_masked": true,
+  "checks": [
+    {
+      "viewport": [
+        1366,
+        850,
+        "light"
+      ],
+      "real_python_hits": [
+        2,
+        3
+      ],
+      "total_examples": 3,
+      "previous_best": 2,
+      "resume_preserved": true,
+      "cancelled_reset_preserved": true,
+      "reset_cleared": true,
+      "exported_main_py": true,
+      "sandbox_opaque": true,
+      "grade_images_matched": true,
+      "score_boundary_changed": true,
+      "enlarged_all_charts": true,
+      "download_sha256": "cd65dd721b422df8d01ba26d7867876a28983cd620bd304327e3be18e2a6418d",
+      "record_views": [
+        "first",
+        "second",
+        "faculty"
+      ],
+      "print_pages": 1,
+      "external_requests": 0,
+      "persistent_storage": false
+    },
+    {
+      "viewport": [
+        375,
+        812,
+        "dark"
+      ],
+      "real_python_hits": [
+        2,
+        3
+      ],
+      "total_examples": 3,
+      "previous_best": 2,
+      "resume_preserved": true,
+      "cancelled_reset_preserved": true,
+      "reset_cleared": true,
+      "exported_main_py": true,
+      "sandbox_opaque": true,
+      "grade_images_matched": true,
+      "score_boundary_changed": true,
+      "enlarged_all_charts": true,
+      "download_sha256": "cd65dd721b422df8d01ba26d7867876a28983cd620bd304327e3be18e2a6418d",
+      "record_views": [
+        "first",
+        "second",
+        "faculty"
+      ],
+      "print_pages": null,
+      "external_requests": 0,
+      "persistent_storage": false
+    },
+    {
+      "viewport": [
+        320,
+        720,
+        "light"
+      ],
+      "real_python_hits": [
+        2,
+        3
+      ],
+      "total_examples": 3,
+      "previous_best": 2,
+      "resume_preserved": true,
+      "cancelled_reset_preserved": true,
+      "reset_cleared": true,
+      "exported_main_py": true,
+      "sandbox_opaque": true,
+      "grade_images_matched": true,
+      "score_boundary_changed": true,
+      "enlarged_all_charts": true,
+      "download_sha256": "cd65dd721b422df8d01ba26d7867876a28983cd620bd304327e3be18e2a6418d",
+      "record_views": [
+        "first",
+        "second",
+        "faculty"
+      ],
+      "print_pages": null,
+      "external_requests": 0,
+      "persistent_storage": false
+    }
+  ]
+}

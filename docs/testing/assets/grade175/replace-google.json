@@ -1,0 +1,144 @@
+{
+  "archive_sha256": "27472ff2e5ee00f9b606de479d80cfd116804f24343dd96782cd161c01060fff",
+  "bytes": 1256864900,
+  "candidate_sha256": "08de10c0aa15965f1fcb8092a6f759c74c8388e0c5c91cfe898ac84d922bfffb",
+  "checked_exports": [
+    "latest",
+    "best"
+  ],
+  "current": [
+    60,
+    100
+  ],
+  "final_backup_receipts": 4,
+  "first_admin": [
+    "create",
+    "create",
+    "ready",
+    "service-active"
+  ],
+  "full_gradebook_compared": true,
+  "google_available": true,
+  "google_connection": {
+    "both_callback_orders": true,
+    "disconnect": true,
+    "installed_wheel": true,
+    "scoped_cookies": true,
+    "scratch_removed": true,
+    "session_bound_courses": true,
+    "stale_callback_rejected": true,
+    "stale_disconnect_rejected": true,
+    "student_remains_active": true,
+    "synthetic_provider": true
+  },
+  "gradebook_recovery": {
+    "hidden_columns_excluded": true,
+    "percent_verified": true,
+    "private_draft_preserved": true,
+    "republished": true,
+    "students": 2,
+    "unchanged_after_restart": true,
+    "versions": [
+      1,
+      2,
+      3
+    ]
+  },
+  "ide_revocation_preserved": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "launchd_log_simulated": true,
+  "local_https": true,
+  "mode": "replace",
+  "modified": false,
+  "no_spurious_lock": true,
+  "operator_zip": "google",
+  "original_report_link": true,
+  "passed": true,
+  "platform": "macos",
+  "premature_start_blocked": true,
+  "previous_best": [
+    100,
+    60
+  ],
+  "previous_student_cookies_rejected": true,
+  "production_approved": false,
+  "release_id": "classroom-ab44b24daeb59bc4",
+  "replacement_restore": true,
+  "retained_empty_directories": 7,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "source_commit": "abc69d6ee0b92e5c6286e43446443b5d100e0632",
+  "source_files": 485,
+  "stopped": true,
+  "synthetic": true,
+  "target_sha256": "27472ff2e5ee00f9b606de479d80cfd116804f24343dd96782cd161c01060fff",
+  "wheel_sha256": "96c8c292bb2b8413e23da9000d7e519a8f19c037e4eda3e929f9875b910e9e57",
+  "worker_count": 2
+}

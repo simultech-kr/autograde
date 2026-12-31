@@ -1,0 +1,51 @@
+{
+  "cases": [
+    {
+      "no_page_overflow": true,
+      "theme": "light",
+      "width": 1366
+    },
+    {
+      "no_page_overflow": true,
+      "theme": "light",
+      "width": 768
+    },
+    {
+      "no_page_overflow": true,
+      "theme": "light",
+      "width": 375
+    },
+    {
+      "no_page_overflow": true,
+      "theme": "light",
+      "width": 320
+    },
+    {
+      "no_page_overflow": true,
+      "theme": "dark",
+      "width": 1366
+    },
+    {
+      "no_page_overflow": true,
+      "theme": "dark",
+      "width": 768
+    },
+    {
+      "no_page_overflow": true,
+      "theme": "dark",
+      "width": 375
+    },
+    {
+      "no_page_overflow": true,
+      "theme": "dark",
+      "width": 320
+    }
+  ],
+  "external_requests": 0,
+  "links": 9,
+  "page_sha256": "58b31a4828fb9306135e68e41212039303c92240e255ad1a400330fac0de9141",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 0
+}

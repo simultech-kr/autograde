@@ -1,0 +1,40 @@
+{
+  "architecture": "aarch64",
+  "chrome": "159.0.8154.113",
+  "commands_matched": true,
+  "desk_sha256": "3bc4da7be1553831a0ef920849d322ea86767a3716020b1ac2d75465229202f1",
+  "external_requests": 0,
+  "files_only_locked": true,
+  "installations": 0,
+  "passed": true,
+  "prior_release_blocked": true,
+  "production_approved": false,
+  "receipts": {
+    "google": "acaadbeb4fb456fa6c19ddac5ef9e67038dfd6feb0b177817bd931a19f37aed6",
+    "standard": "e97bed70e86d6a9b63f2003cf686d50054b776c3d847afd49c0583192450e505"
+  },
+  "release": "3405e7cc80d5",
+  "replayed": {
+    "google": [
+      "after_recovery",
+      "fresh",
+      "stopped_files",
+      "upgraded",
+      "wrong_edition"
+    ],
+    "standard": [
+      "after_recovery",
+      "fresh",
+      "stopped_files",
+      "upgraded",
+      "wrong_edition"
+    ]
+  },
+  "synthetic_https_failure": "api_route",
+  "tasks": {
+    "google": 13,
+    "standard": 12
+  },
+  "temporary_removed": true,
+  "wrong_edition_rejected": true
+}

@@ -1,0 +1,75 @@
+{
+  "editions": {
+    "google": {
+      "conversion_to_restore_refused": true,
+      "guide_commands": [
+        "verify",
+        "preflight",
+        "install",
+        "install"
+      ],
+      "installation_state": "installed",
+      "installer_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+      "intact_installation_entries": 18005,
+      "invalid_profile_refused": true,
+      "inventory_code": "ok",
+      "inventory_rows": 120,
+      "kit_bytes": 106088334,
+      "kit_sha256": "cb9696ee55f71df3e4c1f80dfd4431d2647c7d7b7eeb5c7c658dca8b39aff30e",
+      "npm_installed": 66,
+      "npm_packed": 68,
+      "preflight_created_root": false,
+      "python_dependencies": 20,
+      "release_id": "classroom-4f838f86eedd63ef",
+      "repeated_install_unchanged": true,
+      "seconds": {
+        "install": 28.42,
+        "package": 0.94,
+        "preflight": 0.95,
+        "repeat": 1.62
+      },
+      "temporary_cache_removed": true
+    },
+    "standard": {
+      "conversion_to_restore_refused": true,
+      "guide_commands": [
+        "verify",
+        "preflight",
+        "install",
+        "install"
+      ],
+      "installation_state": "installed",
+      "installer_sha256": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+      "intact_installation_entries": 17216,
+      "invalid_profile_refused": true,
+      "inventory_code": "ok",
+      "inventory_rows": 112,
+      "kit_bytes": 105058144,
+      "kit_sha256": "c01d32d50d1fef0cab5d9320531e979e08916b45a81686e6a6be207934c6f18e",
+      "npm_installed": 66,
+      "npm_packed": 68,
+      "preflight_created_root": false,
+      "python_dependencies": 12,
+      "release_id": "classroom-0ad88b327a9f9230",
+      "repeated_install_unchanged": true,
+      "seconds": {
+        "install": 24.95,
+        "package": 0.79,
+        "preflight": 0.85,
+        "repeat": 1.49
+      },
+      "temporary_cache_removed": true
+    }
+  },
+  "grader_executed": false,
+  "installed_checker_sha256": "18c6cb2684bdcb311b3834559c2c38cc5f3cea5c7314b524012b3486de14af74",
+  "passed": true,
+  "production_approved": false,
+  "real_google_checked": false,
+  "release": "3405e7cc80d5",
+  "service_started": false,
+  "simulated_installation_state": false,
+  "synthetic": true,
+  "target": "macos-arm64",
+  "temporary_removed": true
+}

@@ -1,0 +1,18 @@
+{
+  "clean_exits": 2,
+  "client": "bundled-node",
+  "cold_material_downloads": 4,
+  "duplicate_launch_blocked": true,
+  "export_preserved": true,
+  "extension": "0.5.40",
+  "fresh_claims": 4,
+  "graphical": false,
+  "interrupted_launcher_recovered": true,
+  "killed_client_cleaned": true,
+  "platform": "macOS",
+  "restored_latest_each": true,
+  "same_session_account_switch_blocked": true,
+  "saved_versions_each": 2,
+  "students": 2,
+  "synthetic": true
+}

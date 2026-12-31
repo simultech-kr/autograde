@@ -1,0 +1,20 @@
+{
+  "checked_installers": {
+    "Autograde-Server-R10.49.56-google-macos-arm64.zip": "091c97ec27043a55a8eb0dbeb8a9b1f0fca9a6bf6b0232cd5fe6ae8707de25b8",
+    "Autograde-Server-R10.49.56-google-ubuntu-amd64.zip": "21da464c55ab76d3eab214c1bb7f27d0ea79bc236d52885270e12f103e7d3239",
+    "Autograde-Server-R10.49.56-google-ubuntu-arm64.zip": "780b1ff535289b66554df5e7cc4ac6d21b9bac609dc8a755ddc7007d0b524a4d",
+    "Autograde-Server-R10.49.56-standard-macos-arm64.zip": "bb66a2c5b6e08c4ca1a316b1b5e97589914296ee1cff792868d8deaa270d79d0",
+    "Autograde-Server-R10.49.56-standard-ubuntu-amd64.zip": "3f57c91d860532dcb76fccdda7768dbbc8931052788991ad5188ae07d4723d3e",
+    "Autograde-Server-R10.49.56-standard-ubuntu-arm64.zip": "39887fb060fa65fc860516623fb6e154a0ab688cffdf67778f2a2760c79c3882"
+  },
+  "cli_sha256": "3e0a69f386d8dc8c4354089cae90c3a89ffbeee97239eb0db0e2037f8be1e21b",
+  "probe_sources": {
+    "src/autograde/operations_portal.py": "0e6d4e5bb88ee2f9a9f94a0799a9933bf7645b098e2024a199e2a0be40ed9318",
+    "src/autograde/operations_probe.py": "02c2d360210f06f54f15ed3fbaff2dc262ae1ea1d16da19e685f3cc20dc09585",
+    "src/autograde/operations_public.py": "6d74174da2cd29bfcf9e22c169482c431f38cca660d748598e6cf3fd4780626f"
+  },
+  "production_approved": false,
+  "release": "R10.49.56",
+  "services_started": false,
+  "source_bytes_match": true
+}

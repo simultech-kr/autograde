@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "class_check_copies",
+    "teaching_kit_copies",
+    "retired_trial_copies"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 87
+}

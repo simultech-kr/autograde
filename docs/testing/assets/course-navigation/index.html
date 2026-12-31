@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>수업 화면 전환과 메뉴 정렬 검토 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f8fb;--ink:#182a43;--muted:#495d78;--accent:#124bb7;--line:#c5d0de;--panel:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1724;--ink:#f0f5fc;--muted:#bbcae2;--accent:#9dc2ff;--line:#485977;--panel:#182435}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1112px;margin:auto;padding:36px clamp(16px,4vw,48px) 60px}
+p,figure{margin:0}p{color:var(--muted)}h1,h2,h3{line-height:1.35;letter-spacing:-.035em;text-wrap:balance}h1{font-size:clamp(28px,4vw,40px);margin:12px 0}h2{font-size:24px;margin:36px 0 8px}h3{font-size:18px;margin:0}
+a,.eyebrow,strong{color:var(--accent)}a{text-underline-offset:4px}a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+nav{display:flex;gap:6px 24px;flex-wrap:wrap;margin:16px 0;border-block:1px solid var(--line)}
+nav a,footer a{display:inline-flex;align-items:center;min-height:44px}
+.grid{display:grid;gap:16px;margin:20px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+figcaption{margin-bottom:12px}figure a{display:block}img{display:block;max-width:100%;height:auto;border:1px solid var(--line);margin:auto}
+#phone img{width:100%}.split{display:grid;grid-template-columns: minmax(0,1fr) minmax(258px,32%);gap:24px;margin:36px 0}
+.split h2{margin:0 0 8px}.split p{margin-bottom:14px}aside{background:var(--panel);padding:20px;border-inline-start:4px solid var(--accent);margin:28px 0}
+li+li{margin-top:8px}ul{padding-left:22px;margin-bottom:0}footer{border-top:1px solid var(--line);padding-top:12px}footer a{margin-right:20px}
+@media(max-width:740px){.grid,.split{grid-template-columns:1fr}.grid{gap:28px}#phone img,.student img{max-width:375px;width:100%}figure{max-width:100%}}
+</style>
+<main>
+<header><p class="eyebrow">AUTOGRADE　/　포털 사용성 검토</p>
+<h1>수업 화면을 바꿔도 메뉴는 같은 자리에</h1>
+<p>교수자와 학생 화면을 320~1920px에서 확인했습니다. 화면은 모두 테스트 계정과 가상 제출물로 촬영했습니다. 각 이미지를 선택하면 원본이 열립니다.</p></header>
+<nav aria-label="검토 항목"><a href="#phone">모바일 전후 비교</a><a href="#desktop">교수자와 학생 메뉴</a><a href="#retry">실패 후 복귀</a><a href="#checks">검증 기록</a></nav>
+<section id="phone"><h2>320px 화면에서 제목이 19px 움직이던 문제</h2>
+<p>수업명이 길어지면 수업명 안에서 줄을 바꿉니다. 과제 관리에서 제출·채점 현황으로 이동해도 제목 왼쪽 위의 좌표는 <strong>가로 16px, 세로 327px</strong>로 같습니다.</p>
+<div class="grid">
+<figure><figcaption><h3>수정 전 · 과제 관리</h3><p>현재 메뉴가 다음 줄로 밀려 제목이 346px에서 시작했습니다.</p></figcaption><a href="before.png"><img src="before.png" width="320" height="920" alt="과제 관리가 경로 다음 줄에 따로 표시되던 화면"></a></figure>
+<figure><figcaption><h3>수정 후 · 과제 관리</h3><p>수업명을 두 줄로 표시하고 현재 메뉴를 오른쪽에 유지합니다.</p></figcaption><a href="assignment.png"><img src="assignment.png" width="320" height="920" alt="수업 메뉴 아래에 돌아가기와 과제 관리가 정렬된 화면"></a></figure>
+<figure><figcaption><h3>이동 후 · 제출·채점 현황</h3><p>수업 선택과 돌아가기, 제목의 위치가 그대로 유지됩니다.</p></figcaption><a href="results.png"><img src="results.png" width="320" height="920" alt="같은 위치에 제목과 수업 메뉴가 있는 제출·채점 현황 화면"></a></figure>
+</div></section>
+<section class="split" id="desktop">
+<div><h2>교수자는 위에서 수업을, 왼쪽에서 업무를 선택합니다</h2>
+<p>담당 수업과 분반 전환은 상단에 둡니다. 현재 수업에서 쓸 수 없는 업무가 다른 담당 수업에 있으면 <strong>다른 수업</strong>을 표시하고 가능한 분반을 제시합니다. 계정 권한이 바뀌면 접근 범위를 다시 확인합니다.</p>
+<a href="desktop.png"><img src="desktop.png" loading="lazy" width="1366" height="920" alt="교수자 제출·채점 현황에서 수업 선택과 수업 업무 메뉴를 함께 보여주는 데스크톱 화면"></a>
+<aside id="retry"><h3>다시 시도할 때도 돌아갈 길을 유지합니다</h3>
+<ul><li>교수자가 피드백을 수정했다면 학생이 새 내용을 읽고 확인합니다. 이전 확인 요청은 기록하지 않습니다.</li><li>자료나 시험지 배포가 끝났다면 해당 목록에서 현재 받을 수 있는 파일을 확인합니다.</li><li>세션이 만료되거나 수강 권한이 변경됐다면 이전 학생의 정보와 메뉴를 숨깁니다.</li></ul></aside></div>
+<div class="student"><h2>학생은 수업 안에서 탭을 전환합니다</h2><p>내 수업과 계정은 상단에, 실습 과제·학습 자료·내 점수는 수업명 아래에 둡니다.</p>
+<a href="student.png"><img src="student.png" loading="lazy" width="375" height="920" alt="학생 포털의 수업 탭에서 내 점수를 선택한 모바일 화면"></a></div></section>
+<footer id="checks"><h2>검증 기록</h2><p>Chrome 로컬 시험에서 9개 화면과 8개 폭의 조합 72건, 권한 전환 32건을 확인했습니다. 기관 설치본의 현장 검증은 별도로 진행해야 합니다.</p>
+<a href="menus.json">메뉴 위치 측정값</a><a href="throughput.json">25명 채점 기록</a><a href="portal-load.json">40명 포털 기록</a></footer>
+</main>
+</html>

@@ -1,0 +1,227 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "receipt": {
+    "guest_result": {
+      "archive_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+      "backup_receipts": 2,
+      "bytes": 601271620,
+      "certificate_reason": true,
+      "external_certificate_warning": true,
+      "google_available": true,
+      "google_connection": {
+        "both_callback_orders": true,
+        "disconnect": true,
+        "installed_wheel": true,
+        "scoped_cookies": true,
+        "scratch_removed": true,
+        "session_bound_courses": true,
+        "stale_callback_rejected": true,
+        "stale_disconnect_rejected": true,
+        "student_remains_active": true,
+        "synthetic_provider": true
+      },
+      "guest": {
+        "architecture": "aarch64",
+        "boot_id": "f3cecc6c-56f1-408a-90f2-e10735e70af5",
+        "checker_sha256": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+        "containers_remaining": 0,
+        "network_interfaces": [
+          "lo"
+        ],
+        "node": "v26.15.1",
+        "python": "3.12.3",
+        "ubuntu": "24.04"
+      },
+      "history_count": 2,
+      "history_download": true,
+      "history_read_only": true,
+      "history_scope_change": true,
+      "history_teacher_denied": true,
+      "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "latest": 60,
+      "local_https": true,
+      "mfa": true,
+      "modified": false,
+      "offline": {
+        "changed_profile": false,
+        "cold_home": true,
+        "default_profile": true,
+        "installed_stopped": true,
+        "npm": 68,
+        "python": 20,
+        "repeated_install_unchanged": true,
+        "sha256": "5446116d7f8d6efd7b1908430aea2f1d799ea73f6668d742a6b9b6441143248d",
+        "statuses": [
+          "verified",
+          "checked",
+          "installed",
+          "already-installed"
+        ],
+        "temporary_removed": true
+      },
+      "operator_zip": "google",
+      "package_checks": {
+        "installed": {
+          "cdx_sha256": "dadae71f64afc514073a165a22dbba26cc9b21c169c8e6194283b9f72830ce3d",
+          "checked_at": "2026-12-30T13:55:50Z",
+          "checker_sha256": "18c6cb2684bdcb311b3834559c2c38cc5f3cea5c7314b524012b3486de14af74",
+          "edition": "google",
+          "entries_unchanged": 17409,
+          "fallback_present": [],
+          "input_bom_sha256": "218466b2ddddc83239619efb167104c602857d06ff8459ce95e6e67706709a40",
+          "installer_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+          "missing_direct_notice": [
+            "@img/sharp-libvips-linux-arm64",
+            "@next/env",
+            "@next/swc-linux-arm64-gnu",
+            "client-only",
+            "saxes"
+          ],
+          "npm_present": 66,
+          "pip": {
+            "bom-ref": "component-13",
+            "name": "pip",
+            "properties": [
+              {
+                "name": "autograde:manifest-sha256",
+                "value": "90d11f277fd5868da679ee257c97656dde511c8aac7d025231407e6ce90839e2"
+              },
+              {
+                "name": "autograde:installation-path",
+                "value": "lib/python3.12/site-packages/pip-24.0.dist-info"
+              },
+              {
+                "name": "autograde:role",
+                "value": "installer"
+              },
+              {
+                "name": "autograde:declared-license",
+                "value": "MIT"
+              }
+            ],
+            "purl": "pkg:pypi/pip@24.0",
+            "type": "application",
+            "version": "24.0"
+          },
+          "production_approved": false,
+          "python_dependencies": 20,
+          "release": "3405e7cc80d5",
+          "summary_sha256": "9f6ea72f1874662d51e732a6454c679b61f5fe800116ba621cb652bcd61b714d",
+          "target": "ubuntu-arm64"
+        },
+        "stopped": {
+          "cdx_sha256": "dadae71f64afc514073a165a22dbba26cc9b21c169c8e6194283b9f72830ce3d",
+          "checked_at": "2026-12-30T13:56:32Z",
+          "checker_sha256": "18c6cb2684bdcb311b3834559c2c38cc5f3cea5c7314b524012b3486de14af74",
+          "edition": "google",
+          "entries_unchanged": 17409,
+          "fallback_present": [],
+          "input_bom_sha256": "218466b2ddddc83239619efb167104c602857d06ff8459ce95e6e67706709a40",
+          "installer_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+          "missing_direct_notice": [
+            "@img/sharp-libvips-linux-arm64",
+            "@next/env",
+            "@next/swc-linux-arm64-gnu",
+            "client-only",
+            "saxes"
+          ],
+          "npm_present": 66,
+          "pip": {
+            "bom-ref": "component-13",
+            "name": "pip",
+            "properties": [
+              {
+                "name": "autograde:manifest-sha256",
+                "value": "90d11f277fd5868da679ee257c97656dde511c8aac7d025231407e6ce90839e2"
+              },
+              {
+                "name": "autograde:installation-path",
+                "value": "lib/python3.12/site-packages/pip-24.0.dist-info"
+              },
+              {
+                "name": "autograde:role",
+                "value": "installer"
+              },
+              {
+                "name": "autograde:declared-license",
+                "value": "MIT"
+              }
+            ],
+            "purl": "pkg:pypi/pip@24.0",
+            "type": "application",
+            "version": "24.0"
+          },
+          "production_approved": false,
+          "python_dependencies": 20,
+          "release": "3405e7cc80d5",
+          "summary_sha256": "b340ae7c1876b46eeaa0ae478733bdff4bfa0334e92bf5a6163522c7bc844880",
+          "target": "ubuntu-arm64"
+        }
+      },
+      "passed": true,
+      "platform": "ubuntu",
+      "previous_best": 100,
+      "privileged_status_denied": true,
+      "production_approved": false,
+      "python_validation": [
+        100,
+        0
+      ],
+      "release_id": "classroom-4f838f86eedd63ef",
+      "release_name_registered": false,
+      "report_progress": {
+        "enrolled": 2,
+        "filters_checked": true,
+        "linked_scores": [
+          100,
+          60
+        ],
+        "peer_isolated": true,
+        "saved": 1,
+        "submitted": 1,
+        "teacher_history": true,
+        "versions": 3
+      },
+      "routes": [
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        }
+      ],
+      "scratch_removed": true,
+      "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+      "source_files": 487,
+      "stopped": true,
+      "support_fingerprint": "4f838f86eedd63ef",
+      "synthetic": true,
+      "teacher_scoped": true,
+      "ttl_present": true,
+      "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+      "worker_card": "ok",
+      "worker_count": 2
+    },
+    "inputs_sha256": "a78452a3738dc40407055fee263a0206881395a17b9606821b61c767e95f6dd4",
+    "report_sha256": "6d9729db73c74ab6093605052e421e702eb45c92548dbb862f4f4aa4a39967c9"
+  },
+  "synthetic": true,
+  "temporary_file_bytes": 17530109430
+}

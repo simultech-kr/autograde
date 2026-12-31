@@ -1,0 +1,128 @@
+{
+  "checked": true,
+  "checksums_sha256": "1f43b0e463cf302291d6d49667c1547946972e49d907c49b0a145b9ce6720b6e",
+  "full_sbom": false,
+  "license_review_complete": false,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.57",
+  "results": {
+    "Autograde-Server-R10.49.57-google-macos-arm64.zip": {
+      "edition": "google",
+      "files": {
+        "Autograde-Compact-google-macos-arm64.zip": "5950523e8e2eeef648b6b218edc78e346ca20ab7cf132d69c7ae4986436efa26",
+        "Autograde-Operate.pyz": "2426c115a1c95d195529661f7cc006be715c011571697494f5b589ab77a63f72",
+        "Autograde-Setup.pyz": "d94a0a5464aaa50d7c24a2d0c00b0b2f00356a9287ca5f7126a6f132eef71d91",
+        "NOTICES.txt": "cc880f04f1a3a974eeb8aa5ece2009ef25af4e7c50586ee0943dbd4a46b65a2a",
+        "OPERATE.html": "2ee5b361ad4f51b0603c214bbc4954a6ade31a290c6014aa1cdeabc3493f15d3",
+        "OPERATE.md": "061656fa01c2636b8c7118a36d141a8553468362030c164828364d21ca270c1a",
+        "README.md": "f7c507df31453b0c8010ddc9e7418f30a44ab099c307b022fecc503ce7397665",
+        "START.html": "dd6eedfd35537252e9ae07938905dbf71ce3dbb7cdf2fe26b07de52e3e1c7369",
+        "review.json": "f12d5f01c5be6d9d8552a195fc164592c35feff51ae118a1330c1cb0f237aa31"
+      },
+      "release": "R10.49.57",
+      "review_count": 34,
+      "sha256": "88cfb20a607a8a43c0ad52f0e709eda9d1412aa1778fd888728ee0c4c960b11d",
+      "size": 113801514,
+      "target": "macos-arm64"
+    },
+    "Autograde-Server-R10.49.57-google-ubuntu-amd64.zip": {
+      "edition": "google",
+      "files": {
+        "Autograde-Compact-google-ubuntu-amd64.zip": "c5482e2596e3fbdf793aed20a3f2cd44acac1ef55f5c20561049f23f311ddc82",
+        "Autograde-Operate.pyz": "2426c115a1c95d195529661f7cc006be715c011571697494f5b589ab77a63f72",
+        "Autograde-Setup.pyz": "d94a0a5464aaa50d7c24a2d0c00b0b2f00356a9287ca5f7126a6f132eef71d91",
+        "NOTICES.txt": "5ac50b2e36cfc6ca423410c808e1af41fb9e3cdc8f24755d14ccdb2a935eb4f0",
+        "OPERATE.html": "2ee5b361ad4f51b0603c214bbc4954a6ade31a290c6014aa1cdeabc3493f15d3",
+        "OPERATE.md": "061656fa01c2636b8c7118a36d141a8553468362030c164828364d21ca270c1a",
+        "README.md": "f7c507df31453b0c8010ddc9e7418f30a44ab099c307b022fecc503ce7397665",
+        "START.html": "7f3d05a435e6b38a72717c1e7ef4a93b25fee08d198715f77ca83b438d5f4d48",
+        "review.json": "493d3530de52e4e0da868f07bbade376a0b68e49c1ac28c8d90acaebd192aeec"
+      },
+      "release": "R10.49.57",
+      "review_count": 34,
+      "sha256": "a8195e707f30056d2f1a0e2cef6acc6392a42bd54a47a60e7d362dfefd78ce49",
+      "size": 117393032,
+      "target": "ubuntu-amd64"
+    },
+    "Autograde-Server-R10.49.57-google-ubuntu-arm64.zip": {
+      "edition": "google",
+      "files": {
+        "Autograde-Compact-google-ubuntu-arm64.zip": "8264341654deab98d97370a87606e4811e48275250b6bc867f68a6f2f60f5489",
+        "Autograde-Operate.pyz": "2426c115a1c95d195529661f7cc006be715c011571697494f5b589ab77a63f72",
+        "Autograde-Setup.pyz": "d94a0a5464aaa50d7c24a2d0c00b0b2f00356a9287ca5f7126a6f132eef71d91",
+        "NOTICES.txt": "a74892ec30ed6ed98bb12a09a4c78a06f4f2d7af4c7f02f684dc8b2ec7d22ea5",
+        "OPERATE.html": "2ee5b361ad4f51b0603c214bbc4954a6ade31a290c6014aa1cdeabc3493f15d3",
+        "OPERATE.md": "061656fa01c2636b8c7118a36d141a8553468362030c164828364d21ca270c1a",
+        "README.md": "f7c507df31453b0c8010ddc9e7418f30a44ab099c307b022fecc503ce7397665",
+        "START.html": "f6548c7f55ddc45d6c26623f840fbe7b78a06f3591be67c11439b5f740dc2291",
+        "review.json": "f91a923acdaade689550b5945fb99fbde07727e7cb6b3423a71acb5fae404709"
+      },
+      "release": "R10.49.57",
+      "review_count": 35,
+      "sha256": "db2b7473cb58a5aaae4f030861e34f9d4bbd60c0a99cb9aa78f33b437615baf3",
+      "size": 115108778,
+      "target": "ubuntu-arm64"
+    },
+    "Autograde-Server-R10.49.57-standard-macos-arm64.zip": {
+      "edition": "standard",
+      "files": {
+        "Autograde-Compact-standard-macos-arm64.zip": "6151096bd86d969a1b56f204c761217b9106d0721fe1aebecbc9dd52b472a636",
+        "Autograde-Operate.pyz": "2426c115a1c95d195529661f7cc006be715c011571697494f5b589ab77a63f72",
+        "Autograde-Setup.pyz": "d94a0a5464aaa50d7c24a2d0c00b0b2f00356a9287ca5f7126a6f132eef71d91",
+        "NOTICES.txt": "152a903e381b9ac414c8cf2736c6c0202822ca29b3b050f4569eac0d6145871b",
+        "OPERATE.html": "2ee5b361ad4f51b0603c214bbc4954a6ade31a290c6014aa1cdeabc3493f15d3",
+        "OPERATE.md": "061656fa01c2636b8c7118a36d141a8553468362030c164828364d21ca270c1a",
+        "README.md": "f7c507df31453b0c8010ddc9e7418f30a44ab099c307b022fecc503ce7397665",
+        "START.html": "a8a42e12ff73d29e7f6364b3cd762e1fc08f51d79ec5c62a6003c1216952d583",
+        "review.json": "6615b4f0c0a8e9c7984a8fcc5cc878a401db312d3f27deb0eb3610d249aba46c"
+      },
+      "release": "R10.49.57",
+      "review_count": 33,
+      "sha256": "229c4cf9a4d53bee591d3d62271746d4e57925cca57dcc687c5446474efe9692",
+      "size": 112736367,
+      "target": "macos-arm64"
+    },
+    "Autograde-Server-R10.49.57-standard-ubuntu-amd64.zip": {
+      "edition": "standard",
+      "files": {
+        "Autograde-Compact-standard-ubuntu-amd64.zip": "00cc22e22c6ff98165c9a8147960d0de7c8de5ad6e6bb1b49e37e5f6746285c5",
+        "Autograde-Operate.pyz": "2426c115a1c95d195529661f7cc006be715c011571697494f5b589ab77a63f72",
+        "Autograde-Setup.pyz": "d94a0a5464aaa50d7c24a2d0c00b0b2f00356a9287ca5f7126a6f132eef71d91",
+        "NOTICES.txt": "b001ad35e1108a53a94d8d8dea7fa6bd5d13f64ca1c0783c17ff8f3b72f19a52",
+        "OPERATE.html": "2ee5b361ad4f51b0603c214bbc4954a6ade31a290c6014aa1cdeabc3493f15d3",
+        "OPERATE.md": "061656fa01c2636b8c7118a36d141a8553468362030c164828364d21ca270c1a",
+        "README.md": "f7c507df31453b0c8010ddc9e7418f30a44ab099c307b022fecc503ce7397665",
+        "START.html": "9bf0305e8fddd63d374a204078aa76b1685e4abb4a35b0e63ed26f7fdeb9f9cc",
+        "review.json": "4778070703ab7a324b918e44aa9c9261482f82a8ecfc854d504f368ff60f35a7"
+      },
+      "release": "R10.49.57",
+      "review_count": 33,
+      "sha256": "cc2121b106937d82a191e5bc8f3721b89de19d9f20878d94909a41319761aae5",
+      "size": 116327874,
+      "target": "ubuntu-amd64"
+    },
+    "Autograde-Server-R10.49.57-standard-ubuntu-arm64.zip": {
+      "edition": "standard",
+      "files": {
+        "Autograde-Compact-standard-ubuntu-arm64.zip": "fc2c36dcb0fd9a40d60fd3b86c58b2d7f86702eb2c7b7dfdb341b588437b2985",
+        "Autograde-Operate.pyz": "2426c115a1c95d195529661f7cc006be715c011571697494f5b589ab77a63f72",
+        "Autograde-Setup.pyz": "d94a0a5464aaa50d7c24a2d0c00b0b2f00356a9287ca5f7126a6f132eef71d91",
+        "NOTICES.txt": "efc46d872a2549aa8674c58db808fb46754b9cd609aeebfbfa1dd2eafbe0ddea",
+        "OPERATE.html": "2ee5b361ad4f51b0603c214bbc4954a6ade31a290c6014aa1cdeabc3493f15d3",
+        "OPERATE.md": "061656fa01c2636b8c7118a36d141a8553468362030c164828364d21ca270c1a",
+        "README.md": "f7c507df31453b0c8010ddc9e7418f30a44ab099c307b022fecc503ce7397665",
+        "START.html": "9ba07faf7b563a2a7995e1dcb1d0dccaaca0ce0dd66fd3f8c6f21cf4e113ada5",
+        "review.json": "b2f084dbb7f57842ad729d087f9005b6582fbee38349e0b7f4f83c9f43a445a6"
+      },
+      "release": "R10.49.57",
+      "review_count": 34,
+      "sha256": "fa79bce0ee59d8f61b6228b01c29894a6d577b0aea766ba8f01d5128dd11ec51",
+      "size": 114043888,
+      "target": "ubuntu-arm64"
+    }
+  },
+  "signed": false,
+  "start_sha256": "5cb10bddc5f25b514a14947c03e49654f4635cf5d8f7294937354c6fca98e628",
+  "trial": true
+}

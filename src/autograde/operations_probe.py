@@ -22,9 +22,9 @@ import threading
 import time
 from urllib.parse import urlsplit
 
-
 _MAX_BODY = 8192
 _PATHS = {'next': '/app/healthz', 'ready': '/readyz', 'ide_api': '/v1/healthz'}
+_SUBMISSION_PROBES = ('submission_initial', 'submission_guard')
 
 
 def _result(code, status=None):
@@ -52,14 +52,19 @@ def _allowed_address(value):
 
 def _target(url, expected):
     if (not isinstance(url, str) or len(url) > 2048 or not isinstance(expected, str)
-            or expected not in _PATHS or any(ord(c) <= 32 or ord(c) == 127 for c in url)
+            or any(ord(c) <= 32 or ord(c) == 127 for c in url)
             or any(c in url for c in ('?', '#', '\\', '%'))):
         raise _InvalidTarget()
     try:
+        # The existing, GET-only standalone operator kits do not ship this module.
+        path = _PATHS.get(expected)
+        if expected in _SUBMISSION_PROBES:
+            from .submission_guard import GUARD_PATH
+            path = GUARD_PATH
         parsed = urlsplit(url)
         if (parsed.scheme not in {'http', 'https'} or parsed.username is not None
                 or parsed.password is not None or not parsed.hostname
-                or parsed.path != _PATHS[expected] or parsed.query or parsed.fragment):
+                or parsed.path != path or parsed.query or parsed.fragment):
             raise _InvalidTarget()
         port = parsed.port if parsed.port is not None else (443 if parsed.scheme == 'https' else 80)
         if not 1 <= port <= 65535 or parsed.netloc.endswith(':'):
@@ -198,10 +203,19 @@ def _perform(job):
     connection = None
     try:
         connection = _Connection(job)
-        connection.request('GET', job.target.path, headers={
+        headers = {
             'Accept': 'application/json', 'Connection': 'close',
             'User-Agent': 'Autograde-Readiness/1',
-        })
+        }
+        guarded = job.expected in _SUBMISSION_PROBES
+        if guarded:
+            from .submission_guard import probe_headers
+            # The upload location can have a different proxy policy from /v1/healthz.
+            # This one fixed target accepts a probe with no credentials or answer.
+            markers, challenge = probe_headers(initial=job.expected == 'submission_initial')
+            connection.request('POST', job.target.path, body=b'', headers={**headers, **markers})
+        else:
+            connection.request('GET', job.target.path, headers=headers)
         response = connection.getresponse()
         status = response.status
         job.remaining()
@@ -220,14 +234,16 @@ def _perform(job):
             return _result('invalid_response', status)
         raw = response.read(_MAX_BODY + 1)
         job.remaining()
-        if len(raw) > _MAX_BODY:
+        if len(raw) > _MAX_BODY or (length is not None and int(length) != len(raw)):
             return _result('invalid_response', status)
         try:
             payload = json.loads(raw.decode('utf-8'), object_pairs_hook=_json_object,
                                  parse_constant=_reject_constant)
         except (UnicodeError, ValueError, RecursionError):
             return _result('invalid_response', status)
-        if job.expected == 'ide_api':
+        if guarded:
+            valid = payload == {'submission_guard': 'ag1', 'challenge': challenge}
+        elif job.expected == 'ide_api':
             valid = payload == {'status': 'ok', 'service': 'autograde-ide-api', 'contract_version': '1'}
         elif job.expected == 'ready':
             valid = isinstance(payload, dict) and payload.get('status') == 'ready'

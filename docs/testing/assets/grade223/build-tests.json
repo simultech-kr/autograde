@@ -1,0 +1,228 @@
+{
+  "bytes": 132360,
+  "installers": 4,
+  "offline_profiles": 6,
+  "passed": true,
+  "production_approved": false,
+  "profiles": {
+    "google-macos-arm64": {
+      "cross_edition_rejected": true,
+      "existing_directory_rejected": true,
+      "kit_sha256": "5a8c884bccc5e76bbbb1c3cfb98bd2cc485d7e09b3ab962220598474b734ee65",
+      "live": true,
+      "new": {
+        "cache_created": true,
+        "command_timeout_seconds": 900,
+        "edition": "google",
+        "installed": false,
+        "installer_sha256": "2a83eec19055b461d33f509703a6a707d886f53d7d4e08740beb190e5150771f",
+        "ok": true,
+        "phase": "complete",
+        "production_approved": false,
+        "release": "e27cbae6b282",
+        "schema": "autograde.build-rehearsal.v1",
+        "services_started": false,
+        "target": "macos-arm64",
+        "temporary_removed": true,
+        "timed_out": false,
+        "timings": {
+          "next_build": {
+            "calls": 1,
+            "longest_ms": 18498,
+            "total_ms": 18498
+          },
+          "npm_ci": {
+            "calls": 1,
+            "longest_ms": 6277,
+            "total_ms": 6277
+          },
+          "pip": {
+            "calls": 2,
+            "longest_ms": 2306,
+            "total_ms": 3393
+          },
+          "python_check": {
+            "calls": 13,
+            "longest_ms": 443,
+            "total_ms": 2888
+          },
+          "venv": {
+            "calls": 1,
+            "longest_ms": 2292,
+            "total_ms": 2292
+          }
+        },
+        "verified_packages": 88,
+        "web_verified": true
+      },
+      "packages": 88,
+      "previous": {
+        "cache_created": false,
+        "command_timeout_seconds": 900,
+        "edition": "google",
+        "installed": false,
+        "installer_sha256": "4a38359d18dce756dd69d6cbba6763a5361d24518468cbb47a9ce93e74609e41",
+        "ok": true,
+        "phase": "complete",
+        "production_approved": false,
+        "release": "3d1ca87cd4ba",
+        "schema": "autograde.build-rehearsal.v1",
+        "services_started": false,
+        "target": "macos-arm64",
+        "temporary_removed": true,
+        "timed_out": false,
+        "timings": {
+          "next_build": {
+            "calls": 1,
+            "longest_ms": 15847,
+            "total_ms": 15847
+          },
+          "npm_ci": {
+            "calls": 1,
+            "longest_ms": 8963,
+            "total_ms": 8963
+          },
+          "pip": {
+            "calls": 2,
+            "longest_ms": 2929,
+            "total_ms": 4405
+          },
+          "python_check": {
+            "calls": 13,
+            "longest_ms": 452,
+            "total_ms": 3040
+          },
+          "venv": {
+            "calls": 1,
+            "longest_ms": 2928,
+            "total_ms": 2928
+          }
+        },
+        "verified_packages": 88,
+        "web_verified": true
+      }
+    },
+    "google-ubuntu-amd64": {
+      "kit_sha256": "4b0c16daf35f27e22a381afa15514f894c61f30b056a6892ce32b78ef00f5429",
+      "live": false,
+      "packages": 88
+    },
+    "google-ubuntu-arm64": {
+      "kit_sha256": "2b4cdb2094ace94bd8b1fe8f15c09cc8434a55e31bb3bf2d32c71f47c2f64fc5",
+      "live": false,
+      "packages": 88
+    },
+    "standard-macos-arm64": {
+      "cross_edition_rejected": true,
+      "existing_directory_rejected": true,
+      "kit_sha256": "ede579eb2b57404038e4f960a113edb031dbdb70aaa24ddc943d71f79c3393ef",
+      "live": true,
+      "new": {
+        "cache_created": true,
+        "command_timeout_seconds": 900,
+        "edition": "standard",
+        "installed": false,
+        "installer_sha256": "23843d5a51d6d2d2da0275287da89a7b17ffbac95cf64fa5bc3893ce18d13623",
+        "ok": true,
+        "phase": "complete",
+        "production_approved": false,
+        "release": "e27cbae6b282",
+        "schema": "autograde.build-rehearsal.v1",
+        "services_started": false,
+        "target": "macos-arm64",
+        "temporary_removed": true,
+        "timed_out": false,
+        "timings": {
+          "next_build": {
+            "calls": 1,
+            "longest_ms": 17054,
+            "total_ms": 17054
+          },
+          "npm_ci": {
+            "calls": 1,
+            "longest_ms": 7420,
+            "total_ms": 7420
+          },
+          "pip": {
+            "calls": 2,
+            "longest_ms": 1086,
+            "total_ms": 2098
+          },
+          "python_check": {
+            "calls": 12,
+            "longest_ms": 545,
+            "total_ms": 3585
+          },
+          "venv": {
+            "calls": 1,
+            "longest_ms": 2207,
+            "total_ms": 2207
+          }
+        },
+        "verified_packages": 80,
+        "web_verified": true
+      },
+      "packages": 80,
+      "previous": {
+        "cache_created": false,
+        "command_timeout_seconds": 900,
+        "edition": "standard",
+        "installed": false,
+        "installer_sha256": "5d11b00cb410b6abd0233bfde02c485758548e666c554ee837210f1307a3897e",
+        "ok": true,
+        "phase": "complete",
+        "production_approved": false,
+        "release": "3d1ca87cd4ba",
+        "schema": "autograde.build-rehearsal.v1",
+        "services_started": false,
+        "target": "macos-arm64",
+        "temporary_removed": true,
+        "timed_out": false,
+        "timings": {
+          "next_build": {
+            "calls": 1,
+            "longest_ms": 19638,
+            "total_ms": 19638
+          },
+          "npm_ci": {
+            "calls": 1,
+            "longest_ms": 6358,
+            "total_ms": 6358
+          },
+          "pip": {
+            "calls": 2,
+            "longest_ms": 2332,
+            "total_ms": 3808
+          },
+          "python_check": {
+            "calls": 12,
+            "longest_ms": 580,
+            "total_ms": 2639
+          },
+          "venv": {
+            "calls": 1,
+            "longest_ms": 2903,
+            "total_ms": 2903
+          }
+        },
+        "verified_packages": 80,
+        "web_verified": true
+      }
+    },
+    "standard-ubuntu-amd64": {
+      "kit_sha256": "3e608624db4cbef5111df124f8b0e0ceb528700bea1b3486c30fdf8ea0d769ef",
+      "live": false,
+      "packages": 80
+    },
+    "standard-ubuntu-arm64": {
+      "kit_sha256": "83847818ae3685161704b9cebb2ca2d5efd534107a29e3b9b912426ba8b7a2c3",
+      "live": false,
+      "packages": 80
+    }
+  },
+  "scratch_removed": true,
+  "services_started": false,
+  "sha256": "9c4a7325f5a5985a5e6acde96479cc5301d7656822aeb5e7e166baf25a62f617",
+  "target": "macos-arm64",
+  "tool": "Autograde-Build-Check-e27cbae6b282.pyz"
+}

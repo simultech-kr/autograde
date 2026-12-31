@@ -27,7 +27,9 @@ def test_app_paths_create_isolated_runtime_tree(tmp_path: Path) -> None:
 
 def test_data_root_symlink_is_rejected_without_mutating_target(tmp_path: Path) -> None:
     target = tmp_path / "outside"
-    target.mkdir(mode=0o755)
+    target.mkdir()
+    # Even a private build umask must start with a distinguishable target.
+    target.chmod(0o755)
     root = tmp_path / "runtime-link"
     root.symlink_to(target, target_is_directory=True)
 

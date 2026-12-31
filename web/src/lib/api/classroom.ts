@@ -18,8 +18,22 @@ export function classroom(course: string, assignment: string, signal: AbortSigna
 export function classroomDetail(course: string, assignment: string, student: string, signal: AbortSignal) {
   return read(classroomURL(course, assignment, `/students/${encodeURIComponent(student)}`), parseClassroomDetail, signal);
 }
-export function classroomEntry(course = "") { return `${prefix}/entry?${new URLSearchParams({ screen: "classroom", ...(course ? { course_key: course } : {}) })}`; }
-export type CommandRequest = { csrf: string; kind: CommandKind; message: string; assignment_id?: string; request_key: string };
+export function classroomEntry(course = "", confirmedAssignment = "") {
+  const params = new URLSearchParams({ screen: "classroom" });
+  if (/^[a-z0-9_-]{1,96}$/.test(course)) {
+    params.set("course_key", course);
+    if (/^[A-Za-z0-9_-]{1,128}$/.test(confirmedAssignment)) params.set("assignment_id", confirmedAssignment);
+  }
+  return `${prefix}/entry?${params}`;
+}
+export type CommandRequest = {
+  csrf: string;
+  kind: CommandKind;
+  message: string;
+  assignment_id?: string;
+  expected_submission_id?: string;
+  request_key: string;
+};
 export async function createClassroomCommand(course: string, student: string, payload: CommandRequest, signal: AbortSignal) {
   const response = await fetch(classroomURL(course, "", `/students/${encodeURIComponent(student)}/commands`), {
     method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store", signal,

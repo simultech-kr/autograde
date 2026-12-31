@@ -128,7 +128,7 @@ namespace Autograde.NativeWindows
             if (previous == IntPtr.Zero) { int code = Marshal.GetLastWin32Error(); if (code == 2) return; throw Failure("Cannot inspect a previous job.", code); }
             using (var job = new NativeJob(previous)) job.StopAndDrain();
         }
-        public int Run(string executable, string[] arguments, string cwd, IDictionary<string, string> environment, string containmentMarker = null)
+        public int Run(string executable, string[] arguments, string cwd, IDictionary<string, string> environment, string containmentMarker = null, Action onStarted = null)
         {
             NativePaths.NoLinks(executable); NativePaths.NoLinks(cwd);
             var command = new StringBuilder(NativePaths.Quote(executable)); foreach (var arg in arguments) command.Append(' ').Append(NativePaths.Quote(arg));
@@ -137,7 +137,17 @@ namespace Autograde.NativeWindows
             try {
                 if (containmentMarker != null) NativePaths.WriteJson(containmentMarker, new { schema = 1, phase = "process-not-yet-contained" });
                 // The child cannot run user code before the job assignment succeeds.
-                if (!CreateProcess(executable, command, IntPtr.Zero, IntPtr.Zero, false, 0x4 | 0x400 | 0x08000000, env, cwd, ref start, out process)) throw Failure("Cannot start the bundled runtime.", Marshal.GetLastWin32Error());
+                if (!CreateProcess(executable, command, IntPtr.Zero, IntPtr.Zero, false, 0x4 | 0x400 | 0x08000000, env, cwd, ref start, out process)) {
+                    // A definitive FALSE means no child exists. Only this invocation's
+                    // CreateNew marker can be removed. An interrupted call must still
+                    // block recovery until the operator confirms containment.
+                    var failure = Failure("Cannot start the bundled runtime.", Marshal.GetLastWin32Error());
+                    if (containmentMarker != null) {
+                        try { File.Delete(containmentMarker); }
+                        catch (Exception cleanup) { throw new AggregateException("Runtime start and marker removal failed.", failure, cleanup); }
+                    }
+                    throw failure;
+                }
             } finally { Marshal.FreeHGlobal(env); }
             try {
                 if (!AssignProcessToJobObject(handle, process.hProcess)) {
@@ -148,14 +158,17 @@ namespace Autograde.NativeWindows
                 }
                 if (containmentMarker != null) File.Delete(containmentMarker);
                 if (ResumeThread(process.hThread) == UInt32.MaxValue) throw Failure("Cannot resume the contained runtime.", Marshal.GetLastWin32Error());
+                if (onStarted != null) onStarted();
                 if (WaitForSingleObject(process.hProcess, UInt32.MaxValue) != 0) throw Failure("Cannot wait for the session.", Marshal.GetLastWin32Error());
                 uint code; if (!GetExitCodeProcess(process.hProcess, out code)) throw Failure("Cannot read the session result.", Marshal.GetLastWin32Error()); return (int)code;
             } finally { CloseHandle(process.hThread); CloseHandle(process.hProcess); }
         }
-        public void StopAndDrain()
+        public void StopAndDrain(bool userRequested = false)
         {
             if (handle == IntPtr.Zero || uncontainedProcess) throw new InvalidOperationException("An uncontained process could still exist; operator recovery is required.");
-            if (!TerminateJobObject(handle, 1)) throw Failure("Cannot stop session processes.", Marshal.GetLastWin32Error());
+            // A confirmed user stop should complete normally. A runtime that
+            // already failed retains its own exit code even if Stop races it.
+            if (!TerminateJobObject(handle, userRequested ? 0u : 1u)) throw Failure("Cannot stop session processes.", Marshal.GetLastWin32Error());
             for (int i = 0; i < 300; i++) { var data = new Accounting(); uint returned; if (!QueryInformationJobObject(handle, 1, ref data, (uint)Marshal.SizeOf(data), out returned)) throw Failure("Cannot verify stopped processes.", Marshal.GetLastWin32Error()); if (data.ActiveProcesses == 0) return; Thread.Sleep(100); }
             throw new InvalidOperationException("Session processes are still stopping; cleanup is blocked.");
         }
@@ -274,9 +287,18 @@ namespace Autograde.NativeWindows
                 if (Path.GetFileName(item) == ".native-owner.json") continue;
                 NativePaths.NoLinks(item); if (Directory.Exists(item)) DeleteTree(item); else File.Delete(item);
             }
-            // Keep recovery evidence until every payload file has been removed.
-            Owner(root); File.Delete(Path.Combine(root, ".native-owner.json")); Directory.Delete(root, false);
-            if (Directory.Exists(root)) throw new IOException("Session cleanup was not completed.");
+            RemoveEmptyRoot(root);
+        }
+        private void RemoveEmptyRoot(string root)
+        {
+            // A late arrival must never trigger another recursive sweep. Keep
+            // the parent NTFS identity proof until the directory is gone.
+            Owner(root);
+            string marker = Path.Combine(root, ".native-owner.json");
+            if (Directory.EnumerateFileSystemEntries(root).Any(item => item != marker)) throw new IOException("Session cleanup was not completed.");
+            File.Delete(marker);
+            Directory.Delete(root, false);
+            if (NativePaths.Exists(root)) throw new IOException("Session cleanup was not completed.");
             if (root == Current) File.Delete(CurrentAnchor);
         }
         // Caller must first stop and drain the contained job. The same ownership,
@@ -290,13 +312,44 @@ namespace Autograde.NativeWindows
             CheckTree(root);
             foreach (string item in Directory.GetFileSystemEntries(root)) {
                 string name = Path.GetFileName(item);
-                if (name == "workspace" || name == "materials" || name == ".native-owner.json" || name == ".autograde-session.json") continue;
+                if (String.Equals(name, "workspace", StringComparison.OrdinalIgnoreCase) || String.Equals(name, "materials", StringComparison.OrdinalIgnoreCase)
+                    || String.Equals(name, ".native-owner.json", StringComparison.OrdinalIgnoreCase) || String.Equals(name, ".autograde-session.json", StringComparison.OrdinalIgnoreCase)) continue;
                 NativePaths.NoLinks(item); if (Directory.Exists(item)) DeleteTree(item); else File.Delete(item);
             }
             // In particular r, home, appdata, localappdata and tmp (credentials,
             // browser/storage profiles and shell state) never survive a normal exit.
-            // Retain both ownership proofs until Recover removes this directory.
-            Owner(root);
+            if (!Object.Equals(Owner(root)["sessionId"], owner["sessionId"])) throw new InvalidDataException("Session ownership changed.");
+            if (root != Current) return;
+
+            // Opening and closing the IDE without signing in must not leave
+            // the seat pending forever. Even an empty student subfolder counts
+            // as content. Inspect both areas before removing either of them.
+            var empty = new Dictionary<string, string>();
+            foreach (string name in new[] { "workspace", "materials" }) {
+                string area = Path.Combine(root, name);
+                if (!NativePaths.Exists(area)) continue; // Early startup failure.
+                NativePaths.PrivateDirectory(area, false);
+                string identity = NativePaths.DirectoryIdentity(area);
+                if (Directory.EnumerateFileSystemEntries(area).Any()) return;
+                empty.Add(area, identity);
+            }
+            string state = Path.Combine(root, ".autograde-session.json");
+            bool hasState = NativePaths.Exists(state);
+            if (hasState) {
+                var record = NativePaths.ReadJson(state);
+                object sessionId;
+                if (!record.TryGetValue("sessionId", out sessionId) || !Object.Equals(sessionId, owner["sessionId"]))
+                    throw new InvalidDataException("Session ownership changed.");
+            }
+            foreach (var area in empty) {
+                NativePaths.PrivateDirectory(area.Key, false);
+                if (NativePaths.DirectoryIdentity(area.Key) != area.Value) throw new InvalidDataException("Fixed working directory was replaced.");
+                // A new file or subdirectory causes this operation to fail with
+                // both ownership markers intact. Never call Cleanup here.
+                Directory.Delete(area.Key, false);
+            }
+            if (hasState) { NativePaths.NoLinks(state); File.Delete(state); }
+            RemoveEmptyRoot(root);
         }
         private static void CheckTree(string directory)
         {
@@ -326,6 +379,12 @@ namespace Autograde.NativeWindows
             foreach (string key in new[] { "SystemRoot", "WINDIR", "SystemDrive", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "COMSPEC", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE" }) { string value = Environment.GetEnvironmentVariable(key); if (!String.IsNullOrEmpty(value)) env[key] = value; }
             string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
             env["PATH"] = Path.Combine(windows, "System32") + ";" + windows + ";" + Path.Combine(windows, @"System32\Wbem"); env["TEMP"] = temporary; env["TMP"] = temporary;
+            // The editor gets its disposable profile from the Node bootstrap.
+            // Keep history beside temporary files even under next_start, without
+            // changing the supervisor's profile or its device configuration.
+            env["HISTFILE"] = Path.Combine(temporary, ".shell_history");
+            env["PYTHON_HISTORY"] = env["PYTHONHISTFILE"] = Path.Combine(temporary, ".python_history");
+            env["LESSHISTFILE"] = Path.Combine(temporary, ".lesshst");
             var compiler = FindMsvc(windows, vswhere, env, capture);
             var selected = compiler ?? env;
             string git = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Git\cmd");
@@ -345,10 +404,28 @@ namespace Autograde.NativeWindows
             // Only this discovered Microsoft setup script uses cmd; no learner
             // input, workspace text or arbitrary arguments become shell code.
             string output = capture(Path.Combine(windows, @"System32\cmd.exe"), "/d /s /c \"\"" + setup + "\" x64 >nul && set\"", baseline);
+            return CompilerEnvironment(baseline, output);
+        }
+        // vcvarsall's "set" returns the complete cmd environment, including
+        // installation-specific setup hooks. Only import tool and SDK paths.
+        private static readonly HashSet<string> CompilerVariables = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
+            "PATH", "INCLUDE", "LIB", "LIBPATH", "VCINSTALLDIR", "VCToolsInstallDir", "VCToolsRedistDir", "VCToolsVersion",
+            "WindowsSdkDir", "WindowsSDKVersion", "WindowsSDKLibVersion", "WindowsSdkBinPath", "WindowsSdkVerBinPath",
+            "WindowsLibPath", "WindowsSDK_ExecutablePath_x64", "WindowsSDK_ExecutablePath_x86", "ExtensionSdkDir",
+            "UniversalCRTSdkDir", "UCRTVersion", "VSINSTALLDIR", "VisualStudioVersion", "DevEnvDir",
+            "VSCMD_ARG_HOST_ARCH", "VSCMD_ARG_TGT_ARCH", "VSCMD_VER"
+        };
+        internal static Dictionary<string, string> CompilerEnvironment(IDictionary<string, string> baseline, string output)
+        {
             if (String.IsNullOrEmpty(output)) return null;
             // Commit the setup environment only after validating the compiler and SDK together.
             var env = new Dictionary<string, string>(baseline, StringComparer.OrdinalIgnoreCase);
-            foreach (string line in output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)) { int equals = line.IndexOf('='); if (equals > 0) env[line.Substring(0, equals)] = line.Substring(equals + 1); }
+            foreach (string line in output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)) {
+                int equals = line.IndexOf('=');
+                if (equals <= 0) continue;
+                string name = line.Substring(0, equals);
+                if (CompilerVariables.Contains(name)) env[name] = line.Substring(equals + 1);
+            }
             string tools, sdk, version;
             if (!env.TryGetValue("VCToolsInstallDir", out tools) || !env.TryGetValue("WindowsSdkDir", out sdk) || !env.TryGetValue("WindowsSDKVersion", out version) ||
                 !File.Exists(Path.Combine(tools, @"bin\Hostx64\x64\cl.exe")) || !File.Exists(Path.Combine(sdk, "Include", version.TrimEnd('\\'), @"um\Windows.h")) || !File.Exists(Path.Combine(sdk, "Lib", version.TrimEnd('\\'), @"um\x64\kernel32.lib"))) return null;

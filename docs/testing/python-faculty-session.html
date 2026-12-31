@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-B8y3nJi5b/TW9/xHzJ8mFnVX3JLk4tObSeZFoGIsOKE='">
+<title>Python 시연 관찰표 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6fa;--paper:white;--ink:#192d45;--muted:#4d6279;--line:#d6dfe8;--accent:#005c51;--soft:#e1f3ec;--focus:#1b60d8;--warn:#9c4616}
+@media(prefers-color-scheme:dark){:root{--bg:#101923;--paper:#182635;--ink:#eef5fc;--muted:#bbcade;--line:#415467;--accent:#82dfca;--soft:#173f3a;--focus:#85befc;--warn:#ffbd8f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+header>div,main{width:min(1080px,92%);margin:auto}
+header>div,.row,.measure{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header>div{min-height:60px;padding:11px 0}
+.brand{font-size:19px;letter-spacing:-.6px;color:var(--accent)}
+h1,h2,p,dl{margin:0}
+h1{font-size:clamp(26px,4vw,34px);letter-spacing:-1px;margin:28px 0 6px}
+h2{font-size:18px}
+p,summary,small,dt,.measure{color:var(--muted)}
+small,.measure,summary{font-size:14px}
+.intro{max-width:74ch}
+section{margin:24px 0 48px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}
+fieldset,aside,dialog{margin:0;min-width:0;padding:22px;background:var(--paper);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+fieldset+fieldset{margin-top:14px}
+legend{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+.tag{font-size:14px;color:var(--accent);font-weight:700}
+.prompt{font-size:18px;font-weight:650;letter-spacing:-.3px;margin:6px 0 12px;color:var(--ink)}
+summary,button,label{cursor:pointer}
+summary{width:fit-content;padding:6px 0}
+details p{background:var(--bg);font-size:15px;padding:12px;border-radius:8px;margin:4px 0 12px}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+button,label{font:inherit;font-size:14px;min-height:44px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--paper);display:flex;justify-content:center;align-items:center;gap:6px;padding:6px 9px}
+input{margin:0;accent-color:var(--accent);width:16px;height:16px}
+:focus-visible,label:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+label:has(:checked),button:hover:not(:disabled),label:hover{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+label:has(:checked){font-weight:650}
+label:has([value="unseen"]:checked){background:var(--bg);color:var(--muted);border-color:var(--muted)}
+aside{position:sticky;top:18px}
+#progress{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+progress{accent-color:var(--accent);width:100%;height:12px;margin:14px 0}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:15px}
+dd{margin:0;font-weight:bold}
+aside>p,aside>small{display:block;font-size:14px;margin:16px 0}
+aside>p{border-top:1px solid var(--line);padding-top:14px;color:var(--ink)}
+aside button{width:100%;margin-top:9px}
+button:disabled{opacity:.55;cursor:default}
+#export{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:bold}
+#export:enabled:hover{filter:brightness(1.14)}
+#status{color:var(--accent);font-weight:600}
+#status:empty{display:none}
+#confirm-reset{color:var(--warn)}
+dialog{width:min(390px,90%);margin:auto}
+dialog::backdrop{background:#08182b99}
+dialog p{margin:12px 0 22px}
+noscript{display:block;color:var(--warn)}
+@media(max-width:950px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){section{grid-template-columns:minmax(0,1fr);gap:16px}aside{position:static}fieldset,aside{padding:15px}label{font-size:14px;padding:6px 2px}.prompt{font-size:17px}header>div{gap:6px}h1{margin-top:18px}}
+@media print{body{background:white;color:black}section{display:block}aside{position:static;margin-top:12px}fieldset,aside{break-inside:avoid}button,summary,#status{display:none}}
+</style>
+</head>
+<body>
+<header><div><strong class="brand">Autograde <span aria-hidden="true">/</span> Python</strong><small>진행자용 · Mac 1.8 · 오프라인</small></div></header>
+<main>
+<h1>교수자 시연 관찰표</h1>
+<p class="intro">교수님께 요청을 하나씩 읽어 주세요. 먼저 직접 해 보실 시간을 드리고, 안내가 필요했던 작업을 표시하세요. 관찰 기준은 진행자만 확인합니다.</p>
+<noscript>이 파일을 JavaScript가 허용되는 Chrome에서 열어 주세요.</noscript>
+<section aria-label="관찰 기록">
+<div id="tasks"></div>
+<aside aria-label="진행 상황">
+<div class="row"><h2>관찰한 작업</h2><span id="progress" aria-live="polite">0 / 5</span></div>
+<progress value="0" max="5" aria-label="관찰한 작업 수"></progress>
+<dl></dl>
+<p id="next">관찰한 작업만 표시하세요. 진행하지 못한 작업은 미관찰로 남겨 둡니다.</p>
+<button type="button" id="export" disabled>관찰 기록 저장 (.csv)</button>
+<button type="button" id="reset" disabled>새 관찰 시작</button>
+<small id="status" role="status"></small>
+<small>개인 정보는 받지 않습니다. 기록은 현재 탭에만 남고 새로고침하면 지워집니다. 저장한 파일은 직접 관리하세요.</small>
+</aside>
+</section>
+<dialog aria-labelledby="confirm-title" aria-describedby="desc">
+<h2 id="confirm-title">새 관찰을 시작할까요?</h2>
+<p id="desc">현재 선택한 기록이 모두 지워집니다. 저장한 CSV 파일은 그대로 남습니다.</p>
+<div class="row"><button type="button" id="cancel-reset" autofocus>계속 기록하기</button><button type="button" id="confirm-reset">기록 지우고 시작</button></div>
+</dialog>
+</main>
+<script>
+'use strict';
+const tasks = [
+ ['시연 선택','Docker를 사용할 수 없는 강의실입니다. 학생이 코드를 고치고 점수를 받는 과정을 열어 주세요.','빠른 시연을 찾는지 확인합니다. 수업 점검과 학생용 코드 연습은 각각 어떤 용도인지 여쭤보세요.'],
+ ['오답 지도','26분 요금이 0원입니다. 학생에게 어느 부분을 고쳐야 하는지 설명하고 다시 채점해 주세요.','무료 25분 이후 1분도 요금 한 단위라는 점을 짚는지 봅니다. 수정한 줄, 이번 100점과 이전 최고 60점을 구분하는지 확인합니다.'],
+ ['성적 공개','두 학생에게 공개 전후로 어떤 점수가 보이는지 비교해 주세요.','A의 실습 100점과 B의 미입력을 구분하는지 봅니다. B의 중간고사 0점도 함께 확인합니다. 이 화면은 별도 모의 성적표입니다.'],
+ ['동시 제출','20명이 동시에 제출하면 언제 접수되고 언제 점수를 볼 수 있나요?','첫 제출의 최장 접수 시간은 약 2초, 결과 표시까지는 약 29초입니다. 두 시간을 합산하지 않는지, 시험 기록과 실제 강의실을 구분하는지 봅니다.'],
+ ['공식 제출 전환','이번에는 학생의 제출 이력을 서버에 남기려 합니다. 어떤 화면에서 수업을 시작하시겠어요?','빠른 시연은 서버에 제출되지 않습니다. 앱으로 돌아가 수업 점검과 수업 시작을 찾는지 확인하세요. 앱이 없는 자리에서는 미관찰로 남겨 두세요.']
+];
+const results = {solo:'직접 성공',help:'도움 후 성공',failed:'미완료',unseen:'미관찰'};
+const find = selector => document.querySelector(selector);
+const save = find('#export'), reset = find('#reset'), statusLine = find('#status');
+const modal = find('dialog');
+const codes = Object.keys(results);
+function add(parent, type, text, className) {
+  const element = document.createElement(type);
+  if (text) element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+tasks.forEach(([title,prompt,criteria],i)=>{
+  const field = add(find('#tasks'),'fieldset');
+  field.dataset.task = String(i+1);
+  add(field,'legend',title+' 관찰 결과');
+  add(field,'div',String(i+1).padStart(2,'0')+'   '+title,'tag');
+  const p = add(field,'p',prompt,'prompt');
+  p.id = 'task'+i;
+  field.setAttribute('aria-describedby',p.id);
+  const detail = add(field,'details');
+  add(detail,'summary','관찰 기준');
+  add(detail,'p',criteria);
+  const group = add(field,'div',null,'choices');
+  for(const code of codes) {
+    const label = add(group,'label');
+    const input = add(label,'input');
+    input.type='radio';
+    input.name='task'+i;
+    input.autocomplete='off';
+    input.value=code;
+    label.append(results[code]);
+  }
+});
+for (const code of codes) {
+  add(find('dl'),'dt',results[code]);
+  add(find('dl'),'dd','0').id='total-'+code;
+}
+function read() {
+  return Array.from(document.querySelectorAll('input:checked'), el=>el.value);
+}
+function update() {
+  const values=read();
+  const done=values.filter(v=>v!=='unseen').length;
+  find('#progress').textContent=done+' / '+tasks.length;
+  find('progress').value=done;
+  save.disabled=reset.disabled=done===0;
+  for (const code of codes) find('#total-'+code).textContent=String(values.filter(v=>v===code).length);
+  const followUp = ['failed','help','unseen'].map(code=>values.indexOf(code)).find(i=>i>=0);
+  find('#next').textContent=!done?'관찰한 작업만 표시하세요. 진행하지 못한 작업은 미관찰로 남겨 둡니다.':
+    followUp===undefined?'모든 작업을 직접 마쳤습니다. 실제 수업에서 가장 먼저 쓰고 싶은 기능을 여쭤보세요.':
+    values[followUp]==='unseen'?'다음 요청 · '+tasks[followUp][0]:
+    '다시 살펴볼 작업 · '+tasks[followUp][0]+'. 어느 표현이나 단계에서 막혔는지 여쭤보세요.';
+  statusLine.textContent='';
+}
+function clearAll() {
+  document.querySelectorAll('[value="unseen"]').forEach(el=>{el.checked=true;});
+  document.querySelectorAll('details').forEach(el=>{el.open=false;});
+  update();
+}
+find('#tasks').addEventListener('change',update);
+save.addEventListener('click',()=>{
+  const values=read();
+  const rows=[['순서','관찰 항목','결과'], ...tasks.map(([title],i)=>[i+1,title,results[values[i]]])];
+  const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const link=add(document.body,'a');
+  link.href=URL.createObjectURL(new Blob(['\uFEFF',csv,'\r\n'],{type:'text/csv;charset=utf-8'}));
+  link.download='autograde-python-observation.csv';
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+  statusLine.textContent='브라우저의 다운로드 목록에서 CSV를 확인하세요.';
+});
+reset.addEventListener('click',()=>modal.showModal());
+find('#cancel-reset').addEventListener('click',()=>modal.close());
+find('#confirm-reset').addEventListener('click',()=>{
+  modal.close();
+  clearAll();
+  find('input').focus();
+  statusLine.textContent='새 관찰을 시작했습니다.';
+});
+clearAll();
+</script>
+</body>
+</html>

@@ -12,6 +12,7 @@ export interface ResultPanelActions {
   readonly onClose?: () => void;
   readonly notice?: string;
   readonly reveal?: boolean;
+  readonly history?: boolean;
 }
 export async function refreshDisplayedResult(): Promise<void> { await refresh?.(); }
 export function pauseDisplayedResult(): void { pause?.(); }
@@ -30,8 +31,10 @@ export function showResultPanel(assignment: Assignment, result: GradeResult, rec
     panel = current;
     current.onDidDispose(() => { if (panel === current) clearResultPanel(); });
   }
-  panel.webview.html = resultHtml(assignment, result, receipt, context, {
-    canRefresh: Boolean(refresh), canPause: Boolean(pause), notice: actions.notice,
+  const html = resultHtml(assignment, result, receipt, context, {
+    canRefresh: Boolean(refresh), canPause: Boolean(pause), notice: actions.notice, history: actions.history,
   });
+  // Replacing the document on every unchanged poll loses keyboard focus and open details.
+  if (panel.webview.html !== html) panel.webview.html = html;
   if (actions.reveal !== false) panel.reveal(vscode.ViewColumn.Beside, true);
 }

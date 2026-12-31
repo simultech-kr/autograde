@@ -1,0 +1,15 @@
+{
+  "architecture": "aarch64",
+  "base_bytes": 17259056630,
+  "disks_removed": true,
+  "method": "offline-installed-packages",
+  "passed": true,
+  "production_approved": false,
+  "real_google_checked": false,
+  "receipts": {
+    "google": "055d3643e601d015b4d2c0b3eb6fa4a03770cb9217fe89f11aaf5950dc0cc478",
+    "standard": "793ec7276223a130ef981c692786ef59de794ebb09c4edff7422e90477f98741"
+  },
+  "release": "3405e7cc80d5",
+  "temporary_file_bytes": 52318231010
+}

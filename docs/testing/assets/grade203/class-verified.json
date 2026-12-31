@@ -1,0 +1,131 @@
+{
+  "archive_sha256": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+  "automatic_checks": true,
+  "backup_receipts": 2,
+  "bytes": 1025986042,
+  "checks": {
+    "backup": "ok",
+    "exports": "ok",
+    "external": "ok",
+    "next": "ok",
+    "portal": "ok",
+    "validation": "ok",
+    "workers": "ok"
+  },
+  "chrome": "159.0.8154.113",
+  "external_provider": false,
+  "google_available": false,
+  "grader_reused": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "inspection": {
+    "after_class": {
+      "https": [],
+      "internal": [],
+      "ok": true,
+      "portal": "ok",
+      "present": 79,
+      "routes": "passed",
+      "target": "macos-arm64"
+    }
+  },
+  "latest": 60,
+  "manual_acceptance": false,
+  "mfa": true,
+  "modified": false,
+  "offline_browser": true,
+  "offline_installed": true,
+  "offline_verified": true,
+  "operator_zip": "standard",
+  "passed": true,
+  "platform": "macos",
+  "prepared_files": 503,
+  "previous_best": 100,
+  "privileged_status_denied": true,
+  "production_approved": false,
+  "python_validation": [
+    100,
+    0
+  ],
+  "real_local_grading": true,
+  "real_portal": true,
+  "recipient_matched": true,
+  "release": "3405e7cc80d5",
+  "release_id": "classroom-0ad88b327a9f9230",
+  "repeated_install": true,
+  "report_progress": {
+    "enrolled": 2,
+    "filters_checked": true,
+    "linked_scores": [
+      100,
+      60
+    ],
+    "peer_isolated": true,
+    "saved": 1,
+    "submitted": 1,
+    "teacher_history": true,
+    "versions": 3
+  },
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "setup_active": true,
+  "setup_create": true,
+  "setup_ready": true,
+  "signed_files": 11,
+  "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+  "source_files": 487,
+  "stopped": true,
+  "synthetic": true,
+  "teacher_passed_notice": true,
+  "teacher_scoped": true,
+  "tool_sha256": "8e770be22c26a87e76a5fe2609fb2560e4797dbc526dbe838acc46ae518b71a3",
+  "trial_sha256": "7e7ba9b7c432498d79cf094e288e55cb35f9c18bf664e7a5fc1ec4e8de6abbd4",
+  "verified_backup": true,
+  "verified_signatures": 3,
+  "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+  "worker_count": 2,
+  "zip_sha256": "103dd45a58828c8bc8b9e23a6b60ada49f98a0ec332fef91b12e0bb76b625cd5"
+}

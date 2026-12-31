@@ -1,0 +1,23 @@
+[
+  {
+    "retry": "portal",
+    "xml_sha256": "4f5f49ede50252f2aa034a3f9ae8648b3a8a500166b7966c9531e9bab3d444c0",
+    "before_kib": 1154040,
+    "pytest_removed": true,
+    "logs_preserved": true
+  },
+  {
+    "retry": "portal2",
+    "xml_sha256": "0c60b07a14fe6ce60988b21236e23a4bee9c2b175a1ab81fd418ec70af814f22",
+    "before_kib": 1154036,
+    "pytest_removed": true,
+    "logs_preserved": true
+  },
+  {
+    "retry": "seat151",
+    "xml_sha256": "f8dbbf7cf9f414ba93268ded2afa28d7b542a1bb6bdb7a7827425b31763a75aa",
+    "before_kib": 218592,
+    "pytest_removed": true,
+    "logs_preserved": true
+  }
+]

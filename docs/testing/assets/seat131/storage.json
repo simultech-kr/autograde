@@ -1,0 +1,20 @@
+{
+  "actual_google_signin": false,
+  "arm_results_match": true,
+  "automated_tests": 640,
+  "current_host_probe_vm": [
+    "google"
+  ],
+  "google_prior_build_signal": "SIGSEGV",
+  "host_largest_trial_bytes": 225612881,
+  "host_temporary_bytes_removed": 451205300,
+  "html_bytes": 33826,
+  "passed": true,
+  "physical_server": false,
+  "production_approved": false,
+  "python_bytes": 12864,
+  "release": "ac34029ae9c2",
+  "retained_host_scratch_bytes": 0,
+  "synthetic": true,
+  "x86_emulated": true
+}

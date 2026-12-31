@@ -1,0 +1,14 @@
+{
+  "modules": [
+    "tests/unit/test_login_update_report.py",
+    "tests/unit/test_login_update_proof.py",
+    "tests/unit/test_ubuntu_login_host.py",
+    "tests/unit/test_login_update_check.py",
+    "tests/unit/test_login_update_distribution.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 5084762,
+  "tests": 121
+}

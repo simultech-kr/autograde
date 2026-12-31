@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Autograde · 학교 시험 서버 처음 설치하기</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--text:#142941;--sub:#4c6276;--line:#d7e0e8;--bg:#f2f6fa;--blue:#1658ac;--ink:#10294a}
+@media(prefers-color-scheme:dark){:root{--paper:#152333;--text:#edf6ff;--sub:#bacddd;--line:#435770;--bg:#0c1621;--blue:#97c5ff;--ink:#091521}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.68 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,header{width:min(1020px,94vw);margin:auto}header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{padding:20px 0;color:var(--sub);font-size:14px;border-bottom:1px solid var(--line)}strong{font-weight:740;color:var(--blue)}header strong{font-size:21px;letter-spacing:-.65px}
+h1,h2,p,pre{margin:0}h1{font-size:clamp(25px,4vw,36px);margin:24px 0 4px;letter-spacing:-.04em}
+h2{font-size:20px;margin-bottom:9px}p{color:var(--sub);margin-bottom:10px}nav{justify-content:start;gap:24px;margin:17px 0}a{color:var(--blue);text-underline-offset:5px;font-weight:650}
+article,details{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,3vw,26px);margin:14px 0}
+code,pre{font: .91em/1.65 ui-monospace,monospace}code{color:var(--text)}pre{background:var(--ink);color:#ecf6ff;padding:14px 16px;white-space:pre-wrap;border-radius:6px;margin:10px 0 15px;word-break:break-all}
+ul{padding-left:1.2em}li{margin-top:6px}fieldset{border:none;padding:0;margin:0;min-width:0}legend{font-weight:650;margin-bottom:8px}
+input{position:absolute;opacity:0}label{cursor:pointer;display:inline-block;padding:7px 14px;border-radius:6px;background:var(--bg);margin-bottom:9px}
+input:focus-visible+label,summary:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+input:checked+label{background:var(--blue);color:var(--paper)}summary{cursor:pointer;color:var(--blue);font-weight:680}details p{margin:12px 0}
+#mac:checked~.ubuntu,#ubuntu:checked~.mac{display:none}.hint{border-left:3px solid var(--blue);padding:10px 14px;background:var(--bg)}
+footer{color:var(--sub);font-size:14px;padding:5px 0 32px}
+@media(max-width:540px){nav{gap:12px;font-size:14px}header{padding:12px 0}h2{font-size:18px}pre{font-size:13px}}
+@media print{nav,input,label{display:none}pre{color:black;border:1px solid #aaa;background:white}article{break-inside:avoid}}
+</style>
+<header><strong>Autograde</strong><span>신규 설치 · 기관 평가용 &nbsp; 81c570880dc0</span></header>
+<main>
+<h1>학교 시험 서버 처음 설치하기</h1>
+<p>이전 버전 없이 새 장비에 Python 수업 서버를 준비합니다. 운영 중인 서버의 갱신이나 백업 복원은 여기서 중단하세요.</p>
+<nav aria-label="단계 이동"><a href="#receive">1. 파일 받기</a><a href="#setup">2. 장비 설정</a><a href="#install">3. 설치 확인</a><a href="#help">오류 해결</a></nav>
+<article id="receive"><h2><strong>01</strong> &nbsp; 서명과 파일 확인</h2>
+<p>설치할 장비에서 일반 사용자로 진행하세요. Python 3.12 전체 패키지와 OpenSSH가 필요합니다.</p>
+<ul><li>먼저 공급사에서 따로 받은 SHA-256과 수령 도구 ZIP을 대조한 뒤 압축을 풉니다.</li>
+<li>전달 폴더 안에는 <code>portal</code>과 <code>offline</code> 두 폴더만 둡니다. 수령 도구와 준비할 새 폴더는 각각 따로 둡니다. Mac에서는 전달 폴더를 Finder로 열면 숨김 파일이 생길 수 있습니다.</li></ul>
+<p>이 안내서가 있는 폴더에서 터미널을 열고 실행하세요.</p>
+<pre>python3.12 -ISB receive.py</pre>
+<p>신청한 판, 전달 폴더의 절대 경로, 별도로 받은 <b>공개키 지문</b>을 입력하세요. 서명 확인 후 새 준비 폴더를 지정합니다. 경로에 공백이 있어도 따옴표나 역슬래시를 추가하지 않습니다.</p>
+<div class="hint">준비 완료 시 표준판은 507개, Google 연동판은 508개 파일이 생성됩니다. 아직 서버는 설치되지 않았습니다.</div>
+</article>
+<article id="setup"><h2><strong>02</strong> &nbsp; 장비에 맞게 설정</h2>
+<fieldset><legend>서버 운영체제</legend>
+<input type="radio" id="mac" name="os" checked><label for="mac">Mac · Apple Silicon</label>
+<input type="radio" id="ubuntu" name="os"><label for="ubuntu">Ubuntu 24.04</label>
+<p class="mac">Mac은 시험 설치용입니다. 동봉 문서의 Ubuntu 예시 대신 아래 Mac 명령을 사용합니다.</p>
+<p class="ubuntu">ARM64와 AMD64용 설치 파일을 확인했습니다. 새 판은 실물 Ubuntu 시험 서버에서 설치와 재시작을 확인해야 합니다.</p>
+<p>새 준비 폴더의 <code>Autograde-Institution-Python</code>에서 Bash를 열고 <code>START-HERE.md</code> 1~2단계의 요구사항을 확인합니다. 각 줄이 성공할 때만 다음 줄을 실행하세요.</p>
+<pre class="mac">shasum -a 256 -c SHA256SUMS
+cd source
+umask 077
+profile="$PWD/../classroom.local"
+cp -n config/deployment/institution-macos.example.json "$profile"
+nano "$profile"</pre>
+<pre class="ubuntu">sha256sum -c SHA256SUMS
+cd source
+umask 077
+profile="$PWD/../classroom.local"
+cp -n config/deployment/institution-ubuntu.example.json "$profile"
+nano "$profile"</pre>
+<p>설치 경로, 웹·API HTTPS 주소, TLS 파일 경로, 허용 대역과 로컬 채점 이미지 지문을 지정합니다. 수령한 예시의 <code>uvicorn-asgi</code>와 <code>python</code>을 유지하세요. Google 연동을 시험할 때만 Google 연동판에 <code>"google_client_enabled": true</code>를 추가합니다.</p>
+<p>이 터미널은 그대로 두세요. 새 Bash 창에서 <code>portal-offline.html</code>이 보이는 준비 폴더로 이동합니다. 그 안내서의 파일 확인, 빌드 시험, 환경 점검, 새로 설치를 순서대로 실행하세요.</p>
+<div id="install"><h2><strong>03</strong> &nbsp; 첫 관리자 상태 확인</h2>
+<p><code>installed</code>와 <code>restore_pending=false</code>를 확인한 뒤 처음의 <code>source</code> 터미널로 돌아옵니다. 일반 설치 명령은 건너뛰세요.</p></div>
+<pre class="mac">bash scripts/deploy/macos.sh setup-status --profile "$profile"</pre>
+<pre class="ubuntu">bash scripts/deploy/ubuntu.sh setup-status --profile "$profile"</pre>
+<p>이후 <code>START-HERE.md</code> 3단계의 <code>first_admin</code> 결과를 따라가세요. <code>ready</code>이면 관리자 생성을 건너뜁니다. 수업 개방 전에 HTTPS, 포털 로그인, 채점과 백업·복원을 점검하세요.</p>
+<p class="mac">Mac에서는 이후 배포 명령에도 <code>macos.sh</code>를 사용합니다. Ubuntu 전용 서비스 등록은 실행하지 마세요.</p>
+</fieldset></article>
+<details open><summary id="help">준비나 설치가 중단됐나요?</summary>
+<p>서명 또는 구성 오류가 나면 원본을 보존하고 파일을 다시 요청하세요. <code>portal</code>에 파일 4개, <code>offline</code>에 3개가 있어야 합니다. 기존 준비 폴더에는 덮어쓰지 않습니다.</p>
+<p>설치가 중단되면 모든 설치 작업의 종료를 확인합니다. 준비 폴더에서 새 Bash 창을 열고 수령 도구 경로를 입력한 뒤 <code>portal-offline.html</code>의 ‘중단됐다면 어떻게 하나요?’에서 점검 명령을 실행합니다.</p>
+<pre>read -r -p 'Offline-Intake.pyz 절대 경로 > ' receiver</pre>
+<p><code>installed</code>는 설치 완료 기록이 있어 재설치가 중단된 상태입니다. 종료값이 1이어도 위 3단계를 확인하세요. <code>check_prerequisites</code>이면 원인을 해결하고 환경 점검부터 다시 진행하세요. 복원 대기나 기존 수업이 있으면 폴더를 보존하고 관리자에게 문의하세요.</p>
+</details>
+<footer>기관 평가용 · 실제 수업 자료를 넣지 마세요. 학교별 발급 승인과 외부 재배포 검토가 필요합니다.</footer>
+</main></html>

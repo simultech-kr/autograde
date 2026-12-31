@@ -1,0 +1,85 @@
+{
+  "entries": [
+    {
+      "empty_directories": 4,
+      "files_remaining": 0,
+      "job": "installed-standard",
+      "logical_bytes": 682281890
+    },
+    {
+      "empty_directories": 4,
+      "files_remaining": 0,
+      "job": "installed-google",
+      "logical_bytes": 689665804
+    },
+    {
+      "empty_directories": 0,
+      "files_remaining": 0,
+      "job": "web2-passed",
+      "logical_bytes": 116424994
+    },
+    {
+      "empty_directories": 0,
+      "files_remaining": 0,
+      "job": "retry-interrupted",
+      "logical_bytes": 116429681
+    },
+    {
+      "empty_directories": 0,
+      "files_remaining": 0,
+      "job": "retry-passed",
+      "logical_bytes": 116432103
+    },
+    {
+      "empty_directories": 0,
+      "files_remaining": 0,
+      "job": "verified-web-interrupted",
+      "logical_bytes": 116468596
+    },
+    {
+      "empty_directories": 0,
+      "files_remaining": 0,
+      "job": "verified-web-passed",
+      "logical_bytes": 116469044
+    },
+    {
+      "empty_directories": 0,
+      "files_remaining": 0,
+      "job": "fixture-manifest-check",
+      "logical_bytes": 680742510
+    },
+    {
+      "empty_directories": 4,
+      "files_remaining": 0,
+      "job": "privacy-prompt-fixture",
+      "logical_bytes": 682282471
+    },
+    {
+      "empty_directories": 4,
+      "files_remaining": 0,
+      "job": "https-reply-fixture",
+      "logical_bytes": 682281246
+    },
+    {
+      "empty_directories": 0,
+      "files_remaining": 0,
+      "job": "browser-assertion",
+      "logical_bytes": 116419073
+    },
+    {
+      "empty_directories": 0,
+      "files_remaining": 0,
+      "job": "superseded-build",
+      "logical_bytes": 23945201
+    },
+    {
+      "empty_directories": 0,
+      "files_remaining": 0,
+      "job": "proxy-before",
+      "logical_bytes": 27653
+    }
+  ],
+  "logical_bytes": 4139870266,
+  "production_approved": false,
+  "synthetic": true
+}

@@ -1,0 +1,11 @@
+{
+  "loopback": true,
+  "passed": 42,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_gradebook_release.py": "c01ab085a549665e223d6ae291352ac01126a432b4f5fefeb4541d3714f3147d",
+    "tests/unit/test_gradebook_update.py": "35f3b69040767f590908c5c217236a46420e80bcc5f5c59d89d33b567773ce06"
+  }
+}

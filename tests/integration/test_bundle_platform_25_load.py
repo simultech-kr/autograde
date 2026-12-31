@@ -11,6 +11,9 @@ import threading
 import time
 from uuid import uuid4
 
+import pytest
+
+from autograde.grading_slots import GradingSlots
 from autograde.platform_auth import secret_digest
 from autograde.platform_bundle import BundleStore
 from autograde.platform_bundle_worker import (
@@ -74,7 +77,7 @@ class ConcurrentBundleStore(BundleStore):
         self.active_ingests = 0
         self.max_active_ingests = 0
 
-    def ingest(self, *args, **kwargs):
+    def _receive_bounded(self, *args, **kwargs):
         with self._ingest_lock:
             self.active_ingests += 1
             self.max_active_ingests = max(
@@ -84,7 +87,7 @@ class ConcurrentBundleStore(BundleStore):
             # Keep requests overlapped long enough for the assertion to be
             # deterministic without coupling it to filesystem speed.
             time.sleep(0.02)
-            return super().ingest(*args, **kwargs)
+            return super()._receive_bounded(*args, **kwargs)
         finally:
             with self._ingest_lock:
                 self.active_ingests -= 1
@@ -160,7 +163,8 @@ def _create_session(
     )
 
 
-def test_twenty_five_students_download_submit_grade_and_retrieve(tmp_path: Path) -> None:
+@pytest.mark.parametrize("workers,cap", [(4, None), (8, 2)])
+def test_twenty_five_students_download_submit_grade_and_retrieve(tmp_path: Path, workers, cap) -> None:
     state = PlatformStateStore(tmp_path / "state.sqlite3")
     tokens = [f"student-access-token-{index:02d}-abcdef" for index in range(STUDENT_COUNT)]
     for index, token in enumerate(tokens):
@@ -179,7 +183,8 @@ def test_twenty_five_students_download_submit_grade_and_retrieve(tmp_path: Path)
     submission_tree = tmp_path / "student-work"
     submission_tree.mkdir()
     (submission_tree / "main.py").write_text("print(42)\n", encoding="utf-8")
-    submission = bundle_store.create_from_directory(
+    # The client archive must not have been published by the server fixture.
+    submission = BundleStore(tmp_path / "client").create_from_directory(
         submission_tree, kind="submission"
     )
     upload = submission.path.read_bytes()
@@ -225,7 +230,8 @@ def test_twenty_five_students_download_submit_grade_and_retrieve(tmp_path: Path)
     worker = BundleSubmissionWorker(
         processor,
         course_key=COURSE,
-        worker_count=4,
+        worker_count=workers,
+        grading_slots=GradingSlots(cap) if cap else None,
         max_queue_size=64,
         recovery_interval_seconds=0.05,
     )
@@ -318,8 +324,16 @@ def test_twenty_five_students_download_submit_grade_and_retrieve(tmp_path: Path)
         assert worker.stop(timeout=3)
 
     assert grader.calls == STUDENT_COUNT
-    assert 2 <= grader.max_active <= 4
+    assert 2 <= grader.max_active <= (cap or workers)
+    if cap:
+        assert worker.grading_slots.snapshot() == dict(limit=cap, in_use=0, waiting=0)
     assert bundle_store.max_active_ingests >= 2
+    # Each student has an independent receipt for one shared set of bytes.
+    stored = bundle_store.get(submission.digest)
+    assert stored.path.read_bytes() == upload
+    assert {state.get_bundle_receipt(sid).source_path for sid in submission_ids} == {str(stored.path)}
+    assert set(bundle_store.root.rglob("bundle.tar.gz")) == {starter.path, stored.path}
+    assert not list(bundle_store.root.glob(".incoming-*"))
     dashboard = state.list_bundle_dashboard_rows(course_key=COURSE)
     assert len(dashboard) == STUDENT_COUNT
     assert sum(row.submission_count for row in dashboard) == STUDENT_COUNT

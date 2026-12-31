@@ -1,4 +1,4 @@
-import {courseKey, StudentContractError, unwrap, validScore} from "./model.ts";
+import {courseKey, guidanceSummary, StudentContractError, unwrap, validScore, type GuidanceSummary, type Receipt} from "./model.ts";
 import {StudentApiError} from "./client.ts";
 
 export type MaterialItem = {
@@ -77,6 +77,39 @@ export function parseMaterialSearch(value: unknown, course: string, student: str
 }
 
 export function feedbackPath(course: string, submission: string) {return `/student/api/course/${courseKey(course)}/submissions/${identifier(submission)}`;}
+
+export type Guidance = GuidanceSummary & { message: string; version: number; received_at: string };
+export type GuidanceTarget = {
+  course: string; student: string; assignment: string; submission: string; revision: number;
+  receipt?: Receipt; earlierThan?: number;
+};
+
+// The ordinary rubric reader discards instructor text. Only an explicit
+// request for this receipt may put the comment in a mounted panel.
+export function parseGuidance(value: unknown, target: GuidanceTarget, ack?: Guidance): Guidance | null {
+  const envelope = record(unwrap(value));
+  const {course, student, assignment, submission, receipt, earlierThan} = target;
+  if (envelope.course_key !== course || envelope.student_key !== student ||
+      envelope.assignment_id !== assignment || envelope.submission_id !== submission) throw new StudentContractError();
+  if (!ack) {
+    const details = parseSubmissionFeedback(value, course, student, submission, assignment);
+    if (!details.feedback_available || envelope.instructor_guidance == null) return null;
+    if (!validScore(details.score, details.max_score) || (receipt && (
+        details.score !== receipt.score || details.max_score !== receipt.max_score ||
+        details.published_at !== receipt.published_at ||
+        (details.source_sha256 != null && details.source_sha256 !== receipt.code_version)))) throw new StudentContractError();
+  }
+  const item = record(envelope.instructor_guidance), message = text(item.message, 2000);
+  const note = {...guidanceSummary(item), version:positive(item.version), received_at:date(item.received_at), message};
+  if (!message.trim() || Array.from(message).length > 1000 || note.revision < target.revision ||
+      (receipt && (note.version !== receipt.version || note.received_at !== receipt.received_at)) ||
+      (earlierThan !== undefined && note.version >= earlierThan) ||
+      (ack && (!note.acknowledged_at || note.revision !== ack.revision || note.message !== ack.message ||
+        note.version !== ack.version || note.received_at !== ack.received_at || note.updated_at !== ack.updated_at))) {
+    throw new StudentContractError();
+  }
+  return note;
+}
 function location(item: Record<string, unknown>): string | undefined {
   if (item.path === undefined || item.path === null) return undefined;
   const path = text(item.path, 512);
@@ -133,36 +166,132 @@ export async function fetchMaterial(item: MaterialItem, course: string, csrf: st
     throw new StudentApiError(response.status,"download_failed",messages[response.status] || "자료를 내려받지 못했습니다. 잠시 후 다시 시도하세요.");
   }
   const cap = (item.kind === "exam" ? 10 : 25) * 1024 * 1024;
-  return readDownload(response, signal, item.format === "pdf" ? "application/pdf" : "application/zip", cap, item.size_bytes);
+  return readDownload(response, signal, item.format === "pdf" ? "application/pdf" : "application/zip", cap, {expected:item.size_bytes});
 }
+
+class PracticeBodyInterrupted extends Error {}
 
 // The browser builds the path from the current assignment. Never accept a
 // download URL, filename or executable HTML from an assignment field.
 export async function fetchPracticeZip(course: string, assignmentId: string, csrf: string, signal: AbortSignal, fetcher: typeof fetch = fetch): Promise<Blob> {
   signal.throwIfAborted();
   const path = `/student/api/course/${courseKey(course)}/assignments/${identifier(assignmentId)}/practice.zip`;
-  const response = await fetcher(path, {method:"POST", mode:"same-origin", credentials:"same-origin", cache:"no-store", redirect:"error", signal,
-    headers:{Accept:"application/zip, application/json", "Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
-    body:new URLSearchParams({csrf}).toString()});
+  const body = new URLSearchParams({csrf}).toString();
+  let lastRequestId: string | null = null;
+  // Only a broken 200 body can restart this read-only POST. Never combine
+  // partial bytes or repeat a request that failed before returning headers.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    signal.throwIfAborted();
+    const response = await fetcher(path, {method:"POST", mode:"same-origin", credentials:"same-origin", cache:"no-store", redirect:"error", signal,
+      headers:{Accept:"application/zip, application/json", "Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"}, body});
+    signal.throwIfAborted();
+    try {
+      return await readPracticeZip(response, signal);
+    } catch (error) {
+      signal.throwIfAborted();
+      if (!(error instanceof PracticeBodyInterrupted)) throw error;
+      // Never fall back to an earlier attempt's ID if the final response lacks one.
+      lastRequestId = response.headers.get("X-Request-ID");
+    }
+  }
+  const help = lastRequestId && /^[a-f0-9]{32}$/.test(lastRequestId)
+    ? ` 문제가 계속되면 교수자에게 다음 요청 ID를 알려 주세요. ${lastRequestId}` : "";
+  throw new StudentApiError(0, "practice_download_interrupted",
+    "연습 ZIP 다운로드가 중단되었습니다. 연결을 확인하고 다시 시도하세요." + help);
+}
+
+async function readPracticeZip(response: Response, signal: AbortSignal) {
+  if (response.redirected) throw new StudentContractError();
   if (response.status !== 200) {
     const busy = "연습 ZIP을 준비하는 요청이 많습니다. 잠시 후 다시 시도하세요.";
+    if (response.status === 503) {
+      // A missing lab template needs instructor intervention. Only trust the
+      // known error codes, never a proxy page or a server diagnostic string.
+      let code: unknown;
+      try {
+        const body = await readDownload(response, signal, "application/json", 4096);
+        const payload = record(JSON.parse(await body.text()));
+        if (payload.ok === false) code = record(payload.error).code;
+      } catch { /* Fall back to the generic service message. */ }
+      signal.throwIfAborted();
+      if (code === "practice_unavailable")
+        throw new StudentApiError(503, code, "이 과제의 연습 ZIP을 만들 수 없습니다. 교수자에게 과제명과 함께 실습 파일 확인을 요청하세요.");
+      if (code === "lab_busy") throw new StudentApiError(503, code, busy);
+    }
     const messages: Record<number,string> = {
       401:"로그인이 만료되었습니다. 다시 로그인한 뒤 연습 ZIP을 받으세요.",
       403:"수강 권한이나 로그인 상태가 바뀌었습니다. 상태를 새로고침해 주세요.",
       404:"이 과제의 연습 ZIP을 더 이상 받을 수 없습니다. 공개 여부와 마감 시간을 확인하세요.",
       409:"과제 내용이 바뀌었습니다. 상태를 새로고침한 뒤 최신 연습 ZIP을 받으세요.",
-      429:busy, 503:busy,
+      429:busy, 503:"연습 ZIP을 받을 수 없습니다. 잠시 후 다시 시도하고 문제가 계속되면 교수자에게 알려 주세요.",
     };
     throw new StudentApiError(response.status,"practice_download_failed",messages[response.status] || "연습 ZIP을 받지 못했습니다. 잠시 후 다시 시도하세요.");
   }
-  const blob = await readDownload(response, signal, "application/zip", 16 * 1024 * 1024 - 1);
-  // Our single-file archive starts with a file header and has no ZIP comment.
-  if (await blob.slice(0,4).text() !== "PK\x03\x04" || await blob.slice(-22,-18).text() !== "PK\x05\x06") throw new StudentContractError();
+  const blob = await readDownload(response, signal, "application/zip", 16 * 1024 * 1024 - 1, {practice:true});
+  // The ZIP prefix has already been checked during streaming. Our archive has no comment.
+  if (await blob.slice(-22,-18).text() !== "PK\x05\x06") throw new StudentContractError();
   signal.throwIfAborted();
   return blob;
 }
 
-async function readDownload(response: Response, signal: AbortSignal, mime: string, cap: number, expected?: number) {
+const sha256 = /^sha256:[a-f0-9]{64}$/;
+
+export function hasSourceReceipt(receipt: Receipt) {
+  return /^bsub_[A-Za-z0-9_-]{1,251}$/.test(receipt.submission_id) &&
+    /^[A-Za-z0-9_-]{1,256}$/.test(receipt.assignment_id) && sha256.test(receipt.code_version) &&
+    Number.isSafeInteger(receipt.version) && receipt.version > 0;
+}
+
+// The source digest identifies the original submission. The ZIP is newly
+// packaged, so its bytes must match a separate checksum from the same response.
+export async function fetchSubmittedZip(course: string, csrf: string, receipt: Receipt, signal: AbortSignal,
+                                       fetcher: typeof fetch = fetch) {
+  signal.throwIfAborted();
+  if (!csrf || !hasSourceReceipt(receipt)) throw new StudentContractError();
+  if (!globalThis.crypto?.subtle) throw new StudentApiError(0, "verification_unavailable",
+    "이 연결에서는 파일을 검증할 수 없습니다. HTTPS 학생 포털에서 다시 시도하세요.");
+  const path = feedbackPath(course, receipt.submission_id) + "/source";
+  const filename = `submission-v${receipt.version}-${receipt.submission_id}.zip`;
+  const response = await fetcher(path, {method:"POST", mode:"same-origin", credentials:"same-origin",
+    cache:"no-store", redirect:"error", referrerPolicy:"same-origin", signal,
+    headers:{Accept:"application/zip, application/json", "Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+    body:new URLSearchParams({csrf, assignment_id:receipt.assignment_id, code_version:receipt.code_version}).toString()});
+  if (response.status !== 200) {
+    await response.body?.cancel().catch(()=>{});
+    signal.throwIfAborted();
+    const hints: Record<number,string> = {
+      401:"로그인이 만료되었습니다. 다시 로그인하세요.",
+      403:"로그인과 수강 권한을 다시 확인하세요.",
+      404:"현재 이 제출본을 받을 수 없습니다. 수업과 과제의 공개 상태를 확인하세요.",
+      409:"제출 기록이 변경되었습니다. 상태를 새로고침하고 버전을 다시 선택하세요.",
+      413:"제출본이 웹 다운로드 한도인 25 MiB를 넘습니다. 교수자에게 문의하세요.",
+      429:"다운로드 요청이 많습니다. 잠시 후 다시 시도하세요.",
+      503:"서버에서 제출본을 준비하지 못했습니다. 다시 시도하고 문제가 계속되면 교수자에게 알려 주세요.",
+    };
+    throw new StudentApiError(response.status, "source_download_failed",
+      hints[response.status] || "제출 코드를 받지 못했습니다. 잠시 후 다시 시도하세요.");
+  }
+  const headers = response.headers, digest = headers.get("X-Autograde-SHA256") || "";
+  if (!headers.has("Content-Length") || !sha256.test(digest) ||
+      headers.get("X-Autograde-Submission") !== receipt.submission_id ||
+      headers.get("X-Autograde-Source") !== receipt.code_version ||
+      headers.get("Content-Disposition") !== 'attachment; filename="' + filename + '"') {
+    await response.body?.cancel().catch(()=>{});
+    throw new StudentContractError();
+  }
+  const blob = await readDownload(response, signal, "application/zip", 25 * 1024 * 1024);
+  if (await blob.slice(0,4).text() !== "PK\x03\x04" || await blob.slice(-22,-18).text() !== "PK\x05\x06")
+    throw new StudentContractError();
+  signal.throwIfAborted();
+  const hash = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+  signal.throwIfAborted();
+  if ("sha256:" + Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("") !== digest)
+    throw new StudentContractError();
+  return {filename, blob};
+}
+
+async function readDownload(response: Response, signal: AbortSignal, mime: string, cap: number,
+                            {expected, practice}: {expected?: number; practice?: true} = {}) {
   if (response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== mime) throw new StudentContractError();
   const advertised = response.headers.get("Content-Length");
   if (advertised !== null) {
@@ -170,17 +299,31 @@ async function readDownload(response: Response, signal: AbortSignal, mime: strin
         expected !== undefined && Number(advertised) !== expected) throw new StudentContractError();
     expected = Number(advertised);
   }
+  // Even the markers we check need four header bytes and the 22-byte ZIP footer.
+  if (practice && expected !== undefined && expected < 4 + 22) throw new StudentContractError();
   const reader = response.body?.getReader();
   if (!reader) throw new StudentContractError();
   const chunks: Uint8Array<ArrayBuffer>[] = []; let received = 0;
   try {
     while (true) {
-      const {value, done} = await reader.read(); if (done) break;
+      const {value, done} = await reader.read().catch(error => {
+        if (practice && error instanceof TypeError && !signal.aborted) throw new PracticeBodyInterrupted();
+        throw error;
+      });
+      if (done) break;
+      if (practice) {
+        // A bad header is a format error even if the transfer then breaks.
+        if (!(value instanceof Uint8Array)) throw new StudentContractError();
+        for (let i = 0; i < value.length && received + i < 4; i++) {
+          if (value[i] !== "PK\x03\x04".charCodeAt(received + i)) throw new StudentContractError();
+        }
+      }
       received += value.length;
       if (signal.aborted || received > cap || expected !== undefined && received > expected) throw new StudentContractError();
       chunks.push(new Uint8Array(value));
     }
   } catch (error) {await reader.cancel().catch(()=>{}); throw error;} finally {reader.releaseLock();}
+  if (practice && !signal.aborted && expected !== undefined && received < expected) throw new PracticeBodyInterrupted();
   if (!received || signal.aborted || expected !== undefined && received !== expected) throw new StudentContractError();
   return new Blob(chunks, {type:mime});
 }

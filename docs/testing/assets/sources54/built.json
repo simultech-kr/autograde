@@ -1,0 +1,32 @@
+{
+  "archive": "Autograde-Sources-R10.49.54.zip",
+  "checked": false,
+  "full_sbom": false,
+  "index_sha256": "39dc058874743dc6f80b80aa7b31d43ca8c74f774374e0a33a6266f7a05f69d6",
+  "license_review_complete": false,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.54",
+  "sha256": "0ab2638828be6d64ffeee52f3c4ea79c9bb3393da939c1c52ec61deecadd7493",
+  "signed": false,
+  "size": 3390446,
+  "summary": {
+    "additional": 10,
+    "attestations": {
+      "none": 45,
+      "pypi-publish": 12,
+      "slsa": 39
+    },
+    "briefs": 43,
+    "cases": 43,
+    "first_party": 1,
+    "packages": 96,
+    "registry": {
+      "file-index": 24,
+      "historical-key": 11,
+      "registry-key": 61
+    },
+    "signatures": 119
+  },
+  "trial": true
+}

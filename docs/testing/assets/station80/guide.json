@@ -1,0 +1,53 @@
+{
+  "actual_downloads": 2,
+  "browser_errors": 0,
+  "clipboard_simulated": true,
+  "commands_checked": 49,
+  "external_requests": 0,
+  "layouts": 160,
+  "passed": true,
+  "production_approved": false,
+  "profiles": [
+    [
+      "amd64",
+      "standard"
+    ],
+    [
+      "amd64",
+      "google"
+    ],
+    [
+      "arm64",
+      "standard"
+    ],
+    [
+      "arm64",
+      "google"
+    ]
+  ],
+  "release": "R10.49.62",
+  "scratch_removed": true,
+  "screenshots": {
+    "files.png": "9fa0515b54fceffc53f369a8ba64e4b88497bf7515ae696bcc1b74e4b7280e59",
+    "load.png": "1de9c8e6d423e7a0e6e67833eb381741078861d14b72b43a49807f0dbfcfd881"
+  },
+  "start_sha256": "1f254a5a7da422332c0627402fd1aba7c8dddbe07ca99d898fe1aecbb48e6122",
+  "steps": [
+    "files",
+    "check",
+    "restore",
+    "load",
+    "result"
+  ],
+  "temporary_file_bytes": 21478464,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    768,
+    1280
+  ]
+}

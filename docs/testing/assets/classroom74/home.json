@@ -1,0 +1,43 @@
+{
+  "back_checks": 9,
+  "chrome": "159.0.8154.113",
+  "download_checked": true,
+  "downloads": {
+    "Autograde-CheckCopy-R10.49.61.zip": "571a1b6c06474b736d9b62fe6011c826bd24fb2554c08053e367d7f949627472",
+    "Autograde-Classroom-R10.49.61-standard-ubuntu-amd64.zip": "e2d367a3ac569504a44e30c89c4b4a672d37f49f91b7a5bcb817a586a3deeb8c",
+    "Autograde-Portal-Update-R10.49.61.zip": "e39865bde91041cf4c43ba6183154d20b68466dc70fcf21ccdabf5e80f4e0d46"
+  },
+  "errors": 0,
+  "external_requests": 0,
+  "keyboard": true,
+  "kits": 11,
+  "menu_shifts": 0,
+  "no_script": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.61",
+  "sha256": "37fea196d6b37c02a26a7adf0fd27ae31d2c9e8772dee52b38917b5fa49897dc",
+  "signed": false,
+  "start": "Autograde-Start-R10.49.61.html",
+  "targets": 16,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 78,
+  "widths": [
+    320,
+    375,
+    480,
+    481,
+    640,
+    768,
+    864,
+    865,
+    920,
+    1024,
+    1150,
+    1366,
+    1600
+  ]
+}

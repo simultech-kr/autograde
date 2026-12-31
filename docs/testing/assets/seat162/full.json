@@ -1,0 +1,114 @@
+{
+  "archive_checks": 2,
+  "best_before": [
+    null,
+    60,
+    100
+  ],
+  "browser": "159.0.8154.113",
+  "channels": [
+    "web",
+    "web",
+    "ide_api"
+  ],
+  "classroom": {
+    "board_observations": 31,
+    "chrome": "159.0.8154.113",
+    "classroom_reloads": 0,
+    "display_seconds": {
+      "max": 0.102,
+      "p95": 0.102
+    },
+    "distinct_versions": 80,
+    "first": {
+      "catalog_retries": 0,
+      "receipt_seconds": {
+        "max": 0.536,
+        "p95": 0.493
+      },
+      "receipt_to_publication_seconds": {
+        "max": 8.29,
+        "p95": 8.164
+      },
+      "replayed": 8,
+      "request_to_score_seconds": {
+        "max": 11.494,
+        "p95": 10.711
+      },
+      "result_retries": 0,
+      "retries_429": 0,
+      "retries_busy": 0,
+      "score_counts": {
+        "100": 20,
+        "60": 20
+      },
+      "students": 40,
+      "submissions": 40
+    },
+    "independent_ledger": true,
+    "logged_out": 40,
+    "login": {
+      "catalog_retries": 0,
+      "login_to_starter_seconds": {
+        "max": 4.509,
+        "p95": 4.26
+      },
+      "result_retries": 0,
+      "retries_429": 0,
+      "retries_busy": 0,
+      "students": 40
+    },
+    "loopback_browser": true,
+    "official_receipts": 80,
+    "pages_compared": 4,
+    "private_data_removed": true,
+    "rows_compared": 80,
+    "second": {
+      "catalog_retries": 0,
+      "receipt_seconds": {
+        "max": 0.537,
+        "p95": 0.474
+      },
+      "receipt_to_publication_seconds": {
+        "max": 8.153,
+        "p95": 8.098
+      },
+      "replayed": 8,
+      "request_to_score_seconds": {
+        "max": 11.328,
+        "p95": 10.299
+      },
+      "result_retries": 0,
+      "retries_429": 0,
+      "retries_busy": 0,
+      "score_counts": {
+        "0": 20,
+        "100": 20
+      },
+      "students": 40,
+      "submissions": 40
+    },
+    "students": 40
+  },
+  "current": [
+    60,
+    100,
+    60
+  ],
+  "grading_workers": 4,
+  "inputs_sha256": "20adda723e22ddec3efc54efa9531187379766bd87d411598d29d5c0e065e5a9",
+  "instructor_reloads": 0,
+  "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+  "official": 3,
+  "passed": true,
+  "peer_submissions": 0,
+  "private_data_removed": true,
+  "production_approved": false,
+  "same_receipt_retry": true,
+  "scratch_bytes": 117510741,
+  "scratch_removed": true,
+  "send_attempts": 4,
+  "students": 2,
+  "synthetic": true,
+  "tools_sha256": "fb6d5f3dbffae3ae23fbcff42b2f8e6c6dbb03f2134cf3219898d5cd331d28ae"
+}

@@ -1,0 +1,64 @@
+{
+  "archive_reproduced": true,
+  "documented_audit_reproduced": true,
+  "failed": 0,
+  "passed": 616,
+  "production_approved": false,
+  "pytest_files": {
+    "tests/unit/test_access_release.py": "ee1745f1e1d5c798f6b3d6f080b9ab79dde675c2bfffdac90b5f6a0302f60964",
+    "tests/unit/test_fit_acceptance.py": "1a28ebeecd352907ac6db9ebabcff8d1d1df80a3667d849970c5071184426bf3",
+    "tests/unit/test_fit_update.py": "7dd48521b3c30dcf62f82746aae4494bf0ab061a07e3ea422b4e75d1a8862a29",
+    "tests/unit/test_followup_arm_node.py": "0d8ae43a5ed295cce9ee245774805bbd0dc00a962f85655a83de861c70092e68",
+    "tests/unit/test_followup_arm_wheels.py": "835d18433f3001a9f0fa4fd8c44b87214fa04025c9015b7c175a57b863a7a148",
+    "tests/unit/test_followup_audit.py": "e49e9b8e3bd519cd32dddac129147611e4d5c46e8209c2e214e116c278bb89a8",
+    "tests/unit/test_followup_dossier.py": "2f1a4ebd2d5a6c05af35cb938c491f575392302a198711da033cc3e8e66707f7",
+    "tests/unit/test_followup_first_party.py": "6e6a73a171dfcf6055d016acebb60516625d2aeca7734d4c9103f7145e2fac16",
+    "tests/unit/test_followup_npm_origins.py": "68d076d66b977e57d81d08bd922e2046a0c597ae489d615747982f43c625dc87",
+    "tests/unit/test_followup_registry.py": "f998b22ce356aab670cd8c7b67ad5858310cd2edb65ddb1f649e62a8fcb41166",
+    "tests/unit/test_followup_report.py": "7a2a80e6bed87fa04ceab480cebb2494db83d5f412bf06bd533816376f79e686",
+    "tests/unit/test_followup_responses.py": "c419f8b1baf4d5a6bdf7121af3992d5075b66d51773099d830c94ecc943b3ef6",
+    "tests/unit/test_followup_worklist.py": "ed0810df020e36bdf98ad947f2da320e58a67e95ac82ee2f4562e7c69bc6b64e",
+    "tests/unit/test_installed_fit.py": "5c629b947f19169f1e6d626f879f40bbc5ff9546cc43eac6cae3e08d57e7a620",
+    "tests/unit/test_operations_vm_fit.py": "6baaeb52b52cc088ffc3499f394162e33effa30c794cb0ebee074bfe80c77100",
+    "tests/unit/test_portal_components.py": "d8605dc29ef66c08b911413f10ca693b74c1a77367031c7d738764e11a438f6a",
+    "tests/unit/test_portal_intake.py": "b1ffd7e785376ec61b219a5d28033a76e5e4f1c51b5377376a6b5107a176482d",
+    "tests/unit/test_portal_intake_access.py": "32681d9c0d1f70275b948d341268a863eedd9f69f0c9cea3fc2d463542e9cf01",
+    "tests/unit/test_portal_intake_notices.py": "83c33d617da520a6a73bce845d34f2209e25cc8212a9b2382113ce6b01ba10a4",
+    "tests/unit/test_portal_intake_ubuntu.py": "af0b7cecd00f5e6f486cad524cfc688b9fb6d996bbdf95505a5ff836d34cf554",
+    "tests/unit/test_portal_trial.py": "eca35df0086566ce5d320be07175042b9609929556693bc9a23e9daa9896ff80"
+  },
+  "python": "3.12.7",
+  "real_supplier_batches": 0,
+  "release": "R10.49.54",
+  "skipped": 0,
+  "suites": {
+    "release": {
+      "passed": 290,
+      "seconds": 49.45
+    },
+    "source": {
+      "passed": 326,
+      "seconds": 39.07
+    }
+  },
+  "tool_files": {
+    "scripts/build_portal_sources.py": "d86fc5847f3edae9b40b521a895bb81241465ca9a7d8bd7b71562dfb16348f75",
+    "scripts/portal_followup/README.md": "616b440d5ff9a9be7ad18d7864177c6efb7ad5fe9d61f9474a73a97a962a77f7",
+    "scripts/portal_followup/arm_node.py": "8b03c38922d98ec3694f368cdb03fa343ef024066831e9058bdf0178b92d9e05",
+    "scripts/portal_followup/arm_wheels.py": "4f31265d944c7a706421d9f29de2367f39730a9d63cc66ac3f2eec51a7a4c773",
+    "scripts/portal_followup/dossier.py": "a1721d9c565725027e5a10b9cbaf2b7ff5c7e40d7e9de4939ab9d7d57601b88d",
+    "scripts/portal_followup/first_party.py": "9b74db17e3d446fe1eb4a561a18bc7bdae3f078854cd107e1462de724cd7081f",
+    "scripts/portal_followup/npm_origins.py": "0e13793f2f52cc27167ebc8d352e55cc91448c4a542399eccdbd43ffcc7f85a4",
+    "scripts/portal_followup/registry.py": "4a8a4418923103b0af5a97fff87cf0e8eba9d2721867e6b480a431e4bdb4dee2",
+    "scripts/portal_followup/registry53.lock.json": "629398bd2c7abc9a197d13b46618dcab91d8a9459cb8445a83e2e8b463028fba",
+    "scripts/portal_followup/releases.py": "f80ea089124115e903b17f1e512461eade9950079154f9c00d727d9554c302d7",
+    "scripts/portal_followup/requirements.txt": "06d18225d390f1dd03b2f1af08d857da9e20f2f2f2225ea6c19456299016a2cc",
+    "scripts/portal_followup/responses.py": "9f030a7fe50414623688a06c344984d03f6f31874bf0c95d7b11cb06e147970e",
+    "scripts/portal_followup/sources.html": "18524e436af2fb97ad9b0276e324fe207e055e1e758d8c0bb92d0987cd6916d0",
+    "scripts/portal_followup/worklist.css": "3804e03c6bb8c56c89b8c359bc09269df24dc4e246c364fd0ff5fbf0fb60ec5d",
+    "scripts/portal_followup/worklist.js": "6dfff957604c0b0625ac9e73177da34576186c04057630c41b9580916620df18",
+    "scripts/portal_followup/worklist.md": "7811d3d21a6de0f8d335c512a92992e3a1737b0a2a11cba5cb68f6459735a498",
+    "scripts/portal_followup/worklist.py": "0fc878bfd0d71f3d9ecc5cbb6b3b3158d39fee12184f9be4a5378b704cfa03e7",
+    "tests/isolated/check_portal_sources.py": "dfbad49ca70f9f3d53744cf0dce1e9dd8395a2dab97a282e43a54fc0f2d7b2f2"
+  }
+}

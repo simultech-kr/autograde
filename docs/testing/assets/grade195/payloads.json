@@ -1,0 +1,169 @@
+{
+  "action": "apply",
+  "member": "Autograde Python Setup.app/Contents/Resources/Trial.pyz",
+  "copies": [
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-classroom-runtime-1046-1/Autograde-Python-Classroom-10.46.1-arm64.pyz",
+      "retained": "build/python-class-demo/python-classroom-runtime-1046-1/Autograde-Python-Classroom-Setup-10.46.1-arm64.zip",
+      "sha256": "a681d4e8cdfcd0504c0c9c3fe857ae57d57b5e54b65eb1173c2177f1bcfaadeb",
+      "retained_sha256": "f245defd5a65fc10bcea44f0ef51b8acf3664135829aecab6d18e8992954d689",
+      "bytes": 175807899,
+      "checked": 5
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-classroom-runtime-1047-0/Autograde-Python-Classroom-10.47.0-arm64.pyz",
+      "retained": "build/python-class-demo/python-classroom-runtime-1047-0/Autograde-Python-Classroom-Setup-10.47.0-arm64.zip",
+      "sha256": "5662851159ea0e46c6bf08e3e05437509c5474499e012bdcddbd8ddd31e0a48a",
+      "retained_sha256": "a9caec1fac411116ad614abbda262ca22608387b3776827d738cc262996544f3",
+      "bytes": 175815767,
+      "checked": 4
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-classroom-runtime-1048-0/Autograde-Python-Classroom-10.48.0-arm64.pyz",
+      "retained": "build/python-class-demo/python-classroom-runtime-1048-0/Autograde-Python-Classroom-Setup-10.48.0-arm64.zip",
+      "sha256": "822212d640a6c30feb036f3584afc5c98ce479681178611491fc4cae3261ee55",
+      "retained_sha256": "8c242f254dd822f0a68512630c2a2fe339b6db1e388128a19c95913217c64a04",
+      "bytes": 175822018,
+      "checked": 2
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-faculty-r1045/Autograde-Python-Trial-10.45.0-arm64.pyz",
+      "retained": "build/python-class-demo/python-faculty-r1045/Autograde-Python-Setup-10.45.0-arm64.zip",
+      "sha256": "5354536a4f97c641e83e06503a64c42196290e250be2527b3191ac13709a66e1",
+      "retained_sha256": "1248a60384c12f1c0b48b00c426258ddf9b82b9d1de3cb7a494a062f4cf479e1",
+      "bytes": 210886201,
+      "checked": 6
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-faculty-r1046/Autograde-Python-Trial-10.46.0-arm64.pyz",
+      "retained": "build/python-class-demo/python-faculty-r1046/Autograde-Python-Setup-10.46.0-arm64.zip",
+      "sha256": "6f7a43caacca95849a4ffb20db8efb2bb6aaef5ac464faa1a43cadc1aed778c8",
+      "retained_sha256": "f6a0df30031817143a532c105878fa5674f1b48c20fa0261372a0060ad787f7b",
+      "bytes": 210894087,
+      "checked": 10
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-faculty-r1046-1/Autograde-Python-Trial-10.46.1-arm64.pyz",
+      "retained": "build/python-class-demo/python-faculty-r1046-1/Autograde-Python-Setup-10.46.1-arm64.zip",
+      "sha256": "2e7512a8439c95f42b88b93ea724b6bdcf492f68b0b47f0867f1fb266ab027f5",
+      "retained_sha256": "2388b680c2c35423d9b4cfa5fc2052826d0528d1e68f93125eccdc57075c7422",
+      "bytes": 210894766,
+      "checked": 11
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-faculty-r1047/Autograde-Python-Trial-10.47.0-arm64.pyz",
+      "retained": "build/python-class-demo/python-faculty-r1047/Autograde-Python-Setup-10.47.0-arm64.zip",
+      "sha256": "5b9acf146050565a3143f12485855d010dfe8ee9263c4f0de656694014422873",
+      "retained_sha256": "e6021997037ed40d799ca59031a383cedd8c6cf0c616fdc96a0135e39cc090c4",
+      "bytes": 210902597,
+      "checked": 9
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-faculty-r1048/Autograde-Python-Trial-10.48.0-arm64.pyz",
+      "retained": "build/python-class-demo/python-faculty-r1048/Autograde-Python-Setup-10.48.0-arm64.zip",
+      "sha256": "7a6787589e3fd00ba7904b9bbe60a6abb8ac1696c29c3744ff85095d31c8253e",
+      "retained_sha256": "125b3306810db1a41c5ff8635b88cf010fb34714c896273971dbccdd15e25647",
+      "bytes": 210908868,
+      "checked": 11
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-board-r1041-11/Autograde-Python-Trial-10.41.11-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-board-r1041-11/Autograde-Python-Setup-10.41.11-arm64.zip",
+      "sha256": "db64b6ea371eb3c0283c1f4d343af34bf03ff1aa4ea44fd5b48c2466f13fbe23",
+      "retained_sha256": "fb55ce7bc8d2c7ebdf076bfee42749dab45c7e5632d1596037d2ed3f655034e9",
+      "bytes": 210624006,
+      "checked": 5
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-cafe-r1041-13/Autograde-Python-Trial-10.41.13-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-cafe-r1041-13/Autograde-Python-Setup-10.41.13-arm64.zip",
+      "sha256": "c823d40e70591279df1e1596a4d7018cfbd84e2461aa7141762cdab7de386643",
+      "retained_sha256": "61e53466f111392052b561179d9623c4b2b8968801c670dc63b57d8f31312391",
+      "bytes": 210702665,
+      "checked": 8
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-cafe-r1041-14/Autograde-Python-Trial-10.41.14-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-cafe-r1041-14/Autograde-Python-Setup-10.41.14-arm64.zip",
+      "sha256": "196ebd33ef88020728e4a42612df4e68573970ae867e4111078ab5936961c414",
+      "retained_sha256": "d4ebe3c516b14bbbfae50390e347d848894377bea17d6a05d46e4368f5ac57a0",
+      "bytes": 210738965,
+      "checked": 8
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-class-r1041-6/Autograde-Python-Trial-10.41.6-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-class-r1041-6/Autograde-Python-Setup-10.41.6-arm64.zip",
+      "sha256": "b4f86e789ea181b44747a8ecc8da09bcc4d93e0f3077c3df5b5e638400ba7b3e",
+      "retained_sha256": "6befd4fa7a60c6a905dc08616de80741cd8dad166131b2626a57d31bb12aedf3",
+      "bytes": 209546634,
+      "checked": 2
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-evidence-r1041-12/Autograde-Python-Trial-10.41.12-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-evidence-r1041-12/Autograde-Python-Setup-10.41.12-arm64.zip",
+      "sha256": "e6dc1cb446d3158eff91df71f947a3e7da45780224268e4b0bcdc6f6ce370466",
+      "retained_sha256": "f916b398f1a7d65cab43da9ee36f85fc279c56954ae1e4a57362048ffe50f6ec",
+      "bytes": 210686978,
+      "checked": 6
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-macos-r1041-5/Autograde-Python-Trial-10.41.5-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-macos-r1041-5/Autograde-Python-Setup-10.41.5-arm64.zip",
+      "sha256": "7fdcf59274c5e62838cab20cc1ae7c9401c4a76c0aea80dbeea587d58a30ddb5",
+      "retained_sha256": "df35459abedb8a79b47a0d59257e2ecb7e4ce99fb04a66c506ce9ce17dd90682",
+      "bytes": 209536647,
+      "checked": 2
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-notices-r1041-7/Autograde-Python-Trial-10.41.7-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-notices-r1041-7/Autograde-Python-Setup-10.41.7-arm64.zip",
+      "sha256": "7075b359bfd639c3390087fe1b6ff9ff4ce41366e805a6b47ff0e9bfdbebdaf9",
+      "retained_sha256": "e9a810b2a6f51d1f15b25af77adcaea7dcf9c292d017031a34775e974473a43f",
+      "bytes": 210504299,
+      "checked": 2
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-recovery-r1041-9/Autograde-Python-Trial-10.41.9-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-recovery-r1041-9/Autograde-Python-Setup-10.41.9-arm64.zip",
+      "sha256": "56b14ba72a3241daedbe58cd565a2fbb62ca7f60ed4b41c0b974b393efd1db74",
+      "retained_sha256": "0589010f2b0f9f4b49057a54e88e7778116417cc5a5bb44ddfdf749b29592f67",
+      "bytes": 210578488,
+      "checked": 2
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-review-r1041-8/Autograde-Python-Trial-10.41.8-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-review-r1041-8/Autograde-Python-Setup-10.41.8-arm64.zip",
+      "sha256": "de9f9e8b572d8a0491a6f4ea2b2d96bd457010db685398e73d72ac492f95e3b3",
+      "retained_sha256": "c201dace6c318273906bc38489f981990ac4e01fdb0d5434008dedc3426fee92",
+      "bytes": 210567351,
+      "checked": 3
+    },
+    {
+      "status": "removed",
+      "copy": "build/python-class-demo/python-trial-sbom-r1041-10/Autograde-Python-Trial-10.41.10-arm64.pyz",
+      "retained": "build/python-class-demo/python-trial-sbom-r1041-10/Autograde-Python-Setup-10.41.10-arm64.zip",
+      "sha256": "12c39351bd9450580ecbca07cf9418c87b843a81889709d48887f44e7d1a2ce4",
+      "retained_sha256": "a86dbc6572bce770b9294c08a03b217845a5346727601d243f95e5874e338928",
+      "bytes": 210612458,
+      "checked": 4
+    }
+  ],
+  "removed_bytes": 3686030694
+}

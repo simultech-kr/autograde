@@ -1,0 +1,2076 @@
+{
+  "full_sbom": false,
+  "graders": {
+    "amd64": {
+      "arch": "amd64",
+      "archive_sha256": "b66ec3bbadb76b01979091e70db5c977abd24616f6d6733512af3396a44e8567",
+      "debian_package_count": 105,
+      "debian_packages": [
+        {
+          "arch": "all",
+          "name": "adduser",
+          "notice": "notices/debian/adduser.txt",
+          "version": "3.134"
+        },
+        {
+          "arch": "amd64",
+          "name": "apt",
+          "notice": "notices/debian/apt.txt",
+          "version": "2.6.1"
+        },
+        {
+          "arch": "amd64",
+          "name": "base-files",
+          "notice": "notices/debian/base-files.txt",
+          "version": "12.4+deb12u15"
+        },
+        {
+          "arch": "amd64",
+          "name": "base-passwd",
+          "notice": "notices/debian/base-passwd.txt",
+          "version": "3.6.1"
+        },
+        {
+          "arch": "amd64",
+          "name": "bash",
+          "notice": "notices/debian/bash.txt",
+          "version": "5.2.15-2+b13"
+        },
+        {
+          "arch": "amd64",
+          "name": "bsdutils",
+          "notice": "notices/debian/bsdutils.txt",
+          "version": "1:2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "all",
+          "name": "ca-certificates",
+          "notice": "notices/debian/ca-certificates.txt",
+          "version": "20250419~deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "coreutils",
+          "notice": "notices/debian/coreutils.txt",
+          "version": "9.1-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "dash",
+          "notice": "notices/debian/dash.txt",
+          "version": "0.5.12-2"
+        },
+        {
+          "arch": "all",
+          "name": "debconf",
+          "notice": "notices/debian/debconf.txt",
+          "version": "1.5.82"
+        },
+        {
+          "arch": "all",
+          "name": "debian-archive-keyring",
+          "notice": "notices/debian/debian-archive-keyring.txt",
+          "version": "2023.3+deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "debianutils",
+          "notice": "notices/debian/debianutils.txt",
+          "version": "5.7-0.5~deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "diffutils",
+          "notice": "notices/debian/diffutils.txt",
+          "version": "1:3.8-4"
+        },
+        {
+          "arch": "amd64",
+          "name": "dpkg",
+          "notice": "notices/debian/dpkg.txt",
+          "version": "1.21.23"
+        },
+        {
+          "arch": "amd64",
+          "name": "e2fsprogs",
+          "notice": "notices/debian/e2fsprogs.txt",
+          "version": "1.47.0-2+b2"
+        },
+        {
+          "arch": "amd64",
+          "name": "findutils",
+          "notice": "notices/debian/findutils.txt",
+          "version": "4.9.0-4"
+        },
+        {
+          "arch": "amd64",
+          "name": "gcc-12-base",
+          "notice": "notices/debian/gcc-12-base.txt",
+          "version": "12.2.0-14+deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "gpgv",
+          "notice": "notices/debian/gpgv.txt",
+          "version": "2.2.40-1.1+deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "grep",
+          "notice": "notices/debian/grep.txt",
+          "version": "3.8-5"
+        },
+        {
+          "arch": "amd64",
+          "name": "gzip",
+          "notice": "notices/debian/gzip.txt",
+          "version": "1.12-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "hostname",
+          "notice": "notices/debian/hostname.txt",
+          "version": "3.23+nmu1"
+        },
+        {
+          "arch": "all",
+          "name": "init-system-helpers",
+          "notice": "notices/debian/init-system-helpers.txt",
+          "version": "1.65.2+deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libacl1",
+          "notice": "notices/debian/libacl1.txt",
+          "version": "2.3.1-3"
+        },
+        {
+          "arch": "amd64",
+          "name": "libapt-pkg6.0",
+          "notice": "notices/debian/libapt-pkg6.0.txt",
+          "version": "2.6.1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libattr1",
+          "notice": "notices/debian/libattr1.txt",
+          "version": "1:2.5.1-4"
+        },
+        {
+          "arch": "all",
+          "name": "libaudit-common",
+          "notice": "notices/debian/libaudit-common.txt",
+          "version": "1:3.0.9-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libaudit1",
+          "notice": "notices/debian/libaudit1.txt",
+          "version": "1:3.0.9-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libblkid1",
+          "notice": "notices/debian/libblkid1.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "amd64",
+          "name": "libbz2-1.0",
+          "notice": "notices/debian/libbz2-1.0.txt",
+          "version": "1.0.8-5+b1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libc-bin",
+          "notice": "notices/debian/libc-bin.txt",
+          "version": "2.36-9+deb12u14"
+        },
+        {
+          "arch": "amd64",
+          "name": "libc6",
+          "notice": "notices/debian/libc6.txt",
+          "version": "2.36-9+deb12u14"
+        },
+        {
+          "arch": "amd64",
+          "name": "libcap-ng0",
+          "notice": "notices/debian/libcap-ng0.txt",
+          "version": "0.8.3-1+b3"
+        },
+        {
+          "arch": "amd64",
+          "name": "libcap2",
+          "notice": "notices/debian/libcap2.txt",
+          "version": "1:2.66-4+deb12u3+b1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libcom-err2",
+          "notice": "notices/debian/libcom-err2.txt",
+          "version": "1.47.0-2+b2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libcrypt1",
+          "notice": "notices/debian/libcrypt1.txt",
+          "version": "1:4.4.33-2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libdb5.3",
+          "notice": "notices/debian/libdb5.3.txt",
+          "version": "5.3.28+dfsg2-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libdebconfclient0",
+          "notice": "notices/debian/libdebconfclient0.txt",
+          "version": "0.270"
+        },
+        {
+          "arch": "amd64",
+          "name": "libext2fs2",
+          "notice": "notices/debian/libext2fs2.txt",
+          "version": "1.47.0-2+b2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libffi8",
+          "notice": "notices/debian/libffi8.txt",
+          "version": "3.4.4-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libgcc-s1",
+          "notice": "notices/debian/libgcc-s1.txt",
+          "version": "12.2.0-14+deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libgcrypt20",
+          "notice": "notices/debian/libgcrypt20.txt",
+          "version": "1.10.1-3+deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libgdbm6",
+          "notice": "notices/debian/libgdbm6.txt",
+          "version": "1.23-3"
+        },
+        {
+          "arch": "amd64",
+          "name": "libgmp10",
+          "notice": "notices/debian/libgmp10.txt",
+          "version": "2:6.2.1+dfsg1-1.1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libgnutls30",
+          "notice": "notices/debian/libgnutls30.txt",
+          "version": "3.7.9-2+deb12u7"
+        },
+        {
+          "arch": "amd64",
+          "name": "libgpg-error0",
+          "notice": "notices/debian/libgpg-error0.txt",
+          "version": "1.46-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libgssapi-krb5-2",
+          "notice": "notices/debian/libgssapi-krb5-2.txt",
+          "version": "1.20.1-2+deb12u5"
+        },
+        {
+          "arch": "amd64",
+          "name": "libhogweed6",
+          "notice": "notices/debian/libhogweed6.txt",
+          "version": "3.8.1-2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libidn2-0",
+          "notice": "notices/debian/libidn2-0.txt",
+          "version": "2.3.3-1+b1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libk5crypto3",
+          "notice": "notices/debian/libk5crypto3.txt",
+          "version": "1.20.1-2+deb12u5"
+        },
+        {
+          "arch": "amd64",
+          "name": "libkeyutils1",
+          "notice": "notices/debian/libkeyutils1.txt",
+          "version": "1.6.3-2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libkrb5-3",
+          "notice": "notices/debian/libkrb5-3.txt",
+          "version": "1.20.1-2+deb12u5"
+        },
+        {
+          "arch": "amd64",
+          "name": "libkrb5support0",
+          "notice": "notices/debian/libkrb5support0.txt",
+          "version": "1.20.1-2+deb12u5"
+        },
+        {
+          "arch": "amd64",
+          "name": "liblz4-1",
+          "notice": "notices/debian/liblz4-1.txt",
+          "version": "1.9.4-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "liblzma5",
+          "notice": "notices/debian/liblzma5.txt",
+          "version": "5.4.1-1+deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libmd0",
+          "notice": "notices/debian/libmd0.txt",
+          "version": "1.0.4-2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libmount1",
+          "notice": "notices/debian/libmount1.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "amd64",
+          "name": "libncursesw6",
+          "notice": "notices/debian/libncursesw6.txt",
+          "version": "6.4-4"
+        },
+        {
+          "arch": "amd64",
+          "name": "libnettle8",
+          "notice": "notices/debian/libnettle8.txt",
+          "version": "3.8.1-2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libnsl2",
+          "notice": "notices/debian/libnsl2.txt",
+          "version": "1.3.0-2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libp11-kit0",
+          "notice": "notices/debian/libp11-kit0.txt",
+          "version": "0.24.1-2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libpam-modules",
+          "notice": "notices/debian/libpam-modules.txt",
+          "version": "1.5.2-6+deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libpam-modules-bin",
+          "notice": "notices/debian/libpam-modules-bin.txt",
+          "version": "1.5.2-6+deb12u2"
+        },
+        {
+          "arch": "all",
+          "name": "libpam-runtime",
+          "notice": "notices/debian/libpam-runtime.txt",
+          "version": "1.5.2-6+deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libpam0g",
+          "notice": "notices/debian/libpam0g.txt",
+          "version": "1.5.2-6+deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libpcre2-8-0",
+          "notice": "notices/debian/libpcre2-8-0.txt",
+          "version": "10.42-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libreadline8",
+          "notice": "notices/debian/libreadline8.txt",
+          "version": "8.2-1.3"
+        },
+        {
+          "arch": "amd64",
+          "name": "libseccomp2",
+          "notice": "notices/debian/libseccomp2.txt",
+          "version": "2.5.4-1+deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libselinux1",
+          "notice": "notices/debian/libselinux1.txt",
+          "version": "3.4-1+b6"
+        },
+        {
+          "arch": "all",
+          "name": "libsemanage-common",
+          "notice": "notices/debian/libsemanage-common.txt",
+          "version": "3.4-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libsemanage2",
+          "notice": "notices/debian/libsemanage2.txt",
+          "version": "3.4-1+b5"
+        },
+        {
+          "arch": "amd64",
+          "name": "libsepol2",
+          "notice": "notices/debian/libsepol2.txt",
+          "version": "3.4-2.1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libsmartcols1",
+          "notice": "notices/debian/libsmartcols1.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "amd64",
+          "name": "libsqlite3-0",
+          "notice": "notices/debian/libsqlite3-0.txt",
+          "version": "3.40.1-2+deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libss2",
+          "notice": "notices/debian/libss2.txt",
+          "version": "1.47.0-2+b2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libssl3",
+          "notice": "notices/debian/libssl3.txt",
+          "version": "3.0.20-1~deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libstdc++6",
+          "notice": "notices/debian/libstdc++6.txt",
+          "version": "12.2.0-14+deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libsystemd0",
+          "notice": "notices/debian/libsystemd0.txt",
+          "version": "252.39-1~deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libtasn1-6",
+          "notice": "notices/debian/libtasn1-6.txt",
+          "version": "4.19.0-2+deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libtinfo6",
+          "notice": "notices/debian/libtinfo6.txt",
+          "version": "6.4-4"
+        },
+        {
+          "arch": "all",
+          "name": "libtirpc-common",
+          "notice": "notices/debian/libtirpc-common.txt",
+          "version": "1.3.3+ds-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libtirpc3",
+          "notice": "notices/debian/libtirpc3.txt",
+          "version": "1.3.3+ds-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libudev1",
+          "notice": "notices/debian/libudev1.txt",
+          "version": "252.39-1~deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libunistring2",
+          "notice": "notices/debian/libunistring2.txt",
+          "version": "1.0-2"
+        },
+        {
+          "arch": "amd64",
+          "name": "libuuid1",
+          "notice": "notices/debian/libuuid1.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "amd64",
+          "name": "libxxhash0",
+          "notice": "notices/debian/libxxhash0.txt",
+          "version": "0.8.1-1"
+        },
+        {
+          "arch": "amd64",
+          "name": "libzstd1",
+          "notice": "notices/debian/libzstd1.txt",
+          "version": "1.5.4+dfsg2-5"
+        },
+        {
+          "arch": "amd64",
+          "name": "login",
+          "notice": "notices/debian/login.txt",
+          "version": "1:4.13+dfsg1-1+deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "logsave",
+          "notice": "notices/debian/logsave.txt",
+          "version": "1.47.0-2+b2"
+        },
+        {
+          "arch": "amd64",
+          "name": "mawk",
+          "notice": "notices/debian/mawk.txt",
+          "version": "1.3.4.20200120-3.1"
+        },
+        {
+          "arch": "amd64",
+          "name": "mount",
+          "notice": "notices/debian/mount.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "all",
+          "name": "ncurses-base",
+          "notice": "notices/debian/ncurses-base.txt",
+          "version": "6.4-4"
+        },
+        {
+          "arch": "amd64",
+          "name": "ncurses-bin",
+          "notice": "notices/debian/ncurses-bin.txt",
+          "version": "6.4-4"
+        },
+        {
+          "arch": "all",
+          "name": "netbase",
+          "notice": "notices/debian/netbase.txt",
+          "version": "6.4"
+        },
+        {
+          "arch": "amd64",
+          "name": "openssl",
+          "notice": "notices/debian/openssl.txt",
+          "version": "3.0.20-1~deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "passwd",
+          "notice": "notices/debian/passwd.txt",
+          "version": "1:4.13+dfsg1-1+deb12u2"
+        },
+        {
+          "arch": "amd64",
+          "name": "perl-base",
+          "notice": "notices/debian/perl-base.txt",
+          "version": "5.36.0-7+deb12u3"
+        },
+        {
+          "arch": "all",
+          "name": "readline-common",
+          "notice": "notices/debian/readline-common.txt",
+          "version": "8.2-1.3"
+        },
+        {
+          "arch": "amd64",
+          "name": "sed",
+          "notice": "notices/debian/sed.txt",
+          "version": "4.9-1+deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "sysvinit-utils",
+          "notice": "notices/debian/sysvinit-utils.txt",
+          "version": "3.06-4"
+        },
+        {
+          "arch": "amd64",
+          "name": "tar",
+          "notice": "notices/debian/tar.txt",
+          "version": "1.34+dfsg-1.2+deb12u1"
+        },
+        {
+          "arch": "all",
+          "name": "tzdata",
+          "notice": "notices/debian/tzdata.txt",
+          "version": "2026b-0+deb12u1"
+        },
+        {
+          "arch": "all",
+          "name": "usr-is-merged",
+          "notice": "notices/debian/usr-is-merged.txt",
+          "version": "37~deb12u1"
+        },
+        {
+          "arch": "amd64",
+          "name": "util-linux",
+          "notice": "notices/debian/util-linux.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "amd64",
+          "name": "util-linux-extra",
+          "notice": "notices/debian/util-linux-extra.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "amd64",
+          "name": "zlib1g",
+          "notice": "notices/debian/zlib1g.txt",
+          "version": "1:1.2.13.dfsg-1"
+        }
+      ],
+      "inventory_sha256": "e47efdd6c712c09e6147ed08460fb8db5a92556d4c32a7d47e531f1d82c23a70",
+      "manifest_sha256": "4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+      "notice_count": 124,
+      "notices": {
+        "notices/CPython.txt": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+        "notices/common-licenses/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "notices/common-licenses/Artistic.txt": "b7fd9b73ea99602016a326e0b62e6646060d18febdd065ceca8bb482208c3d88",
+        "notices/common-licenses/BSD.txt": "5d588eb3b157d52112afea935c88a7ff9efddc1e2d95a42c25d3b96ad9055008",
+        "notices/common-licenses/CC0-1.0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "notices/common-licenses/GFDL-1.2.txt": "d8e94ae5fdb5433fcae2961aeb1a8cf17174d6f4a0465d24bf37dd8a038bd439",
+        "notices/common-licenses/GFDL-1.3.txt": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+        "notices/common-licenses/GFDL.txt": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+        "notices/common-licenses/GPL-1.txt": "d77d235e41d54594865151f4751e835c5a82322b0e87ace266567c3391a4b912",
+        "notices/common-licenses/GPL-2.txt": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+        "notices/common-licenses/GPL-3.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "notices/common-licenses/GPL.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "notices/common-licenses/LGPL-2.1.txt": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+        "notices/common-licenses/LGPL-2.txt": "681e386e44a19d7d0674b4320272c90e66b6610b741e7e6305f8219c42e85366",
+        "notices/common-licenses/LGPL-3.txt": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+        "notices/common-licenses/LGPL.txt": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+        "notices/common-licenses/MPL-1.1.txt": "f849fc26a7a99981611a3a370e83078deb617d12a45776d6c4cada4d338be469",
+        "notices/common-licenses/MPL-2.0.txt": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+        "notices/debian/adduser.txt": "b143053a4862ab354831487b5f8bd31dc9ffdc589d15de9d9c764332a0209796",
+        "notices/debian/apt.txt": "b4701305243d8d746f4acaafe15d94f946251b05691bd6917fef41dd15e9ee12",
+        "notices/debian/base-files.txt": "fd7e4aae7e7b05f217bcf2d02322825c360e66c52c4c2f1b28d784d6297a1c23",
+        "notices/debian/base-passwd.txt": "0f1cde79bd80a75f9029ae9a8c252b642223027ef36f6989c63a8230aae576a7",
+        "notices/debian/bash.txt": "06319d84c3e5ed096036f6a9310a030c7e84e50dff2b8a6792285c83ec0ada73",
+        "notices/debian/bsdutils.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/ca-certificates.txt": "e85e1bcad3a915dc7e6f41412bc5bdeba275cadd817896ea0451f2140a93967c",
+        "notices/debian/coreutils.txt": "24e86c5ca53d6bfd8e0c47988160daa62d10a74997fe11f651e1d9533c78bff6",
+        "notices/debian/dash.txt": "d98c53f281321baad38164aa9ae6e368a9253be6ec51bd26a759b5e72b326f4a",
+        "notices/debian/debconf.txt": "57163c71bd8a5289660892827dd0dfaa7fef47f89deedc9dc6711ced7d0a28d7",
+        "notices/debian/debian-archive-keyring.txt": "b32aecaae84643700a33bc9ee83fa9b36938d35aa7b61b5042092eca77ddb732",
+        "notices/debian/debianutils.txt": "fd2d797e208bcfb713510e47a89867191180943e1167d44c2acd8ff1b88e5c10",
+        "notices/debian/diffutils.txt": "8654d7cc7cdae1f31bb67a3ce5bf35d512c0bdfffd071df757edc54153cc7930",
+        "notices/debian/dpkg.txt": "7442bdadcd44e818fddd786057db07639cc68225c389c7c240d3bb3984b05173",
+        "notices/debian/e2fsprogs.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+        "notices/debian/findutils.txt": "8fbcc77ed31f480a85654e9b6d1d25cbb95b62e9dc5159ae1565bca684c3e1dc",
+        "notices/debian/gcc-12-base.txt": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+        "notices/debian/gpgv.txt": "84dab06b5c1baf3a7a45c3cdc5f98fb121234e98fdd6266c3f773d54fcdc4f54",
+        "notices/debian/grep.txt": "42d9b4d610396b1e8d1303dcb9487af3f5a2d2709623cf03a04cf76acdf6c5e3",
+        "notices/debian/gzip.txt": "1ca5dd5098fe2e1c0f0d05196f5b3da8b414a807702e6ca8b536eb5fd3059130",
+        "notices/debian/hostname.txt": "94189fc5a9a7b7224d96e1a0cfdfe9be0df2018b04bf21d591627ab96b30cad1",
+        "notices/debian/init-system-helpers.txt": "7534601cc4fa513804d16490359f5831e7b6a1212da3bbf948bebdd4c8799783",
+        "notices/debian/libacl1.txt": "9a2dfb4a5abc7e84be2cc41f1089be665519c9409549296f6c19de57ab1d37c2",
+        "notices/debian/libapt-pkg6.0.txt": "b4701305243d8d746f4acaafe15d94f946251b05691bd6917fef41dd15e9ee12",
+        "notices/debian/libattr1.txt": "0cbec745d85ea775450b2d54fac55277197f429e52d611f72852ed420450620e",
+        "notices/debian/libaudit-common.txt": "6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc",
+        "notices/debian/libaudit1.txt": "6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc",
+        "notices/debian/libblkid1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/libbz2-1.0.txt": "832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2",
+        "notices/debian/libc-bin.txt": "40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987",
+        "notices/debian/libc6.txt": "40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987",
+        "notices/debian/libcap-ng0.txt": "49b5db19990a3e3cc1a9ed716aed231f6f3c1c217e58f62ae4dc2818c6d3e9cc",
+        "notices/debian/libcap2.txt": "e60a5642e12e340060e4e519a65b2eb0330be2917854841c644e36268f607d54",
+        "notices/debian/libcom-err2.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+        "notices/debian/libcrypt1.txt": "5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16",
+        "notices/debian/libdb5.3.txt": "8b53da37d73289d9df7317b3a2dbe16491f1fa9fec8b77b86d69704b40ce2c26",
+        "notices/debian/libdebconfclient0.txt": "cf63099896d1c0f6529c41b8d95738e6fea342ffba609187d339c4f38ce36ecc",
+        "notices/debian/libext2fs2.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+        "notices/debian/libffi8.txt": "f83d2ecba1ea4d99957e81c50bebbd076a128194288a3ec22cc8ccdb77c43087",
+        "notices/debian/libgcc-s1.txt": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+        "notices/debian/libgcrypt20.txt": "95db2f9da663f2bfe2aabe9c72fce9d6c9ae767b912f397d7823f50bd55a1a7d",
+        "notices/debian/libgdbm6.txt": "8bea8cf2f94cd8b37a0b8b3a2b974122b9194c1165e6ad508e366c74679e8817",
+        "notices/debian/libgmp10.txt": "7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601",
+        "notices/debian/libgnutls30.txt": "bb7e5c24b3e27bbba5671dd710d159a0066833bda4caa1d55d8027ffed539337",
+        "notices/debian/libgpg-error0.txt": "8760fd36efa1d7186f8769d4e76a3e678045b94d54465bf6f2db5eb871c7c27f",
+        "notices/debian/libgssapi-krb5-2.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+        "notices/debian/libhogweed6.txt": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93",
+        "notices/debian/libidn2-0.txt": "41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b",
+        "notices/debian/libk5crypto3.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+        "notices/debian/libkeyutils1.txt": "c62fe37d22203046611112bc10a9e03a39a7f73bec1b061e7c615326166d9ff5",
+        "notices/debian/libkrb5-3.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+        "notices/debian/libkrb5support0.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+        "notices/debian/liblz4-1.txt": "d3be0f43fe14da244f97c451bbae789c0acf868612598a69f5f22a289abeca40",
+        "notices/debian/liblzma5.txt": "a2dc8fac0f496e1c58aff67018cf0c6b88336316afa5642f9335b71642e28aa8",
+        "notices/debian/libmd0.txt": "4365ef6255ad553fce69dd4bc0e093472c5d0e41b8ea493a545cc926ce171aa6",
+        "notices/debian/libmount1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/libncursesw6.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+        "notices/debian/libnettle8.txt": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93",
+        "notices/debian/libnsl2.txt": "7d9c79b73fd956319a90cd210441498b225e00960352c4c6d447436481bb0eec",
+        "notices/debian/libp11-kit0.txt": "ed139379f7c874f0ee75f3ddcc2e01091dd828d84ee1a0bdff6a1c5673ee6e58",
+        "notices/debian/libpam-modules-bin.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+        "notices/debian/libpam-modules.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+        "notices/debian/libpam-runtime.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+        "notices/debian/libpam0g.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+        "notices/debian/libpcre2-8-0.txt": "030511beb4d9d620ad09914c369c36ec0528dcf301d1923cc643c948ee7c6a38",
+        "notices/debian/libreadline8.txt": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+        "notices/debian/libseccomp2.txt": "6da0653a365b80ab31478dbfe9e7c358e80d58b6d2b52b4e16b4dbb42d7d9f5c",
+        "notices/debian/libselinux1.txt": "641806738b0c6a3d03168c2649e6b94205198bb66cd557e6bae3a20b71c9bb0b",
+        "notices/debian/libsemanage-common.txt": "e00e6a86c598f9e24ced0180a70a5f2f2e45e133d93adf2b17ce8a06ce4b1b51",
+        "notices/debian/libsemanage2.txt": "e00e6a86c598f9e24ced0180a70a5f2f2e45e133d93adf2b17ce8a06ce4b1b51",
+        "notices/debian/libsepol2.txt": "78d2a34606a0302057ec499a3b3c07bcbc43ca334064ce4c80891a0f69c8f6c6",
+        "notices/debian/libsmartcols1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/libsqlite3-0.txt": "78e9df8f8153c91c762ec970b82d224ac4d30f05aa7773e7e17e268141e53873",
+        "notices/debian/libss2.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+        "notices/debian/libssl3.txt": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+        "notices/debian/libstdc++6.txt": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+        "notices/debian/libsystemd0.txt": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3",
+        "notices/debian/libtasn1-6.txt": "572ad60ad184d8f52c6dc66d83a61a68f137db560b3452ce00588c9ecf128a65",
+        "notices/debian/libtinfo6.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+        "notices/debian/libtirpc-common.txt": "401dcf98d8ef2b712ec6ab310dbf727fc2cdce290bfde5b6d0b609a927530217",
+        "notices/debian/libtirpc3.txt": "401dcf98d8ef2b712ec6ab310dbf727fc2cdce290bfde5b6d0b609a927530217",
+        "notices/debian/libudev1.txt": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3",
+        "notices/debian/libunistring2.txt": "0035f89e5317f3cec389383e8727788521b0fde3e75cea881fa0e92e1d48cb57",
+        "notices/debian/libuuid1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/libxxhash0.txt": "a123c93b07e781919ae996276ac02bb1c8b19dfde88176cd1240ab277c14a4ce",
+        "notices/debian/libzstd1.txt": "35e85e8e9bbb71492c5f5dddf39ed65b68775a02ad8d710c25d097b497f06c49",
+        "notices/debian/login.txt": "a4c3e5b19700dd3cc5961663d204bd7150f65f913314682aede5931548c436d5",
+        "notices/debian/logsave.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+        "notices/debian/mawk.txt": "167d04422f2fdf76ab565878c23be8ba0c2ebb2c57a5dac0a5a59ccd27e747a5",
+        "notices/debian/mount.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/ncurses-base.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+        "notices/debian/ncurses-bin.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+        "notices/debian/netbase.txt": "795b66147ea5ad692991caa7008ece551fb0fa88b9c53656223bd1518dc58ab2",
+        "notices/debian/openssl.txt": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+        "notices/debian/passwd.txt": "a4c3e5b19700dd3cc5961663d204bd7150f65f913314682aede5931548c436d5",
+        "notices/debian/perl-base.txt": "b52f3ca17b45473cb0da6ec46748949101fcf0dda1fd5d8b306e6c97fd41af4d",
+        "notices/debian/readline-common.txt": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+        "notices/debian/sed.txt": "719320e425e8e6da53a55e0fcfa2f2ed9b1332cea16abd65321bd651b2a88568",
+        "notices/debian/sysvinit-utils.txt": "ad7cb339e58a88918a883d553ca236795191f027e158788a8b33f747ff502fb2",
+        "notices/debian/tar.txt": "bea61e0c172868e07845cf50423f97f093a9a46de167dbbe333a38be610c8e00",
+        "notices/debian/tzdata.txt": "cb61132bc0fc7b26ef5a82ee18b2fb644a1362f4f286ed980ff22e408471f59a",
+        "notices/debian/usr-is-merged.txt": "9836bfe2ef94505bbf29701e8c90799ab1a5fd966d26d60d019a822cdbf3d61a",
+        "notices/debian/util-linux-extra.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/util-linux.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/zlib1g.txt": "9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6",
+        "notices/pip.txt": "634300a669d49aeae65b12c6c48c924c51a4cdf3d1ff086dc3456dc8bcaa2104"
+      },
+      "os": "linux",
+      "path": "grader/Autograde-Python-Grader-linux-amd64.pyz",
+      "pip_vendored": [
+        {
+          "name": "CacheControl",
+          "version": "0.14.1"
+        },
+        {
+          "name": "distlib",
+          "version": "0.3.9"
+        },
+        {
+          "name": "distro",
+          "version": "1.9.0"
+        },
+        {
+          "name": "msgpack",
+          "version": "1.1.0"
+        },
+        {
+          "name": "packaging",
+          "version": "24.2"
+        },
+        {
+          "name": "platformdirs",
+          "version": "4.3.6"
+        },
+        {
+          "name": "pyproject-hooks",
+          "version": "1.2.0"
+        },
+        {
+          "name": "requests",
+          "version": "2.32.3"
+        },
+        {
+          "name": "certifi",
+          "version": "2024.8.30"
+        },
+        {
+          "name": "idna",
+          "version": "3.10"
+        },
+        {
+          "name": "urllib3",
+          "version": "1.26.20"
+        },
+        {
+          "name": "rich",
+          "version": "13.9.4"
+        },
+        {
+          "name": "pygments",
+          "version": "2.18.0"
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.12.2"
+        },
+        {
+          "name": "resolvelib",
+          "version": "1.0.1"
+        },
+        {
+          "name": "setuptools",
+          "version": "70.3.0"
+        },
+        {
+          "name": "tomli",
+          "version": "2.2.1"
+        },
+        {
+          "name": "truststore",
+          "version": "0.10.0"
+        }
+      ],
+      "pip_vendored_count": 18,
+      "pip_version": "25.0.1",
+      "python_version": "3.12.14",
+      "sha256": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+      "size": 47340474,
+      "upstream": "docker.io/library/python:3.12-slim-bookworm@sha256:0f5b26b9518d002b6173fd61daad821fa340635ebfec5bba471013f9ca114579"
+    },
+    "arm64": {
+      "arch": "arm64",
+      "archive_sha256": "3013a372a6dd2582d759bdb22f2a1910ed5b4aaaedf65c3318f1898c58b26320",
+      "debian_package_count": 105,
+      "debian_packages": [
+        {
+          "arch": "all",
+          "name": "adduser",
+          "notice": "notices/debian/adduser.txt",
+          "version": "3.134"
+        },
+        {
+          "arch": "arm64",
+          "name": "apt",
+          "notice": "notices/debian/apt.txt",
+          "version": "2.6.1"
+        },
+        {
+          "arch": "arm64",
+          "name": "base-files",
+          "notice": "notices/debian/base-files.txt",
+          "version": "12.4+deb12u15"
+        },
+        {
+          "arch": "arm64",
+          "name": "base-passwd",
+          "notice": "notices/debian/base-passwd.txt",
+          "version": "3.6.1"
+        },
+        {
+          "arch": "arm64",
+          "name": "bash",
+          "notice": "notices/debian/bash.txt",
+          "version": "5.2.15-2+b13"
+        },
+        {
+          "arch": "arm64",
+          "name": "bsdutils",
+          "notice": "notices/debian/bsdutils.txt",
+          "version": "1:2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "all",
+          "name": "ca-certificates",
+          "notice": "notices/debian/ca-certificates.txt",
+          "version": "20250419~deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "coreutils",
+          "notice": "notices/debian/coreutils.txt",
+          "version": "9.1-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "dash",
+          "notice": "notices/debian/dash.txt",
+          "version": "0.5.12-2"
+        },
+        {
+          "arch": "all",
+          "name": "debconf",
+          "notice": "notices/debian/debconf.txt",
+          "version": "1.5.82"
+        },
+        {
+          "arch": "all",
+          "name": "debian-archive-keyring",
+          "notice": "notices/debian/debian-archive-keyring.txt",
+          "version": "2023.3+deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "debianutils",
+          "notice": "notices/debian/debianutils.txt",
+          "version": "5.7-0.5~deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "diffutils",
+          "notice": "notices/debian/diffutils.txt",
+          "version": "1:3.8-4"
+        },
+        {
+          "arch": "arm64",
+          "name": "dpkg",
+          "notice": "notices/debian/dpkg.txt",
+          "version": "1.21.23"
+        },
+        {
+          "arch": "arm64",
+          "name": "e2fsprogs",
+          "notice": "notices/debian/e2fsprogs.txt",
+          "version": "1.47.0-2+b2"
+        },
+        {
+          "arch": "arm64",
+          "name": "findutils",
+          "notice": "notices/debian/findutils.txt",
+          "version": "4.9.0-4"
+        },
+        {
+          "arch": "arm64",
+          "name": "gcc-12-base",
+          "notice": "notices/debian/gcc-12-base.txt",
+          "version": "12.2.0-14+deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "gpgv",
+          "notice": "notices/debian/gpgv.txt",
+          "version": "2.2.40-1.1+deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "grep",
+          "notice": "notices/debian/grep.txt",
+          "version": "3.8-5"
+        },
+        {
+          "arch": "arm64",
+          "name": "gzip",
+          "notice": "notices/debian/gzip.txt",
+          "version": "1.12-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "hostname",
+          "notice": "notices/debian/hostname.txt",
+          "version": "3.23+nmu1"
+        },
+        {
+          "arch": "all",
+          "name": "init-system-helpers",
+          "notice": "notices/debian/init-system-helpers.txt",
+          "version": "1.65.2+deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libacl1",
+          "notice": "notices/debian/libacl1.txt",
+          "version": "2.3.1-3"
+        },
+        {
+          "arch": "arm64",
+          "name": "libapt-pkg6.0",
+          "notice": "notices/debian/libapt-pkg6.0.txt",
+          "version": "2.6.1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libattr1",
+          "notice": "notices/debian/libattr1.txt",
+          "version": "1:2.5.1-4"
+        },
+        {
+          "arch": "all",
+          "name": "libaudit-common",
+          "notice": "notices/debian/libaudit-common.txt",
+          "version": "1:3.0.9-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libaudit1",
+          "notice": "notices/debian/libaudit1.txt",
+          "version": "1:3.0.9-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libblkid1",
+          "notice": "notices/debian/libblkid1.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "arm64",
+          "name": "libbz2-1.0",
+          "notice": "notices/debian/libbz2-1.0.txt",
+          "version": "1.0.8-5+b1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libc-bin",
+          "notice": "notices/debian/libc-bin.txt",
+          "version": "2.36-9+deb12u14"
+        },
+        {
+          "arch": "arm64",
+          "name": "libc6",
+          "notice": "notices/debian/libc6.txt",
+          "version": "2.36-9+deb12u14"
+        },
+        {
+          "arch": "arm64",
+          "name": "libcap-ng0",
+          "notice": "notices/debian/libcap-ng0.txt",
+          "version": "0.8.3-1+b3"
+        },
+        {
+          "arch": "arm64",
+          "name": "libcap2",
+          "notice": "notices/debian/libcap2.txt",
+          "version": "1:2.66-4+deb12u3+b1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libcom-err2",
+          "notice": "notices/debian/libcom-err2.txt",
+          "version": "1.47.0-2+b2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libcrypt1",
+          "notice": "notices/debian/libcrypt1.txt",
+          "version": "1:4.4.33-2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libdb5.3",
+          "notice": "notices/debian/libdb5.3.txt",
+          "version": "5.3.28+dfsg2-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libdebconfclient0",
+          "notice": "notices/debian/libdebconfclient0.txt",
+          "version": "0.270"
+        },
+        {
+          "arch": "arm64",
+          "name": "libext2fs2",
+          "notice": "notices/debian/libext2fs2.txt",
+          "version": "1.47.0-2+b2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libffi8",
+          "notice": "notices/debian/libffi8.txt",
+          "version": "3.4.4-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libgcc-s1",
+          "notice": "notices/debian/libgcc-s1.txt",
+          "version": "12.2.0-14+deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libgcrypt20",
+          "notice": "notices/debian/libgcrypt20.txt",
+          "version": "1.10.1-3+deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libgdbm6",
+          "notice": "notices/debian/libgdbm6.txt",
+          "version": "1.23-3"
+        },
+        {
+          "arch": "arm64",
+          "name": "libgmp10",
+          "notice": "notices/debian/libgmp10.txt",
+          "version": "2:6.2.1+dfsg1-1.1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libgnutls30",
+          "notice": "notices/debian/libgnutls30.txt",
+          "version": "3.7.9-2+deb12u7"
+        },
+        {
+          "arch": "arm64",
+          "name": "libgpg-error0",
+          "notice": "notices/debian/libgpg-error0.txt",
+          "version": "1.46-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libgssapi-krb5-2",
+          "notice": "notices/debian/libgssapi-krb5-2.txt",
+          "version": "1.20.1-2+deb12u5"
+        },
+        {
+          "arch": "arm64",
+          "name": "libhogweed6",
+          "notice": "notices/debian/libhogweed6.txt",
+          "version": "3.8.1-2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libidn2-0",
+          "notice": "notices/debian/libidn2-0.txt",
+          "version": "2.3.3-1+b1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libk5crypto3",
+          "notice": "notices/debian/libk5crypto3.txt",
+          "version": "1.20.1-2+deb12u5"
+        },
+        {
+          "arch": "arm64",
+          "name": "libkeyutils1",
+          "notice": "notices/debian/libkeyutils1.txt",
+          "version": "1.6.3-2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libkrb5-3",
+          "notice": "notices/debian/libkrb5-3.txt",
+          "version": "1.20.1-2+deb12u5"
+        },
+        {
+          "arch": "arm64",
+          "name": "libkrb5support0",
+          "notice": "notices/debian/libkrb5support0.txt",
+          "version": "1.20.1-2+deb12u5"
+        },
+        {
+          "arch": "arm64",
+          "name": "liblz4-1",
+          "notice": "notices/debian/liblz4-1.txt",
+          "version": "1.9.4-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "liblzma5",
+          "notice": "notices/debian/liblzma5.txt",
+          "version": "5.4.1-1+deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libmd0",
+          "notice": "notices/debian/libmd0.txt",
+          "version": "1.0.4-2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libmount1",
+          "notice": "notices/debian/libmount1.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "arm64",
+          "name": "libncursesw6",
+          "notice": "notices/debian/libncursesw6.txt",
+          "version": "6.4-4"
+        },
+        {
+          "arch": "arm64",
+          "name": "libnettle8",
+          "notice": "notices/debian/libnettle8.txt",
+          "version": "3.8.1-2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libnsl2",
+          "notice": "notices/debian/libnsl2.txt",
+          "version": "1.3.0-2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libp11-kit0",
+          "notice": "notices/debian/libp11-kit0.txt",
+          "version": "0.24.1-2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libpam-modules",
+          "notice": "notices/debian/libpam-modules.txt",
+          "version": "1.5.2-6+deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libpam-modules-bin",
+          "notice": "notices/debian/libpam-modules-bin.txt",
+          "version": "1.5.2-6+deb12u2"
+        },
+        {
+          "arch": "all",
+          "name": "libpam-runtime",
+          "notice": "notices/debian/libpam-runtime.txt",
+          "version": "1.5.2-6+deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libpam0g",
+          "notice": "notices/debian/libpam0g.txt",
+          "version": "1.5.2-6+deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libpcre2-8-0",
+          "notice": "notices/debian/libpcre2-8-0.txt",
+          "version": "10.42-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libreadline8",
+          "notice": "notices/debian/libreadline8.txt",
+          "version": "8.2-1.3"
+        },
+        {
+          "arch": "arm64",
+          "name": "libseccomp2",
+          "notice": "notices/debian/libseccomp2.txt",
+          "version": "2.5.4-1+deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libselinux1",
+          "notice": "notices/debian/libselinux1.txt",
+          "version": "3.4-1+b6"
+        },
+        {
+          "arch": "all",
+          "name": "libsemanage-common",
+          "notice": "notices/debian/libsemanage-common.txt",
+          "version": "3.4-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libsemanage2",
+          "notice": "notices/debian/libsemanage2.txt",
+          "version": "3.4-1+b5"
+        },
+        {
+          "arch": "arm64",
+          "name": "libsepol2",
+          "notice": "notices/debian/libsepol2.txt",
+          "version": "3.4-2.1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libsmartcols1",
+          "notice": "notices/debian/libsmartcols1.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "arm64",
+          "name": "libsqlite3-0",
+          "notice": "notices/debian/libsqlite3-0.txt",
+          "version": "3.40.1-2+deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libss2",
+          "notice": "notices/debian/libss2.txt",
+          "version": "1.47.0-2+b2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libssl3",
+          "notice": "notices/debian/libssl3.txt",
+          "version": "3.0.20-1~deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libstdc++6",
+          "notice": "notices/debian/libstdc++6.txt",
+          "version": "12.2.0-14+deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libsystemd0",
+          "notice": "notices/debian/libsystemd0.txt",
+          "version": "252.39-1~deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libtasn1-6",
+          "notice": "notices/debian/libtasn1-6.txt",
+          "version": "4.19.0-2+deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libtinfo6",
+          "notice": "notices/debian/libtinfo6.txt",
+          "version": "6.4-4"
+        },
+        {
+          "arch": "all",
+          "name": "libtirpc-common",
+          "notice": "notices/debian/libtirpc-common.txt",
+          "version": "1.3.3+ds-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libtirpc3",
+          "notice": "notices/debian/libtirpc3.txt",
+          "version": "1.3.3+ds-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libudev1",
+          "notice": "notices/debian/libudev1.txt",
+          "version": "252.39-1~deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libunistring2",
+          "notice": "notices/debian/libunistring2.txt",
+          "version": "1.0-2"
+        },
+        {
+          "arch": "arm64",
+          "name": "libuuid1",
+          "notice": "notices/debian/libuuid1.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "arm64",
+          "name": "libxxhash0",
+          "notice": "notices/debian/libxxhash0.txt",
+          "version": "0.8.1-1"
+        },
+        {
+          "arch": "arm64",
+          "name": "libzstd1",
+          "notice": "notices/debian/libzstd1.txt",
+          "version": "1.5.4+dfsg2-5"
+        },
+        {
+          "arch": "arm64",
+          "name": "login",
+          "notice": "notices/debian/login.txt",
+          "version": "1:4.13+dfsg1-1+deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "logsave",
+          "notice": "notices/debian/logsave.txt",
+          "version": "1.47.0-2+b2"
+        },
+        {
+          "arch": "arm64",
+          "name": "mawk",
+          "notice": "notices/debian/mawk.txt",
+          "version": "1.3.4.20200120-3.1"
+        },
+        {
+          "arch": "arm64",
+          "name": "mount",
+          "notice": "notices/debian/mount.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "all",
+          "name": "ncurses-base",
+          "notice": "notices/debian/ncurses-base.txt",
+          "version": "6.4-4"
+        },
+        {
+          "arch": "arm64",
+          "name": "ncurses-bin",
+          "notice": "notices/debian/ncurses-bin.txt",
+          "version": "6.4-4"
+        },
+        {
+          "arch": "all",
+          "name": "netbase",
+          "notice": "notices/debian/netbase.txt",
+          "version": "6.4"
+        },
+        {
+          "arch": "arm64",
+          "name": "openssl",
+          "notice": "notices/debian/openssl.txt",
+          "version": "3.0.20-1~deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "passwd",
+          "notice": "notices/debian/passwd.txt",
+          "version": "1:4.13+dfsg1-1+deb12u2"
+        },
+        {
+          "arch": "arm64",
+          "name": "perl-base",
+          "notice": "notices/debian/perl-base.txt",
+          "version": "5.36.0-7+deb12u3"
+        },
+        {
+          "arch": "all",
+          "name": "readline-common",
+          "notice": "notices/debian/readline-common.txt",
+          "version": "8.2-1.3"
+        },
+        {
+          "arch": "arm64",
+          "name": "sed",
+          "notice": "notices/debian/sed.txt",
+          "version": "4.9-1+deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "sysvinit-utils",
+          "notice": "notices/debian/sysvinit-utils.txt",
+          "version": "3.06-4"
+        },
+        {
+          "arch": "arm64",
+          "name": "tar",
+          "notice": "notices/debian/tar.txt",
+          "version": "1.34+dfsg-1.2+deb12u1"
+        },
+        {
+          "arch": "all",
+          "name": "tzdata",
+          "notice": "notices/debian/tzdata.txt",
+          "version": "2026b-0+deb12u1"
+        },
+        {
+          "arch": "all",
+          "name": "usr-is-merged",
+          "notice": "notices/debian/usr-is-merged.txt",
+          "version": "37~deb12u1"
+        },
+        {
+          "arch": "arm64",
+          "name": "util-linux",
+          "notice": "notices/debian/util-linux.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "arm64",
+          "name": "util-linux-extra",
+          "notice": "notices/debian/util-linux-extra.txt",
+          "version": "2.38.1-5+deb12u3"
+        },
+        {
+          "arch": "arm64",
+          "name": "zlib1g",
+          "notice": "notices/debian/zlib1g.txt",
+          "version": "1:1.2.13.dfsg-1"
+        }
+      ],
+      "inventory_sha256": "28cf729bef57f77337e16a8fbe1e58cbe94e21409a34a7350ae501e1d1ca6eac",
+      "manifest_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "notice_count": 124,
+      "notices": {
+        "notices/CPython.txt": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+        "notices/common-licenses/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "notices/common-licenses/Artistic.txt": "b7fd9b73ea99602016a326e0b62e6646060d18febdd065ceca8bb482208c3d88",
+        "notices/common-licenses/BSD.txt": "5d588eb3b157d52112afea935c88a7ff9efddc1e2d95a42c25d3b96ad9055008",
+        "notices/common-licenses/CC0-1.0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "notices/common-licenses/GFDL-1.2.txt": "d8e94ae5fdb5433fcae2961aeb1a8cf17174d6f4a0465d24bf37dd8a038bd439",
+        "notices/common-licenses/GFDL-1.3.txt": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+        "notices/common-licenses/GFDL.txt": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+        "notices/common-licenses/GPL-1.txt": "d77d235e41d54594865151f4751e835c5a82322b0e87ace266567c3391a4b912",
+        "notices/common-licenses/GPL-2.txt": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+        "notices/common-licenses/GPL-3.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "notices/common-licenses/GPL.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "notices/common-licenses/LGPL-2.1.txt": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+        "notices/common-licenses/LGPL-2.txt": "681e386e44a19d7d0674b4320272c90e66b6610b741e7e6305f8219c42e85366",
+        "notices/common-licenses/LGPL-3.txt": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+        "notices/common-licenses/LGPL.txt": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+        "notices/common-licenses/MPL-1.1.txt": "f849fc26a7a99981611a3a370e83078deb617d12a45776d6c4cada4d338be469",
+        "notices/common-licenses/MPL-2.0.txt": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+        "notices/debian/adduser.txt": "b143053a4862ab354831487b5f8bd31dc9ffdc589d15de9d9c764332a0209796",
+        "notices/debian/apt.txt": "b4701305243d8d746f4acaafe15d94f946251b05691bd6917fef41dd15e9ee12",
+        "notices/debian/base-files.txt": "fd7e4aae7e7b05f217bcf2d02322825c360e66c52c4c2f1b28d784d6297a1c23",
+        "notices/debian/base-passwd.txt": "0f1cde79bd80a75f9029ae9a8c252b642223027ef36f6989c63a8230aae576a7",
+        "notices/debian/bash.txt": "06319d84c3e5ed096036f6a9310a030c7e84e50dff2b8a6792285c83ec0ada73",
+        "notices/debian/bsdutils.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/ca-certificates.txt": "e85e1bcad3a915dc7e6f41412bc5bdeba275cadd817896ea0451f2140a93967c",
+        "notices/debian/coreutils.txt": "24e86c5ca53d6bfd8e0c47988160daa62d10a74997fe11f651e1d9533c78bff6",
+        "notices/debian/dash.txt": "d98c53f281321baad38164aa9ae6e368a9253be6ec51bd26a759b5e72b326f4a",
+        "notices/debian/debconf.txt": "57163c71bd8a5289660892827dd0dfaa7fef47f89deedc9dc6711ced7d0a28d7",
+        "notices/debian/debian-archive-keyring.txt": "b32aecaae84643700a33bc9ee83fa9b36938d35aa7b61b5042092eca77ddb732",
+        "notices/debian/debianutils.txt": "fd2d797e208bcfb713510e47a89867191180943e1167d44c2acd8ff1b88e5c10",
+        "notices/debian/diffutils.txt": "8654d7cc7cdae1f31bb67a3ce5bf35d512c0bdfffd071df757edc54153cc7930",
+        "notices/debian/dpkg.txt": "7442bdadcd44e818fddd786057db07639cc68225c389c7c240d3bb3984b05173",
+        "notices/debian/e2fsprogs.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+        "notices/debian/findutils.txt": "8fbcc77ed31f480a85654e9b6d1d25cbb95b62e9dc5159ae1565bca684c3e1dc",
+        "notices/debian/gcc-12-base.txt": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+        "notices/debian/gpgv.txt": "84dab06b5c1baf3a7a45c3cdc5f98fb121234e98fdd6266c3f773d54fcdc4f54",
+        "notices/debian/grep.txt": "42d9b4d610396b1e8d1303dcb9487af3f5a2d2709623cf03a04cf76acdf6c5e3",
+        "notices/debian/gzip.txt": "1ca5dd5098fe2e1c0f0d05196f5b3da8b414a807702e6ca8b536eb5fd3059130",
+        "notices/debian/hostname.txt": "94189fc5a9a7b7224d96e1a0cfdfe9be0df2018b04bf21d591627ab96b30cad1",
+        "notices/debian/init-system-helpers.txt": "7534601cc4fa513804d16490359f5831e7b6a1212da3bbf948bebdd4c8799783",
+        "notices/debian/libacl1.txt": "9a2dfb4a5abc7e84be2cc41f1089be665519c9409549296f6c19de57ab1d37c2",
+        "notices/debian/libapt-pkg6.0.txt": "b4701305243d8d746f4acaafe15d94f946251b05691bd6917fef41dd15e9ee12",
+        "notices/debian/libattr1.txt": "0cbec745d85ea775450b2d54fac55277197f429e52d611f72852ed420450620e",
+        "notices/debian/libaudit-common.txt": "6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc",
+        "notices/debian/libaudit1.txt": "6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc",
+        "notices/debian/libblkid1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/libbz2-1.0.txt": "832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2",
+        "notices/debian/libc-bin.txt": "40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987",
+        "notices/debian/libc6.txt": "40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987",
+        "notices/debian/libcap-ng0.txt": "49b5db19990a3e3cc1a9ed716aed231f6f3c1c217e58f62ae4dc2818c6d3e9cc",
+        "notices/debian/libcap2.txt": "e60a5642e12e340060e4e519a65b2eb0330be2917854841c644e36268f607d54",
+        "notices/debian/libcom-err2.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+        "notices/debian/libcrypt1.txt": "5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16",
+        "notices/debian/libdb5.3.txt": "8b53da37d73289d9df7317b3a2dbe16491f1fa9fec8b77b86d69704b40ce2c26",
+        "notices/debian/libdebconfclient0.txt": "cf63099896d1c0f6529c41b8d95738e6fea342ffba609187d339c4f38ce36ecc",
+        "notices/debian/libext2fs2.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+        "notices/debian/libffi8.txt": "f83d2ecba1ea4d99957e81c50bebbd076a128194288a3ec22cc8ccdb77c43087",
+        "notices/debian/libgcc-s1.txt": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+        "notices/debian/libgcrypt20.txt": "95db2f9da663f2bfe2aabe9c72fce9d6c9ae767b912f397d7823f50bd55a1a7d",
+        "notices/debian/libgdbm6.txt": "8bea8cf2f94cd8b37a0b8b3a2b974122b9194c1165e6ad508e366c74679e8817",
+        "notices/debian/libgmp10.txt": "7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601",
+        "notices/debian/libgnutls30.txt": "bb7e5c24b3e27bbba5671dd710d159a0066833bda4caa1d55d8027ffed539337",
+        "notices/debian/libgpg-error0.txt": "8760fd36efa1d7186f8769d4e76a3e678045b94d54465bf6f2db5eb871c7c27f",
+        "notices/debian/libgssapi-krb5-2.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+        "notices/debian/libhogweed6.txt": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93",
+        "notices/debian/libidn2-0.txt": "41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b",
+        "notices/debian/libk5crypto3.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+        "notices/debian/libkeyutils1.txt": "c62fe37d22203046611112bc10a9e03a39a7f73bec1b061e7c615326166d9ff5",
+        "notices/debian/libkrb5-3.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+        "notices/debian/libkrb5support0.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+        "notices/debian/liblz4-1.txt": "d3be0f43fe14da244f97c451bbae789c0acf868612598a69f5f22a289abeca40",
+        "notices/debian/liblzma5.txt": "a2dc8fac0f496e1c58aff67018cf0c6b88336316afa5642f9335b71642e28aa8",
+        "notices/debian/libmd0.txt": "4365ef6255ad553fce69dd4bc0e093472c5d0e41b8ea493a545cc926ce171aa6",
+        "notices/debian/libmount1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/libncursesw6.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+        "notices/debian/libnettle8.txt": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93",
+        "notices/debian/libnsl2.txt": "7d9c79b73fd956319a90cd210441498b225e00960352c4c6d447436481bb0eec",
+        "notices/debian/libp11-kit0.txt": "ed139379f7c874f0ee75f3ddcc2e01091dd828d84ee1a0bdff6a1c5673ee6e58",
+        "notices/debian/libpam-modules-bin.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+        "notices/debian/libpam-modules.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+        "notices/debian/libpam-runtime.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+        "notices/debian/libpam0g.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+        "notices/debian/libpcre2-8-0.txt": "030511beb4d9d620ad09914c369c36ec0528dcf301d1923cc643c948ee7c6a38",
+        "notices/debian/libreadline8.txt": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+        "notices/debian/libseccomp2.txt": "6da0653a365b80ab31478dbfe9e7c358e80d58b6d2b52b4e16b4dbb42d7d9f5c",
+        "notices/debian/libselinux1.txt": "641806738b0c6a3d03168c2649e6b94205198bb66cd557e6bae3a20b71c9bb0b",
+        "notices/debian/libsemanage-common.txt": "e00e6a86c598f9e24ced0180a70a5f2f2e45e133d93adf2b17ce8a06ce4b1b51",
+        "notices/debian/libsemanage2.txt": "e00e6a86c598f9e24ced0180a70a5f2f2e45e133d93adf2b17ce8a06ce4b1b51",
+        "notices/debian/libsepol2.txt": "78d2a34606a0302057ec499a3b3c07bcbc43ca334064ce4c80891a0f69c8f6c6",
+        "notices/debian/libsmartcols1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/libsqlite3-0.txt": "78e9df8f8153c91c762ec970b82d224ac4d30f05aa7773e7e17e268141e53873",
+        "notices/debian/libss2.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+        "notices/debian/libssl3.txt": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+        "notices/debian/libstdc++6.txt": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+        "notices/debian/libsystemd0.txt": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3",
+        "notices/debian/libtasn1-6.txt": "572ad60ad184d8f52c6dc66d83a61a68f137db560b3452ce00588c9ecf128a65",
+        "notices/debian/libtinfo6.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+        "notices/debian/libtirpc-common.txt": "401dcf98d8ef2b712ec6ab310dbf727fc2cdce290bfde5b6d0b609a927530217",
+        "notices/debian/libtirpc3.txt": "401dcf98d8ef2b712ec6ab310dbf727fc2cdce290bfde5b6d0b609a927530217",
+        "notices/debian/libudev1.txt": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3",
+        "notices/debian/libunistring2.txt": "0035f89e5317f3cec389383e8727788521b0fde3e75cea881fa0e92e1d48cb57",
+        "notices/debian/libuuid1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/libxxhash0.txt": "a123c93b07e781919ae996276ac02bb1c8b19dfde88176cd1240ab277c14a4ce",
+        "notices/debian/libzstd1.txt": "35e85e8e9bbb71492c5f5dddf39ed65b68775a02ad8d710c25d097b497f06c49",
+        "notices/debian/login.txt": "a4c3e5b19700dd3cc5961663d204bd7150f65f913314682aede5931548c436d5",
+        "notices/debian/logsave.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+        "notices/debian/mawk.txt": "167d04422f2fdf76ab565878c23be8ba0c2ebb2c57a5dac0a5a59ccd27e747a5",
+        "notices/debian/mount.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/ncurses-base.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+        "notices/debian/ncurses-bin.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+        "notices/debian/netbase.txt": "795b66147ea5ad692991caa7008ece551fb0fa88b9c53656223bd1518dc58ab2",
+        "notices/debian/openssl.txt": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+        "notices/debian/passwd.txt": "a4c3e5b19700dd3cc5961663d204bd7150f65f913314682aede5931548c436d5",
+        "notices/debian/perl-base.txt": "b52f3ca17b45473cb0da6ec46748949101fcf0dda1fd5d8b306e6c97fd41af4d",
+        "notices/debian/readline-common.txt": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+        "notices/debian/sed.txt": "719320e425e8e6da53a55e0fcfa2f2ed9b1332cea16abd65321bd651b2a88568",
+        "notices/debian/sysvinit-utils.txt": "ad7cb339e58a88918a883d553ca236795191f027e158788a8b33f747ff502fb2",
+        "notices/debian/tar.txt": "bea61e0c172868e07845cf50423f97f093a9a46de167dbbe333a38be610c8e00",
+        "notices/debian/tzdata.txt": "cb61132bc0fc7b26ef5a82ee18b2fb644a1362f4f286ed980ff22e408471f59a",
+        "notices/debian/usr-is-merged.txt": "9836bfe2ef94505bbf29701e8c90799ab1a5fd966d26d60d019a822cdbf3d61a",
+        "notices/debian/util-linux-extra.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/util-linux.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+        "notices/debian/zlib1g.txt": "9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6",
+        "notices/pip.txt": "634300a669d49aeae65b12c6c48c924c51a4cdf3d1ff086dc3456dc8bcaa2104"
+      },
+      "os": "linux",
+      "path": "grader/Autograde-Python-Grader-linux-arm64.pyz",
+      "pip_vendored": [
+        {
+          "name": "CacheControl",
+          "version": "0.14.1"
+        },
+        {
+          "name": "distlib",
+          "version": "0.3.9"
+        },
+        {
+          "name": "distro",
+          "version": "1.9.0"
+        },
+        {
+          "name": "msgpack",
+          "version": "1.1.0"
+        },
+        {
+          "name": "packaging",
+          "version": "24.2"
+        },
+        {
+          "name": "platformdirs",
+          "version": "4.3.6"
+        },
+        {
+          "name": "pyproject-hooks",
+          "version": "1.2.0"
+        },
+        {
+          "name": "requests",
+          "version": "2.32.3"
+        },
+        {
+          "name": "certifi",
+          "version": "2024.8.30"
+        },
+        {
+          "name": "idna",
+          "version": "3.10"
+        },
+        {
+          "name": "urllib3",
+          "version": "1.26.20"
+        },
+        {
+          "name": "rich",
+          "version": "13.9.4"
+        },
+        {
+          "name": "pygments",
+          "version": "2.18.0"
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.12.2"
+        },
+        {
+          "name": "resolvelib",
+          "version": "1.0.1"
+        },
+        {
+          "name": "setuptools",
+          "version": "70.3.0"
+        },
+        {
+          "name": "tomli",
+          "version": "2.2.1"
+        },
+        {
+          "name": "truststore",
+          "version": "0.10.0"
+        }
+      ],
+      "pip_vendored_count": 18,
+      "pip_version": "25.0.1",
+      "python_version": "3.12.14",
+      "sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+      "size": 46992314,
+      "upstream": "docker.io/library/python:3.12-slim-bookworm@sha256:0f5b26b9518d002b6173fd61daad821fa340635ebfec5bba471013f9ca114579"
+    }
+  },
+  "license_review_complete": false,
+  "packages": {
+    "Autograde-Classroom-R10.49.59-google-macos-arm64.zip": {
+      "files": {
+        "SHA256SUMS": "f2b0dca6436db338d6397e02462bffc010f0d2eb57a004cc1219b35df11af099",
+        "START.html": "8c8ba942d680e04e086f943c2d6a80e7f758216aec3538021a9dabfc14cdef6d",
+        "check.py": "347b5ef946d4c892a66f1613bb019e9b4c7efe06d9672af1a4da5daf286edb44",
+        "classroom/START.html": "00d6a47cdee6e2854131b83f00a9be41239ef92e8500a359d1f22272a10d5181",
+        "grader/Autograde-Python-Grader-linux-arm64.pyz": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+        "seats/Autograde-Seats-R10.49.59.pyz": "31aae2241606effbf923d9720d9528645a7bd14fa4e92e172686bb1a55084d79",
+        "seats/SHA256SUMS": "832af5a2db914c1c72f227a81a36f561080624bf8583d53694de5dfb0f3bdb8f",
+        "seats/START.html": "a684e06ec6d06fadefa401cea86b67bda4d5d67075cbcc736c1b2a6731bf7394",
+        "server/Autograde-Compact-google-macos-arm64.zip": "8d45282ccda1ddfb0feaead7665bcaca8b34e4a5727b37bc50aa0164ef6a733f",
+        "server/Autograde-Operate.pyz": "c066f2622a1d15bed02548b935069e280686b8f74e0458f1a6461d1261bf2414",
+        "server/Autograde-Setup.pyz": "809c09bad9f78a30f3f545447a59f1958dd83629d8ff356a7050a006bfb4e290",
+        "server/NOTICES.txt": "64bbdad129e7f1ab3a7f3bb85b8cf8c1bf2405046faf5de59b19391ec9a80809",
+        "server/OPERATE.html": "a47493a29b9eb10f7780182be732e155c7ff90810886d52c03dad074e3d88030",
+        "server/OPERATE.md": "99f36bd9ac6504ed92048087ea64f7b6b1ea3c527864c7064f5ae426dedf435e",
+        "server/README.md": "bec964fde21d1b0ac3e6a94d4387fd14393ffe3b0799893a8ae6018f6601518e",
+        "server/SHA256SUMS": "a65c4e854ee24648eaa1463fddfeb096dc8581a1b77fdacf4287e3e06fc38a3f",
+        "server/START.html": "a2e5ff1fcd847256a80bc480af5a3b24d44a87cf21df734a870a249dedc1298b",
+        "server/review.json": "e1e163e2e6e7f3b401f463ae7d5e7d58df55c5779670852cffb9a5440bd29e1e"
+      },
+      "grader_cpu": "arm64",
+      "review_ids": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0027",
+        "component-0031",
+        "component-0032",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0235",
+        "component-0239",
+        "component-0252",
+        "component-0261"
+      ],
+      "source_server_sha256": "04f56fe1076a710ac5b7e4c8034c697790fe44f50bc970da841e9576b90ef49d",
+      "zip_sha256": "d8ba7b9e564b5362f8818b29a21f0f36914d1ebdb771e85c35951d76156719dd"
+    },
+    "Autograde-Classroom-R10.49.59-google-ubuntu-amd64.zip": {
+      "files": {
+        "SHA256SUMS": "34b861628e45f5d0365e502e757782b8f48205569d9a0f07b33e7eee043f4f31",
+        "START.html": "b34de1141c1119a1150eb1c236ce4057e6dd66f73893389c67793f5a212d8a75",
+        "check.py": "00027259ef017657f64ce7eea490fc75d96d606b5a33991d469e6c1ffbaaed93",
+        "classroom/START.html": "00d6a47cdee6e2854131b83f00a9be41239ef92e8500a359d1f22272a10d5181",
+        "grader/Autograde-Python-Grader-linux-amd64.pyz": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+        "seats/Autograde-Seats-R10.49.59.pyz": "31aae2241606effbf923d9720d9528645a7bd14fa4e92e172686bb1a55084d79",
+        "seats/SHA256SUMS": "832af5a2db914c1c72f227a81a36f561080624bf8583d53694de5dfb0f3bdb8f",
+        "seats/START.html": "a684e06ec6d06fadefa401cea86b67bda4d5d67075cbcc736c1b2a6731bf7394",
+        "server/Autograde-Compact-google-ubuntu-amd64.zip": "b1d17ae000b75ecef0b98f37b1dfef4a9a29746d2cc44985f652ff82801f0cc5",
+        "server/Autograde-Operate.pyz": "c066f2622a1d15bed02548b935069e280686b8f74e0458f1a6461d1261bf2414",
+        "server/Autograde-Setup.pyz": "809c09bad9f78a30f3f545447a59f1958dd83629d8ff356a7050a006bfb4e290",
+        "server/NOTICES.txt": "09f891227601e38b4ec44bc4b88e6321d1ff030fbdbd26ce649c6341872d2605",
+        "server/OPERATE.html": "a47493a29b9eb10f7780182be732e155c7ff90810886d52c03dad074e3d88030",
+        "server/OPERATE.md": "99f36bd9ac6504ed92048087ea64f7b6b1ea3c527864c7064f5ae426dedf435e",
+        "server/README.md": "bec964fde21d1b0ac3e6a94d4387fd14393ffe3b0799893a8ae6018f6601518e",
+        "server/SHA256SUMS": "6c09eb2b230fecd6d322964f8b190d5ff1192e410829247c700025b40db655b9",
+        "server/START.html": "d5a87c824789ed4816434ac225eac11fecd76a6ef248b16d558049f602eb859b",
+        "server/review.json": "874d7007285db391cf62bd204d36e99f5a09c780c2a85dfc58900774bbd6a23f"
+      },
+      "grader_cpu": "amd64",
+      "review_ids": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0028",
+        "component-0031",
+        "component-0033",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0236",
+        "component-0240",
+        "component-0252",
+        "component-0261"
+      ],
+      "source_server_sha256": "b51b35069a5479115fe6eddc0bbdea656d8ab040977ac61931113cfd268c890f",
+      "zip_sha256": "fc023de9b2c653881a33d1173d77871b31194472db726af0f0bafaf3de07e287"
+    },
+    "Autograde-Classroom-R10.49.59-google-ubuntu-arm64.zip": {
+      "files": {
+        "SHA256SUMS": "8e86ab2473409e91e8ccaf0df3d1c6c0e69dfeb727d5327a0d1bacc171685cf1",
+        "START.html": "21e129fa63a04379c8d3efd63a2806cfa6cdba98fedea4330daa1d48b0f84687",
+        "check.py": "00e28127644d14fb458822aa570f6f2576091f454c40fbaecbaa83729699db03",
+        "classroom/START.html": "00d6a47cdee6e2854131b83f00a9be41239ef92e8500a359d1f22272a10d5181",
+        "grader/Autograde-Python-Grader-linux-arm64.pyz": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+        "seats/Autograde-Seats-R10.49.59.pyz": "31aae2241606effbf923d9720d9528645a7bd14fa4e92e172686bb1a55084d79",
+        "seats/SHA256SUMS": "832af5a2db914c1c72f227a81a36f561080624bf8583d53694de5dfb0f3bdb8f",
+        "seats/START.html": "a684e06ec6d06fadefa401cea86b67bda4d5d67075cbcc736c1b2a6731bf7394",
+        "server/Autograde-Compact-google-ubuntu-arm64.zip": "4ccb9b5e172b6fba1871e6c6ab12186a91b931c1608c3a1c135a0b77c12ef106",
+        "server/Autograde-Operate.pyz": "c066f2622a1d15bed02548b935069e280686b8f74e0458f1a6461d1261bf2414",
+        "server/Autograde-Setup.pyz": "809c09bad9f78a30f3f545447a59f1958dd83629d8ff356a7050a006bfb4e290",
+        "server/NOTICES.txt": "a7c0aae039e31017a350aa1c0e69ec71860b349abfee20e97d1967068bb03fd7",
+        "server/OPERATE.html": "a47493a29b9eb10f7780182be732e155c7ff90810886d52c03dad074e3d88030",
+        "server/OPERATE.md": "99f36bd9ac6504ed92048087ea64f7b6b1ea3c527864c7064f5ae426dedf435e",
+        "server/README.md": "bec964fde21d1b0ac3e6a94d4387fd14393ffe3b0799893a8ae6018f6601518e",
+        "server/SHA256SUMS": "4ff9b1df4288cc59e8868b8c316edae163cdc9a62b6b3b914c3b3ccb0ed0252f",
+        "server/START.html": "e3f9860fc60be3689a7e45efdbec71aff5ddd415480814518d2c582e67a55216",
+        "server/review.json": "a607d62addc6b2440b51b3d7f988f4ef2627e46f694faa1b3daf3123a0f88aca"
+      },
+      "grader_cpu": "arm64",
+      "review_ids": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0031",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0252",
+        "component-0261",
+        "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+        "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+        "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+        "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+        "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f"
+      ],
+      "source_server_sha256": "eb591efed4db7efe93da4bbffe46c25c391d45f3711e1b3cc58a057b34ee1700",
+      "zip_sha256": "f0dc9189e7abe44ecc1ee437fffff3297231700b120fd624b747dbd9c7034d9e"
+    },
+    "Autograde-Classroom-R10.49.59-standard-macos-arm64.zip": {
+      "files": {
+        "SHA256SUMS": "fc63f283934378da87bbf5b7f4c2297bfc8eb31d8c80c3d6d7625fb23ec65630",
+        "START.html": "750b1b2bc695f76b0da5e6692577e29f8241569cdfad9c5cbae7c81d0fb4f92e",
+        "check.py": "085e73976d0c3fe245e77ff17ec73f1d98954e5792599407fa457a851c0104d2",
+        "classroom/START.html": "8c4df6338aded2174b96af1df0bf014e0cecdc768d50437b2ac092d674d29dad",
+        "grader/Autograde-Python-Grader-linux-arm64.pyz": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+        "seats/Autograde-Seats-R10.49.59.pyz": "31aae2241606effbf923d9720d9528645a7bd14fa4e92e172686bb1a55084d79",
+        "seats/SHA256SUMS": "832af5a2db914c1c72f227a81a36f561080624bf8583d53694de5dfb0f3bdb8f",
+        "seats/START.html": "a684e06ec6d06fadefa401cea86b67bda4d5d67075cbcc736c1b2a6731bf7394",
+        "server/Autograde-Compact-standard-macos-arm64.zip": "860611e017547dc560f16be2577c88111163e287db126fe2a21f6c9ee0ecf2b4",
+        "server/Autograde-Operate.pyz": "c066f2622a1d15bed02548b935069e280686b8f74e0458f1a6461d1261bf2414",
+        "server/Autograde-Setup.pyz": "809c09bad9f78a30f3f545447a59f1958dd83629d8ff356a7050a006bfb4e290",
+        "server/NOTICES.txt": "7becbee5bc786a24e2d23a019186d1316c9b37e5844b6c8e8baedd15d1424b7d",
+        "server/OPERATE.html": "a47493a29b9eb10f7780182be732e155c7ff90810886d52c03dad074e3d88030",
+        "server/OPERATE.md": "99f36bd9ac6504ed92048087ea64f7b6b1ea3c527864c7064f5ae426dedf435e",
+        "server/README.md": "bec964fde21d1b0ac3e6a94d4387fd14393ffe3b0799893a8ae6018f6601518e",
+        "server/SHA256SUMS": "cf55795749d81cf3648e6e487598e75a0a6ca3b6c8fc71660f0e185a9f08e254",
+        "server/START.html": "f0453a0bdef04fbbe906e2e5c89366b5b5de80480376f3676c7d24bdbee0d529",
+        "server/review.json": "debd5e0eead7c860a80149c810787709daa1f4388af5d60fb2be37c4551916e9"
+      },
+      "grader_cpu": "arm64",
+      "review_ids": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0027",
+        "component-0031",
+        "component-0032",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0235",
+        "component-0239",
+        "component-0261"
+      ],
+      "source_server_sha256": "9d4e45c51544f03cd46c242c1938e2079a98c59fef015a9e0e4f29cb101ba9bb",
+      "zip_sha256": "30688729040134b4ad070f7b23d9c641a7a8f398704dbb12a86bd231a5943ce1"
+    },
+    "Autograde-Classroom-R10.49.59-standard-ubuntu-amd64.zip": {
+      "files": {
+        "SHA256SUMS": "f6091109d37fba75b61ef1f9849692cea5a7a60ea52dbad5916387c606042df6",
+        "START.html": "68fc07d148c65369ccfa1bb572d32cf24c882fd011ce8341b55e62cba0e4e243",
+        "check.py": "7fad8616037be393ced9a10157934e7420cb54d6075772d193e572b1880e6ad5",
+        "classroom/START.html": "8c4df6338aded2174b96af1df0bf014e0cecdc768d50437b2ac092d674d29dad",
+        "grader/Autograde-Python-Grader-linux-amd64.pyz": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+        "seats/Autograde-Seats-R10.49.59.pyz": "31aae2241606effbf923d9720d9528645a7bd14fa4e92e172686bb1a55084d79",
+        "seats/SHA256SUMS": "832af5a2db914c1c72f227a81a36f561080624bf8583d53694de5dfb0f3bdb8f",
+        "seats/START.html": "a684e06ec6d06fadefa401cea86b67bda4d5d67075cbcc736c1b2a6731bf7394",
+        "server/Autograde-Compact-standard-ubuntu-amd64.zip": "cff91248e3605bd00fd9527cd243ccee43d8525708e8e9ced7a9f2b732ee3981",
+        "server/Autograde-Operate.pyz": "c066f2622a1d15bed02548b935069e280686b8f74e0458f1a6461d1261bf2414",
+        "server/Autograde-Setup.pyz": "809c09bad9f78a30f3f545447a59f1958dd83629d8ff356a7050a006bfb4e290",
+        "server/NOTICES.txt": "38b2a2a7da1bba0e5c3077ab6df7b4738e87ff6ee868a8ff4c8f0cbad2eda463",
+        "server/OPERATE.html": "a47493a29b9eb10f7780182be732e155c7ff90810886d52c03dad074e3d88030",
+        "server/OPERATE.md": "99f36bd9ac6504ed92048087ea64f7b6b1ea3c527864c7064f5ae426dedf435e",
+        "server/README.md": "bec964fde21d1b0ac3e6a94d4387fd14393ffe3b0799893a8ae6018f6601518e",
+        "server/SHA256SUMS": "6c9b55bbc90a5a37e2fbd91650b4ce81f3cd9ad78a72b57b925ce052d59c15b4",
+        "server/START.html": "f8f6ab286bc43adffb5c53f65dd3db656e6a04d4bed549add3f86bffe5b6d061",
+        "server/review.json": "3aaf13e488abb1fc9724d1353189d3dbe24936fd85d5fbe2efacbfc6f535d648"
+      },
+      "grader_cpu": "amd64",
+      "review_ids": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0028",
+        "component-0031",
+        "component-0033",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0236",
+        "component-0240",
+        "component-0261"
+      ],
+      "source_server_sha256": "8905e47eb9f53d09f9aa22a3de7382ff02e8c0aab7a530d447558377f325dc63",
+      "zip_sha256": "5450ffd8335eeca9060edeea6082927cac7aeeb2472c21b4fc6bda7dd94e2658"
+    },
+    "Autograde-Classroom-R10.49.59-standard-ubuntu-arm64.zip": {
+      "files": {
+        "SHA256SUMS": "242b7f01369b496b269bea64094dff323381b8f54623582f664cdcdd4a4a8250",
+        "START.html": "ca1a49685a176293a0409ffda924baa81b1ecaa000076679ef4a4bdf480a32f5",
+        "check.py": "823e1688a3b57b3ec02a8b5213f658517911bdd3eebd761828afce5ec04e9a8d",
+        "classroom/START.html": "8c4df6338aded2174b96af1df0bf014e0cecdc768d50437b2ac092d674d29dad",
+        "grader/Autograde-Python-Grader-linux-arm64.pyz": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+        "seats/Autograde-Seats-R10.49.59.pyz": "31aae2241606effbf923d9720d9528645a7bd14fa4e92e172686bb1a55084d79",
+        "seats/SHA256SUMS": "832af5a2db914c1c72f227a81a36f561080624bf8583d53694de5dfb0f3bdb8f",
+        "seats/START.html": "a684e06ec6d06fadefa401cea86b67bda4d5d67075cbcc736c1b2a6731bf7394",
+        "server/Autograde-Compact-standard-ubuntu-arm64.zip": "94dd897f8ccef1f545db8572d7d33ae0d17e1cf4f9b527b132cd51092f89c57f",
+        "server/Autograde-Operate.pyz": "c066f2622a1d15bed02548b935069e280686b8f74e0458f1a6461d1261bf2414",
+        "server/Autograde-Setup.pyz": "809c09bad9f78a30f3f545447a59f1958dd83629d8ff356a7050a006bfb4e290",
+        "server/NOTICES.txt": "2ffab78b9ffcd57627a72f8da8315b6747b731320d9dad38e6e1407f9e84e68e",
+        "server/OPERATE.html": "a47493a29b9eb10f7780182be732e155c7ff90810886d52c03dad074e3d88030",
+        "server/OPERATE.md": "99f36bd9ac6504ed92048087ea64f7b6b1ea3c527864c7064f5ae426dedf435e",
+        "server/README.md": "bec964fde21d1b0ac3e6a94d4387fd14393ffe3b0799893a8ae6018f6601518e",
+        "server/SHA256SUMS": "6758782ba4a13a17707fa9302be825fd4fd279ffcb7bfb9ccd0b6c22752541ca",
+        "server/START.html": "349e9b82999bcd8d2ba60a6dd7fd6c771dadf3b261ce70308f09bba8680f4094",
+        "server/review.json": "da737b172eff9326d8f7f53bb36cd661660aea43ec3048241a766de258abd871"
+      },
+      "grader_cpu": "arm64",
+      "review_ids": [
+        "component-0001",
+        "component-0006",
+        "component-0007",
+        "component-0008",
+        "component-0010",
+        "component-0012",
+        "component-0031",
+        "component-0043",
+        "component-0064",
+        "component-0087",
+        "component-0088",
+        "component-0089",
+        "component-0093",
+        "component-0106",
+        "component-0114",
+        "component-0119",
+        "component-0125",
+        "component-0126",
+        "component-0138",
+        "component-0140",
+        "component-0178",
+        "component-0198",
+        "component-0201",
+        "component-0202",
+        "component-0209",
+        "component-0219",
+        "component-0220",
+        "component-0221",
+        "component-0261",
+        "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+        "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+        "file-68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+        "file-87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+        "file-e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f"
+      ],
+      "source_server_sha256": "ef63ee97c7e5ed7b0b4d4bd56b0a5b6fa2acc065f3660917e0262aaea93f4bcf",
+      "zip_sha256": "23c2584321b5a3398192f6e11d1699ad1f73775911052636051c113970148256"
+    }
+  },
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.59",
+  "schema": "autograde.classroom59.components.v1",
+  "server_review_id_count": 43,
+  "signed": false,
+  "sums_sha256": "d606d92b3feef15b7210e59f687551b4f3d34b8f2046136809531b66c52195e8"
+}

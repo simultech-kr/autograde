@@ -1,0 +1,49 @@
+{
+  "a4_pages": [
+    [
+      "standard",
+      "amd64",
+      1
+    ],
+    [
+      "standard",
+      "arm64",
+      1
+    ],
+    [
+      "google",
+      "amd64",
+      1
+    ],
+    [
+      "google",
+      "arm64",
+      1
+    ]
+  ],
+  "field_rehearsal": false,
+  "layout_only": true,
+  "network_requests": 0,
+  "previews": "ARM64 VM .54 synthetic receipts",
+  "production_approved": false,
+  "release": "R10.49.54",
+  "synthetic": true,
+  "template_sha256": "9f6918b8b13d14e4e7818e593fec2882978378beadb9e2609e1e0179bbb292ad",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 80,
+  "widths": [
+    320,
+    360,
+    390,
+    540,
+    640,
+    641,
+    680,
+    768,
+    1100,
+    1366
+  ]
+}

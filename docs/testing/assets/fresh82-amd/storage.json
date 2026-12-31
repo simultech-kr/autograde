@@ -1,0 +1,20 @@
+{
+  "builder_disk_size_included": false,
+  "created_local_images": 0,
+  "earlier_runs_preserved": true,
+  "host_elapsed_seconds": 3881.6,
+  "native_hardware": false,
+  "physical_space_measured": false,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "retained_input_bytes": 0,
+  "retained_result_disks": 1,
+  "retained_vm_evidence_bytes": 4223816,
+  "retired_input_bytes": 174489600,
+  "retired_local_images": 0,
+  "retired_logical_bytes": 212535465,
+  "retired_unit_test_bytes": 38045865,
+  "reused_builder_images": 2,
+  "target": "ubuntu-amd64",
+  "verified_again": true
+}

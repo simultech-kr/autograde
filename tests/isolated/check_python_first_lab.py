@@ -19,8 +19,8 @@ LESSONS = ("01-functions", "02-validation", "03-receipt")
 PAGE = "Autograde-Python-Lab.html"
 # The same independently reviewed public runtime, notices, worker, CSP and controls
 # as in test_python_lesson_export. Never execute arbitrary extracted HTML.
-SHELL = "560c076de7dad22c810c649193175e8ae9eee8f521db68dbd55c9094868f8b3c"
-COMBINED_SHELL = "a34a89d459d104106e07cc7589edcd166940966bd5d111f92e6c828d408017d9"
+SHELL = "ef796a6d58bcf6bc40a44512e74ebee8bb02bfd03b798c244560e31794295270"
+COMBINED_SHELL = "d65ad75c3c1fb84a60a58a953c02368300545a4f41a92d25eaec1a36a72aecf7"
 TOPICS = ("함수", "예외 처리", "정산")
 PREFIX = b'<script type="application/json" id="data">{"lessons":'
 

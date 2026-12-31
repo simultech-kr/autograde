@@ -24,7 +24,8 @@ LESSON = "autograde/workshops/python_bicycle"
 FACULTY = tuple(f"autograde/workshops/faculty/{file}" for file in (
     "editor.html", "author_archive.js", "author_assessment.js", "author_read.js", "author_draft.js",
     "faculty_student_export.js", "faculty_studio.js", "faculty_studio.html", "faculty_studio.css",
-    "studio_notices.json", "studio_runner.js",
+    "studio_notices.json", "studio_runner.js", "case_runner.js", "score_notice.js",
+    "bulk_cases.html", "bulk_cases.css", "bulk_cases.js",
 ))
 CHECKER = tuple(f"autograde/workshops/semester/{file}" for file in (
     "check.html", "check.css", "check.js", "worker.js", "reconcile.js", "zip.js",
@@ -39,8 +40,10 @@ def wheel_fixture(tmp_path, *, changes=None):
     for module in (ROOT / "src/autograde").glob("*.py"):
         members[f"autograde/{module.name}"] = module.read_bytes()
     members["autograde/web_tokens.css"] = (ROOT / "src/autograde/web_tokens.css").read_bytes()
+    members["autograde/instructor_seat.js"] = (ROOT / "src/autograde/instructor_seat.js").read_bytes()
+    members["autograde/maintenance_notice.js"] = (ROOT / "src/autograde/maintenance_notice.js").read_bytes()
     for asset in ("autograde/workshops/python_lessons.json", "autograde/workshops/python_semester.json",
-                  "autograde/workshops/python_cafe.json",
+                  "autograde/workshops/python_cafe.json", "autograde/workshops/python_score_catalog.json",
                   *FACULTY, *CHECKER):
         members[asset] = (ROOT / "src" / asset).read_bytes()
     for filename in ("starter/README.md", "starter/main.py", "instructor/partial.py",
@@ -136,12 +139,18 @@ def test_kit_is_reproducible_private_and_matches_the_web_workshop(tmp_path):
     ("autograde/backup_integrity.py", b"# stale server"),
     ("autograde/web_tokens.css", None),
     ("autograde/web_tokens.css", b"/* stale CSS */"),
+    ("autograde/instructor_seat.js", None),
+    ("autograde/maintenance_notice.js", None),
+    ("autograde/maintenance_notice.js", b"/* stale schedule */"),
+    ("autograde/instructor_seat.js", b"/* stale guard */"),
     ("autograde/workshops/python_lessons.json", None),
     ("autograde/workshops/python_lessons.json", b"{}"),
     ("autograde/workshops/python_semester.json", None),
     ("autograde/workshops/python_semester.json", b"{}"),
     ("autograde/workshops/python_cafe.json", None),
     ("autograde/workshops/python_cafe.json", b"{}"),
+    ("autograde/workshops/python_score_catalog.json", None),
+    ("autograde/workshops/python_score_catalog.json", b"{}"),
     ("autograde/python_faculty.py", None),
     *((name, content) for name in FACULTY for content in (None, b"stale editor")),
     *((name, content) for name in CHECKER for content in (None, b"stale checker")),

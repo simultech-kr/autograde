@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-26",
+  "production_approved": false,
+  "synthetic": true,
+  "loopback_only": true,
+  "new_install_only": true,
+  "environment": {
+    "macOS": "27.2.1 arm64",
+    "Python": "3.12.7",
+    "Node": "v26.13.0",
+    "Nginx": "1.31.10",
+    "docker": "28.5.2"
+  },
+  "tested_source": "Standard archive extracted source. Built Next.js and exercised Nginx, ASGI, SQLite and Docker. Both editions installed offline in isolated environments. No real Google identity.",
+  "mac_version": "1.3.0",
+  "mac": {
+    "name": "Autograde-Python-Mac-Preview.zip",
+    "sha256": "2f6f2b89d5a1829ae676cbe378301480caf62d2085753cf94f05e54251950689",
+    "size_bytes": 165631025,
+    "application_files": 7820,
+    "prepared_files_bytes": 414834281,
+    "changed_after_trial": false,
+    "signature": "ad-hoc",
+    "notarized": false,
+    "production_approved": false,
+    "classroom_stages": [
+      "ENGINE",
+      "FILES",
+      "PORTAL",
+      "BROWSER",
+      "AUTHOR",
+      "SAVE",
+      "FIRST",
+      "RETRY",
+      "CLEAN",
+      "PASSED"
+    ],
+    "architecture": "arm64",
+    "minimum_macos": "15.0"
+  },
+  "lifecycle": {
+    "cancelled_at_author": true,
+    "command_pipe_eof_cleanup": true,
+    "duplicate_refused": true,
+    "early_eof_rejected": true,
+    "elapsed_seconds": 50.13,
+    "finish_cleanup": true,
+    "isolated_from_injected_environment": true,
+    "resource_change_rejected": true,
+    "sha256": "2f6f2b89d5a1829ae676cbe378301480caf62d2085753cf94f05e54251950689",
+    "tested_synthetic": true,
+    "two_chrome_desks_ready": true
+  },
+  "compared": {
+    "candidate": "R10.49.34",
+    "editions": {
+      "google": {
+        "backend_files": 265,
+        "sha256": "7a8ad0250ce2dbe311a405d4b018cd8456d114246b80fb03ef1c121b1296b4d1",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "6ae1aa7f4805d641b4f07bbf5d46a91ee190a2c46ced0cca83d3e6baa2bdf1f3"
+      },
+      "standard": {
+        "backend_files": 265,
+        "sha256": "02b8cb9ee6f32a3cd2b2f6141ba3c2f08e9ddcedf97fb3d7ec3738ef852b702c",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "6ae1aa7f4805d641b4f07bbf5d46a91ee190a2c46ced0cca83d3e6baa2bdf1f3"
+      }
+    },
+    "input_comparison_only": true
+  },
+  "browser_students_per_section": 1,
+  "additional_https_students_per_section": 19,
+  "submission_count_per_section": 2,
+  "students_without_submissions_per_section": 19,
+  "scores": [
+    60,
+    100
+  ],
+  "previous_best": 60,
+  "delta": 40,
+  "cases": [
+    {
+      "instructor_zip_sha256": "675c08b507cd634016825f73c8a8d1c766872ebb9fab7545bd33b724e3597e9b",
+      "stages": [
+        "PASS empty database, owner and instructor MFA, section grant",
+        "PASS personal activation, queue transitions, concealment, print exclusion",
+        "PASS 20/20 enrolled, 1 browser and 19 HTTPS clients",
+        "PASS instructor ZIP, private draft, validation, browser delivery",
+        "PASS two official submissions, hint, 60 to 100, previous best 60",
+        "PASS 1 submitted and 19 not submitted, teacher agrees, temporary class removed"
+      ]
+    },
+    {
+      "instructor_zip_sha256": "2dbfcbdbf2b484c4cc4439f598e9229921dbbd3ab3a813be0347ffe39fd835dc",
+      "stages": [
+        "PASS empty database, owner and instructor MFA, section grant",
+        "PASS personal activation, queue transitions, concealment, print exclusion",
+        "PASS 20/20 enrolled, 1 browser and 19 HTTPS clients",
+        "PASS instructor ZIP, private draft, validation, browser delivery",
+        "PASS two official submissions, hint, 60 to 100, previous best 60",
+        "PASS 1 submitted and 19 not submitted, teacher agrees, temporary class removed"
+      ]
+    }
+  ],
+  "regression_passed": 903,
+  "offline_demo": {
+    "widths": [
+      320,
+      375,
+      768,
+      1366
+    ],
+    "minutes": [
+      25,
+      26,
+      40,
+      41,
+      116
+    ],
+    "sha256": "26e415f5771a5ee5c7bca82bb1e5a9a37dd4bd2a89518366b75d70ae5c00fad4"
+  },
+  "evidence_files": {
+    "change-1366.png": "2482bf7f1a6e0520fa1452d653998a5407916e0193852446c2e4cf5694e01c1e",
+    "correction-1366.png": "f4efb6e1254f7589e49abd951f8a90f9055f29d2b8534042ab2cb1f93344b496",
+    "correction-375.png": "0bdd0e97b16a880c19bbb01dcfa2185a5a1b3f13d2adf03ca69eb04f1a8e7e36",
+    "improvement-1366.png": "1adc690f732333050758c7c3f9d33164bf2efcc5c4304d0ed71e072aa3e11c9a",
+    "improvement-375.png": "f75fc244e866888d1ecc6bb1435e4c15d9530b4426c5f262c2d79a507f553ef0",
+    "joined-1366.png": "d7833c651245df762fb7e80e346c8ef52ca1e40db1c8879e23897bbbcc9ae013",
+    "joined-375.png": "16974a44e87a35172c448f93b4b63d0ab94dd5de64ee6d7a93c54c2eec6e6f7a",
+    "queue-1366.png": "ba86eea2a2d8246bbb1232b70e1cee721d07720ead21dfe878335b4c5e17346a",
+    "queue-375.png": "58bc203916ec64e28be43704c95367a97f9fbe6afece12eb69f5ce8e9bd8f02c",
+    "teacher-1366.png": "924fcec1a5c778607f6e57abcfbce9e43ccaabd9909a28994596495951d24188",
+    "teacher-375.png": "70d0e69a7637ef8af742c0d1b9eb869a5186beb66c10c19fe4a2a14bd97850b0"
+  },
+  "offline_mac": {
+    "external_requests": 0,
+    "guide_images": 10,
+    "custom": {
+      "40": 500,
+      "41": 1000
+    },
+    "fee_31": [
+      0,
+      500
+    ],
+    "errors": []
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "check": "inventory",
+  "passed": true,
+  "production_approved": false,
+  "synthetic": true,
+  "tool_sha256": "d6f00c2f2094e0bc2e49f7180e469b54ba78dcbe33c21d339ed14cd5e2100131",
+  "verified": [
+    {
+      "edition": "standard",
+      "fingerprint": "62eed62eb5a56613",
+      "release": "43753621c90a",
+      "state": "matched"
+    },
+    {
+      "edition": "google",
+      "fingerprint": "69b97103828f1026",
+      "release": "43753621c90a",
+      "state": "matched"
+    },
+    {
+      "edition": "standard",
+      "fingerprint": "4fa03db69c2584fc",
+      "release": "ac34029ae9c2",
+      "state": "matched"
+    },
+    {
+      "edition": "google",
+      "fingerprint": "1ed77ef87cd56a25",
+      "release": "ac34029ae9c2",
+      "state": "matched"
+    }
+  ]
+}

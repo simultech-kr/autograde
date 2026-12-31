@@ -1,0 +1,68 @@
+<section id="class" tabindex="-1" aria-labelledby="class-title">
+<div class="intro">
+<div>
+<span class="eyebrow">교수자 · 모의 수업</span>
+<h1 id="class-title">첫 과제 공개부터<br>재제출 확인까지</h1>
+<p>시험 분반에서 학생 한 명의 답안을 세 번 제출해 보세요. 점수가 내려가도 이번 제출과 이전 최고점을 구분할 수 있습니다.</p>
+<div class="actions">
+<a class="primary" href="Autograde-Guide-@@RELEASE@@/START.html#teacher">교수자 안내 열기</a>
+<a class="more" href="Autograde-Guide-@@RELEASE@@/START.html#student">학생 안내문 만들기</a>
+</div>
+</div>
+<table class="attempts">
+<caption>내 점수에서 확인할 값 <span>예시 · 100점 만점</span></caption>
+<thead><tr><th scope="col">제출 순서</th><th scope="col">이번 점수</th><th scope="col">이전 최고점</th></tr></thead>
+<tbody>
+<tr><th scope="row">첫 제출</th><td>60점</td><td>없음</td></tr>
+<tr><th scope="row">두 번째</th><td>100점</td><td>60점</td></tr>
+<tr><th scope="row">세 번째</th><td>60점</td><td>100점</td></tr>
+</tbody>
+</table>
+</div>
+<div class="grid">
+<article><h2>1. 분반 준비</h2><p>담당 수업에서 학기와 분반을 확인하고 모의 학생을 등록합니다. 덧셈 과제의 정답과 오답이 각각 100점, 60점인지 확인한 뒤 공개합니다.</p>
+<a class="more" href="Autograde-Guide-@@RELEASE@@/START.html#teacher">명단 등록과 공개 순서</a></article>
+<article><h2>2. 학생으로 제출</h2><p>별도 브라우저 프로필에서 수강 신청을 마칩니다. 코드를 실행한 뒤 공식 제출을 누르고 접수번호를 확인합니다.</p>
+<a class="more" href="Autograde-Guide-@@RELEASE@@/START.html#student">수강과 제출 방법</a></article>
+<article><h2>3. 결과 확인</h2><p>점수가 안 보이면 접수번호와 공개 시점을 먼저 확인합니다. 채점이 오래 걸린다면 운영자가 작업자와 대기열을 점검합니다.</p>
+<a class="more" href="Autograde-Guide-@@RELEASE@@/START.html#operator">운영자 점검 순서</a></article>
+</div>
+<aside><p><strong>공용 PC에서 마칠 때</strong> 저장 중인 보고서를 확인하고 IDE와 포털에서 로그아웃하세요. 다음 학생에게 이전 답안이 보이면 좌석 사용을 중단하세요.</p></aside>
+</section>
+<section id="install" tabindex="-1" aria-labelledby="install-title">
+<span class="eyebrow">전산 담당자 · 시험 장비</span>
+<h1 id="install-title">서버 상태에 맞춰 시작하세요</h1>
+<p>새 서버와 기존 수업의 갱신 절차가 다릅니다. Git으로 운영하는 서버에는 이 갱신 ZIP을 적용하지 마세요.</p>
+<div class="grid">
+<article><h2>새 장비에 설치</h2><p>Mac 또는 Ubuntu의 CPU와 로그인 방식을 선택하세요. 서버 전용 ZIP에는 채점 이미지가 포함되지 않습니다.</p>
+<a class="more" href="Autograde-Server-@@RELEASE@@/START.html">서버 설치본 선택</a>
+<a class="more" href="Autograde-Intake-@@RELEASE@@/VERIFY.html">서버 ZIP 확인</a>
+<a class="more" href="Autograde-Receipt-@@RELEASE@@/VERIFY.html">채점기 포함 ZIP 확인</a></article>
+<article><h2>@@PRIOR@@에서 갱신</h2><p>접수를 멈추고 백업하세요. 같은 로그인 방식의 원본 서버와 이전 운영 도구를 보관한 뒤 갱신 ZIP 안의 START.html을 여세요.</p>
+<a class="more" href="Autograde-Guide-@@RELEASE@@/START.html#operator">백업과 복원 확인</a>
+<a class="more" href="Autograde-Portal-Update-@@RELEASE@@/Autograde-Portal-Update-@@RELEASE@@.zip" download>갱신 ZIP 저장 · 20 MiB</a>
+<a class="more" href="Autograde-Intake-@@RELEASE@@/VERIFY.html">갱신 ZIP 확인</a></article>
+<article><h2>실습실에서 점검</h2><p>서버 상태를 확인한 뒤 서로 다른 두 좌석에서 웹과 채점 API에 접속해 보세요. 다음으로 모의 계정의 로그인과 제출을 확인하세요.</p>
+<a class="more" href="Autograde-Seats-@@RELEASE@@/START.html">두 좌석 점검</a>
+<a class="more" href="Autograde-Guide-@@RELEASE@@/START.html#teacher">모의 수업 열기</a>
+<a class="more" href="Autograde-Guide-@@RELEASE@@/START.html#student">모의 학생으로 제출</a></article>
+</div>
+<aside><p><strong>채점기를 함께 설치하려면</strong> 배포 담당자에게 서버 OS, CPU와 로그인 방식을 알려 해당 조합의 통합 ZIP을 요청하세요. 설치본 전체를 학생에게 전달하지 마세요.</p></aside>
+</section>
+<section id="review" tabindex="-1" aria-labelledby="review-title">
+<span class="eyebrow">배포 담당자 · 내부 검토</span>
+<h1 id="review-title">외부 전달 전 확인할 항목</h1>
+<p>제작 시점에 검토가 필요한 항목은 43건입니다. 이번 평가판은 서명과 외부 재배포 승인을 받지 않았습니다.</p>
+<div class="grid">
+<article><h2>서버 구성품</h2><p>기관에서 사용할 설치본을 고르고 구성품의 출처와 검토 근거를 확인하세요.</p>
+<a class="more" href="Autograde-Sources-@@RELEASE@@/START.html">구성품 출처 확인</a>
+<a class="more" href="Autograde-Provenance-@@RELEASE@@/START.html">검토 근거 대조</a></article>
+<article><h2>채점기 포함판</h2><p>서버에 추가되는 채점 이미지와 도구를 확인하세요. 두 CPU의 구성품과 별도 고지문을 검토할 수 있습니다.</p>
+<a class="more" href="Autograde-Classroom-Review-@@RELEASE@@/START.html">통합판 6종 비교</a>
+<a class="more" href="Autograde-Receipt-@@RELEASE@@/VERIFY.html">통합 ZIP 수령 확인</a></article>
+<article><h2>검토 기록</h2><p>확인 결과와 남은 질문을 항목별로 기록하세요. 작업 후에는 검토 기록을 별도 파일로 저장하세요.</p>
+<a class="more" href="Autograde-Review-@@RELEASE@@/START.html">검토 기록 관리</a>
+<a class="more" href="Autograde-Intake-@@RELEASE@@/VERIFY.html">서버와 갱신 ZIP 확인</a></article>
+</div>
+<aside><p><strong>배포 전 별도 확인</strong> 담당자의 권리·고지 검토, 발행자 서명과 독립 검증, 기관 장비에서 설치·복원·좌석 교대 시험이 필요합니다.</p></aside>
+</section>

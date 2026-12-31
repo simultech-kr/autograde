@@ -1,0 +1,188 @@
+{
+  "binding": {
+    "bundle_sha256": "07778c2ade6946d68cf6ea692ee2fef915cb8c18019ef2158507e32fbf2d2a1c",
+    "editions_tested": [
+      "standard/ubuntu-amd64",
+      "google/ubuntu-amd64"
+    ],
+    "identifier_substitutions_half_open": [
+      [
+        0,
+        11,
+        {}
+      ],
+      [
+        11,
+        50,
+        {
+          "n": "t",
+          "r": "_",
+          "t": "i"
+        }
+      ],
+      [
+        50,
+        76,
+        {
+          "module": "t"
+        }
+      ],
+      [
+        76,
+        96,
+        {
+          "r": "i"
+        }
+      ],
+      [
+        96,
+        165,
+        {
+          "n": "t",
+          "r": "i",
+          "t": "_",
+          "u": "a"
+        }
+      ],
+      [
+        165,
+        176,
+        {}
+      ],
+      [
+        176,
+        243,
+        {
+          "e": "a",
+          "f": "c",
+          "i": "o",
+          "o": "f",
+          "r": "i",
+          "u": "_"
+        }
+      ],
+      [
+        243,
+        274,
+        {}
+      ],
+      [
+        274,
+        320,
+        {
+          "n": "i"
+        }
+      ],
+      [
+        320,
+        448,
+        {
+          "e": "a",
+          "i": "o",
+          "n": "i",
+          "o": "f",
+          "u": "_"
+        }
+      ],
+      [
+        448,
+        479,
+        {}
+      ],
+      [
+        479,
+        517,
+        {
+          "n": "t",
+          "r": "i"
+        }
+      ],
+      [
+        517,
+        563,
+        {}
+      ]
+    ],
+    "module_540_range_bytes_half_open": [
+      21,
+      579
+    ],
+    "module_540_sha256": "a407c43fa47457dbb38a4628442f18aeb8d47904bddd4242e09c44d2426fc43d",
+    "next_tarball_sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+    "npm_main_sha256": "a01264f9fed34ee06d8816de6c350d49e511071884532e36936c39f9d4948e95",
+    "source_map_files_match_git": [
+      "../src/util.js",
+      "../src/index.js"
+    ],
+    "source_map_sha256": "648d4e0d51e4b603cd57332763cc21c209466012ab0d0fdc38c33912b0729132",
+    "transformation": "Omit trailing semicolon and sourceMappingURL. Rename exact identifier tokens matching [A-Za-z_]+ within each byte interval, including module to t. Assert byte equality to all 558 bytes of module 540, excluding the ncc wrapper. No JavaScript executed."
+  },
+  "component": "unistore@3.4.1",
+  "history": {
+    "after": "https://raw.githubusercontent.com/developit/unistore/365211c3dba94fdc04b440ac10f5b34aa9b469d0/README.md",
+    "after_sha256": "fc76dbb645b683bd4e06ebfe3dd287be0fe79ac72e4cffc02e1191cafe964d87",
+    "ahead": 88,
+    "ancestors": "https://api.github.com/repos/developit/unistore/compare/b32e6bb117afa3bd2869ac0b39459a73ddea4978...c266d1fb93b7c585d1a9110f4da35af0991a624c?per_page=100",
+    "before": "https://raw.githubusercontent.com/developit/unistore/b32e6bb117afa3bd2869ac0b39459a73ddea4978/README.md",
+    "before_sha256": "9c3e443d2f5e85750e98ae2481cb681b9ea37dc95a2dcf697053d36b542493c6",
+    "deletion": "https://api.github.com/repos/developit/unistore/commits/b32e6bb117afa3bd2869ac0b39459a73ddea4978",
+    "direct_child": "https://api.github.com/repos/developit/unistore/commits/365211c3dba94fdc04b440ac10f5b34aa9b469d0",
+    "historical_sha256": "df88246bd228fce9d1e476692e8ea2c3309101070652f9ad57fff8fb566e6790",
+    "new_link": "https://oss.ninja/mit/developit",
+    "new_link_and_author_match_release": true,
+    "old_link": "LICENSE.md",
+    "pre_deletion_notice": "https://raw.githubusercontent.com/developit/unistore/d6c3830bbb300c051f20309345c647a97144aaca/LICENSE"
+  },
+  "production_approved": false,
+  "release": "R10.49.28",
+  "release_license_text_verified": false,
+  "review_required": true,
+  "template_reference": {
+    "caveat": "The linked generator can vary by year, profile and deployed build. No exact output for this release was recovered.",
+    "comparison": "Compare bytes from Permission is hereby granted to end, replacing whitespace runs by one space and stripping. Copyright headers excluded. No template field populated.",
+    "generator": {
+      "https://raw.githubusercontent.com/developit/oss.ninja/92643be13a90935a93b0c51e4ebf54e24371de1e/package.json": "8dfd67fa0f0061b6e5e704075902e3bbcf6488eec459e9aa5613809244eb9ee3",
+      "https://raw.githubusercontent.com/developit/oss.ninja/92643be13a90935a93b0c51e4ebf54e24371de1e/src/lib/ossninja-worker.js": "4bb6f1d04ab28a6dbeba9ca99aee5c8eea33cc029bc937519a40224ebad84dd6",
+      "https://raw.githubusercontent.com/developit/oss.ninja/92643be13a90935a93b0c51e4ebf54e24371de1e/src/routes/license/index.js": "4c94d0b4f84d0c44050f13c0af7c2dd94dbcaea96ac9c5c428c5d21fb7ddb630"
+    },
+    "license.js_range": "^2.1.0",
+    "member": "package/licenses/MIT.txt",
+    "normalized_permission_body_sha256": "fe2a9817987f862eaced948f0468c7f51d2fedfc48c5c505b246a49a3870e9a5",
+    "reference_tarball": "https://registry.npmjs.org/license.js/-/license.js-2.1.0.tgz",
+    "reference_tarball_sha256": "88848419a2b4808f65acff9a5fe04a2d9b5de5e0d554b60217339dd07fe6e0dc",
+    "same_permission_body_as_historical_file": true,
+    "template_sha256": "a568830569a01ce0075873bba1637dc2b188939b87b11eb63a20df7cc3460e13"
+  },
+  "upstream": {
+    "README": "https://raw.githubusercontent.com/developit/unistore/c266d1fb93b7c585d1a9110f4da35af0991a624c/README.md",
+    "README_sha256": "9e24224113e53a805fe76ed8084e13697a070061191f627c2053c0ea67f5c364",
+    "SPDX_declaration": "MIT",
+    "declaration_sha256": "8a95ce446a8470414f8d442862cdc3e60c22a5469dffb5de1e980a38f8e74d74",
+    "files": 35,
+    "git": "https://codeload.github.com/developit/unistore/tar.gz/c266d1fb93b7c585d1a9110f4da35af0991a624c",
+    "gitHead": "c266d1fb93b7c585d1a9110f4da35af0991a624c",
+    "git_archive_sha256": "a6a192e1b276ab25e3dfd38b509be1020695c3ebc293f5e072d53ff938483cc3",
+    "git_blobs": 25,
+    "git_tree": "https://api.github.com/repos/developit/unistore/git/trees/c266d1fb93b7c585d1a9110f4da35af0991a624c?recursive=1",
+    "matching_blob_paths": [
+      "README.md",
+      "devtools.d.ts",
+      "devtools.js",
+      "index.d.ts",
+      "package.json",
+      "preact.d.ts",
+      "react.d.ts",
+      "src/combined/preact.js",
+      "src/combined/react.js",
+      "src/index.js",
+      "src/integrations/preact.js",
+      "src/integrations/react.js",
+      "src/util.js"
+    ],
+    "npm": "https://registry.npmjs.org/unistore/3.4.1",
+    "sha256": "894e04593ba98d04f8225eb3f3a9505e232853b27a03ad7d84318a2cf2fbee83",
+    "standalone_notice_found": false,
+    "standard_MIT_permission_phrase_found": false,
+    "tarball": "https://registry.npmjs.org/unistore/-/unistore-3.4.1.tgz"
+  }
+}

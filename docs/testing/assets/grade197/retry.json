@@ -1,0 +1,18 @@
+{
+  "changed_input": "portal_kit_guest.py",
+  "checked": true,
+  "exception": "KeyError",
+  "installation_started": false,
+  "log_sha256": "18ebaff1d806caf7fca8a37e3338d102db21b324a0ef74cf7e57f32239a31f02",
+  "method": "preflight-observer-correction",
+  "previous_check": "grader_executed",
+  "previous_guest": "1949d4befe4652e20436165838e624d1e93422149c8768982f40c6e487036209",
+  "previous_retry": "e6859f4279d5ce8ebc6b9be9cfae8abce0e91faf57f9e2b6dfdf42d26b615a0c",
+  "same_distribution": true,
+  "temporary_bytes": 17533138238,
+  "updated_check": "node_version",
+  "updated_guest": "fdf3d63447cde1667b3d4552c43c5f7175373980c8e7b987b298b1930823b52a",
+  "updated_retry": "1a111cf237f94339ef9cb6bcdc0e48c529dc8a18e4ee8f208b563f9e5fffb5e2",
+  "verified": true,
+  "vm_shutdown": true
+}

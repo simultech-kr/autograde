@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="@@POLICY@@">
+<title>복원 전후 정산 대조 · Autograde</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="bar"><span class="brand" lang="en"><svg aria-hidden="true" viewBox="0 0 32 32" width="29" height="29"><path fill="#98eed8" d="M2 26 13 5h6L8 26zm12 0 7.5-14.5L30 26h-6l-2.4-4.7-2.3 4.7z"/></svg>Autograde</span><span>교수자 도구</span><strong>오프라인</strong></div></header>
+<main>
+<div class="heading"><h1>복원 전후 정산 대조</h1><button id="clear" disabled>전체 지우기</button></div>
+<p>같은 분반의 정산 ZIP을 두 개씩 선택하세요. 두 시점의 학생별 점수와 선택된 제출 파일을 비교합니다.</p>
+<p id="startup" role="alert">검사 도구를 준비합니다. 이 문구가 계속 보이면 원본 HTML 파일을 최신 Chrome에서 열어 주세요.</p>
+<div id="app" hidden>
+<details><summary>정산 ZIP 4개를 준비하는 방법</summary>
+<ol><li>채점과 공개를 마치고 추가 제출과 성적 변경을 멈춥니다. 시험 분반에서 먼저 진행하세요.</li>
+<li>교수자 포털의 <b>학기 과제 정산</b>에서 같은 과제 범위로 <b>최신 제출</b>과 <b>공개 최고점</b>을 각각 선택해 <b>전체 학생 제출물 ZIP</b>을 받습니다. 원본 두 개를 복원 전 폴더에 둡니다.</li>
+<li>백업 복원 후 새로 로그인해 같은 분반에서 같은 범위로 다시 받습니다. 복원 후 폴더에 따로 보관하세요. 저장 이름을 바꿔도 정산 기준은 자동으로 구분됩니다.</li>
+<li>압축을 풀거나 다시 저장하지 마세요. ZIP 하나당 최대 100MiB, 압축을 푼 크기 128MiB, 항목 10,000개까지 확인합니다. 선택한 두 파일의 순서는 상관없습니다.</li></ol>
+</details>
+<div class="pairs">@@CARDS@@</div>
+<section id="result" data-status="waiting" aria-labelledby="summary">
+<div class="outcome"><div role="status" aria-live="polite" aria-atomic="true"><h2 id="summary">정산 파일 선택 대기</h2><p id="next"></p></div>
+<button id="print" disabled>결과 인쇄 · PDF 저장</button></div>
+<div id="totals" hidden></div>
+</section>
+<aside><h2>확인 범위</h2>
+<p>선택된 최신 제출과 공개 최고점, ZIP 안의 점수표와 파일 목록을 대조합니다. 제출 이력 전체, 보고서, 별도로 올린 시험 점수와 접근 권한은 복원한 서버에서 확인하세요. 이 결과만으로 수업을 재개하지 마세요.</p>
+<p>파일은 이 브라우저 안에서만 읽습니다. 학생 이름·학번·파일명은 표시하거나 인쇄하지 않습니다. 인쇄할 때는 머리글과 바닥글을 꺼서 PC의 파일 경로를 숨기세요. 사용 후 전체 지우기를 누르고 내려받은 ZIP은 기관 방침에 따라 관리하세요.</p></aside>
+</div>
+</main>
+<script>@@PROGRAM@@</script>
+</body>
+</html>

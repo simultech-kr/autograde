@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/EwE4XO7hL5etUNWrmbuXjmdrXEo3KxoqF9mHG1ouvY='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'">
+<title>기관 배포 검토 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#15243b;--muted:#50617a;--line:#ccd6e0;--soft:#f2f6fc;--blue:#184fba;--amber:#78400b;--warn:#fff3d7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:anywhere}
+main,header,footer{width:min(1112px,92%);margin:auto}
+header,.heading,.files,.section-head,.pages,.metrics{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
+header,footer{padding:20px 0;color:var(--muted);font-size:.9rem}
+header{border-bottom:1px solid var(--line)}
+header strong{font-size:1.23rem;color:var(--ink);letter-spacing:-.05em}
+header svg{vertical-align:-6px;margin-right:9px}
+h1,h2,h3,p,ol,ul{margin:0}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.25}
+h1{font-size:clamp(1.8rem,4vw,2.6rem)}
+h2{font-size:1.4rem}
+h3{font-size:1rem}
+p,small,.muted{color:var(--muted)}
+.heading{margin:28px 0 10px}
+.badge{display:inline-block;background:var(--soft);color:var(--muted);padding:4px 10px;border-radius:6px;font-size:.85rem;font-weight:680;justify-self:start}
+.warn{background:var(--warn);color:var(--amber)}
+button,a,summary{min-height:44px;cursor:pointer}
+button,input,select,a{font:inherit;color:inherit}
+button,input,select{border-radius:8px;border:1px solid var(--line);padding:9px 12px;background:var(--paper);min-height:46px}
+input,select{display:block;width:100%;margin-top:5px}
+button,a{font-weight:650}
+a{display:inline-flex;align-items:center;gap:10px;color:var(--blue);text-underline-offset:4px}
+button:hover,summary:hover{background:var(--soft)}
+button:disabled{cursor:default;opacity:.5}
+:is(input,select,button,a,summary):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.metrics{margin:22px 0}
+.metrics button{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;padding:12px 20px;font-size:1rem}
+.metrics strong{font-size:1.7rem;font-variant-numeric:tabular-nums}
+.metrics [aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--blue);border-color:var(--blue);color:var(--blue);background:var(--soft)}
+.files{gap:4px 21px;justify-content:flex-start}
+.primary{padding:8px 16px;background:#184fba;color:#fff;border-radius:7px;text-decoration:none}
+.primary:hover{background:#103b90}
+section{margin-top:28px}
+.filters{display:grid;grid-template-columns:2fr 1.1fr 1.25fr auto;gap:12px;align-items:end;margin:16px 0}
+label{font-weight:650;font-size:.91rem}
+label input,label select{font-size:1rem;font-weight:400}
+#status{font-size:.94rem}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;gap:12px;align-items:center;padding:13px 4px;font-weight:650;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);flex-shrink:0;margin:0 4px}
+details[open]>summary:before{transform:rotate(45deg)}
+#entries{border-top:1px solid var(--line)}
+#entries summary{display:grid;grid-template-columns:20px minmax(0,1fr) 22% 9.5rem}
+#entries summary .muted,summary small{font-weight:450;font-size:.91rem}
+summary small{margin-left:10px}
+#entries .badge{justify-self:end}
+.info{background:var(--soft);padding:20px;border-radius:10px;margin:0 0 14px;display:grid;gap:12px}
+.info ul{padding-left:20px}
+.info h3{margin-bottom:4px}
+.info .warn{padding:14px 18px;border-radius:7px}
+.info a{display:flex;justify-content:flex-start;width:fit-content;max-width:100%}
+code{font: .88rem/1.55 ui-monospace,Menlo,monospace;word-break:break-all;white-space:normal}
+.pages{justify-content:center;gap:16px;margin:15px 0}
+#browser li{padding:12px 0;list-style:none}
+#browser{padding:0}
+#browser li+li{border-top:1px solid var(--line)}
+#browser code{display:block}
+#empty{padding:22px 0}
+[hidden]{display:none!important}
+@media(max-width:760px){
+  .metrics{gap:7px;margin:16px 0}
+  .metrics button{display:grid;gap:4px;padding:9px 5px;justify-content:center;font-size:.9rem}
+  .metrics strong{font-size:1.35rem}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters label:first-child{grid-column:1/-1}
+  .filters button{grid-column:1/-1}
+  #entries summary{grid-template-columns:13px 1fr auto;gap:5px 8px}
+  #entries summary b{grid-column:2/-1}
+  #entries summary .muted{grid-column:2}
+  .info{padding:13px}
+  .files{gap:0 15px}
+  .files a{font-size:.91rem}
+  .pages{gap:9px}
+}
+@media(prefers-color-scheme:dark){:root{--paper:#101821;--ink:#f0f6ff;--muted:#bfd0e6;--line:#485a70;--soft:#1b2b3e;--blue:#a8c8ff;--amber:#ffe0a8;--warn:#49371b}}
+@media(forced-colors:active){.metrics [aria-pressed=true]{outline:3px solid Highlight}}
+</style>
+</head>
+<body>
+<header><strong><svg width="27" height="27" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#2056be"/><path d="m6 15 5 5 11-12" fill="none" stroke="white" stroke-width="3.5"/></svg>Autograde</strong><span>기관 평가판　<span id="release"></span></span></header>
+<main>
+<div class="heading"><h1>배포 구성요소 검토</h1><span class="badge warn">재배포 승인 전</span></div>
+<p>설치 환경을 선택한 뒤 점검할 항목을 펼쳐 원문과 근거를 확인하세요. 수치는 검토 목록의 행 수입니다.</p>
+<noscript>상세 목록을 보려면 JavaScript를 사용하세요. 점검 목록과 원문은 바로 저장할 수 있습니다.</noscript>
+<p id="error" role="alert" class="warn" hidden>검토 자료의 형식을 확인하지 못했습니다. 전달본과 함께 받은 파일을 다시 확인하세요.</p>
+<div class="metrics" role="group" aria-label="검토 범위">
+<button type="button" id="all" aria-pressed="true">전체 항목<strong></strong></button>
+<button type="button" id="check" aria-pressed="false">점검 필요<strong></strong></button>
+<button type="button" id="absent" aria-pressed="false">원문 미연결<strong></strong></button>
+</div>
+<nav class="files" aria-label="근거 자료">
+<a download href="issues.csv" class="primary">전체 점검 목록 저장 <span aria-hidden="true">↓</span></a>
+<a download href="notices.zip">고지 원문 ZIP</a>
+<a target="_blank" rel="noopener noreferrer" href="software.cdx.json">소프트웨어 명세 열기 ↗</a>
+<a target="_blank" rel="noopener noreferrer" href="report.json">검토 자료 JSON 열기 ↗</a>
+</nav>
+<section aria-labelledby="components">
+<div class="section-head"><h2 id="components" tabindex="-1">구성요소 찾기</h2><p id="status" role="status"></p></div>
+<div class="filters">
+<label>검색<input type="search" id="q" placeholder="이름, 버전, 고지, 점검 내용" autocomplete="off"></label>
+<label>구성 구분<select id="group"><option value="">모든 구분</option></select></label>
+<label>설치 환경<select id="target"><option value="">모든 환경</option></select></label>
+<button type="button" id="reset">초기화</button>
+</div>
+<div id="entries"></div>
+<p id="empty" hidden>조건에 맞는 항목이 없습니다. 검색어나 필터를 바꾸거나 초기화를 누르세요.</p>
+<div class="pages" id="pages" hidden><button type="button" id="prev">이전</button><span id="page"></span><button type="button" id="next">다음</button></div>
+</section>
+<section aria-labelledby="basis">
+<h2 id="basis">검토 범위와 한계</h2>
+<details id="browser-details">
+<summary>브라우저 실습 자료 <span id="browser-count"></span></summary>
+<p>각 파일의 위치와 검토한 고지 수를 표시합니다. 같은 프로그램이 여러 위치에 들어갈 수 있습니다.</p>
+<ul id="browser"></ul>
+</details>
+<details id="scope">
+<summary>배포 파일과 확인 방법</summary>
+<div class="info">
+<div><h3>전달본의 SHA256SUMS 검증값</h3><code id="pin"></code></div>
+<p>전달본 최상위의 SHA256SUMS 파일에서 계산한 SHA-256과 위 값을 비교하세요. 일치하지 않으면 해당 버전의 검토 자료를 다시 받으세요.</p>
+<p>점검 필요에는 미확인 사항과 별도 출처를 검토할 항목이 포함됩니다. 원문 미연결은 이 자료에서 연결한 원문 파일이 없는 행입니다. 두 범위는 겹칠 수 있습니다.</p>
+<p>설치 환경은 해당 장비에 전달하는 파일 묶음을 뜻합니다. 설치 시험 도구와 선택 의존성도 포함합니다. 브라우저 실습과 Linux 채점기는 별도로 선택하세요. 표준판과 Google 선택판이 같은 파일을 쓰면 한 행에 함께 표시합니다.</p>
+<p>실제 설치된 장비의 운영체제, IDE, 시스템 도구, 고객이 추가한 자료는 이 검토에 포함되지 않습니다. 일부 네이티브 바이너리와 번들 내부의 의존성은 추가 확인이 필요합니다.</p>
+<p>한 구성요소가 여러 환경에서 쓰일 수 있습니다. 설치 시 받는 파일과 배포물에 포함된 파일의 구분은 각 항목의 근거를 확인하세요. 고지 원문이 연결된 경우에도 배포 범위와 재배포 조건은 별도 검토가 필요합니다.</p>
+</div>
+</details>
+</section>
+</main>
+<footer>오프라인 검토용 · 학생 정보는 입력하지 마세요. 내려받는 파일에는 검색 조건이 적용되지 않습니다.</footer>
+<script type="application/json" id="report">@REPORT_JSON@</script>
+<script>
+"use strict";
+const by=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{
+  const node=document.createElement(tag);
+  if(text!=null) node.textContent=text;
+  if(cls) node.className=cls;
+  return node;
+};
+const labels={browser:"브라우저 실습",server:"기관 서버",python:"Python 패키지",npm:"웹 패키지","npm-nested":"웹 내부 구성","grader-os":"채점기 운영체제","grader-python":"채점기 Python","grader-vendor":"채점기 내장 패키지","grader-runtime":"채점 실행 환경"};
+const groupName=k=>Object.hasOwn(labels,k)?labels[k]:k;
+const normal=s=>s.normalize("NFKC").toLowerCase();
+const scopes={all:()=>true,check:r=>r.issues.length>0,absent:r=>r.notices.length===0};
+const size=20;
+function localPath(path){
+  if(!/^notices\/[^\\?#%:\x00-\x1f\x7f]+\.txt$/iu.test(path)) throw Error();
+  return path.split("/").map(s=>{
+    if(!s||s==="."||s==="..") throw Error();
+    return encodeURIComponent(s);
+  }).join("/");
+}
+function block(title,content){
+  const box=el("div");
+  box.append(el("h3", title),content);
+  return box;
+}
+function entry(row){
+  const box=el("details"),title=el("summary"),name=el("b",row.name);
+  if(row.version) name.append(el("small",row.version));
+  const status=scopes.check(row)?"점검 필요":scopes.absent(row)?"원문 미연결":"원문 "+row.notices.length+"건";
+  title.append(name,el("span",groupName(row.group),"muted"),el("span",status,status==="점검 필요"?"badge warn":"badge"));
+  const detail=el("div",null,"info");
+  if(row.issues.length){
+    const list=el("ul");
+    for(const issue of row.issues) list.append(el("li",issue));
+    const issues=block("점검할 내용",list);
+    issues.className="warn";
+    detail.append(issues);
+  }
+  if(row.targets.length) detail.append(block("적용 환경",el("p",row.targets.join(" · "))));
+  if(row.note) detail.append(block("확인 내용",el("p",row.note)));
+  if(row.declared) detail.append(block("표기된 라이선스",el("p",row.declared)));
+  if(row.origin) detail.append(block("구성 위치 또는 출처",el("code",row.origin)));
+  if(row.evidence) detail.append(block((row.evidenceLabel||"근거")+" · SHA-256",el("code",row.evidence)));
+  const texts=el("div");
+  for(const path of row.notices){
+    const sources=(row.notice_sources||[]).filter(s=>s.file===path);
+    const names=sources.map(s=>s.origin.split("/").slice(-2).join("/"));
+    const label=sources.some(s=>s.kind==="supplement")?"보충 자료":"원문";
+    const a=el("a",names.length?label+" · "+names.join(" / "):path);
+    a.href=localPath(path);
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    texts.append(a);
+  }
+  if(!texts.children.length) texts.append(el("p","연결된 원문이 없습니다. 위의 근거와 점검 목록에서 확인하세요."));
+  detail.append(block(row.notices.length?"고지 원문 · 새 탭에서 열기":"고지 원문",texts));
+  box.append(title,detail);
+  return box;
+}
+function render(data){
+  if(data.production_approved!==false||data.license_review_complete!==false||!/^[0-9a-f]{64}$/.test(data.sha256sums)) throw Error();
+  const items=data.components.map(r=>{
+    r.notices.forEach(localPath);
+    const query=normal([r.name,r.version,groupName(r.group),r.group,r.declared,r.evidence,r.note,r.origin,...(r.notice_sources||[]).map(s=>s.origin),...r.targets,...r.issues,...r.notices].join(" "));
+    return {r,query};
+  });
+  let mode="all",page=0;
+  by("release").textContent=data.release;
+  by("pin").textContent=data.sha256sums;
+  by("browser-count").textContent=data.browser.length+"건";
+  for(const source of data.browser){
+    const item=el("li");
+    item.append(el("strong",source.name+" · 고지 "+source.notices+"건"),el("p",source.note),
+                el("code",[source.path,source.inner].filter(Boolean).join(" → ")),el("code",source.sha256));
+    by("browser").append(item);
+  }
+  function choices(id,values,label){
+    for(const v of [...new Set(values)].sort((a,b)=>label(a).localeCompare(label(b),"ko")))
+      by(id).add(new Option(label(v),v));
+  }
+  choices("group",data.components.map(r=>r.group),groupName);
+  choices("target",data.components.flatMap(r=>r.targets),x=>x);
+  function update(){
+    const words=normal(by("q").value.trim()).split(/\s+/);
+    const group=by("group").value,target=by("target").value;
+    const rows=items.filter(({r,query})=>(!group||r.group===group)&&(!target||r.targets.includes(target))&&words.every(w=>query.includes(w)));
+    for(const [key,match] of Object.entries(scopes)){
+      by(key).setAttribute("aria-pressed",String(mode===key));
+      by(key).querySelector("strong").textContent=rows.filter(({r})=>match(r)).length;
+    }
+    const selected=rows.filter(({r})=>scopes[mode](r));
+    const count=selected.length,total=Math.ceil(count/size),start=page*size;
+    const visible=selected.slice(start,start+size);
+    by("entries").replaceChildren(...visible.map(({r})=>entry(r)));
+    by("empty").hidden=count>0;
+    by("pages").hidden=total<2;
+    by("prev").disabled=page===0;
+    by("next").disabled=page+1>=total;
+    by("page").textContent=(page+1)+" / "+total;
+    by("status").textContent=count+"건"+(count?" 중 "+(start+1)+"–"+(start+visible.length)+"번째":"");
+  }
+  function search(){page=0;update();}
+  for(const id of Object.keys(scopes)) by(id).onclick=()=>{mode=id;search();};
+  by("q").oninput=search;
+  by("group").onchange=search;
+  by("target").onchange=search;
+  by("reset").onclick=()=>{
+    for(const id of ["q","group","target"]) by(id).value="";
+    mode="all";search();by("q").focus();
+  };
+  function move(step){page+=step;update();by("components").focus();}
+  by("prev").onclick=()=>move(-1);
+  by("next").onclick=()=>move(1);
+  update();
+}
+try{render(JSON.parse(by("report").textContent));}
+catch{by("error").hidden=false;}
+</script>
+</body>
+</html>

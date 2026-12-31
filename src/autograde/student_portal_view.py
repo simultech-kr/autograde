@@ -2,9 +2,14 @@
 from datetime import datetime, timedelta, timezone
 from html import escape
 
-from .assignment_choice import due_label
+from .assignment_choice import display_title, due_label
 
 KST = timezone(timedelta(hours=9))
+
+
+def assignment_label(row):
+    """Plain text for an assignment, including the public disambiguator when needed."""
+    return display_title(row['title'], row.get('title_context'))
 
 
 def instant(value):
@@ -36,9 +41,24 @@ main{width:100%;max-width:640px;overflow-wrap:anywhere;background:var(--surface)
 main.portal-wide{max-width:1080px}
 .student-brand{font-size:.9rem;text-decoration:none;font-weight:650}
 .student-back{display:flex;align-items:center;min-height:44px;gap:6px;margin:8px 0;color:var(--link);font-size:.9rem;text-decoration:none}.student-back:hover{text-decoration:underline}
-.student-nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--border);padding:12px 0;margin-bottom:24px}
-.student-nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;text-decoration:none;color:var(--muted)}
-.student-nav a[aria-current=page]{color:var(--link);background:var(--soft);border-bottom:2px solid var(--accent);font-weight:650}
+.student-nav{display:flex;gap:4px;border-bottom:1px solid var(--border);padding:4px 0}
+.student-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;text-align:center;
+    font-size:.94rem;line-height:1.4;font-weight:600;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent}
+.student-nav a:hover,.student-nav a[aria-current]{color:var(--link);background:var(--soft)}
+.student-nav a[aria-current]{border-bottom-color:var(--accent)}
+.student-nav a:focus-visible,.student-destination:target{outline:2px solid var(--focus);outline-offset:2px}
+.student-destination{scroll-margin-top:16px}
+.student-destination a,.student-context>a{display:inline-flex;align-items:center;min-height:44px}
+.student-context{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem}
+.student-context a{flex-shrink:0}
+.student-context a:first-child{flex-shrink:1}
+.student-context .student-back{margin:4px 0}
+.student-course-nav{margin-bottom:20px}
+@media(max-width:620px){
+ .student-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .student-nav a{padding:6px 2px}
+ .student-course-nav[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 .portal-intro{max-width:70ch;color:var(--muted)}
 .portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:24px 0}
 .portal-card{border:1px solid var(--border);padding:20px;background:var(--surface);min-width:0;display:flex;flex-direction:column}
@@ -54,6 +74,9 @@ main.portal-wide{max-width:1080px}
 .portal-result code{font-size:.85rem}.portal-result .portal-score{font-size:1.25rem}
 .portal-result:target{outline:2px solid var(--accent);outline-offset:2px;scroll-margin:12px}
 .attempt-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.records-pages{align-items:center}.records-pages p,.records-jump label{margin:0}
+.records-jump{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.records-jump input[type=number],.records-jump button{width:6rem;min-height:44px;padding:10px;line-height:1.6}.records-jump button{width:auto;padding-inline:14px}
 .attempt-overview{background:var(--soft);padding:16px 20px;border-inline-start:3px solid var(--accent)}
 .attempt-overview h2,.attempt-overview p{margin:0 0 8px}.attempt-total{font-size:1.65rem}
 .attempt-overview .attempt-change{margin:4px 0 0}
@@ -72,7 +95,7 @@ select{width:100%;max-width:100%;min-height:44px;padding:10px;font:inherit;borde
 .progress-hint{font-size:.9rem;color:var(--muted)}
 .assignment-choice{margin:10px 0;padding:12px;scroll-margin-bottom:180px}
 .assignment-choice input[type=radio]{scroll-margin-bottom:180px}
-.assignment-choice strong{font-size:1rem}.assignment-choice small{font-size:.85rem}
+.assignment-choice strong{font-size:1rem}.assignment-choice small{font-size:.85rem;word-break:keep-all}
 .deadline-badge{width:fit-content;padding:2px 6px;border-radius:var(--radius-sm)}
 .claim-action{position:sticky;bottom:0;z-index:1;background:var(--surface);border-top:1px solid var(--border);
 padding:12px 0 max(12px,env(safe-area-inset-bottom));box-shadow:none}
@@ -88,31 +111,60 @@ summary{display:list-item;min-height:44px;padding:8px 0}
 .claim-copy-status{min-height:1.6em;font-size:.9rem}details{margin:12px 0}
 summary{cursor:pointer;font-weight:600}.secondary{border:1px solid var(--border)}
 @media(max-width:640px){main{margin:0;min-height:100vh;padding:20px 16px;border-radius:0}}
-@media(max-height:450px){.claim-action{position:static}}
+@media(max-width:640px),(max-height:640px){.claim-action{position:static}}
 .privacy-dialog{width:min(680px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;padding:28px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);box-shadow:none}
 .privacy-dialog::backdrop{background:#0b142c99}.privacy-dialog h2{font-size:1.35rem;line-height:1.5;margin-top:0}.privacy-dialog h3{font-size:1rem;margin:16px 0 6px}.privacy-dialog p{line-height:1.7}.privacy-dialog .privacy-prompt-summary{padding:4px 18px;background:var(--soft);border:1px solid var(--border);border-radius:6px}.privacy-dialog details{margin:12px 0}.privacy-dialog summary{cursor:pointer;padding:10px 0}.privacy-choice-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 10px}.privacy-dialog [data-privacy-later]{background:transparent;color:var(--muted);border-color:transparent}.privacy-dialog a{color:var(--link)}.privacy-dialog button:focus-visible,.privacy-dialog a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.privacy-dialog button:disabled{opacity:.65;cursor:default}
 @media(max-width:560px){.privacy-dialog{padding:20px;max-height:calc(100dvh - 24px);width:calc(100vw - 24px)}.privacy-choice-buttons{grid-template-columns:1fr}}
 """
 
 
-def navigation(course, current, *, materials=False, exams=False):
+def _back(href, label):
+    return (f'<a class="student-back" data-parent-link href="{href}">'
+            f'<span aria-hidden="true">←</span> {label} 돌아가기</a>')
+
+
+def member_navigation(current, *, google=False, privacy='/student/account#privacy-settings'):
+    """GET destinations work with or without a Next.js proxy."""
+    links = [('home', '내 수업', '/student'),
+             ('catalog', '수업 연결' if google else '수강 선택', '/student/account#course-catalog'),
+             ('account', '내 계정', '/student/account#account-settings'),
+             ('privacy', '정보 활용 설정', privacy)]
+    menu = '<nav class="student-nav" aria-label="학생 메뉴">'
+    for key, title, href in links:
+        active = ' aria-current="page"' if current == key else (
+            ' aria-current="location"' if current == 'course' and key == 'home' else '')
+        menu += f'<a href="{escape(href, quote=True)}"{active}>{title}</a>'
+    return menu + '</nav>'
+
+
+def account_navigation(*, google=False, password=False):
+    back = _back('/student', '내 수업 목록으로') if password else _back('/', '포털 안내로')
+    return member_navigation('account' if password else None, google=google) + back
+
+
+def navigation(course, current, *, materials=False, exams=False, provider=None):
+    """Only a verified member session can add links to account controls."""
     base = '/courses/' + escape(course, quote=True)
-    links = [('portal', '내 수업', base + '/portal'),
-             ('assignments', '실습 과제', base + '/assignments'),
-             ('results', '내 점수', base + '/results'),
-             ('privacy', '정보 활용 설정', base + '/privacy')]
-    if materials:
-        links.append(('materials', '학습자료', base + '/materials'))
-    if exams:
-        links.append(('exam-papers', '시험지', base + '/exam-papers'))
-    links.append(('courses', '교과목 선택', '/student'))
-    parent, label = ('/student', '내 수업 목록으로') if current == 'portal' else (base + '/portal', '내 수업으로')
+    menu = member_navigation('privacy' if current == 'privacy' else 'course',
+                             google=provider == 'google', privacy=base + '/privacy') if provider else ''
     if current == 'attempt':
-        current, parent, label = 'results', base + '/results', '내 점수로'
-    back = f'<a class="student-back" data-parent-link href="{parent}"><span aria-hidden="true">←</span> {label} 돌아가기</a>'
-    return back + '<nav class="student-nav" aria-label="학생 메뉴">' + ''.join(
-        f'<a href="{href}"' + (' aria-current="page"' if key == current else '') + f'>{label}</a>'
-        for key, label, href in links) + '</nav>'
+        current, back = 'results', _back(base + '/results', '내 점수로')
+    elif current in ('portal', 'assignments'):
+        back = _back('/student', '내 수업 목록으로')
+    else:
+        back = _back(base + '/assignments', '이 수업의 실습 과제로')
+    overview = ' aria-current="page"' if current == 'portal' else ''
+    menu += (f'<div class="student-context">{back}'
+             f'<a href="{base}/portal"{overview}>수업 개요</a></div>')
+    links = [('assignments', '실습 과제')]
+    if materials:
+        links.append(('materials', '학습 자료'))
+    links.append(('results', '내 점수'))
+    if exams:
+        links.append(('exam-papers', '시험지'))
+    return (menu + f'<nav class="student-nav student-course-nav" aria-label="수업 메뉴" data-count="{len(links)}">'
+            + ''.join(f'<a href="{base}/{key}"' + (' aria-current="page"' if key == current else '') + f'>{label}</a>'
+                      for key, label in links) + '</nav>')
 
 
 def role_landing(*, instructors=True):
@@ -127,7 +179,7 @@ def role_landing(*, instructors=True):
     return body + '</div><p class="portal-help">실습 코드는 Autograde IDE에서 작성하고 제출합니다. 웹에서 발급한 수령 코드로 IDE를 연결하세요.</p>'
 
 
-def claim_body(course_label, assignment, code, api_url, expires_at, course, *, member_csrf):
+def claim_body(course_label, assignment, code, api_url, expires_at, course, *, member_csrf, context=None):
     e = escape
     session_navigation = (
         '<p class="portal-help">공통 회원 로그인은 코드 발급 후에도 유지됩니다. '
@@ -138,9 +190,8 @@ def claim_body(course_label, assignment, code, api_url, expires_at, course, *, m
         f'<input type="hidden" name="csrf" value="{e(member_csrf, quote=True)}">'
         '<button class="secondary">학생 웹 로그아웃</button></form>')
     return (
-        f'<p>{e(course_label)} · <strong>{e(assignment.title)}</strong></p>'
+        f'<p>{e(course_label)} · <strong>{e(display_title(assignment.title, context, include_due=False))}</strong></p>'
         f'<p>{e(due_label(assignment.due_at))}</p>'
-        f'<details><summary>과제 구분 확인</summary><p>{e(assignment.assignment_id)}</p></details>'
         '<p class="progress-hint">다음 단계: 실습 PC의 Autograde 확장에 코드를 입력하세요.</p>'
         f'<div class="code-box"><div id="claim-code"><code>{e(code)}</code></div>'
         '<button type="button" data-copy-target="claim-code" data-copy-label="수령 코드" hidden>수령 코드 복사</button></div>'

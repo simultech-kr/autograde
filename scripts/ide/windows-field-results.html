@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<meta name="referrer" content="no-referrer">
+<title>실습실 좌석 점검 · Autograde</title>
+<style>
+:root{font:16px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#192941;background:#fff;
+  --blue:#1e51af;--dim:#4d6079;--line:#d6e0ec;--light:#f3f6fb;--warn:#963811;--good:#006b55;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box;min-width:0}
+body,h1,h2,h3,p,ol,ul,dl,dd{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere}
+[hidden],p:empty{display:none!important}
+.wrap{width:min(1060px,92%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap,.bar,.pair,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .wrap{padding:14px 0;font-size:1.15rem}
+header b{display:grid;place-items:center;background:var(--blue);color:white;border-radius:5px;width:34px;height:34px}
+header span{margin-left:auto;color:var(--dim);font-size:.9rem}
+.bar{justify-content:space-between;gap:16px}
+h1{font-size:clamp(1.65rem,4vw,2.15rem);line-height:1.25;letter-spacing:-.04em}
+h2{font-size:1.2rem;letter-spacing:-.025em}
+h3{font-size:1rem}
+p,.note,footer{color:var(--dim);font-size:.94rem}
+main{padding:36px 0 22px}
+.lead{font-size:1.04rem;margin-top:9px}
+button,input,select{font:inherit;min-height:44px;color:inherit;border-radius:6px;border:1px solid #a5b5ca;padding:8px 13px;background:#fff}
+input,select{width:100%}
+button{cursor:pointer;font-weight:620}
+button:hover{background:var(--light);border-color:var(--blue);color:var(--blue)}
+button:disabled{cursor:wait;opacity:.7}
+.primary{color:white;background:var(--blue);border-color:var(--blue)}
+.primary:hover{color:white;background:#163f8b}
+:focus-visible{outline:3px solid #1661c9;outline-offset:3px}
+h1:focus,h2:focus{outline:0}
+#setup{margin:18px 0 28px}
+form{padding:26px 0 32px;margin:24px 0;border-block:1px solid var(--line)}
+.fields{display:grid;grid-template-columns:1.27fr 1.05fr .76fr;gap:22px;align-items:start}
+.hosts{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-top:18px}
+label{font-weight:650;display:block;margin-bottom:7px}
+.hint{font-size:.87rem;margin-top:6px}
+.pair{flex-wrap:nowrap;gap:7px}
+#round,#code{font-family:ui-monospace,Consolas,monospace;font-weight:650;letter-spacing:.09em;color:var(--blue)}
+#round{font-size:1.13rem;padding-block:6px}
+#generate{flex-shrink:0}
+#begin{margin-top:24px}
+#error,#boot{margin-top:12px;color:var(--warn);font-weight:600}
+.steps{list-style:none;padding:0;display:grid;gap:16px;margin-top:17px}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:12px}
+.steps b{color:var(--blue);font-size:.95rem;background:#e8f0ff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.steps p{margin-top:3px}
+footer{padding:18px 0 28px;border-top:1px solid var(--line);font-size:.86rem}
+#context{color:var(--dim);font-size:1rem;margin-top:7px}
+#context .digest{display:inline-block;white-space:nowrap}
+#target{font: .92rem ui-monospace,Consolas,monospace}
+#code{font-size:1.12rem}
+#decision{margin:26px 0 6px;background:var(--light);border-left:4px solid var(--blue);padding:14px 18px}
+#decision[data-status="issue"]{background:#fff4e9;border-color:var(--warn)}
+#decision[data-status="pass"]{background:#ecf7f4;border-color:var(--good)}
+#decision p{margin-top:3px}
+#decision + p{padding:8px 0}
+#transfer{font-weight:600;color:var(--blue)}
+#transfer[data-warn="true"]{color:var(--warn)}
+nav{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:20px 0 0;gap:5px 12px}
+nav button{color:var(--dim);border:0;border-bottom:3px solid transparent;padding:12px 10px;border-radius:0}
+nav [aria-pressed="true"]{border-color:var(--blue);color:var(--blue)}
+nav span{margin-left:6px;font-weight:750}
+ul{list-style:none;padding:0}
+#seats>li{border-bottom:1px solid var(--line)}
+.line{display:grid;grid-template-columns:82px 120px minmax(0,1fr) 155px 30px;align-items:center;gap:12px;padding:14px 10px;font-size:.94rem}
+.head{color:var(--dim);background:var(--light);font-weight:600;font-size:.85rem;padding-block:9px}
+button.line{width:100%;border:0;border-radius:0;text-align:left;font-weight:400}
+button.line[aria-expanded="true"]{background:var(--light)}
+.when{text-align:right;color:var(--dim);font-size:.88rem}
+.message{color:var(--dim)}
+.status{font-weight:650;color:var(--dim)}
+[data-state="issue"] .status{color:var(--warn)}
+[data-state="pass"] .status{color:var(--good)}
+.chevron{width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center}
+[aria-expanded="true"] .chevron{transform:rotate(225deg)}
+.info{padding:18px 18px 22px;background:#f8fafd}
+.info ul{padding-left:1.25em;list-style:disc;margin-bottom:12px;color:var(--warn)}
+.info h3{margin-top:10px}
+.info dl{display:grid;grid-template-columns:12rem 1fr;font-size:.93rem;gap:6px 12px;margin-top:8px}
+.info dt{color:var(--dim)}
+#empty{text-align:center;padding:36px 8px}
+#scope{margin-top:16px}
+.print-only{display:none}
+@media(max-width:840px){
+  .fields{grid-template-columns:1fr 1fr;gap:18px}
+  .fields>div:first-child{grid-column:1/-1}
+  .head{display:none}
+  .line{grid-template-columns:64px 1fr 130px 24px;gap:5px 10px}
+  .message{grid-row:2;grid-column:1/4}
+  .chevron{grid-column:4;grid-row:1/3}
+}
+@media(max-width:570px){
+  .wrap{width:calc(100% - 32px)}
+  #setup{margin:0}
+  main{padding-top:24px}
+  .fields,.hosts,.info dl{grid-template-columns:1fr}
+  .info{padding:14px}
+  .info dl{gap:3px}
+  .info dt{margin-top:4px}
+  #begin{width:100%}
+  .tools,nav{display:grid;grid-template-columns:repeat(2,1fr);width:100%}
+  .tools .primary{grid-column:1/-1}
+  .tools{gap:8px}
+  #decision{margin-top:20px;padding:12px 14px}
+  nav{gap:0 8px}
+  nav button{padding:10px 1px}
+  .line{grid-template-columns:58px 1fr 20px;padding:13px 5px}
+  .message,.when{grid-column:1/3;text-align:left}
+  .chevron{grid-column:3;grid-row:1/3}
+}
+@media screen and (prefers-color-scheme:dark){
+  :root{color-scheme:dark;background:#111b2b;color:#eef4fe;--blue:#98c1ff;--dim:#bfccdf;--line:#3d536e;
+    --light:#1a2b44;--warn:#ffcf94;--good:#86e5bc}
+  button,input,select{background:#15253b;border-color:#627e9e}
+  header b,.primary{color:#102038}
+  button:hover,.steps b,.info{background:var(--light)}
+  .primary:hover{background:#c7dcff;color:#102038}
+  #decision[data-status="pass"]{background:#10372f}
+  #decision[data-status="issue"]{background:#3d2b1f}
+  :focus-visible{outline-color:var(--blue)}
+}
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  :root{font-size:10pt;--blue:#000;--dim:#232323;--warn:#000;--good:#000}
+  header,.tools,.print-tip,nav,#transfer,#empty,.info,.chevron{display:none!important}
+  .wrap{width:100%}
+  main{padding:0}
+  #context{margin-bottom:8pt}
+  #decision{margin:0 0 9pt;padding:6pt 10pt}
+  #seats>li[hidden],.print-only{display:block!important}
+  #seats>li{break-inside:avoid}
+  .line,.head{display:grid;grid-template-columns:40pt 63pt minmax(0,1fr) 88pt;gap:6pt;padding:5pt 2pt;min-height:0}
+  .message,.when{grid-column:auto;grid-row:auto}
+  .when{text-align:right}
+  .print-only{font-size:9pt;padding:0 0 4pt}
+  button.line{background:white!important}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b aria-hidden="true">A</b><strong>Autograde</strong><span>오프라인 점검</span></div></header>
+<main class="wrap">
+<p id="boot" role="alert">점검 화면이 열리지 않으면 원본 파일을 최신 Chrome으로 다시 여세요.</p>
+<section id="setup" hidden>
+  <h1 id="title" tabindex="-1">실습실 좌석 점검</h1>
+  <p class="lead">모의 학생 두 명이 같은 PC를 번갈아 사용해도 이전 학생의 자료가 보이지 않는지 확인합니다.</p>
+  <form id="start" autocomplete="off" novalidate>
+    <div class="fields">
+      <div>
+        <label for="round">회차 코드</label>
+        <div class="pair">
+          <input id="round" type="text" autocapitalize="characters" spellcheck="false" aria-describedby="round-note" required>
+          <button id="generate" type="button">새 코드</button>
+        </div>
+        <p id="round-note" class="hint">영문 대문자 6자 · 기존 회차도 입력 가능</p>
+      </div>
+      <div>
+        <label for="platform">실습 환경</label>
+        <select id="platform"><option value="windows-native">Windows 네이티브</option><option value="wsl2">WSL2</option></select>
+        <p class="hint">두 환경은 각각 점검하세요.</p>
+      </div>
+      <div>
+        <label for="count">좌석 수</label>
+        <input type="text" inputmode="numeric" id="count" value="20" required aria-describedby="range">
+        <p class="hint" id="range">1~120석</p>
+      </div>
+    </div>
+    <div class="hosts">
+      <div><label for="portal">학생 포털 주소</label>
+        <input id="portal" type="url" inputmode="url" spellcheck="false" required placeholder="https://" aria-describedby="address-help"></div>
+      <div><label for="api">채점 API 주소</label>
+        <input id="api" type="url" inputmode="url" spellcheck="false" required placeholder="https://" aria-describedby="address-help"></div>
+    </div>
+    <p class="hint" id="address-help">기관이 승인한 HTTPS 주소 두 곳을 경로 없이 입력하세요. 회차와 주소가 모두 같은 기록만 모읍니다. 입력한 주소에 접속하지 않습니다.</p>
+    <p id="error" role="alert"></p>
+    <button id="begin" class="primary">점검 시작</button>
+  </form>
+  <h2>점검 순서</h2>
+  <ol class="steps">
+    <li><b>1</b><div><h3>회차 코드 전달</h3><p>실습실마다 새 코드를 만들고 같은 환경에서 점검하는 담당자에게만 전달하세요. 비밀번호나 학번은 필요 없습니다.</p></div></li>
+    <li><b>2</b><div><h3>제출 결과와 좌석 교대 확인</h3><p>Windows는 Start-Windows.cmd, WSL2는 Start-WSL.sh로 시작합니다. A가 60점 → 100점 → 60점 순으로 제출한 뒤 학생 화면과 교수자 화면에서 마지막 접수 번호와 점수를 대조하세요. A가 종료한 후 B에게 이전 자료가 보이면 인계를 중지하세요.</p></div></li>
+    <li><b>3</b><div><h3>중단 후 복원과 결과 수집</h3><p>승인된 시험 좌석과 모의 계정만 사용하세요. A의 정상 복원과 미제출 변경 저장 후 IDE 중단을 모의하고, 재시작·B 격리·A 복원을 확인하세요. 점검 시작 후 8시간 안에 v3 JSON을 모으세요. 창을 닫으면 결과가 사라집니다.</p></div></li>
+  </ol>
+</section>
+<section id="desk" hidden>
+  <div class="bar">
+    <div>
+      <h1 id="heading" tabindex="-1">좌석 점검 결과</h1>
+      <p id="context">회차 <b id="code"></b> · <span id="mode"></span> · <span id="size"></span>석 <span class="digest">· 주소 지문 <span id="target"></span></span></p>
+    </div>
+    <div class="tools">
+      <button class="primary" id="import">결과 파일 가져오기</button>
+      <input type="file" multiple hidden id="files" accept=".json,application/json" aria-label="좌석별 결과 파일">
+      <button id="print">전체 인쇄</button>
+      <button id="change">회차 설정</button>
+    </div>
+  </div>
+  <div id="decision" role="status" aria-atomic="true"><h2 id="outcome"></h2><p id="next"></p></div>
+  <p id="transfer" role="status"></p>
+  <nav aria-label="점검 상태 필터">
+    <button data-filter="all" aria-pressed="true">전체<span id="all"></span></button>
+    <button data-filter="issue" aria-pressed="false">조치 필요<span id="issue"></span></button>
+    <button data-filter="missing" aria-pressed="false">미점검<span id="missing"></span></button>
+    <button data-filter="pass" aria-pressed="false">교대 확인<span id="pass"></span></button>
+  </nav>
+  <div class="head line" aria-hidden="true"><span>좌석</span><span>상태</span><span>확인 내용</span><span class="when">점검 종료 시각</span></div>
+  <ul id="seats" aria-label="좌석별 결과"></ul>
+  <p id="empty" role="status">이 상태에 해당하는 좌석이 없습니다.</p>
+  <p class="hint print-tip">인쇄할 때 로컬 파일 경로가 표시되지 않도록 브라우저의 ‘머리글과 바닥글’을 끄세요.</p>
+  <p id="scope">자동 점검은 좌석·Python·학생 포털·채점 API를 확인합니다. 제출 결과, 비정상 종료, 교대 후 격리와 서버 저장본 복원은 담당자의 관찰입니다. v3 기록은 좌석마다 점검 시작 후 8시간 동안 유효합니다. 창을 닫으면 결과가 지워집니다.</p>
+</section>
+</main>
+<footer class="wrap"><span id="edition"></span> · 서명되지 않은 현장 점검 기록입니다. 기관의 운영 승인은 별도입니다. 파일 내용은 서버로 전송하거나 브라우저에 저장하지 않습니다.</footer>
+<script>
+@@MODEL@@
+@@ORIGIN@@
+(() => {
+'use strict';
+const version='@@VERSION@@', revision='@@REVISION@@';
+const get = id => document.getElementById(id);
+const text = (id, value) => { get(id).textContent = value; };
+const el = (tag, value, name) => {
+  const node = document.createElement(tag);
+  if (value) node.textContent = value;
+  if (name) node.className = name;
+  return node;
+};
+const seats = new Map();
+const filters = document.querySelectorAll('[data-filter]');
+let round, count, platform, expectedTarget, busy = false;
+
+function generate() {
+  let value = '';
+  while (value.length < 6) {
+    const [n] = crypto.getRandomValues(new Uint8Array(1));
+    if (n < 234) value += String.fromCharCode(65 + n % 26);
+  }
+  get('round').value = value;
+  text('error', '');
+}
+function reject(id, message) {
+  text('error', message);
+  get(id).focus();
+}
+get('generate').onclick = () => { generate(); get('round').select(); };
+get('start').onsubmit = async event => {
+  event.preventDefault();
+  if (busy || get('setup').hidden) return;
+  const code = get('round').value.trim();
+  const size = get('count').value.trim();
+  if (!/^[A-Z]{6}$/.test(code)) return reject('round','회차 코드에는 영문 대문자 6자를 입력하세요.');
+  if (!/^[1-9][0-9]{0,2}$/.test(size) || +size > 120) return reject('count','좌석 수는 1~120 사이의 정수로 입력하세요.');
+  const portal = serviceOrigin(get('portal').value.trim());
+  const api = serviceOrigin(get('api').value.trim());
+  if (!portal) return reject('portal','학생 포털의 HTTPS 주소를 확인하세요. 로그인 경로와 계정은 제외하세요.');
+  if (!api) return reject('api','채점 API의 HTTPS 주소를 확인하세요. 경로와 계정은 제외하세요.');
+  if (portal === api) return reject('api','포털과 API의 도메인이나 포트가 달라야 합니다.');
+  busy = true;
+  const controls = [...get('start').elements];
+  controls.forEach(el => el.disabled = true);
+  try {
+    const bytes = new TextEncoder().encode([code,portal,api].join('\n'));
+    const hash = await crypto.subtle.digest('SHA-256',bytes);
+    expectedTarget = Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2,'0')).join('');
+  } catch {
+    return text('error','주소 지문을 계산할 수 없습니다. 최신 Chrome에서 원본 RESULTS.html을 열어 주세요.');
+  } finally {
+    controls.forEach(el => el.disabled = false);
+    busy = false;
+  }
+  round = code;
+  count = +size;
+  platform = get('platform').value;
+  text('error', '');
+  text('code', round);
+  text('target', expectedTarget.slice(0,12));
+  text('size', size);
+  text('mode', get('platform').selectedOptions[0].textContent);
+  text('transfer', '');
+  get('setup').hidden = true;
+  get('desk').hidden = false;
+  render('all');
+  get('heading').focus();
+};
+get('change').onclick = () => {
+  if (busy || (seats.size && !confirm('현재 창의 점검 결과가 지워집니다. 원본 JSON 파일로 다시 열 수 있습니다. 회차 설정으로 돌아갈까요?'))) return;
+  seats.clear();
+  get('seats').replaceChildren();
+  get('desk').hidden = true;
+  get('setup').hidden = false;
+  get('title').focus();
+};
+get('print').onclick = () => window.print();
+get('import').onclick = () => get('files').click();
+
+function filter(state) {
+  for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === state));
+  let shown = 0;
+  for (const row of get('seats').children) {
+    row.hidden = state !== 'all' && row.dataset.state !== state;
+    if (!row.hidden) shown++;
+  }
+  get('empty').hidden = shown > 0;
+}
+for (const button of filters) button.onclick = () => filter(button.dataset.filter);
+
+const phases = Object.entries(fieldPhases);
+const observations = Object.entries(fieldObservations);
+const features = [['seat','공용 좌석'],['python','Python'],['portal','학생 포털'],['api','채점 API']];
+const outcome = answer => answer === null ? '미실시' : answer ? '확인' : '확인 실패';
+function checks(row) {
+  if (!row) return '미실시';
+  return features.map(([key,name]) => name + ' ' + (row[key] === 'ok' ? '정상' : row[key])).join(' · ');
+}
+function details(id, result, issues) {
+  const box = el('div',null,'info');
+  box.id = id;
+  box.hidden = true;
+  if (issues.length) {
+    const list = el('ul');
+    for (const issue of issues) list.append(el('li',issue));
+    box.append(list);
+  }
+  if (result) {
+    const probes = el('dl'), manual = el('dl');
+    for (const [key,label] of phases) probes.append(el('dt',label),el('dd',checks(result[key])));
+    for (const [key,label] of observations) manual.append(el('dt',label),el('dd',outcome(result[key])));
+    box.append(el('h3','자동 점검'),probes,el('h3','담당자 확인'),manual);
+  }
+  return box;
+}
+const labels = {issue:'조치 필요', pass:'교대 확인', missing:'미점검'};
+const time = stamp => new Date(stamp).toLocaleString('sv-SE').slice(5);
+function summaryText(report) {
+  if (report.submitted === false) return 'A의 제출·재제출 결과 또는 종료 미확인';
+  if (report.faculty === false) return '교수자 화면의 접수 번호·최신 점수·이전 최고점 미확인';
+  if (report.isolated === false) return 'B의 자료 격리·수령 또는 종료 미확인';
+  for (const [key,label] of observations) if (report[key] === false) return label + ' 미확인';
+  for (const [key,label] of phases) {
+    if (!report[key]) continue;
+    const failed = features.filter(([item]) => report[key][item] !== 'ok').map(([,name]) => name);
+    if (failed.length) return label + ' · ' + failed.join(' 및 ') + ' 점검 실패';
+  }
+  return '자동 점검 ' + phases.length + '회 · 담당자 확인 ' + observations.length + '건';
+}
+function render(selected = document.querySelector('[data-filter][aria-pressed="true"]').dataset.filter) {
+  const expanded = new Set([...get('seats').querySelectorAll('button[aria-expanded="true"]')]
+    .map(node => node.getAttribute('aria-controls')));
+  const focus = document.activeElement.closest('#seats button')?.getAttribute('aria-controls');
+  const totals = {all:count,issue:0,pass:0,missing:0};
+  const now = Date.now();
+  const list = document.createDocumentFragment();
+  for (let i=1; i<=count; i++) {
+    const records = seats.get(i);
+    const conflict = records?.length === 2;
+    const mismatch = records?.some(record => record.target !== expectedTarget);
+    const expired = records && !validReport(records[0],version,revision,now);
+    const report = conflict || expired || mismatch ? null : records?.[0];
+    const state = !records ? 'missing' : report && fieldPassed(report) ? 'pass' : 'issue';
+    const issues = report ? fieldIssues(report) : [];
+    if (mismatch) issues.push('기관 주소 불일치. 포털과 API 설정을 확인하고 같은 좌석에서 다시 점검하세요.');
+    if (conflict) issues.push('점검 시간이 겹칩니다. PC 시각과 좌석 번호를 확인한 뒤 두 점검이 끝난 시각 이후에 다시 점검하세요.');
+    if (expired) issues.push('기록이 만료되었거나 PC 시각이 맞지 않습니다. 시각을 확인하고 다시 점검하세요.');
+    totals[state]++;
+    const row = el('li');
+    row.dataset.seat = String(i);
+    row.dataset.state = state;
+    if (expired) row.dataset.expired = 'true';
+    const summary = el(records ? 'button' : 'div',null,'line');
+    const message = !records ? '결과 파일을 가져오세요.' : conflict ? '서로 다른 결과가 겹칩니다. 다시 점검하세요.' :
+      expired ? '기록 만료 또는 시각 오류' : mismatch ? '기관 주소 불일치 · 다시 점검하세요.' : summaryText(report);
+    summary.append(el('strong',String(i).padStart(2,'0') + '번'),el('span',labels[state],'status'),
+      el('span',message,'message'),el('span',records ? time(records[0].finished) : '—','when'));
+    row.append(summary);
+    if (records) {
+      const box = details('seat-' + i,report,issues);
+      const arrow = el('span',null,'chevron');
+      arrow.setAttribute('aria-hidden','true');
+      summary.append(arrow);
+      summary.setAttribute('aria-controls',box.id);
+      box.hidden = !expanded.has(box.id);
+      summary.setAttribute('aria-expanded', String(!box.hidden));
+      summary.onclick = () => {
+        box.hidden = !box.hidden;
+        summary.setAttribute('aria-expanded', String(!box.hidden));
+      };
+      row.append(box);
+      if (issues.length) row.append(el('p',issues.join(' · '),'print-only'));
+    }
+    list.append(row);
+  }
+  get('seats').replaceChildren(list);
+  for (const [key,value] of Object.entries(totals)) text(key, String(value));
+  get('decision').dataset.status = totals.issue ? 'issue' : totals.missing ? 'missing' : 'pass';
+  text('outcome', count + '석 중 ' + totals.pass + '석 교대 확인');
+  text('next', totals.issue ? '조치가 필요한 좌석은 배정을 보류하세요. 좌석을 눌러 원인을 확인하고 다시 점검하세요.' :
+    totals.missing ? '담당자가 같은 회차에서 저장한 좌석별 JSON 파일을 선택하세요. 여러 개를 한 번에 열 수 있습니다.' :
+    '모든 좌석의 점검 기록을 확인했습니다. 전체 인쇄로 결과를 보관하세요.');
+  filter(selected);
+  if (focus) {
+    const target = get(focus)?.parentNode.querySelector('button');
+    (target && !target.closest('[hidden]') ? target : get('heading')).focus({preventScroll:true});
+  }
+}
+function checkTime() {
+  const now = Date.now();
+  for (const [seat,records] of seats) {
+    if (!validReport(records[0], version, revision, now) && !get('seats').children[seat - 1].dataset.expired) {
+      render();
+      break;
+    }
+  }
+}
+setInterval(checkTime,30000);
+window.addEventListener('beforeprint',checkTime);
+document.addEventListener('visibilitychange',checkTime);
+
+// Preserve the newest interval and a conflicting interval, if present.
+// A later check must start after both end times. File selection order cannot resolve a tie.
+function signature(value) {
+  return JSON.stringify([value.target,value.started,value.finished,...observations.map(([name]) => value[name]),
+    ...phases.map(([name]) => features.map(([key]) => value[name]?.[key]))]);
+}
+function reconcile(batch, stats) {
+  for (const [number, arrivals] of batch) {
+    const prior = seats.get(number) || [];
+    const unique = new Map(prior.map(x => [signature(x),x]));
+    for (const value of arrivals) {
+      const key = signature(value);
+      if (unique.has(key)) stats.duplicate++;
+      else unique.set(key,value);
+    }
+    const [last, previous] = [...unique.values()].sort((a,b) =>
+      b.finished - a.finished || b.started - a.started || signature(a).localeCompare(signature(b)));
+    const selected = previous && previous.finished >= last.started ? [last,previous] : [last];
+    for (const value of unique.values()) {
+      if (!prior.includes(value)) stats[selected.includes(value) ? 'added' : 'older']++;
+    }
+    seats.set(number,selected);
+  }
+}
+async function importFiles(files) {
+  if (!files.length || busy) return;
+  const note = get('transfer');
+  note.dataset.warn = 'true';
+  if (files.length > 240) {
+    note.textContent = '한 번에 240개까지 선택할 수 있습니다. 파일을 나눠 가져오세요.';
+    return;
+  }
+  busy = true;
+  for (const key of ['import','change','print']) get(key).disabled = true;
+  note.textContent = '결과 파일을 확인하는 중입니다.';
+  try {
+    const stats = {added:0,duplicate:0,older:0,other:0,target:0,invalid:0,legacy:0};
+    const batch = new Map();
+    for (const file of files) {
+      try {
+        if (file.size > 8192) throw new Error();
+        const raw = await file.text();
+        const value = JSON.parse(raw);
+        if (value?.schema === 'autograde.ide-seat.v2') {
+          stats.legacy++;
+          continue;
+        }
+        // All report values are ASCII enums, integers or booleans. Reject duplicate keys and rounded numbers.
+        if (JSON.stringify(value) !== raw.replace(/[ \t\r\n]/g,'') || !validReport(value,version,revision)) throw new Error();
+        if (value.round !== round || value.platform !== platform || value.seat > count) {
+          stats.other++;
+          continue;
+        }
+        // A later or overlapping mismatch must invalidate a prior pass, even in print.
+        if (value.target !== expectedTarget) stats.target++;
+        if (!batch.has(value.seat)) batch.set(value.seat,[]);
+        batch.get(value.seat).push(value);
+      } catch { stats.invalid++; }
+    }
+    reconcile(batch, stats);
+    render();
+    note.dataset.warn = String(Boolean(stats.invalid || stats.other || stats.target || stats.legacy));
+    note.textContent = ['반영 ' + stats.added + '건',
+      stats.duplicate && '중복 제외 ' + stats.duplicate + '건',
+      stats.older && '이전 기록 제외 ' + stats.older + '건',
+      stats.legacy && 'v2 기록 제외 ' + stats.legacy + '건 · v3 도구에서 새 회차로 다시 점검하세요',
+      stats.other && '다른 회차·환경·좌석 범위 제외 ' + stats.other + '건',
+      stats.target && '기관 주소 불일치 ' + stats.target + '건 · 최신 점검 주소가 다르면 좌석 배정을 보류하세요',
+      stats.invalid && '파일 형식·버전·시각 확인 필요 ' + stats.invalid + '건'].filter(Boolean).join(' · ');
+  } finally {
+    busy = false;
+    for (const key of ['import','change','print']) get(key).disabled = false;
+    get('import').focus();
+  }
+}
+get('files').onchange = event => {
+  const files = [...event.target.files];
+  event.target.value = '';
+  importFiles(files);
+};
+text('edition', '점검 도구 ' + revision + ' · 확장 ' + version + ' · v3');
+generate();
+get('boot').hidden = true;
+get('setup').hidden = false;
+})();
+</script>
+</html>

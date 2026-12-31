@@ -1,0 +1,40 @@
+{
+  "chrome": "159.0.8154.113",
+  "command_blocks": 16,
+  "errors": 0,
+  "external_requests": 0,
+  "inputs": {
+    "README.md": "9817bd6a804c8275f6a3e0b553d77c9f7f5c5a0e308dd5cb8b0665853df89653",
+    "START.html": "3f2bb273a248ea58190d088280497301516c0688eed16541a7a61f16ca08828d"
+  },
+  "keyboard": true,
+  "navigation": {
+    "plain": 50,
+    "scripted": 50
+  },
+  "offline": true,
+  "passed": true,
+  "print_pages": {
+    "plain": 6,
+    "scripted": 6
+  },
+  "production_approved": false,
+  "scratch_removed": true,
+  "screenshots": {
+    "prepare-390.png": "9ef4e8d3680c6e3dc400258f88a5fabdd67847ba739a1f2cba0347f1a4851e72",
+    "trial-1366.png": "f9b99f7b0a2fe8a4dbbca82957d143ab97e7a1b2462d26a35f801cb848cd0536"
+  },
+  "temporary_file_bytes": 34561,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "version": "d833beb51633",
+  "widths": [
+    320,
+    390,
+    740,
+    1024,
+    1366
+  ]
+}

@@ -1,0 +1,40 @@
+#modal:has(#pack-options){width:min(94%,716px)}
+#modal>.line{z-index:1}
+#modal:has(#pack-options) #body{padding-top:14px;padding-bottom:14px}
+#pack-options{border:1px solid var(--line);border-radius:8px}
+.pack-row,.pack-row label,.pack-private{display:flex;align-items:center;gap:12px}
+.pack-row{padding:5px 12px;justify-content:space-between}
+.pack-row+.pack-row{border-top:1px solid var(--line)}
+.pack-row label{cursor:pointer;color:var(--ink);font-weight:600;font-size:15px;min-height:40px;flex:1}
+.pack-row input{flex:none;width:19px;height:19px;margin:0;accent-color:#006d62}
+.pack-row select{min-width:110px;margin:0;padding:5px 10px}
+.pack-row.omitted{background:var(--page)}
+.pack-row.omitted label{color:var(--muted)}
+#pack-count{color:var(--brand);font-size:15px}
+.pack-private,.pack-public{padding:14px 18px;border-radius:10px}
+.pack-private{justify-content:space-between;background:var(--cream);gap:18px}
+.pack-public{background:var(--soft)}
+.pack-private h3{color:var(--warn)}
+.pack-private button{flex:none}
+.pack-private p,.pack-public p{margin-top:5px;color:var(--ink);font-size:14px}
+.pack-public .actions{margin-top:12px}
+#pack-preview{color:var(--brand);background:transparent;padding:5px 8px;border-color:transparent}
+#pack-preview:hover{text-decoration:underline}
+#body .pack-note,#pack-feedback,#downloadStatus{font-size:14px}
+#pack-feedback{font-weight:620;color:var(--ink)}
+#pack-feedback:empty{display:none}
+#modal button:disabled{cursor:default}
+@media(max-width:680px){
+  .intro .actions{gap:7px;width:100%}
+  .intro .actions button{padding:8px;font-size:14px;flex:1}
+  #modal>.line{padding:10px 12px}
+  .pack-public,.pack-private{padding:12px}
+  .pack-row{padding:5px 8px;gap:8px}
+  .pack-row label{font-size:14px;gap:8px}
+  .pack-row select{padding:5px 4px;min-width:88px}
+  .pack-private{display:block}
+  .pack-private button{margin-top:10px}
+  .pack-public .actions{gap:8px}
+  .pack-public .actions button,.pack-private button{width:100%}
+  .pack-public .line{gap:0}
+}

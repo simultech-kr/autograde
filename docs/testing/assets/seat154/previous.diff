@@ -1,0 +1,204 @@
+--- a/scripts/build_guided_delivery.py
++++ b/scripts/build_guided_delivery.py
+@@ -18,7 +18,7 @@
+ from scripts.institution_receiving import receive as io
+ from scripts.portal_installer import guided_handout, guided_receive as client
+ from scripts.qa_files import _cli_path, _read, _require
+-from scripts.ubuntu_release import BOARD, COURSE, SEAT, resolve
++from scripts.ubuntu_release import BOARD, COURSE, FIRST_CLASS, SEAT, resolve
+ 
+ PROFILE = resolve(COURSE)
+ CATALOG = f"Autograde-Ubuntu-Intake-{COURSE}"
+@@ -83,8 +83,9 @@
+ 
+ 
+ def identity(*, release=COURSE):
+-    """The external board checker accepts only this installation's reviewed edition digests."""
+-    profile = _profile(release)
++    """The external checker accepts only this installation's reviewed edition digests."""
++    # First-class media can be identified before its guided intake kit is issued.
++    profile = resolve(release) if release == FIRST_CLASS else _profile(release)
+     name = "Autograde-Installation-Info.py"
+     original = _read(ROOT / "src/autograde/operations_identity.py", 32768)
+     _require(sha256(original).hexdigest() == PINS[name], ERROR)
+--- a/scripts/portal_installer/publication_handout.py
++++ b/scripts/portal_installer/publication_handout.py
+@@ -8,6 +8,7 @@
+ _COURSE_RELEASE = "ac34029ae9c2"
+ _BOARD_RELEASE = "f199b2ad85c3"
+ _SEAT_RELEASE = "2dd0e0b5835f"
++_FIRST_CLASS = "7b9bba1fb0d4"
+ _INSTALLER = "Autograde-Install.pyz"
+ _EDITIONS = {"standard": "표준판", "google": "Google 연동판"}
+ _CPUS = {"amd64": "Intel·AMD 64비트", "arm64": "ARM 64비트"}
+@@ -146,17 +147,34 @@
+ <div class="check">""")
+ 
+ 
++_FIRST_LESSON = """<h3>모의 수업 자료와 덧셈 과제</h3>
++<ol>
++<li>교수자 홈의 <strong>모의 수업 준비 → 모두 받기</strong>에서 받은 ZIP을 풀고 <code>START.html</code>을 여세요.
++교수자용 ZIP을 학생에게 보내지 마세요.</li>
++<li>학번 방식의 빈 시험 분반에 <code>roster.csv</code>를 반영하세요.
++두 학생이 각각 가입하고 수강을 신청하면 본인 확인 코드를 따로 전달하세요.</li>
++<li><code>materials.zip</code>은 풀지 않고 학생별 자료로 등록하세요.
++<code>grades.xlsx</code>에서 <strong>중간고사</strong>와 <strong>개인 확인 문구</strong>만 공개하세요.
++990001은 본인 PDF와 72점, 990002는 본인 PDF와 98점을 확인합니다.</li>
++<li><strong>과제 관리 → 새 과제 등록 → 덧셈 초안 만들기</strong>에서 검증 후 공개합니다.
++<strong>수업 개요 → 진행 중인 과제 → 수업 현황판 열기</strong>에서 수락과 공식 제출 인원을 대조하세요.
++990001은 정답으로 100점을 받은 후 검증용 오답을 다시 제출합니다. 최신 60점과 이전 최고 100점이 보여야 합니다.
++990002는 미제출 상태로 둡니다. 최종 제출 인원은 한 명입니다.</li>
++</ol>
++""" + _SEAT_LESSON[_SEAT_LESSON.index("<h3>공용 좌석 교대"):]
++
++
+ def render(edition: str, arch: str, pins: dict[str, str], *, release: str = _RELEASE) -> bytes:
+     """Accept exactly the four payload filenames for this edition and CPU."""
+     if (type(edition) is not str or edition not in _EDITIONS
+             or type(arch) is not str or arch not in _CPUS):
+         raise ValueError("기관 설치판과 장비 종류를 확인하세요.")
+     lessons = {_RELEASE: _LESSON, _COURSE_RELEASE: _COURSE_LESSON,
+-               _BOARD_RELEASE: _BOARD_LESSON, _SEAT_RELEASE: _SEAT_LESSON}
++               _BOARD_RELEASE: _BOARD_LESSON, _SEAT_RELEASE: _SEAT_LESSON, _FIRST_CLASS: _FIRST_LESSON}
+     if type(release) is not str or release not in lessons:
+         raise ValueError("지원하는 기관 설치판의 서버 버전을 확인하세요.")
+     lesson = lessons[release]
+-    new_only = "" if release not in (_BOARD_RELEASE, _SEAT_RELEASE) else (
++    new_only = "" if release not in (_BOARD_RELEASE, _SEAT_RELEASE, _FIRST_CLASS) else (
+         '<p class="notice"><strong>새 시험 서버 전용</strong> · 기존 수업 폴더를 덮어쓰지 마세요. '
+         '구판의 자동 시작 설정과 설치 재시도 기록을 재사용하면 기동이 차단될 수 있습니다.</p>')
+     portal = f"Autograde-Portal-{edition}.zip"
+@@ -183,6 +201,16 @@
+     handover = """profile="$PWD/classroom-setup/classroom.local"
+ root=$(python3.12 -ISB -c 'import json,sys; print(json.load(open(sys.argv[1]))["install_dir"])' "$profile")
+ cd classroom-setup/Autograde-Institution-Python/source"""
++    setup = ""
++    score_columns = "중간고사와 출석"
++    if release == _FIRST_CLASS:
++        score_columns = "중간고사와 개인 확인 문구"
++        setup = manage("setup-status") + """
++<p><code>result.first_admin</code>이 <code>create</code> 또는 <code>resume</code>이면 아래 등록 명령으로 시작하거나 이어가세요.
++등록 후 같은 상태 확인 명령을 다시 실행합니다. <code>ready</code>이면 등록을 건너뜁니다.
++<code>service-active</code>는 가동 상태를, <code>restore-pending</code>은 복원 절차를 확인하세요.
++다른 상태에서는 원본을 그대로 두고 <code>START-HERE.md</code> 3단계를 확인하세요.</p>
++"""
+     google = ""
+     if edition == "google":
+         google = f"""<h3>Google 연동판의 인증 설정</h3>
+@@ -263,7 +291,7 @@
+ <h3>첫 관리자 등록</h3>
+ <p>신규 설치에 성공한 경우에만 한 번 실행하세요. 먼저 같은 터미널에서 아래 세 줄로 관리 명령을 준비합니다.</p>
+ {_command("handover", handover)}
+-<p>비밀번호는 터미널에서 직접 두 번 입력하세요. 첫 관리자는 <code>owner</code>입니다.</p>
++{setup}<p>비밀번호는 터미널에서 직접 두 번 입력하세요. 첫 관리자는 <code>owner</code>입니다.</p>
+ {manage("init-admin", ' --username owner --name "기관 관리자"')}
+ {google}
+ <h3>수동 시작과 HTTPS 연결</h3>
+@@ -282,7 +310,7 @@
+ <div class="notice"><strong>가상 학생 2명과 서로 다른 좌석을 준비하세요.</strong> 교수자도 본인 계정으로 MFA를 등록합니다.
+ <code>START-HERE.md</code> 5~6단계에 따라 한 분반을 만들고 시험 계정만 등록하세요. 학생 IDE는 따로 준비합니다.</div>
+ {lesson}
+-<div><h3>성적 공개와 정산</h3><p>중간고사와 출석 열만 공개해 본인 점수만 보이는지 확인하세요.
++<div><h3>성적 공개와 정산</h3><p>{score_columns} 열만 공개해 본인 점수만 보이는지 확인하세요.
+ 교수자 메모는 숨기고 학기 정산 CSV에서 미제출과 0점이 구분되는지 확인합니다.</p></div>
+ <div><h3>자료와 시험지 회수</h3><p>개인 PDF와 공통 시험지를 배포하세요. 다른 학생의 자료는 열리지 않아야 합니다.
+ 회수 후에는 기존 링크도 차단되고 교수자 화면에는 요청 이력이 남아야 합니다.</p></div>
+--- a/scripts/ubuntu_release.py
++++ b/scripts/ubuntu_release.py
+@@ -15,6 +15,7 @@
+ COURSE = "ac34029ae9c2"
+ BOARD = "f199b2ad85c3"
+ SEAT = seat_release.COMMITS[2][:12]
++FIRST_CLASS = "7b9bba1fb0d4"
+ _SEAT_MANIFESTS = MappingProxyType({
+     "standard": "bd38d06145d2b9b1000b41ee507e9bfbe7c347226ccb9bc44dceb13e77effcd6",
+     "google": "e8c8de028724bb27ad8f05d23d6fd929afc56628768dfadae0e22dee646971a6",
+@@ -60,6 +61,9 @@
+         first, *lessons = records.values()
+         _require(first["candidate_sha256"] == self.candidate and first["passed"] is True
+                  and first["production_approved"] is False, ERROR)
++        if self.release == FIRST_CLASS:
++            self._check_first_class(first, lessons)
++            return
+         if self.release == SEAT:
+             self._check_seats(first, lessons)
+             return
+@@ -121,8 +125,58 @@
+                      and row["next_student_submissions"] == row["web_errors"] == 0
+                      and "python-logout-clears-next" in row["additional_checks"], ERROR)
+ 
++    def _check_first_class(self, candidate, records):
++        # The HTTPS trials were executed from both sealed portal ZIPs. The outer
++        # and nested server digests are checked again by reviewed() before use.
++        _require(self == PROFILES[FIRST_CLASS] and len(records) == 3
++                 and candidate["source_commit"] == self.revision and candidate["installers"] == self.archives
++                 and candidate["scratch_removed"] is True, ERROR)
++        *lessons, page = records
++        _require(page["source_commit"] == self.revision and page["passed"] is True
++                 and page["production_approved"] is False and page["external_requests"] == 0
++                 and page["views"] == page["downloads"] == 16 and page["keyboard"] is True
++                 and page["purposes"] == ["fresh", "replacement"]
++                 and {row["operator_zip"] for row in lessons} == self.manifests.keys()
++                 == self.archives.keys() == self.servers.keys() == {"standard", "google"}, ERROR)
++        for row in lessons:
++            edition = row["operator_zip"]
++            _require(row["source_commit"] == self.revision and row["candidate_sha256"] == self.candidate
++                     and row["production_approved"] is row["modified"] is False
++                     and row["archive_sha256"] == row["installer_sha256"] == self.archives[edition]
++                     == page["sha256"][f"Autograde-Portal-{edition}.zip"]
++                     and row["google_available"] is (edition == "google")
++                     and row["release_id"] == "classroom-" + self.manifests[edition][:16]
++                     and row["first_admin"] == ["create", "create", "resume", "ready", "service-active", "ready"]
++                     and all(row[key] is True for key in ("passed", "synthetic", "local_https", "mfa_verified",
++                         "premature_start_blocked", "no_spurious_lock", "duplicate_prevented", "private_column_hidden",
++                         "drafts_hidden", "second_student_no_submission"))
++                     and row["trial_downloads"] == 4 and row["trial_kit_sha256"] == lessons[0]["trial_kit_sha256"]
++                     and row["roster_activated"] == row["distinct_pdfs"] == row["distinct_marks"] == 2
++                     and row["assignment"] == "python-addition" and row["submissions"] == 2
++                     and row["current"] == 60 and row["prior_best"] == 100, ERROR)
++
+ 
+ PROFILES = MappingProxyType({
++    FIRST_CLASS: Release(
++        revision="7b9bba1fb0d4bc338b3d550fa9dc98d0f45dd409",
++        candidate="4747ec622bb756fcd5391c8da16613780ce51394ad47582c83a13c3fb13a619b",
++        archives={
++            "standard": "965d7ed935bb3b5a9f96301b6cf826d966ff7a23088bdc4f767cc4c22f95ee0b",
++            "google": "fa9a29a4d92930e669e4575512c71324fa478eded845fc9a4ab471ae5c5b10a2"},
++        manifests={
++            "standard": "cf18385c5ce44bcab5fa95ddc47e4b73a5fdbf1963cede54ac028ccddea15e62",
++            "google": "919b502269c482856cd73a24638eede33119a841791ac5e9a0113a6c33e94533"},
++        servers={
++            "standard": "6b18d09d9ea4e71e5ca5ed73e614f062738a760893ecb0439ca1600b05def5a8",
++            "google": "68f0e74f9d5def0b320b88c9770260d6ee423a7450f91d0b5bf999dc606ec724"},
++        installer="77f5b61f3f67b7ef6ef233e098c5888f796dfa705a40f6fea8c1101810eca148",
++        operations="15175806e9bf3186a46bdea1feaccba7e52dd32d4305fb61708dce3c3ed6707a",
++        verification="3d799fa230265120f2ca44d57a8c1cc0b70a1470ea8befc3cf6df910bc23dd23",
++        evidence={
++            "seat153/candidate.json": "c2ea1754536eb14e5b5b73c719400c49b51cc981eb8efa60481aa173cedbda77",
++            "seat153/standard.json": "32617ed27f4a22b604629f42733c99af5d90486cc552becc45550c479fdde8fe",
++            "seat153/google.json": "c1d3fb14c316bc12b10263c696f326835f9c91529f0583b4ae2f8ede757833fc",
++            "seat153/landing.json": "66896ae65d6d22a356ea55cb1430074fd9138d2a1ed39b5d8b707b693b35c0db"}),
+     SEAT: Release(
+         revision=seat_release.COMMITS[2],
+         candidate="d39013b8ce3e8c3516ec9763e58627b0dd543c3d89723f9350e3c6f4cd1abbb4",
+--- a/tests/unit/test_operations_identity.py
++++ b/tests/unit/test_operations_identity.py
+@@ -14,7 +14,7 @@
+ if os.name != "posix":
+     pytest.skip("Institution installer metadata requires POSIX", allow_module_level=True)
+ 
+-from scripts.ubuntu_release import BOARD, PROFILES, SEAT
++from scripts.ubuntu_release import BOARD, FIRST_CLASS, PROFILES, SEAT
+ from scripts.build_guided_delivery import identity as kit_identity
+ 
+ 
+@@ -54,7 +54,7 @@
+     # A frozen release cannot include a digest of its own source inventory.
+     # Its independently delivered checker is bound to those exact two manifests.
+     recognized = dict(identity._REVIEWED)
+-    for version in (BOARD, SEAT):
++    for version in (BOARD, SEAT, FIRST_CLASS):
+         namespace = {"__name__": "installed_" + version}
+         exec(compile(kit_identity(release=version), "<installation-identity>", "exec"), namespace)
+         external = namespace["_REVIEWED"]

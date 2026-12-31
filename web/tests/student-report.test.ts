@@ -157,15 +157,22 @@ test("Student editor renders safe Markdown, saves revisions, connects two eviden
   const {click,set,get,root,document}=app;
   const Report=component<typeof LabReport>("LabReport");
   let depth=0;
+  const markers:boolean[]=[];
+  const onWorkChange=(pending:boolean)=>{ markers.push(pending); };
   const render=async (visible=true,closed=false) => act(async()=>root.render(createElement(Report,{
+    onWorkChange,
     ...scope,title:"실습 문제",csrf:"csrf1",disabled:false,closed,visible,remainingSeconds:300,
     run:browser,onMutationStart:()=>{depth++;},onMutationEnd:()=>{depth--;},onDenied:()=>assert.fail("unexpected denial"),
   })));
   await render();
   await click("report-open");
   assert.deepEqual(seen,["load"]);
+  assert.deepEqual(markers,[]);
   assert.ok(document.querySelector("dialog[open]"));
   await set("report-markdown","**안전** <img src='remote'><script>alert(1)</script>");
+  await render(false);
+  assert.deepEqual(markers,[true]);
+  await render();
   await click("report-preview");
   assert.ok([...document.querySelectorAll("strong")].some(n=>n.textContent==="안전"));
   assert.equal(document.querySelector("img,script"),null);
@@ -173,6 +180,7 @@ test("Student editor renders safe Markdown, saves revisions, connects two eviden
   await click("report-down");
   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,1520));});
   assert.equal(saves,1);
+  assert.deepEqual(markers,[true,false]);
   assert.equal(doc.blocks[0].title,"개선");
   assert.match(doc.blocks[1].markdown,/안전/);
   await click("report-evidence");
@@ -207,6 +215,9 @@ test("Student editor renders safe Markdown, saves revisions, connects two eviden
   await click("report-save");
   assert.match(document.querySelector("[role=alert]")!.textContent!,/덮어쓰지/);
   assert.equal((get("report-markdown") as HTMLTextAreaElement).value,"보존할 내용");
+  assert.equal(markers.at(-1),true);
+  await render(false);
+  assert.equal(markers.at(-1),true);
   assert.ok((get("report-save") as HTMLButtonElement).disabled);
   assert.ok(!window.localStorage.length && !window.sessionStorage.length);
   assert.equal(depth,0);

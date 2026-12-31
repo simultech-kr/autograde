@@ -1,0 +1,68 @@
+{
+  "full_sbom": false,
+  "license_review_complete": false,
+  "packages_byte_identical": true,
+  "previous": "R10.49.55",
+  "production_approved": false,
+  "profiles": {
+    "google/macos-arm64": {
+      "packages": 86,
+      "sha256": "8383ab5769d088444308c20870d78c94e8eff3dd8c91786b09f13a5fabc9b235",
+      "size": 102339281
+    },
+    "google/ubuntu-amd64": {
+      "packages": 86,
+      "sha256": "60143a29b27a6df88fba731581b033f9b0d874f09b8c3e89a6ef379d23423375",
+      "size": 105929092
+    },
+    "google/ubuntu-arm64": {
+      "packages": 86,
+      "sha256": "7596995b673f609ef28bbc9bed68006823086dbf6be8c881b23813edacdb6b41",
+      "size": 103696305
+    },
+    "standard/macos-arm64": {
+      "packages": 78,
+      "sha256": "255d2c3bcc07fd1a58c6030c0fc9d2465368ec84d392049136fa7a938c3961ca",
+      "size": 101310628
+    },
+    "standard/ubuntu-amd64": {
+      "packages": 78,
+      "sha256": "5c0f8d2e058118cab4c900d3d7b9ce56ecf0ad538d5bc0e010cb50e6896d9517",
+      "size": 104900439
+    },
+    "standard/ubuntu-arm64": {
+      "packages": 78,
+      "sha256": "7a0ede8a141e91df1919cb9d47f0cc23f8874747c39622c3defdf77e98e536a1",
+      "size": 102667652
+    }
+  },
+  "redistribution_approved": false,
+  "release": "R10.49.56",
+  "server_inputs": {
+    "google": {
+      "Autograde-Institution-Python/source/pyproject.toml": "b743eda679d925a30a9451ebc8c3e3490382bdbedf7974e8c7fbe4a62b11c146",
+      "Autograde-Institution-Python/source/release/Autograde-Python-Lab.zip": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+      "Autograde-Institution-Python/source/release/server-requirements.txt": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+      "Autograde-Institution-Python/source/scripts/deploy/web_vendor/semver/index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+      "Autograde-Institution-Python/source/scripts/deploy/web_vendor/semver/package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf",
+      "Autograde-Institution-Python/source/uv.lock": "97c916449cb3af8b2a2fc52040917196273a63122f385d24d4d3336d75482e53",
+      "Autograde-Institution-Python/source/web/package-lock.json": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+      "Autograde-Institution-Python/source/web/package.json": "3c4b984eadc04ccb20a2fb3ddcfdcc0d1449a1744d70680f2401d0217323a9fc"
+    },
+    "standard": {
+      "Autograde-Institution-Python/source/pyproject.toml": "b743eda679d925a30a9451ebc8c3e3490382bdbedf7974e8c7fbe4a62b11c146",
+      "Autograde-Institution-Python/source/release/Autograde-Python-Lab.zip": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+      "Autograde-Institution-Python/source/release/server-requirements.txt": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+      "Autograde-Institution-Python/source/scripts/deploy/web_vendor/semver/index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+      "Autograde-Institution-Python/source/scripts/deploy/web_vendor/semver/package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf",
+      "Autograde-Institution-Python/source/uv.lock": "97c916449cb3af8b2a2fc52040917196273a63122f385d24d4d3336d75482e53",
+      "Autograde-Institution-Python/source/web/package-lock.json": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+      "Autograde-Institution-Python/source/web/package.json": "3c4b984eadc04ccb20a2fb3ddcfdcc0d1449a1744d70680f2401d0217323a9fc"
+    }
+  },
+  "server_inputs_byte_identical": true,
+  "server_wheel_changed": true,
+  "signed": false,
+  "trial": true,
+  "unique_packages": 96
+}

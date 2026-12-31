@@ -1,0 +1,9 @@
+{
+  "passed": 3,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/isolated/test_python_walkthrough.py": "61261a9c01bd4f12d5d029942be9fbb0b8bbf27e3f546fcf11ac5a387fc7abca"
+  }
+}

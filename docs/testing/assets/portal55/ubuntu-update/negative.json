@@ -1,0 +1,23 @@
+{
+  "count": 17,
+  "mode": "update",
+  "rejected": [
+    "wrong-staged-payload",
+    "incomplete-cleanup",
+    "bad-trial-hash",
+    "excess-payload",
+    "faculty-history-granted",
+    "grant-not-restored",
+    "cookie-path",
+    "wrong-deploy-probe",
+    "wrong-previous-best",
+    "route-missing",
+    "production-claim",
+    "credential-field",
+    "wrong-rollback-probe",
+    "wrong-rollback-cookie",
+    "missing-fault-run",
+    "incorrect-stale-kit",
+    "rollback-lost-data"
+  ]
+}

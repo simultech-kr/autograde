@@ -1,0 +1,20 @@
+{
+  "modules": [
+    "pack_portal_trial",
+    "portal_source_bundle",
+    "restore_submission_history",
+    "restore_students",
+    "deployment_backup",
+    "deployment_preparation",
+    "restore_rehearsal",
+    "deployment_web_environment",
+    "restore_identity",
+    "restore_students_publications",
+    "restore_lab_reports"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 268215396,
+  "tests": 223
+}

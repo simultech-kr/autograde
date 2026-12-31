@@ -1,0 +1,40 @@
+{
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "fixed_profiles": true,
+  "input_preserved": true,
+  "production_approved": false,
+  "release": "R10.49.52",
+  "synthetic": true,
+  "verified": {
+    "Autograde-Server-R10.49.52-google-macos-arm64.zip": {
+      "settings_sha256": "d727701911df12a79ceab5363fbff1aff1eaec7a459e7e7bbdb293b70fb6e86c",
+      "sha256": "960342a711f99e6adccd869c6926aab2ae9a7b1825e219e2bd6d80d9a98e798e"
+    },
+    "Autograde-Server-R10.49.52-google-ubuntu-amd64.zip": {
+      "settings_sha256": "9780074c2046c237f8671ea2090bd1bfbaa9c8c2c9f0c3930fb0922d68696a84",
+      "sha256": "2b9125325c579eec668566be4db3cfc9f723a2952d523f1aa7e2470ffe3ddffe"
+    },
+    "Autograde-Server-R10.49.52-google-ubuntu-arm64.zip": {
+      "settings_sha256": "9780074c2046c237f8671ea2090bd1bfbaa9c8c2c9f0c3930fb0922d68696a84",
+      "sha256": "55f58d7507da07214923ee6ed295a70712cdb13fec3a8a5f6648c726c951fa5f"
+    },
+    "Autograde-Server-R10.49.52-standard-macos-arm64.zip": {
+      "settings_sha256": "32f45f8ac43cc9cad489d77c652d76bfed00bccc29736ef59f1b986342548f8e",
+      "sha256": "e667c137286f7e96ec4414d1d719773506a66a5911ff93bb90eb075e4ac8607f"
+    },
+    "Autograde-Server-R10.49.52-standard-ubuntu-amd64.zip": {
+      "settings_sha256": "bba03a196ed455bc0e7f30e5fd806fd4e47504809602ba68da9f9808ff0c3348",
+      "sha256": "5f38463bdef9613daeb398e119e8146ac468fc848f698728a9ec9bbc7dada733"
+    },
+    "Autograde-Server-R10.49.52-standard-ubuntu-arm64.zip": {
+      "settings_sha256": "bba03a196ed455bc0e7f30e5fd806fd4e47504809602ba68da9f9808ff0c3348",
+      "sha256": "86199e35137fefd0ebd14bce1c4b2f6d7fdc4438d8cf3e90ac83699fb5fbc340"
+    }
+  },
+  "viewer_demo": true,
+  "widths": [
+    320,
+    1280
+  ]
+}

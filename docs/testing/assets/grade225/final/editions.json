@@ -1,0 +1,60 @@
+{
+  "actual_google_signin": false,
+  "candidate_sha256": "9e990b0465057b64e0c6d73631716c7673591234ac34185c2ad2cca483dcafb7",
+  "editions": {
+    "google": {
+      "archive_sha256": "8675cd6b61db8ddb2615450b74c4170377e5a2e81f97944a23e6be6265ab028f",
+      "edition": "google",
+      "server_sha256": "1c332f6a549fcacc2ebeee3f9b5344173b29d9ad0a9833108fdb58930649f6e0",
+      "source_commit": "81c570880dc046dc3110f98dc56bb60676ad38b7",
+      "tests": 937,
+      "wheel_files": 315,
+      "wheel_sha256": "85390f04dbf499de78f29983321b7d255648f7416e5e9ebc1f02ad18e13f39ed"
+    },
+    "standard": {
+      "archive_sha256": "ed7474103015fe5553f1baff4b873ef4a903e53c8b063110a3353aaa7c2b1d66",
+      "edition": "standard",
+      "server_sha256": "63a2a3badac8682996a01ddeef7e0bc39cde29817665107b2701b5c30d79eef0",
+      "source_commit": "81c570880dc046dc3110f98dc56bb60676ad38b7",
+      "tests": 937,
+      "wheel_files": 315,
+      "wheel_sha256": "85390f04dbf499de78f29983321b7d255648f7416e5e9ebc1f02ad18e13f39ed"
+    }
+  },
+  "modules": [
+    "unit/test_backup_report_health.py",
+    "unit/test_report_backup_panel.py",
+    "unit/test_restore_lab_reports.py",
+    "unit/test_deadline_lifecycle.py",
+    "integration/test_archive_extensions.py",
+    "integration/test_archive_extension_receipt.py",
+    "integration/test_instructor_student_deadlines.py",
+    "integration/test_individual_deadline_submission.py",
+    "integration/test_instructor_assignment_bulk.py",
+    "integration/test_instructor_assignment_deletion.py",
+    "unit/test_operations_interruptions.py",
+    "unit/test_interruption_board.py",
+    "unit/test_operations_queue.py",
+    "unit/test_operations_readiness.py",
+    "unit/test_grading_recovery.py",
+    "unit/test_fixed_stdio_grader.py",
+    "unit/test_platform_bundle_worker.py",
+    "unit/test_attachment_delivery.py",
+    "unit/test_attachment_log.py",
+    "unit/test_platform_binary_response.py",
+    "unit/test_platform_events.py",
+    "unit/test_platform_asgi.py",
+    "unit/test_asgi_server.py",
+    "unit/test_http_admission.py",
+    "unit/test_operations.py",
+    "unit/test_operations_support.py",
+    "unit/test_python_lab_browser.py",
+    "unit/test_python_lab_sharing.py",
+    "unit/test_python_lab_export.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "synthetic": true
+}

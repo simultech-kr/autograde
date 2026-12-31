@@ -128,6 +128,8 @@ private extension Launcher {
         precondition(stage == .ready && resume.isHidden)
         confirmExit()
         precondition(exitAlert?.buttons.last?.hasDestructiveAction == true && reviewRequest == nil)
+        precondition(exitAlert?.informativeText.contains("실습 창의 코드") == true)
+        precondition(exitAlert?.informativeText.contains("학기 수업 보관") == false)
         answerExit(.alertFirstButtonReturn)
         waitFor("Closing practice did not offer return") { stage == .practiced && child == nil }
         precondition(offlineChild.terminationStatus == 0 && input == nil && docker.isHidden)
@@ -163,6 +165,10 @@ private extension Launcher {
         precondition(reviewRequest != nil && exitAlert == nil)
         waitFor("Missing native fallback", timeout: 8) { exitAlert != nil }
         precondition(!requestedExit && stage == .ready && exitAlert?.buttons.last?.hasDestructiveAction == true)
+        precondition(exitAlert?.buttons.first?.title == "취소")
+        for message in ["학기 수업 보관", "성적표·답안 정산 열기", "따로 받으세요", "삭제됩니다"] {
+            precondition(exitAlert?.informativeText.contains(message) == true)
+        }
         answerExit(.alertFirstButtonReturn)
         waitFor("Chrome disconnect lost") { stage == .paused }
         precondition(child === live && resume.isEnabled && !resume.isHidden && guide.isHidden)

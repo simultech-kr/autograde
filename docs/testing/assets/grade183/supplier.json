@@ -1,0 +1,25 @@
+{
+  "catalog_sha256": "aec7d8654af5fc36fcad4dbc9cee9ec167cff05874a1782d92b9d262c7bea39e",
+  "delivery_signature_checked": false,
+  "desk_sums_sha256": "6090cb824ac1dcb2da50eda082bff053194816e9db0179193d312f2354c676a2",
+  "desk_zip_sha256": "37706ecaa34000f5d6617ff5b49d42137d03c5dd7ca821b82366de54a445abf1",
+  "full_sbom": false,
+  "index_sha256": "c75369bb20468e23d29a086e3a27cf1621209aeb2a90f02f0432a7595e954a02",
+  "inventory_sha256": {
+    "google": "76a287184de3644f143054d808507a61a63a19a698c4f05800b92565f5a8a442",
+    "standard": "0d60955a361b2f6a7aa23a9783e85712b1acd60f9245a9bbe18135724cca384a"
+  },
+  "license_review_complete": false,
+  "media_verified": true,
+  "orders_created": 0,
+  "packages": {
+    "Autograde-Portal-Maintenance-e0d6c0c18db4.zip": "6446e9d92a2cfb0766ed8b5a6f32edcc7ae7fc0e66b34ec345153af9c9348e95",
+    "Autograde-Portal-google.zip": "2adfea7423b3017557b7ae975bdca167683c5cc0b28b81ce7df2f903183d5c37",
+    "Autograde-Portal-standard.zip": "5a3ce111cb99e74ccfa1afbced6cf5b826e083f8a06e999ee7bee057486d4c4c"
+  },
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "e0d6c0c18db4",
+  "seat_binaries_checked": false,
+  "seat_guides_checked": 4
+}

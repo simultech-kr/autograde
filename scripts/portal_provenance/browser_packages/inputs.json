@@ -1,0 +1,62 @@
+{
+  "DEPS.b64": {
+    "bytes": 4648,
+    "sha256": "978f40c185a93be2798be4616b4b1787c80cbdd7f4db362d413dd399c854d07f",
+    "url": "https://chromium.googlesource.com/emscripten-releases/+/a4d4afb626c5010f6ccda4638b8d77579a63782e/DEPS?format=TEXT"
+  },
+  "Python-3.12.7.tgz": {
+    "bytes": 27016272,
+    "sha256": "73ac8fe780227bf371add8373c3079f42a0dc62deff8d612cd15a618082ab623",
+    "url": "https://www.python.org/ftp/python/3.12.7/Python-3.12.7.tgz"
+  },
+  "emscripten.tar.gz": {
+    "bytes": 29340161,
+    "sha256": "88a6f4e617f14c42a2a07f06a0a7dd4b5a46c9878eb19013ba5a62845452a150",
+    "url": "https://codeload.github.com/emscripten-core/emscripten/tar.gz/a41843e0860e52c948c1fce20307933c6631c800"
+  },
+  "emsdk-build.json": {
+    "bytes": 12723,
+    "sha256": "733b33afdc9662ced6eb53b315cb879fa6b4912fe0cc06eca62f03d8707378c2",
+    "url": "https://raw.githubusercontent.com/emscripten-core/emsdk/3.1.58/emscripten-releases-tags.json"
+  },
+  "hacl.tgz": {
+    "bytes": 9745369,
+    "sha256": "cc3ed28cce79ef34e49c3f342fe1f9db7398d55dd56ff64026c35e2e3646cc85",
+    "url": "https://codeload.github.com/hacl-star/hacl-star/tar.gz/bb3d0dc8d9d15a5cd51094d5b69e70aa09005ff0"
+  },
+  "musl.tgz": {
+    "bytes": 1107912,
+    "sha256": "628b621bb178266bc28afd2d4790eb5a984dc3ff47fc98ef7179c74ef3f12e40",
+    "url": "https://codeload.github.com/emscripten-core/musl/tar.gz/21b82592770f6441cc1c4b2c4ddb1c18a0f6c14b"
+  },
+  "port.ts": {
+    "bytes": 5635,
+    "sha256": "f1ac1bce24f9a936957975f6205cf49337c46f6b32591e807f168ca377b392a4",
+    "url": "https://raw.githubusercontent.com/pyodide/pyodide/b46e4a572d16dd96eb29b49f87fd8d34c2bc9c2e/src/js/vendor/stackframe/stackframe.ts"
+  },
+  "pyodide-core-0.27.7.tar.bz2": {
+    "bytes": 5608503,
+    "sha256": "9bc8f127db6c590b191b9aee754022cb41b1a36c7bac233776c11c5ecb541be8",
+    "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/pyodide-core-0.27.7.tar.bz2"
+  },
+  "pyodide.tar.gz": {
+    "bytes": 8053959,
+    "sha256": "7147e54d4561eb65a916136b8cda10869118a1db39be401f7e01ac0f701ef679",
+    "url": "https://codeload.github.com/pyodide/pyodide/tar.gz/8250fdc3dc7bfd587fd8f4cc267e173095c58445"
+  },
+  "pyodide.tgz": {
+    "bytes": 5898824,
+    "sha256": "89d5d952675eb08e11286e52c7238f1248ce71726e896db9703e73bef23dc343",
+    "url": "https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz"
+  },
+  "static-libraries-0.27.7.tar.bz2": {
+    "bytes": 15770458,
+    "sha256": "ff68f39a64295bffb96e64d8fc46e19d375b1ec092b29c64653f894b9e8d747e",
+    "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/static-libraries-0.27.7.tar.bz2"
+  },
+  "xbuildenv-0.27.7.tar.bz2": {
+    "bytes": 5979309,
+    "sha256": "0c2e7db42efa5d1dac38b50f8b3d659a1e3885d0a233494831b8206281307d52",
+    "url": "https://github.com/pyodide/pyodide/releases/download/0.27.7/xbuildenv-0.27.7.tar.bz2"
+  }
+}

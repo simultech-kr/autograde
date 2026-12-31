@@ -1,0 +1,20 @@
+{
+  "browser": "Chrome",
+  "files": {
+    "src/autograde/instructor_reports.py": "101fdca9547cbad884f9d2fa2c1511cc1d12d438d6f4f417cfaf58a06351598c",
+    "src/autograde/lab_reports.py": "6e23987ad61be8fe135be8c32a9234bada9cfca3be871184174f8963cd20828d",
+    "src/autograde/platform_http.py": "37965f06c2de55f006a1c27b801d27fdddea15d9aebf75b2335215c307ff9ba2",
+    "tests/isolated/test_python_lab_reports.py": "0b01ed4ee96b07b0ee9065e49edc2c1b2c35a45256e55e8e00b954919b26faba",
+    "web/package-lock.json": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6"
+  },
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "lab": "977834131912361fe2cb2753da340e841537bf7e932b58db28d1634c15bfa49c",
+  "next_production_build": true,
+  "passed": true,
+  "production_approved": false,
+  "remote_systems": false,
+  "server": "uvicorn-asgi",
+  "synthetic": true,
+  "temporary_removed": true,
+  "tls": "native Nginx"
+}

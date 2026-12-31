@@ -11,7 +11,9 @@ import threading
 import time
 from urllib.parse import urlsplit
 
-from .pilot_config import GoogleConfigError, InstitutionConfigError, load_pilot_config, NextResultsPolicy
+from .pilot_config import (
+    GoogleConfigError, InstitutionConfigError, load_pilot_config, NextResultsPolicy, PilotConfigError,
+)
 from .pilot_roster import initialize_student_roster, initialize_web_roster, RosterBootstrapError
 from .platform_auth import create_or_load_auth_secret, create_or_load_instructor_token
 from .platform_bundle_worker import BundleSubmissionProcessor, BundleSubmissionWorker
@@ -19,7 +21,8 @@ from .platform_cli import _bundle_store, _exclusive_course_service_lock, _valida
 from .platform_events import emit_operator_event
 from .platform_grader import PilotLocalGrader, ContainerGrader, PILOT_LOCAL_RUNNER
 from .fixed_stdio_grader import PortalContainerGrader
-from .platform_runner_image import RunnerImageAvailabilityChecker
+from .grading_slots import portal_grading_slots
+from .platform_runner_image import RunnerImageAvailabilityChecker, RunnerImageAvailabilityError
 from .platform_readiness import PortalReadiness
 from .platform_http import DEFAULT_MAX_CONCURRENT_REQUESTS, create_server
 from .platform_portal import COURSES, CourseAPI, CoursePortal
@@ -154,7 +157,8 @@ def _create_course_runtime(values, paths, state, course, *, isolated, secret,
         if isolated:
             grader.reconcile_orphans()
         processor = BundleSubmissionProcessor(state=state, course_key=course,
-            workspace_builder=WorkspaceBuilder(paths.workspaces), grader=grader)
+            workspace_builder=WorkspaceBuilder(paths.workspaces), grader=grader,
+            discard_completed_workspaces=isolated)
         service = StudentPlatformService(state=state, server_secret=secret, course_key=course,
             public_base_url=values["public_base_url"], bundle_store=bundles,
             notify_bundle_submission=notify, instructor_token=instructor,
@@ -180,6 +184,21 @@ def _drain_workers(workers, graders, *, use_asgi=False):
         for worker in waiting:
             if not worker.stop(timeout=max(0, deadline + 5 - time.monotonic())):
                 raise RuntimeError("A grading worker failed to shut down")
+
+
+def _open_instructor_rubrics(values, paths, state, secret, bundles, identities, module_checks):
+    """Use the same optional catalog, evidence and readiness checks in TLS rehearsals."""
+    if not values.get("instructor_rubric_web_enabled", False):
+        return None
+    from .rubric_catalog import open_web_catalog
+    from .instructor_assignment_catalog import InstructorAssignmentCatalog
+    from .rubric_assessment import SubmissionEvidenceSource
+    rubrics = open_web_catalog(paths, InstructorAssignmentCatalog(state), secret,
+        evidence_source=SubmissionEvidenceSource(state, bundles) if identities else None)
+    module_checks['rubric_catalog'] = rubrics.store.check_available
+    if rubrics.assessments:
+        module_checks['rubric_assessment'] = rubrics.assessments.check_available
+    return rubrics
 
 
 def run(config, *, isolated=False):
@@ -235,7 +254,9 @@ def run(config, *, isolated=False):
         services = CourseRuntimeRegistry(courses, factory)
         from .course_deletion_runtime import configure_course_deletion
         configure_course_deletion(paths, courses, services, values.get('learning_runtime_socket'))
-        student_worker = SharedCourseWorker(state, services, worker_count=values["bundle_worker_count"])
+        grading_slots = portal_grading_slots(values["grading_runtime"], values["bundle_worker_count"])
+        student_worker = SharedCourseWorker(state, services, worker_count=values["bundle_worker_count"],
+                                            grading_slots=grading_slots)
         workers.append(student_worker)
         # Validate persisted inputs and acquire course lifecycle locks before bind.
         for course in services:
@@ -248,11 +269,14 @@ def run(config, *, isolated=False):
         extension_distribution = None
         web_module_checks = {}
         from .operations import OperationsService
+        from .operations_portal import inspect_portal
         from .operations_readiness import ClassroomReadiness
         operations = OperationsService(paths, workers=workers,
             runtime_configured=bool(values.get('learning_runtime_socket')),
             readiness=ClassroomReadiness(public_api_url=values['public_base_url'],
+                portal_probe=inspect_portal if admin_enabled else None,
                 public_web_url=values['web_public_base_url'], next_port=values.get('next_web_port', 18082),
+                export_cache=paths.cache / 'instructor-submission-downloads' if admin_enabled else None,
                 grading_runtime=values['grading_runtime']))
         if identities is not None:
             web_module_checks['instructor_identity'] = identities.check_ready
@@ -269,19 +293,11 @@ def run(config, *, isolated=False):
             extension_distribution = ExtensionDistribution(state, paths.root / 'ide-extensions')
             assignments = AssignmentAdminService(state, paths, course_status=lambda key: courses.get_course(key)["status"],
                 grading_runtime=values["grading_runtime"], runner_image=values.get("instructor_runner_image"),
-                languages=values.get("instructor_assignment_languages"))
+                languages=values.get("instructor_assignment_languages"), grading_slots=grading_slots)
             workers.append(assignments)
             operations.readiness.register_validation_worker(assignments, runner_image=values.get("instructor_runner_image"))
-            rubrics = None
-            if values.get("instructor_rubric_web_enabled", False):
-                from .rubric_catalog import open_web_catalog
-                from .instructor_assignment_catalog import InstructorAssignmentCatalog
-                from .rubric_assessment import SubmissionEvidenceSource
-                rubrics = open_web_catalog(paths, InstructorAssignmentCatalog(state), secret,
-                    evidence_source=SubmissionEvidenceSource(state, bundles) if identities else None)
-                web_module_checks['rubric_catalog'] = rubrics.store.check_available
-                if rubrics.assessments:
-                    web_module_checks['rubric_assessment'] = rubrics.assessments.check_available
+            rubrics = _open_instructor_rubrics(
+                values, paths, state, secret, bundles, identities, web_module_checks)
             # Shared portal authentication must work even after its former
             # default course (or every course) has been permanently deleted.
             portal_authorizer = StudentPlatformService(state=state, server_secret=secret,
@@ -306,7 +322,7 @@ def run(config, *, isolated=False):
                         ide_updates=IDEUpdateDistribution(paths.root / 'ide-updates'))
         web = CoursePortal(services, secret, values["web_public_base_url"], values["public_base_url"],
                            courses=courses, instructor=controller, exam_papers=exam_papers, student_materials=student_materials,
-                           google_provider=google_provider, plugins=plugins)
+                           google_provider=google_provider, plugins=plugins, config_source=getattr(config, "source", None))
         screen_sharing = None
         if values.get('classroom_screen_share_policy'):
             from .classroom_screen_share import ScreenSharing, SharePolicy
@@ -371,6 +387,7 @@ def run(config, *, isolated=False):
                               "api": values["public_base_url"], "courses": [c for c in COURSES if c in services] + [c for c in services if c not in COURSES],
                               "roster": roster,
                               "workers": values["bundle_worker_count"],
+                              **({"grading_limit": grading_slots.snapshot()["limit"]} if grading_slots else {}),
                               "grading": values["grading_runtime"] if isolated else "pilot-local (trusted code only)",
                               "deployment_ready": False,
                               "mode": "isolated-staging" if isolated else "trusted-pilot"}), flush=True)
@@ -411,6 +428,51 @@ def run(config, *, isolated=False):
         emit_operator_event("portal_drain_complete", component="portal", level="info")
 
 
+# Both course receipts and the instructor validator require a local image.
+# Only these fixed codes and messages may reach the startup log.
+_RUNNER_IMAGE_FAILURES = {
+    "runner_image_missing": (
+        "설정한 격리 채점 이미지를 로컬에서 확인하지 못했습니다. "
+        "서버 실행 계정의 Docker 또는 Podman 연결과 권한을 확인하세요. "
+        "이미지가 없다면 승인된 채점기를 설치하고 과제 또는 instructor_runner_image에 지정한 SHA-256과 대조한 뒤 다시 시작하세요."
+    ),
+    "runner_image_runtime_unavailable": (
+        "격리 채점 엔진에 연결할 수 없습니다. 서버 실행 계정의 PATH, Docker 또는 Podman 실행 상태와 소켓 접근 권한을 확인하세요."
+    ),
+    "runner_image_invalid_reference": (
+        "격리 채점 이미지 지정 형식이 올바르지 않습니다. 과제 또는 instructor_runner_image에 "
+        "승인된 이미지 이름과 @sha256: 뒤 64자리 해시를 함께 지정하세요."
+    ),
+    "runner_image_digest_mismatch": (
+        "로컬 채점 이미지의 SHA-256이 설정과 다릅니다. 이미지의 RepoDigests를 확인하고 지정된 버전의 채점기를 설치하세요."
+    ),
+    "runner_image_platform_mismatch": (
+        "채점 이미지가 Linux용이 아닙니다. Linux 컨테이너 환경을 선택하고 해당 서버용 Linux 채점 이미지를 설치하세요."
+    ),
+    "runner_image_inspect_timeout": (
+        "격리 채점 이미지 조회 시간이 초과됐습니다. 엔진 부하와 연결 상태를 확인한 뒤 다시 시작하세요."
+    ),
+    "runner_image_inspect_output_limit": (
+        "채점 이미지 조회 결과가 허용 크기를 초과했습니다. 엔진의 출력 설정과 이미지의 RepoDigests 목록을 확인하세요."
+    ),
+    "runner_image_inspect_malformed": (
+        "채점 이미지 조회 결과의 형식이 올바르지 않습니다. 엔진이 이미지의 OS와 RepoDigests를 정상적으로 반환하는지 확인하세요."
+    ),
+    "runner_image_inspect_failed": (
+        "격리 채점 이미지 점검에 실패했습니다. 서버 실행 계정으로 Docker 또는 Podman에서 승인된 이미지를 조회할 수 있는지 확인하세요."
+    ),
+}
+
+
+def _report_runner_image_failure(exc, *, error="RunnerImageAvailabilityError"):
+    code = exc.code
+    if type(code) is not str or code not in _RUNNER_IMAGE_FAILURES:
+        code = "runner_image_inspect_failed"
+    print(json.dumps({"ok": False, "error": error, "code": code,
+                      "message": _RUNNER_IMAGE_FAILURES[code]}, ensure_ascii=False))
+    return 1
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Autograde: 학생 웹 20010 / VS Code API 20000")
     parser.add_argument("--config", required=True, help="local pilot CSV")
@@ -436,7 +498,12 @@ def main(argv=None):
     except RosterBootstrapError as exc:
         print(json.dumps({"ok": False, "error": "roster_initialization_failed", "message": str(exc)}, ensure_ascii=False))
         return 1
+    except RunnerImageAvailabilityError as exc:
+        return _report_runner_image_failure(exc)
     except (ValueError, OSError, RuntimeError) as exc:
+        # CSV normalization wraps invalid image references. Preserve the existing error field.
+        if isinstance(exc, PilotConfigError) and isinstance(exc.__cause__, RunnerImageAvailabilityError):
+            return _report_runner_image_failure(exc.__cause__, error="PilotConfigError")
         # Do not print arbitrary exception text, which can contain paths or credentials.
         print(json.dumps({"ok": False, "error": type(exc).__name__,
                           "message": "설정, 포트 사용 여부와 등록된 과제 파일을 확인해 주세요."}))

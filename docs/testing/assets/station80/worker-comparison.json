@@ -1,0 +1,180 @@
+{
+  "cpu": "arm64",
+  "edition": "google",
+  "field_acceptance": false,
+  "measurements": [
+    {
+      "cpu_busy_pct": 10.893,
+      "file": "01-w4",
+      "minimum_available_mib": 6096.6,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "waves": {
+        "final": {
+          "grading_p95": 5.499,
+          "queue_p95": 46.135,
+          "queue_peak": 36,
+          "receipt_p95": 2.938,
+          "running_peak": 4,
+          "visible_max": 55.196,
+          "visible_p95": 54.973
+        },
+        "first": {
+          "grading_p95": 5.85,
+          "queue_p95": 47.693,
+          "queue_peak": 36,
+          "receipt_p95": 2.455,
+          "running_peak": 4,
+          "visible_max": 55.708,
+          "visible_p95": 55.498
+        }
+      },
+      "workers": 4
+    },
+    {
+      "cpu_busy_pct": 11.834,
+      "file": "02-w8",
+      "minimum_available_mib": 6051.7,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "waves": {
+        "final": {
+          "grading_p95": 10.334,
+          "queue_p95": 38.067,
+          "queue_peak": 32,
+          "receipt_p95": 3.263,
+          "running_peak": 8,
+          "visible_max": 51.65,
+          "visible_p95": 51.306
+        },
+        "first": {
+          "grading_p95": 9.896,
+          "queue_p95": 37.875,
+          "queue_peak": 32,
+          "receipt_p95": 3.263,
+          "running_peak": 8,
+          "visible_max": 50.621,
+          "visible_p95": 50.311
+        }
+      },
+      "workers": 8
+    },
+    {
+      "cpu_busy_pct": 11.68,
+      "file": "03-w8",
+      "minimum_available_mib": 6014.6,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "waves": {
+        "final": {
+          "grading_p95": 9.888,
+          "queue_p95": 37.527,
+          "queue_peak": 33,
+          "receipt_p95": 2.852,
+          "running_peak": 8,
+          "visible_max": 51.909,
+          "visible_p95": 49.998
+        },
+        "first": {
+          "grading_p95": 9.604,
+          "queue_p95": 35.449,
+          "queue_peak": 32,
+          "receipt_p95": 3.145,
+          "running_peak": 8,
+          "visible_max": 48.408,
+          "visible_p95": 48.197
+        }
+      },
+      "workers": 8
+    },
+    {
+      "cpu_busy_pct": 11.439,
+      "file": "04-w4",
+      "minimum_available_mib": 6101.4,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "waves": {
+        "final": {
+          "grading_p95": 5.435,
+          "queue_p95": 45.854,
+          "queue_peak": 36,
+          "receipt_p95": 2.617,
+          "running_peak": 4,
+          "visible_max": 54.864,
+          "visible_p95": 54.661
+        },
+        "first": {
+          "grading_p95": 5.879,
+          "queue_p95": 47.153,
+          "queue_peak": 36,
+          "receipt_p95": 2.424,
+          "running_peak": 4,
+          "visible_max": 55.679,
+          "visible_p95": 55.474
+        }
+      },
+      "workers": 4
+    }
+  ],
+  "median_of_two": {
+    "4": {
+      "final": {
+        "grading_p95": 5.467,
+        "queue_p95": 45.9945,
+        "queue_peak": 36.0,
+        "receipt_p95": 2.7775,
+        "running_peak": 4.0,
+        "visible_max": 55.03,
+        "visible_p95": 54.817
+      },
+      "first": {
+        "grading_p95": 5.8645,
+        "queue_p95": 47.423,
+        "queue_peak": 36.0,
+        "receipt_p95": 2.4395,
+        "running_peak": 4.0,
+        "visible_max": 55.6935,
+        "visible_p95": 55.486
+      }
+    },
+    "8": {
+      "final": {
+        "grading_p95": 10.111,
+        "queue_p95": 37.797,
+        "queue_peak": 32.5,
+        "receipt_p95": 3.0575,
+        "running_peak": 8.0,
+        "visible_max": 51.7795,
+        "visible_p95": 50.652
+      },
+      "first": {
+        "grading_p95": 9.75,
+        "queue_p95": 36.662,
+        "queue_peak": 32.0,
+        "receipt_p95": 3.2039999999999997,
+        "running_peak": 8.0,
+        "visible_max": 49.5145,
+        "visible_p95": 49.254000000000005
+      }
+    }
+  },
+  "production_approved": false,
+  "release": "R10.49.62",
+  "sequence": [
+    4,
+    8,
+    8,
+    4
+  ],
+  "students": 40,
+  "synthetic": true,
+  "vcpus": 8
+}

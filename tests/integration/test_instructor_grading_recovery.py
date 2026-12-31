@@ -1,10 +1,12 @@
 """Real portal requests and instructor identity checks. No grader runs here."""
 import base64
+import json
 from datetime import datetime, timezone
 import re
 
 import pytest
 
+from autograde import grading_recovery
 from autograde.grading_recovery import recovery_details
 from autograde.instructor_identity import InstructorIdentityStore
 from autograde.platform_bundle_worker import GRADING_BUDGET_MESSAGE
@@ -104,6 +106,45 @@ def test_personal_account_permissions_and_audit(portal, tmp_path, role, batch):
     assert actors == ([ids.authenticate(auth).user_id] if role == 'instructor' else [])
 
 
+@pytest.mark.parametrize('portal', [IMAGE], indirect=True)
+@pytest.mark.parametrize('batch', [False, True])
+@pytest.mark.parametrize('restore_grant', [False, True])
+def test_grant_change_before_queue_commit_invalidates_confirmation(
+        portal, tmp_path, batch, restore_grant, monkeypatch):
+    ui, row, _ = interrupted(portal, tmp_path)
+    ui.assignments.grading_runtime = 'podman'
+    ids = InstructorIdentityStore(tmp_path / 'identity.sqlite3')
+    ids.initialize()
+    password = 'synthetic-recovery-password'
+    ids.create('teacher', 'Teacher', 'instructor', password)
+    ids.set_grant('teacher', 'come3105', allowed=True)
+    ui.identities = ids
+    portal[2]['come3105']._instructor_authorizer = ids.authorize_course
+    auth = 'Basic ' + base64.b64encode(('teacher:' + password).encode()).decode()
+    path = INTERRUPTED if batch else BASE + '/submissions/' + row.submission_id
+    status, headers, page = request(portal[0], path, authorization=auth)
+    assert status == 200
+    key = 'retry_' + row.submission_id if batch else 'failure_at'
+    fields = {key: row.updated_at, 'csrf': csrf(page), 'confirm': 'yes'}
+    read = grading_recovery._details
+
+    def revoke_during_validation(db, course, sid):
+        details = read(db, course, sid)
+        assert db.in_transaction and not details['blocked']
+        ids.set_grant('teacher', course, allowed=False)
+        if restore_grant:  # Regranting access does not revive the old session.
+            ids.set_grant('teacher', course, allowed=True)
+        return details
+
+    monkeypatch.setattr(grading_recovery, '_details', revoke_during_validation)
+    status, _, _ = request(portal[0], path if batch else path + '/retry', method='POST', data=fields,
+                           authorization=auth, origin=WEB, cookie=cookie(headers))
+    assert status == 403
+    assert ui.assignments.state.get_bundle_submission(row.submission_id) == row
+    with ui.assignments.state._connection() as db:
+        assert not db.execute('SELECT 1 FROM bundle_grading_retries').fetchone()
+
+
 def test_pilot_runtime_has_no_rerun_control(portal, tmp_path):
     ui, row, _ = interrupted(portal, tmp_path)
     detail = BASE + '/submissions/' + row.submission_id
@@ -179,7 +220,31 @@ def test_batch_checks_every_selection_before_queueing_a_full_page(portal, tmp_pa
     with state._connection() as db:
         assert not db.execute('SELECT 1 FROM bundle_grading_retries').fetchone()
     status, reply, _ = post(selected)
-    assert status == 303 and reply['Location'] == INTERRUPTED
+    assert status == 303
+    progress = reply['Location']
+    assert re.fullmatch(re.escape(INTERRUPTED) + r'/requests/[0-9]{20}-[0-9a-f]{32}', progress)
+    status, response, screen = request(server, progress, authorization=AUTH)
+    assert status == 200 and b'no-store' in response['Cache-Control'].encode()
+    assert '채점 복구 진행 상황'.encode() in screen and screen.count(b'data-recovery-badge class=') == 50
+    assert b'20260051' not in screen and b'<script data-instructor-recovery>' in screen
+    assert b'20260001' in screen and b'bretry_' not in screen
+    assert progress.encode() in request(server, INTERRUPTED, authorization=AUTH)[2]
+    poll = progress + '/status'
+    status, metadata, data = request(server, poll, authorization=AUTH, cookie=cookie(response))
+    assert status == 200 and 'no-store' in metadata['Cache-Control'] and 'Set-Cookie' not in metadata
+    result = json.loads(data)
+    assert result['pending'] == 50 and result['completed'] == 0 and len(result['rows']) == 50
+    assert all(r == dict(label='채점 대기', tone='info', newer=False) for r in result['rows'])
+    assert all(key not in data for key in (b'bsub_', b'bretry_', b'20260001', b'shared-instructor', b'source_digest'))
+    assert request(server, poll, method='POST', authorization=AUTH, data={'csrf': csrf(page)},
+                   cookie=cookie(response), origin=WEB)[0] == 405
+    assert request(server, poll, authorization=AUTH)[0] != 200
+    for suffix in ('', '/status'):
+        assert request(server, progress + suffix, token=token)[0] == 401
+        wrong = progress[:-1] + ('0' if progress[-1] != '0' else '1')
+        for stale in (wrong, progress.replace('come3105', 'come2201'), progress + 'x'):
+            status, _, page_body = request(server, stale + suffix, authorization=AUTH, cookie=cookie(response))
+            assert status == 404 and b'20260001' not in page_body
     assert post(selected)[0] == 409
     assert state.get_bundle_submission(other.submission_id) == other
     with state._connection() as db:

@@ -1,0 +1,44 @@
+--- a/tests/unit/test_stable_retry.py
++++ b/tests/unit/test_stable_retry.py
+@@ -120,12 +120,18 @@
+         with runner.attempt(output, media, retry_key=KEY) as (_, record):
+             record.update(PASS)
+ 
++    with pytest.raises(ValueError, match="이전 시험 사본이 사용 중" if change == "busy" else None):
++        retry()
++    assert old.is_dir() and marker.exists() and (old / "cache").read_bytes() == b"private cache"
+     if change == "busy":
+-        retry()
+-    else:
+-        with pytest.raises(ValueError):
+-            retry()
+-    assert old.is_dir() and marker.exists() and (old / "cache").read_bytes() == b"private cache"
++        pending, = output.glob("pending-*.json")
++        assert json.loads(pending.read_bytes())["schema"] == "busy-retry-v1"
++        assert json.loads((output / "summary.json").read_bytes()) == dict(PASS, scratch_removed=True)
++        monkeypatch.setattr(runner.verified_builds, step, lambda _: None)
++        with runner.attempt(output, media, retry_key=KEY) as (scratch, proof):
++            assert scratch is None and proof == PASS
++        assert not any(p.exists() for p in (old, pending, marker))
++        assert {p.name for p in output.iterdir()} == {"verified.json", "summary.json"}
+ 
+ 
+ def test_lock_and_nonpassing_retry_preserve_both_copies(dirs):
+@@ -179,7 +185,15 @@
+         raise runner.verified_builds.StillOpen()
+ 
+     monkeypatch.setattr(runner.verified_builds, "idle", busy)
+-    with runner.attempt(output, media, retry_key=KEY) as (work, record):
++    with (pytest.raises(runner.verified_builds.StillOpen),
++          runner.attempt(output, media, retry_key=KEY) as (work, record)):
+         record.update(PASS)
+-    assert json.loads((output / "summary.json").read_bytes())["busy_scratch"] is True
++    assert not (output / "summary.json").exists()
++    ticket = json.loads((output / "waiting.json").read_bytes())
++    assert ticket["schema"] == "busy-success-v1" and ticket["scratch"] == work.name
+     assert work.exists() and old.exists() and len(list(output.glob("failed-*.json"))) == 1
++    monkeypatch.setattr(runner.verified_builds, "idle", lambda _: None)
++    with runner.attempt(output, media, retry_key=KEY) as (scratch, proof):
++        assert scratch is None and proof == PASS
++    assert {p.name for p in output.iterdir()} == {"verified.json", "summary.json"}
++    assert json.loads((output / "summary.json").read_bytes()) == dict(PASS, scratch_removed=True)

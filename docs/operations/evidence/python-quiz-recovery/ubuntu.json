@@ -1,0 +1,99 @@
+{
+  "architecture": "x86_64",
+  "changed_file_rejected": true,
+  "checked_snapshots": {
+    "R10.49.41": 458,
+    "R10.49.42": 458,
+    "R10.49.43": 458,
+    "R10.49.44": 461
+  },
+  "checkout": "75481c712df20cd7190760e8632219058eab9404",
+  "compare": true,
+  "existing_checkout_rejected": true,
+  "git_binary_sha256": "07997209f4513fdee3e1eb151b1c37d56cfe37f9915d331ec37d688c6b9d3ce9",
+  "image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+  "inputs": {
+    "google.zip": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5",
+    "node.tgz": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+    "runtime.tar": "ebd68c3fa29faceabb9f41d0b9d2553f40313ed82eac2a82acf70f3e0e4d32f4",
+    "uv.whl": "7c9d6deb30edbc22123be75479f99fb476613eaf38a8034c0e98bba24a344179"
+  },
+  "network": "none",
+  "offline_inputs": {
+    "npm": 68,
+    "wheels": 25
+  },
+  "ok": true,
+  "os": "Ubuntu 24.04.5 LTS",
+  "outputs": {
+    "Autograde-Python-Faculty-R10.49.44.html": "427dff6af7f61f80300ab611a323c41e3b952f2e685f9ec39de186ed98926909",
+    "Autograde-Python-Institution-R10.49.44/CHECK.json": "9c66382b60de2b143144311e4bceaddb1cada3c7bd20e02370b12fe79c3181ae",
+    "Autograde-Python-Institution-R10.49.44/README.md": "654873cbe5fccf6bf81768f95cd2a415d631e4a840e53570f701977371b63205",
+    "Autograde-Python-Institution-R10.49.44/SHA256SUMS": "2cbdf9f69caf990283a29c8cf2587e0c77b97987cce06cc253948104ec3e7480",
+    "Autograde-Python-Institution-R10.49.44/server/google.tar.gz": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+    "Autograde-Python-Institution-R10.49.44/server/standard.tar.gz": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b",
+    "Autograde-Python-Setup-R10.49.44.zip": "6980f82c12539871d1139d290cd7daabacc087a57a9190a58306317e55d8a7dc"
+  },
+  "production_approved": false,
+  "proof": {
+    "action": "rebuild",
+    "bundle_sha256": "6d8e68b56bc1086fd339d8d32b6363f23624b1ca349980911ca0b0772c67fa62",
+    "ok": true,
+    "production_approved": false,
+    "products": {
+      "Autograde-Python-Faculty-R10.49.44.html": "427dff6af7f61f80300ab611a323c41e3b952f2e685f9ec39de186ed98926909",
+      "Autograde-Python-Institution-R10.49.44/CHECK.json": "9c66382b60de2b143144311e4bceaddb1cada3c7bd20e02370b12fe79c3181ae",
+      "Autograde-Python-Institution-R10.49.44/README.md": "654873cbe5fccf6bf81768f95cd2a415d631e4a840e53570f701977371b63205",
+      "Autograde-Python-Institution-R10.49.44/SHA256SUMS": "2cbdf9f69caf990283a29c8cf2587e0c77b97987cce06cc253948104ec3e7480",
+      "Autograde-Python-Institution-R10.49.44/server/google.tar.gz": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+      "Autograde-Python-Institution-R10.49.44/server/standard.tar.gz": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b",
+      "Autograde-Python-Setup-R10.49.44.zip": "6980f82c12539871d1139d290cd7daabacc087a57a9190a58306317e55d8a7dc"
+    },
+    "python": "3.12.14",
+    "repository": {
+      "commit": "75481c712df20cd7190760e8632219058eab9404",
+      "files": 461,
+      "tree": "3f0eec26623f4a34b70fb864f1586490d022fc52",
+      "tree_sha256": "409b11ac7277cae6c55d416b20d4f1131a9befb27254b6bb79acea61d4bdb7a4",
+      "version": "R10.49.44"
+    },
+    "server": {
+      "archives": {
+        "google": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+        "standard": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b"
+      },
+      "installed_offline": true,
+      "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+      "modified": false,
+      "source_files": 425,
+      "wheel_sha256": "3a99465d35dcb72d228528b0b6223db02ae661141714799b1a4f8b851b3dc1ec"
+    },
+    "trial": true,
+    "versions": {
+      "R10.49.41": "f926081448a00f0cbda8e269d08d395d3d5870e4",
+      "R10.49.42": "762da9f8e4fc905f94c7d3b5e1f068d3fd496489",
+      "R10.49.43": "d636b448a5c1dd5e577e3cef0f905370b5b05377",
+      "R10.49.44": "75481c712df20cd7190760e8632219058eab9404"
+    },
+    "web": {
+      "app_paths": 9,
+      "generated_assets_byte_compared": false,
+      "next_built": true,
+      "node": "v26.15.1",
+      "semver_verified": true
+    },
+    "zlib": "1.3"
+  },
+  "python": "3.12.14",
+  "release": "R10.49.44",
+  "script_sha256": "5558c3d320d39db18c4c457250964a7882b33c8eca673b2dfe4a47fc90e15b3e",
+  "sibling_paths": true,
+  "tools": {
+    "git": "git version 2.34.1",
+    "node": "v26.15.1",
+    "npm": "11.21.3",
+    "uv": "uv 0.10.9"
+  },
+  "uid": 1000,
+  "vendor_sha256": "0d44288ad27f0aee9e9857c286754192c8b99b8dee122c7cd2a70d9592596316"
+}

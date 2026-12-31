@@ -1,0 +1,34 @@
+{
+  "after_free": 395728711680,
+  "before_free": 394749128704,
+  "corrected_trial": {
+    "corrected_passed": true,
+    "first_observation": "interactive prompts written to stderr",
+    "first_portal": "ok",
+    "first_routes": "passed",
+    "verification": "69d9f252d3507b4815fc5ddc17583b5b2bfff94df7c6da9e0c9d718e81015756"
+  },
+  "previous": "e66616cdbfa4d7218ab532fd4cca6942d592a53dafdf0a57cc89dfbcc4ac21a2",
+  "production_approved": false,
+  "removed": {
+    "early_desk": {
+      "bytes": 972904,
+      "files": 13
+    },
+    "superseded_browser": {
+      "bytes": 177888,
+      "files": 4
+    },
+    "superseded_prompt_trial": {
+      "bytes": 923705885,
+      "files": 16820
+    },
+    "verified_duplicate": {
+      "bytes": 1153451,
+      "files": 17
+    }
+  },
+  "stale_bytecode": 0,
+  "total_bytes": 926010128,
+  "verified": "d4e9ef7b98c22406caa13a7bdb898c11a00e68488bafb8cbdfb93ae23719c995"
+}

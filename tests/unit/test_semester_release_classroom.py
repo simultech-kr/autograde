@@ -17,6 +17,7 @@ APP19 = BUILD / "python-handoff-037/trial/Autograde-Class-Mac-arm64.zip"
 APP20 = BUILD / "python-handoff-038/final-trial/Autograde-Class-Mac-arm64.zip"
 REVIEW = BUILD / ("teaching-r1012/delivery/R10.12/institution/"
                   "Autograde-Python-Class-Review-R10.12.zip")
+FEEDBACK_REFERENCE = BUILD / "python-student-r1027/instructor/Autograde-Python-Class.zip"
 
 
 @pytest.fixture
@@ -243,15 +244,45 @@ def test_scheduled_pin_still_matches_the_r1023_wheel(checks):
     assert checks._module_digest(mixed) != checks.SCHEDULED_MODULES
 
 
-def test_feedback_source_map_contains_both_new_modules_and_the_workshop_assets(checks):
-    current = checks._checkout_modules(ROOT / "src")
-    assert len(current) == 205 and checks.FEEDBACK_ADDITIONS <= current.keys()
-    assert checks._module_digest(current) == checks.FEEDBACK_MODULES
-    assert checks._module_digest(current) != checks.SCHEDULED_MODULES
+def test_feedback_source_map_contains_both_new_modules_and_the_workshop_assets(checks, tmp_path):
+    # A new checkout may add modules. Exercise source discovery independently
+    # of the exact historical map, which is checked against the real kit below.
+    sources = {"autograde/published_grade.py": b"grade", "autograde/student_attempt_view.py": b"attempt",
+               "autograde/workshops/python_bicycle/starter/main.py": b"student",
+               "autograde/workshops/python_bicycle/instructor/tests.json": b"[]"}
+    for name, data in sources.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    assert checks._checkout_modules(tmp_path) == {k: sha256(v).hexdigest() for k, v in sources.items()}
+    assert sources.keys() <= checks._checkout_modules(ROOT / "src").keys()
 
 
-def test_r1027_feedback_wheel_matches_checkout_but_is_not_a_historical_wheel(checks):
-    teacher = BUILD / "python-student-r1027/instructor/Autograde-Python-Class.zip"
+@pytest.mark.parametrize("change", ["size", "hash", "wheel"])
+def test_unapproved_reference_does_not_fall_back_to_local_checkout(checks, tmp_path, monkeypatch, change):
+    fake = tmp_path / "unreviewed.zip"
+    with ZipFile(fake, "w") as kit:
+        kit.writestr("server/school_autograde-0.1.0-py3-none-any.whl", b"unreviewed")
+    if change != "size":
+        monkeypatch.setattr(checks, "FEEDBACK_KIT_BYTES", fake.stat().st_size)
+    if change == "wheel":
+        monkeypatch.setattr(checks, "FEEDBACK_KIT", sha256(fake.read_bytes()).hexdigest())
+    # Even if the local checkout itself matches, a specified reference must pass.
+    path = tmp_path / "autograde/original.py"
+    path.parent.mkdir()
+    path.write_bytes(b"example")
+    data = BytesIO()
+    with ZipFile(data, "w") as archive:
+        archive.writestr("autograde/original.py", path.read_bytes())
+    with ZipFile(data) as archive:
+        checks._check_server_sources(archive, tmp_path, "R10.20")
+        message = {"size": "path or size", "hash": "hash mismatch", "wheel": "참조 wheel"}[change]
+        with pytest.raises(ValueError, match=message):
+            checks._check_server_sources(archive, tmp_path, "R10.20", reference_kit=fake)
+
+
+def test_r1027_feedback_wheel_matches_reviewed_map_but_is_not_a_historical_wheel(checks):
+    teacher = FEEDBACK_REFERENCE
     if not teacher.is_file():
         pytest.skip("requires the R10.27 feedback demo kit")
     raw = teacher.read_bytes()
@@ -259,9 +290,15 @@ def test_r1027_feedback_wheel_matches_checkout_but_is_not_a_historical_wheel(che
     with ZipFile(BytesIO(raw)) as kit:
         name, = [k for k in kit.namelist() if k.endswith("/school_autograde-0.1.0-py3-none-any.whl")]
         pin = "9988046e797c31fcebd4d416706e48d82ae9440d880b049b188e5a45c085cd89"
-        assert _wheel_modules(kit.read(name), pin) == checks._checkout_modules(ROOT / "src")
+        modules, launchers = checks._feedback_reference(teacher)
+        assert _wheel_modules(kit.read(name), pin) == modules
+        assert len(modules) == 205 and checks.FEEDBACK_ADDITIONS <= modules.keys()
+        assert checks._module_digest(modules) == checks.FEEDBACK_MODULES
+        assert checks._module_digest(modules) != checks.SCHEDULED_MODULES
+        assert launchers["scripts/demo_python_class.py"] == "27565144f1cdcdaf4a651a962a55b0f8592454a96008535fa2ae7fe03d5ff11f"
         with pytest.raises(ValueError, match="wheel의 해시"):
-            checks._check_inputs(kit, dict(name="school-autograde", path=name, sha256=pin), "R10.20")
+            checks._check_inputs(kit, dict(name="school-autograde", path=name, sha256=pin), "R10.20",
+                                 reference_kit=teacher)
 
 
 def test_historical_runner_is_pinned_separately_from_new_checkout(checks, monkeypatch):
@@ -319,16 +356,16 @@ def test_teacher_console_requires_both_the_manifest_and_the_matching_bytes(check
 @pytest.mark.parametrize("app,release", [(APP, "R10.18"), (APP19, "R10.19"), (APP20, "R10.20")])
 def test_classroom_matches_real_release_and_omits_prior_first_party_hashes(checks, app, release):
     import json
-    if not (app.is_file() and REVIEW.is_file()):
-        pytest.skip("requires local semester classroom and prior review")
+    if not (app.is_file() and REVIEW.is_file() and FEEDBACK_REFERENCE.is_file()):
+        pytest.skip("requires local semester classroom, prior review and original R10.27 instructor kit")
     old, _, _ = checks.prior.classroom(REVIEW)
     with pytest.raises(ValueError, match="path or size|hash mismatch"):
         checks.classroom(app, REVIEW, release="R10.19" if release == "R10.18" else "R10.18")
     if release == "R10.18":
-        report, bom, evidence = checks.classroom(app, REVIEW)
+        report, bom, evidence = checks.classroom(app, REVIEW, reference_kit=FEEDBACK_REFERENCE)
         teacher = checks.TEACHER
     else:
-        report, bom, evidence = checks.classroom(app, REVIEW, release=release)
+        report, bom, evidence = checks.classroom(app, REVIEW, release=release, reference_kit=FEEDBACK_REFERENCE)
         teacher = (checks.mac.R1019 if release == "R10.19" else checks.mac.R1020).TEACHER
     assert report["release"] == release
     assert report["rows"] == checks.course.review_rows(report, evidence)

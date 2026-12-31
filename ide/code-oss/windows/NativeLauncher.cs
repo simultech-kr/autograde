@@ -11,10 +11,12 @@ namespace Autograde.NativeWindows
     internal sealed class NativeWindow : Form
     {
         private readonly Label status; private readonly Button stop;
-        private readonly object gate = new object(); private NativeJob active; private bool finished, stopRequested;
+        private readonly object gate = new object(); private NativeJob active; private bool finished;
+        public int ExitCode { get; private set; }
         private NativeCleanupPolicy cleanupPolicy = NativeCleanupPolicy.Default("default-pending");
         public NativeWindow()
         {
+            ExitCode = 1; // Only a completed session, including cleanup, can report success.
             Text = "Autograde IDE"; ClientSize = new Size(540, 215); StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false;
             status = new Label { Left = 18, Top = 20, Width = 505, Height = 124, Text = "서버 정리 정책, Windows 개발 도구와 이전 실습 정리를 확인하고 있습니다." };
@@ -25,9 +27,8 @@ namespace Autograde.NativeWindows
         private async void EndSession()
         {
             if (MessageBox.Show(cleanupPolicy.RemovalMessage + "\n서버에는 마지막으로 저장에 성공한 내용만 남습니다. 이 창에서 종료하면 추가 서버 저장을 보장하지 않습니다.\nIDE의 저장 상태를 확인하고 필요한 코드는 먼저 제출하거나 내보내세요.\n실습 프로그램을 종료할까요?", "공용 실습 종료", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
-            stopRequested = true;
             stop.Enabled = false; status.Text = "실습 프로그램과 자식 프로세스를 종료하고 로그인·IDE 상태를 정리하고 있습니다.\n" + cleanupPolicy.RemovalMessage;
-            try { await Task.Run(delegate { NativeDiagnostics.Run("process-stop", delegate { lock (gate) { if (active != null) active.StopAndDrain(); } }); }); }
+            try { await Task.Run(delegate { NativeDiagnostics.Run("process-stop", delegate { lock (gate) { if (active != null) active.StopAndDrain(userRequested: true); } }); }); }
             catch (Exception error) { MessageBox.Show(DiagnosticMessage(error), "정리 확인 필요", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -65,8 +66,14 @@ namespace Autograde.NativeWindows
                         string practice = env[NativeToolchain.ModeVariable] == "msvc"
                             ? "이 좌석에서 MSVC로 C/C++ 파일을 빌드할 수 있습니다."
                             : "서버에서 실행하려면 ‘원격 C/C++/Python 실습 · 실행’을 여세요.";
-                        BeginInvoke((Action)delegate { status.Text = cleanupPolicy.StartupMessage + "\n" + practice + "\n종료할 때 로그인·IDE 상태를 삭제합니다. 직접 내보낸 파일은 보존합니다.\n서버의 마지막 저장 성공·실패 표시를 확인하세요."; stop.Enabled = true; });
-                        return NativeDiagnostics.Run("runtime", () => job.Run(node, new[] { bootstrap, session, Process.GetCurrentProcess().Id.ToString() }, package, env, Path.Combine(session, ".native-launch-pending.json")));
+                        // A stop issued against an empty job would miss the process
+                        // created immediately afterwards. Enable it only after resume.
+                        Action ready = delegate {
+                            status.Text = cleanupPolicy.StartupMessage + "\n" + practice + "\n종료할 때 로그인·IDE 상태를 삭제합니다. 직접 내보낸 파일은 보존합니다.\n서버의 마지막 저장 성공·실패 표시를 확인하세요.";
+                            stop.Enabled = true;
+                        };
+                        return NativeDiagnostics.Run("runtime", () => job.Run(node, new[] { bootstrap, session, Process.GetCurrentProcess().Id.ToString() }, package, env,
+                            Path.Combine(session, ".native-launch-pending.json"), () => BeginInvoke(ready)));
                     }, delegate {
                         NativeDiagnostics.Run("process-stop", delegate {
                             lock (gate) { try { job.StopAndDrain(); mayClean = true; } finally { active = null; job.Dispose(); } }
@@ -77,12 +84,12 @@ namespace Autograde.NativeWindows
         }
         private async Task RunSession()
         {
-            string errorMessage = null; int result = 0;
-            try { result = await Task.Run(() => RunManagedSession()); }
+            string errorMessage = null;
+            try { ExitCode = await Task.Run(() => RunManagedSession()); }
             catch (Exception error) { errorMessage = DiagnosticMessage(error); }
             finished = true; stop.Enabled = false;
             if (errorMessage != null) MessageBox.Show(errorMessage, "Autograde IDE 확인 필요", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            else if (result != 0 && !stopRequested) MessageBox.Show("IDE 실행 프로세스가 오류로 종료되었습니다. 종료 코드: " + result + "\n로그인·IDE 상태는 정리했습니다. " + cleanupPolicy.RemovalMessage + "\n이 종료로 추가 서버 저장이 완료되었다고 볼 수 없습니다. 설치 패키지와 IDE 실행 상태를 확인해 주세요.", "Autograde IDE", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            else if (ExitCode != 0) MessageBox.Show("IDE 실행 프로세스가 오류로 종료되었습니다. 종료 코드: " + ExitCode + "\n로그인·IDE 상태는 정리했습니다. " + cleanupPolicy.RemovalMessage + "\n이 종료로 추가 서버 저장이 완료되었다고 볼 수 없습니다. 설치 패키지와 IDE 실행 상태를 확인해 주세요.", "Autograde IDE", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             Close();
         }
     }
@@ -92,7 +99,10 @@ namespace Autograde.NativeWindows
         {
             if (args.Length != 0 || !Environment.Is64BitOperatingSystem || !Environment.Is64BitProcess) return 2;
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new NativeWindow()); return 0;
+            using (var window = new NativeWindow()) {
+                Application.Run(window);
+                return window.ExitCode;
+            }
         }
     }
 }

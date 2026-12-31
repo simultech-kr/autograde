@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="@@POLICY@@">
+<title>Autograde · Python 수업 체험</title>
+<style>@@STYLE@@</style>
+</head><body>
+<main id="intro">
+<header><b><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M2 25 13 5q3-5 6 0l11 20q2 4-3 4H5q-5 0-3-4Z"/><path d="m10 18 4 4 8-9" fill="none" stroke="white" stroke-width="3"/></svg>Autograde</b><span>Python 기초 수업 <i>·</i> 5분 체험</span></header>
+<noscript>Python 실습과 기록 확인에는 JavaScript가 필요합니다. 파일을 내려받은 뒤 데스크톱 Chrome에서 열어 주세요.</noscript>
+<section id="hero">
+<div><p class="eyebrow">반복문과 조건문</p>
+<h1>코드를 고친 뒤<br>무엇이 달라졌을까요?</h1>
+<p>점수 6개를 보고 가장 길게 연속 통과한 횟수를 구합니다. 학생처럼 Python을 실행해 보고, 교수가 두 제출의 차이를 어떻게 확인하는지 살펴보세요.</p>
+<div class="actions"><button id="launch">학생 실습 시작하기 →</button><button id="story">채점 기록 보기</button></div>
+<small id="hint">로그인 없이 이 기기에서 실행합니다. 성적은 등록되지 않습니다.</small></div>
+<section class="example" aria-labelledby="prompt">
+<p class="eyebrow">함께 풀어 보기</p>
+<h2 id="prompt">70점부터 통과하면 최장 기록은?</h2>
+<div id="sequence" aria-label="여섯 번의 퀴즈 점수">
+<span>71</span><span>72</span><span id="boundary">69</span><span>70</span><span>70</span><span>75</span>
+</div>
+<div class="brackets" aria-hidden="true"><i>2회</i><i>3회</i><i>6회</i></div>
+<div class="change"><p id="why" role="status">세 번째 점수에서 끊겨요. 앞의 2회와 뒤의 3회 중 더 긴 기록은 <strong>3회</strong>입니다.</p>
+<button id="flip">69점을 70점으로 바꾸기</button></div>
+</section>
+</section>
+<section id="records" aria-labelledby="title">
+<div class="row"><div><p class="eyebrow">모의 분반 · 서버 채점 기록</p><h2 id="title" tabindex="-1">첫 제출부터 학기 정산까지</h2></div>
+<div class="choices" aria-label="기록 선택" role="group">
+<button id="first" aria-pressed="true">첫 제출</button><button id="second" aria-pressed="false">재제출</button><button id="faculty" aria-pressed="false">교수자</button></div></div>
+<div id="viewer">
+<div id="caption" aria-live="polite">
+<div><strong>60점</strong><h3>연속 기록과 통과 횟수를 구분합니다</h3><p>총 다섯 번 통과했지만 한 구간에서 연속으로 통과한 횟수는 최대 세 번입니다. 학생은 어떤 입력에서 오답이 나왔는지와 수정 힌트를 확인합니다.</p></div>
+<div hidden><strong>100점</strong><h3>두 항목을 고쳐 40점이 올랐습니다</h3><p>구간을 따로 계산하고 이전 구간의 최장 기록을 유지해 두 항목을 더 통과했습니다. 이번 점수 옆에 이전 최고점 60점이 표시됩니다.</p></div>
+<div hidden><strong>1명 제출 · 2명 미제출</strong><h3>성적을 확정하기 전에 제출 여부를 확인합니다</h3><p>교수자는 학기 정산에서 학생별 점수와 제출본을 열 수 있습니다. 점수 CSV에서 미제출자의 점수는 빈칸으로 남습니다.</p></div>
+<small>시험 서버에서 촬영한 화면입니다. 이 파일에서 작성한 코드는 공식 제출되지 않습니다.</small></div>
+<button id="zoom" aria-label="현재 채점 화면 크게 보기">
+<img src="@@FIRST@@" alt="학생 화면. 테스트 3에서 미통과 직후의 횟수를 다시 계산하라는 힌트와 60점이 표시됩니다.">
+<img hidden src="@@SECOND@@" alt="재제출 결과. 이번 점수 100점과 이전 최고점 60점이 함께 표시됩니다.">
+<img hidden src="@@FACULTY@@" alt="교수자 화면. 모의 학생 1명의 점수가 100점이고 나머지 2명은 미확정 상태입니다.">
+<span>화면 확대 ⤢</span></button></div>
+</section>
+<footer><div><b>수업에서 사용하려면</b><p>학생용 실습 파일을 별도로 저장할 수 있습니다. 공식 제출과 성적 관리는 기관 서버에서 진행합니다.</p></div>
+<button id="download">학생 실습 파일 저장 ↓</button></footer>
+<p id="notice" role="alert"></p>
+<small>Autograde Python · R10.49.46 기관 평가판 · 데스크톱 Chrome 권장</small>
+</main>
+<section id="lab" hidden aria-label="오프라인 실습">
+<div><button id="leave">← 수업 소개</button><span>로컬 연습 · 공식 제출 없음</span><button id="reset">실습 지우기</button></div>
+<iframe id="sandbox" title="학생 Python 실습" sandbox="allow-scripts allow-downloads"></iframe>
+</section>
+<dialog id="ask" aria-labelledby="eraseTitle"><h2 id="eraseTitle">작성한 풀이를 지울까요?</h2>
+<p>이 창의 코드와 실행 기록을 지웁니다. 저장한 파일은 따로 정리하세요.</p>
+<div class="actions"><button id="cancel" autofocus>취소</button><button id="confirm-reset">실습 지우기</button></div></dialog>
+<dialog id="full" aria-label="채점 화면 확대"><button id="close">닫기 ×</button><div><img alt=""></div></dialog>
+<script id="lesson" type="application/octet-stream">@@HTML@@</script>
+<script>@@JS@@</script></body></html>

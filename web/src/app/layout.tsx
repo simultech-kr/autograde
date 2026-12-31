@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SkipToContent } from "../components/SkipToContent";
 import "../styles/globals.css";
 
 export const metadata: Metadata = {
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ko"><body><a className="skip-link" href="#main">본문으로 이동</a>{children}</body></html>;
+  return <html lang="ko"><body><SkipToContent />{children}</body></html>;
 }

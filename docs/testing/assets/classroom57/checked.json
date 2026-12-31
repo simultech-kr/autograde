@@ -1,0 +1,75 @@
+{
+  "checked": true,
+  "files": {
+    "Autograde-Classroom-R10.49.57-google-macos-arm64.zip": {
+      "bytes": 161657840,
+      "edition": "google",
+      "grader": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+      "kind": "install",
+      "sha256": "b3377b8b5ceee908d448b30ebeda5ffb790950a6b690b2022351d3b151a8b50d",
+      "source": "88cfb20a607a8a43c0ad52f0e709eda9d1412aa1778fd888728ee0c4c960b11d",
+      "target": "macos-arm64"
+    },
+    "Autograde-Classroom-R10.49.57-google-ubuntu-amd64.zip": {
+      "bytes": 165603624,
+      "edition": "google",
+      "grader": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+      "kind": "install",
+      "sha256": "3316fc4455c8e69024f228a717add2d8b39bcd043fbb37d8427c2e744e83e071",
+      "source": "a8195e707f30056d2f1a0e2cef6acc6392a42bd54a47a60e7d362dfefd78ce49",
+      "target": "ubuntu-amd64"
+    },
+    "Autograde-Classroom-R10.49.57-google-ubuntu-arm64.zip": {
+      "bytes": 162900207,
+      "edition": "google",
+      "grader": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+      "kind": "install",
+      "sha256": "024fb743cf3f5b9d5739169c14257e142eb4fbb6c5abecfcb86ef793f2b129eb",
+      "source": "db2b7473cb58a5aaae4f030861e34f9d4bbd60c0a99cb9aa78f33b437615baf3",
+      "target": "ubuntu-arm64"
+    },
+    "Autograde-Classroom-R10.49.57-standard-macos-arm64.zip": {
+      "bytes": 160576845,
+      "edition": "standard",
+      "grader": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+      "kind": "install",
+      "sha256": "f4aa748e1c9188a6a13b8811b90df02aa7a09f317317b66ac11bd14dd19a25ea",
+      "source": "229c4cf9a4d53bee591d3d62271746d4e57925cca57dcc687c5446474efe9692",
+      "target": "macos-arm64"
+    },
+    "Autograde-Classroom-R10.49.57-standard-ubuntu-amd64.zip": {
+      "bytes": 164522624,
+      "edition": "standard",
+      "grader": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+      "kind": "install",
+      "sha256": "20d7028fd2f9cd0dadfc27f69e608cb0bc30f527ffbc6ca9ed07ad1df993a684",
+      "source": "cc2121b106937d82a191e5bc8f3721b89de19d9f20878d94909a41319761aae5",
+      "target": "ubuntu-amd64"
+    },
+    "Autograde-Classroom-R10.49.57-standard-ubuntu-arm64.zip": {
+      "bytes": 161819340,
+      "edition": "standard",
+      "grader": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+      "kind": "install",
+      "sha256": "64d0c335f78be6c9af10707d3d052bc334a6f44e5818b9ee544ef52c42d6451d",
+      "source": "fa79bce0ee59d8f61b6228b01c29894a6d577b0aea766ba8f01d5128dd11ec51",
+      "target": "ubuntu-arm64"
+    },
+    "Autograde-Intake-R10.49.57.zip": {
+      "bytes": 6271488,
+      "kind": "intake",
+      "sha256": "05cd5f6fc897095b299abdcd190a60052a24a33aab83fb242733f91cc5b08ce9"
+    },
+    "Autograde-Portal-Update-R10.49.57.zip": {
+      "bytes": 20878891,
+      "kind": "update",
+      "sha256": "cdb2ee93fcb662a130ce3a267c739d3e2b3b8f0ac85af88771ee0f975167cc8f"
+    }
+  },
+  "internal_only": true,
+  "production_approved": false,
+  "release": "R10.49.57",
+  "signed": false,
+  "sums_sha256": "fdf978c9756c917968194cf939c65e518a13fd0f43323b864f7a55517487fb24",
+  "verified": true
+}

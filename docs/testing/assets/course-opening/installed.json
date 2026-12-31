@@ -1,0 +1,46 @@
+{
+  "base_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "cache_release": "R10.49.60",
+  "editions": {
+    "google": {
+      "cached_wheels": 20,
+      "chrome_classroom_policy": true,
+      "chrome_reconfirmed": 303,
+      "chrome_revoke_status": 401,
+      "chrome_stale": 409,
+      "installed_only": true,
+      "pytest_passed": 73,
+      "required_packages_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+      "server_modules": 249,
+      "wheel_sha256": "1b3607215f9066ada4151f36cfd4adec9aceb3c1f782b431f7576b703beb8d88"
+    },
+    "standard": {
+      "cached_wheels": 12,
+      "chrome_classroom_policy": false,
+      "chrome_reconfirmed": 303,
+      "chrome_revoke_status": 401,
+      "chrome_stale": 409,
+      "installed_only": true,
+      "pytest_passed": 73,
+      "required_packages_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+      "server_modules": 249,
+      "wheel_sha256": "1b3607215f9066ada4151f36cfd4adec9aceb3c1f782b431f7576b703beb8d88"
+    }
+  },
+  "external_google": false,
+  "manifest_sha256": "0dd14e0df666ee05f86cfc419eb7425000bf7a807dedeed95a14d9471255e1d0",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "source_files": 441,
+  "temporary_file_bytes": 265594516,
+  "tests": [
+    "course_opening",
+    "course_start",
+    "google_classroom_web",
+    "preparation_roster_web",
+    "instructor_personal_auth",
+    "course_privacy_archive_web"
+  ],
+  "worktree_changes": true
+}

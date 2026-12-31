@@ -1,0 +1,61 @@
+{
+  "additional_screen_check_bytes": [
+    2231805,
+    348480,
+    753343,
+    5686430
+  ],
+  "faculty_choices_clipped": 0,
+  "live_institution_test": false,
+  "logical_scratch_bytes_removed": 481558877,
+  "order": "first two interrupted builds, corrected build, compact command",
+  "platform": "macOS arm64",
+  "production_approved": false,
+  "python": {
+    "failed": 0,
+    "passed": 1420,
+    "scope": "focused portal, classroom, storage and legacy checks",
+    "skipped": 37
+  },
+  "removed_snapshots": 189,
+  "removed_web_copies": 4,
+  "retained_screenshots": 2,
+  "screen_groups": [
+    "assignment_navigation",
+    "catalog_controls",
+    "portal_admin_navigation",
+    "portal_menu_fit",
+    "portal_menu_loading",
+    "portal_navigation",
+    "portal_navigation_archived",
+    "student_attempts_next",
+    "student_handoff",
+    "student_navigation_return",
+    "student_records"
+  ],
+  "screens": 9,
+  "student_layout_shifts": 0,
+  "synthetic": true,
+  "web": {
+    "next_build": true,
+    "passed": 624,
+    "skipped": 0,
+    "tsc": true
+  },
+  "web_copy_bytes": [
+    116740774,
+    116742088,
+    116797435,
+    122258522
+  ],
+  "widths": [
+    320,
+    375,
+    640,
+    768,
+    1100,
+    1101,
+    1366,
+    1920
+  ]
+}

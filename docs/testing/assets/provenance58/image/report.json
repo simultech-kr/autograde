@@ -1,0 +1,853 @@
+{
+  "bundles": {
+    "macos-arm64": {
+      "binary_sha256": "c1a5b5633b21aeb8a229abf7d062e07e4d778c0b44ed43cd1f93362bda58c322",
+      "binding_sha256": "791921f975371be33aed727e06283282cc001c960792eb52505b579fdaaf1b55",
+      "editions": [
+        "standard",
+        "google"
+      ],
+      "macos_reference_strings": [
+        "@loader_path/../../sharp-libvips-darwin-arm64/lib",
+        "@rpath/libvips-cpp.8.18.7.dylib"
+      ],
+      "runtime_check": null,
+      "sha256": {
+        "@img/sharp-darwin-arm64": "52168af984c322e5548bebfb437a9976244824338ea5b8a5b1e0cdaaf06480cb",
+        "@img/sharp-libvips-darwin-arm64": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f"
+      }
+    },
+    "ubuntu-amd64": {
+      "binary_sha256": "4aa73553408c3964071728f4a231a8e86918e39bc49f1fbae75355f7ea933ea9",
+      "binding_sha256": "cf896cc1b7f3ae9c3e8eb3d7b2b198b8de2824ff7d0681d684bab5a825def335",
+      "editions": [
+        "standard",
+        "google"
+      ],
+      "macos_reference_strings": [],
+      "runtime_check": {
+        "cpu": "x64",
+        "environment": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2",
+        "gif_input": true,
+        "gif_output": true,
+        "node": "v26.15.1",
+        "probe_sha256": "a59d08600914b5749ee04d617f45057255ac7853789d7fd5e8e15d890c5150f4",
+        "real": [
+          "/tmp/run/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.7"
+        ],
+        "runtime": {
+          "libatomic.so.1": "9bd2dc39e733d8c43d3175e5737b8c4cb14436955ebd2bc32478181aee101323",
+          "node": "6ed25b3b5f44fc7cc4802bd4e71535b0a55a0b693f4d60c7f134b0ee06042a33"
+        },
+        "sha256": [
+          "4aa73553408c3964071728f4a231a8e86918e39bc49f1fbae75355f7ea933ea9"
+        ],
+        "version": {
+          "isGlobal": false,
+          "isWasm": false,
+          "semver": "8.18.7"
+        }
+      },
+      "sha256": {
+        "@img/sharp-libvips-linux-x64": "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109",
+        "@img/sharp-linux-x64": "556787285d3244c07686a355de5b5a4c4d0019a12785bf24764e756a96ea3334"
+      }
+    },
+    "ubuntu-arm64": {
+      "binary_sha256": "97c2ae9a663cd3de58a34d68820994e49e0e261fddbd4616bd726a72610bbc8f",
+      "binding_sha256": "6c3c549bd1bae0fe0b34832917a39950abd4db8feea874f8447ed07cded7854b",
+      "editions": [
+        "standard",
+        "google"
+      ],
+      "macos_reference_strings": [],
+      "runtime_check": {
+        "cpu": "arm64",
+        "environment": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2",
+        "gif_input": true,
+        "gif_output": true,
+        "node": "v26.15.1",
+        "probe_sha256": "a59d08600914b5749ee04d617f45057255ac7853789d7fd5e8e15d890c5150f4",
+        "real": [
+          "/tmp/run/sharp-libvips-linux-arm64/lib/libvips-cpp.so.8.18.7"
+        ],
+        "runtime": {
+          "libatomic.so.1": "624af9adba159d28a04ea01331ccd26f73971c536585d1ecedca3c16872c9903",
+          "node": "62ef2e996f2243b00e542354359321a1fad6325906847ae49f6df1db3c2b5f5b"
+        },
+        "sha256": [
+          "97c2ae9a663cd3de58a34d68820994e49e0e261fddbd4616bd726a72610bbc8f"
+        ],
+        "version": {
+          "isGlobal": false,
+          "isWasm": false,
+          "semver": "8.18.7"
+        }
+      },
+      "sha256": {
+        "@img/sharp-libvips-linux-arm64": "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+        "@img/sharp-linux-arm64": "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d"
+      }
+    }
+  },
+  "cases": [
+    {
+      "checks": [
+        "빌드 명세에서 얻은 원본 28개와 별도 비교본 1개에 대해 파일 지문과 고지 후보를 기록했습니다.",
+        "libnsgif 빌드 입력 4개와 COPYING은 NetSurf 1.0.0 원본과 같습니다. 바이너리의 별도 버전 표기는 없습니다.",
+        "외부 패치 5개를 원본 23개 파일의 임시 사본에 적용했습니다. libvips 패치는 마지막 줄바꿈을 보완했습니다.",
+        "Mac의 실제 로드 경로는 측정하지 않았습니다."
+      ],
+      "id": "component-0027",
+      "remaining": "공급자의 실제 빌드 기록, 정적 링크 목록, 대응 소스와 고지 제공 범위를 확인하세요.",
+      "sources": [
+        {
+          "name": "빌드 명세",
+          "sha256": "333031b3b49bf1a16d0b9d6812d98f67c404218932ef8c0b389388524a524b36",
+          "url": "https://raw.githubusercontent.com/lovell/sharp-libvips/ebb95f8add54eee8bed840e3fb587e4cbec857d7/build/posix.sh"
+        },
+        {
+          "name": "libvips 8.18.7",
+          "sha256": "5baaead3b0bb20ffdb9e9ff09aa9fda08620923df77b63b436654cb5e0b3bf94",
+          "url": "https://github.com/libvips/libvips/releases/download/v8.18.7/vips-8.18.7.tar.xz"
+        },
+        {
+          "name": "NetSurf libnsgif 1.0.0",
+          "sha256": "6014c842f61454d2f5a0f8243d7a8d7bde9b7da3ccfdca2d346c7c0b2c4c061b",
+          "url": "https://download.netsurf-browser.org/libs/releases/libnsgif-1.0.0-src.tar.gz"
+        }
+      ],
+      "summary": "macOS ARM64 바이너리의 libvips 8.18.7 참조 이름과 설치 상대 경로를 대조했습니다."
+    },
+    {
+      "checks": [
+        "빌드 명세에서 얻은 원본 28개와 별도 비교본 1개에 대해 파일 지문과 고지 후보를 기록했습니다.",
+        "libnsgif 빌드 입력 4개와 COPYING은 NetSurf 1.0.0 원본과 같습니다. 바이너리의 별도 버전 표기는 없습니다.",
+        "외부 패치 5개를 원본 23개 파일의 임시 사본에 적용했습니다. libvips 패치는 마지막 줄바꿈을 보완했습니다.",
+        "Node.js 26.15.1에서 실제 경로와 바이너리 지문을 대조했습니다. GIF 버퍼 입력과 출력을 지원한다고 보고합니다.",
+        "로드한 경로 /tmp/run/sharp-libvips-linux-arm64/lib/libvips-cpp.so.8.18.7",
+        "proxy-libintl은 28개 버전 목록에 있지만 빌드 스크립트에서 glibc Linux는 대상에서 제외합니다."
+      ],
+      "id": "file-495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+      "remaining": "공급자의 실제 빌드 기록, 정적 링크 목록, 대응 소스와 고지 제공 범위를 확인하세요.",
+      "sources": [
+        {
+          "name": "빌드 명세",
+          "sha256": "333031b3b49bf1a16d0b9d6812d98f67c404218932ef8c0b389388524a524b36",
+          "url": "https://raw.githubusercontent.com/lovell/sharp-libvips/ebb95f8add54eee8bed840e3fb587e4cbec857d7/build/posix.sh"
+        },
+        {
+          "name": "libvips 8.18.7",
+          "sha256": "5baaead3b0bb20ffdb9e9ff09aa9fda08620923df77b63b436654cb5e0b3bf94",
+          "url": "https://github.com/libvips/libvips/releases/download/v8.18.7/vips-8.18.7.tar.xz"
+        },
+        {
+          "name": "NetSurf libnsgif 1.0.0",
+          "sha256": "6014c842f61454d2f5a0f8243d7a8d7bde9b7da3ccfdca2d346c7c0b2c4c061b",
+          "url": "https://download.netsurf-browser.org/libs/releases/libnsgif-1.0.0-src.tar.gz"
+        }
+      ],
+      "summary": "Ubuntu 24.04 ARM64 환경에서 동봉된 libvips 8.18.7이 로드됐습니다."
+    },
+    {
+      "checks": [
+        "빌드 명세에서 얻은 원본 28개와 별도 비교본 1개에 대해 파일 지문과 고지 후보를 기록했습니다.",
+        "libnsgif 빌드 입력 4개와 COPYING은 NetSurf 1.0.0 원본과 같습니다. 바이너리의 별도 버전 표기는 없습니다.",
+        "외부 패치 5개를 원본 23개 파일의 임시 사본에 적용했습니다. libvips 패치는 마지막 줄바꿈을 보완했습니다.",
+        "Node.js 26.15.1에서 실제 경로와 바이너리 지문을 대조했습니다. GIF 버퍼 입력과 출력을 지원한다고 보고합니다.",
+        "로드한 경로 /tmp/run/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.7",
+        "proxy-libintl은 28개 버전 목록에 있지만 빌드 스크립트에서 glibc Linux는 대상에서 제외합니다."
+      ],
+      "id": "component-0028",
+      "remaining": "공급자의 실제 빌드 기록, 정적 링크 목록, 대응 소스와 고지 제공 범위를 확인하세요.",
+      "sources": [
+        {
+          "name": "빌드 명세",
+          "sha256": "333031b3b49bf1a16d0b9d6812d98f67c404218932ef8c0b389388524a524b36",
+          "url": "https://raw.githubusercontent.com/lovell/sharp-libvips/ebb95f8add54eee8bed840e3fb587e4cbec857d7/build/posix.sh"
+        },
+        {
+          "name": "libvips 8.18.7",
+          "sha256": "5baaead3b0bb20ffdb9e9ff09aa9fda08620923df77b63b436654cb5e0b3bf94",
+          "url": "https://github.com/libvips/libvips/releases/download/v8.18.7/vips-8.18.7.tar.xz"
+        },
+        {
+          "name": "NetSurf libnsgif 1.0.0",
+          "sha256": "6014c842f61454d2f5a0f8243d7a8d7bde9b7da3ccfdca2d346c7c0b2c4c061b",
+          "url": "https://download.netsurf-browser.org/libs/releases/libnsgif-1.0.0-src.tar.gz"
+        }
+      ],
+      "summary": "Ubuntu 24.04 AMD64 에뮬레이션 환경에서 동봉된 libvips 8.18.7이 로드됐습니다."
+    },
+    {
+      "checks": [
+        "Node.js 26.15.1에서 실제 경로와 바이너리 지문을 대조했습니다. GIF 버퍼 입력과 출력을 지원한다고 보고합니다.",
+        "로드한 경로 /tmp/run/sharp-libvips-linux-arm64/lib/libvips-cpp.so.8.18.7"
+      ],
+      "id": "file-2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+      "remaining": "기관 서버에서 최종 로드 경로와 시스템 라이브러리 제공 범위를 확인하세요.",
+      "sources": [
+        {
+          "name": "빌드 명세",
+          "sha256": "333031b3b49bf1a16d0b9d6812d98f67c404218932ef8c0b389388524a524b36",
+          "url": "https://raw.githubusercontent.com/lovell/sharp-libvips/ebb95f8add54eee8bed840e3fb587e4cbec857d7/build/posix.sh"
+        },
+        {
+          "name": "@img/sharp-linux-arm64",
+          "sha256": "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+          "url": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.35.5.tgz"
+        },
+        {
+          "name": "@img/sharp-libvips-linux-arm64",
+          "sha256": "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.4.tgz"
+        }
+      ],
+      "summary": "Ubuntu 24.04 ARM64 환경에서 동봉된 libvips 8.18.7이 로드됐습니다."
+    }
+  ],
+  "index_sha256": "a06ef8e1929b0e6a1eac8f1c6286cea34f47b213aa19413727c97b802910f333",
+  "inputs": {
+    "383.patch": {
+      "sha256": "57658db2a11ae964755e513b01db21bcfa408c350b11b3a6ef9bc8576fb749ba",
+      "size": 7567,
+      "url": "https://patch-diff.githubusercontent.com/raw/google/libultrahdr/pull/383.patch"
+    },
+    "9106011db93d701728ac2c9da50c9ab2c1bb5dc6.patch": {
+      "sha256": "8b841d2ec8feb964fa76859075e0e0c41b69136ba143cf0d26469d9bebc19231",
+      "size": 5111,
+      "url": "https://github.com/GNOME/librsvg/commit/9106011db93d701728ac2c9da50c9ab2c1bb5dc6.patch"
+    },
+    "aom": {
+      "sha256": "8ca0c52746174603500f0adb6f2a215d69c9ca2aab2acb3caa06fb791d8d01bf",
+      "size": 6623477,
+      "url": "https://storage.googleapis.com/aom-releases/libaom-3.15.1.tar.gz"
+    },
+    "archive": {
+      "sha256": "888c934f9d95648ecb9163dc8e23ab80a476ecb81a8f1154704a227b5b676dde",
+      "size": 6617696,
+      "url": "https://github.com/libarchive/libarchive/releases/download/v3.8.9/libarchive-3.8.9.tar.xz"
+    },
+    "cairo": {
+      "sha256": "1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4",
+      "size": 32725456,
+      "url": "https://cairographics.org/releases/cairo-1.18.6.tar.xz"
+    },
+    "cgif": {
+      "sha256": "83a70a15bc2da41f081a44ebc58ee48e2e1d524a6d3fdb4a24064afa08d5ad4d",
+      "size": 40028,
+      "url": "https://github.com/dloebl/cgif/archive/v0.5.4.tar.gz"
+    },
+    "exif": {
+      "sha256": "4a055ed6575e61ca46c3172be3c753cc16c9becd0f99ec71d58dd0e471476c0c",
+      "size": 1335488,
+      "url": "https://github.com/libexif/libexif/releases/download/v0.6.26/libexif-0.6.26.tar.xz"
+    },
+    "expat": {
+      "sha256": "1e727b8933ec51a77a9a9d9afcf8e688bce45d907c13e36ab7393fe36e703182",
+      "size": 528380,
+      "url": "https://github.com/libexpat/libexpat/releases/download/R_2_8_5/expat-2.8.5.tar.xz"
+    },
+    "f90668e0e4fb79c81e1f24a0ccc0e2090af761bf.patch": {
+      "sha256": "a65f87cadf3a6052e44d6314c906f6e2891352f82646b8a6f0b8fcf2c1891e7c",
+      "size": 8103,
+      "url": "https://github.com/mozilla/mozjpeg/commit/f90668e0e4fb79c81e1f24a0ccc0e2090af761bf.patch"
+    },
+    "ffi": {
+      "sha256": "7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4",
+      "size": 1581626,
+      "url": "https://github.com/libffi/libffi/releases/download/v3.8.0/libffi-3.8.0.tar.gz"
+    },
+    "fontconfig": {
+      "sha256": "9ae01e1d53acdef56010c5451cd34aa41d325b2faccd8606448d8fa01b2496b3",
+      "size": 666753,
+      "url": "https://gitlab.freedesktop.org/fontconfig/fontconfig/-/archive/2.18.3/fontconfig-2.18.3.tar.gz"
+    },
+    "freetype": {
+      "sha256": "dc49de6b01a266eef4876a4dd34d9842c475d3e28ff2eff63bd2fb760ab56261",
+      "size": 2515533,
+      "url": "https://github.com/freetype/freetype/archive/VER-2-14-3.tar.gz"
+    },
+    "fribidi": {
+      "sha256": "6949dcde27d41cebad1fd741fcafc36d55a1020d2d872d4a6eb3914caabbada2",
+      "size": 1203284,
+      "url": "https://github.com/fribidi/fribidi/releases/download/v1.0.17/fribidi-1.0.17.tar.xz"
+    },
+    "glib": {
+      "sha256": "17d15cac2af80a33271127408e0abc2748eb297c595c2a26409e81e14e7d1b8f",
+      "size": 5830480,
+      "url": "https://download.gnome.org/sources/glib/2.90/glib-2.90.0.tar.xz"
+    },
+    "glib-without-gregex.patch": {
+      "sha256": "b1f2930a11292e529de137c7eb723850e0cc0969b1a2b0358196389312acd272",
+      "size": 7759,
+      "url": "https://gist.github.com/kleisauke/284d685efa00908da99ea6afbaaf39ae/raw/bdad5489a61c217850631571caf57f5db6ea8b2c/glib-without-gregex.patch"
+    },
+    "harfbuzz": {
+      "sha256": "97ec7488a46b974e18e08ee774af93173e7e1dbf738424796eb315ebcb735ec5",
+      "size": 38777964,
+      "url": "https://github.com/harfbuzz/harfbuzz/archive/14.5.0.tar.gz"
+    },
+    "heif": {
+      "sha256": "fd9036064c4432f0550d15072ddf34956a248279ee9aeaff0fba3fa0f77d8f1a",
+      "size": 2276803,
+      "url": "https://github.com/strukturag/libheif/releases/download/v1.23.5/libheif-1.23.5.tar.gz"
+    },
+    "highway": {
+      "sha256": "e72241ac9524bb653ae52ced768b508045d4438726a303f10181a38f764a453c",
+      "size": 3691240,
+      "url": "https://github.com/google/highway/archive/1.4.0.tar.gz"
+    },
+    "imagequant": {
+      "sha256": "c38461991a42bb8c9745cb6ea96a0da55cc7fb510b35fc18803276afa59e63aa",
+      "size": 47445,
+      "url": "https://github.com/lovell/libimagequant/archive/v2.4.1.tar.gz"
+    },
+    "jpeg": {
+      "sha256": "b680167bd5d9afebdd576a12f8c49d2c9066a3b92ef96a2b2c5f7829b8600fe5",
+      "size": 2443542,
+      "url": "https://github.com/mozilla/mozjpeg/archive/0826579.tar.gz"
+    },
+    "lcms": {
+      "sha256": "bfc54f7bab59fbc921012014a8032e4cba4abd46db47d46b76416a8c0b2815c8",
+      "size": 5728743,
+      "url": "https://github.com/mm2/Little-CMS/releases/download/lcms2.19.1/lcms2-2.19.1.tar.gz"
+    },
+    "libvips-cpp-soversion.patch": {
+      "sha256": "256b7d6f8c973bb53b20cff5171c7117d6b35d3aa4e72d22cb906f4fe1e2c890",
+      "size": 514,
+      "url": "https://gist.githubusercontent.com/lovell/313a6901e9db1bf285f2a1f1180499e4/raw/3988223c7dfa4d22745d9392034b0117abef1446/libvips-cpp-soversion.patch"
+    },
+    "nsgif-release": {
+      "sha256": "6014c842f61454d2f5a0f8243d7a8d7bde9b7da3ccfdca2d346c7c0b2c4c061b",
+      "size": 282568,
+      "url": "https://download.netsurf-browser.org/libs/releases/libnsgif-1.0.0-src.tar.gz"
+    },
+    "pango": {
+      "sha256": "342385b6ca3b7c73455d7c80a13b7dbe4489e00bc3bd4c5bd6ed4dce421e374a",
+      "size": 1918112,
+      "url": "https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz"
+    },
+    "pixman": {
+      "sha256": "d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c",
+      "size": 827198,
+      "url": "https://cairographics.org/releases/pixman-0.46.4.tar.gz"
+    },
+    "png": {
+      "sha256": "a9d4df463d36a6e5f9c29bd6f4967312d17e996c1854f3511f833924eb1993cf",
+      "size": 1592190,
+      "url": "https://github.com/pnggroup/libpng/archive/v1.6.58.tar.gz"
+    },
+    "proxy-libintl": {
+      "sha256": "f7a1cbd7579baaf575c66f9d99fb6295e9b0684a28b095967cfda17857595303",
+      "size": 13056,
+      "url": "https://github.com/frida/proxy-libintl/archive/0.5.tar.gz"
+    },
+    "recipe": {
+      "sha256": "333031b3b49bf1a16d0b9d6812d98f67c404218932ef8c0b389388524a524b36",
+      "size": 23877,
+      "url": "https://raw.githubusercontent.com/lovell/sharp-libvips/ebb95f8add54eee8bed840e3fb587e4cbec857d7/build/posix.sh"
+    },
+    "rsvg": {
+      "sha256": "852b18e1a00b8605528825a27dc7748bff2a5dd254028f59dc22a34ea57e81b6",
+      "size": 6768408,
+      "url": "https://download.gnome.org/sources/librsvg/2.63/librsvg-2.63.2.tar.xz"
+    },
+    "tiff": {
+      "sha256": "62b15f44c10106065211efa22a2dc77937bd97ee1f6e3afd2c9659010de112eb",
+      "size": 2616788,
+      "url": "https://gitlab.com/libtiff/libtiff/-/archive/v4.7.2/libtiff-v4.7.2.tar.gz"
+    },
+    "uhdr": {
+      "sha256": "aa8d193bb887c348c419780511dd03b374f4e07af8812b6d3f80c8537cf1ef2c",
+      "size": 1518872,
+      "url": "https://github.com/google/libultrahdr/archive/v2.0.2.tar.gz"
+    },
+    "vips": {
+      "sha256": "5baaead3b0bb20ffdb9e9ff09aa9fda08620923df77b63b436654cb5e0b3bf94",
+      "size": 25425084,
+      "url": "https://github.com/libvips/libvips/releases/download/v8.18.7/vips-8.18.7.tar.xz"
+    },
+    "webp": {
+      "sha256": "e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564",
+      "size": 4296070,
+      "url": "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz"
+    },
+    "xml2": {
+      "sha256": "98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821",
+      "size": 3177444,
+      "url": "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz"
+    },
+    "zlib-ng": {
+      "sha256": "f9c65aa9c852eb8255b636fd9f07ce1c406f061ec19a2e7d508b318ca0c907d1",
+      "size": 2447397,
+      "url": "https://github.com/zlib-ng/zlib-ng/archive/2.3.3.tar.gz"
+    }
+  },
+  "library_sources": {
+    "aom": {
+      "declared_version": "3.15.1",
+      "gif_inputs": {},
+      "line": 177,
+      "notice_candidates": {
+        "LICENSE": "4764a286d8b2faeaf42f4418e7d7a28d58fc8fd4d00a3d0a7f44b0a4099de7f2",
+        "PATENTS": "661fb8e504744e95587b556b94a58343448300606a41bea8c7a9b97125696e61"
+      },
+      "notice_name": "aom",
+      "patch": null,
+      "patch_check": null
+    },
+    "archive": {
+      "declared_version": "3.8.9",
+      "gif_inputs": {},
+      "line": 269,
+      "notice_candidates": {
+        "COPYING": "30e556b3959e3985d66efefec5eaac51d4995053caa1d3cffe6eb916f146f229"
+      },
+      "notice_name": "libarchive",
+      "patch": null,
+      "patch_check": null
+    },
+    "cairo": {
+      "declared_version": "1.18.6",
+      "gif_inputs": {},
+      "line": 310,
+      "notice_candidates": {
+        "COPYING": "67228a9f7c5f9b67c58f556f1be178f62da4d9e2e6285318d8c74d567255abdf",
+        "COPYING-LGPL-2.1": "9e9e8608c4cdda51a78cc3a385f4ec9a2e4c96d5ecad74ac8bca5fca3e563b7d",
+        "COPYING-MPL-1.1": "53692a2ed6c6a2c6ec9b32dd0b820dfae91e0a1fcdf625ca9ed0bdf8705fcc4f"
+      },
+      "notice_name": "cairo",
+      "patch": null,
+      "patch_check": null
+    },
+    "cgif": {
+      "declared_version": "0.5.4",
+      "gif_inputs": {},
+      "line": 354,
+      "notice_candidates": {
+        "LICENSE": "7264dede477abab4ac3fe8236beb8153845c04ccd33b18f281085087e219fc6d"
+      },
+      "notice_name": "cgif",
+      "patch": null,
+      "patch_check": null
+    },
+    "exif": {
+      "declared_version": "0.6.26",
+      "gif_inputs": {},
+      "line": 162,
+      "notice_candidates": {
+        "COPYING": "36b6d3fa47916943fd5fec313c584784946047ec1337a78b440e5992cb595f89"
+      },
+      "notice_name": "libexif",
+      "patch": null,
+      "patch_check": null
+    },
+    "expat": {
+      "declared_version": "2.8.5",
+      "gif_inputs": {},
+      "line": 261,
+      "notice_candidates": {
+        "COPYING": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87"
+      },
+      "notice_name": "expat",
+      "patch": null,
+      "patch_check": null
+    },
+    "ffi": {
+      "declared_version": "3.8.0",
+      "gif_inputs": {},
+      "line": 138,
+      "notice_candidates": {
+        "LICENSE": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c",
+        "LICENSE-BUILDTOOLS": "e67978cd18816c0cb7d29aaaacde7b7447402c2fb321a051698890a8eaedda94"
+      },
+      "notice_name": "libffi",
+      "patch": null,
+      "patch_check": null
+    },
+    "fontconfig": {
+      "declared_version": "2.18.3",
+      "gif_inputs": {},
+      "line": 278,
+      "notice_candidates": {
+        "COPYING": "51a51aa9823704fd90bccc616cdd17ebabb5b2b3e9cbde886ca02c7002288067"
+      },
+      "notice_name": "fontconfig",
+      "patch": null,
+      "patch_check": null
+    },
+    "freetype": {
+      "declared_version": "2.14.3",
+      "gif_inputs": {},
+      "line": 252,
+      "notice_candidates": {
+        "LICENSE.TXT": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b"
+      },
+      "notice_name": "freetype",
+      "patch": null,
+      "patch_check": null
+    },
+    "fribidi": {
+      "declared_version": "1.0.17",
+      "gif_inputs": {},
+      "line": 318,
+      "notice_candidates": {
+        "COPYING": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+      },
+      "notice_name": "fribidi",
+      "patch": null,
+      "patch_check": null
+    },
+    "glib": {
+      "declared_version": "2.90.0",
+      "gif_inputs": {},
+      "line": 145,
+      "notice_candidates": {
+        "LICENSES/AFL-2.0.txt": "7ecc7db84298adb05d2cf10339c63a5315a1c5c270a68d97d7d40a53b508ccde",
+        "LICENSES/Apache-2.0.txt": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+        "LICENSES/CC-BY-SA-3.0.txt": "3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f",
+        "LICENSES/CC0-1.0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "LICENSES/GPL-2.0-or-later.txt": "aaf135472f81c5b4a0dca9367e5bb5e9750032b5bebe5442b36e4c0a47430df3",
+        "LICENSES/LGPL-2.1-only.txt": "fa6f36630bb1e0c571d34b2bbdf188d08495c9dbf58f28cac112f303fc1f58fb",
+        "LICENSES/LGPL-2.1-or-later.txt": "fa6f36630bb1e0c571d34b2bbdf188d08495c9dbf58f28cac112f303fc1f58fb",
+        "LICENSES/LLVM-exception.txt": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e",
+        "LICENSES/LicenseRef-old-glib-tests.txt": "fb261b2d5dbe76c4850f90da763210bc385e52428df6bbfd7b06295ac8a32914",
+        "LICENSES/MIT.txt": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+        "LICENSES/MPL-1.1.txt": "6214f8b1300bb9f37b16ebc146f8f61af0187e0025042ff95c8b3030744a8795"
+      },
+      "notice_name": "glib",
+      "patch": "glib-without-gregex.patch",
+      "patch_check": {
+        "added_final_lf_for_git": false,
+        "files": {
+          "gio/gsettingsschema.c": {
+            "after": "dff9001a6b21effef6e234343be186dee7db3d89f5d4d31261ac17b99feb0d43",
+            "before": "5491b3e261d0f54037b74cf417f8347b93fa0d9051e64457ee0e790df9b37f35"
+          },
+          "glib/glib-autocleanups.h": {
+            "after": "c069e1fb48408b9e05967ba60c583b1ba4acb681f4c5409c1ce5d162143132a3",
+            "before": "682c7fc5d0e823e2b12edd8fe33716b7a5384b795c25a032704b5b48eced7534"
+          },
+          "glib/glib.h": {
+            "after": "e188728ce149ce54310d2010782dabb1ef8fac349e2a9f3fc2b39db86f3893f7",
+            "before": "39e27b80c444380f44063a3b24822c70416325c951b33b52a80e8d57d6fe6ca1"
+          },
+          "glib/meson.build": {
+            "after": "38adbabd2d02cc93fc1f905c1d1c8c3437b042d1732cd69e7352e86ee9b94f81",
+            "before": "f00c8bbbd573b97268d4096ebb32dd17a8fa056708bbcd5955ea505d6d71e059"
+          },
+          "gobject/gboxed.c": {
+            "after": "024c9f935f6817001d29d61c19937a92cdb636643439982a2862beed6ce502b4",
+            "before": "4bb792de420aa62c2aef8625af11c61acf8eba68a39517a5a518a994e830e290"
+          },
+          "gobject/glib-types.h": {
+            "after": "d6422830102023129a3b99e7f1f4e3db8efc77f77cb89fbfe873d84ec7db4e37",
+            "before": "8fc0aba6e64e9b5ce69bc70a20857d270686a41d6277ad5acd1e4a29b772f6c0"
+          },
+          "meson.build": {
+            "after": "098bc54d22ee405a7a786da8b8f1f393f14c817eae2cb54640d9833b99707844",
+            "before": "2e6c65f16183eb667a5dd3c63b5dfad8ca231a38e1795ce153fe6704e6dcd634"
+          }
+        }
+      }
+    },
+    "harfbuzz": {
+      "declared_version": "14.5.0",
+      "gif_inputs": {},
+      "line": 291,
+      "notice_candidates": {
+        "COPYING": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64"
+      },
+      "notice_name": "harfbuzz",
+      "patch": null,
+      "patch_check": null
+    },
+    "heif": {
+      "declared_version": "1.23.5",
+      "gif_inputs": {},
+      "line": 190,
+      "notice_candidates": {
+        "COPYING": "fa81ce652315b013359d6e8e4744335f31a50c7c192907176d3632f78a3b4596"
+      },
+      "notice_name": "libheif",
+      "patch": null,
+      "patch_check": null
+    },
+    "highway": {
+      "declared_version": "1.4.0",
+      "gif_inputs": {},
+      "line": 241,
+      "notice_candidates": {
+        "LICENSE": "e340270d4f64384569a91d546acb5b094d69ce47f0c015db77abb74dc6f815af"
+      },
+      "notice_name": "highway",
+      "patch": null,
+      "patch_check": null
+    },
+    "imagequant": {
+      "declared_version": "2.4.1",
+      "gif_inputs": {},
+      "line": 217,
+      "notice_candidates": {
+        "COPYRIGHT": "7391bfbcde4404cefb9849553362c3ab436f929f5cc1abb57071ec045590ee99"
+      },
+      "notice_name": "libimagequant",
+      "patch": null,
+      "patch_check": null
+    },
+    "jpeg": {
+      "declared_version": "0826579",
+      "gif_inputs": {},
+      "line": 198,
+      "notice_candidates": {
+        "LICENSE.md": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430"
+      },
+      "notice_name": "mozjpeg",
+      "patch": "f90668e0e4fb79c81e1f24a0ccc0e2090af761bf.patch",
+      "patch_check": {
+        "added_final_lf_for_git": false,
+        "files": {
+          "jcdctmgr.c": {
+            "after": "5d31f75921e35731879c60931a9f4a962759ce10f543ece8660f9bcb59fcbcde",
+            "before": "cbbbea2363b74143c3206f869abd367394e4e957b4432491123e832bdacef877"
+          },
+          "simd/arm/jfdctint-neon.c": {
+            "after": "791dc992c76c2e6e24ee7e36a84a4ffdf263af5e3dc1e79d32b9af3080204b97",
+            "before": "0d274edbde40fee7ff2d975539680b0501b3487ff269e1c416d81066cd0b460d"
+          },
+          "simd/i386/jfdctint-avx2.asm": {
+            "after": "c9cebb55626c44ef05b8cf6180d48e40ca26359e545454725a51f013172a6a31",
+            "before": "b2dd735cc054244b8a71a108aa08333eb863d9d4cd2fc9630ae7c30a10da10a2"
+          },
+          "simd/i386/jfdctint-mmx.asm": {
+            "after": "a16286c0beac8f855069055e94c3a85b88c18f67685eec401aeecf66c9eb6951",
+            "before": "f99ba66bcd8e08189da6dd49bc99a0c249c42360cda53a8ac681692eb58b7910"
+          },
+          "simd/i386/jfdctint-sse2.asm": {
+            "after": "96f5c93d93fd69913eaec6d4b36a83e78be0879d0fd6efc0b02eea83cda35187",
+            "before": "b09c20df688a9a27f8cd7fa6ed9933a4cf99d572b8717f0c6b6e133cdc7b4b0b"
+          },
+          "simd/mips64/jfdctint-mmi.c": {
+            "after": "52f4b1db2f8637ca2b038a8a4513bf84e4b2f04cca109c277dfd1da31142d7f3",
+            "before": "a79796f4c88fdd970683bbd5034a62ec7dcaa27c2908e2e73e56d84e09dd52cd"
+          },
+          "simd/powerpc/jfdctint-altivec.c": {
+            "after": "675bc1430991c83524b2f9498ea5003bca72dc7d3b424ca0b7917dc26ffea699",
+            "before": "7c398ea3ced7faeb6d835b7e080af909e754eb6121ab416a9609cbeb44bc17ee"
+          },
+          "simd/x86_64/jfdctint-avx2.asm": {
+            "after": "75f73baf5ba6e38aef6152ad99bf2e94e186bd26df6bae0d780342fc1bcd131f",
+            "before": "c4be79caca515e7ee0948261fb93eb077da5f9f074f9566ea27edaf3491c3f7d"
+          },
+          "simd/x86_64/jfdctint-sse2.asm": {
+            "after": "cf3e8e033e2f25a72f4bfabfd6cedd3a481db70a7acb2e9342368cd8bc6f5316",
+            "before": "f6866fdd49b0cdb6ca321974196329b302a80b2f25271fc76231c2fbaa9a87dd"
+          }
+        }
+      }
+    },
+    "lcms": {
+      "declared_version": "2.19.1",
+      "gif_inputs": {},
+      "line": 170,
+      "notice_candidates": {
+        "LICENSE": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31"
+      },
+      "notice_name": "lcms",
+      "patch": null,
+      "patch_check": null
+    },
+    "nsgif-release": {
+      "declared_version": null,
+      "gif_inputs": {
+        "COPYING": "1469b759cf18e43c6e1b4ff892307d3962cbbb337ac497620d6690a219fad10c",
+        "gif.c": "e9d5fe0e63b10d9be603e1ad2f1fede0a5acf0909bc17c8c7911b776f0a0a1af",
+        "lzw.c": "55ee58985717ad622c42ac853d241470ed48fbf9d78820ac497a29c83a5bf794",
+        "lzw.h": "6191b797a275e9c250aad591853bc2825593bb182b5002b7ae1cd9e50329a6f2",
+        "nsgif.h": "586ed21a3e12d6b0cd423af262fb6beee4f0e45b848672040505cb5d395d71fa"
+      },
+      "line": null,
+      "notice_candidates": {
+        "COPYING": "1469b759cf18e43c6e1b4ff892307d3962cbbb337ac497620d6690a219fad10c"
+      },
+      "notice_name": "libnsgif",
+      "patch": null,
+      "patch_check": null
+    },
+    "pango": {
+      "declared_version": "1.58.2",
+      "gif_inputs": {},
+      "line": 325,
+      "notice_candidates": {
+        "COPYING": "d245807f90032872d1438d741ed21e2490e1175dc8aa3afa5ddb6c8e529b58e5"
+      },
+      "notice_name": "pango",
+      "patch": null,
+      "patch_check": null
+    },
+    "pixman": {
+      "declared_version": "0.46.4",
+      "gif_inputs": {},
+      "line": 302,
+      "notice_candidates": {
+        "COPYING": "fac9270f0987b96ff4533fca3548c633e02083cbba4a0172a3b149b2e4019793"
+      },
+      "notice_name": "pixman",
+      "patch": null,
+      "patch_check": null
+    },
+    "png": {
+      "declared_version": "1.6.58",
+      "gif_inputs": {},
+      "line": 210,
+      "notice_candidates": {
+        "LICENSE": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
+      },
+      "notice_name": "libpng",
+      "patch": null,
+      "patch_check": null
+    },
+    "proxy-libintl": {
+      "declared_version": "0.5",
+      "gif_inputs": {},
+      "line": 123,
+      "notice_candidates": {
+        "COPYING": "d245807f90032872d1438d741ed21e2490e1175dc8aa3afa5ddb6c8e529b58e5"
+      },
+      "notice_name": "proxy-libintl",
+      "patch": null,
+      "patch_check": null
+    },
+    "rsvg": {
+      "declared_version": "2.63.2",
+      "gif_inputs": {},
+      "line": 334,
+      "notice_candidates": {
+        "COPYING.LIB": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+      },
+      "notice_name": "librsvg",
+      "patch": "9106011db93d701728ac2c9da50c9ab2c1bb5dc6.patch",
+      "patch_check": {
+        "added_final_lf_for_git": false,
+        "files": {
+          "include/librsvg/rsvg.h": {
+            "after": "7993191141ac98a94cb2094fc99abde61a8b0b57802955c3c45049ea8b42746c",
+            "before": "ee04e16a4893a0c786cbfc3d8aa3cedfa10f56f5321d397788991e08c80fa144"
+          },
+          "rsvg-convert.rst": {
+            "after": "61d179415a11f3ac689b41f0022fe4dea2f88f7f20cb1b97ff9835264051898c",
+            "before": "9489499d1cd1e5e6c86fd262380049ad52c566ce193521c5dfaba9011c7b7dc1"
+          },
+          "rsvg/src/api.rs": {
+            "after": "801395aa218fc65c02a2db41834f45bd39cee912443cef2b83e0eef1907fbf74",
+            "before": "99e628835a2cf2fae3fb30a684b5f07fa60ae10696f065f768ae6cac1f402e2f"
+          },
+          "rsvg/src/document.rs": {
+            "after": "c53cf582a1f116aed0ca7f57abc0aa76fe6d8c20e58435876a02b021225a4dc5",
+            "before": "0267ed22ad1cb9810af892e343eb09e7a7a25b550b179de746277549274c0f61"
+          }
+        }
+      }
+    },
+    "tiff": {
+      "declared_version": "4.7.2",
+      "gif_inputs": {},
+      "line": 230,
+      "notice_candidates": {
+        "LICENSE.md": "0e27c2382d7b8147972bbb746e04059a1152c8d0fda9d03ef1399d1a433c4ade"
+      },
+      "notice_name": "libtiff",
+      "patch": null,
+      "patch_check": null
+    },
+    "uhdr": {
+      "declared_version": "2.0.2",
+      "gif_inputs": {},
+      "line": 361,
+      "notice_candidates": {
+        "LICENSE": "c9247b5cb07866938643cc238292434e6f2af8642e1fce10771c0e4cc7909316",
+        "LICENSE-APACHE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "LICENSE-MIT": "029624bf1488ed7b8c92727d267c95f588c9c12fa6932c207884c2641a7e9d37"
+      },
+      "notice_name": "libultrahdr",
+      "patch": "383.patch",
+      "patch_check": {
+        "added_final_lf_for_git": false,
+        "files": {
+          "CMakeLists.txt": {
+            "after": "947da9920b74de5bcaa430c3b103be3db15e0b5bff73d9db5e10cbe35740886d",
+            "before": "a47aa519f7adf8149e77b62909de5595e14eb46acfcbad8d8e2355b63f96d657"
+          },
+          "cmake/package.cmake": {
+            "after": "8a7d29609d0afc6d31e2a4ccec3f7c8426c3cead6e8eeabfb761bea35b60ab17",
+            "before": "0565d0ca45ca3aff616f1ed2695567c1508965936941a1b1f013000a8fca1594"
+          }
+        }
+      }
+    },
+    "vips": {
+      "declared_version": "8.18.7",
+      "gif_inputs": {
+        "COPYING": "1469b759cf18e43c6e1b4ff892307d3962cbbb337ac497620d6690a219fad10c",
+        "gif.c": "e9d5fe0e63b10d9be603e1ad2f1fede0a5acf0909bc17c8c7911b776f0a0a1af",
+        "lzw.c": "55ee58985717ad622c42ac853d241470ed48fbf9d78820ac497a29c83a5bf794",
+        "lzw.h": "6191b797a275e9c250aad591853bc2825593bb182b5002b7ae1cd9e50329a6f2",
+        "nsgif.h": "586ed21a3e12d6b0cd423af262fb6beee4f0e45b848672040505cb5d395d71fa"
+      },
+      "line": 373,
+      "notice_candidates": {
+        "LICENSE": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+      },
+      "notice_name": "libvips",
+      "patch": "libvips-cpp-soversion.patch",
+      "patch_check": {
+        "added_final_lf_for_git": true,
+        "files": {
+          "cplusplus/meson.build": {
+            "after": "ff7e1653ad78a115d31100da7d69d81d406ef7856c5842bc26cfbd7199844621",
+            "before": "bfd0a6fa1acf5e6933f2fb1cac2a46cf067519068511d228cb22c2c520cfb3c4"
+          }
+        }
+      }
+    },
+    "webp": {
+      "declared_version": "1.6.0",
+      "gif_inputs": {},
+      "line": 223,
+      "notice_candidates": {
+        "COPYING": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+        "PATENTS": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+      },
+      "notice_name": "libwebp",
+      "patch": null,
+      "patch_check": null
+    },
+    "xml2": {
+      "declared_version": "2.15.4",
+      "gif_inputs": {},
+      "line": 155,
+      "notice_candidates": {
+        "Copyright": "5d4873884a890122a4b9b20ad56ac6f7da1d796a5bfcf04a427970ac96217626"
+      },
+      "notice_name": "libxml2",
+      "patch": null,
+      "patch_check": null
+    },
+    "zlib-ng": {
+      "declared_version": "2.3.3",
+      "gif_inputs": {},
+      "line": 130,
+      "notice_candidates": {
+        "LICENSE.md": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee"
+      },
+      "notice_name": "zlib-ng",
+      "patch": null,
+      "patch_check": null
+    }
+  },
+  "original_build_reproduced": false,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.58"
+}

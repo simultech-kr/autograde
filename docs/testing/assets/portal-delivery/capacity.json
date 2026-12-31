@@ -1,0 +1,144 @@
+{
+  "ide": {
+    "CLASS_METRICS": {
+      "final_receipt_seconds": {
+        "max": 0.256,
+        "p95": 0.23
+      },
+      "final_result_seconds": {
+        "max": 11.957,
+        "p95": 11.923
+      },
+      "first_receipt_seconds": {
+        "max": 0.173,
+        "p95": 0.162
+      },
+      "first_result_seconds": {
+        "max": 9.961,
+        "p95": 9.953
+      },
+      "improved": 10,
+      "portal_results": 40,
+      "previous_verified": 20,
+      "regressed": 10,
+      "replays": 8,
+      "retries": {
+        "api_429": 0,
+        "api_busy": 0,
+        "catalog": 0,
+        "result": 0,
+        "web_429": 0
+      },
+      "setup_seconds": {
+        "max": 1.99,
+        "p95": 1.866
+      },
+      "students": 20,
+      "submissions": 40,
+      "verified_exports": 2,
+      "verified_logouts": 20,
+      "workers": 4
+    },
+    "edition": "google",
+    "sha256": "0b98252089fa1a788d77adc7b0972619cbf75e7ccf865a968661cc69907ef26e"
+  },
+  "web": {
+    "WEB_CLASS_METRICS": {
+      "cross_student_denials": 1,
+      "final_receipt_seconds": {
+        "max": 0.164,
+        "p95": 0.156
+      },
+      "final_result_seconds": {
+        "max": 9.741,
+        "p95": 9.713
+      },
+      "final_visible_seconds": {
+        "max": 12.195,
+        "p95": 12.191
+      },
+      "first_receipt_seconds": {
+        "max": 0.203,
+        "p95": 0.184
+      },
+      "first_result_seconds": {
+        "max": 9.592,
+        "p95": 9.571
+      },
+      "first_visible_seconds": {
+        "max": 12.23,
+        "p95": 12.215
+      },
+      "ide_claims": 0,
+      "improved": 10,
+      "portal_results": 40,
+      "practice_downloads": 20,
+      "practice_seconds": {
+        "max": 0.175,
+        "p95": 0.173
+      },
+      "previous_verified": 20,
+      "regressed": 10,
+      "replays": 8,
+      "retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "retry_stages": {
+        "export": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "final": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "first": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "login": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "logout": {
+          "web_429": 0,
+          "web_busy": 0
+        },
+        "practice": {
+          "web_429": 0,
+          "web_busy": 0
+        }
+      },
+      "setup_seconds": {
+        "max": 1.944,
+        "p95": 1.821
+      },
+      "students": 20,
+      "submissions": 40,
+      "verified_exports": 2,
+      "verified_logouts": 20,
+      "web_submissions": 40,
+      "workers": 4
+    },
+    "WEB_GUIDANCE_METRICS": {
+      "acknowledged": 20,
+      "messages": 20,
+      "other_student_denied": 1,
+      "replay_verified": 1,
+      "retained": 20,
+      "stale_denied": 1
+    },
+    "WEB_RESTORE_METRICS": {
+      "other_student_denied": 1,
+      "restore_seconds": {
+        "max": 0.172,
+        "p95": 0.167
+      },
+      "stale_denied": 1,
+      "verified_latest": 20
+    },
+    "edition": "standard",
+    "sha256": "1134fe3d9aa662795943a47bfca6edfbe95e9067460bc92c3c32b66a0ac14217"
+  }
+}

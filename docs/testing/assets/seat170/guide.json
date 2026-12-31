@@ -1,0 +1,36 @@
+{
+  "bash_syntax_blocks": 12,
+  "chrome": "159.0.8154.113",
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "external_requests": 0,
+  "guide_sha256": "2df96f6bd4187759dcdec62f17b486424021054f2a718d3ad955f3b3b7b3d30d",
+  "images": {
+    "dark-390.png": "4c010dfc4749b6d3c3253aeab6de6c9980aa2697ae8d7882e2fe76be28d000ea",
+    "light-1366.png": "27858d481a037ff4d941e8b1f96e11fec02061c8171d7dd3e54bea654baedcb5"
+  },
+  "independent_confirmations": true,
+  "javascript_enabled": false,
+  "keyboard_links": 17,
+  "layouts": 32,
+  "passed": true,
+  "print_checked": true,
+  "production_approved": false,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "updater_sha256": "ca828a4e6874ac09332fc53489b86949fc3b80070572671dc43339b7b5e10294",
+  "widths": [
+    320,
+    390,
+    640,
+    641,
+    760,
+    761,
+    1024,
+    1366
+  ]
+}

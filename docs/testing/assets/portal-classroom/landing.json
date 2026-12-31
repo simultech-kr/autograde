@@ -1,0 +1,31 @@
+{
+  "layouts": [
+    [
+      1366,
+      850,
+      "light"
+    ],
+    [
+      768,
+      960,
+      "light"
+    ],
+    [
+      375,
+      812,
+      "light"
+    ],
+    [
+      320,
+      800,
+      "dark"
+    ]
+  ],
+  "downloads": [
+    "Autograde-Portal-Update-R10.49.48.zip",
+    "Autograde-Portal-Check.zip"
+  ],
+  "external_requests": [],
+  "production_approved": false,
+  "manifest_opened": true
+}

@@ -1,0 +1,41 @@
+{
+  "editions": {
+    "google": {
+      "blocked_until_restore": true,
+      "installation_state": "restore-pending",
+      "kit_sha256": "cb9696ee55f71df3e4c1f80dfd4431d2647c7d7b7eeb5c7c658dca8b39aff30e",
+      "repeated_install_unchanged": true,
+      "retry_without_flag_preserves_block": true,
+      "seconds": {
+        "install": 24.71,
+        "preflight": 0.5,
+        "repeat": 0.83
+      },
+      "temporary_cache_removed": true
+    },
+    "standard": {
+      "blocked_until_restore": true,
+      "installation_state": "restore-pending",
+      "kit_sha256": "c01d32d50d1fef0cab5d9320531e979e08916b45a81686e6a6be207934c6f18e",
+      "repeated_install_unchanged": true,
+      "retry_without_flag_preserves_block": true,
+      "seconds": {
+        "install": 30.2,
+        "preflight": 0.59,
+        "repeat": 1.13
+      },
+      "temporary_cache_removed": true
+    }
+  },
+  "grader_executed": false,
+  "installed_checker_sha256": "18c6cb2684bdcb311b3834559c2c38cc5f3cea5c7314b524012b3486de14af74",
+  "passed": true,
+  "production_approved": false,
+  "real_google_checked": false,
+  "release": "3405e7cc80d5",
+  "service_started": false,
+  "simulated_installation_state": false,
+  "synthetic": true,
+  "target": "macos-arm64",
+  "temporary_removed": true
+}

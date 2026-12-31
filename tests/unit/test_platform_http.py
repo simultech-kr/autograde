@@ -3,6 +3,7 @@ from __future__ import annotations
 import http.client
 import json
 import socket
+import sqlite3
 import threading
 import time
 from contextlib import contextmanager
@@ -839,6 +840,50 @@ def test_facade_safe_errors_are_mapped_and_unexpected_details_are_hidden(
         "level": "error",
         "request_id": error_headers['x-request-id'],
     }
+
+
+@pytest.mark.skipif(not hasattr(sqlite3, "SQLITE_BUSY"), reason="SQLite result codes require Python 3.11")
+def test_device_token_busy_is_retryable_only_at_admission_and_events_are_sanitized(capsys):
+    secret = "private-device-code"
+
+    class Failure(FakeFacade):
+        def exchange_device_authorization(self, payload):
+            self.calls.append("exchange")
+            raise self.error
+
+    facade = Failure()
+    cases = [
+        (5, "begin", 503, {"sqlite_stage": "begin", "sqlite_code": 5}),
+        (262, "wal", 503, {"sqlite_stage": "wal", "sqlite_code": 262}),
+        (5, None, 500, {"sqlite_code": 5}),  # The transaction might have committed.
+        (10, "begin", 500, {"sqlite_stage": "begin", "sqlite_code": 10}),
+        (6, secret, 500, {"sqlite_code": 6}),
+        (secret, "wal", 500, {"sqlite_stage": "wal"}),
+        (True, None, 500, {}),
+        (65536, None, 500, {}),
+    ]
+    with running_server(facade) as server:
+        for code, stage, expected, metadata in cases:
+            error = sqlite3.OperationalError(f"query includes {secret}")
+            error.sqlite_errorcode = code
+            if stage is not None:
+                error.autograde_stage = stage
+            facade.error = error
+            facade.calls.clear()
+            status, headers, body = request(server, "POST", "/v1/device-authorizations/token",
+                                            body={"device_code": secret})
+            captured = capsys.readouterr()
+            busy = expected == 503
+            assert status == expected and facade.calls == ["exchange"]
+            assert headers.get("retry-after") == ("1" if busy else None)
+            assert headers["cache-control"] == "no-store"
+            assert json_payload(body)["error"]["code"] == ("storage_busy" if busy else "internal_error")
+            assert secret not in body.decode() + str(headers) + captured.out + captured.err
+            assert json.loads(captured.err) == {
+                "component": "http", "request_id": headers["x-request-id"], "exception_type": "OperationalError",
+                "event": "http_storage_busy" if busy else "http_request_unexpected_exception",
+                "level": "warning" if busy else "error", **metadata,
+            }
 
 
 def test_optional_web_routes_support_html_redirect_form_and_cookies() -> None:

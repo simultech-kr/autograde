@@ -1,0 +1,20 @@
+{
+  "cause_confirmed": false,
+  "chunk_sizes": [
+    1,
+    2,
+    7,
+    400,
+    8192
+  ],
+  "diagnosis": {
+    "code": "web_signal",
+    "message": "Next.js 빌드 작업자가 SIGSEGV 신호로 종료됐습니다. 원인은 확인되지 않았습니다. 설치 폴더와 설정을 보존하고 같은 판의 임시 빌드로 재현 여부를 확인하세요.",
+    "stage": "web_build"
+  },
+  "passed": true,
+  "private_log_sha256": "3044985767dce8b674e8fd01ce16463800f451ac5b3d289409515512207b628c",
+  "release": "ac34029ae9c2",
+  "signal": "SIGSEGV",
+  "source": "previous_amd64_guest"
+}

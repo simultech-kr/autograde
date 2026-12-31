@@ -1,0 +1,61 @@
+{
+  "browser": "159.0.8154.113",
+  "checks": {
+    "1366": {
+      "deep_link": true,
+      "empty_peer": true,
+      "latest": 35,
+      "live": true,
+      "missing": 24,
+      "previous_best": 95,
+      "recipients": 25,
+      "search_recovered": true,
+      "submitted": 1,
+      "theme": "light"
+    },
+    "320": {
+      "deep_link": true,
+      "empty_peer": true,
+      "latest": 35,
+      "live": true,
+      "missing": 24,
+      "previous_best": 95,
+      "recipients": 25,
+      "search_recovered": true,
+      "submitted": 1,
+      "theme": "light"
+    },
+    "390": {
+      "deep_link": true,
+      "empty_peer": true,
+      "latest": 35,
+      "live": true,
+      "missing": 24,
+      "previous_best": 95,
+      "recipients": 25,
+      "search_recovered": true,
+      "submitted": 1,
+      "theme": "dark"
+    },
+    "768": {
+      "deep_link": true,
+      "empty_peer": true,
+      "latest": 35,
+      "live": true,
+      "missing": 24,
+      "previous_best": 95,
+      "recipients": 25,
+      "search_recovered": true,
+      "submitted": 1,
+      "theme": "dark"
+    }
+  },
+  "images": {
+    "results-start-390.png": "a1199826a626f552706292ca0cd8ddd58f331f1c552261febcce47038faebb54",
+    "room-1366.png": "6d0312c67e10feef711214f97e14ced1a276afd48302114d87efbc0d199bbd4f",
+    "room-390.png": "d8d9dbd7ef0f70f60a156bca42304eeddf4ff94602de3944e79794e8a55d8d6e"
+  },
+  "passed": true,
+  "production_approved": false,
+  "synthetic": true
+}

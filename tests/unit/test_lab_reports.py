@@ -74,7 +74,7 @@ def test_autosave_conflict_restore_no_receipt_and_pinned_template(room):
     assert call(room).status == 404 and save(room, blocks, restored['head']).status == 404
     configure(room)
     assert result(call(room))['blocks'] == blocks
-    room.cookies = login(room.portal, key='990002', personal=True)
+    room.cookies = login(room.portal, key='990002')
     room.csrf = read(room)['csrf']
     fresh = result(call(room))
     assert fresh['blocks'][0]['title'] == '변경한 제목' and fresh['template_version'] == 4

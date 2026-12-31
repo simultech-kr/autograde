@@ -91,11 +91,21 @@ def render(raw):
     return _render(_runtime(raw))
 
 
-def _render(lab, *, customize=None):
+def _render(lab, *, customize=None, isolated=False):
     runner = _text(RUNNER)
     if sha256(runner.encode()).hexdigest() != RUNNER_HASH:
         raise ValueError('점검용 실행기의 검토 버전을 확인하세요.')
-    shared = '\n'.join(['function pythonProbes(data) {', runner, _text(STATIC / 'probes.js'), 'return runChecks;', '}'])
+    probes = _text(STATIC / 'probes.js')
+    if isolated:
+        scheduler = _text(RUNNER.with_name('case_runner.js'))
+        frame, marker, _ = runner.partition('async function simulate(')
+        sentinel = 'sys._autograde_desk_probe = True'
+        if (sha256(scheduler.encode()).hexdigest() != 'ad088c651dcc29566a1faf6b7ef62455a14e51deda10eaebebbc4b62c1421064'
+                or not marker or frame.count('function runBatch(') != 1 or probes.count(sentinel) != 1):
+            raise ValueError('입력별 실행기와 점검 예제를 확인하세요.')
+        runner = frame.replace('function runBatch(', 'function runOneInput(') + scheduler
+        probes = probes.replace(sentinel, 'assert not hasattr(sys, "_autograde_desk_probe")\n' + sentinel)
+    shared = '\n'.join(['function pythonProbes(data) {', runner, probes, 'return runChecks;', '}'])
     client = '\n'.join(['"use strict";', 'const data=JSON.parse(document.getElementById("runtime").textContent);',
                         shared, _text(STATIC / 'seat.js')])
     seat = _page('seat', client, bridge=lab['bridge'], RUNTIME=_json(lab))

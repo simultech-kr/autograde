@@ -6,6 +6,7 @@ import { deflateRawSync } from "node:zlib";
 
 export const MAX_LEARNING_EXPORT_BYTES = 100 * 1024 * 1024;
 export const MAX_LEARNING_EXPORT_FILES = 5000;
+export const MAX_LEARNING_EXPORT_GROUPS = 100;
 export interface LearningExportFile { readonly path: string; readonly bytes: Uint8Array }
 export interface LearningExportGroup { readonly directory: string; readonly title: string; readonly files: readonly LearningExportFile[]; readonly skipped?: number }
 export interface LearningExportOptions { readonly assertCurrent: () => void; readonly excludedDestinations?: readonly string[] }

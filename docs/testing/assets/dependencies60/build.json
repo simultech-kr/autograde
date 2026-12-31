@@ -1,0 +1,267 @@
+{
+  "bytes": 6486151,
+  "checked": true,
+  "components_sha256": "9335089ebe1bb77ab7173d80c54b58cdd3ceb4388adf0f116277ccb4ccdaf31d",
+  "distinct_notices": 290,
+  "files": 305,
+  "full_sbom": false,
+  "internal_only": true,
+  "license_review_complete": false,
+  "mode": "build",
+  "pending_distinct": 43,
+  "production_approved": false,
+  "profiles": {
+    "google/macos-arm64": {
+      "bom_sha256": "cf01fcce0ada178cc48e492ac0e2df66de3d0d84f155dda3f72e3aceedbd21a4",
+      "components": 403,
+      "connections": 365,
+      "counts": {
+        "debian": {
+          "alternatives": 11,
+          "depends": 176,
+          "edges": 249,
+          "packages": 105,
+          "pre_depends": 75,
+          "provides": 25,
+          "virtual": 1
+        },
+        "npm": {
+          "dev": 6,
+          "dev_only": 44,
+          "edges": 93,
+          "excluded_packages": 32,
+          "optional": 5,
+          "optional-peer": 1,
+          "optional_peers_absent": 6,
+          "packages": 66,
+          "peer": 10,
+          "required": 71,
+          "runtime": 22
+        },
+        "python": {
+          "active_wheels": 20,
+          "edges": 23,
+          "inactive_markers": 62,
+          "inactive_requirements": 2
+        }
+      },
+      "excluded_sha256": "578b26ec2060db47035ab5998fcf402c4626e3e0a2d77fc35a260ff088407ea5",
+      "inspected": 193,
+      "name": "Autograde-Classroom-R10.49.60-google-macos-arm64.zip",
+      "pending": 34,
+      "stem": "google-macos-arm64",
+      "zip_sha256": "a83657468913a3b43d259a62936c414124e0cb468305134634203aa3c9afa306"
+    },
+    "google/ubuntu-amd64": {
+      "bom_sha256": "dd70bd6173f89c6c2302767225592ec05ef8afee8d994a911a7b3a2958346797",
+      "components": 403,
+      "connections": 365,
+      "counts": {
+        "debian": {
+          "alternatives": 11,
+          "depends": 176,
+          "edges": 249,
+          "packages": 105,
+          "pre_depends": 75,
+          "provides": 25,
+          "virtual": 1
+        },
+        "npm": {
+          "dev": 6,
+          "dev_only": 44,
+          "edges": 93,
+          "excluded_packages": 32,
+          "optional": 5,
+          "optional-peer": 1,
+          "optional_peers_absent": 6,
+          "packages": 66,
+          "peer": 10,
+          "required": 71,
+          "runtime": 22
+        },
+        "python": {
+          "active_wheels": 20,
+          "edges": 23,
+          "inactive_markers": 62,
+          "inactive_requirements": 2
+        }
+      },
+      "excluded_sha256": "ebeae08ae2cac197cead112a3f6ca1e2464d4e3bb0419b2ec8b2c50f4e746752",
+      "inspected": 193,
+      "name": "Autograde-Classroom-R10.49.60-google-ubuntu-amd64.zip",
+      "pending": 34,
+      "stem": "google-ubuntu-amd64",
+      "zip_sha256": "bee66e5ac46932ed8c4fbcad35cabf4a7aabcee1a4e9c3a94471e032681e06ed"
+    },
+    "google/ubuntu-arm64": {
+      "bom_sha256": "7d7c605026c8331bcbec38366351b256dfe8155a99e079bb037f1db923b83c0a",
+      "components": 403,
+      "connections": 365,
+      "counts": {
+        "debian": {
+          "alternatives": 11,
+          "depends": 176,
+          "edges": 249,
+          "packages": 105,
+          "pre_depends": 75,
+          "provides": 25,
+          "virtual": 1
+        },
+        "npm": {
+          "dev": 6,
+          "dev_only": 44,
+          "edges": 93,
+          "excluded_packages": 32,
+          "optional": 5,
+          "optional-peer": 1,
+          "optional_peers_absent": 6,
+          "packages": 66,
+          "peer": 10,
+          "required": 71,
+          "runtime": 22
+        },
+        "python": {
+          "active_wheels": 20,
+          "edges": 23,
+          "inactive_markers": 62,
+          "inactive_requirements": 2
+        }
+      },
+      "excluded_sha256": "b6a270a754bc70fe089e8da6ef239b265e64ab71145aed9c75c472799ad66455",
+      "inspected": 193,
+      "name": "Autograde-Classroom-R10.49.60-google-ubuntu-arm64.zip",
+      "pending": 35,
+      "stem": "google-ubuntu-arm64",
+      "zip_sha256": "9d94a9c6af839e526dac5d27081af0ced9b30c5ca3a7b9cfcce91bd42497e5c4"
+    },
+    "standard/macos-arm64": {
+      "bom_sha256": "b8598a17563b95767f9e8746cca4ea365f7b9106877d9867930e9ef1325a3692",
+      "components": 395,
+      "connections": 355,
+      "counts": {
+        "debian": {
+          "alternatives": 11,
+          "depends": 176,
+          "edges": 249,
+          "packages": 105,
+          "pre_depends": 75,
+          "provides": 25,
+          "virtual": 1
+        },
+        "npm": {
+          "dev": 6,
+          "dev_only": 44,
+          "edges": 93,
+          "excluded_packages": 32,
+          "optional": 5,
+          "optional-peer": 1,
+          "optional_peers_absent": 6,
+          "packages": 66,
+          "peer": 10,
+          "required": 71,
+          "runtime": 22
+        },
+        "python": {
+          "active_wheels": 12,
+          "edges": 13,
+          "inactive_markers": 18,
+          "inactive_requirements": 2
+        }
+      },
+      "excluded_sha256": "a038d9552be3ef7660e02926658db1b103748ffbf4533fd67fbcc5d34da61abf",
+      "inspected": 185,
+      "name": "Autograde-Classroom-R10.49.60-standard-macos-arm64.zip",
+      "pending": 33,
+      "stem": "standard-macos-arm64",
+      "zip_sha256": "069f32744a66343b3463e3176eaeb2dd9e1a78867699959a961beeb472e065f9"
+    },
+    "standard/ubuntu-amd64": {
+      "bom_sha256": "3e98d258903d93bae7514fe8657691659a125755afff01ac535e399f6ceb069c",
+      "components": 395,
+      "connections": 355,
+      "counts": {
+        "debian": {
+          "alternatives": 11,
+          "depends": 176,
+          "edges": 249,
+          "packages": 105,
+          "pre_depends": 75,
+          "provides": 25,
+          "virtual": 1
+        },
+        "npm": {
+          "dev": 6,
+          "dev_only": 44,
+          "edges": 93,
+          "excluded_packages": 32,
+          "optional": 5,
+          "optional-peer": 1,
+          "optional_peers_absent": 6,
+          "packages": 66,
+          "peer": 10,
+          "required": 71,
+          "runtime": 22
+        },
+        "python": {
+          "active_wheels": 12,
+          "edges": 13,
+          "inactive_markers": 18,
+          "inactive_requirements": 2
+        }
+      },
+      "excluded_sha256": "ea3b47ec843ad8481a66b25c064593c327dc8eb6ce219d351f66ae473dec36fa",
+      "inspected": 185,
+      "name": "Autograde-Classroom-R10.49.60-standard-ubuntu-amd64.zip",
+      "pending": 33,
+      "stem": "standard-ubuntu-amd64",
+      "zip_sha256": "618f02ba160864ce1639a5ea4a824c79b817b0afd74a28498dceb195e113b615"
+    },
+    "standard/ubuntu-arm64": {
+      "bom_sha256": "4da9bb67972547af43047ddf5029055e3985fe23fbec3ff87b4f7c98533239af",
+      "components": 395,
+      "connections": 355,
+      "counts": {
+        "debian": {
+          "alternatives": 11,
+          "depends": 176,
+          "edges": 249,
+          "packages": 105,
+          "pre_depends": 75,
+          "provides": 25,
+          "virtual": 1
+        },
+        "npm": {
+          "dev": 6,
+          "dev_only": 44,
+          "edges": 93,
+          "excluded_packages": 32,
+          "optional": 5,
+          "optional-peer": 1,
+          "optional_peers_absent": 6,
+          "packages": 66,
+          "peer": 10,
+          "required": 71,
+          "runtime": 22
+        },
+        "python": {
+          "active_wheels": 12,
+          "edges": 13,
+          "inactive_markers": 18,
+          "inactive_requirements": 2
+        }
+      },
+      "excluded_sha256": "49dc3e7fed86e5a9dc0b17a7d354076ad6ebd0b67dafc9811007dc01335070c3",
+      "inspected": 185,
+      "name": "Autograde-Classroom-R10.49.60-standard-ubuntu-arm64.zip",
+      "pending": 34,
+      "stem": "standard-ubuntu-arm64",
+      "zip_sha256": "484000adaf325b8b5f5faa48f2c4ac1766f34ede2b95aea2593cca8b7d17d62d"
+    }
+  },
+  "redistribution_approved": false,
+  "release": "R10.49.60",
+  "schema": "autograde.classroom-dependencies.v1",
+  "schema_checked": true,
+  "signed": false,
+  "sums_sha256": "382804d04aa2b0bfbc99f99f677369ad3a885da45bf07a31922ded26f931cfbd"
+}

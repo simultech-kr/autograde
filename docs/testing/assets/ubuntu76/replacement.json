@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "receipt_replacement"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 13580,
+  "tests": 20
+}

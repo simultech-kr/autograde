@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "preflight": [
+    "시연용 점검 · 이 폴더와 함께 전달받은 임시 서명판의 값만 대조합니다.",
+    "Mac 수업 준비 점검 · 앱 내부 파일을 대조합니다.",
+    "[정상] 앱 무결성 · 로컬 임시 서명 · Apple 배포 공증은 별도 확인이 필요합니다.",
+    "로컬 전용 · 기관 서버는 점검하지 않습니다.",
+    "[정상] 학생 IDE · 확장 0.5.40 · 내장 Node 26.13.0",
+    "[정상] Python 3.12 · 편집기 Electron · 입력 21 → 결과 42 · 한글 및 모듈 가져오기 확인",
+    "점검 결과 · 3/3 정상"
+  ],
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 2438691969,
+  "zip_sha256": "cb006f10d7347d848b021ce9228995e4b4c1c88b7de676f6d190cbffda8f13e4"
+}

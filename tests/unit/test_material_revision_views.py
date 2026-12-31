@@ -173,14 +173,19 @@ def test_revision_route_rejects_wrong_method_and_student_selector(method, route)
 
 
 def portal_for(row):
-    session = SimpleNamespace(csrf='student-csrf', member_session=False,
-                              credential=SimpleNamespace(student_id=1, student_key='001'))
+    session = SimpleNamespace(csrf='student-csrf', member_session=False, course_revision=None,
+                              credential=SimpleNamespace(student_id=1, student_key='001', enrollment_id=1,
+                                                         password_hash='synthetic'))
     portal = SimpleNamespace(student_materials=SimpleNamespace(list_for_student=lambda *args: [row]),
                              _course_label=lambda course: 'COME2201',
                              _page=CoursePortal._page, exam_papers=None,
                              services={'come2201': object()}, courses=None, lock=RLock(),
                              web_url='https://grade.example.edu:20010', _session=lambda *args: ('session', session))
-    portal._student_nav = lambda course, current: CoursePortal._student_nav(portal, course, current)
+    portal.secret = b's' * 32
+    portal.members = SimpleNamespace(portal=portal)
+    portal._confirm_student_session = CoursePortal._confirm_student_session.__get__(portal)
+    portal._checked_student_page = CoursePortal._checked_student_page.__get__(portal)
+    portal._student_nav = lambda course, current, session: CoursePortal._student_nav(portal, course, current, session)
     return portal, session
 
 
@@ -189,6 +194,8 @@ def test_student_sees_current_revision_notice_and_safe_change_note():
     portal, session = portal_for(row)
     html = student._listing(portal, 'come2201', session).body
     assert '수정본 v2 · 다시 다운로드하세요' in html
+    menus = [nav.get('aria-label') for nav in Elements(html).all('nav')]
+    assert '수업 메뉴' in menus and '학생 메뉴' not in menus
     assert '&lt;b&gt;정정&lt;/b&gt;<br>새 파일 확인' in html
     assert f'action="{STUDENT_BASE}/{SECOND}/download"' in html
     assert any(link.get('href') == STUDENT_BASE and link.get('aria-current') == 'page'

@@ -1,0 +1,14 @@
+{
+  "cases": 115,
+  "modules": [
+    "tests/unit/test_classroom_distribution_review.py",
+    "tests/unit/test_classroom_helper_evidence.py",
+    "tests/unit/test_classroom_review_media.py",
+    "tests/unit/test_classroom_debian_evidence.py",
+    "tests/unit/test_classroom_vendor_evidence.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.60",
+  "scratch_removed": true
+}

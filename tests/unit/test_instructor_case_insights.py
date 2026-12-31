@@ -25,6 +25,7 @@ CHANGES = ('compared', 'resolved', 'repeated', 'regressed')
 @pytest.fixture
 def state(tmp_path, monkeypatch):
     monkeypatch.setattr(insights, 'utc_iso', lambda: utc_iso(DEADLINE + timedelta(hours=1)))
+    monkeypatch.setattr('autograde.instructor_results_query.utc_iso', lambda: insights.utc_iso())
     store = PlatformStateStore(tmp_path / 'state.sqlite3')
     with store._write() as db:
         db.execute("""INSERT INTO admin_courses(course_key,code,status,created_at,updated_at)
@@ -58,20 +59,79 @@ def submit(state, student, tag, statuses, *, assignment=ASSIGNMENT, published=DE
         source_path='private/source.py', source_digest=digest, source_size_bytes=10, at=NOW + timedelta(minutes=1))
     if statuses is None:
         return
-    state.transition_bundle_submission(tag, 'queued')
-    state.transition_bundle_submission(tag, 'running')
+    # Use the receipt's clock throughout. A wall-clock grade can otherwise
+    # predate acceptance or postdate the fixture's fixed publication time.
+    state.transition_bundle_submission(tag, 'queued', at=NOW + timedelta(minutes=2))
+    state.transition_bundle_submission(tag, 'running', at=NOW + timedelta(minutes=3))
     rubric = {f'case_{i}': dict(status=status, title='secret title', feedback='secret feedback')
               for i, status in enumerate(statuses, 1)}
     if precheck:
         rubric['compile'] = {'status': precheck, 'feedback': 'private compiler text'}
     state.record_bundle_graded_result(tag, result_id='grade-' + tag, score=20 * statuses.count('passed'),
-                                      max_score=100, rubric=rubric)
+                                      max_score=100, rubric=rubric, at=NOW + timedelta(minutes=4))
     if published:
         state.publish_bundle_result(tag, at=published)
 
 
 def render(state):
     return insights.render_case_insights(state, COURSE, ASSIGNMENT)
+
+
+def test_lesson_shortcut_and_table_share_one_eligible_snapshot(state, monkeypatch):
+    publish(state)
+    student = BundleFixture(state, student_key='private-student')
+    submit(state, student, 'test-answer', PARTIAL)
+    _feedback_for_case(state, 'test-answer', '정상 실행되었지만 출력이 요구사항과 다릅니다.\nprivate-detail')
+    original = insights.read_case_insights
+    calls = []
+
+    def track(*args):
+        calls.append(args[1:])
+        return original(*args)
+
+    monkeypatch.setattr(insights, 'read_case_insights', track)
+    def panels():
+        return insights.assignment_insight_panels(state, COURSE, ASSIGNMENT, results_path='/submissions')
+
+    summary, table = panels()
+    assert calls == [(COURSE, ASSIGNMENT)]
+    assert '테스트 3에서 1명 실패' in summary and '출력 불일치 1명' in summary
+    assert 'href="#case-insights"' in summary and 'id="case-insights"' in table
+    for html in (summary, table):
+        assert f'/submissions?assignment_id={ASSIGNMENT}&amp;case_filter=failed%3A3' in html
+        assert f'/assignments/{ASSIGNMENT}/teach/3' in html
+        assert all(secret not in html for secret in ('test-answer', 'private-', 'secret feedback'))
+    submit(state, student, 'revised', FULL)
+    corrected, _ = panels()
+    assert '모든 테스트를 통과' in corrected and '직전 제출의 오류를 고쳤습니다' in corrected
+    assert 'case_filter=resolved%3A3' in corrected and '실패한 학생 보기' not in corrected
+    submit(state, student, 'unpublished', None)
+    assert panels() == ('', '')
+
+
+@pytest.mark.parametrize('precheck,language,expected,projection', [
+    ('failed', 'python', 'precheck', True), ('failed', 'cpp', 'precheck', False),
+    ('passed', 'python', 'blocked%3A1', False),
+])
+def test_lesson_shortcut_separates_no_execution_from_precheck(state, precheck, language, expected, projection):
+    publish(state, language=language)
+    submit(state, BundleFixture(state), 'blocked', ['blocked'] * 5, precheck=precheck)
+    overview, _ = insights.assignment_insight_panels(state, COURSE, ASSIGNMENT, results_path='/submissions')
+    assert f'case_filter={expected}' in overview and '모든 테스트를 통과' not in overview
+    assert ('/teach/' in overview) == projection
+    assert 'private compiler text' not in overview and 'secret feedback' not in overview
+
+
+def test_lesson_shortcut_no_students_needed_or_unavailable_result_routes(state):
+    publish(state)
+    student = BundleFixture(state)
+    submit(state, student, 'success', FULL)
+    overview, _ = insights.assignment_insight_panels(state, COURSE, ASSIGNMENT, results_path='/submissions')
+    assert '모든 테스트를 통과' in overview and 'case_filter=' not in overview and '/teach/' not in overview
+    submit(state, student, 'retry', PARTIAL)
+    overview, _ = insights.assignment_insight_panels(state, COURSE, ASSIGNMENT)
+    assert '테스트 3에서 1명 실패' in overview and 'href="#case-insights"' in overview
+    assert 'case_filter=' not in overview and '/teach/' not in overview
 
 
 @pytest.mark.parametrize('language,version', [
@@ -213,6 +273,23 @@ def _results(state, **query):
     return CourseResultsQuery(state).read(COURSE, {'assignment_id': ASSIGNMENT, **query})
 
 
+def test_case_filter_and_grade_share_the_snapshot_publication_boundary(state, monkeypatch):
+    publish(state)
+    submit(state, BundleFixture(state), 'later', PARTIAL)
+    moment = DEADLINE - timedelta(microseconds=1)
+    # The standalone insights clock is already past the deadline. Embedded
+    # analysis must use the exact same instant as the surrounding result table.
+    monkeypatch.setattr('autograde.instructor_results_query.utc_iso', lambda: utc_iso(moment))
+    before = _results(state, case_filter='failed:3')
+    assert before['total'] == 0 and before['rows'] == []
+    assert _results(state, status='published')['total'] == 0
+    moment = DEADLINE
+    after = _results(state, case_filter='failed:3')
+    assert after['total'] == 1 and after['rows'][0]['submission_id'] == 'later'
+    assert after['version'] != before['version']
+    assert _results(state, status='published')['total'] == 1
+
+
 @pytest.mark.parametrize(('language', 'filename'), [('python', 'main.py'), ('c', 'main.c'), ('cpp', 'main.cpp')])
 def test_precheck_failure_counted_once_with_no_compiler_text_or_case_topic(state, language, filename):
     from autograde.instructor_results import case_review_page
@@ -286,8 +363,12 @@ def test_public_case_census_is_filtered_before_paging_and_independent_of_search(
     assert all(c['passed'] + c['failed'] + c['blocked'] == 3 for c in result['cases'])
     assert result['cases'][0]['failed'] == 2
     assert set(result) == {'total', 'perfect', 'improved', 'cases'}
-    assert all(set(c) == {'index', 'evaluation', 'passed', 'failed', 'blocked', *CHANGES}
-               for c in result['cases'])
+    for c in result['cases']:
+        expected = {'index', 'evaluation', 'passed', 'failed', 'blocked', *CHANGES}
+        if c['failed']:
+            expected.add('failure_reasons')
+            assert c['failure_reasons'] == dict(mismatch=0, runtime=0, timeout=0, overflow=0, unknown=c['failed'])
+        assert set(c) == expected
     serialized = json.dumps(result, ensure_ascii=False)
     for text in ('private-', 'secret', 'latest', 'source', 'older'):
         assert text not in serialized
@@ -334,6 +415,10 @@ def test_invalid_case_filter_never_broadens_selection(state, query):
     "UPDATE bundle_submission_results SET rubric_json='invalid'",
     "UPDATE bundle_submission_results SET rubric_json=json_remove(rubric_json,'$.case_4')",
     "UPDATE bundle_submission_results SET published_at='2077-01-01T00:00:00Z'",
+    "UPDATE bundle_submission_results SET created_at='2077-01-01T00:00:00.000000Z'",
+    "UPDATE bundle_submission_results SET created_at='2000-01-01T00:00:00.000000Z'",
+    "UPDATE bundle_submission_requests SET updated_at='2077-01-01T00:00:00.000000Z'",
+    "UPDATE bundle_submission_requests SET source_size_bytes=999",
     "UPDATE admin_courses SET status='archived'",
     "UPDATE instructor_assignment_drafts SET deleted_at='now'",
     "UPDATE platform_enrollments SET active=0",
@@ -346,6 +431,22 @@ def test_restricted_grade_cannot_be_inferred_from_case_filter(state, change):
         db.execute(change)
     filtered = _results(state, case_filter='failed:3')
     assert 'case_insights' not in filtered and filtered['rows'] == [] and filtered['total'] == 0
+
+
+def test_unverifiable_resubmission_never_falls_back_to_an_earlier_case_failure(state):
+    publish(state)
+    student = BundleFixture(state)
+    submit(state, student, 'first', PARTIAL)
+    submit(state, student, 'second', PARTIAL)
+    before = _results(state, case_filter='failed:3')
+    assert [row['submission_id'] for row in before['rows']] == ['second']
+    with state._write() as db:
+        db.execute("""UPDATE bundle_submission_results SET created_at='2000-01-01T00:00:00.000000Z'
+                      WHERE submission_id='second'""")
+    assert not _results(state, status='published')['total']
+    filtered = _results(state, case_filter='failed:3')
+    assert filtered['version'] != before['version']
+    assert not filtered['rows'] and not filtered.get('case_insights') and not render(state)
 
 
 def test_case_version_tracks_filter_membership_even_when_totals_and_scores_match(state):
@@ -536,3 +637,79 @@ def test_only_previous_rubric_membership_swap_invalidates_version(state):
     with pytest.raises(PlatformAPIError) as error:
         _results(state, case_filter='resolved:3', version=before['version'])
     assert error.value.code == 'result_set_changed'
+
+
+def _feedback_for_case(state, submission, message, *, index=3):
+    with state._write() as db:
+        db.execute("""UPDATE bundle_submission_results
+            SET rubric_json=json_set(rubric_json, ?, json(?)) WHERE submission_id=?""",
+                   (f'$.case_{index}.feedback', json.dumps(message, ensure_ascii=False), submission))
+
+
+@pytest.mark.parametrize('message,kind', [
+    ('정상 실행되었지만 출력이 요구사항과 다릅니다.\n평가 요소: private-context', 'mismatch'),
+    ('Python 프로그램이 비정상 종료되었습니다.', 'runtime'),
+    ('공개 예시 일부가 생략될 수 있습니다.\nPython 프로그램이 비정상 종료되었습니다. (TypeError)\n비공개', 'runtime'),
+    ('실행 시간 제한을 초과했습니다. (time_limit)\n평가 요소: 가', 'timeout'),
+    ('출력량 제한을 초과했습니다. (output_limit)', 'overflow'),
+    ('무관한 메시지\nPython 프로그램이 비정상 종료되었습니다.', 'unknown'),
+    ('Python 프로그램이 비정상 종료되었습니다. (FakeError)', 'unknown'),
+    ('정상 실행되었지만 출력이 요구사항과 다릅니다. 가짜', 'unknown'),
+    ('공개 예시 일부가 생략될 수 있습니다.\n공개 예시 일부가 생략될 수 있습니다.\n'
+     '실행 시간 제한을 초과했습니다. (time_limit)', 'unknown'),
+    ('[REDACTED]', 'unknown'), (None, 'unknown'), (['첨부 내용'], 'unknown'),
+])
+def test_failure_reasons_only_use_known_public_grader_headlines(state, message, kind):
+    publish(state)
+    submit(state, BundleFixture(state), 'partial', PARTIAL)
+    _feedback_for_case(state, 'partial', message)
+    args = {'case_filter': kind + ':3'}
+    data = _results(state, **args)
+    assert [r['submission_id'] for r in data['rows']] == ['partial']
+    causes = data['case_insights']['cases'][0]['failure_reasons']
+    assert set(causes) == set(insights.REASON_LABELS) and sum(causes.values()) == causes[kind] == 1
+    assert 'failure_reasons' not in data['case_insights']['cases'][-1]
+    assert insights.parse_case_filter(kind + ':3') is None  # no change to supported feedback cohorts
+    assert insights.parse_case_filter(kind + ':3', results=True) == (kind, 3)
+    with state._connection() as db:
+        row = next(insights._latest_results(db, dict(course=COURSE, assignment=ASSIGNMENT,
+                           as_of=utc_iso(DEADLINE)), 5, python=True))
+    assert json.loads(row['reasons']) == {'case_3': kind, 'case_4': 'unknown'}
+    panel = insights.render_case_insights(state, COURSE, ASSIGNMENT, results_path='/submissions')
+    assert f'case_filter={kind}%3A3' in panel and f'{insights.REASON_LABELS[kind]} 1명' in panel
+    for word in ('private-context', 'FakeError', '무관한 메시지', '비공개', '첨부 내용', 'secret feedback'):
+        assert word not in panel and word not in json.dumps(data, ensure_ascii=False)
+
+
+def test_reason_filter_swaps_invalidate_pagination_even_when_scores_and_counts_unchanged(state):
+    publish(state)
+    student = BundleFixture(state)
+    other = BundleFixture(state, student_key='other', token_character='a', suffix='2')
+    submit(state, student, 'first', PARTIAL)
+    submit(state, other, 'second', PARTIAL)
+    overflow = '출력량 제한을 초과했습니다. (output_limit)'
+    _feedback_for_case(state, 'first', overflow)
+    before = _results(state, case_filter='overflow:3')
+    assert [r['submission_id'] for r in before['rows']] == ['first']
+    _feedback_for_case(state, 'first', '')
+    _feedback_for_case(state, 'second', overflow)
+    after = _results(state, case_filter='overflow:3')
+    assert [r['submission_id'] for r in after['rows']] == ['second']
+    assert before['case_insights'] == after['case_insights'] and before['version'] != after['version']
+    with pytest.raises(PlatformAPIError) as exc:
+        _results(state, case_filter='overflow:3', version=before['version'])
+    assert exc.value.status == 409
+    submit(state, other, 'pending', None)
+    assert _results(state, case_filter='overflow:3')['total'] == 0
+    assert _results(state, case_filter='unknown:3')['total'] == 1
+
+
+@pytest.mark.parametrize('language', ['c', 'cpp'])
+def test_non_python_and_unrun_cases_never_produce_python_reason_counts(state, language):
+    publish(state, language=language)
+    submit(state, BundleFixture(state), 'other', PARTIAL)
+    _feedback_for_case(state, 'other', 'Python 프로그램이 비정상 종료되었습니다.')
+    cases = _results(state)['case_insights']['cases']
+    assert all('failure_reasons' not in c for c in cases)
+    assert _results(state, case_filter='runtime:3')['rows'] == []
+    assert _results(state, case_filter='unknown:3')['rows'] == []

@@ -1,0 +1,15 @@
+{
+  "filename": "Autograde-Diagnose-R10.49.62.pyz",
+  "production_approved": false,
+  "release": "R10.49.62",
+  "sha256": "ce8672632c0ccd56885fa2db4686afaa9098cb43f1adb8f099cd87e9893c1f99",
+  "signed": false,
+  "size": 21308,
+  "source_checked": true,
+  "source_files": {
+    "build_station_diagnose.py": "ab2a75b7fa7da1df229af6ea1eb76ec3762d58d272bd42ed5d29476a6bef41b2",
+    "station_diagnose.py": "4f007049032cd45d8de309e384dddadee139189e2688e82a85c62fc96fe96d14",
+    "web_trial_probe.py": "53cc7e5a6e4fe5439a8604ba8dcfe12a23e38870e116c7bb2badfe2be54e8761",
+    "web_trial_report.py": "4bf0a3ac3fbd6e7081ea3f2b2e8eb1ed81657c635493cb6b6cc09c724d63380e"
+  }
+}

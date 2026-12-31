@@ -1,0 +1,63 @@
+{
+  "arch": "amd64",
+  "edition": "google",
+  "emulated": true,
+  "grading_verified": false,
+  "host_docker_socket": false,
+  "host_mounts": false,
+  "image": "sha256:9116b511fe5eb74b0ac2a06c8c7086a48dc4833218a013345e3b0a2557e761b0",
+  "inputs": {
+    "archive_sha256": "fa9a29a4d92930e669e4575512c71324fa478eded845fc9a4ab471ae5c5b10a2",
+    "driver_sha256": "f36bcda65cf41011c9f0b93fa1322c1d9284e29cd5dabc66a0a45b3ef7601570",
+    "handoff_sha256": "d95ab6a850a5cd81c1338e6e00b703a48c247332f3977af9e1388a16a6191329",
+    "installer_sha256": "77f5b61f3f67b7ef6ef233e098c5888f796dfa705a40f6fea8c1101810eca148",
+    "runtime_sha256": "e3463bc0922df25fef0bb55b0c114eb2bc1acfd53d30e19b1443e1441759c73c"
+  },
+  "installed": false,
+  "kind": "http",
+  "network": "none",
+  "node": "v26.15.1",
+  "node_sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+  "npm": "11.21.3",
+  "passed": true,
+  "production_approved": false,
+  "release": "7b9bba1fb0d4",
+  "result": {
+    "component_http": {
+      "api": true,
+      "api_route": true,
+      "instructor_login": true,
+      "instructor_portal": true,
+      "next": true,
+      "student_bootstrap": true,
+      "student_portal": true,
+      "web": true
+    },
+    "corrupted_archive_rejected": true,
+    "corrupted_runtime_rejected": true,
+    "docker_socket_absent": true,
+    "full_service_started": false,
+    "inputs_unchanged": true,
+    "launcher": {
+      "action": "build-check",
+      "arch": "amd64",
+      "edition": "google",
+      "image": "docker.io/library/autograde-kit-python-312-4427763a1ba36f5a@sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+      "installed": false,
+      "offline": true,
+      "ok": true,
+      "ready": true,
+      "release": "7b9bba1fb0d4",
+      "temporary_removed": true
+    },
+    "loopback_only": true,
+    "scratch_empty": true,
+    "servers_stopped": true,
+    "startup_denied": "runner_image_missing",
+    "synthetic_google_config": true,
+    "temporary_runtime_removed": true
+  },
+  "setup_sha256": "b2b8c5ea999c8d532a2e391d65a7aa0143477711b25b3fcc8449d2c677d9f11a",
+  "temporary_container_removed": true,
+  "ubuntu": "24.04"
+}

@@ -203,16 +203,25 @@ def test_copyable_notice_follows_both_live_grants_in_operating_and_published_dra
     release = site.catalog.get_release(COURSE, RELEASE)
     base = f'/courses/{COURSE}/instructor'
 
-    def notice():
+    def notice(*, web=False):
         pages = []
         for path in (f'{base}/assignments/{RELEASE}', f'{base}/drafts/{release["draft_id"]}'):
             page = site.request('GET', path, {}, {'autograde_instructor_web': cookie})
             assert page.status == 200
+            assert ('data-web-access-check' in page.body) == web
+            if web:
+                assert '학생 포털 연결 점검' in page.body
             text, = re.findall(r'<textarea [^>]*data-handoff-notice[^>]*>(.*?)</textarea>', page.body, re.S)
             pages.append(unescape(text))
         assert pages[0] == pages[1]
         assert pages[0].count(f'{origin}/app/student?course_key={COURSE}&assignment={RELEASE}') == 1
         assert not any(s in pages[0] for s in (session['csrf'], '/instructor', 'hidden-answer', 'PRIVATE SOLUTION'))
+        assert '시험 계정' not in pages[0] and '학생 포털 연결 점검' not in pages[0]
+        assert ('웹 제출 버튼이 보이지 않으면' in pages[0]) == web
+        if web:
+            assert '웹에서 다시 제출' in pages[0]
+            assert '수령 코드를 발급받아 Autograde IDE에 입력' in pages[0]
+            assert '공식 제출 · 서버 채점' in pages[0]
         return pages[0]
 
     ide = notice()
@@ -221,19 +230,21 @@ def test_copyable_notice_follows_both_live_grants_in_operating_and_published_dra
     offline = notice()
     assert '연습 ZIP' in offline and 'IDE 폴더' in offline and '브라우저에서 실습' not in offline
     change(admin)
-    inline = notice()
+    inline = notice(web=True)
     steps = ['브라우저에서 실습', '예제 실행', '제출 전 확인하기', '이 코드로 공식 제출', '내 점수']
     assert [inline.index(step) for step in steps] == sorted(inline.index(step) for step in steps)
     assert '이 탭에만' in inline and '로그인 만료' in inline and 'main.py 저장' in inline
     assert '웹에서 공식 제출' in inline and '연습 ZIP 받기' in inline
+    assert '작성한 코드 이어서 실습' in inline
     _, body = site._release_detail(course, RELEASE, session)
     assert '연습 ZIP과 웹 공식 제출을 모두 허용' in body
     permission(published, False)
-    upload = notice()
+    upload = notice(web=True)
     assert '웹에서 공식 제출' in upload and '32 KiB' in upload
     assert '연습 ZIP' not in upload and '브라우저에서 실습' not in upload
+    assert '작성한 코드 이어서 실습' not in upload
     permission(published)
-    assert notice() == inline
+    assert notice(web=True) == inline
     change(admin, False)
     assert notice() == offline
     permission(published, False)
@@ -241,7 +252,7 @@ def test_copyable_notice_follows_both_live_grants_in_operating_and_published_dra
     permission(published)
     change(admin)
     (admin.paths.root / 'python-lab' / python_lab_browser.PAGE).unlink()
-    assert notice() == upload
+    assert notice(web=True) == upload
 
 def setup_form(admin):
     return dict(practice_revision=python_lab_sharing.status(admin, COURSE, RELEASE)[0],
@@ -360,5 +371,9 @@ def test_direct_portal_help_matches_the_instructors_grant(published):
     assert "IDE의 같은 과제" in page() and "브라우저에서 실습" not in page()
     policy.enable_browser(admin, store, COURSE, RELEASE, setup_form(admin))
     assert "브라우저에서 실습" in page() and "IDE의 같은 과제" not in page()
+    assert "‘브라우저에서 실습’이 보이면" in page()
+    assert "웹 제출 버튼이 보이지 않으면 Autograde IDE" in page()
+    assert "시험 계정" not in page() and "학생 포털 연결 점검" not in page()
     change(admin, False)
     assert "브라우저에서 실습" not in page()
+    assert "웹 제출 버튼" not in page()

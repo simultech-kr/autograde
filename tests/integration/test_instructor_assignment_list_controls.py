@@ -77,3 +77,34 @@ def test_read_only_catalog_keeps_filters_but_omits_mutations(setup):
     assert 'CLI &lt;Lab&gt;' in body
     assert '새 과제 등록' not in body and 'data-assignment-select' not in body
     assert not [form for form in Forms(body).forms if form.get('method') == 'post']
+
+
+def test_catalog_keeps_explicit_time_zone_and_duplicate_identity_for_selection(setup):
+    browser, state, *_ = setup
+    for identity in ('first', 'another'):
+        release(state, assignment_id=identity, due_at='2099-01-01T16:10:00Z')
+    raw = filtered(browser, q='CLI').body
+    assert 'aria-controls="catalog-filters" aria-expanded="true"' in raw
+    assert raw.count('<time datetime="2099-01-02T01:10+09:00">2099-01-02 01:10</time>') == 2
+    assert raw.count('<div class="catalog-item">') == raw.count('<div class="catalog-name">') == 2
+    for number, identity in enumerate(('first', 'another'), 1):
+        title = f'과제 {number:02d} · CLI &lt;Lab&gt;'
+        label = title + ' · 마감 2099-01-02 01:10 KST'
+        assert f'aria-label="{label} 선택"' in raw
+        assert f'aria-label="제출 현황 보기 · {label} · 제출·미제출 명단"' in raw
+        assert f'aria-label="{label}">{title}</a>' in raw
+        detail = browser.get(BASE + '/assignments/' + identity)
+        assert detail.status == 200 and title in detail.body
+    assert '과제 구분' not in raw and 'class="meta catalog-identity"' not in raw
+    assert 'aria-controls="catalog-filters" aria-expanded="false"' in filtered(browser).body
+
+
+def test_catalog_same_title_different_deadlines_do_not_repeat_the_date_in_the_title(setup):
+    browser, state, *_ = setup
+    release(state, assignment_id='untimed')
+    release(state, assignment_id='timed', due_at='2099-01-01T16:10:00Z')
+    html = filtered(browser).body
+    assert '<div class="meta catalog-identity">' not in html
+    assert '<div class="cell-value">마감 없음</div>' in html
+    assert '과제 01 · CLI &lt;Lab&gt; · 마감일 미설정 선택' in html
+    assert '과제 02 · CLI &lt;Lab&gt; · 마감 2099-01-02 01:10 KST 선택' in html

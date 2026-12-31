@@ -1,0 +1,39 @@
+{
+  "archive": "Autograde-Development-86-Source-Delta.zip",
+  "archive_bytes": 118412,
+  "base_commit": "298bee63dbabb56274c655640ac24627b0513f96",
+  "base_inputs_sha256": "aa959e782d7eb86b542f5657909c6b01b9169711940be6bf377f7b31a76440c7",
+  "base_release": "R10.49.62",
+  "base_source_zip_sha256": "4b00d2fa26143d30d11759a1533e426f66b3521dc5770f0a0576e03414a3f585",
+  "changes": {
+    "src/autograde/platform_http.py": {
+      "previous_sha256": "81aea12cb398b2dbc1984743a6ac4f38a0b936123cf674454cd93d0c773a4c73",
+      "sha256": "4b0d19af79b30cb72bac796770224f5bcc6c59609069d181184f03536bf9cce0"
+    },
+    "src/autograde/platform_portal.py": {
+      "previous_sha256": "1c6ae13f63f7f16146cfc154cc7646558a3d46434c3947becb12e66da6d830ba",
+      "sha256": "642c93b91738fda201b2f07b3fdea06cc50e7c04a2627cfa794c02af4d2c144f"
+    },
+    "src/autograde/platform_service.py": {
+      "previous_sha256": "397d28281aff84517c3d2819e4c252c49e7fa20349c36bedf067ef15939c9cef",
+      "sha256": "3a14f5a5e96fb9723e847fc9c3b6867ea94ee49d58b30751199b4cc701591b7f"
+    },
+    "src/autograde/platform_state.py": {
+      "previous_sha256": "b7d344515d35b33e9f5b5b90ebb21ccd5cf81f96d26de66541b72f4e43d0bfd7",
+      "sha256": "e347b57f4b4c8445f68c79e762826b5a0ddfaedf4a0f2a6b33585bc72d7fea59"
+    }
+  },
+  "development": 86,
+  "inputs": 457,
+  "inputs_sha256": "48596e6caf1cfb97c81698efdc21cca7c3e5350c50a1508f41061462468dcee2",
+  "internal_only": true,
+  "passed": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "schema": "autograde.development.source-delta.v1",
+  "scratch_removed": true,
+  "sha256": "5c43a585d77b8f87e02969da7683b50a057f124e74c049300962e898bc5ff206",
+  "signed": false,
+  "temporary_file_bytes": 22867570,
+  "unchanged": 453
+}

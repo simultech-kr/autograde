@@ -1,0 +1,92 @@
+{
+  "observations": {
+    "interrupted": [
+      {
+        "event": "archive-verified",
+        "image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+        "sha256": "6f05e833a185fcc0b5e0e6d607bca4a364b08b06ee4fcd119760cc713ae5b014"
+      },
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 1,
+        "terminal": true,
+        "version": "0.5.40"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 1
+      },
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 2,
+        "terminal": true,
+        "version": "0.5.40"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 2
+      },
+      {
+        "concurrentLaunch": "blocked",
+        "display": "ubuntu-x11",
+        "event": "rotation-verified",
+        "firstEditorExit": "SIGKILL",
+        "lateHistoryWrite": "rejected",
+        "localStudentBindings": 2,
+        "outsideFile": "preserved",
+        "payload": "wsl2",
+        "seats": 2,
+        "staleBinding": "rejected",
+        "wslg": false
+      }
+    ],
+    "normal": [
+      {
+        "event": "archive-verified",
+        "image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+        "sha256": "6f05e833a185fcc0b5e0e6d607bca4a364b08b06ee4fcd119760cc713ae5b014"
+      },
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 1,
+        "terminal": true,
+        "version": "0.5.40"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 1
+      },
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 2,
+        "terminal": true,
+        "version": "0.5.40"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 2
+      },
+      {
+        "display": "ubuntu-x11",
+        "event": "rotation-verified",
+        "lateHistoryWrite": "rejected",
+        "outsideFile": "preserved",
+        "payload": "wsl2",
+        "seats": 2,
+        "wslg": false
+      }
+    ]
+  },
+  "prior_failure": "Timeout waiting for the terminal evidence during one normal rotation before the single renderer task change.",
+  "production_approved": false,
+  "source_sha256": "d103c9251d7211d3ddab2fe598f668bf1637d48468a6ae69c47f13c34efc98ca",
+  "wslg_tested": false
+}

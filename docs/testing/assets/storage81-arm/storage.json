@@ -1,0 +1,28 @@
+{
+  "clone_and_input_bytes": 17432880646,
+  "host_work_base_bytes": 17259056646,
+  "physical_total_measured": false,
+  "removed": true,
+  "retained_preparation_helper_bytes": 40197,
+  "superseded_attempt": {
+    "base_bytes": 17259056647,
+    "cause": "vanished guest mount namespace (EINVAL)",
+    "clone_and_input_bytes": 17432880647,
+    "diagnostic_records_retained": true,
+    "init_sha256": "e84f9d827bf32f446946b985aad5615339b40a9e5166cc7b0a102de6357c8b7c",
+    "removed": true,
+    "report_disk_sha256": "3f2bff61b38a273aaaf86dd410d6f66c13f478d3cba2b8356c0a21b804cb4914",
+    "rounds_counted": 0,
+    "same_input_tar_sha256": "76bab894b573be957cbd84e8d60c18ea8e9be98373a4041b7c936e2e4c65e6d0",
+    "serial_log_sha256": "d4d239cb6cd4e91d48642897d701e566ac63f26f95f620b683a62f2a77013495"
+  },
+  "temporary_file_bytes": 70082290936,
+  "test_scratch_bytes": [
+    232805160,
+    232805445,
+    232805745
+  ],
+  "virtual_machine": true,
+  "vm_only_observed_volume_free_delta_bytes": 20484501504,
+  "vm_temporary_file_bytes": 69383874586
+}

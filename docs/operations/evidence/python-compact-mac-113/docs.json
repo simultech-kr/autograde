@@ -1,0 +1,32 @@
+{
+  "absent_web_paths": 108,
+  "browser_errors": 0,
+  "clipboard": "simulated",
+  "files": {
+    "Notices.html": "7b35b5b553b0f64ac7e1afca88406f8f94b56767b7bf3fcdb72d3fa5cb722874",
+    "QuizBrief.html": "3341646f451f5c54ba837e88fc65c4bd85138524a8130eb07a9f2348e78f5fc7"
+  },
+  "network": 0,
+  "notice_texts": 309,
+  "retained_missing": 1,
+  "retained_web": 54,
+  "screens": [
+    {
+      "theme": "light",
+      "width": 1200
+    },
+    {
+      "theme": "dark",
+      "width": 390
+    },
+    {
+      "theme": "dark",
+      "width": 1024
+    },
+    {
+      "theme": "light",
+      "width": 320
+    }
+  ],
+  "source_rows": 374
+}

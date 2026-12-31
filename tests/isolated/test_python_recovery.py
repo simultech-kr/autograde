@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from importlib.resources import files
 import json
 import multiprocessing
+import os
 from pathlib import Path
 import signal
 import subprocess
@@ -31,7 +32,24 @@ from test_fixed_stdio_acceptance import authoring
 from test_fixed_stdio_capacity import COURSE, SECRET, create_session, request, serving
 
 
-def _pool_process(paths, runtime, instance, target_digest, checkpoint, control, orphans, interrupt_stage):
+def _check_retry_workspace(state, paths, workspace, receipt, original):
+    """Check the running retry against the accepted owner and bytes, before disposal."""
+    saved, retry_id = state.bundle_grading_inputs(receipt.submission_id)
+    request = state.get_bundle_submission(receipt.submission_id)
+    assert saved == receipt and request.state == BundleSubmissionState.RUNNING
+    assert request.student_id == receipt.student_id and request.assignment_id == receipt.assignment_id
+    assert retry_id.startswith("bretry_") and retry_id == workspace.workspace_key
+    assert workspace.path == paths.workspaces / retry_id
+    assert workspace.submission_path == workspace.path / "submission"
+    source = workspace.submission_path / "main.py"
+    for path in (workspace.path, workspace.submission_path, source):
+        assert not path.is_symlink() and path.lstat().st_uid == os.geteuid()
+    assert "sha256:" + workspace.source_sha256 == receipt.source_digest
+    assert source.read_bytes() == original
+
+
+def _pool_process(paths, runtime, instance, target_digest, checkpoint, control, orphans, interrupt_stage,
+                  retry_input):
     """All queues, worker threads, database handles and graders are new on each start."""
     state = PlatformStateStore(paths.database)
     stopping = threading.Event()
@@ -45,21 +63,41 @@ def _pool_process(paths, runtime, instance, target_digest, checkpoint, control, 
     class ObservedGrader(PortalContainerGrader):
         def grade(self, **kwargs):
             workspace = kwargs["workspace"]
+            if retry_input is not None:
+                try:
+                    _check_retry_workspace(state, paths, workspace, *retry_input)
+                except Exception:
+                    # Surface a failed check before the parent's checkpoint timeout.
+                    control.send("retry workspace mismatch")
+                    raise
             grading.interrupt = checkpoint == "running" and "sha256:" + workspace.source_sha256 == target_digest
             with (paths.root / "grade-calls").open("a") as log:
                 print(workspace.workspace_key, file=log)
-            return super().grade(**kwargs)
+            result = super().grade(**kwargs)
+            assert not list(workspace.path.glob(".fixed-stdio-*"))
+            return result
 
         def _run_case(self, image, language, source, stdin, stage, seconds, *, work):
             grading.executing = stage == interrupt_stage
             return super()._run_case(image, language, source, stdin, stage, seconds, work=work)
 
         def _execute(self, argv, *, timeout_seconds):
-            if (tuple(argv[1:3]) == ("start", "--attach") and grading.interrupt and grading.executing):
+            command = tuple(argv[1:3])
+            if (command in {("start", "--attach"), ("run", "--rm")}
+                    and getattr(grading, "interrupt", False) and grading.executing):
                 # Start the real, labeled student container detached so the
                 # hard kill cannot leave an attached CLI process behind.
-                name = argv[-1]
-                subprocess.run([runtime, "start", name], check=True, capture_output=True, timeout=15)
+                if command == ("run", "--rm"):
+                    created = subprocess.run([*argv[:3], "--detach", *argv[3:]], check=True,
+                                             capture_output=True, text=True, timeout=30)
+                    name = created.stdout.strip()
+                    assert len(name) == 64 and all(c in "0123456789abcdef" for c in name)
+                    # Keep this disposable auto-removing sandbox present
+                    # until the freshly spawned worker reconciles it.
+                    subprocess.run([runtime, "pause", name], check=True, capture_output=True, timeout=15)
+                else:
+                    name = argv[-1]
+                    subprocess.run([runtime, "start", name], check=True, capture_output=True, timeout=15)
                 status = subprocess.run([runtime, "inspect", "--format", "{{.State.Running}}", name],
                                         check=True, capture_output=True, timeout=15, text=True)
                 if status.stdout.strip() != "true":
@@ -84,7 +122,8 @@ def _pool_process(paths, runtime, instance, target_digest, checkpoint, control, 
         def factory(course):
             # The loopback HTTP service stays in the parent throughout the drill.
             return None, ObservedProcessor(state=state, course_key=course, grader=grader,
-                                           workspace_builder=WorkspaceBuilder(paths.workspaces))
+                                           workspace_builder=WorkspaceBuilder(paths.workspaces),
+                                           discard_completed_workspaces=True)
 
         registry = CourseRuntimeRegistry(CourseAdminService(state), factory)
         pool = SharedCourseWorker(state, registry, worker_count=2, recovery_interval_seconds=.1)
@@ -98,11 +137,13 @@ def _pool_process(paths, runtime, instance, target_digest, checkpoint, control, 
 
 
 @contextmanager
-def _worker(admin, instance, target_digest, checkpoint=None, *, orphans=0, interrupt_stage=None):
+def _worker(admin, instance, target_digest, checkpoint=None, *, orphans=0, interrupt_stage=None,
+            retry_input=None):
     ctx = multiprocessing.get_context("spawn")
     parent, child = ctx.Pipe()
     process = ctx.Process(target=_pool_process, args=(
-        admin.paths, admin.grading_runtime, instance, target_digest, checkpoint, child, orphans, interrupt_stage))
+        admin.paths, admin.grading_runtime, instance, target_digest, checkpoint, child, orphans, interrupt_stage,
+        retry_input))
     process.start()
     child.close()
     try:
@@ -252,9 +293,9 @@ def _archive_recovered_course(admin, workspace_keys, receipt):
     preview = courses.privacy_archive_preview(COURSE)
     courses.set_status(COURSE, "archived", expected_state=preview["expected_state"])
     assert courses.archive_status(COURSE)["cleanup_status"] == "complete"
-    # Include both the mount abandoned during SIGKILL and the retry workspace.
+    # Archival removes the failed copy and must not recreate completed copies.
     for key in workspace_keys:
-        assert not (admin.paths.workspaces / key).exists()
+        assert not os.path.lexists(admin.paths.workspaces / key)
     assert not Path(receipt.source_path).exists()
     with admin.state._connection() as db:
         assert not db.execute("SELECT 1 FROM bundle_grading_retries WHERE course_key=?", (COURSE,)).fetchone()
@@ -319,19 +360,25 @@ def _exercise(admin, tmp_path, record_property, checkpoint, channel=None, *, int
             expected = [first, second] if interrupt else [first]
             assert calls.read_text().splitlines() == expected
             assert state.get_bundle_receipt(second) == receipt
+            assert not os.path.lexists(admin.paths.workspaces / first)
+            retry_input = None
             if interrupt:
                 workspace = admin.paths.workspaces / second
                 # SIGKILL bypasses normal cleanup. Both the extracted source and
                 # the mounted case input must remain within the managed workspace.
                 [mount] = workspace.glob(".fixed-stdio-evaluation-*/.fixed-stdio-input-*")
-                assert (mount / "main.py").read_bytes() == (tmp_path / "solution/main.py").read_bytes()
+                original = (tmp_path / "solution/main.py").read_bytes()
+                assert (mount / "main.py").read_bytes() == original
                 assert json.loads((mount / "request.json").read_bytes())["stage"] == interrupt_stage
                 # A stale extraction must not be used as the recovered source.
-                (workspace / "submission/main.py").write_text("raise Exception('stale')\n")
+                stale = workspace / "submission/main.py"
+                stale.write_bytes(b"raise Exception('stale')\n")
+                retry_input = (receipt, original)
 
             # Neither a client replay nor an in-memory notification wakes the new pool.
             recovered = time.monotonic()
-            with _worker(admin, instance, correct.digest, "graded", orphans=int(interrupt)) as worker:
+            with _worker(admin, instance, correct.digest, "graded", orphans=int(interrupt),
+                         retry_input=retry_input) as worker:
                 if interrupt:
                     retry_id = _authorize_recovery(admin, worker, server, token, receipt, calls, expected, channel)
                     metrics["teacher_action"] = channel or "service"
@@ -343,10 +390,10 @@ def _exercise(admin, tmp_path, record_property, checkpoint, channel=None, *, int
             assert state.get_bundle_receipt(second) == receipt
             completed_calls = calls.read_text().splitlines()
             assert completed_calls == expected + [retry_id if interrupt else second]
+            # Even a kill before publication must leave no successful working copy.
+            assert not os.path.lexists(admin.paths.workspaces / completed_calls[-1])
             if interrupt:
-                restored = admin.paths.workspaces / retry_id
-                assert (restored / "submission/main.py").read_bytes() == (tmp_path / "solution/main.py").read_bytes()
-                assert not list(restored.glob(".fixed-stdio-*"))
+                assert stale.read_bytes() == b"raise Exception('stale')\n"
             with state._connection() as db:
                 [saved] = db.execute("SELECT result_id, score, published_at FROM bundle_submission_results "
                                      "WHERE submission_id=?", (second,))
@@ -377,9 +424,13 @@ def _exercise(admin, tmp_path, record_property, checkpoint, channel=None, *, int
         finally:
             cleanup.reconcile_orphans()  # Only this invocation's random instance label.
     if interrupt:
+        assert stale.read_bytes() == b"raise Exception('stale')\n"
+        assert (mount / "main.py").read_bytes() == original
+        assert not os.path.lexists(admin.paths.workspaces / retry_id)
         _archive_recovered_course(admin, completed_calls, receipt)
-        metrics["archive_workspaces_removed"] = len(completed_calls)
+        metrics["archive_workspaces_removed"] = 1
     metrics.update(total_seconds=round(time.monotonic() - started, 3), restarts=2, grade_calls=len(completed_calls),
+                   completed_workspaces_removed=2,
                    checkpoint=checkpoint, reconciled_containers=int(interrupt), instructor_retries=int(interrupt),
                    target_results=1, previous_best=60, latest=100, remaining_containers=0)
     for key, value in metrics.items():

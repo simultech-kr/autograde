@@ -1,0 +1,161 @@
+{
+  "api_outcomes": {
+    "checkpoints 200": 7,
+    "classroom-event 200": 17,
+    "classroom-poll 200": 11,
+    "grade-result 200": 5,
+    "health 200": 4,
+    "other 200": 35,
+    "other 201": 3,
+    "other 202": 5,
+    "other 204": 2,
+    "submission 200": 10
+  },
+  "api_requests": 99,
+  "archive_sha256": "081778b0ff230fe40bc63cee947bb6fdc1bd84d4f6a083efb1188d2f18c09e3f",
+  "classroom_polling": {
+    "mode": "disabled",
+    "scopes": [
+      {
+        "command_ok": 6,
+        "continued_ms": 25343,
+        "disabled_404": 0,
+        "session": 1,
+        "workspace": "starter"
+      },
+      {
+        "command_ok": 2,
+        "continued_ms": 5037,
+        "disabled_404": 0,
+        "session": 2,
+        "workspace": "starter"
+      },
+      {
+        "command_ok": 1,
+        "continued_ms": 0,
+        "disabled_404": 0,
+        "session": 3,
+        "workspace": "starter"
+      },
+      {
+        "command_ok": 2,
+        "continued_ms": 5030,
+        "disabled_404": 0,
+        "session": 3,
+        "workspace": "restored"
+      }
+    ]
+  },
+  "clean_exits": 2,
+  "client": "linux-x64-x11",
+  "empty_after_exit": 3,
+  "extension": "0.5.41",
+  "google_available": false,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "interrupted_exits": 1,
+  "linux_ide_sha256": "663f9fe8586b60b1d89c472fc5cb8f84dd2297e33205396996d7d1ea6578acd2",
+  "linux_sums_sha256": "d413498af5c363aa5b70e1101fbf5216d567034a0f6c729e0111562e9eba7f82",
+  "linux_zip_sha256": "f6c08be37df4d4718a76c831bdd73ffb55c42102ad430e8068f1fde6c322ac6e",
+  "modified": false,
+  "operator_zip": "standard",
+  "passed": true,
+  "platform": "macos",
+  "production_approved": false,
+  "release_id": "classroom-8c7e1a50882572aa",
+  "replacement_restore": true,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "saved_dirty_editor": true,
+  "scores": [
+    {
+      "capture": "score-1.png",
+      "previous_best": null,
+      "score": 60,
+      "seat": "A",
+      "sha256": "ebf44d3247d17f387e64564720f32a7b386cc2875dd94500b8eda3a051fb8313"
+    },
+    {
+      "capture": "score-2.png",
+      "previous_best": 60,
+      "score": 100,
+      "seat": "A",
+      "sha256": "df454473dc2f60dd15a28513dfb3b7770bca4f9e5b339c1509c48fccf0db4ec8"
+    },
+    {
+      "capture": "score-3.png",
+      "previous_best": 100,
+      "score": 60,
+      "seat": "A",
+      "sha256": "dcbc5afb2b87d3da3f784de731dd27b49c720e36f20485b8ef163346e3d2dc87"
+    },
+    {
+      "capture": "score-4.png",
+      "previous_best": null,
+      "score": 100,
+      "seat": "B",
+      "sha256": "7f7d7c7c7017a3ae799c3b20f56fb46feee25b152e97aef5bb1c05cf0fe02427"
+    },
+    {
+      "capture": "score-5.png",
+      "previous_best": 100,
+      "score": 100,
+      "seat": "A",
+      "sha256": "a5066cacee19e29aed3790fbe0dc013e25cc4b7a5a0e649beef33c433395ab59"
+    }
+  ],
+  "scratch_removed": true,
+  "source_commit": "3ef20a9bd729334be76e02d2464b2faf3cb9646d",
+  "source_files": 459,
+  "students": 2,
+  "synthetic": true,
+  "temporary_file_bytes": 1263055314,
+  "test_font_sha256": "6bcb2a0703aa137e874fc2dffa85f6c21ba9a67fa329e81b8c801663af7e992a",
+  "ubuntu_image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+  "unique_receipts": 5,
+  "wheel_sha256": "ac69aa418dbd4b6bdf4e6373c5f82beaa452dae1fdcbff7f80b084db79f3a12f",
+  "worker_count": 2
+}

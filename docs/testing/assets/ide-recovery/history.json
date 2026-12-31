@@ -1,0 +1,26 @@
+{
+  "modules": [
+    "deployment_backup",
+    "backup_tree_completeness",
+    "restore_rehearsal",
+    "restore_identity",
+    "restore_seats",
+    "restore_students",
+    "restore_students_publications",
+    "restore_submission_history",
+    "restore_lab_reports",
+    "restore_cms_publications",
+    "learning_checkpoints",
+    "extension_distribution",
+    "backup_health",
+    "recovery_report",
+    "restore_extensions",
+    "restore_learning_checkpoints",
+    "upgrade_backup"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 517396042,
+  "tests": 409
+}

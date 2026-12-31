@@ -1,0 +1,25 @@
+{
+  "loopback": true,
+  "passed": 275,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/integration/test_gradebook_lifecycle.py": "407208cc84eede35bd6ea8f3319995e944eb1a4c99ee4a6f0a1c303401cebe20",
+    "tests/integration/test_information_architecture.py": "5a0d560bb673b2dd23812710e3a40b4ac00f7049d9493b597b51aa15a90a9a19",
+    "tests/integration/test_instructor_gradebook.py": "0a6d23f71de3617761a7e1d9d7faa1b9cc49cdfb97fdecec9e5dc32c72722863",
+    "tests/integration/test_instructor_semester_web.py": "34bbb3c46a0546927178374a768c6f5adc6180e5c49fcb3ffb9285abca5b402b",
+    "tests/integration/test_instructor_stable_menu.py": "ee6f93dd35ecce58abe6b23e1cd448a3f2aead8a484807977317c062de935cec",
+    "tests/integration/test_semester_publication.py": "572f3b562220935753d9bddba0ac4dd77a19ae28407679327a6d7c72dbbfc3ce",
+    "tests/integration/test_student_gradebook_http.py": "0abfa58ff527b0540ea86c7af6211eff0c97c720699f01cda18d2459759e3ffc",
+    "tests/unit/test_backup_publication_health.py": "ac7189b83b19f281322ee51c5fa76a7465605ee90ac4ab6784ffc83e6676bc68",
+    "tests/unit/test_course_gradebook.py": "31096b1a18a2acf2d53f96adffea80b2d2f9a1089ea2d06c409b67fed52be7df",
+    "tests/unit/test_gradebook_excel.py": "27b337cf03cbdd432bbfc403f700174fb6656b518f94a42542af5d7aee2a58a1",
+    "tests/unit/test_gradebook_proxy_review.py": "aab62214a10d4a59628b0c1fec04144d96da7aefcf44e9b03bebd12bec83b2a1",
+    "tests/unit/test_instructor_trial_files.py": "9dd24e34b6fe0649e36cbc7fff7be41012f8a982193871f405bb3fcc8a8d3fe8",
+    "tests/unit/test_restore_students_publications.py": "5f5115cfdc519c49ff6c54e8b068adff7d8124a6d5135500d685514ead72aaea",
+    "tests/unit/test_semester_gradebook_excel.py": "1ad73d0851650ab78e217b3fe2357e840290905281205b6ad3dcf8a0fd640093",
+    "tests/unit/test_semester_gradebook_merge.py": "82a5f7d80f7725c036f60da502211c799af2f78703d978b2c2af4df1d0e0d136",
+    "tests/unit/test_semester_update.py": "8e42fc7c071e5749ba32a9e84b149c5aa137ede81582e4bacb11b474ae32774e"
+  }
+}

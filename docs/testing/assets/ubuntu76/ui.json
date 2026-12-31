@@ -1,0 +1,13 @@
+{
+  "chrome": "159.0.8154.113",
+  "errors": 0,
+  "external_requests": 0,
+  "images": {
+    "replace-1366.png": "52cc658a4164f7fea7ef4cac6c44169b2025212f5fd6f85eea3a2e3abe740338",
+    "replace-375.png": "a7ae9f9efe0f30a5cba12e2c326173b06d302d02d94504d2050927212b941b66"
+  },
+  "passed": true,
+  "production_approved": false,
+  "sha256": "76d18f7882c2bf7e9a0cb9d8e373c8fd36c32071726b817c3583b3114a73ce1d",
+  "views": 14
+}

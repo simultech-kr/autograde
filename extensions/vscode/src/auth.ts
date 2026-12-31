@@ -2,7 +2,7 @@ import * as os from "node:os";
 
 import * as vscode from "vscode";
 
-import { AutogradeClient } from "./api";
+import { ApiError, AutogradeClient } from "./api";
 import {
   type DeviceTokenPollOptions,
   OperationCancelledError,
@@ -24,6 +24,13 @@ export class AuthenticationController {
 
   public async signIn(): Promise<void> {
     const serviceBaseUrl = this.client.transport.getBaseUrl();
+    let generation = this.client.tokens.getSessionGeneration?.();
+    const ensureCurrent = () => {
+      if (generation !== this.client.tokens.getSessionGeneration?.() ||
+          serviceBaseUrl !== this.client.transport.getBaseUrl()) {
+        throw new ApiError("로그인 또는 서버가 변경되어 이전 기기 연결을 중단했습니다.", 401, "login_required");
+      }
+    };
     if (isInsecureHttpPilotUrl(serviceBaseUrl)) {
       const proceed = await vscode.window.showWarningMessage(
         "암호화되지 않은 외부 파일럿 서버에 연결하려고 합니다.",
@@ -41,7 +48,9 @@ export class AuthenticationController {
       }
     }
 
-    if (await this.client.tokens.hasSession()) {
+    const hasSession = await this.client.tokens.hasSession();
+    ensureCurrent();
+    if (hasSession) {
       const replace = await vscode.window.showWarningMessage(
         "이 VS Code에는 이미 Autograde 로그인이 있습니다.",
         {
@@ -53,9 +62,12 @@ export class AuthenticationController {
       if (replace !== "기존 세션 종료 후 다시 로그인") {
         return;
       }
-      if (!(await this.endExistingSessionForReplacement())) {
+      ensureCurrent();
+      if (!(await this.endSession(true))) {
         return;
       }
+      if (generation !== undefined) generation += 1;
+      ensureCurrent();
     }
 
     const serviceOrigin = new URL(serviceBaseUrl).origin;
@@ -68,10 +80,8 @@ export class AuthenticationController {
       undefined,
       serviceBaseUrl,
     );
+    ensureCurrent();
     validateDeviceAuthorization(authorization);
-    if (this.client.transport.getBaseUrl() !== serviceBaseUrl) {
-      throw new Error("로그인 중 Autograde 서비스 주소가 변경되었습니다. 다시 시도하세요.");
-    }
     validateVerificationUrl(authorization.verification_uri, serviceBaseUrl);
     if (authorization.verification_uri_complete !== undefined) {
       validateVerificationUrl(authorization.verification_uri_complete, serviceBaseUrl);
@@ -91,8 +101,10 @@ export class AuthenticationController {
     if (!action) {
       return;
     }
+    ensureCurrent();
     if (action === "코드 복사") {
       await vscode.env.clipboard.writeText(authorization.user_code);
+      ensureCurrent();
       const openAfterCopy = await vscode.window.showInformationMessage(
         "연결 코드를 복사했습니다. 표시된 Autograde 서버에서 로그인을 계속할까요?",
         {
@@ -108,7 +120,9 @@ export class AuthenticationController {
       return;
     }
 
+    ensureCurrent();
     const opened = await vscode.env.openExternal(vscode.Uri.parse(verificationUrl));
+    ensureCurrent();
     if (!opened) {
       throw new Error("인증 페이지를 열 수 없습니다.");
     }
@@ -126,12 +140,12 @@ export class AuthenticationController {
           expiresInSeconds: authorization.expires_in,
           initialIntervalSeconds: authorization.poll_interval ?? authorization.interval ?? 5,
           cancellationToken,
-          exchange: (deviceCode, signal) => this.client.exchangeDeviceCode(
-            deviceCode,
-            signal,
-            serviceBaseUrl,
-          ),
+          exchange: (deviceCode, signal) => {
+            ensureCurrent();
+            return this.client.exchangeDeviceCode(deviceCode, signal, serviceBaseUrl);
+          },
           onProgress: (remainingSeconds) => {
+            ensureCurrent();
             progress.report({ message: `승인 대기 중 (${remainingSeconds}초)` });
           },
         }),
@@ -143,20 +157,37 @@ export class AuthenticationController {
       throw error;
     }
 
-    if (this.client.transport.getBaseUrl() !== serviceBaseUrl) {
-      throw new Error("로그인 중 Autograde 서비스 주소가 변경되었습니다. 다시 시도하세요.");
-    }
+    ensureCurrent();
     await this.client.tokens.storeSession(tokens, serviceBaseUrl);
+    if (generation !== undefined) generation += 1;
+    ensureCurrent();
     await this.onAuthenticationChanged(true);
+    ensureCurrent();
     void vscode.window.showInformationMessage("Autograde에 연결되었습니다.");
   }
 
   public async signOut(): Promise<boolean> {
-    if (!(await this.client.tokens.hasSession())) {
+    return this.endSession(false);
+  }
+
+  private async endSession(replacing: boolean): Promise<boolean> {
+    const generation = this.client.tokens.getSessionGeneration?.();
+    const current = () => generation === this.client.tokens.getSessionGeneration?.();
+    // Each clear (including a successful remote revoke) advances the student
+    // identity once. A second transition belongs to someone else.
+    const cleared = () => generation === undefined || this.client.tokens.getSessionGeneration?.() === generation + 1;
+    const resetStudentUi = async () => {
+      if (!cleared()) return false;
+      await this.onAuthenticationChanged(false);
+      return cleared();
+    };
+    const hasSession = await this.client.tokens.hasSession();
+    if (!current()) return false;
+    if (!hasSession) {
       // Even a guest may have a claim exchange in flight. Advance its identity
       // boundary so the late token response cannot sign the student back in.
       await this.client.tokens.clear();
-      await this.onAuthenticationChanged(false);
+      if (!await resetStudentUi()) return false;
       void vscode.window.showInformationMessage(
         "현재 Autograde 로그인 세션이 없습니다. 진행 중인 수령 연결을 중단하고 남아 있던 채점 화면을 지웠습니다.",
       );
@@ -165,52 +196,39 @@ export class AuthenticationController {
     try {
       await this.client.revokeCurrentSession();
     } catch {
+      if (!current()) {
+        // Refresh during revocation can itself expire the same session.
+        if (cleared() && !(await this.client.tokens.hasSession()) && cleared()) {
+          await this.onAuthenticationChanged(false);
+        }
+        return false;
+      }
+      const action = replacing ? "로컬 로그인 삭제 후 계속" : "이 기기에서만 로그아웃";
       const localOnly = await vscode.window.showWarningMessage(
-        "서버에서 현재 세션을 종료할 수 없습니다.",
+        replacing ? "기존 서버 세션을 종료할 수 없습니다." : "서버에서 현재 세션을 종료할 수 없습니다.",
         {
           modal: true,
-          detail: "이 기기의 token만 삭제할 수 있습니다. 서버 세션은 만료되거나 별도 장치 관리에서 폐기할 때까지 남을 수 있습니다.",
+          detail: "이 기기의 로그인 정보만 삭제할 수 있습니다. 서버 세션은 만료되거나 별도 장치 관리에서 폐기할 때까지 남을 수 있습니다.",
         },
-        "이 기기에서만 로그아웃",
+        action,
       );
-      if (localOnly !== "이 기기에서만 로그아웃") {
+      if (localOnly !== action || !current()) {
         return false;
       }
       await this.client.tokens.clear();
-      await this.onAuthenticationChanged(false);
+      if (!await resetStudentUi()) return false;
+      if (replacing) return true;
       void vscode.window.showWarningMessage(
         "이 기기의 로그인 정보와 채점 화면은 지웠지만 서버 세션 폐기는 확인하지 못했습니다. 공용 PC의 작업 파일은 자동 삭제되지 않습니다.",
       );
       return true;
     }
-    await this.onAuthenticationChanged(false);
+    if (!await resetStudentUi()) return false;
+    if (replacing) return true;
     void vscode.window.showInformationMessage(
       "Autograde에서 로그아웃하고 채점 화면을 지웠습니다. 공용 PC의 작업 파일은 자동 삭제되지 않습니다.",
     );
     return true;
-  }
-
-  private async endExistingSessionForReplacement(): Promise<boolean> {
-    try {
-      await this.client.revokeCurrentSession();
-      await this.onAuthenticationChanged(false);
-      return true;
-    } catch {
-      const reset = await vscode.window.showWarningMessage(
-        "기존 서버 세션을 종료할 수 없습니다.",
-        {
-          modal: true,
-          detail: "로컬 token을 삭제하고 다시 로그인할 수 있지만 기존 서버 세션은 남을 수 있습니다.",
-        },
-        "로컬 로그인 삭제 후 계속",
-      );
-      if (reset !== "로컬 로그인 삭제 후 계속") {
-        return false;
-      }
-      await this.client.tokens.clear();
-      await this.onAuthenticationChanged(false);
-      return true;
-    }
   }
 }
 

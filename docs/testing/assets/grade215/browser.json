@@ -1,0 +1,25 @@
+{
+  "cross_edition_refused": 6,
+  "cross_target_refused": true,
+  "delayed_read_discarded": true,
+  "differences": 6,
+  "external_requests": 0,
+  "layouts": 168,
+  "matched_pairs": 6,
+  "offline": true,
+  "print_all_pages": true,
+  "private_workspace_removed": true,
+  "production_approved": false,
+  "release": "3d1ca87cd4ba",
+  "school_page_mismatch_refused": 6,
+  "school_pages": {
+    "google-macos-arm64": "b79157b9559b7b23e8b76806d3e889d2bc1eb0de6f607d657078b95f9d4b3dbf",
+    "google-ubuntu-amd64": "5538c5c078b6a094c16a858a322cecc55ae233e646ae560b5b6374af67868a34",
+    "google-ubuntu-arm64": "189ac2a076365788f627543af5a1e6fc4d78243a1f5eaac7e9d33f748275ec05",
+    "standard-macos-arm64": "9a61939d1facc52b02d7947efe4e913af3324468a546793ebcf7d58208f3c3a9",
+    "standard-ubuntu-amd64": "4893ba5376bda97401c157b6fa75f0de5b3f8a5b4ca872cdffd61429d0afb6ef",
+    "standard-ubuntu-arm64": "ddc0b946833717f76cbd7859fb5dbd006d5b5b9d9ab71fbb56ddb633d3269d66"
+  },
+  "single_reports": 12,
+  "zip_sha256": "897e97ccb3c5d4be6b11011ffcbe9881a3e6cbef79e910ec9c3312cbf9178e86"
+}

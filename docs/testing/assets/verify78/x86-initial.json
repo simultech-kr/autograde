@@ -1,0 +1,20 @@
+{
+  "arch": "ubuntu-amd64",
+  "artifacts": {
+    "guest.log": "4561788ee8f99d7f4a9484e99ac29667084684184dbae0eca0b09594c4b635e7",
+    "input.tar": "8e046ad380617f2b3358d759fb8a416fce18cd808da82b431c6c63e3905a8dfd",
+    "report.raw": "16c62158aefa8d6c1f051f3244d2719637aac374cc342174d33f322feaddd8a3",
+    "staged.sha256": "ae64e0353d67746cb41e0e6f3f91de4bbf8f1e98662a8414a6295b01b89394db"
+  },
+  "base": "R10.49.61",
+  "cli_failure_type": "AssertionError",
+  "edition": "standard",
+  "emulated": true,
+  "guest_exit": 1,
+  "inputs_reproducible": true,
+  "passed": false,
+  "production_approved": false,
+  "stage": "install",
+  "underlying_error_known": false,
+  "update_launched": false
+}

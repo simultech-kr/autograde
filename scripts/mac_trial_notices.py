@@ -10,6 +10,7 @@ from collections import Counter
 from hashlib import sha256
 import json
 from pathlib import Path
+import plistlib
 import re
 
 if __package__:
@@ -27,7 +28,13 @@ else:
     import mac_trial_web_notices as web
     import mac_trial_supplement as supplement
 
-VERSION = "10.48.1"
+VERSION = "10.49.2"
+PREVIOUS = "10.49.0"
+SERVER_WHEEL = ".runtime/Autograde-Institution-Python/source/release/school_autograde-0.1.0-py3-none-any.whl"
+WHEEL_PINS = {
+    PREVIOUS: "5799a8dc244c76049f7569125b0dca3187b1a44ca8b68ca18f44d14d2115ef86",
+    VERSION: "5d6220f4dac74a40ff0ab3436ed9dac9300b4677725baed65edfe97853bf6ea9",
+}
 PIN = "Autograde Python.app/Contents/Resources/Notices.sha256"
 REVIEW_PIN = "4741e5d948da999aa530ebb9d08557307d5bb5f7034bc98da48de0ad38c6d1ca"
 # Only the reviewed subset whose inputs also occur in the classroom is inherited.
@@ -111,7 +118,7 @@ def _native(archive, index):
     return rows
 
 
-def publication(rows, originals, *, rebuilt=None, graph=None):
+def publication(rows, originals, *, rebuilt=None, graph=None, release=VERSION):
     """One text per logical path. Multiple records may refer to the same notice."""
     groups = Counter()
     hashes, bodies = {}, {}
@@ -137,7 +144,7 @@ def publication(rows, originals, *, rebuilt=None, graph=None):
             hashes[name] = digest(data)
             bodies[name] = text
     check(set(hashes) == originals.keys() and sum(len(v) for v in originals.values()) < 24 << 20)
-    report = dict(schema="autograde.mac-trial-notices.v1", release=VERSION, evaluation_only=True,
+    report = dict(schema="autograde.mac-trial-notices.v1", release=release, evaluation_only=True,
                   license_review_complete=False, production_approved=False, groups=groups,
                   reference_sha256=REVIEW_PIN, notices=hashes, components=rows)
     if any(r.get("version_proof") and r["group"] == "next" for r in rows):
@@ -157,7 +164,7 @@ def publication(rows, originals, *, rebuilt=None, graph=None):
         for item in sbom["components"]:
             if not item.get("version"):
                 missing.update(int(p["value"]) for p in item["properties"] if p["name"] == "autograde:catalog-row")
-        template = reader.template(len(graph["modules"]), unknown, len(missing), installed=True, release=VERSION)
+        template = reader.template(len(graph["modules"]), unknown, len(missing), installed=True, release=release)
     return {CATALOG: catalog, SBOM: encode(sbom), PAGE: render(report, bodies, sbom, template=template)}
 
 
@@ -175,7 +182,10 @@ def render(report, bodies, sbom, *, template=None):
     return template.replace("@@DATA@@", payload).encode()
 
 
-def generate(archive, index):
+def generate(archive, index, *, release=VERSION):
+    # The two trials ship the same third-party inventory but different first-party code.
+    check(release in WHEEL_PINS and index.get(SERVER_WHEEL, (None,))[0] == WHEEL_PINS[release],
+          "Mac 시연 앱과 서버 패키지의 버전이 다릅니다.")
     check(not OBSOLETE.intersection(index))
     reference = _read(archive, index, REFERENCE)
     check(digest(reference) == REFERENCE_PIN)
@@ -201,16 +211,18 @@ def generate(archive, index):
         for name in row["notices"]:
             if name not in originals:
                 originals[name] = _read(archive, index, "notices/" + name)
-    documents = publication(rows, originals, rebuilt=rebuilt, graph=graph)
+    documents = publication(rows, originals, rebuilt=rebuilt, graph=graph, release=release)
     # Changes to the reviewed native input set or a newly unlinked text
     # must be considered explicitly before a package can be published.
-    check(digest(documents[CATALOG]) == CATALOG_PIN, "Mac 고지 목록의 버전, 원문 또는 연결 관계가 변경됐습니다.")
-    check(digest(documents[SBOM]) == SBOM_PIN, "Mac 구성요소 명세와 공급자 범위가 변경됐습니다.")
+    catalog, sbom = (CATALOG_PIN, SBOM_PIN) if release == VERSION else (V1049_CATALOG, V1049_SBOM)
+    check(digest(documents[CATALOG]) == catalog, "Mac 고지 목록의 버전, 원문 또는 연결 관계가 변경됐습니다.")
+    check(digest(documents[SBOM]) == sbom, "Mac 구성요소 명세와 공급자 범위가 변경됐습니다.")
     return {"notices/" + key: data for key, data in files.items()} | documents
 
 
 def verify(archive, index):
-    files = generate(archive, index)
+    info = plistlib.loads(_read(archive, index, "Autograde Python.app/Contents/Info.plist"))
+    files = generate(archive, index, release=info.get("CFBundleShortVersionString"))
     extra = supplement.PREFIX + supplement.sources.RECEIPT
     check({k for k in index if k.startswith("notices/trial/")} ==
           {REFERENCE, extra} | {k for k in files if k.startswith("notices/trial/")})
@@ -221,5 +233,7 @@ def verify(archive, index):
               "Mac 고지 목록 또는 앱에 기록된 검증값이 일치하지 않습니다.")
 
 
-CATALOG_PIN = "3d6bc127251dcb66909cd6f98ff33b3c7eb3703a8198c351164b032b14fafd30"
-SBOM_PIN = "fdf256c53a957a7b3ffa40b5c430ccca10490dbe53338919507b2c55123582fe"
+V1049_CATALOG = "61d464082a30cb2dc1b302e1c3dd0bcd3036972fee05fb6e3f9577072add46c9"
+V1049_SBOM = "c5c35d1f617ca978a004558af9245fddd5a9ce8128f05e022628730d988c9272"
+CATALOG_PIN = "14e286b331e729095e9876889169524597bd5bad3179c18474139e506c0be819"
+SBOM_PIN = "081701f3568bbbdd5fcfdfcb5d2accfda17dae819a676886fce55113d08e0427"

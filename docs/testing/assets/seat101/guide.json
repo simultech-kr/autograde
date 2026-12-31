@@ -1,0 +1,143 @@
+{
+  "anchor_clicks": 112,
+  "captures": {
+    "dark.png": "891b2c6f3162c150c63d44f38d34bf587b221780042df8f6c3b8219545b5e45a",
+    "light.png": "2d95c5b985965678e5148b4457e1b63d071b2735f2a7762e5cf19362bbbaa241"
+  },
+  "external_requests": 0,
+  "html_sha256": "4c48caa68af2a945c033bf969b6cd74b79dca13e44dc50e7556a5ef909597d1f",
+  "layouts": [
+    {
+      "anchor_clicks": 7,
+      "height": 840,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "light",
+      "width": 320
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 840,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "light",
+      "width": 375
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 840,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "light",
+      "width": 412
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 840,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "light",
+      "width": 640
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 840,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "light",
+      "width": 768
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 960,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "light",
+      "width": 900
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 960,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "light",
+      "width": 1280
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 960,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "light",
+      "width": 1440
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 840,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "dark",
+      "width": 320
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 840,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "dark",
+      "width": 375
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 840,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "dark",
+      "width": 412
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 840,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "dark",
+      "width": 640
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 840,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "dark",
+      "width": 768
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 960,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "dark",
+      "width": 900
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 960,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "dark",
+      "width": 1280
+    },
+    {
+      "anchor_clicks": 7,
+      "height": 960,
+      "keyboard": true,
+      "overflow": false,
+      "theme": "dark",
+      "width": 1440
+    }
+  ],
+  "passed": true,
+  "print_a4_pages": 4,
+  "production_approved": false,
+  "synthetic": true
+}

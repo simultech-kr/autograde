@@ -1,0 +1,14 @@
+{
+  "coverage": "current",
+  "state": "ok",
+  "backup_verified": true,
+  "receipt_delta": {
+    "receipts": 0,
+    "results": 0,
+    "published": 0,
+    "status": "same"
+  },
+  "restore": "report_history_mismatch",
+  "synthetic": true,
+  "production_approved": false
+}

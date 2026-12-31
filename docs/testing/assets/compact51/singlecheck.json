@@ -1,0 +1,28 @@
+{
+  "checked": true,
+  "checksums_sha256": "7ed6a1e39b1295728418cd9a491e10749ebed26a850dd2df6a90ecb337b0e0d5",
+  "full_sbom": false,
+  "license_review_complete": false,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.51",
+  "results": {
+    "Autograde-Compact-standard-ubuntu-amd64.zip": {
+      "after_bytes": 104900439,
+      "before_bytes": 110405532,
+      "checked_files": 13810,
+      "edition": "standard",
+      "included": 78,
+      "notice_count": 182,
+      "release": "R10.49.51",
+      "review_count": 33,
+      "saved_bytes": 5488509,
+      "sha256": "6964b51362f9ebf4c13f22379a6d8e7cdebec6c6ccde5fa1769fbe5d8b25a73a",
+      "size": 116094598,
+      "target": "ubuntu-amd64"
+    }
+  },
+  "signed": false,
+  "start_sha256": "e9921a0a3f1db49b6d80d4f305c70f58121344e9c8e00e959431296c5c75fe0a",
+  "trial": true
+}

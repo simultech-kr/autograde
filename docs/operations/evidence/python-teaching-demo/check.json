@@ -1,0 +1,523 @@
+{
+  "release": "R10.49.38",
+  "synthetic": true,
+  "commercial_release_approved": false,
+  "teaching_demo": {
+    "zip": "Autograde-Python-Teaching-Demo.zip",
+    "sha256": "7674b5123f8d0c2306afa6667a0dfeded487a87c382fabc0cedb2223c3554f43",
+    "bytes": 27845319,
+    "browser": {
+      "chrome": "159.0.8154.113",
+      "offline": true,
+      "external_requests": 0,
+      "viewports": [
+        [
+          1366,
+          880,
+          "light"
+        ],
+        [
+          768,
+          1024,
+          "dark"
+        ],
+        [
+          375,
+          812,
+          "light"
+        ],
+        [
+          320,
+          720,
+          "dark"
+        ]
+      ],
+      "panel_layouts": 12,
+      "links_checked": [
+        "practice",
+        "scores",
+        "results"
+      ],
+      "practice": [
+        60,
+        100
+      ],
+      "previous_best": 60,
+      "delta": 40,
+      "excel_matches": 2,
+      "standard_max_seconds": {
+        "4": 32.681,
+        "8": 32.567
+      },
+      "screenshots": [
+        "practice-1366.png",
+        "practice-320.png",
+        "results-1366.png",
+        "results-320.png",
+        "run-100.png",
+        "run-60.png",
+        "scores-1366.png",
+        "scores-320.png"
+      ]
+    }
+  },
+  "ubuntu": {
+    "zip": "Autograde-Ubuntu-Field-R10.49.38.zip",
+    "sha256": "33a4181ea5376fef30a575846dd2a002071213d9fb9e61f15781ad6a13470931",
+    "bytes": 574983898,
+    "tested_arm64_zip_sha256": "418f82d3fc44b327eee530af2de8b5fda2bcf540de382ba136955f9392b2b5e7",
+    "changed_after_arm64_trial": [
+      "Autograde-Ubuntu-Field-R10.49.38/RESULTS.html",
+      "Autograde-Ubuntu-Field-R10.49.38/SHA256SUMS"
+    ],
+    "identical_files": 14,
+    "browser": [
+      "Ubuntu .38 · both delivery paths and measured results · 1366px · light · OK",
+      "Ubuntu .38 · both delivery paths and measured results · 768px · dark · OK",
+      "Ubuntu .38 · both delivery paths and measured results · 375px · dark · OK",
+      "Ubuntu .38 · both delivery paths and measured results · 320px · light · OK"
+    ],
+    "inner_kit_ui": [
+      "PASS offline Chrome 159.0.8154.113 amd64 1366 light synthetic UI only",
+      "PASS offline Chrome 159.0.8154.113 amd64 768 dark synthetic UI only",
+      "PASS offline Chrome 159.0.8154.113 amd64 375 light synthetic UI only",
+      "PASS offline Chrome 159.0.8154.113 amd64 320 dark synthetic UI only",
+      "PASS offline Chrome 159.0.8154.113 arm64 1366 light synthetic UI only",
+      "PASS offline Chrome 159.0.8154.113 arm64 768 dark synthetic UI only",
+      "PASS offline Chrome 159.0.8154.113 arm64 375 light synthetic UI only",
+      "PASS offline Chrome 159.0.8154.113 arm64 320 dark synthetic UI only"
+    ],
+    "amd64_emulation": "Ubuntu 24.04 Docker. Both editions verified in ZIP and extracted mode. All four full runs stopped at the host-only guard. No amd64 capacity measurement.",
+    "arm64_vm": {
+      "cpu": 8,
+      "ram_gib": 8,
+      "os": "Ubuntu 24.04.5 LTS",
+      "kernel": "6.8.0-163-generic",
+      "python": "3.12.3",
+      "node": "26.15.1",
+      "docker": "29.1.3",
+      "network": "guest loopback and isolated guest Docker only",
+      "method": "Sequential synthetic scenarios. 4 workers with initial VM assembly commands, 8 via run.sh on the same VM disk. One sample per combination. No live Google, IDE or physical LAN test."
+    },
+    "trials": [
+      {
+        "source": "scripts/distribution_inputs/classroom-4938/standard-ubuntu-4.json",
+        "sha256": "06ad178dbfc9c83f4c58e33a604a885ea68bdafe8a05ccb81c17bb8f18f39abe",
+        "started_utc": "2026-12-26T06:29:54.862500+00:00",
+        "capacity": {
+          "students": 20,
+          "workers": 4,
+          "submissions": 40,
+          "replays": 8,
+          "improved": 10,
+          "regressed": 10,
+          "verified_exports": 2,
+          "portal_results": 40,
+          "previous_verified": 20,
+          "verified_logouts": 20,
+          "practice_downloads": 20,
+          "web_submissions": 40,
+          "ide_claims": 0,
+          "cross_student_denials": 1,
+          "retries": {
+            "web_429": 0,
+            "web_busy": 0
+          },
+          "retry_stages": {
+            "login": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "practice": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "first": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "final": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "export": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "logout": {
+              "web_429": 0,
+              "web_busy": 0
+            }
+          },
+          "setup_seconds": {
+            "p95": 1.86,
+            "max": 1.976
+          },
+          "first_receipt_seconds": {
+            "p95": 2.608,
+            "max": 2.832
+          },
+          "first_result_seconds": {
+            "p95": 27.079,
+            "max": 27.129
+          },
+          "final_receipt_seconds": {
+            "p95": 2.643,
+            "max": 2.807
+          },
+          "final_result_seconds": {
+            "p95": 27.276,
+            "max": 27.28
+          },
+          "practice_seconds": {
+            "p95": 0.579,
+            "max": 0.581
+          },
+          "first_visible_seconds": {
+            "p95": 29.625,
+            "max": 29.866
+          },
+          "final_visible_seconds": {
+            "p95": 32.263,
+            "max": 32.681
+          },
+          "restore": {
+            "verified_latest": 20,
+            "stale_denied": 1,
+            "other_student_denied": 1,
+            "restore_seconds": {
+              "p95": 0.153,
+              "max": 0.154
+            }
+          },
+          "guidance": {
+            "messages": 20,
+            "acknowledged": 20,
+            "retained": 20,
+            "other_student_denied": 1,
+            "stale_denied": 1,
+            "replay_verified": 1
+          }
+        }
+      },
+      {
+        "source": "scripts/distribution_inputs/classroom-4938/google-ubuntu-4.json",
+        "sha256": "0a433770af484531e84ab48b8e9f223cebe7e200fef31ee200fb2dc6f3e0097d",
+        "started_utc": "2026-12-26T06:33:04.835506+00:00",
+        "capacity": {
+          "students": 20,
+          "workers": 4,
+          "submissions": 40,
+          "replays": 8,
+          "improved": 10,
+          "regressed": 10,
+          "verified_exports": 2,
+          "portal_results": 40,
+          "previous_verified": 20,
+          "verified_logouts": 20,
+          "practice_downloads": 20,
+          "web_submissions": 40,
+          "ide_claims": 0,
+          "cross_student_denials": 1,
+          "retries": {
+            "web_429": 0,
+            "web_busy": 0
+          },
+          "retry_stages": {
+            "login": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "practice": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "first": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "final": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "export": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "logout": {
+              "web_429": 0,
+              "web_busy": 0
+            }
+          },
+          "setup_seconds": {
+            "p95": 1.862,
+            "max": 1.988
+          },
+          "first_receipt_seconds": {
+            "p95": 2.297,
+            "max": 2.433
+          },
+          "first_result_seconds": {
+            "p95": 26.597,
+            "max": 26.693
+          },
+          "final_receipt_seconds": {
+            "p95": 1.803,
+            "max": 2.023
+          },
+          "final_result_seconds": {
+            "p95": 27.854,
+            "max": 27.862
+          },
+          "practice_seconds": {
+            "p95": 0.647,
+            "max": 0.65
+          },
+          "first_visible_seconds": {
+            "p95": 29.328,
+            "max": 29.458
+          },
+          "final_visible_seconds": {
+            "p95": 31.826,
+            "max": 32.045
+          },
+          "restore": {
+            "verified_latest": 20,
+            "stale_denied": 1,
+            "other_student_denied": 1,
+            "restore_seconds": {
+              "p95": 0.122,
+              "max": 0.126
+            }
+          },
+          "guidance": {
+            "messages": 20,
+            "acknowledged": 20,
+            "retained": 20,
+            "other_student_denied": 1,
+            "stale_denied": 1,
+            "replay_verified": 1
+          }
+        }
+      },
+      {
+        "source": "scripts/distribution_inputs/classroom-4938/standard-ubuntu-8.json",
+        "sha256": "1db56fad8233085c8dac99ef4e6d32c1ef74b1caba8e0b2b38a1ce426cb54eee",
+        "started_utc": "2026-12-26T06:36:18.909333+00:00",
+        "capacity": {
+          "students": 20,
+          "workers": 8,
+          "submissions": 40,
+          "replays": 8,
+          "improved": 10,
+          "regressed": 10,
+          "verified_exports": 2,
+          "portal_results": 40,
+          "previous_verified": 20,
+          "verified_logouts": 20,
+          "practice_downloads": 20,
+          "web_submissions": 40,
+          "ide_claims": 0,
+          "cross_student_denials": 1,
+          "retries": {
+            "web_429": 0,
+            "web_busy": 0
+          },
+          "retry_stages": {
+            "login": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "practice": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "first": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "final": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "export": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "logout": {
+              "web_429": 0,
+              "web_busy": 0
+            }
+          },
+          "setup_seconds": {
+            "p95": 1.857,
+            "max": 1.986
+          },
+          "first_receipt_seconds": {
+            "p95": 2.827,
+            "max": 3.009
+          },
+          "first_result_seconds": {
+            "p95": 26.362,
+            "max": 26.392
+          },
+          "final_receipt_seconds": {
+            "p95": 2.332,
+            "max": 2.534
+          },
+          "final_result_seconds": {
+            "p95": 27.245,
+            "max": 27.262
+          },
+          "practice_seconds": {
+            "p95": 0.678,
+            "max": 0.681
+          },
+          "first_visible_seconds": {
+            "p95": 29.86,
+            "max": 30.047
+          },
+          "final_visible_seconds": {
+            "p95": 32.363,
+            "max": 32.567
+          },
+          "restore": {
+            "verified_latest": 20,
+            "stale_denied": 1,
+            "other_student_denied": 1,
+            "restore_seconds": {
+              "p95": 0.138,
+              "max": 0.143
+            }
+          },
+          "guidance": {
+            "messages": 20,
+            "acknowledged": 20,
+            "retained": 20,
+            "other_student_denied": 1,
+            "stale_denied": 1,
+            "replay_verified": 1
+          }
+        }
+      },
+      {
+        "source": "scripts/distribution_inputs/classroom-4938/google-ubuntu-8.json",
+        "sha256": "1772f28fe50be126626467b10590e6d808063a549e4978d12274eb5311a68b86",
+        "started_utc": "2026-12-26T06:39:26.533894+00:00",
+        "capacity": {
+          "students": 20,
+          "workers": 8,
+          "submissions": 40,
+          "replays": 8,
+          "improved": 10,
+          "regressed": 10,
+          "verified_exports": 2,
+          "portal_results": 40,
+          "previous_verified": 20,
+          "verified_logouts": 20,
+          "practice_downloads": 20,
+          "web_submissions": 40,
+          "ide_claims": 0,
+          "cross_student_denials": 1,
+          "retries": {
+            "web_429": 0,
+            "web_busy": 0
+          },
+          "retry_stages": {
+            "login": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "practice": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "first": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "final": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "export": {
+              "web_429": 0,
+              "web_busy": 0
+            },
+            "logout": {
+              "web_429": 0,
+              "web_busy": 0
+            }
+          },
+          "setup_seconds": {
+            "p95": 1.855,
+            "max": 1.986
+          },
+          "first_receipt_seconds": {
+            "p95": 2.546,
+            "max": 2.773
+          },
+          "first_result_seconds": {
+            "p95": 26.235,
+            "max": 26.453
+          },
+          "final_receipt_seconds": {
+            "p95": 2.744,
+            "max": 2.903
+          },
+          "final_result_seconds": {
+            "p95": 25.567,
+            "max": 25.759
+          },
+          "practice_seconds": {
+            "p95": 0.715,
+            "max": 0.717
+          },
+          "first_visible_seconds": {
+            "p95": 29.579,
+            "max": 29.823
+          },
+          "final_visible_seconds": {
+            "p95": 29.782,
+            "max": 29.947
+          },
+          "restore": {
+            "verified_latest": 20,
+            "stale_denied": 1,
+            "other_student_denied": 1,
+            "restore_seconds": {
+              "p95": 0.121,
+              "max": 0.126
+            }
+          },
+          "guidance": {
+            "messages": 20,
+            "acknowledged": 20,
+            "retained": 20,
+            "other_student_denied": 1,
+            "stale_denied": 1,
+            "replay_verified": 1
+          }
+        }
+      }
+    ]
+  },
+  "regression": {
+    "suite": "tests/unit/test_{publication_field_runner,ubuntu_field_4927,ubuntu_classroom_4927,ubuntu_arm_field,python_acceptance_builder,guarded_acceptance,publication_field_briefing,field_briefing,ubuntu_room,publication_room,teaching_demo,publication_update}.py",
+    "result": "253 passed in 26.81s"
+  },
+  "screenshots": {
+    "operator-results-1366.png": "05eb13d331311875d79f821cda52c19e4028997ea0934b21798d90b69ed17921",
+    "operator-results-375.png": "99a5f75d1efa56317c939b79a26329de5983a94318c82420c9c80ec5a6a6c44c",
+    "practice-1366.png": "cdd41b4599037bcb86ab9dba47991d606e2c2d6950fa3e1d18d159dec424c7fa",
+    "practice-320.png": "b616cdfe46afb4ef09d8ac7d1cf06ed88174471d2d3e22b9e2871eef2291c9c7",
+    "results-1366.png": "33175daaca771b89147491554c023bd14067ea68294b5f34bf8b9a7d0fcd0735",
+    "results-320.png": "c64aa59f8160556e009064355873b4d6b3c96bd6481803e7c14d2084ca9c13ca",
+    "run-100.png": "0bf2360ebad3f96c81e4bdf0114d71130c47b56acf4735e0ca738435c7a155ba",
+    "run-60.png": "05bee7da59c4ca33f49622bb384830a89411fb1f1866e37cb9c998bd16437110",
+    "scores-1366.png": "a8c4ba897a209166ffce978d1bfb2bc884a07a5bf399b0ae18a344a3e4c1a856",
+    "scores-320.png": "87c677e2b83b6c1094621fb0c57ba2bd41abaa8ccc22cd6c71e7393f9307efe2",
+    "start-1366.png": "1be61b5668b5ed34afe5221e13eb578950595f224429b978ddf45ac3a62bb708",
+    "start-375.png": "a39803ac839779ec3e0a5802db5b741db4a628123d03e24f3204a09adf42aa35"
+  }
+}

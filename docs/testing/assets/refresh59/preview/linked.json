@@ -1,0 +1,34 @@
+{
+  "archive_sha256": "14acc9666735c080d8a7adb79d88cdbff1d84b14e4ba40fe8c084e719a55c394",
+  "chrome": "159.0.8154.113",
+  "errors": 0,
+  "handouts": 12,
+  "keyboard": true,
+  "menu_shifts": 0,
+  "offline": true,
+  "production_approved": false,
+  "release": "R10.49.59",
+  "repository": true,
+  "screens": 55,
+  "steps": 10,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    640,
+    641,
+    768,
+    810,
+    811,
+    920,
+    921,
+    1000,
+    1001,
+    1100,
+    1366
+  ]
+}

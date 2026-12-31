@@ -1,0 +1,20 @@
+{
+  "groups": [
+    "assignment_navigation",
+    "catalog_controls",
+    "portal_admin_navigation",
+    "portal_menu_fit",
+    "portal_menu_loading",
+    "portal_navigation",
+    "portal_navigation_archived",
+    "student_attempts_next",
+    "student_handoff",
+    "student_navigation_return",
+    "student_records"
+  ],
+  "inputs_sha256": "c54bcbde8332075783226d7d738585df6f9d5828b6c9db0eb85abb5b34f3db36",
+  "passed": true,
+  "production_approved": false,
+  "screenshots": 74,
+  "synthetic": true
+}

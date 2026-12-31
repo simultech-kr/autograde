@@ -15,12 +15,12 @@ from autograde.course_admin import CourseAdminService, EnrollmentAdminService
 from autograde.instructor_web import InstructorWeb
 
 
-def grade(state, sid, score, *, publish=True):
-    state.transition_bundle_submission(sid, 'queued')
-    state.transition_bundle_submission(sid, 'running')
-    state.record_bundle_graded_result(sid, result_id='bres_' + sid, score=score, max_score=10)
+def grade(state, sid, score, *, publish=True, at=None):
+    state.transition_bundle_submission(sid, 'queued', at=at)
+    state.transition_bundle_submission(sid, 'running', at=at)
+    state.record_bundle_graded_result(sid, result_id='bres_' + sid, score=score, max_score=10, at=at)
     if publish:
-        state.publish_bundle_result(sid)
+        state.publish_bundle_result(sid, at=at)
 
 
 def scenario(portal, tmp_path):
@@ -53,12 +53,12 @@ def test_a_b_a_latest_best_timeline_and_compare(portal, tmp_path, admin_enabled)
             authorize=service._authorize_instructor, secret=b'p' * 32, web_url='https://grade.example.edu:20010',
             submission_review=lambda key, auth, sid, index, **options: services[key].instructor_submission_page(auth, sid, index, fragment=True, **options))
     first = send(a, 'first')['submission']['submission_id']
-    grade(state, first, 8)
+    grade(state, first, 8, at=service._now())
     second = send(b, 'second')['submission']['submission_id']
     pending = service.get_submission(token, second)['submission']
     assert 'score' not in pending and pending['previous_best']['score'] == 8
     assert request(portal[1], f'/v1/submissions/{second}/result', token=token)[0] == 404
-    grade(state, second, 3)
+    grade(state, second, 3, at=service._now())
     third_response = send(a, 'third')
     third = third_response['submission']['submission_id']
     assert len({first, second, third}) == 3 and not third_response['replayed']
@@ -66,7 +66,7 @@ def test_a_b_a_latest_best_timeline_and_compare(portal, tmp_path, admin_enabled)
     assert send(a, 'third')['replayed']
     assert service.list_assignments(token)['assignments'][0]['latest_submission']['submission_id'] == third
     assert service.get_bundle_history(token, 'asn_come3105')['submissions'][0]['submission_id'] == third
-    grade(state, third, 10)
+    grade(state, third, 10, at=service._now())
     assert service.get_result(token, third)['result']['score'] == 10
     assert service.get_result(token, third)['result']['previous_best']['score'] == 8
     assert service.get_result(token, second)['result']['previous_best']['score'] == 8  # Excludes newer 10.
@@ -77,7 +77,7 @@ def test_a_b_a_latest_best_timeline_and_compare(portal, tmp_path, admin_enabled)
     status, headers, html = request(portal[0], BASE + '/' + third, authorization=AUTH)
     assert status == 200 and 'no-store' in headers['Cache-Control']
     if admin_enabled:
-        assert 'aria-label="교수자 메뉴"'.encode() in html
+        assert 'aria-label="수업 메뉴"'.encode() in html
         assert html.count(b'<!doctype html>') == 1
     for expected in ('#3', '+7', '-5', '10 / 10', '직전 제출과 코드 비교', '이전 최고점', '결과 공개', '제출 시각 (한국 시간)', ' KST</time>'):
         assert expected.encode() in html
@@ -88,7 +88,7 @@ def test_a_b_a_latest_best_timeline_and_compare(portal, tmp_path, admin_enabled)
     status, _, html = request(portal[0], path, authorization=AUTH)
     assert status == 200 and all(value.encode() in html for value in ('추가', '삭제', '수정'))
     if admin_enabled:
-        assert 'aria-label="교수자 메뉴"'.encode() in html
+        assert 'aria-label="수업 메뉴"'.encode() in html
         assert ('data-parent-link href="' + BASE + '/' + second + '"').encode() in html
         assert html.count(b'<!doctype html>') == 1
     # Sorted union is added.h, main.cpp, removed.h.

@@ -1,4 +1,5 @@
 """The sample student's feedback belongs only to an instructor's successful validation."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 from types import SimpleNamespace
 
@@ -9,6 +10,7 @@ from autograde.assignment_admin import AssignmentAdminService
 from autograde.fixed_stdio_grader import FixedStdioContainerGrader
 from autograde.platform_grader import PublicGradeResult
 from autograde.platform_state import PlatformStateStore
+from autograde.privacy_file_guard import PrivacyFileBusy, privacy_file_guard
 from autograde.settings import AppPaths
 
 
@@ -71,16 +73,143 @@ def test_preview_is_opt_in_for_instructor_jobs_only(admin, policy):
     assert "preview" not in json.dumps(audit["checks"])
 
 
-def test_default_bundle_check_has_no_preview_even_for_fixed_python(admin, tmp_path):
+@pytest.fixture
+def validation_args(admin, tmp_path):
     job = check(admin)
     solution, negative = tmp_path / "answer", tmp_path / "wrong"
     for folder, text in [(solution, 'print("Hello, World!")\n'), (negative, "pass\n")]:
         folder.mkdir()
         (folder / "main.py").write_text(text)
-    args = SimpleNamespace(assignment_id=job["assignment_id"], solution=solution,
+    return SimpleNamespace(assignment_id=job["assignment_id"], solution=solution,
                            negative_solution=negative, negative_score=5, grading_runtime="docker")
-    standard = operations._check_bundle_assignment(args, admin.paths, admin.state, COURSE)
+
+
+def test_default_bundle_check_has_no_preview_even_for_fixed_python(admin, validation_args):
+    standard = operations._check_bundle_assignment(validation_args, admin.paths, admin.state, COURSE)
     assert standard["status"] == "passed" and "preview" not in json.dumps(standard)
+
+
+@pytest.mark.parametrize("mismatch", [False, True])
+def test_discard_only_new_validation_copies_after_saved_verdict_and_grader_close(
+    admin, validation_args, monkeypatch, mismatch
+):
+    args = validation_args
+    root = admin.paths.workspaces
+    assert not list(root.glob("validation_*"))  # The web job in the fixture also finished.
+    for name in ("validation_previous", "bsub_unrelated"):
+        (root / name).mkdir()
+        (root / name / "untouched").write_text("preserve")
+    grader = operations._new_grader(args, admin.paths, COURSE)
+    discarded = []
+    original = operations.WorkspaceBuilder.discard_prepared
+
+    def observe(builder, workspace):
+        audit = admin.state.bundle_operation_history(args.assignment_id, course_key=COURSE)["checks"][0]
+        discarded.append((workspace.path, grader.closed, audit["status"], audit["id"]))
+        return original(builder, workspace)
+
+    monkeypatch.setattr(operations.WorkspaceBuilder, "discard_prepared", observe)
+    if mismatch:
+        args.negative_score = 2
+        with pytest.raises(ValueError, match="negative test did not receive its expected score"):
+            operations._check_bundle_assignment(args, admin.paths, admin.state, COURSE, grader=grader)
+    else:
+        result = operations._check_bundle_assignment(args, admin.paths, admin.state, COURSE, grader=grader)
+        assert result["status"] == "passed"
+    audit = admin.state.bundle_operation_history(args.assignment_id, course_key=COURSE)["checks"][0]
+    assert len(discarded) == len({entry[0] for entry in discarded}) == 2
+    for path, closed, status, identifier in discarded:
+        assert path.parent == root and path.name.startswith("validation_") and not path.exists()
+        assert closed and identifier == audit["id"] and status == ("failed" if mismatch else "passed")
+    for name in ("validation_previous", "bsub_unrelated"):
+        assert (root / name / "untouched").read_text() == "preserve"
+    assert (args.solution / "main.py").is_file() and (args.negative_solution / "main.py").is_file()
+    operations._validate_bundle_assignment(admin.paths, admin.state.get_bundle_assignment(args.assignment_id))
+    # The instructor's source archives are independent of the transient workspaces.
+    cases = json.loads(audit["details_json"])["cases"]
+    store = operations._bundle_store(admin.paths)
+    assert len(cases) == 2 and all(store.get(case["source_sha256"]).path.is_file() for case in cases)
+
+
+def test_course_erasure_cannot_overlap_validation_copy_disposal(admin, monkeypatch):
+    # Archive, course deletion and startup recovery all take this exclusive
+    # lease before moving files. Use a different thread so leases aren't nested.
+    def erasure_allowed():
+        try:
+            with privacy_file_guard(admin.state.database.parent, exclusive=True):
+                return True
+        except PrivacyFileBusy:
+            return False
+
+    original = operations.WorkspaceBuilder.discard_prepared
+    observations = []
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        def observe(builder, workspace):
+            observations.append(pool.submit(erasure_allowed).result(timeout=5))
+            return original(builder, workspace)
+
+        monkeypatch.setattr(operations.WorkspaceBuilder, "discard_prepared", observe)
+        check(admin)
+        assert observations == [False, False]
+        assert pool.submit(erasure_allowed).result(timeout=5)
+
+
+@pytest.mark.parametrize("interrupted", ["grader", "close", "audit"])
+def test_incomplete_validation_preserves_both_workspaces_and_the_exception(
+    admin, validation_args, monkeypatch, interrupted
+):
+    args = validation_args
+    grader = operations._new_grader(args, admin.paths, COURSE)
+    grade = grader.check_python_example
+    workspaces = []
+    events = []
+    error = RuntimeError("PRIVATE: instructor inputs")
+
+    def interrupt(*a, **kw):
+        raise error
+
+    def run(**request):
+        workspaces.append(request["workspace"])
+        if interrupted == "grader" and len(workspaces) == 2:
+            raise error
+        return grade(**request)
+
+    monkeypatch.setattr(grader, "check_python_example", run)
+    monkeypatch.setattr(operations, "emit_operator_event", lambda name, **kw: events.append((name, kw)))
+    if interrupted == "close":
+        monkeypatch.setattr(grader, "close", interrupt)
+    if interrupted == "audit":
+        monkeypatch.setattr(admin.state, "finish_bundle_release_check", interrupt)
+    with pytest.raises(RuntimeError) as caught:
+        operations._check_bundle_assignment(args, admin.paths, admin.state, COURSE, grader=grader)
+    assert caught.value is error
+    assert len(workspaces) == 2 and all(ws.manifest_path.is_file() for ws in workspaces)
+    assert events == [("validation_workspace_retained", {"component": "validation", "level": "warning"})]
+
+
+@pytest.mark.parametrize("mismatch", [False, True])
+def test_cleanup_failure_preserves_validation_outcome_and_logs_only_static_fields(
+    admin, validation_args, monkeypatch, mismatch
+):
+    events, copies = [], []
+
+    def fail_cleanup(builder, workspace):
+        copies.append(workspace.path)
+        if len(copies) == 1:
+            raise OSError(f"PRIVATE: {workspace.path}")
+        return False
+
+    monkeypatch.setattr(operations, "emit_operator_event", lambda name, **kw: events.append((name, kw)))
+    monkeypatch.setattr(operations.WorkspaceBuilder, "discard_prepared", fail_cleanup)
+    if mismatch:
+        validation_args.negative_score = 2
+        with pytest.raises(ValueError, match="negative test did not receive its expected score"):
+            operations._check_bundle_assignment(validation_args, admin.paths, admin.state, COURSE)
+    else:
+        result = operations._check_bundle_assignment(validation_args, admin.paths, admin.state, COURSE)
+        assert [case["score"] for case in result["cases"]] == [10, 5]
+    assert len(copies) == 2 and all(path.is_dir() for path in copies)
+    assert events == [("validation_workspace_cleanup_failed", {"component": "validation", "level": "warning"})] * 2
 
 
 def test_preview_recheck_preserves_old_record_and_ordinary_retries(admin):

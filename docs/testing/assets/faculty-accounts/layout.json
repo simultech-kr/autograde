@@ -1,0 +1,45 @@
+{
+  "browser": "159.0.8154.113",
+  "synthetic": true,
+  "loopback_http": true,
+  "widths": [
+    320,
+    360,
+    390,
+    568,
+    640,
+    641,
+    695,
+    768,
+    900,
+    1024,
+    1100,
+    1101,
+    1280,
+    1366,
+    1920
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "states": [
+    "accounts",
+    "history",
+    "grants",
+    "empty"
+  ],
+  "layouts": 120,
+  "overflow_or_clipping": 0,
+  "moved_navigation": 0,
+  "account_filter": true,
+  "older_newer": true,
+  "changed_filter_resets_position": true,
+  "two_login_tabs": true,
+  "draft_visible": true,
+  "course_setting_routes": [
+    "settings",
+    "delete",
+    "privacy-archive"
+  ]
+}

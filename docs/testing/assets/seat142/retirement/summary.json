@@ -1,0 +1,11 @@
+{
+  "bytes": 8657430,
+  "ide_tests": 935,
+  "passed": true,
+  "production_approved": false,
+  "python_tests": 657,
+  "scratch_removed": true,
+  "source": "1338e42fcefaac230e1fa4f248f5b2b21cc8e3ce7e53c18cf8fc2a9aeb11d7ac",
+  "superseded_type_check": true,
+  "web_tests": 612
+}

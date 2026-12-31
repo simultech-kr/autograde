@@ -1,0 +1,84 @@
+{
+  "archive_sha256": "7e48d0085d8cf64c7a74f104cab99f360f69b266ae12e91468742470fe6e7fe5",
+  "bytes": 686092152,
+  "exports": [
+    "latest",
+    "best"
+  ],
+  "first": {
+    "receipt_seconds": {
+      "max": 0.498,
+      "p95": 0.449
+    },
+    "replays": 8,
+    "visible_seconds": {
+      "max": 34.741,
+      "p95": 31.8
+    }
+  },
+  "google_available": false,
+  "gradebook_roundtrip": true,
+  "gradebook_students": 40,
+  "hardware_seats": 0,
+  "ide": 20,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "local_https": true,
+  "modified": false,
+  "operator_zip": "standard",
+  "passed": true,
+  "platform": "macos",
+  "production_approved": false,
+  "published": 80,
+  "release_id": "classroom-df4d2dfbaa71114b",
+  "replays": 8,
+  "retained_empty_directories": 4,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "second": {
+    "receipt_seconds": {
+      "max": 0.477,
+      "p95": 0.444
+    },
+    "replays": 0,
+    "visible_seconds": {
+      "max": 48.994,
+      "p95": 46.688
+    }
+  },
+  "setup_seconds": {
+    "max": 4.462,
+    "p95": 4.249
+  },
+  "source_commit": "abc69d6ee0b92e5c6286e43446443b5d100e0632",
+  "source_files": 485,
+  "students": 40,
+  "submissions": 80,
+  "synthetic": true,
+  "verified_backup_receipts": 80,
+  "web": 20,
+  "wheel_sha256": "96c8c292bb2b8413e23da9000d7e519a8f19c037e4eda3e929f9875b910e9e57",
+  "worker_count": 2
+}

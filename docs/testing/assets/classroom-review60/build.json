@@ -1,0 +1,33 @@
+{
+  "architectures": {
+    "amd64": {
+      "binary_packages": 105,
+      "image_notices": 124,
+      "source_versions": 73
+    },
+    "arm64": {
+      "binary_packages": 105,
+      "image_notices": 124,
+      "source_versions": 73
+    }
+  },
+  "bytes": 2032865,
+  "files": 114,
+  "full_sbom": false,
+  "helper_files": 12,
+  "installer_source": "reconstructed",
+  "installers": 6,
+  "license_review_complete": false,
+  "matched": true,
+  "mode": "build",
+  "notice_texts": 109,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.60",
+  "schema_checked": true,
+  "server_inventories": 6,
+  "server_items": 43,
+  "sha256": "680e3037f8f3a988dc4c358ae11707b19b1446df118e98886b95ad1ead5bfa97",
+  "signed": false,
+  "vendors": 18
+}

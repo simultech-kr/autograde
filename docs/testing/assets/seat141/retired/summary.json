@@ -1,0 +1,11 @@
+{
+  "files": 7,
+  "passed": true,
+  "prior_synthetic_trial_log_sha256": "d21911279418ef6ae83be27348b0f24637a9282164ab5c6a9fc59ac4f72dbbdd",
+  "production_approved": false,
+  "recovered_failure": "source_inventory_changed",
+  "release": "f199b2ad85c3",
+  "scratch_removed": true,
+  "serial_retained": true,
+  "temporary_file_bytes": 274804265
+}

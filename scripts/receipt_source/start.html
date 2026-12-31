@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>수업 서버 갱신과 장비 교체 · Autograde R10.49.62</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #fff;
+  --ink: #15263d;
+  --text: #405166;
+  --line: #cbd5df;
+  --accent: #144fb7;
+  --wash: #f0f5fc;
+  --button: #144fb7;
+  --on-button: #fff;
+  --warn: #7d4104;
+  --warn-bg: #fff0d7;
+  --focus: #9c2787;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #101722;
+    --ink: #f3f7ff;
+    --text: #c1cddd;
+    --line: #415066;
+    --accent: #9dc5ff;
+    --wash: #1a293f;
+    --button: #a2c8ff;
+    --on-button: #092447;
+    --warn: #ffcf88;
+    --warn-bg: #402d18;
+    --focus: #ffc3f2;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.65 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.wrap { width: min(68rem, 100% - clamp(2rem, 8vw, 7rem)); margin-inline: auto; }
+header { border-bottom: 1px solid var(--line); }
+.bar, .brand, nav, .identity, .actions, .action, .file, .label {
+  display: flex;
+  align-items: center;
+}
+.bar { justify-content: space-between; gap: 1rem; padding-block: .7rem; }
+.brand { gap: .65rem; font-size: 1.2rem; font-weight: 750; letter-spacing: -.03em; color: var(--ink); }
+.mark {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: .4rem;
+  color: var(--on-button);
+  background: var(--button);
+  font-weight: 800;
+}
+nav { gap: clamp(1rem, 3.5vw, 2.25rem); }
+a { color: var(--accent); text-underline-offset: .22em; font-weight: 650; }
+nav a { display: grid; align-items: center; min-height: 2.75rem; color: var(--text); text-decoration: none; }
+a:hover { text-decoration: underline; text-decoration-thickness: .13em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+[id] { scroll-margin-block: 1.2rem; }
+.skip { position: absolute; top: -20rem; left: 1rem; padding: .8rem 1rem; background: var(--page); }
+.skip:focus { top: 1rem; }
+main { padding-top: clamp(1.75rem, 5vw, 3rem); }
+h1, h2, p, ul, dl, dd { margin: 0; }
+h1, h2, strong, dt { color: var(--ink); }
+h1, h2 { line-height: 1.32; letter-spacing: -.035em; }
+h1 { margin: .55rem 0; font-size: clamp(1.85rem, 4.2vw, 2.6rem); }
+h2 { font-size: 1.4rem; }
+.identity { flex-wrap: wrap; gap: .55rem 1rem; font-weight: 700; font-size: .94rem; }
+.flag { background: var(--warn-bg); color: var(--warn); border-radius: .3rem; padding: .18rem .6rem; }
+#verify {
+  margin: 1.7rem 0 2rem;
+  padding: clamp(1rem, 2.5vw, 1.55rem);
+  display: grid;
+  grid-template-columns: 1.14fr 1fr;
+  align-items: center;
+  gap: 1rem 2rem;
+  background: var(--wash);
+  border-radius: .6rem;
+}
+#verify h2 { margin-bottom: .4rem; font-size: 1.16rem; }
+#verify p { font-size: .96rem; }
+.commands { padding-left: 1.7rem; border-left: 1px solid var(--line); }
+.commands p { margin-bottom: .55rem; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem 1rem; align-items: baseline; }
+dt { font-size: .9rem; font-weight: 650; }
+code { font: .9rem/1.6 ui-monospace, "SFMono-Regular", Consolas, monospace; color: var(--ink); }
+.paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.paths section { display: flex; flex-direction: column; padding-block: .2rem; }
+#upgrade { padding-right: clamp(1.2rem, 3.5vw, 3rem); }
+#replacement { padding-left: clamp(1.2rem, 3.5vw, 3rem); border-left: 1px solid var(--line); }
+.label { gap: .55rem; font-weight: 700; font-size: .95rem; color: var(--accent); margin-bottom: .55rem; }
+svg { flex: none; width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+ul { padding-left: 1.2rem; margin: .9rem 0 1.4rem; }
+li { padding-left: .2rem; }
+li::marker { color: var(--accent); }
+li + li { margin-top: .45rem; }
+.actions { flex-wrap: wrap; gap: .55rem 1rem; margin-top: auto; }
+.action, .file { min-height: 2.9rem; justify-content: center; gap: .55rem; font-size: .96rem; }
+.action {
+  padding: .6rem 1rem;
+  border: 1px solid transparent;
+  border-radius: .4rem;
+  background: var(--button);
+  color: var(--on-button);
+  text-decoration: none;
+}
+.file { padding-inline: .25rem; }
+footer { margin-top: 2rem; border-top: 1px solid var(--line); padding: 1.3rem 0 2.5rem; font-size: .93rem; }
+footer p + p { margin-top: .45rem; }
+@media (max-width: 58rem) {
+  #verify { grid-template-columns: 1fr; }
+  .commands { padding: .85rem 0 0; border-top: 1px solid var(--line); border-left: 0; }
+  .actions { align-items: stretch; flex-direction: column; }
+}
+@media (max-width: 45rem) {
+  .bar { align-items: stretch; flex-direction: column; gap: .45rem; padding: .9rem 0 .25rem; }
+  nav { justify-content: space-between; gap: .6rem; font-size: .94rem; }
+  .paths { grid-template-columns: 1fr; gap: 1.5rem; }
+  #upgrade { padding-right: 0; }
+  #replacement { padding: 1.5rem 0 0; border: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 28rem) {
+  dl { grid-template-columns: 1fr; gap: 0; }
+  dt:not(:first-child) { margin-top: .55rem; }
+}
+@media (forced-colors: active) { .action { border-color: LinkText; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="mark" aria-hidden="true">A</span>Autograde</div>
+    <nav aria-label="작업 안내">
+      <a href="#verify">작업 전 확인</a>
+      <a href="#upgrade">서버 갱신</a>
+      <a href="#replacement">장비 교체</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main" tabindex="-1">
+  <div class="identity"><span>기관 전산 담당자용 · R10.49.62</span><span class="flag">미서명 내부 시험본</span></div>
+  <h1>수업 서버 갱신과 장비 교체</h1>
+  <p>격리된 시험망에서 모의 수업으로만 확인하세요. 운영 서버와 실제 학생 자료에는 적용하지 마세요.</p>
+
+  <section id="verify" aria-labelledby="verify-title" tabindex="-1">
+    <div>
+      <h2 id="verify-title">작업 전 확인</h2>
+      <p>각 원본 ZIP의 SHA-256을 기관이 별도 경로로 받은 값과 비교하세요.
+        <strong>비교할 값이 없거나 하나라도 다르면 중단하세요.</strong>
+        동봉한 <a href="SHA256SUMS">파일별 지문 목록</a>은 복사 중 손상을 확인하는 용도입니다.</p>
+    </div>
+    <div class="commands">
+      <p>이 폴더에서 운영체제에 맞는 명령으로 파일을 확인하세요.</p>
+      <dl>
+        <dt>macOS</dt><dd><code>shasum -a 256 -c SHA256SUMS</code></dd>
+        <dt>Ubuntu</dt><dd><code>sha256sum -c SHA256SUMS</code></dd>
+      </dl>
+    </div>
+  </section>
+
+  <div class="paths">
+    <section id="upgrade" aria-labelledby="upgrade-title" tabindex="-1">
+      <div class="label">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 13-4l3 3m0-6v6h-6M20 14a8 8 0 0 1-13 4l-3-3m0 6v-6h6"/></svg>
+        기존 장비 · R10.49.61 → R10.49.62
+      </div>
+      <h2 id="upgrade-title">같은 장비에서 서버 갱신</h2>
+      <ul>
+        <li>원본 상태의 <strong>R10.49.61 기관 설치본</strong>에 적용합니다. 표준판과 Google 연동판은 각각 기존 판을 유지하세요.</li>
+        <li>새 접수를 닫고 저장과 채점을 마친 뒤 서버를 중지하세요. 갱신 전에 백업과 복원 연습을 마쳐야 합니다.</li>
+        <li>갱신 직전 백업과 수업 기록을 대조한 뒤 <strong>.62 백업을 새로 만드세요.</strong> 갱신 ZIP도 보관하세요.</li>
+      </ul>
+      <div class="actions">
+        <a class="action" href="UPDATE.md">갱신 절차 보기 <span aria-hidden="true">→</span></a>
+        <a class="file" href="Autograde-Portal-Update-R10.49.62.zip" download>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          갱신 ZIP 저장
+        </a>
+      </div>
+    </section>
+
+    <section id="replacement" aria-labelledby="replacement-title" tabindex="-1">
+      <div class="label">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="14" height="11" rx="1.5"/><path d="M6 18h5m-2-4v4m5-7h8v10h-8zM17 18h2"/></svg>
+        교체 장비 · R10.49.62 유지
+      </div>
+      <h2 id="replacement-title">새 장비에 기존 수업 복원</h2>
+      <ul>
+        <li><strong>.61 설치 원본 ZIP</strong>과 <strong>.62 갱신 ZIP</strong>을 아래 도구로 조합합니다. 기존 판, 운영체제, CPU, 설치 ID와 절대 경로를 유지하세요.</li>
+        <li><strong>.62 갱신 후 만든 최종 백업</strong>과 <strong>중지한 원본 서버의 최신 <code>data</code> 전체 사본</strong>이 모두 필요합니다. .61 백업으로 복원하지 마세요.</li>
+        <li>복원과 재제출을 확인할 때까지 원본 장비를 중지한 채 보존하세요.</li>
+      </ul>
+      <div class="actions">
+        <a class="action" href="REPLACEMENT.md">교체·복원 절차 보기 <span aria-hidden="true">→</span></a>
+        <a class="file" href="Autograde-Replacement-R10.49.62.zip" download>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          교체 도구 ZIP 저장
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p><strong>지원 환경</strong>　Apple Silicon Mac · Ubuntu 24.04 x86-64 및 ARM64</p>
+    <p>이 묶음만으로 신규 설치할 수 없습니다. R10.49.61 설치 원본과 개발자용 Git 번들은 포함되지 않습니다.</p>
+    <p>갱신 ZIP에는 서버·웹 소스 코드와 비공개 채점 자료가 포함됩니다. 학생에게 전달하거나 외부에 배포하지 마세요.</p>
+  </footer>
+</main>
+</body>
+</html>

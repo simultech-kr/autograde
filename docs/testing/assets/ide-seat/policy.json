@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "checks": {
+    "publicInstall": {
+      "denied": true,
+      "message": "확장은 교수자가 관리합니다. ‘수업 확장 설치·업데이트 확인’에서 설치하세요."
+    },
+    "privateInstall": {
+      "denied": true,
+      "message": "확장은 교수자가 관리합니다. ‘수업 확장 설치·업데이트 확인’에서 설치하세요."
+    },
+    "privateCommandHidden": true,
+    "wrongHash": {
+      "denied": true,
+      "message": "확장은 교수자가 관리합니다. ‘수업 확장 설치·업데이트 확인’에서 설치하세요."
+    },
+    "builtinPrivateInstall": {
+      "installed": true,
+      "id": "autograde-test.policy-probe",
+      "version": "1.0.0"
+    },
+    "privateSnapshotCleaned": true,
+    "cliInstall": {
+      "denied": true,
+      "exitCode": 1
+    },
+    "editorProcessesStopped": true,
+    "sharedSessionCleaned": true
+  },
+  "editorVersion": "1.143.0"
+}

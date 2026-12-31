@@ -1,0 +1,64 @@
+{
+  "all_97_input_hashes_checked": true,
+  "arch": "ubuntu-amd64",
+  "artifacts": {
+    "guest.log": "fdfc38cfa92fd304f7678cc555eb9c2cb25137138e426eee6242f01b1824768b",
+    "input.tar": "07ed7471256c1250e511f3cc730edcd81f408ded605b4940e483fe866aa60a46",
+    "report.raw": "ad9ea15402275ddfd7ab31e3fe1e7b94ac26c7ed005cd43a4c4e9bcf549cc01c",
+    "staged.sha256": "d252a7b514a566c70c4b805a0395aff3ac04493ee3903eac83793635ac24673c"
+  },
+  "attempt": 5,
+  "browser_tested": false,
+  "changed_staged_files_vs_fresh80_attempt_4": [
+    "fast_update_trial"
+  ],
+  "classroom_sha256": "ef1dc5274065126ff646f5c6991dfbea32f0bb3e386115cad5f683ff05912778",
+  "cleanup_failed": true,
+  "completed": [
+    "first_install",
+    "start_checks",
+    "internal_status",
+    "proxy",
+    "external_status",
+    "health",
+    "MFA",
+    "course",
+    "student_ide_zip",
+    "official_60_then_100",
+    "export",
+    "student_pdf",
+    "initial_service_clean_shutdown",
+    "replacement_install",
+    "detached_restore",
+    "fresh_backup_after_restore",
+    "restored_start_checks"
+  ],
+  "edition": "standard",
+  "emulated": true,
+  "exception_type": "RuntimeError",
+  "expected_status": "https",
+  "external_google_account_tested": false,
+  "guest_exit": 1,
+  "guest_network": "loopback-only",
+  "host_verifier_accepted": false,
+  "native_hardware": false,
+  "observed_deploy_status": "stopped",
+  "operation": "status",
+  "passed": false,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "report_written": false,
+  "restored_resubmission_verified": false,
+  "retried": false,
+  "reused_blank_os_builder": true,
+  "service_signals": {
+    "portal": [],
+    "supervisor": [],
+    "web": [
+      "Ready in"
+    ]
+  },
+  "stage": "restored service, internal status before proxy",
+  "synthetic": true,
+  "underlying_error_known": false
+}

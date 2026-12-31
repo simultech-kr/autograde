@@ -1,0 +1,28 @@
+R10.49.56 · 내부 검증용 Bash · Python 3.12
+저장소 루트에서 원본 배포 자료와 각 시험 환경을 준비한 후 묶음별로 실행합니다.
+이 명령의 경로는 내부 빌드 환경의 예시입니다. 출하 파일에 시험 가상환경은 들어 있지 않습니다.
+
+export PYTHONPATH="$PWD:$PWD/src"
+export AUTOGRADE_SOURCE_TEST_KITS="$(cd ../output && pwd -P)"
+export AUTOGRADE_FOLLOWUP_CACHE="$PWD/build/sources53"
+export AUTOGRADE_SOURCES_KIT="$AUTOGRADE_SOURCE_TEST_KITS/Autograde-Sources-R10.49.53"
+
+# 설치, 패키지와 갱신
+.cache/asgi-acceptance/bin/python -B -m pytest -q tests/unit/test_{account_acceptance,account_handbook,account_release_probe,account_update,menu_release,portal_compact,portal_components,portal_intake,portal_intake_access,portal_intake_notices,portal_intake_ubuntu,portal_trial,portal_update,portal_reassemble,server_delivery,start_update,walkthrough_bundle}.py tests/unit/test_classroom55_{builder,components,check,full,guide,install,vm}.py
+633 passed in 100.24s (0:01:40)
+
+# 검토 도구와 출처. 검토용 패키지 캐시와 별도 의존성이 있습니다.
+build/sources53/verifyenv/bin/python -B -m pytest -q tests/unit/test_followup_*.py tests/unit/test_account_x86.py
+408 passed in 68.30s (0:01:08)
+
+# 체험 자료와 실제 설치 파일 분리
+.cache/asgi-acceptance/bin/python -B -m pytest tests/unit/test_first_class_delivery.py -q
+10 passed in 0.50s
+
+# 수령 도구와 실습실 점검 회귀 시험은 각각 ../receipt56/tests.txt와 ../site56/tests.txt에서 확인합니다.
+# 그중 일부는 위 설치·갱신 회귀 시험과 중복됩니다.
+
+
+# 교수자·학생 포털 이동, 분반과 수강 상태, 공식 제출 집계
+PYTHONPATH="$PWD:$PWD/src:$PWD/tests/integration" .cache/asgi-acceptance/bin/python -B -m pytest -q --tb=short tests/integration/test_{course_start,course_open_submissions,instructor_task_navigation,portal_ui_navigation,student_claim_navigation,student_membership_api}.py tests/unit/test_{first_course_guide,portal_menu_guide}.py
+60 passed in 14.01s

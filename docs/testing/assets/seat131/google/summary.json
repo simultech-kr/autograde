@@ -1,0 +1,143 @@
+{
+  "cpu": "Nehalem-v1",
+  "edition": "google",
+  "emulated": true,
+  "inputs": {
+    "ag-init": "3df70daacb36c92b30876d84835c5ce8bada0ab8f7c71cfef127463d68e821de",
+    "ag-trial": "db1a060903a9f57ba5b0552db29c0022bb244e61b7277a9d5bb886f22c11fd0a",
+    "assemble": "180569baa23edb349723bc4b5ae3e50ba9c867cc2942ac1c19d9232740d95c8a",
+    "offline_install_guest.py": "e93fc19c034c0c7b620ddd3736db46b5c4fa95e3370bb74d00b9adff255557ec",
+    "ubuntu_course_preflight.py": "9ee6f61d6ed760702ae86d50d9a4be6023174b70cdb87dd1ea54f0efda23f9ed"
+  },
+  "node": "24.18.0",
+  "node_sha256": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+  "passed": true,
+  "physical_server": false,
+  "preflight": "ready",
+  "production_approved": false,
+  "release": "ac34029ae9c2",
+  "report": {
+    "actual_google_signin": false,
+    "arch": "amd64",
+    "editions": {
+      "google": {
+        "admin_created": true,
+        "archive_sha256": "73e482307fe1d50e9b67c619a33cb732a30718d8811d553739689d94a855fc34",
+        "cache_removed": true,
+        "changed_profile_blocked": true,
+        "checks": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "edition": "google",
+        "google_dependency": true,
+        "grade_tested": true,
+        "grader_registered": true,
+        "handout_sha256": "e90e99122f01b3ba11282768bf01d4794fb0612d1a2686deb1cf6fc179de72ec",
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "image": "docker.io/library/autograde-kit-python-312-4427763a1ba36f5a@sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+        "installer_sha256": "1fd38416a4f2563fdddf8ebfb50bf9d73e746d9fb1b0c4ae09156faada7a4d7a",
+        "lesson": {
+          "accepted_without_submission": true,
+          "admin_mfa": true,
+          "api_revoked": true,
+          "best_csv": 100,
+          "distinct_sources": true,
+          "instructor_logged_out": true,
+          "latest_csv": 60,
+          "official_counts": [
+            0,
+            1,
+            1
+          ],
+          "overview": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "portal_and_api_agree": true,
+          "previous_best": 100,
+          "published_scores": [
+            100,
+            60
+          ],
+          "ready_students": [
+            0,
+            1
+          ],
+          "starter_verified": true,
+          "student_logged_out": true
+        },
+        "python_probe": {
+          "negative_score": 0,
+          "solution_score": 100,
+          "tests_per_answer": 5
+        },
+        "rehearsal": {
+          "archive_verified": true,
+          "counts": {
+            "published": 2,
+            "receipts": 2,
+            "results": 2
+          },
+          "identity_compared": true,
+          "offline_checks_passed": true,
+          "restored": false,
+          "wrong_pin_rejected": true
+        },
+        "release_id": "classroom-1ed77ef87cd56a25",
+        "repeated_install": true,
+        "restarted": true,
+        "runtime_sha256": "e3463bc0922df25fef0bb55b0c114eb2bc1acfd53d30e19b1443e1441759c73c",
+        "service_running": true,
+        "source_manifest_sha256": "1ed77ef87cd56a252a358a561b7ff3415bb21b689cd36a8b86cefe66a0217664",
+        "stopped": true,
+        "synthetic_google_config": true
+      }
+    },
+    "interfaces": [
+      "lo"
+    ],
+    "offline": true,
+    "operator_zip": "google",
+    "passed": true,
+    "production_approved": false,
+    "release": "ac34029ae9c2",
+    "synthetic": true,
+    "ubuntu": "24.04"
+  },
+  "report_sha256": "03112bd032bd5ae1aa92f4f8f7092841d616806f6ece150997514a1ccc18123c",
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_bytes": 225612881,
+  "transcript_sha256": "4908041aed36ee96c82470fff3977ea2ed72ba94753fdab3d1f6e72199342d01",
+  "vcpus": 2
+}

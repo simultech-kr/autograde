@@ -10,6 +10,8 @@ import {openBuildJournal} from './build-resume.mjs';
 import {verifyReports} from './finalize-artifacts.mjs';
 import {windowsWslInstallerFiles, windowsWslSupport} from '../../ide/code-oss/package-windows.mjs';
 import {requiredBaselineStages} from './windows-quick-baseline.mjs';
+import {applyInstitutionProfile} from '../../ide/code-oss/distribution-inventory.mjs';
+import {readBuildInstitution} from './build-institution.mjs';
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const write = (root, relative, contents) => {
@@ -67,8 +69,13 @@ function fixture(t) {
       assert.equal(options.node, node);
       assert.equal(options.archive, false);
       assert.notEqual(options.output, output);
+      const institution = {};
+      if (options.institutionProfile) {
+        write(options.output, 'autograde/runtime-settings.json', '{}');
+        institution.institutionProfileSha256 = applyInstitutionProfile(path.join(options.output, 'autograde'), options.institutionProfile).sha256;
+      }
       write(options.output, 'windows-package.json', JSON.stringify({
-        platform:'win32', arch:'x64', executable:'editor/electron/Autograde.exe', extensionVersion:'0.6.0', wsl:windowsWslSupport(),
+        platform:'win32', arch:'x64', executable:'editor/electron/Autograde.exe', extensionVersion:'0.6.0', wsl:windowsWslSupport(), ...institution,
       }));
       write(options.output, 'editor/electron/Autograde.exe', 'synthetic Electron');
       write(options.output, 'editor/app/out/cli.js', 'synthetic packaged CLI');
@@ -76,7 +83,7 @@ function fixture(t) {
       for (const name of ['Autograde IDE.exe', 'Autograde Launcher Checks.exe', ...windowsWslInstallerFiles]) {
         write(options.output, `wsl/${name}`, 'synthetic checked WSL launcher or installer');
       }
-      write(options.output, 'wsl/launcher-version.json', JSON.stringify({schema:1, extensionVersion:'0.6.0', assemblyVersion:'0.6.0.0'}));
+      write(options.output, 'wsl/launcher-version.json', JSON.stringify({schema:1, extensionVersion:'0.6.0', assemblyVersion:'0.6.0.0', ...institution}));
       return {python: {ok:true, check:'local-python', package:'windows-native', arch:'x64', extension:'0.6.0',
         python:'3.12.12', stdin:true, siblingImport:true, unicode:true, freshRun:true, practiceExamples:true}};
     },
@@ -135,16 +142,75 @@ test('CLI accepts automatic discovery and optional path overrides with folder-on
   const args = ['--source', 'existing source', '--build-output', 'completed build', '--output', 'new output'];
   assert.deepEqual(parseQuickOptions([]), {archive:false});
   assert.deepEqual(parseQuickOptions(['--archive']), {archive:true});
+  assert.deepEqual(parseQuickOptions(['--institution-profile', 'public settings.json']), {institutionProfile:'public settings.json', archive:false});
   assert.deepEqual(parseQuickOptions(['--build-output', 'completed build']), {buildOutput:'completed build', archive:false});
   assert.deepEqual(parseQuickOptions(args.slice(0, -2)), {source:'existing source', buildOutput:'completed build', archive:false});
   assert.deepEqual(parseQuickOptions(args), {source:'existing source', buildOutput:'completed build', output:'new output', archive:false});
   assert.equal(parseQuickOptions(['--archive', ...args]).archive, true);
   for (const invalid of [args.slice(0, -1), [...args, '--archive', 'false'],
     [...args, '--archive', '--archive'], [...args, '--source', 'other'], [...args, '--local'],
-    [...args, '--skip-tests'], [...args, '--resume'], ['--source', '--output', 'out'], [...args, '--output=other']]) {
+    [...args, '--skip-tests'], [...args, '--resume'], ['--source', '--output', 'out'], [...args, '--output=other'],
+    ['--institution-profile'], ['--institution-profile', '--archive'], ['--institution-profile', 'a', '--institution-profile', 'b']]) {
     assert.throws(() => parseQuickOptions(invalid), /Usage:/);
   }
 });
+
+const school = {schema:'autograde.ide-institution.v1', institutionId:'school', apiUrl:'https://api.school.example', portalUrl:'https://portal.school.example'};
+
+test('automatic quick build cannot silently drop the institutional profile or fall back to a public baseline', t => {
+  const f = fixture(t), latest = discoveryRecord(f, 'full-institution', 2000);
+  discoveryRecord(f, 'full-public', 1000);
+  const report = path.join(latest, 'build-windows-x64.json');
+  fs.writeFileSync(report, JSON.stringify({...read(report), institutionProfileSha256:'a'.repeat(64)}));
+  const before = tree(latest);
+  assert.throws(() => buildWindowsQuick({archive:false}, f.dependencies), /--institution-profile/);
+  assert.deepEqual(f.events, []);
+  assert.deepEqual(tree(latest), before);
+  assert.equal(fs.existsSync(lockPath(latest)), false);
+  assertUnpublished(f);
+});
+
+test('quick packaging can switch institutions explicitly and records only the new digest for both launchers', t => {
+  const f = fixture(t);
+  const file = write(f.directory, '공개 학교 설정.json', JSON.stringify(school));
+  const digest = readBuildInstitution(file).sha256;
+  write(f.buildOutput, 'build-windows-x64.json', JSON.stringify({institutionProfileSha256:'b'.repeat(64)}));
+  const before = tree(f.buildOutput);
+  const result = buildWindowsQuick({...f.options, archive:true, institutionProfile:file}, f.dependencies);
+  assert.equal(f.packages[0].institutionProfile, file);
+  assert.equal(result.institutionProfileSha256, digest);
+  assert.ok(result.checks.some(entry => entry.name === 'windows-institution-profile' && entry.result === 'passed'));
+  for (const name of ['windows-package.json', 'wsl/launcher-version.json', 'quick-build.json']) {
+    const data = read(path.join(result.directory, name));
+    assert.equal(data.institutionProfileSha256, digest);
+    assert.equal(JSON.stringify(data).includes(path.basename(file)), false);
+    assert.equal(JSON.stringify(data).includes(school.apiUrl), false);
+  }
+  assert.equal(read(path.join(result.directory, 'autograde/runtime-settings.json'))['autograde.serviceBaseUrl'], school.apiUrl);
+  assert.deepEqual(tree(f.buildOutput), before);
+});
+
+for (const damaged of ['manifest', 'wsl', 'defaults', 'external']) {
+  test(`quick build refuses mismatched institution settings before publication: ${damaged}`, t => {
+    const f = fixture(t);
+    const file = write(f.directory, 'profile.json', JSON.stringify(school));
+    const packageWindows = f.dependencies.packageWindows;
+    f.dependencies.packageWindows = options => {
+      const result = packageWindows(options);
+      if (damaged === 'external') fs.writeFileSync(file, JSON.stringify({...school, institutionId:'other'}));
+      else if (damaged === 'defaults') write(options.output, 'autograde/runtime-settings.json', '{}');
+      else {
+        const name = damaged === 'wsl' ? 'wsl/launcher-version.json' : 'windows-package.json';
+        write(options.output, name, JSON.stringify({...read(path.join(options.output, name)), institutionProfileSha256:'b'.repeat(64)}));
+      }
+      return result;
+    };
+    assert.throws(() => buildWindowsQuick({...f.options, institutionProfile:file, archive:true}, f.dependencies),
+      /institution profile|Required WSL2 launcher|기관 서버 설정|Institution profile/);
+    assert.equal(f.events.includes('archive'), false);
+    assertUnpublished(f);
+  });
+}
 
 test('host and exact Node pin are checked before any build work', t => {
   const f = fixture(t);
@@ -551,7 +617,7 @@ test('PowerShell wrapper resolves caller paths and forwards optional archive wit
   // Static contract only: native PowerShell and Windows lifecycle execution
   // remain Windows acceptance checks, not claims made by this Mac-hosted test.
   const script = fs.readFileSync(new URL('./build-windows-quick.ps1', import.meta.url), 'utf8');
-  for (const name of ['Source', 'BuildOutput', 'Output']) {
+  for (const name of ['Source', 'BuildOutput', 'Output', 'InstitutionProfile']) {
     assert.match(script, new RegExp(`GetUnresolvedProviderPathFromPSPath\\(\\$${name}\\)`));
     assert.match(script, new RegExp(`\\[ValidateNotNullOrEmpty\\(\\)\\]\\[string\\]\\$${name}`));
     assert.match(script, new RegExp(`\\$PSBoundParameters\\.ContainsKey\\('${name}'\\)`));

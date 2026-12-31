@@ -1,0 +1,29 @@
+{
+  "builder_disk_size_included": false,
+  "failed_runs_preserved": true,
+  "physical_space_measured": false,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "retained_files_bytes": {
+    "guest.log": 29777,
+    "input.tar": 697958400,
+    "report.raw": 16777216,
+    "staged.sha256": 41584
+  },
+  "retained_local_builder_images": 6,
+  "retained_runs": 4,
+  "retired_failed_vm_evidence_bytes": 0,
+  "retired_local_images": 0,
+  "retired_unit_test_scratch_bytes": [
+    33782440,
+    33782571,
+    33783932,
+    33791518,
+    38005598
+  ],
+  "target": "ubuntu-amd64",
+  "total_retained_vm_evidence_bytes": 714806977,
+  "total_retired_unit_test_bytes": 173146059,
+  "trial_success_count": 0,
+  "verified_again": true
+}

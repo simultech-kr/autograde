@@ -198,6 +198,91 @@ def test_actor_audit_does_not_record_secrets(browser):
     assert not any(code in rendered for code in codes)
 
 
+def test_recovery_records_browser_actor_on_login_and_reauthentication(browser):
+    identities, auth = browser
+    token, seed, codes = enroll(auth)
+    owner = auth.session(token)['principal']
+    # Simulate an older record whose actor was missing. Its raw value must not be rewritten.
+    with identities._connect() as db:
+        identities._audit(db, 'mfa_recovery_used', owner.user_id)
+    login, level = auth.login('owner', PASSWORD, codes[0])
+    assert level == 'full'
+    auth.reauthenticate(login, PASSWORD, codes[1])
+    with pytest.raises(PlatformAPIError):
+        auth.reauthenticate(login, PASSWORD, codes[1])
+    page = auth.audit_page(account='owner', group='mfa')
+    recoveries = [row for row in page['events'] if row['action'] == 'mfa_recovery_used']
+    assert [row['actor'] for row in recoveries] == [owner.user_id, owner.user_id, 'local_operator']
+    assert all(row['user_id'] == owner.user_id for row in recoveries)
+    assert all(secret not in repr(page) for secret in (PASSWORD, seed, token, login, *codes))
+    assert [row['actor'] for row in auth.audit() if row['action'] == 'mfa_recovery_used'] == [
+        owner.user_id, owner.user_id, 'local_operator']
+
+
+def test_audit_page_matches_either_account_role_and_known_action_groups(browser):
+    identities, auth = browser
+    token, _, _ = enroll(auth)
+    owner = auth.session(token)['principal']
+    identities.set_grant('teacher', 'come2201', allowed=True, actor=owner)
+    identities.set_grant('teacher', 'come2201', allowed=False, actor=owner)
+    identities.set_grant('reader', 'come3105', allowed=True)
+    auth.revoke('teacher', actor=owner)
+    with identities._connect() as db:
+        identities._audit(db, 'results_screen_enable', owner.user_id, 'come2201', owner)
+        identities._audit(db, 'results_screen_disable', owner.user_id, 'come2201', owner)
+        identities._audit(db, 'future_action', owner.user_id, actor=owner)
+    actor_page = auth.audit_page(account='owner', group='grants')
+    assert actor_page == auth.audit_page(account='teacher', group='grants')
+    assert [(row['action'], row['course_key']) for row in actor_page['events']] == [
+        ('course_revoked', 'come2201'), ('course_granted', 'come2201')]
+    assert auth.audit_page(account='reader', group='settings') == {'events': [], 'older': None, 'newer': None}
+    assert [row['action'] for row in auth.audit_page(group='access')['events']] == ['sessions_revoked', 'mfa_setup_login']
+    assert [row['action'] for row in auth.audit_page(group='settings')['events']] == [
+        'results_screen_disable', 'results_screen_enable']
+    assert [row['action'] for row in auth.audit_page(group='account')['events']] == ['created'] * 3
+    assert auth.audit_page()['events'][0]['action'] == 'future_action'
+    assert all(set(row) == {'action', 'user_id', 'course_key', 'actor', 'occurred_at', 'sequence'}
+               for row in auth.audit_page()['events'])
+
+
+def test_audit_pages_follow_filtered_sequence_through_concurrent_insert(browser):
+    identities, auth = browser
+    users = {row['username']: row['user_id'] for row in identities.list_accounts()}
+    with identities._connect() as db:
+        # Many events have identical timestamps. Only every third event matches both filters.
+        db.executemany('INSERT INTO instructor_identity_audit(action,user_id,actor,occurred_at) '
+                       "VALUES(?,?,'local_operator','2026-12-01T00:00:00+00:00')",
+                       [('course_granted', users['teacher']), ('course_granted', users['reader']),
+                        ('web_login', users['teacher'])] * 43)
+    params = {'account': 'teacher', 'group': 'grants'}
+    first = auth.audit_page(**params)
+    assert first['newer'] is None and first['older'] == first['events'][-1]['sequence']
+    identities.set_grant('teacher', 'come2201', allowed=True)
+    middle = auth.audit_page(**params, before=first['older'])
+    last = auth.audit_page(**params, before=middle['older'])
+    assert last['older'] is None
+    assert [len(page['events']) for page in (first, middle, last)] == [20, 20, 3]
+    assert [row['sequence'] for page in (first, middle, last) for row in page['events']] == list(range(130, 3, -3))
+    assert auth.audit_page(**params, after=last['newer']) == middle
+    previous = auth.audit_page(**params, after=middle['newer'])
+    assert previous['events'] == first['events']
+    newest = auth.audit_page(**params, after=previous['newer'])
+    assert len(newest['events']) == 1 and newest['newer'] is None
+    assert newest['events'][0]['course_key'] == 'come2201'
+    assert len(auth.audit(limit=200)) == 100 and 'sequence' not in auth.audit()[0]
+
+
+def test_audit_page_rejects_invalid_filter_or_cursor(browser):
+    _, auth = browser
+    invalid = [{'before': 1, 'after': 5}, {'account': 'absent'}, {'account': ' invalid '}, {'account': None},
+               {'group': 'unknown'}, {'group': []}, {'group': None}, {'account': 'teacher%'}]
+    for key in ('before', 'after'):
+        invalid.extend({key: val} for val in (0, -1, 2**63, False, True, 1.5, '2', []))
+    for params in invalid:
+        with pytest.raises(ValueError, match='[가-힣]'):
+            auth.audit_page(**params)
+
+
 @pytest.mark.parametrize('token', ['', None, 'x'*44, 'invalid', ' '])
 def test_malformed_or_unknown_tokens_fail_closed(browser, token):
     _, auth = browser

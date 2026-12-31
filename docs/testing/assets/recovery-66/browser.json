@@ -1,0 +1,29 @@
+[
+  {
+    "width": 360,
+    "profiles": 6,
+    "ids_checked": true,
+    "digest_checked": true,
+    "example_cleared": true,
+    "overflow": false,
+    "external_requests": 0
+  },
+  {
+    "width": 768,
+    "profiles": 6,
+    "ids_checked": true,
+    "digest_checked": true,
+    "example_cleared": true,
+    "overflow": false,
+    "external_requests": 0
+  },
+  {
+    "width": 1366,
+    "profiles": 6,
+    "ids_checked": true,
+    "digest_checked": true,
+    "example_cleared": true,
+    "overflow": false,
+    "external_requests": 0
+  }
+]

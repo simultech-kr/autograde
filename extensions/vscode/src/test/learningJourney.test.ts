@@ -47,6 +47,40 @@ test("home uses connected assignment, retains previous best separately and expla
   assert.match(html, /자동 저장은 공식 제출이나 채점을 시작하지 않습니다/);
 });
 
+test("a confirmed receipt offers a read before a new upload even without a local folder", () => {
+  for (const state of ["received", "verifying", "accepted", "queued", "running", "graded", "result_pending", "published"]) {
+    for (const hasAssignmentFolder of [true, false]) {
+      const latestSubmission = {id: "bsub_new", state};
+      const current = {...ready, hasAssignmentFolder, assignment: {...assignment, latestSubmission}};
+      assert.equal(learningNextStep(current).action, "result");
+      const home = renderLearningHome(current, "n");
+      const actions = home.split('aria-labelledby="submit"')[1]?.split("</section>")[0]!;
+      assert.match(actions, /data-action="result" class="primary">이번 제출 결과 확인/);
+      assert.doesNotMatch(home, /data-action="submit" class="primary"/);
+      if (!hasAssignmentFolder) {
+        assert.match(actions, /data-action="submit" disabled/);
+        assert.match(home, /폴더 없이 조회 가능/);
+      }
+      if (state !== "published") {
+        assert.match(home, /다시 제출할 필요는 없습니다/);
+        assert.match(actions, /수정한 답안 제출/);
+      }
+    }
+  }
+});
+
+test("neither current nor newer submissions can be listed as the previous best", () => {
+  for (const previousBest of [
+    {submissionId: "current", receivedAt: "2026-10-28T04:00:00Z", score: 99, maxScore: 100},
+    {submissionId: "newer", receivedAt: "2026-10-30T04:00:00Z", score: 99, maxScore: 100},
+  ]) {
+    const latestSubmission = {id: "current", state: "queued", receivedAt: "2026-10-29T04:00:00Z", previousBest};
+    const home = renderLearningHome({...ready, assignment: {...assignment, latestSubmission}}, "n");
+    const panel = resultHtml(assignment, {...latestSubmission, rubric: [], diagnostics: []}, "current", "내 제출");
+    for (const html of [home, panel]) assert.doesNotMatch(html, /99 \/ 100점/);
+  }
+});
+
 test("graded and result-pending receipts identify the same current step and next action in home and details", () => {
   for (const state of ["graded", "result_pending"]) {
     const label = "채점 완료 · 공개 대기";

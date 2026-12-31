@@ -1,0 +1,32 @@
+{
+  "chrome": "159.0.8154.113",
+  "empty_hidden": true,
+  "errors": 0,
+  "external_requests": 0,
+  "images": {
+    "requests-1366.png": "e444c5f7e994bfb3b23770f7b19bfb0b2de702e30ed7718a15671aacc013d883",
+    "requests-375.png": "f3c5e9a5b5820c1b21ab8bc3f4f60db20030269d6a2e467da517c2eab0207ace"
+  },
+  "passed": true,
+  "production_approved": false,
+  "refreshed": true,
+  "release": "R10.49.62",
+  "scratch_removed": true,
+  "synthetic_counters": true,
+  "temporary_file_bytes": 5230949,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 14,
+  "wheel_sha256": "b99b16f6a2a654a9558ce48d38f207f240cd3bc34be35e7147d0aabe3c06ee53",
+  "widths": [
+    320,
+    375,
+    640,
+    768,
+    900,
+    1024,
+    1366
+  ]
+}

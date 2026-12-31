@@ -1,0 +1,1286 @@
+{
+  "keys": [
+    {
+      "expires": "2025-01-29T00:00:00.000Z",
+      "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1Olb3zMAFFxXKHiIkQO5cJ3Yhl5i6UPp+IhuteBJbuHcA5UogKo0EWtlWwW6KSaKoTNEYL7JlCQiVnkhBktUgg==",
+      "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+      "keytype": "ecdsa-sha2-nistp256",
+      "scheme": "ecdsa-sha2-nistp256"
+    },
+    {
+      "expires": null,
+      "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEY6Ya7W++7aUPzvMTrezH6Ycx3c+HOKYCcNGybJZSCJq/fd7Qa8uuAKtdIkUQtQiEKERhAmE5lMMJhP8OkDOa2g==",
+      "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+      "keytype": "ecdsa-sha2-nistp256",
+      "scheme": "ecdsa-sha2-nistp256"
+    }
+  ],
+  "operations_sha256": "0445f349977e2d9ada6d34d28011320964a439b6e1a6da7ea533a0ff16060768",
+  "packages": [
+    {
+      "integrity": "sha512-vZ6JQVq8Ivgz6b/IBlAf90wZviXdluY13cQOPO+nJHbmXwGrPl2GcpqUY7a55/8ZVdfONXpCFMpRijOBCHNlcQ==",
+      "name": "@asamuzakjp/css-color",
+      "registry_url": "https://registry.npmjs.org/@asamuzakjp/css-color/7.1.9",
+      "sha256": "a099dc43ef69c335fda8cdaca7ace8a08bdd8ed064558b5f72bb7fab7aeb36a0",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDd7p8G8btQe/h+8K5+XAuE9CNi6C4REcOw1bH1d1eQOgIhAKmYYIlLzPyD9sBqWCOIC17pW7MxaGVULMWEzo0d0jDS"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIE3YdOM2Hp7sRY8We0djETGLJhD6VxsQUtyWbj0uTMBtAiEAiwQpDfZKinn/PFrR+gU2Gxp7wKsYgeKcYacAGB2FEA4="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@asamuzakjp/css-color/-/css-color-7.1.9.tgz",
+      "version": "7.1.9"
+    },
+    {
+      "integrity": "sha512-EgmJ7oEaGQECTn3H3wmnQpEy4hKY66VvM7VQndwPIQob3p877BgbyOUE3EX0LgXQCciF2H8KMdR+RznqjMNOLw==",
+      "name": "@asamuzakjp/dom-selector",
+      "registry_url": "https://registry.npmjs.org/@asamuzakjp/dom-selector/10.0.5",
+      "sha256": "d62c1e5c66034adde83ed83d8bade9b3009d32b06448dc0222e725dd0e4a4e46",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIH7ldAwF9hCG6XDsK8eUb14ueEvCGPXqt1Ojr67m7T0nAiEAsISak7/YfofPzS7wCx7/kKgHIEUqtxScFYARelzpVpU="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCEOMPu+OkU4scyKKQCNDjyWpp/DSepJLlVfmkOM1g8xQIhAM+e7pg86aTR7p2xjGZQC52cAaoPbuVszU4dzhNZh4BM"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@asamuzakjp/dom-selector/-/dom-selector-10.0.5.tgz",
+      "version": "10.0.5"
+    },
+    {
+      "integrity": "sha512-0GEz8qJWokkUVYQYRukmkSHIFNoBH8QTreeHrAFbvz1XFYc3Y+puhMs8PQ5x8GNugiC2l5jvDBXKLbBIByeSBw==",
+      "name": "@bramus/specificity",
+      "registry_url": "https://registry.npmjs.org/@bramus/specificity/2.4.3",
+      "sha256": "8a88d23cacb60ccf5a3cad7a76558ce6c825b70a5751500fa825c68d7c79fb7d",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIAn134FCaYPJoSo9jvM2zFqZH5b8FcZNzvj4AMDsPaCgAiBPM1274k9CxuaiFJgCN8QkimbCHqV8aKfA9o6gJBu3EQ=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDVD6AsVayNFqyh+1/InmJtCXbXytfrTY8N6OXHd9ydqAIgH/HyTwOMy0GrySQjZX84DxpsCIy7ghO4Ybj8obN4TtA="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@bramus/specificity/-/specificity-2.4.3.tgz",
+      "version": "2.4.3"
+    },
+    {
+      "integrity": "sha512-grhRy3OKmniaAEKXMjua5z/EODX0MSqBGjunw8+j/3HQjOnahs2AGhvEOIYVUWcU6ScApbhLhVrQTX8XqrMrow==",
+      "name": "@csstools/color-helpers",
+      "registry_url": "https://registry.npmjs.org/@csstools/color-helpers/6.1.2",
+      "sha256": "23fbce9d140e7611c37d3e92e862d2ed871731aa56ceba37c9e008588d5bf7b2",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCLIxiooQTa4xAZb7VK8xQzWvY6+nD11ll42haE5Nod5QIhAM/f8SMex5kuOnm8v95//hhyQ6D/4oJ6FRMl8HlEMJg7"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIG9z8umbgncLn3tEAZSESgQiM7a8zBhE5Y5uRHiRs/LBAiA8RdgE1hi3cV1AwikJ96I6hB+GyncSzu+/YyPFC4gpLA=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@csstools/color-helpers/-/color-helpers-6.1.2.tgz",
+      "version": "6.1.2"
+    },
+    {
+      "integrity": "sha512-iex20d8CHVkyvg6B7UKV7uHnI2Bqo9g+EFfT9E0y+GvTvhZ/DwONJ+9aKb1dlqm0ZiGsL5RXjp0fCoJYnkeDjA==",
+      "name": "@csstools/css-calc",
+      "registry_url": "https://registry.npmjs.org/@csstools/css-calc/3.4.3",
+      "sha256": "6de4a93bc8b000a510d4dc77acb85953dbf50a21fc46f5ab68e09a5d2206805f",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDtzspeyEsC2Lf+i+oXH/WJvIrBU+7s+gVv/dVSPlT78wIgBrPFZwcbAuQ/2A58yIba/sitWjCtyFySWjKdDDOKL9w="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQC97bcdEHQxWfFB4SG6UGQTGhtdaU4Okus7eY9+/0gGNQIgMs+ZtExSjNP8bq82CnYe2fQJqfRzAXVrUO5zBs84U4g="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@csstools/css-calc/-/css-calc-3.4.3.tgz",
+      "version": "3.4.3"
+    },
+    {
+      "integrity": "sha512-zgm9yjQz5iJB4VL8RyVwd71TWB8Q89FSxt/NzXoWqPSkEBOVtn9L6vAPtSc9hpKfB0Awo/AL2VKFHjYetBLFHQ==",
+      "name": "@csstools/css-color-parser",
+      "registry_url": "https://registry.npmjs.org/@csstools/css-color-parser/4.2.7",
+      "sha256": "da197bde9d1885d93a967837ca24f23b60d63ec3029a5995b04e15c71e46615d",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDwoKXM/X/FRakaI3BHc72JKeSs0Rpk78elup6hum+IfAIgSqraSzrjiflOPrl3Nq5NjTnqtEzOJYFXIn/VlkJgdPE="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQD4Xp8MmKYC6w655aBcvsAuzbe5FpfQgxUSyB8WKCY2HQIhAIUSfiSb9fz1JpbvfM0UrHk5v4ia8IInoLwpvxCXIcC7"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@csstools/css-color-parser/-/css-color-parser-4.2.7.tgz",
+      "version": "4.2.7"
+    },
+    {
+      "integrity": "sha512-40cSKyMvK+tq4qz6Awrlye2WGuOKt3FwPgtGg6KTfbHOWNw+Rk1rzbAtZnZ6IBhsY491HLRnDXwoyBAijmmILA==",
+      "name": "@csstools/css-parser-algorithms",
+      "registry_url": "https://registry.npmjs.org/@csstools/css-parser-algorithms/4.0.2",
+      "sha256": "18f8eaea8d271e281bdd93a3a0b3b1a313879f37147ae3170da3b5ef12a85eb6",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIBhpKRJUTHOT7UgyVgNE7YTp5umr8lXhBPv2tbWL8Ek7AiAGKf2OA9PtQKs7ndpo//h5o9UkAQ+qlTnjJjDxX8epQQ=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDTHfCoQe0fhfCdxh/3U8/riRaG9QzcLOp+PLNh+MacpAIhAMis9VDZ5lE44sNFNkbvoh7yCt6C3BUGFaUXiEVXI/4E"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@csstools/css-parser-algorithms/-/css-parser-algorithms-4.0.2.tgz",
+      "version": "4.0.2"
+    },
+    {
+      "integrity": "sha512-LsDbJPP/B8cPasUJyTA5S99F7C4G93ngW8hUluXz8CFeOaaRnBPtBiIlvgcPYU0HmHNz8CXg+1vwFrIB4F6Dgw==",
+      "name": "@csstools/css-syntax-patches-for-csstree",
+      "registry_url": "https://registry.npmjs.org/@csstools/css-syntax-patches-for-csstree/1.1.16",
+      "sha256": "97bd9f68c7804f52dae45cc25f50f2165838fd1104d53e43c5eb45d1720fdc77",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQCHoVQwsAqzfzRNo6JWm3mfvjciPbCIjHwwm5JgzSZbPAIgRlkgS92dNJhvf3S9Ksr6IS7TrpfLNkLmfXiDxs//Od8="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIEPsXP8EFoSfjr+n3gy6MLAwhmK0pTR4FrvXR2T7VpkRAiBVbWVxBPMI83tMkFMCtNIkUbCFaQ2prVTAycBvAYG+pA=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@csstools/css-syntax-patches-for-csstree/-/css-syntax-patches-for-csstree-1.1.16.tgz",
+      "version": "1.1.16"
+    },
+    {
+      "integrity": "sha512-OoKoR0f76dCY666JlcbhmVTs2drYj1GUXZTYTcbUgJjh9Nv41aFfZ21bPQTERm5+L5cBDo466NltB2lplS5GBw==",
+      "name": "@csstools/css-tokenizer",
+      "registry_url": "https://registry.npmjs.org/@csstools/css-tokenizer/4.0.2",
+      "sha256": "1af7c4bfb45888f31f014c606b858a75ca8f3b98c61859e27ca26d94dfc6a36f",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIBJgCgU0nnYBf/mOKMT21AlFO3f4sttJbIYEmLB/QhXaAiEArajzuKn1m0d4fIsaCCnmi/U8q9pl7fz2Sx6vwF6WxsE="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIEuN+6p4IweK721Ox/6KSUku8hDOewtHzOe0YsDLvrOXAiEA/0M1C2RwpwRua4JHT0JApFKlE5bvtBYBLshATJfVMPA="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@csstools/css-tokenizer/-/css-tokenizer-4.0.2.tgz",
+      "version": "4.0.2"
+    },
+    {
+      "integrity": "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==",
+      "name": "@emnapi/runtime",
+      "registry_url": "https://registry.npmjs.org/@emnapi/runtime/1.11.3",
+      "sha256": "e6eb8913a08b551436d65f9a5cfbdcc8006f58e6798226d24e695c25679b5e49",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIB8A6N45bbXcp+oCyg560JsxZlXWVB8fwK5VAa/ADK9bAiBEO4lqKOqBLwDnBG1rsLEdgC8Sv8IJASoDzfctkpE8dA=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIFka0RlVA92mx6qxeVux6yN5HO9D4CR8vbjFclJK8XY9AiAKJNuRwkSXbFgIchdNrSsUxeb3Fc0JotO0frWMJ+e7eg=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.3.tgz",
+      "version": "1.11.3"
+    },
+    {
+      "integrity": "sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA==",
+      "name": "@exodus/bytes",
+      "registry_url": "https://registry.npmjs.org/@exodus/bytes/1.16.0",
+      "sha256": "bc5282c79f68d01e1516385aee4ffbe6ba955f023e685f3cf2fd3ffcb00c8841",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIEzz+Um2Qx0EKM2H0yyVkQFaD3YEjXPYjW4qUqKdrNYtAiB5VssCGCYQiH3oJOOL5jk7lrP4GVCCOwnHz46dpy8yOQ=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQCD8NgWzFs5MCUGmwGAyxdT9Rfv8iWPjYMPCrUVguMjiwIgL8OUopu5qGt3OMdOOXOHjEdR7roDOvad05f1hvJv/o0="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@exodus/bytes/-/bytes-1.16.0.tgz",
+      "version": "1.16.0"
+    },
+    {
+      "integrity": "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==",
+      "name": "@img/colour",
+      "registry_url": "https://registry.npmjs.org/@img/colour/1.1.0",
+      "sha256": "6c2df3ac33d4b8647191ad8942a579e6004be00c25846677eab85f04702d85b1",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQD6AY7tLHXJZeSw5K5akdAatr7AgGCBGmG0ODy3GkUdAAIhAOnO7hhphsCcK7xbcj/uyTRaXpj/EdAXyKRQdCEmURKq"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz",
+      "version": "1.1.0"
+    },
+    {
+      "integrity": "sha512-QRUlFQ0WxvdWyqqG/WtI3iupfD5rBzmCHXSdPsY91sAtVtTo7Q4cb6zOccZ3gqEqkr0f1As1ehLqmEpDsRf+lg==",
+      "name": "@img/sharp-darwin-arm64",
+      "registry_url": "https://registry.npmjs.org/@img/sharp-darwin-arm64/0.35.5",
+      "sha256": "52168af984c322e5548bebfb437a9976244824338ea5b8a5b1e0cdaaf06480cb",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIC1v6p9wvbWzZo/E9VsMYaVhtgN/2wSJ3Fqgyd/4RWdEAiB3+fVEASiA1/Ik5ubhd5hnJCSC7MSbuO+DDmS9MnVqqA=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQD0rJizeUKDYrmxnmSQD9nBYa0PxjXTVCuDkzlof5EG0wIgW0pG79yLo3bl5w6+F2l/dR00a6edaid+1rCvxKfSo2A="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.35.5.tgz",
+      "version": "0.35.5"
+    },
+    {
+      "integrity": "sha512-5R89nBYiRdUlSWJxPhO+GVtaXzXSxKnRu/xqMn3KTA3L9EB9Oy/P+Nn2f2vlhPuUdy/Zusb2DarbyTpGCfEDuw==",
+      "name": "@img/sharp-libvips-darwin-arm64",
+      "registry_url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/1.3.4",
+      "sha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDfTeimYEwNXdvBwEDWLSNiaFKTrshjKqMKQuwF5LUmbwIhAPILBsr/9cn3ZDd7evZ+dB5vllGZOSJrOUJCy3z88jtV"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQCOp96soJEeNa2MSRg8ofmjnR6ZqEsDIEmSt3wwmooj+AIgOzEkUhy+5Qh9VhVXwe4tgK2fG47b7aeCiHhdbZt/9H4="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.4.tgz",
+      "version": "1.3.4"
+    },
+    {
+      "integrity": "sha512-GJ//SSXbnwSDes02umB3nDJLFcQzw8a18V8fyhqr6tV515tOEMdImjjxj1AoafMRz56F3PHgftnj1QEKSU1zkw==",
+      "name": "@img/sharp-libvips-linux-x64",
+      "registry_url": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/1.3.4",
+      "sha256": "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIGcagVdTLlDmtEsBxoB8FO24+y3xqz0FKrJ1tqOq+uchAiA4GQph8r812JFQ8mrjhRot8HlZQcz7kYnvFqjhqEZcJQ=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQC/Kff86PTSy67lvv3bT2RF4Vs9UEFFgHtfn2j7iY6TBgIgBZj5cYF0UIeXXhLgrmuGjS3ZcrRmTCbX/vKipev/zVc="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.4.tgz",
+      "version": "1.3.4"
+    },
+    {
+      "integrity": "sha512-SxFtLTeJInhAA9Q836kux2vZNeOBQEx658qvbboZScr0wIARym3IcGmW7KpVD5sbVg0Ojy+udFQdayYIZyoNog==",
+      "name": "@img/sharp-linux-x64",
+      "registry_url": "https://registry.npmjs.org/@img/sharp-linux-x64/0.35.5",
+      "sha256": "556787285d3244c07686a355de5b5a4c4d0019a12785bf24764e756a96ea3334",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIAq10Orkq6NFhzQLGl4+1L0XLJQaU4G8bFTXC0N2LLd0AiBCUII4AkY0IuteLjn/+70Lr4t1kU6EzqJLdHyNTN+KPA=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIHnipOrjLwgEWZyKaI1YbedaAhY1dFkrvLdCw3EnfAkbAiEArbASHzt7tyxFXwW06u9SvmnRzqAM7k4VG8rNK6lETgE="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.5.tgz",
+      "version": "0.35.5"
+    },
+    {
+      "integrity": "sha512-Ptsga1su4tQx+LLF1ECS9U6nz5kmrXKo6XVbtR48Ke3ZRxxgaWBu7IDtEe1quo8hiupwm6WFqxVlXaSf7IINGQ==",
+      "name": "@img/sharp-wasm32",
+      "registry_url": "https://registry.npmjs.org/@img/sharp-wasm32/0.35.5",
+      "sha256": "c68abdf53e1ad2d7b27b53385a3862e16d4bde02ce6d121892ee36f0bfe5bb38",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQCD0EdTUxgQGmTtCiRlmBtS+sELqrGyjhslGauBvZSZ9QIgYhbE9fqRMNlBB1+xRcpff/J83xZDW7VMEmZHRlop+yY="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIDtRkuE4yOGLPN5stkwVNIlk8I41QDoAmPLb67Z75TyNAiEA76yw6jAtPd57PfCnkXuSNKM7wOHZ27qqpabtWV3sz5Y="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.5.tgz",
+      "version": "0.35.5"
+    },
+    {
+      "integrity": "sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==",
+      "name": "@next/env",
+      "registry_url": "https://registry.npmjs.org/@next/env/16.4.6",
+      "sha256": "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIE0ubMbP3qy4OZdqCtM90+mFQ2a4Av81Ge67avIRLJ5gAiAZtqw5NKC9bmDOLEdSCXBlTRSDfmolgtgEW1/uXq3bxQ=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIF45GYBGb6+rTZAbFvbJsHWDsohGuEsghK48UkQ2hqBGAiEA4Br5ECFHQGGW3gQYiUSeH1s8C5zFWKo2W9b/zsJDltc="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@next/env/-/env-16.4.6.tgz",
+      "version": "16.4.6"
+    },
+    {
+      "integrity": "sha512-kJ4VVZkley17xKaJx72QN2IBqjrj7zenCQZaUF0l9ShS/1Mt2kW4+Z5KGG6vgr3L/J562xTOizVyM1iA/u5nlg==",
+      "name": "@next/swc-darwin-arm64",
+      "registry_url": "https://registry.npmjs.org/@next/swc-darwin-arm64/16.4.6",
+      "sha256": "c8433695d1c2580d44caf1e99ff07b8b7c3928f810ebdcd9b2b0f38152a11e30",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQD6Pu9Ehyu0FabTpMiOd8Hnwg04R6ln0LHPui0I5wLSGQIgH5fpXUK2t+MPGnUKv0EhEiS7OPcJbtSmmsavL9AV+Ss="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIAwZibO7sPfBEv8lpUAgT0XntvLNhT09UfslYC+dtPr9AiEA2sMrHksMwZEtMsYmf69MvCSKGLHg3iMIOex162nFAWQ="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@next/swc-darwin-arm64/-/swc-darwin-arm64-16.4.6.tgz",
+      "version": "16.4.6"
+    },
+    {
+      "integrity": "sha512-oOpbNa8XOW1qCGd9VvzC4fbkkRxEls7/WI6tz+YHC0xRA7KpV1U7DrAnCPjzVyOk/karzWEepCOcTIDmwK8FwQ==",
+      "name": "@next/swc-linux-x64-gnu",
+      "registry_url": "https://registry.npmjs.org/@next/swc-linux-x64-gnu/16.4.6",
+      "sha256": "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIA1E6P8vKvDqKy2l3xbj8hEHm23NA6oZ7DyBZkyS+ojyAiBVhcE8fPB+0F+VuIMWPKKF5k2p712Z+te7QIRK1435Uw=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQClarPvS2IogWGQi2/Wzn45zvYqpq72x91UjjlPBjoIAgIhAIKpCPpvU7AhM5sVAZOdFvs9BCcgEEyFI37z0YdtIyg5"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@next/swc-linux-x64-gnu/-/swc-linux-x64-gnu-16.4.6.tgz",
+      "version": "16.4.6"
+    },
+    {
+      "integrity": "sha512-5lSsMOTXURePglDfvuAQUqkGek9Hg2kksOYay2m0+XR++b2NWYL/4sWyuvVBIs8oKnJaxkdi9whaL/sqN13afw==",
+      "name": "@swc/helpers",
+      "registry_url": "https://registry.npmjs.org/@swc/helpers/0.5.23",
+      "sha256": "3de0ff851b7c1d1c7d79655750b18a3b48cf59f56c8fec7bf8a29b250405b945",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIAf8B6fsPYqyqKW/BA77VM47uf0armnAMyncBpFmQmn2AiEAxgDYO3cUQCKUoups4KzSOT5Ef0PqdunHIPY4RueGtd4="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.23.tgz",
+      "version": "0.5.23"
+    },
+    {
+      "integrity": "sha512-uAHGxujGE0cDaKGdK28zgDotFtNA7MKq5DXl8LrfdxdCI8VHcg15oJz+amHTChPNI5JpgEPQWc2xFdrw3em/nQ==",
+      "name": "@types/jsdom",
+      "registry_url": "https://registry.npmjs.org/@types/jsdom/30.0.0",
+      "sha256": "e2d7745e73f55ab3275e26d8df8026453c9ddd3cb85a017d273c329472da2468",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDCHq2fZKsyLMaXcnAIV9hrILbc29BmEsq6MzicS3GVMAIhAM9IOovP1FRHE/MQQWOyawS451pi2Nfl/RvwKVK6of6y"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQC30eDiQmdAhRCTjS+RxT3um8DwfCg+HD5mZSictiSIWwIgcuqoS/nv3Cx82EPk9Fnlb4iuYkJwfEeQX7eydKhR5BE="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@types/jsdom/-/jsdom-30.0.0.tgz",
+      "version": "30.0.0"
+    },
+    {
+      "integrity": "sha512-93d49wCWJkCyN87MxLpNN6KXPCwFw7bVUg79mGUV1OS40JGWwVCr8n61DXCSqz7CV6/VfPkb7xec7uP2M+QHWQ==",
+      "name": "@types/node",
+      "registry_url": "https://registry.npmjs.org/@types/node/24.19.2",
+      "sha256": "e01cc90bdafb14295f15a8dfbcddd37834250e9dfab4763ff686fb751915d9ce",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIANcVRgt/opOpIiouz2oQFvOIyDM4lBAgR5KWFpeM0S7AiAlIKKketPR7tVtdmeqoW9ERmEN+hUSbmSsgvw4PZE5xg=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIEyyRKiIaH5zy091E3cDbeZApk+zitfD9OmZP0qKnrKRAiB6X7j1j2Vakh+MTSX0FSCk/vXjx9TKwcy6mTWJb+rXXg=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@types/node/-/node-24.19.2.tgz",
+      "version": "24.19.2"
+    },
+    {
+      "integrity": "sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==",
+      "name": "@types/react",
+      "registry_url": "https://registry.npmjs.org/@types/react/19.3.0",
+      "sha256": "ffa77ffdbdc82e5f67a0fd74d750990375a7dfd8685ec7f10a27c0db128f7766",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCICO9E9W9sN+6oHDGno2fJYJ8YEsNOa01MoJJmauunAjGAiAVusL8FBYYoRgnVrnz0RY2KMSjP1OlJ7GunY0YhIr0GA=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCG/2kbQCjMBz9wJNsFnPRUQFtQzxGIbkrwTxQ3ZYlQrwIhAKZAxRpE46wtsHz27OGDgRmXLV83Q5GivNToLaMzF7Q2"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@types/react/-/react-19.3.0.tgz",
+      "version": "19.3.0"
+    },
+    {
+      "integrity": "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==",
+      "name": "@types/react-dom",
+      "registry_url": "https://registry.npmjs.org/@types/react-dom/19.3.0",
+      "sha256": "0782e1cd4af4a6a030843235a48e55dc690c36f9428b0b672dc53350806dcf21",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDeggFlao9be7yHQ/b9bEJ/aNUgA9ewpLiMScDNunzitAIhAKh8Ct2ZYAjnfZI/KeuIMkZ0Qz2vlOS1C1PkdT2UacvQ"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDfRDroOzjwBEz1yqXRbBWKCYOt7p/DKB+WIMPoMWCfUAIhAMPChj/cPQOALZVIGvV0h+QYQERrlQ5RJZb3dptWvQFV"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
+      "version": "19.3.0"
+    },
+    {
+      "integrity": "sha512-/Ad8+nIOV7Rl++6f1BdKxFSMgmoqEoYbHRpPcx3JEfv8VRsQe9Z4mCXeJBzxs7mbHY/XOZZuXlRNfhpVPbs6ZA==",
+      "name": "@types/tough-cookie",
+      "registry_url": "https://registry.npmjs.org/@types/tough-cookie/4.0.5",
+      "sha256": "3626e5db5802f6a02b30dad8c5a790bce0086d0bcb5ef5e892bfb1c37795dce3",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEUCIAZ0+SQ3YjsbgIeU11R+o1/6dLxLNDGILflAppqtvAJLAiEA4195GKNklEm57afhHEIVhqfvO5eDpne1wT8sDQG6diA="
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/@types/tough-cookie/-/tough-cookie-4.0.5.tgz",
+      "version": "4.0.5"
+    },
+    {
+      "integrity": "sha512-br0LOmjJqr6Rt4AEkadbcNf67Zpo7EPwKsWbjnRrJIa1QYFHQBqM4C7F2WTbV8ahTEcg1Eo+Y0aWjjORInYFyA==",
+      "name": "baseline-browser-mapping",
+      "registry_url": "https://registry.npmjs.org/baseline-browser-mapping/2.11.28",
+      "sha256": "a0a0f32768e284ee8b6885a473d69fecdfcf9efe4c23fc3bffa0c3282352157e",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCICRUG1FGMQvvKCdyjwAwIzp3C9DpcA5hcj4oFlTS7wl6AiA8uBUaEaTkUTbwuHgxct+foU1sF6o6cL2rxHWhCIZCww=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQD0dTCynIh11gsUbbT8sohCgTIAaj74HLnI6i2o/LVTdgIgXh/HRSoPekHSdyoCJxzvIUs0Clc5eBGg1g6UdD9kmUg="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/baseline-browser-mapping/-/baseline-browser-mapping-2.11.28.tgz",
+      "version": "2.11.28"
+    },
+    {
+      "integrity": "sha512-fX1Onk0tdVPC7obPWB5EbJ1z7NVhLq4m2xZLq2YXBkxzMXIGRpNMU88n0EPgWseKl12J7zXs7qrDxPK4sRs2fg==",
+      "name": "bidi-js",
+      "registry_url": "https://registry.npmjs.org/bidi-js/1.1.0",
+      "sha256": "8a89fce4e2b00c5141929ecde8336e955901e8fa2c7f01c6b5c9732639dd4175",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIF5gQFYl280PPQAL3KqNJDKPKa2P97uvoSw6ful0ndw8AiB3vdKVAAmTf49RUsfzeolTTe8FuIYhkxc3TWsJp9i+tg=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDD9oEbk7qeIJMbn74EdEHT9quh8JxUcjTrNoraka3tlAIgarlm9ayzZ5HA5xXWOZXWncbCTmTZhbbe5MVnB5a1o3A="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/bidi-js/-/bidi-js-1.1.0.tgz",
+      "version": "1.1.0"
+    },
+    {
+      "integrity": "sha512-uDybUEyfgbyJJ93J1vikTylBX31AkdVYeVPeffMQpf8XN7hSfr0oZOn4VFOIMNvtU5+rHvC5Udg2TgtJKHm23Q==",
+      "name": "caniuse-lite",
+      "registry_url": "https://registry.npmjs.org/caniuse-lite/1.0.30001815",
+      "sha256": "13a77d8ee9818bd5cc19aafb1eca23724a3ed1afc41f39095c9f19b485a2e3a4",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIB58n41jp6RQTAvQZJg3LzPrK1Yl9p2htXBLh+9OfQ2hAiEAytdVGT82c6jWUsKuLlSyNKLf6LE7vn3iUHMCAasrajg="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDC+XfdJ0/sAPbPmRjaSJWWiunhCx+Ui+TQs9kZNldBOQIgT18QORBuMufLv1lvc367Gw87VCnKI82mmq1vR2ngi6Y="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/caniuse-lite/-/caniuse-lite-1.0.30001815.tgz",
+      "version": "1.0.30001815"
+    },
+    {
+      "integrity": "sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==",
+      "name": "client-only",
+      "registry_url": "https://registry.npmjs.org/client-only/0.0.1",
+      "sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEYCIQCONIkLr5EhLzm5+uEnLCRP+UKwk93KtwvJPN0ngV7N1AIhAPEGlYfT5k5SZ5auol+Ox76phWquF/2i9g4NJ0VtB47O"
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz",
+      "version": "0.0.1"
+    },
+    {
+      "integrity": "sha512-X7sjQzceUhu1u7Y/ylrRZFU2FS6LRiFVp6rKLPg23y3x3c3DOKAwuXGDp+PAGjh6CSnCjYeAul8pcT8bAl+lSA==",
+      "name": "css-tree",
+      "registry_url": "https://registry.npmjs.org/css-tree/3.2.1",
+      "sha256": "4c06bfe733d006103a4c070dcf8e0a3b2eb6b6a83e20e21c32d2d3b9c3ffae0a",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIC7clP/S8cEwvnThBSxGQP8dbMKp6YjMRb6WMfCsEEgUAiEAm29nf7KsIFTrYXD1mPgRbLYuCPr23CngMMBjFQ34k8U="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/css-tree/-/css-tree-3.2.1.tgz",
+      "version": "3.2.1"
+    },
+    {
+      "integrity": "sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==",
+      "name": "csstype",
+      "registry_url": "https://registry.npmjs.org/csstype/3.2.3",
+      "sha256": "f3501f8ee1c73f7568fecb22c11231162c0467e59262461da5579519307427a3",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQCW+CNKJwot6/l093k7h2clXR0Ucofwk9ZTjRiRC02OjwIgAYsOZV+Mfm2Bj8yEH7GbF3VGBDmDxQtNVg0JE6wj8mo="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/csstype/-/csstype-3.2.3.tgz",
+      "version": "3.2.3"
+    },
+    {
+      "integrity": "sha512-JQUCCK+/CAGbGGx618PlFZMXH81Jtj7t73CHv9dd/zVWvxgGT2zLFRjnKb+Ng46GIwcy+f7f88qd4duqllK+WQ==",
+      "name": "data-urls",
+      "registry_url": "https://registry.npmjs.org/data-urls/8.0.0",
+      "sha256": "8a63ac9cde6d1c8e207769473c4cc5d19d5623f320431864a683bd368652da20",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIBzFAMzsBUqKxmwtU9ZOQTbRbd8Iz9CE+d2JPM+8k0GnAiEA1IfmEGfVsa0kSUYPDwY3xSoIguhl34aIL51wWqLLPtE="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIBFb/Rgkl9+D757EKPiYPqcSKYL4cWyypgzOZ8WdYsG2AiB1a1PQ7lIJ2UNe4Hs7e1MIr8PhAvu/9AFAfE+wSS2kxQ=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/data-urls/-/data-urls-8.0.0.tgz",
+      "version": "8.0.0"
+    },
+    {
+      "integrity": "sha512-YpgQiITW3JXGntzdUmyUR1V812Hn8T1YVXhCu+wO3OpS4eU9l4YdD3qjyiKdV6mvV29zapkMeD390UVEf2lkUg==",
+      "name": "decimal.js",
+      "registry_url": "https://registry.npmjs.org/decimal.js/10.6.0",
+      "sha256": "433210122e8149972f64054c54b0ce0872e5f15a3c5835aab57ff1a8e6d071b1",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIE8Noe/kFkXqd7U0p6BdIRJBgjhXhJ8YzdLtey37SsKQAiA2U3gBgxYqs4Fl4BCI8hDwg7/9C9e9RQVMStBg2iQMjQ=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz",
+      "version": "10.6.0"
+    },
+    {
+      "integrity": "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==",
+      "name": "detect-libc",
+      "registry_url": "https://registry.npmjs.org/detect-libc/2.1.2",
+      "sha256": "270dec0fc06cff86481da8af2dd8f18dee6b602790b14ef0e1c2c18d7da39427",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIF1K2xLAn5hsm9ciKDdCTYG8t/RLfRhgxAP141A5a3u7AiBqAwFNw0gO55d7HBGPBEywWb+lelLcAZWszH90TSkiiw=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+      "version": "2.1.2"
+    },
+    {
+      "integrity": "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==",
+      "name": "entities",
+      "registry_url": "https://registry.npmjs.org/entities/9.0.0",
+      "sha256": "f93f36ae30dbc07243b5ca8e060dee3713fc60968a9475715606c54fa48b48d9",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCIWlIrVK04slqCUKBEEohOVVs44N4wQrAcKklqOxBjlAIhAPN0DLNGBmNj4k8KvhvoHuyCw/DSNzwYSQSqcvvOxPLI"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCID8Mleba+PwiVcpkLel+q+QyCqOoxgiLf3vMIIDhg+CfAiEAuCgvg/1s+dzW1vc6sPYoBpmdC3Pk9J/nuAb6gHrsumI="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/entities/-/entities-9.0.0.tgz",
+      "version": "9.0.0"
+    },
+    {
+      "integrity": "sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w==",
+      "name": "html-encoding-sniffer",
+      "registry_url": "https://registry.npmjs.org/html-encoding-sniffer/7.0.0",
+      "sha256": "eb8d28f85e3fff74434b29557c4fc66b6039f8f92d3e812492426a54c8368a7a",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIH/9MCechqUHDY4Cl35UwF+ALx5rVQpot+j+LnL1eHW3AiEA/ewZ+V7liK/SBCxmOKik/nmUFH7spaHVeEs2AYqDPYg="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIGF1fwX/hOs5zIyuyUW0G4URHo/7whNBCBF42mRZHRFsAiBBt3pn9kHRWe6Jk1VYKXl/scxhOkuD96anvKp2sKnKIQ=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/html-encoding-sniffer/-/html-encoding-sniffer-7.0.0.tgz",
+      "version": "7.0.0"
+    },
+    {
+      "integrity": "sha512-bCYeRA2rVibKZd+s2625gGnGF/t7DSqDs4dP7CrLA1m7jKWz6pps0LpYLJN8Q64HtmPKJ1hrN3nzPNKFEKOUiQ==",
+      "name": "is-potential-custom-element-name",
+      "registry_url": "https://registry.npmjs.org/is-potential-custom-element-name/1.0.1",
+      "sha256": "b6e425bb136422af133754814046a640c1573349755c63130c424abcee398621",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEUCICmMQK4mcP4FqRbI7mviVApWjKxB5IkWCevFwVCGwt/BAiEA4D7WcsbaCbpkD8rfQgHqlMAr9JOCOEF6feRFSVVDFQk="
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz",
+      "version": "1.0.1"
+    },
+    {
+      "integrity": "sha512-hQMUPvRgN7KxsfIytDQji7bimuJeRQa6Qo5+iuiZQk5CafeRxLIA10/cG5YCBFNpD9RO3oqIiN4CO1Y44kxqXg==",
+      "name": "jsdom",
+      "registry_url": "https://registry.npmjs.org/jsdom/30.1.3",
+      "sha256": "48dc5a26cec36bbc2fecf88aa95583af6e9e566a67006077a97b71f5b3a8dec1",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDMIukBiOsz9tuOAhlvABuD6mY8ur6DCRV9fwS2d2m3oAIhAPB+uZRrmOPNcLrvhnHQzXoW9RvV1w1RcYL/MrhLIwX6"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCwYNbwNl9dNLQHr4N5FzrhZqC1M8W5njIQH2mqbBPCbAIhAPqivgNUOnHFvY88IZwlXwXrm8d4h8H7jGYtQbI5/UC6"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/jsdom/-/jsdom-30.1.3.tgz",
+      "version": "30.1.3"
+    },
+    {
+      "integrity": "sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==",
+      "name": "lru-cache",
+      "registry_url": "https://registry.npmjs.org/lru-cache/11.5.3",
+      "sha256": "d18739bbd7d0091d30d2cca58e120c8b70ac09a5a21aa4b2b3e9afb2dc4084d8",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCp+iaRiyYDLhYT4k0c1Qxh3kY3/d803Vi2uai7xyUBcwIhAPMVbE7SUGDCh8hfrgiOQj3CiTH+9C+4uVhlae0FFiob"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQC8P0AfFB/tVIBZ5QqArzIXWUbM/Jm0H9Nl19RwzTAJywIhAOILcho0B1LrCR2al7CvMlL0NjOWI4riahMl7sTzsWfi"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.3.tgz",
+      "version": "11.5.3"
+    },
+    {
+      "integrity": "sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ==",
+      "name": "mdn-data",
+      "registry_url": "https://registry.npmjs.org/mdn-data/2.27.1",
+      "sha256": "63985bd4ce64e9a0142d70465c3a7f54c488f3ef6da3f9512d54a728cde46870",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIANNF5Nx7bvKG85lfdwgM01Ti/kHtydnSgCQZdAiltxVAiEAjJifyn7c2+raG2Klo0Mbag83B0ItDAtaqjzmdGIYaeI="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/mdn-data/-/mdn-data-2.27.1.tgz",
+      "version": "2.27.1"
+    },
+    {
+      "integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==",
+      "name": "nanoid",
+      "registry_url": "https://registry.npmjs.org/nanoid/3.3.20",
+      "sha256": "5ae134779aa22c2c04b691d361bc1f3c004c354e81c7ee166ea1c6e848eedc4f",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIC6ipEZGWzyII33h0aQZiAnmSvXOYOPiz62855wkZ49VAiBSwFj3BIlKUZEJFjRoFWsZ3KI0/bfmQB7PaH4D/xH5bQ=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
+      "version": "3.3.20"
+    },
+    {
+      "integrity": "sha512-QZJiYhaZLJMo2KpkQGQIwvmd79WVsAWeYIU554a8d7zArS3si/IRy3lBNV/rtYhE70oLwdLYhPAXLPx8HwcwtA==",
+      "name": "next",
+      "registry_url": "https://registry.npmjs.org/next/16.4.6",
+      "sha256": "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIDY9b4uVJi8jkZgejNKJ3b9XnWd8JUmRI/IdMnQ9pkE0AiAvjFNqxE0xgoWWZR9vAnnOG773/CcienJnV0oWcKrZfg=="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCICS/1/GCCEYt2fveChCmjzZYZ/L6bCPYYnqNd4nlHgIjAiEA1fQ+QjcBJNtnuTTpmDdfV9AjThcdbfMLjLwtS6oATLQ="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/next/-/next-16.4.6.tgz",
+      "version": "16.4.6"
+    },
+    {
+      "integrity": "sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==",
+      "name": "parse5",
+      "registry_url": "https://registry.npmjs.org/parse5/8.1.1",
+      "sha256": "d5de6c6b89fb1bd6574cb236d19a19f6635a6630e41f127a88b72c177f6ca321",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDunplUt+cZV98FkeafAzc52Yi73uwmnIdMaZeh1qmodAIgL5ZCNvMR52J/hjqdhHeZPUS+OneZUENWlyZEZoGX7m4="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDOaR3ymO+YccugBjpuyBLd1Ux+27l+j7Y5+HzGET1V5gIhAMQRfJGQrubBV/I7qXptoMH9Ep/f+2qxJ5g40c48WkcJ"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz",
+      "version": "8.1.1"
+    },
+    {
+      "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
+      "name": "picocolors",
+      "registry_url": "https://registry.npmjs.org/picocolors/1.1.1",
+      "sha256": "d3aedb2807967b7eb37fd11b03b7e3701e725af79c650d0812ff7213f8f882d9",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEUCIQD1ga0Ghvdul0FY1X3tDEHWjLF2ImSjnhKBBPgfOq1CvAIgSrqciFjzA8uVTKSuA6NKBADmO/cxtGcYXQhHjD0U1Nw="
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+      "version": "1.1.1"
+    },
+    {
+      "integrity": "sha512-g50586zr4bZmwFiTlflMu8E0bDTb5I5gertgwAKmsdUlTQIhZtunzUlD1WSzwcVWPoAVpsrA6vlfCD7oXvRwgg==",
+      "name": "postcss",
+      "registry_url": "https://registry.npmjs.org/postcss/8.5.23",
+      "sha256": "d2cf324ff10baf8c34e1c79309bf2bfe15ee9b6e957f665737b9a9604c0744f1",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCAevnQf6dRHabrGksBGu4Oxmkci+JjgWdCdA2MEA/0HgIhAJuaGK3Kna69b+qGIABVVw2b6Va1uJAJVSBDmx5ye1RN"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/postcss/-/postcss-8.5.23.tgz",
+      "version": "8.5.23"
+    },
+    {
+      "integrity": "sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==",
+      "name": "punycode",
+      "registry_url": "https://registry.npmjs.org/punycode/2.3.1",
+      "sha256": "e4ce59f9fbac44349abab87279ab658f6b4614916bec5e088ae3be9323e193bb",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEUCIHZvXa/+EopO0I7a00fXXIlm21laKpF9NAascJaEmE6gAiEAueild+KrVfZMTffBSXj1LfptDjmXF437Aet8pmmV9m8="
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
+      "version": "2.3.1"
+    },
+    {
+      "integrity": "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog==",
+      "name": "react",
+      "registry_url": "https://registry.npmjs.org/react/19.3.0",
+      "sha256": "5a4024110c49476e1538a70fd65b9e59d038fcc280b78eb933c24e10453afbf9",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIALru2uJjzTwQTeh/ax6FRZSyVBDySuUEr4k+TiaANpDAiEAgJVCX1upjcvo4FzKCrJW9vcVnWVJwMbuM4Wsc4UM61o="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCLRI5uegHedldoJjX7BioMz8AnR5jZmFZB2+1PMyrFagIhAMlHH0dBWncX0Nq4vSqkVKZtP7Jolgae2aodnOtIRrQK"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/react/-/react-19.3.0.tgz",
+      "version": "19.3.0"
+    },
+    {
+      "integrity": "sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==",
+      "name": "react-dom",
+      "registry_url": "https://registry.npmjs.org/react-dom/19.3.0",
+      "sha256": "dbeffb1e6cdbbbba07f799da4635333d0e20c210a32278dded85441ec4cb6a17",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDl7gfoVlOoqKLgPU325X6EcrNHIYuFJJX0R9PHDs9KygIgAQaRzlBCG57IDn6XBjaOL/adBCuf/oiguaTixpmBBjw="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIBJlBwP9e+XpqYfXpAJxCFTZ2i9tt8XCm9JYmuFMXsm1AiEAi9g3MN8fg6vModu7alAeUKmJ6iWO6untLGlvHfX1mb4="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.0.tgz",
+      "version": "19.3.0"
+    },
+    {
+      "integrity": "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==",
+      "name": "require-from-string",
+      "registry_url": "https://registry.npmjs.org/require-from-string/2.0.2",
+      "sha256": "cb694a4965908f7775a0c757f00cf4e624d193cd71d77988fbcca0f597b88d82",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEUCIE2jrMs9LEA5YwPbB+k86fiEWbTiZrILb/xQp2cSIEePAiEApTYU69t0eG1qFeeVayYDlVRtYxsT4vFi9gJB5pqvtXE="
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
+      "version": "2.0.2"
+    },
+    {
+      "integrity": "sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==",
+      "name": "saxes",
+      "registry_url": "https://registry.npmjs.org/saxes/6.0.0",
+      "sha256": "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEQCIEh9ie7kr9Lfo7fxKJxjPMxIn7WiBNPtBXMAX/DkUCnNAiAKaHKUSl26HoAV+VRW88hxl1Ikhfy8wL8YfzgrEbHu2g=="
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz",
+      "version": "6.0.0"
+    },
+    {
+      "integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==",
+      "name": "scheduler",
+      "registry_url": "https://registry.npmjs.org/scheduler/0.28.0",
+      "sha256": "302995d590e3c0a11eeb40d1d0f299c1df1800135d599d85cdd5faeb614f32d6",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCp6JhfBUG0bNJ0AX9+v90XqfYsRerL3xB93Bzc7rkJbgIhAMiUdDkiN+BQW2IGNWdRupf1NWrUv3kTeYWHkOcBj8SK"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQCYs2BeSsTLmwCuhToI8CO7xqwUyKCKX9nYaB5TeoS7CwIgGbmyAGGhO+idI2DYBerRitZy2Sd3jAMKpUkFItyTyoY="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
+      "version": "0.28.0"
+    },
+    {
+      "integrity": "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==",
+      "name": "semver",
+      "registry_url": "https://registry.npmjs.org/semver/7.8.6",
+      "sha256": "c6584c324e8b1e5d0403c6c16ee2b25dd61567c13f0449a58820350c21cd71bf",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIGCIEBQTOAHBGarcrR//HGrwyNdIKLr4la5Fts0JEBOSAiEAllrBW96kdyqyOM/3g91ioIfqjV2r8ltsu6PmJEQONyU="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDAZnwgrj2Cx+pBC8yjYa0y/eIiGt5/twWLxMQrn/O7RgIgCFZLY4w2Hk5rxj8hyQ/FdvdOil5FuNV9UFaMzx9TPQY="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+      "version": "7.8.6"
+    },
+    {
+      "integrity": "sha512-Ywn4OnzGukp7CDMrp08RQ50YKmuwG47brZgIVPTvBaaAfQlRlygrRqSrxdCiL9M+LlzLBiJ68IR1QqvzHyjC7g==",
+      "name": "sharp",
+      "registry_url": "https://registry.npmjs.org/sharp/0.35.5",
+      "sha256": "3b6bbbe6b308f5c383938ca4a31926cd5d79c4651ed8c5fda16a97da2014a9ac",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCyo1+tlBV7a2cmC8I84ARsUqvoaq+mx3W0/6VAa9nYqQIhAKtWlbR8qYS2H2IkE4lauEeV7TxILFTO0u9eFy0Q9IMU"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCLF9gSVuxlR9XSVusRLR+gKnSG05ojWaD3C+ne9L4uJgIhAPnnnMqW+1wcolOGQeXmk5qBoWsvJqs+OQjJRFLEIIrW"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/sharp/-/sharp-0.35.5.tgz",
+      "version": "0.35.5"
+    },
+    {
+      "integrity": "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==",
+      "name": "source-map-js",
+      "registry_url": "https://registry.npmjs.org/source-map-js/1.2.2",
+      "sha256": "05c8cf8e7c3a6b56cada7668fe9342b10f4b625efc92aba9ba05b9e8fe4d71a3",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQCZPHMjtDeHbdrm8FkXj5rlr8cwbP4XoW93v0jVGGdWcQIgDcavClXA2dNCvB2XyxxKW7ZkgwaSlqeBeaayOtgq3ik="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIAIRiJPeK+kn49RlwVL7LPl5GHFd6PnL/DKFgl/oQu6HAiBd4xIiwYFmu+pXEiZr7YrCXUt4BQ3XkahaDqCpu90zYA=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz",
+      "version": "1.2.2"
+    },
+    {
+      "integrity": "sha512-qSVyDTeMotdvQYoHWLNGwRFJHC+i+ZvdBRYosOFgC+Wg1vx4frN2/RG/NA7SYqqvKNLf39P2LSRA2pu6n0XYZA==",
+      "name": "styled-jsx",
+      "registry_url": "https://registry.npmjs.org/styled-jsx/5.1.6",
+      "sha256": "42484b6c98ce658ee672927a3f7b9ac8920dfff3e406c01fbd62e2a8761bb7f9",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEQCIAoEAiC8BrbJITwq7DM4OlSD5JS0dEY0hKnx5c1PhLnrAiAiQQ0JLK0PdXiC7HkNmAR43jtmFAEcioumrEN/S8zPiQ=="
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/styled-jsx/-/styled-jsx-5.1.6.tgz",
+      "version": "5.1.6"
+    },
+    {
+      "integrity": "sha512-48dH6aSpQnpbzDUc4vIQZ1VjB8tkK+e8c1yx05/SZK+rkssgjEOlxDd/yU8/a4vGYQ9vRgJr9dwMq9TJ0b3X2Q==",
+      "name": "tldts",
+      "registry_url": "https://registry.npmjs.org/tldts/7.4.19",
+      "sha256": "3638be310796dc356da96affa5370e6ca9b4dcd2e4bbd3548b1cd3d6e3150297",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQCR9tCYE/9BkZRKM6ReIxQTA600bsKdakcx+pjKjexIqAIhAJX76r4cbPRpfPkALCRjCy/OEmrdMq+Q82kmvxqpfcCk"
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCICYnE1uSrF0i9D5aF+P3aAXbhESAAatKGRyEB3FZWCY8AiEApfvBAGJ1SB8JYsWW5boWCxx6wjbc5BIvuMJoEnbMOQw="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/tldts/-/tldts-7.4.19.tgz",
+      "version": "7.4.19"
+    },
+    {
+      "integrity": "sha512-C630TWXZCZmLq0F2bW4QqwnaaxCQ/svpAqvJwnC4JvgEM5ohhBnGsEzTLSOXcN+xjz+kEaHS5uoWIw2klnqd0A==",
+      "name": "tldts-core",
+      "registry_url": "https://registry.npmjs.org/tldts-core/7.4.20",
+      "sha256": "728346ae9c63ebfb6758cf528731b019dba90dfb186292cf7c30263c64d253bc",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDqwg5iajAWy2z87BNONaZe2wlEA/6CkbULaKbBxM/OkQIgaV6yDgb5DKl1utM+oyDrdqsneD/VH+xsrzjjOD1FC0s="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCICbaEi0PJey7Aw9UPu+Vqgppa77PhidgcgUxOoJaNx/XAiAoykOs9ZQ7J50c+8wJuJXjXx1s5dzG1AIBT3nxCgdXew=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.4.20.tgz",
+      "version": "7.4.20"
+    },
+    {
+      "integrity": "sha512-exgYmnmL/sJpR3upZfXG5PoatXQii55xAiXGXzY+sROLZ/Y+SLcp9PgJNI9Vz37HpQ74WvDcLT8eqm+kV3FzrA==",
+      "name": "tough-cookie",
+      "registry_url": "https://registry.npmjs.org/tough-cookie/6.0.2",
+      "sha256": "9f8413255be6492501f0d9344034aa517d578afd5e7114ebb26627eee9a62670",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDwLpxr7p3mYv9l7+Jkmg4xgPoZaLetEBjf8eKTDvWTHQIhAPHQh6tp8JLVtrI5PZgAfIKM+mMbnr75K2HAk3NNsnZt"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.0.2.tgz",
+      "version": "6.0.2"
+    },
+    {
+      "integrity": "sha512-BcDSDW+SIGWVOns1Zm6Yg91q9AEj7eaID0QDY9oIqJD1A8dscNwMcl9Sms2DeuWCNov1X0/oXanHGYQBSLwZsg==",
+      "name": "tr46",
+      "registry_url": "https://registry.npmjs.org/tr46/7.0.0",
+      "sha256": "71ae6e18972e8cccfb5fe09a5e1a47ad2897e8e13c9c10029168e8fa4a03c71d",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCID2JEJQry5dLy2MkP/m+wbBgN62VGm1L8hyRg3AQ7u3XAiEAt+JBKDd5UWYR2O426gea6g3/Sa4dQcV7x0ZZi0fWHMs="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIGvdDmnFUTweMsxGNVZPD6L+HX8kOuoXR8SKRMpTgYKKAiEAxpf5WbpXLsOqr/0ftxKsSAR3WR217eiKgNthjqY5Apo="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/tr46/-/tr46-7.0.0.tgz",
+      "version": "7.0.0"
+    },
+    {
+      "integrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==",
+      "name": "tslib",
+      "registry_url": "https://registry.npmjs.org/tslib/2.8.1",
+      "sha256": "66f635d5eeabae44807534976913a102cf615b9a045368359c9f79ae6ee2119e",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEQCIGwCQX5/87cZTV61H/mDacqOyTtSjyRcavAmrLhEda86AiB2MqmcgfsJi/8SXZR4Ju49WkLgmhXWB8ZPMpdPSZCGTw=="
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz",
+      "version": "2.8.1"
+    },
+    {
+      "integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+      "name": "typescript",
+      "registry_url": "https://registry.npmjs.org/typescript/5.9.3",
+      "sha256": "10e108c9cf7d5f2879053dff18515fb405abf2ccef63eaaf017d9c571687a1d3",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQC5ifNi1il+zAZC19ov+Q5oSrhOwlpOpghAaAAXYA0RpAIhAKdcZ6pMNZGuprpke8Zi3OPB1zol9c88KVW+apJNVjTy"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
+      "version": "5.9.3"
+    },
+    {
+      "integrity": "sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==",
+      "name": "undici",
+      "registry_url": "https://registry.npmjs.org/undici/8.14.1",
+      "sha256": "9819815615cee4bb63cdab40ae6cc46b5956970c001ba6b27670338de42c1979",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIHH7+0YsuCY1mqzoGu/Yo2RTnRBgB5B3sa1LpPerYaW7AiEA+TtZwM9degRLk4B5eu9xnc6k+e7aBNtaG+aa6X2osbw="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDyenFybekX1DAuK7lKg88KqVQLsdXef5XAxCJ6AxC4swIgLPEI//a/dLOAK1fP78z7wpmBi4qXdQ85nop/zz30Mrk="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/undici/-/undici-8.14.1.tgz",
+      "version": "8.14.1"
+    },
+    {
+      "integrity": "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==",
+      "name": "undici-types",
+      "registry_url": "https://registry.npmjs.org/undici-types/7.24.6",
+      "sha256": "2abf595a86b87dd22951218848ec4ad89c018db0e656716dc04b8b2f9290a0f4",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIGOFusMm+aShu8iACeUDxP8zYzunQy5UogvjUqMvDs6/AiAqcul1J1r3maLfSzkiGQ6r9sN+MtPdwgrXVLVcRDvL9g=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/undici-types/-/undici-types-7.24.6.tgz",
+      "version": "7.24.6"
+    },
+    {
+      "integrity": "sha512-EXE4ydL3S76dFb27UFjNVZHTyv/TLdATj/KUe29ptdcg6qXL48J2tZ3126E5kICj5jn781OR+XlVH1N6Mz8jbA==",
+      "name": "undici-types",
+      "registry_url": "https://registry.npmjs.org/undici-types/8.12.3",
+      "sha256": "7d8660ef79e84afbb778fea2d064a37b68e1aa76d1f4b0ee8a1573b719b64c02",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIAUw3IuRb+s7zrveUjd4zKJjjnAEIF5ZdwCF2yHnuugnAiEA4LWQvkMg7Rmy3LgjgyM6LzN0nb87htk7dJDAnOsqYio="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCID/ahCbA9db/iFIj81HqhCV1sOqBtDT6H45KVIWNr9RfAiEA/hAe830sBADNdrMOeC4SCoWz3VQfZb4H/8Os+eulVWg="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/undici-types/-/undici-types-8.12.3.tgz",
+      "version": "8.12.3"
+    },
+    {
+      "integrity": "sha512-4Nsy8K5Tr6SPDH9jhKJOHf7ChDrc1zufZTVSF7x72hwuEXBqxqk9G6cK+K2NRUtB3iELRJqjXb4JPDMBjMTl2Q==",
+      "name": "w3c-xmlserializer",
+      "registry_url": "https://registry.npmjs.org/w3c-xmlserializer/6.0.0",
+      "sha256": "39f71a0e53077678990e1d339a1d9f18c5212737e349fbbd61da37c3e97286a1",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDzqJpJs4OS0tqYNKTKtOb+1tyo5fld5HTGU5Pp+M7s1gIgf3uaUdxezPQgOI7TzmxVlcLprvF9n3Fng1lMEmtEB60="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEYCIQDTO4LiXDxFp/QR9F9cwmqaN+Y7NlSXaFh8hJXaUGVcIQIhAL/OcDn2OhyQZQZ9XqslTMaODpDZBYS+/rnXy3ZgQAUE"
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/w3c-xmlserializer/-/w3c-xmlserializer-6.0.0.tgz",
+      "version": "6.0.0"
+    },
+    {
+      "integrity": "sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==",
+      "name": "webidl-conversions",
+      "registry_url": "https://registry.npmjs.org/webidl-conversions/8.0.1",
+      "sha256": "016809c2063e0f2066d11deec4fa7d563455b454fab66c3563ab5b52cccbb9e9",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQCIHr8r4/77ArQptbN4hPpM/83S6eQz48Up7cogZipSnAIgPomzEiCflxU63H1fdOR+26CywKQDRKQfGpq5CRisTR8="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-8.0.1.tgz",
+      "version": "8.0.1"
+    },
+    {
+      "integrity": "sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==",
+      "name": "whatwg-mimetype",
+      "registry_url": "https://registry.npmjs.org/whatwg-mimetype/5.0.0",
+      "sha256": "381cefd6ed7b22bff38372719eb71c037b7554ad798ab71b8fd605763c37aed8",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEQCIAUGnDRNFO0Pqn5jNNphPi6+Z+GDnnIUfyuIno9tK7eaAiB1VdDnh4QlnCLW9DjSv1/r+MXAGAybmjB/jz9Ut14R6Q=="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-5.0.0.tgz",
+      "version": "5.0.0"
+    },
+    {
+      "integrity": "sha512-KwOAJrpf+GTgBvcBQJcP38sMF0DsQKdwtG+TxM2pW44P6E5k0hDbWrDmyuJDIF0Uef0aQq0ZoJs+5oI+k8ddhg==",
+      "name": "whatwg-url",
+      "registry_url": "https://registry.npmjs.org/whatwg-url/17.3.0",
+      "sha256": "e12439d177634a6570ac58b762bcb3e34fb7631ff4922a7b0a9628a8acf6d70b",
+      "signatures": [
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIHPflrqMdC41g2duQ0BhB+LM1javm84iUTJIq+yatg25AiEAuhFecfiRYahyiqCbPOg9Go1vlcbg9NfidY7Hev/TjNY="
+        },
+        {
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+          "sig": "MEUCIQDoZYlod1j5c/kAWVWfrXn5H2qr+Rz7GkSZsjGrdqF/6gIgb8QDeLyknb5IKTn32tEGcbq9SIubPyYAc/2PmRNMbsg="
+        }
+      ],
+      "status": "current",
+      "tarball": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-17.3.0.tgz",
+      "version": "17.3.0"
+    },
+    {
+      "integrity": "sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==",
+      "name": "xml-name-validator",
+      "registry_url": "https://registry.npmjs.org/xml-name-validator/5.0.0",
+      "sha256": "3d40b1428dae32a6328ea20543abaafb72101a2652a95f43ec8757fef213f0be",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEQCIFLZ1eC1pNLglk7HSDKZaoNZhDb136x5+Mb13I6EpD4aAiAo4SGBqzx8oxERLUEU/yMRfPaz2m1MZzH289FI7RTN6w=="
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/xml-name-validator/-/xml-name-validator-5.0.0.tgz",
+      "version": "5.0.0"
+    },
+    {
+      "integrity": "sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==",
+      "name": "xmlchars",
+      "registry_url": "https://registry.npmjs.org/xmlchars/2.2.0",
+      "sha256": "bdf900298963e4bd95b76aa95e96d29f05687e6ae662d617061778267b576da8",
+      "signatures": [
+        {
+          "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+          "sig": "MEYCIQCI5wV+vpqPkhdGrrZUHvNMbELOY7jb8JzvlE2jp5ebRgIhAMOID9EcC6gHgOmSZmRFfPlbBv1UbQx+toX48fdgRlKn"
+        }
+      ],
+      "status": "historical",
+      "tarball": "https://registry.npmjs.org/xmlchars/-/xmlchars-2.2.0.tgz",
+      "version": "2.2.0"
+    }
+  ],
+  "registry_keys_sha256": "faf23d8753d5bb79df250f10391ac89b63ecf7743e48487a544a99c847f9c8df",
+  "registry_keys_url": "https://registry.npmjs.org/-/npm/v1/keys",
+  "release": "R10.49.28",
+  "review_sha256": "29377242c240d09e1375ed8c9f25ac2d8d6e331cbd01677755602a2ca804ce7c",
+  "schema": "autograde.registry-evidence.v1",
+  "summary": {
+    "current": 60,
+    "historical": 11,
+    "license_review_complete": false,
+    "packages": 71,
+    "production_approved": false,
+    "scopes": 4,
+    "signatures": 117,
+    "unsigned": 0
+  },
+  "web_notices_sha256": "9908234c88901059223770b62be7b26fcc6997101c464a97ce6b123489722158"
+}

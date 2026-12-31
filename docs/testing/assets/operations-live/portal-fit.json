@@ -1,0 +1,345 @@
+{
+  "chrome": "159.0.8154.113",
+  "synthetic": true,
+  "baseline": false,
+  "courseLabels": [
+    "소프트웨어설계",
+    "분산 시스템 소프트웨어 설계와 데이터베이스 응용 프로젝트 심화 실습"
+  ],
+  "tabOrder": [
+    "실습 과제",
+    "학습 자료",
+    "내 점수"
+  ],
+  "widths": [
+    320,
+    375,
+    640,
+    641,
+    660,
+    680,
+    700,
+    701,
+    768,
+    830,
+    900,
+    1100,
+    1101,
+    1366,
+    1920
+  ],
+  "student": [
+    {
+      "320": [
+        414.67,
+        414.67,
+        414.67
+      ],
+      "375": [
+        366.67,
+        366.67,
+        366.67
+      ],
+      "640": [
+        343.58,
+        343.58,
+        343.58
+      ],
+      "641": [
+        343.58,
+        343.58,
+        343.58
+      ],
+      "660": [
+        343.58,
+        343.58,
+        343.58
+      ],
+      "680": [
+        343.58,
+        343.58,
+        343.58
+      ],
+      "700": [
+        343.58,
+        343.58,
+        343.58
+      ],
+      "701": [
+        351.47,
+        351.47,
+        351.47
+      ],
+      "768": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "830": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "900": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "1100": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "1101": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "1366": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "1920": [
+        292.58,
+        292.58,
+        292.58
+      ]
+    },
+    {
+      "320": [
+        479.67,
+        479.67,
+        479.67
+      ],
+      "375": [
+        399.17,
+        399.17,
+        399.17
+      ],
+      "640": [
+        376.08,
+        376.08,
+        376.08
+      ],
+      "641": [
+        376.08,
+        376.08,
+        376.08
+      ],
+      "660": [
+        376.08,
+        376.08,
+        376.08
+      ],
+      "680": [
+        343.58,
+        343.58,
+        343.58
+      ],
+      "700": [
+        343.58,
+        343.58,
+        343.58
+      ],
+      "701": [
+        387.86,
+        387.86,
+        387.86
+      ],
+      "768": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "830": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "900": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "1100": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "1101": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "1366": [
+        292.58,
+        292.58,
+        292.58
+      ],
+      "1920": [
+        292.58,
+        292.58,
+        292.58
+      ]
+    }
+  ],
+  "faculty": [
+    {
+      "screen": "settings",
+      "width": 1366,
+      "height": 768,
+      "top": 710,
+      "bottom": 754,
+      "railScroll": 0,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "resize",
+      "width": 1366,
+      "height": 768,
+      "top": 710,
+      "bottom": 754,
+      "railScroll": 0,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "settings",
+      "width": 1101,
+      "height": 640,
+      "top": 588,
+      "bottom": 632,
+      "railScroll": 122,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "resize",
+      "width": 1101,
+      "height": 640,
+      "top": 588,
+      "bottom": 632,
+      "railScroll": 122,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "settings",
+      "width": 1280,
+      "height": 720,
+      "top": 668,
+      "bottom": 712,
+      "railScroll": 42,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "resize",
+      "width": 1280,
+      "height": 720,
+      "top": 668,
+      "bottom": 712,
+      "railScroll": 42,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "settings",
+      "width": 1440,
+      "height": 840,
+      "top": 710,
+      "bottom": 754,
+      "railScroll": 0,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "resize",
+      "width": 1440,
+      "height": 840,
+      "top": 710,
+      "bottom": 754,
+      "railScroll": 0,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "settings",
+      "width": 1440,
+      "height": 841,
+      "top": 770,
+      "bottom": 814,
+      "railScroll": 0,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "resize",
+      "width": 1440,
+      "height": 841,
+      "top": 770,
+      "bottom": 814,
+      "railScroll": 0,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "settings",
+      "width": 1366,
+      "height": 960,
+      "top": 770,
+      "bottom": 814,
+      "railScroll": 0,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "resize",
+      "width": 1366,
+      "height": 960,
+      "top": 770,
+      "bottom": 814,
+      "railScroll": 0,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "results",
+      "width": 1366,
+      "height": 340,
+      "top": 288,
+      "bottom": 332,
+      "railScroll": 22,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "screen": "results-resize",
+      "width": 1366,
+      "height": 320,
+      "top": 268,
+      "bottom": 312,
+      "railScroll": 42,
+      "pageScroll": 0,
+      "visible": true,
+      "overflow": 0
+    }
+  ],
+  "shiftedStudentLayouts": 0,
+  "clippedFacultySelections": 0
+}

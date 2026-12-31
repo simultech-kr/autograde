@@ -1,0 +1,50 @@
+{
+  "modules": [
+    "qa_run",
+    "lab_regression62",
+    "lab_node62",
+    "station62_builder",
+    "station62_capacity",
+    "station62_review",
+    "station62_review_page",
+    "institution_station62",
+    "station61",
+    "station61_bundle",
+    "station61_capacity",
+    "station61_capacity_report",
+    "station61_evidence",
+    "station61_guest",
+    "station61_report",
+    "station61_start",
+    "station61_trial",
+    "station61_validate",
+    "receipt_institution",
+    "institution_release_check",
+    "station62_vm",
+    "worker_count62_review",
+    "worker_count62_child",
+    "worker_count62_vm"
+  ],
+  "passed": true,
+  "physical_seats_verified": false,
+  "production_approved": false,
+  "python_tests": 581,
+  "release": "R10.49.62",
+  "review_sha256": "b2d4f22638913358b2c79b6d79b18d539be7f54ab0b3af15df5442dcc52039c0",
+  "scratch_removed": true,
+  "station_sha256": "dc28b08f2f0a93df0df23628d357a4d10accfd17a2131c495849e6acc29ae652",
+  "temporary_file_bytes": 2948822321,
+  "tests": 695,
+  "windows": {
+    "modules": [
+      "scripts/ide/windows-field-guide.test.mjs",
+      "scripts/ide/package-windows-classroom-check.test.mjs",
+      "scripts/ide/check-windows-classroom.test.mjs",
+      "ide/code-oss/shared-session.test.mjs",
+      "ide/code-oss/wsl-launcher.test.mjs"
+    ],
+    "node": "v26.13.0",
+    "tests": 114
+  },
+  "windows_sha256": "ec55d9a398e28ccef53bf0a204a819f95d7e67e7f7dc28b73da4f596d25fe114"
+}

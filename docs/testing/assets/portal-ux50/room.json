@@ -1,0 +1,43 @@
+{
+  "synthetic": true,
+  "chrome": "159.0.8154.113",
+  "checks": [
+    {
+      "width": 1366,
+      "stable_tasks": 12,
+      "streams": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "ambiguous_links": 8,
+      "ok": true
+    },
+    {
+      "width": 375,
+      "stable_tasks": 12,
+      "streams": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ambiguous_links": 8,
+      "ok": true
+    },
+    {
+      "width": 320,
+      "stable_tasks": 12,
+      "streams": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ambiguous_links": 8,
+      "ok": true
+    }
+  ]
+}

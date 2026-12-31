@@ -1,0 +1,15 @@
+{
+  "viewports": [
+    1366,
+    900,
+    375,
+    320
+  ],
+  "combinations": 156,
+  "offline": true,
+  "history": true,
+  "standalone": false,
+  "image_failures": 0,
+  "horizontal_overflow": false,
+  "external_requests": 0
+}

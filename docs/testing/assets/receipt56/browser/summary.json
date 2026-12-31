@@ -1,0 +1,77 @@
+{
+  "archives_verified": [
+    "Autograde-Classroom-R10.49.56-google-macos-arm64.zip",
+    "Autograde-Classroom-R10.49.56-google-ubuntu-amd64.zip",
+    "Autograde-Classroom-R10.49.56-google-ubuntu-arm64.zip",
+    "Autograde-Classroom-R10.49.56-standard-macos-arm64.zip",
+    "Autograde-Classroom-R10.49.56-standard-ubuntu-amd64.zip",
+    "Autograde-Classroom-R10.49.56-standard-ubuntu-arm64.zip",
+    "Autograde-Portal-Update-R10.49.56.zip",
+    "Autograde-Server-R10.49.56-google-macos-arm64.zip",
+    "Autograde-Server-R10.49.56-google-ubuntu-amd64.zip",
+    "Autograde-Server-R10.49.56-google-ubuntu-arm64.zip",
+    "Autograde-Server-R10.49.56-standard-macos-arm64.zip",
+    "Autograde-Server-R10.49.56-standard-ubuntu-amd64.zip",
+    "Autograde-Server-R10.49.56-standard-ubuntu-arm64.zip"
+  ],
+  "batch_selection": [
+    3,
+    4
+  ],
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "geometry_views": 60,
+  "input_correction": true,
+  "keyboard_navigation": true,
+  "manifest_sha256": {
+    "classroom": "b8af91229f227c6d1f0c89b8a5bce627efbf1479c0730900f8faf41c1cf490b0",
+    "server": "d1aa5030eabf99ad07a937ab863be28f67c06bcedb4558de73a39ba9a1da02da"
+  },
+  "offline": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "rejected": [
+    "wrong_fingerprint",
+    "malformed_fingerprint",
+    "publisher_replaced",
+    "private_key_label",
+    "different_manifest",
+    "manifest_changed",
+    "signature_for_classroom",
+    "practice_namespace",
+    "renamed",
+    "last_byte",
+    "truncated",
+    "installer_for_update",
+    "duplicate_file",
+    "unknown_file",
+    "missing_file",
+    "multiple_zips",
+    "wrong_group_zip"
+  ],
+  "release": "R10.49.56",
+  "reset_during_verification": true,
+  "synthetic_signers": 1,
+  "tasks": [
+    "classroom",
+    "server",
+    "update"
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "verifier_sha256": "f7e9520ae007c9ecc5829fd6bd2ef303f4cf5985fa65cda796b5400f96399dac",
+  "widths": [
+    320,
+    375,
+    390,
+    560,
+    561,
+    768,
+    800,
+    801,
+    1024,
+    1366
+  ]
+}

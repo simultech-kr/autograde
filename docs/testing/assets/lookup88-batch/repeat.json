@@ -1,0 +1,120 @@
+{
+  "batches": {
+    "continuity": {
+      "free_bytes_after_cleanup": 435598548992,
+      "free_bytes_before_cleanup": 435586002944,
+      "modules": [
+        "lookup_continuity",
+        "receipt_continuity"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 12381957,
+      "tests": 26
+    },
+    "handoff": {
+      "free_bytes_after_cleanup": 435596328960,
+      "free_bytes_before_cleanup": 435596316672,
+      "modules": [
+        "lookup_handoff"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 2426,
+      "tests": 14
+    },
+    "records": {
+      "free_bytes_after_cleanup": 435596337152,
+      "free_bytes_before_cleanup": 435580694528,
+      "modules": [
+        "continuity_records",
+        "final_backup_tool"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 15003853,
+      "tests": 78
+    },
+    "replacement": {
+      "free_bytes_after_cleanup": 435599249408,
+      "free_bytes_before_cleanup": 435567366144,
+      "modules": [
+        "lookup_replacement",
+        "receipt_replacement",
+        "server_setup",
+        "server_operations",
+        "receipt_scope",
+        "receipt_institution",
+        "ide_recovery_intake"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 30501031,
+      "tests": 133
+    },
+    "update": {
+      "free_bytes_after_cleanup": 435588808704,
+      "free_bytes_before_cleanup": 435438202880,
+      "modules": [
+        "lookup_ubuntu",
+        "ubuntu_receipt_release",
+        "ubuntu_ide_release",
+        "receipt_amd64",
+        "ide_rehearsal",
+        "qa_run",
+        "lookup_update",
+        "lookup_switch",
+        "lookup_update_guide"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 141343530,
+      "tests": 209
+    }
+  },
+  "largest_batch_bytes": 141343530,
+  "originals": {
+    "archives": {
+      "Autograde-Classroom-R10.49.62-standard-ubuntu-amd64.zip": "ef1dc5274065126ff646f5c6991dfbea32f0bb3e386115cad5f683ff05912778",
+      "Autograde-Continuity-R10.49.63.zip": "37e7124f08c8f9a7fde9969a8ccffc48e17edcb6efe42d089da3acf810b67837",
+      "Autograde-Portal-Update-R10.49.62.zip": "fb00ce12fae5086ccba31ccf1ebded7be6bb28facdcba2aa04fa37f4e675668a",
+      "Autograde-Portal-Update-R10.49.63.zip": "bbe3d1ae72665f3075378a4da707b1ef2d6402d4c3630ef173d222e04bfb1513",
+      "Autograde-Replacement-R10.49.62.zip": "252461ff26c90ff6420b1281e828dbe6beca2818bdd8c4367d90e88a8e68e69c",
+      "Autograde-Replacement-R10.49.63.zip": "4d956acad119e43b171f61df237839976471d6f0f152025c70d3614f7cf18337"
+    },
+    "tests": {
+      "tests/unit/test_continuity_records.py": "150eac53c678cc04c29a13713fb08300c1ce03f9362cf400513fa0196eb2a167",
+      "tests/unit/test_final_backup_tool.py": "53e6a11c18dede51f4fc77f5f15b6d37dc40fede1f37c20db55f129b6c5d4eaa",
+      "tests/unit/test_ide_recovery_intake.py": "f23ff83bd76131de3f7fd6237dead9eb0add332d11de39db200ce57638424d92",
+      "tests/unit/test_ide_rehearsal.py": "93f8091b9186c203bc9682eba5a362e773f16f1abfcfe9e3c4961b84343cf4c4",
+      "tests/unit/test_lookup_continuity.py": "f21c596e830fd720710fe306bd20d19b5fc301b91b543a05397afb9526ab7c5d",
+      "tests/unit/test_lookup_handoff.py": "208bbf1cbcbf69156c87f31d4868c1fb3e71fa4b3f325f19be56eca70ded2ce3",
+      "tests/unit/test_lookup_replacement.py": "376223bc3e7cf4d6eba536e768f67bf92c04236efc2b10a3df5061d6bf7d706d",
+      "tests/unit/test_lookup_switch.py": "82da95c0b77d6c917b09029c4df282b5c0a7856226e4d44ae34edc7c05942bfa",
+      "tests/unit/test_lookup_ubuntu.py": "4eb3578b1e4ad59c0ad4d8c1736020c12a4068068560e49f902623bb7c5965d4",
+      "tests/unit/test_lookup_update.py": "29541acb1fbdf846eb3242e380334ac2c81ca64cd4d706918cf6bf75e9aad6a1",
+      "tests/unit/test_lookup_update_guide.py": "a8aa6d2d7a0f8ebfa4a5d58b3d28a344caacfe74e75882266f62e49ff0347102",
+      "tests/unit/test_qa_run.py": "63e291dbe950089b0572a47104c41ca5a358c3353e1015db1a1d0a0c64ab318b",
+      "tests/unit/test_receipt_amd64.py": "5931ca6848f40c353a604069621c139f53c512136145edbe0653d00f13f887c5",
+      "tests/unit/test_receipt_continuity.py": "8151c9a0564c3f0b91b8426634c08eec0a0343a8275b86aeb9f5d643151c2d92",
+      "tests/unit/test_receipt_institution.py": "ed0cc8695d08bbce3b2510be61cf18693ffb74b7a9ca5ccb718eeee23d4abf25",
+      "tests/unit/test_receipt_replacement.py": "0cf690c0f8aaa99258eed4c4ee26ec05d580e26126a7dbe58bce8682dd553d76",
+      "tests/unit/test_receipt_scope.py": "df07eb39b240b61132f38cc0cd0f54e280a119b07bf5214a99e8b3bcf28d59a4",
+      "tests/unit/test_server_operations.py": "a7f501946a642049a541055db5743e1890ac5223791162220012455b11fe822b",
+      "tests/unit/test_server_setup.py": "43db030459558380015ad6706a78ee2f238c8b3633f9d993899398b870664fd1",
+      "tests/unit/test_ubuntu_ide_release.py": "20aabfd7b0c0c63c5c7049eb7674d0c691214ff38ddaf5857fe3ec7cb83d2aa5",
+      "tests/unit/test_ubuntu_receipt_release.py": "4b445cc0322ac94fb8cd9f9023f1ea653c0c067e910d91905dd230e904c0aa3d"
+    }
+  },
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.63",
+  "scratch_removed": true,
+  "temporary_file_bytes": 199235158,
+  "tests": 460
+}

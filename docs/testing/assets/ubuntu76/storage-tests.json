@@ -1,0 +1,13 @@
+{
+  "modules": [
+    "ide_rehearsal",
+    "final_vm_evidence",
+    "qa_run",
+    "receipt_replacement"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 30282,
+  "tests": 88
+}

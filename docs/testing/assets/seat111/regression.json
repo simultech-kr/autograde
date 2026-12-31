@@ -1,0 +1,19 @@
+{
+  "modules": [
+    "verified_builds",
+    "qa_run",
+    "check_macos_progress",
+    "verified_seat_copies",
+    "package_macos_seat",
+    "workspace_storage",
+    "package_linux_seat",
+    "package_wsl_seat",
+    "collect_linux_seat",
+    "collect_windows_seat"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 3626647,
+  "tests": 322
+}

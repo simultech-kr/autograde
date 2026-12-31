@@ -1,0 +1,16 @@
+{
+  "modules": [
+    "ide_recovery_intake",
+    "ide_supply_delta",
+    "ide_server_recovery",
+    "rebuild_ide_server",
+    "portal_reassemble",
+    "portal_intake",
+    "portal_intake_notices"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 3334710,
+  "tests": 156
+}

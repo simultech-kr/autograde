@@ -56,6 +56,14 @@ def _columns(db, table):
     return [row['name'] for row in db.execute(f'PRAGMA table_info({_q(table)})')]
 
 
+def _preview_columns(table):
+    # Each save of a working copy rotates its version and checksum.
+    # A preview must detect that change without loading an entire class of code.
+    if table == 'python_practice_drafts':
+        return 't.course_key,t.student_id,t.assignment_id,t.revision,t.version,t.saved_at,t.checksum'
+    return 't.*'
+
+
 def _foreign_keys(db, table):
     groups = defaultdict(list)
     for row in db.execute(f'PRAGMA foreign_key_list({_q(table)})'):
@@ -89,7 +97,7 @@ def _targets(db, course_key):
     rows = {}
     for table in tables:
         selected = [dict(row) for row in db.execute(
-            f'SELECT t.rowid AS {_q(_MARKER)},t.* FROM {_q(table)} t '
+            f'SELECT t.rowid AS {_q(_MARKER)},{_preview_columns(table)} FROM {_q(table)} t '
             'JOIN ag_course_delete_rows selected ON selected.table_name=? AND selected.row_id=t.rowid ORDER BY t.rowid', (table,))]
         if not selected:
             continue
@@ -127,6 +135,23 @@ def _digest(rows, files):
     return hashlib.sha256(data.encode()).hexdigest()
 
 
+def _require_privacy_cleanup(service, files):
+    # A rubric receipt or a cached export may outlive its main submission row.
+    # A missing hook must not turn either archive or deletion into partial erasure.
+    root = service.state.database.parent
+    for hook, path in ((service.privacy_after_archive, root / 'rubric-catalog.sqlite3'),
+                       (files, root / 'cache' / 'instructor-submission-downloads')):
+        if hook is not None:
+            continue
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            continue
+        except OSError as exc:
+            raise PlatformConflict('학생 평가·제출 자료의 정리 경로를 확인할 수 없습니다.') from exc
+        raise PlatformConflict('학생 평가·제출 자료 정리가 연결되지 않았습니다. 운영자가 서버 정리 기능을 설정한 뒤 다시 시도해 주세요.')
+
+
 def _review(service, db, key):
     from .course_admin import _course
     course = _course(db, key)
@@ -143,10 +168,7 @@ def _review(service, db, key):
             'bundle_assignment_releases', 'platform_assignments', 'student_materials', 'exam_papers',
             'content_collections', 'ide_extension_releases')):
         raise PlatformConflict('교과목 파일 정리가 연결되지 않았습니다. 운영자가 서버 삭제 기능을 설정한 뒤 다시 시도해 주세요.')
-    root = service.state.database.parent
-    if (service.privacy_after_archive is None and (root / 'rubric-catalog.sqlite3').exists()
-            or files is None and (root / 'cache' / 'instructor-submission-downloads').exists()):
-        raise PlatformConflict('학생 평가·제출 자료 정리가 연결되지 않았습니다. 운영자가 서버 삭제 기능을 설정한 뒤 다시 시도해 주세요.')
+    _require_privacy_cleanup(service, files)
     summary = files.summary if files else {'files': 0, 'bytes': 0, 'configured': False}
     counts = {table: len(values) for table, values in rows.items()}
     report = dict(course=course, counts=counts, files=summary, expected_state=_digest(rows, summary),

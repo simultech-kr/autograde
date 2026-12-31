@@ -1,0 +1,517 @@
+--- a/scripts/maintenance/qa_run.py
++++ b/scripts/maintenance/qa_run.py
+@@ -30,13 +30,16 @@
+     """Require every specified unit test module and keep pytest output in this attempt."""
+     xml = root / "results.xml"
+     files = [f"tests/unit/test_{name}.py" for name in modules]
+-    if not files or os.path.lexists(root / "pytest"):
++    # Keep large disposable checkouts out of Spotlight's indexing queue.
++    # Pytest empties --basetemp on entry, so neither spelling may pre-exist.
++    temp = root / ("pytest.noindex" if sys.platform == "darwin" else "pytest")
++    if not files or any(os.path.lexists(root / name) for name in ("pytest", "pytest.noindex")):
+         raise ValueError("새 검사 경로와 시험 목록을 확인하세요.")
+     env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTEST_", "PYTHON"))}
+     env.update(AUTOGRADE_SOURCE_TEST_KITS=str(media), PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
+                PYTHONPATH=os.pathsep.join(map(str, (project, project / "src", project / "tests/integration"))))
+     command = [sys.executable, "-B", "-m", "pytest", "-p", "no:cacheprovider", "-q", "--tb=short",
+-               "--basetemp", root / "pytest", "--junitxml", xml, *files]
++               "--basetemp", temp, "--junitxml", xml, *files]
+     with (root / "tests.log").open("xb") as log:
+         subprocess.run(command, cwd=project, env=env, check=True, stdout=log, stderr=subprocess.STDOUT)
+     return verified_cases(xml, files)
+--- a/scripts/maintenance/stable_run.py
++++ b/scripts/maintenance/stable_run.py
+@@ -12,6 +12,8 @@
+ 
+ _CHANGED = "시험 기록, 경로 또는 파일이 변경되어 작업 자료를 보존합니다."
+ _IDLE_ATTEMPTS = 3
++_LARGE_TREE = 10_000
++_INDEXING_ATTEMPTS = 20
+ 
+ 
+ def _snapshot(parent, name, expected):
+@@ -38,6 +40,12 @@
+     return (json.dumps(record, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
+ 
+ 
++def _passed(result):
++    return (isinstance(result, dict) and result.get("passed") is True
++            and result.get("production_approved") is False
++            and not {"scratch_removed", "retained_empty_directories", "busy_scratch"} & result.keys())
++
++
+ def _marker(name):
+     return "failed-" + name.removeprefix("work-") + ".json"
+ 
+@@ -62,19 +70,103 @@
+     return identity, verified_builds.stamp(stamp)
+ 
+ 
+-def _retire_prior(output, parent, media, key, prior, proof, proof_stamp, summary):
++def _pending(name):
++    return "pending-" + name.removeprefix("work-") + ".json"
++
++
++def _ticket(output, parent, media, key, name, snapshot, prior, raw, stamp):
++    # A later run must be able to prove this is the exact tree that passed,
++    # even if the session is closed before the OS indexer releases it.
++    binding = [str(output), qa_run._identity(os.fstat(parent)), str(media.resolve()),
++               qa_run._identity(media.stat()), key, name, snapshot, prior, sha256(raw).hexdigest(), stamp]
++    return {"schema": "busy-success-v1", "scratch": name,
++            "fingerprint": sha256(_encoded(binding)).hexdigest()}
++
++
++def _resume_current(output, parent, media, key):
++    proof = output / "verified.json"
++    ticket = output / "waiting.json"
++    stamp, ticket_stamp = (verified_builds.stamp(p.lstat()) for p in (proof, ticket))
++    raw = _read(proof, 1 << 20)
++    result = json.loads(raw)
++    _require(_passed(result) and _encoded(result) == raw, _CHANGED)
++    data = json.loads(_read(ticket, 512))
++    name = data.get("scratch") if isinstance(data, dict) else None
++    _require(isinstance(name, str) and re.fullmatch(r"work-[0-9a-f]{16}", name), _CHANGED)
++    entries = set(os.listdir(parent))
++    previous = sorted(s for s in entries if s != name and re.fullmatch(r"work-[0-9a-f]{16}", s))
++    _require(entries == {name, proof.name, ticket.name} | set(previous) | {_marker(s) for s in previous}, _CHANGED)
++    prior = {s: _review(output, parent, media, key, s) for s in previous}
++    current = os.stat(name, dir_fd=parent, follow_symlinks=False)
++    expected = qa_run._identity(current)
++    _require(stat.S_ISDIR(current.st_mode) and expected[0] == os.fstat(parent).st_dev
++             and expected[2] == os.getuid() and stat.S_IMODE(current.st_mode) == 0o700, _CHANGED)
++    directory = verified_builds.stamp(os.fstat(parent))
++
++    def check():
++        qa_run._available(output, parent)
++        _require(output.resolve(strict=True) == output and set(os.listdir(parent)) == entries
++                 and verified_builds.stamp(os.fstat(parent)) == directory, _CHANGED)
++        for p, receipt, content in ((proof, stamp, raw), (ticket, ticket_stamp, _encoded(data))):
++            info = p.lstat()
++            _require(info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == 0o600
++                     and verified_builds.stamp(info) == receipt and _read(p, len(content)) == content, _CHANGED)
++        _require(all(_review(output, parent, media, key, s) == prior[s] for s in previous), _CHANGED)
++        tree = _snapshot(parent, name, expected)
++        _require(data == _ticket(output, parent, media, key, name, tree, prior, raw, stamp), _CHANGED)
++
++    check()
++    verified_builds.wait_idle(output / name)
++    check()
++    verified_builds.idle(output / name)
++    check()
++    qa_run._discard(parent, name, expected)
++    summary = dict(result, scratch_removed=True)
++    qa_run._record(parent, "summary.json", summary)
++    _require(verified_builds.stamp(ticket.lstat()) == ticket_stamp, _CHANGED)
++    os.unlink(ticket.name, dir_fd=parent)
++    if prior:
++        _retire_prior(output, parent, media, key, prior, raw, stamp, _encoded(summary))
++    return result
++
++
++def _retire_prior(output, parent, media, key, prior, proof, proof_stamp, summary, *, resume=False):
+     """Never discard failed work before *both* receipts of the fresh run are durable."""
+     receipts = {output / "verified.json": proof, output / "summary.json": summary}
+     stamps = {output / "verified.json": proof_stamp,
+               output / "summary.json": verified_builds.stamp((output / "summary.json").lstat())}
++    evidence = [(p.name, stamps[p], sha256(data).hexdigest()) for p, data in receipts.items()]
+     entries = {name for work in prior for name in (work, _marker(work))}
++    pending = {}
++
++    def ticket(work):
++        # A failed tree and two successful reports are not enough. Require a
++        # record of the positive open-file check for this exact combination.
++        binding = [key, qa_run._identity(media.stat()), work, prior[work], evidence]
++        return {"schema": "busy-retry-v1", "fingerprint": sha256(_encoded(binding)).hexdigest()}
+ 
+     def check(work):
+-        _require(output.resolve(strict=True) == output and os.path.samestat(output.lstat(), os.fstat(parent))
++        root = os.fstat(parent)
++        _require(output.resolve(strict=True) == output and os.path.samestat(output.lstat(), root)
++                 and root.st_uid == os.getuid() and stat.S_IMODE(root.st_mode) == 0o700
+                  and set(os.listdir(parent)) == entries | {p.name for p in receipts}, _CHANGED)
+         for path, raw in receipts.items():
+-            _require(verified_builds.stamp(path.lstat()) == stamps[path] and _read(path, len(raw)) == raw, _CHANGED)
++            info = path.lstat()
++            _require(info.st_uid == os.getuid() and verified_builds.stamp(info) == stamps[path]
++                     and _read(path, len(raw)) == raw, _CHANGED)
+         _require(_review(output, parent, media, key, work) == prior[work], _CHANGED)
++        if work in pending:
++            path = output / _pending(work)
++            info = path.lstat()
++            _require(info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == 0o600
++                     and verified_builds.stamp(info) == pending[work]
++                     and _read(path, 512) == _encoded(ticket(work)), _CHANGED)
++
++    if resume:
++        entries.update(_pending(name) for name in prior)
++        pending = {name: verified_builds.stamp((output / _pending(name)).lstat()) for name in prior}
++        for name in prior:
++            check(name)
+ 
+     for name, (identity, marker_stamp) in prior.items():
+         check(name)
+@@ -83,18 +175,30 @@
+             check(name)
+             verified_builds.idle(output / name)
+         except verified_builds.StillOpen:
++            check(name)
++            if not resume:
++                qa_run._record(parent, _pending(name), ticket(name))
++                entries.add(_pending(name))
++                pending[name] = verified_builds.stamp((output / _pending(name)).lstat())
++                check(name)
+             continue
+         check(name)
+         qa_run._discard(parent, name, identity)
+-        marker = _marker(name)
+-        _require(verified_builds.stamp(os.stat(marker, dir_fd=parent, follow_symlinks=False)) == marker_stamp, _CHANGED)
+-        os.unlink(marker, dir_fd=parent)
+-        entries.difference_update((name, marker))
++        entries.remove(name)
++        markers = {_marker(name): marker_stamp}
++        if resume:
++            markers[_pending(name)] = pending.pop(name)
++        for marker, expected in markers.items():
++            info = os.stat(marker, dir_fd=parent, follow_symlinks=False)
++            _require(verified_builds.stamp(info) == expected, _CHANGED)
++            os.unlink(marker, dir_fd=parent)
++            entries.remove(marker)
++    _require(not pending, "이전 시험 사본이 사용 중입니다. 정리 기록을 보존했습니다. 같은 경로로 다시 실행하세요.")
+ 
+ 
+ @contextmanager
+ def attempt(output, media, *, retry_key=None):
+-    """Use fresh scratch. A SHA-256 retry key opts in to reuse of a failed run's output only."""
++    """Use fresh scratch. Keyed callers get (None, proof) after deferred cleanup only."""
+     _require(os.name == "posix" and output.is_absolute() and output.resolve() == output
+              and not output.is_relative_to(media.resolve()) and not media.resolve().is_relative_to(output),
+              "원본 밖의 실제 경로에 새 검사 폴더를 지정하세요.")
+@@ -117,9 +221,26 @@
+             _require(info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == 0o700, _CHANGED)
+             if not fresh:
+                 entries = set(os.listdir(parent))
++                if "waiting.json" in entries:
++                    yield None, _resume_current(output, parent, media, retry_key)
++                    return
+                 names = {s for s in entries if re.fullmatch(r"work-[0-9a-f]{16}", s)}
+-                _require(names and entries == names | {_marker(s) for s in names}, _CHANGED)
++                expected = names | {_marker(s) for s in names}
++                resume = "verified.json" in entries
++                if resume:
++                    expected.update({"verified.json", "summary.json"} | {_pending(s) for s in names})
++                _require(names and entries == expected, _CHANGED)
+                 prior = {s: _review(output, parent, media, retry_key, s) for s in sorted(names)}
++                if resume:
++                    path = output / "verified.json"
++                    stamp = verified_builds.stamp(path.lstat())
++                    raw = _read(path, 1 << 20)
++                    result = json.loads(raw)
++                    _require(_passed(result) and _encoded(result) == raw, _CHANGED)
++                    _retire_prior(output, parent, media, retry_key, prior, raw, stamp,
++                                  _encoded(dict(result, scratch_removed=True)), resume=True)
++                    yield None, result
++                    return
+         qa_run._available(output, parent)
+         scratch = output / ("work-" + token_hex(8))
+         os.mkdir(scratch.name, 0o700, dir_fd=parent)
+@@ -129,8 +250,7 @@
+         result = {}
+         try:
+             yield scratch, result
+-            _require(result.get("passed") is True and result.get("production_approved") is False
+-                     and not {"scratch_removed", "retained_empty_directories", "busy_scratch"} & result.keys(),
++            _require(_passed(result),
+                      "평가판 검사에 통과하지 않아 작업 파일을 보존합니다.")
+         except Exception:
+             if retry_key is not None:
+@@ -160,7 +280,11 @@
+         check()
+         # Indexing can reopen a finished fixture between the two probes. Retry
+         # both probes, never the test or the original snapshot and receipt.
+-        for _ in range(_IDLE_ATTEMPTS):
++        # A full checkout suite can leave indexers busy for several minutes.
++        # Give it longer only for big retryable trees, and only on positive
++        # open-file probes. The common idle case still needs just one pass.
++        attempts = _INDEXING_ATTEMPTS if retry_key and len(snapshot) >= _LARGE_TREE else _IDLE_ATTEMPTS
++        for _ in range(attempts):
+             try:
+                 verified_builds.wait_idle(scratch)
+                 check()
+@@ -170,6 +294,11 @@
+                 continue
+             break
+         else:
++            if retry_key is not None:
++                pending = _ticket(output, parent, media, retry_key, scratch.name, snapshot, prior, raw, identity)
++                qa_run._record(parent, "waiting.json", pending)
++                raise verified_builds.StillOpen(
++                    "시험은 통과했습니다. 사본을 닫은 뒤 같은 경로로 실행하면 정리만 재개합니다.")
+             qa_run._record(parent, "summary.json", dict(json.loads(raw), scratch_removed=False, busy_scratch=True))
+             return
+         check()
+--- a/tests/isolated/check_guided_units.py
++++ b/tests/isolated/check_guided_units.py
+@@ -37,6 +37,9 @@
+     basis = ["guided-units-v1", profile.revision, profile.verification, modules]
+     retry_key = sha256(json.dumps(basis, separators=(",", ":")).encode()).hexdigest()
+     with stable_run.attempt(output, media, retry_key=retry_key) as (scratch, proof):
++        if scratch is None:
++            print("이전 통과 기록을 확인하고 보류된 임시 사본을 정리했습니다. 시험은 다시 실행하지 않았습니다.")
++            return
+         total = qa_run.run_tests(ROOT, media, scratch, modules)
+         proof.update(passed=True, production_approved=False, modules=modules,
+                      tests=total, skipped=0, failed=0, errors=0)
+--- a/tests/unit/test_guided_units_retry.py
++++ b/tests/unit/test_guided_units_retry.py
+@@ -1,5 +1,6 @@
+ """Retire failed recipient QA copies only after the matching correction passes."""
+ from importlib.util import module_from_spec, spec_from_file_location
++import json
+ import os
+ from pathlib import Path
+ 
+@@ -55,6 +56,55 @@
+         suite.run(media, output, suite.SEAT)
+ 
+ 
++@pytest.mark.parametrize("change", ["none", "current", "previous", "late", "receipt", "ticket",
++                                    "media", "suite", "new", "replacement", "missing", "still-busy"])
++def test_indexed_success_is_never_rebuilt_or_discarded_after_a_change(failed, monkeypatch, change):
++    media, output, paths = failed
++
++    def busy(folder):
++        raise verified_builds.StillOpen("open")
++
++    monkeypatch.setattr(verified_builds, "idle", busy)
++    with pytest.raises(verified_builds.StillOpen):
++        suite.run(media, output, suite.SEAT)
++    assert len(paths) == 2 and (output / "waiting.json").is_file()
++    assert not (output / "summary.json").exists()
++    previous, current = paths
++    assert previous.exists() and current.exists()
++    monkeypatch.setattr(verified_builds, "idle", lambda folder: None)
++    if change in {"current", "previous"}:
++        ((current if change == "current" else previous) / "private").write_text("preserve")
++    elif change == "late":
++        monkeypatch.setattr(verified_builds, "idle", lambda folder: (folder / "new").touch())
++    elif change == "receipt":
++        report = output / "verified.json"
++        report.write_bytes(report.read_bytes().replace(b'"tests": 100', b'"tests": 101'))
++    elif change == "ticket":
++        (output / "waiting.json").write_text('{"scratch":"../media"}')
++    elif change == "media":
++        media = output.parent / "other"
++        media.mkdir()
++    elif change == "new":
++        (output / "note").write_text("preserve")
++    elif change == "replacement":
++        current.rename(output.parent / "quarantined")
++        current.mkdir(mode=0o700)
++    elif change == "missing":
++        (output / "waiting.json").unlink()
++    elif change == "still-busy":
++        monkeypatch.setattr(verified_builds, "wait_idle", busy)
++    if change == "none":
++        suite.run(media, output, suite.SEAT)
++        assert {p.name for p in output.iterdir()} == {"summary.json", "verified.json"}
++        assert json.loads((output / "summary.json").read_bytes())["scratch_removed"] is True
++    else:
++        with pytest.raises(ValueError):
++            suite.run(media, output, suite.BOARD if change == "suite" else suite.SEAT)
++        assert previous.exists() and current.exists()
++        assert not (output / "summary.json").exists()
++    assert len(paths) == 2
++
++
+ @pytest.mark.parametrize("change", ["release", "suite", "media", "edited", "marker"])
+ def test_different_or_unowned_failure_stays_intact(failed, change, monkeypatch):
+     media, output, paths = failed
+@@ -72,13 +122,123 @@
+     assert len(paths) == 1 and (paths[0] / "private").is_file()
+ 
+ 
+-def test_open_prior_copy_is_kept_and_not_reported_clean(failed, monkeypatch, capsys):
+-    media, output, paths = failed
++@pytest.fixture
++def deferred(failed, monkeypatch, capsys):
++    media, output, paths = failed
++
+     def guard(folder):
+         if folder == paths[0]:
+             raise verified_builds.StillOpen("open")
++
+     monkeypatch.setattr(verified_builds, "idle", guard)
+     with pytest.raises(ValueError, match="정리 기록"):
+         suite.run(media, output, suite.SEAT)
+     assert (paths[0] / "private").is_file() and not paths[1].exists()
+     assert "Temporary files removed" not in capsys.readouterr().out
++    assert len(list(output.glob("pending-*.json"))) == 1
++    return failed
++
++
++def test_open_prior_copy_is_kept_then_released_without_repeating_tests(deferred, monkeypatch, capsys):
++    media, output, paths = deferred
++    receipts = {p: verified_builds.stamp(p.lstat()) for p in output.glob("*.json")}
++    with pytest.raises(ValueError, match="정리 기록"):
++        suite.run(media, output, suite.SEAT)
++    assert receipts == {p: verified_builds.stamp(p.lstat()) for p in output.glob("*.json")}
++    assert (paths[0] / "private").is_file()
++    probes = []
++    monkeypatch.setattr(verified_builds, "wait_idle", lambda folder: probes.append(("wait", folder)))
++    monkeypatch.setattr(verified_builds, "idle", lambda folder: probes.append(("idle", folder)))
++    suite.run(media, output, suite.SEAT)
++    assert "시험은 다시 실행하지 않았습니다" in capsys.readouterr().out
++    assert probes == [("wait", paths[0]), ("idle", paths[0])]
++    assert len(paths) == 2 and not paths[0].exists()
++    assert {p.name for p in output.iterdir()} == {"verified.json", "summary.json"}
++    assert all(receipts[p] == verified_builds.stamp(p.lstat()) for p in output.iterdir())
++    with pytest.raises(ValueError):
++        suite.run(media, output, suite.SEAT)
++
++
++@pytest.mark.parametrize("change", [
++    "release", "media", "new-medium", "files", "marker", "missing-ticket", "invalid-ticket", "foreign", "report",
++    "duplicate", "both-reports", "link", "permissions", "changed-during-wait", "cannot-probe",
++])
++def test_deferred_cleanup_requires_original_private_records_and_unchanged_inputs(deferred, monkeypatch, change):
++    media, output, paths = deferred
++    ticket = next(output.glob("pending-*.json"))
++    proof = output / "verified.json"
++    summary = output / "summary.json"
++    if change == "media":
++        media = media.with_name("other")
++        media.mkdir()
++    elif change == "new-medium":
++        old = media.with_name("old")
++        media.rename(old)
++        media.mkdir()
++        (media / "original").write_bytes((old / "original").read_bytes())
++    elif change == "files":
++        (paths[0] / "note").write_text("keep")
++    elif change == "marker":
++        next(output.glob("failed-*.json")).unlink()
++    elif change == "missing-ticket":
++        ticket.unlink()
++    elif change == "invalid-ticket":
++        ticket.write_bytes(b"{}")
++    elif change == "foreign":
++        (output / "notes").touch()
++    elif change == "report":
++        summary.write_bytes(b"{}")
++    elif change == "duplicate":
++        proof.rename(output.parent / "saved")
++        proof.write_bytes((output.parent / "saved").read_bytes())
++    elif change == "both-reports":
++        for path in (proof, summary):
++            data = dict(json.loads(path.read_bytes()), tests=123)
++            path.write_bytes(suite.stable_run._encoded(data))
++    elif change == "link":
++        saved = output.parent / "saved"
++        ticket.rename(saved)
++        ticket.symlink_to(saved)
++    elif change == "permissions":
++        output.chmod(0o755)
++    elif change == "changed-during-wait":
++        monkeypatch.setattr(verified_builds, "wait_idle", lambda folder: (folder / "note").touch())
++    elif change == "cannot-probe":
++        def unavailable(folder):
++            raise OSError("cannot list open files")
++
++        monkeypatch.setattr(verified_builds, "wait_idle", unavailable)
++    monkeypatch.setattr(verified_builds, "idle", lambda folder: None)
++    with pytest.raises((ValueError, OSError)):
++        suite.run(media, output, suite.BOARD if change == "release" else suite.SEAT)
++    assert len(paths) == 2 and (paths[0] / "private").is_file()
++
++
++def test_each_deferred_copy_can_be_retired_independently(failed, monkeypatch):
++    media, output, paths = failed
++    simulate = suite.qa_run.run_tests
++
++    def another_failure(*args):
++        simulate(*args)
++        raise RuntimeError("another failure")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(suite.qa_run, "run_tests", another_failure)
++        with pytest.raises(RuntimeError, match="another failure"):
++            suite.run(media, output, suite.SEAT)
++    held = set(paths)
++
++    def guard(folder):
++        if folder in held:
++            raise verified_builds.StillOpen()
++
++    monkeypatch.setattr(verified_builds, "wait_idle", guard)
++    for count in (2, 1):
++        with pytest.raises(ValueError, match="정리 기록"):
++            suite.run(media, output, suite.SEAT)
++        assert {p for p in paths if p.exists()} == held
++        assert len(list(output.glob("pending-*.json"))) == count
++        held.pop()
++    suite.run(media, output, suite.SEAT)
++    assert len(paths) == 3 and not any(p.exists() for p in paths)
++    assert {p.name for p in output.iterdir()} == {"verified.json", "summary.json"}
+--- a/tests/unit/test_qa_run.py
++++ b/tests/unit/test_qa_run.py
+@@ -11,6 +11,24 @@
+ 
+ pytestmark = pytest.mark.skipif(os.name != "posix", reason="POSIX offline verification host")
+ PASS = {"passed": True, "production_approved": False, "name": "합성 수업"}
++
++
++@pytest.mark.parametrize("platform, folder", [("darwin", "pytest.noindex"), ("linux", "pytest")])
++def test_disposable_checkout_does_not_reuse_existing_test_roots(tmp_path, monkeypatch, platform, folder):
++    tmp_path = tmp_path.resolve()
++    monkeypatch.setattr(qa_run.sys, "platform", platform)
++    for name in ("pytest", "pytest.noindex"):
++        (tmp_path / name).mkdir()
++        with pytest.raises(ValueError):
++            qa_run.run_tests(tmp_path, tmp_path / "media", tmp_path, ["smoke"])
++        (tmp_path / name).rmdir()
++
++    def simulate(command, **kwargs):
++        assert command[command.index("--basetemp") + 1] == tmp_path / folder
++        (tmp_path / "results.xml").write_text('<testsuite><testcase classname="test_smoke"/></testsuite>')
++
++    monkeypatch.setattr(qa_run.subprocess, "run", simulate)
++    assert qa_run.run_tests(tmp_path, tmp_path / "media", tmp_path, ["smoke"]) == 1
+ 
+ 
+ @pytest.mark.parametrize("busy", [True, False])
+--- a/tests/unit/test_stable_run.py
++++ b/tests/unit/test_stable_run.py
+@@ -11,6 +11,33 @@
+ 
+ pytestmark = pytest.mark.skipif(os.name != "posix", reason="POSIX local QA host")
+ PASS = dict(passed=True, production_approved=False, cases=2, name="합성 수업")
++
++
++@pytest.mark.parametrize("held", [0, 6, 20])
++def test_indexer_release_does_not_require_a_second_build(folders, monkeypatch, held):
++    output, media = folders
++    monkeypatch.setattr(runner, "_LARGE_TREE", 2)
++    probes = []
++
++    def wait(path):
++        probes.append(path)
++        if len(probes) <= held:
++            raise runner.verified_builds.StillOpen("indexing")
++
++    monkeypatch.setattr(runner.verified_builds, "wait_idle", wait)
++    monkeypatch.setattr(runner.verified_builds, "idle", lambda path: None)
++    key = "b" * 64
++    try:
++        with runner.attempt(output, media, retry_key=key) as (work, proof):
++            (work / "file").write_text("temporary")
++            proof.update(PASS)
++    except runner.verified_builds.StillOpen:
++        assert held == 20 and (output / "waiting.json").is_file()
++        with runner.attempt(output, media, retry_key=key) as (copy, result):
++            assert copy is None and result == PASS
++    assert probes == [work] * (held + 1)
++    assert not work.exists() and set(os.listdir(output)) == {"verified.json", "summary.json"}
++    assert json.loads((output / "summary.json").read_bytes()) == dict(PASS, scratch_removed=True)
+ 
+ 
+ @pytest.fixture

@@ -1,0 +1,19 @@
+{
+  "scoped_courses": true,
+  "source_candidates": 2,
+  "tests": 5,
+  "points": 100.0,
+  "new_private_drafts": 1,
+  "invalid_date_status": 400,
+  "redirect": 303,
+  "revoked_review_status": 404,
+  "new_enrollments": 0,
+  "desktop": "1366 light",
+  "mobile": "320 dark",
+  "chrome": "159.0.8154.113",
+  "downloads": 0,
+  "external_requests": 0,
+  "server_errors": 0,
+  "scheme": "http",
+  "browser_auth": false
+}

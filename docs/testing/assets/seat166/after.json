@@ -1,0 +1,8 @@
+{
+  "file": "tests/integration/test_student_platform_25_load.py",
+  "sha256": "58a0eff123c823553b51ce4f9fe564cb6070fa7f92896996559eef6b729a7654",
+  "runs": 3,
+  "parallel_requests_per_run": 25,
+  "other_checks_running": true,
+  "production_approved": false
+}

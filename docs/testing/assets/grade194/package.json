@@ -1,0 +1,13 @@
+{
+  "baseline_sha256": "503752db283718f6dc8a32492b7087f111e06d6286e0c8f95c999f77a951b8b8",
+  "entries": {
+    "Installed-Pack.pyz": "18c6cb2684bdcb311b3834559c2c38cc5f3cea5c7314b524012b3486de14af74",
+    "SHA256SUMS": "70e429bbc10a6fda844dfcc4e4703a980a1d18be21c44e3468ea1d0a17df873c",
+    "START.html": "0fe55a095d75e4e3f2d70436dd714ba72ebebe5c62a872425aaf7132f8d5177a"
+  },
+  "production_approved": false,
+  "release": "3405e7cc80d5",
+  "verified": true,
+  "zip_bytes": 165568,
+  "zip_sha256": "4db9be270fa870e0a550c52b9e36e7137b388c06983deed8bbd65ae0e4832431"
+}

@@ -1,0 +1,363 @@
+{
+  "account_checks": {
+    "admin": {
+      "browser": {
+        "chrome": "159.0.8154.113",
+        "history_filtered": true,
+        "layouts": 30,
+        "login_tab_preserved": true,
+        "reauth_error": 401,
+        "secrets_cleared": true,
+        "selected_fields_preserved": true,
+        "stable_menu": true,
+        "widths": [
+          1366,
+          1101,
+          1100,
+          768,
+          390,
+          320
+        ]
+      },
+      "grant_from_backup": true,
+      "local_time_verified": true
+    },
+    "faculty_history_denied": 403,
+    "starts": [
+      {
+        "cookie": {
+          "http_only": true,
+          "path": "/instructor/login",
+          "secure": true,
+          "split": true,
+          "strict": true
+        },
+        "deploy_sha256": "0edee8d2916201f463581332c0a4f242397db4ff215f5cdd1536f0d4adfa01bf",
+        "installed_sources_matched": true,
+        "release": "R10.49.58",
+        "wheel_sha256": "fb13b40294a8e477bedf504c7aa79f893fb55506211d412e5362d33be2290f2a"
+      },
+      {
+        "cookie": {
+          "http_only": true,
+          "path": "/instructor/login",
+          "secure": true,
+          "split": true,
+          "strict": true
+        },
+        "deploy_sha256": "0edee8d2916201f463581332c0a4f242397db4ff215f5cdd1536f0d4adfa01bf",
+        "installed_sources_matched": true,
+        "release": "R10.49.58",
+        "wheel_sha256": "fb13b40294a8e477bedf504c7aa79f893fb55506211d412e5362d33be2290f2a"
+      }
+    ]
+  },
+  "admin_readiness_checked": true,
+  "backup_rehearsed": true,
+  "bad_digest_rejected": true,
+  "build_change_refused": true,
+  "check_root_absent": true,
+  "checked_components": 81,
+  "checked_files": 13822,
+  "clean_stops": 2,
+  "course_start": {
+    "after_restore_or_upgrade": 1,
+    "onboarding": {
+      "connected": 1,
+      "individual_activation": true,
+      "invitation": true,
+      "pending": [
+        "\ubc1c\uae09 \ub300\uae30 1\uba85",
+        "\uc785\ub825 \ub300\uae30 1\uba85"
+      ]
+    },
+    "receipts": [
+      0,
+      1,
+      1
+    ],
+    "scoped_results": [
+      60,
+      100
+    ],
+    "widths": [
+      320,
+      375,
+      600,
+      601,
+      768,
+      800,
+      801,
+      1100,
+      1101,
+      1366
+    ]
+  },
+  "csv_zip_verified": true,
+  "docker": true,
+  "edition": "standard",
+  "elapsed_seconds": 324.1,
+  "external_google_account_tested": false,
+  "faculty_seat": {
+    "anonymous_status": 401,
+    "authenticated_status": 200,
+    "bootstrap_scope_matched": true,
+    "browser": {
+      "chrome": "159.0.8154.113",
+      "classroom_dialog": true,
+      "delayed_status_returns": 4,
+      "focus": "Chrome foreground transitions with focus emulation disabled",
+      "hidden_under_curtain": true,
+      "history_after_logout": true,
+      "login_control_desktop_and_phone": true,
+      "logout_from_html": true,
+      "logout_from_next": true,
+      "offline_retry": true,
+      "online_recovery": true,
+      "pages": [
+        "results",
+        "classroom",
+        "students",
+        "account"
+      ],
+      "paused_results": true,
+      "repeated_escape_covered": true,
+      "roster_filter": true,
+      "same_account_new_scope_refused": true,
+      "shielded_page_titles": true,
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "widths": [
+        375,
+        1366
+      ]
+    },
+    "installed_guard_matched": true,
+    "no_store": true,
+    "nonrenewing_reads": true,
+    "old_scope_rejected": true,
+    "renewal_csrf_required": true,
+    "stale_session": 401
+  },
+  "google_local_check": false,
+  "inspected": true,
+  "installed": true,
+  "kit_sha256": "10fe6009ac5c328648b4d773043bfcd3a1a1803b3e0b847016ded796054e72a5",
+  "loopback": true,
+  "mfa_login": true,
+  "navigation": {
+    "catalog_served": true,
+    "fit_assets": {
+      "compact_css": true,
+      "instructor_js": true,
+      "materials_visit": true,
+      "python_menu": true,
+      "routes": 3,
+      "student_breadcrumb": true
+    },
+    "grade_filters_retained": true,
+    "installed_menu": {
+      "access": {
+        "delayed_live_success": true,
+        "geometry_sha256": "7f89a74da951d0977070e410a9e49d81acf24db63fef56c44fd5f24ea03ca2c1",
+        "max_heading_movement_px": 0,
+        "max_main_movement_px": 0,
+        "restricted_links_hidden": true,
+        "screens": [
+          "results",
+          "classroom"
+        ],
+        "simulated_denial": 403,
+        "transitions": 24,
+        "widths": [
+          1366,
+          1101,
+          1100,
+          768,
+          375,
+          320
+        ]
+      },
+      "chrome": "159.0.8154.113",
+      "faculty_fit": {
+        "current_visible": true,
+        "manual_scroll_retained": true,
+        "page_scroll_px": 0,
+        "results_heights": [
+          340,
+          320
+        ],
+        "settings_checks": 6,
+        "settings_sizes": [
+          [
+            1366,
+            768
+          ],
+          [
+            1101,
+            640
+          ],
+          [
+            1280,
+            720
+          ]
+        ]
+      },
+      "fixed_grid": true,
+      "layouts": 36,
+      "menu_keyboard": true,
+      "scores": [
+        60,
+        100
+      ],
+      "screens": 6,
+      "student_fit": {
+        "display_names": 2,
+        "layouts": 60,
+        "shifted": 0,
+        "simulated_labels": true,
+        "widths": [
+          320,
+          640,
+          641,
+          660,
+          680,
+          701,
+          768,
+          830,
+          1101,
+          1366
+        ]
+      },
+      "student_tabs": true,
+      "synthetic": true,
+      "task_count": 15,
+      "teacher_layout_sha256": "7568e589fa2cbbbc11388fa4f5ae13eb62a51ea7c8a581d2b23d8b268cc82622",
+      "widths": [
+        1366,
+        1101,
+        1100,
+        768,
+        375,
+        320
+      ]
+    },
+    "next_pages_verified": 2,
+    "readiness_restricted": true,
+    "same_course_menu": true,
+    "source_parent_verified": true,
+    "student_return_served": true,
+    "task_count": 15
+  },
+  "ok": true,
+  "operations_board": {
+    "administrator": 200,
+    "anonymous": 401,
+    "browser": {
+      "admin_layouts": 5,
+      "same_student_menu": true,
+      "scheduled_refresh": true,
+      "student_layouts": 15,
+      "widths": [
+        1366,
+        1100,
+        768,
+        375,
+        320
+      ]
+    },
+    "logged_out": 401,
+    "no_store": true,
+    "nonrenewing": true,
+    "read_only": true,
+    "session_scope": true,
+    "student_navigation": true,
+    "student_scores": [
+      60,
+      100
+    ],
+    "teacher": 403
+  },
+  "operations_sha256": "22bbab1fb56caa833de8f4ea5e3af6a1a64c390b1643901320578032596f84ea",
+  "page_sha256": "84e71c46f4a7a686b9d64c00d19e8641c6002737c7e67aa00a63afdf5bd79d26",
+  "platform": "darwin",
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best": 100,
+  "previous_ide_session_revoked": true,
+  "production_approved": false,
+  "reinstall_refused": true,
+  "release": "R10.49.58",
+  "replacement_backup_verified": true,
+  "restore_history_verified": true,
+  "restored": true,
+  "restored_course_count": 1,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "same_path_fresh_install": true,
+  "second_restore_rejected": true,
+  "server_sha256": "911a940ced2a1ff1ef06b0b785f09aef38082936bc8fcee1ea7f17ac80f8955f",
+  "status_sequence": [
+    "stopped",
+    "https",
+    "ready",
+    "stopped",
+    "https",
+    "ready"
+  ],
+  "synthetic": true,
+  "target": "macos-arm64",
+  "tool_sha256": "d4bc6e6d9329fc25c3876a8a99345813a975bec13d5151598b8c070f0fc89f96",
+  "web_build_verified": true,
+  "wheel_sha256": "fb13b40294a8e477bedf504c7aa79f893fb55506211d412e5362d33be2290f2a",
+  "wrong_confirmation_rejected": true
+}

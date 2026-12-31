@@ -120,6 +120,27 @@ function fixture(t, {dirty = false, coreFingerprint = false} = {}) {
     validate: () => validateBaseline(options)};
 }
 
+test('the full report and both institution checkpoints must agree before editor reuse', t => {
+  const f = fixture(t);
+  const pin = '1'.repeat(64);
+  f.report.institutionProfileSha256 = pin;
+  f.report.checks.push({name:'institution-profile', result:'passed'}, {name:'windows-institution-profile', result:'passed'});
+  f.state.steps['institution-profile'] = {status:'passed', signature:hash('profile'), token:'profile', dependencies:{},
+    value:{institutionProfileSha256:pin}};
+  const packaged = f.state.steps['package-windows'].value;
+  packaged.institutionProfileSha256 = pin;
+  packaged.checks.push('windows-institution-profile');
+  f.save();
+  assert.doesNotThrow(() => f.validate());
+  packaged.institutionProfileSha256 = '2'.repeat(64);
+  f.save();
+  assert.throws(() => f.validate(), /institution profiles/);
+  packaged.institutionProfileSha256 = pin;
+  delete f.report.institutionProfileSha256;
+  f.save();
+  assert.throws(() => f.validate(), /institution profiles/);
+});
+
 test('full baseline permits repeated extension and launcher repackaging while retaining authoritative evidence', t => {
   const f = fixture(t), originalReport = fs.readFileSync(f.reportFile), originalState = fs.readFileSync(f.stateFile);
   const first = f.validate(); first.verifyCore();

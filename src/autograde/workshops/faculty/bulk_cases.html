@@ -1,0 +1,47 @@
+<dialog id="bulk-dialog" aria-labelledby="bulk-heading">
+  <div class="strip bulk-head"><h2 id="bulk-heading">여러 테스트 추가</h2>
+    <button type="button" id="bulk-close">취소</button></div>
+  <div class="stack tight">
+    <p class="small" id="bulk-context"></p>
+    <p class="note">교수자 전용 · 화면 공유를 중지하세요. 직접 작성하거나 신뢰하는 정답 코드만 실행하세요.</p>
+    <div class="bulk-settings">
+      <label>테스트 구분<select id="bulk-format" autocomplete="off">
+        <option value="lines">한 줄에 한 개</option><option value="blocks">여러 줄씩 묶기</option>
+      </select></label>
+      <label>개당 배점<input id="bulk-weight" type="number" inputmode="decimal" autocomplete="off" value="10" min="0" max="10000" step="any"></label>
+    </div>
+    <div class="stack tight">
+      <div class="strip"><label for="bulk-input">테스트 입력</label><button type="button" id="bulk-example" hidden>예시 채우기</button></div>
+      <textarea id="bulk-input" rows="4" autocomplete="off" spellcheck="false" autocapitalize="off" autofocus aria-describedby="bulk-help"></textarea>
+      <small id="bulk-help"></small>
+      <label class="check"><input type="checkbox" id="bulk-lf" autocomplete="off" checked>각 입력 끝에 줄바꿈 한 개 추가</label>
+      <small>입력이나 구분을 바꾸면 예상 출력을 다시 만듭니다. 직전과 같은 입력의 테스트명·평가 요소·힌트는 유지합니다.</small>
+    </div>
+    <div class="strip">
+      <button type="button" class="primary" id="bulk-run">정답으로 예상 출력 만들기</button>
+      <button type="button" id="bulk-stop" hidden>실행 중지</button>
+      <span class="small" id="bulk-capacity"></span>
+    </div>
+    <p id="bulk-status" role="status" aria-live="polite" data-state="idle"></p>
+    <div class="stack tight" id="bulk-preview" hidden>
+      <h3>예상 출력 검토</h3>
+      <p class="small">정답 코드가 틀리면 생성한 출력도 틀릴 수 있습니다. 문제 조건과 비교하세요. 평가 요소와 힌트에는 학생이 볼 수 있는 설명만 쓰세요.</p>
+      <div id="bulk-rows" class="stack tight"></div>
+      <div class="bulk-impact">
+        <b id="bulk-score"></b>
+        <p class="small">기존 배점과 공개 범위는 유지합니다. 예시 오답 점수는 적용 후 모의 채점에서 확인하세요.</p>
+      </div>
+      <div id="bulk-outdated" class="stack tight" hidden>
+        <p class="small">문제 설명에 기존 배점이 남아 있습니다. 아래 버튼으로 고정된 배점 문장을 바꾸거나 직접 수정하세요.</p>
+        <button type="button" id="bulk-task-fix">배점 안내 수정</button>
+      </div>
+      <details id="bulk-problem">
+        <summary>문제 설명과 배점 안내 검토</summary>
+        <label>학생에게 보일 문제 설명<textarea id="bulk-task" rows="7" autocomplete="off" spellcheck="false" aria-describedby="bulk-task-help"></textarea></label>
+        <p id="bulk-task-help" class="small">테스트 수와 배점이 적혀 있다면 새 기준으로 수정하세요. 수정한 내용도 테스트와 함께 반영됩니다.</p>
+      </details>
+      <label class="check"><input type="checkbox" autocomplete="off" id="bulk-review">예상 출력과 배점을 확인하고 학생에게 보일 안내를 검토했습니다.</label>
+      <button type="button" id="bulk-apply" class="primary" disabled>비공개 테스트 추가</button>
+    </div>
+  </div>
+</dialog>

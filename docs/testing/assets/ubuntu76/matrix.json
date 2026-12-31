@@ -1,0 +1,118 @@
+{
+  "archive_sha256": "252461ff26c90ff6420b1281e828dbe6beca2818bdd8c4367d90e88a8e68e69c",
+  "inputs": {
+    "Autograde-Server-R10.49.61-google-macos-arm64.zip": {
+      "edition": "google",
+      "files": {
+        "Autograde-Compact-google-macos-arm64.zip": "7984fde1416eb03b7a1a98a44c45b9642dee19728742cf6db9301851a057a2a6",
+        "Autograde-Operate.pyz": "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c",
+        "Autograde-Setup.pyz": "b114e7969aab5ca15b3d828b5ffe2616dbfd752827db86fd755bd382e2f1afa4"
+      },
+      "input_formats": 2,
+      "installation_changed": false,
+      "ok": true,
+      "passed": true,
+      "production_approved": false,
+      "rejected": 8,
+      "release": "R10.49.62",
+      "scratch_removed": true,
+      "target": "macos-arm64",
+      "temporary_file_bytes": 341144594
+    },
+    "Autograde-Server-R10.49.61-google-ubuntu-amd64.zip": {
+      "edition": "google",
+      "files": {
+        "Autograde-Compact-google-ubuntu-amd64.zip": "1a34086214b0d41952cbc532ea4b68a7b3ecf7c296bf16458463e7c31d3a50c0",
+        "Autograde-Operate.pyz": "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c",
+        "Autograde-Setup.pyz": "b114e7969aab5ca15b3d828b5ffe2616dbfd752827db86fd755bd382e2f1afa4"
+      },
+      "input_formats": 2,
+      "installation_changed": false,
+      "ok": true,
+      "passed": true,
+      "production_approved": false,
+      "rejected": 8,
+      "release": "R10.49.62",
+      "scratch_removed": true,
+      "target": "ubuntu-amd64",
+      "temporary_file_bytes": 351916709
+    },
+    "Autograde-Server-R10.49.61-google-ubuntu-arm64.zip": {
+      "edition": "google",
+      "files": {
+        "Autograde-Compact-google-ubuntu-arm64.zip": "fd67b7fd360c600706fdedbe6a6fb096f1eea2861d3be590a0d66bffb7a80f20",
+        "Autograde-Operate.pyz": "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c",
+        "Autograde-Setup.pyz": "b114e7969aab5ca15b3d828b5ffe2616dbfd752827db86fd755bd382e2f1afa4"
+      },
+      "input_formats": 2,
+      "installation_changed": false,
+      "ok": true,
+      "passed": true,
+      "production_approved": false,
+      "rejected": 8,
+      "release": "R10.49.62",
+      "scratch_removed": true,
+      "target": "ubuntu-arm64",
+      "temporary_file_bytes": 345141452
+    },
+    "Autograde-Server-R10.49.61-standard-macos-arm64.zip": {
+      "edition": "standard",
+      "files": {
+        "Autograde-Compact-standard-macos-arm64.zip": "e6314488920e6bcade329467908698e4febaaf115af03793460ba9f35e52e4a8",
+        "Autograde-Operate.pyz": "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c",
+        "Autograde-Setup.pyz": "b114e7969aab5ca15b3d828b5ffe2616dbfd752827db86fd755bd382e2f1afa4"
+      },
+      "input_formats": 2,
+      "installation_changed": false,
+      "ok": true,
+      "passed": true,
+      "production_approved": false,
+      "rejected": 8,
+      "release": "R10.49.62",
+      "scratch_removed": true,
+      "target": "macos-arm64",
+      "temporary_file_bytes": 337954530
+    },
+    "Autograde-Server-R10.49.61-standard-ubuntu-amd64.zip": {
+      "edition": "standard",
+      "files": {
+        "Autograde-Compact-standard-ubuntu-amd64.zip": "fa84836be9f0cbcda6ef473aa3f5a4f38559d80166981a968a05387dc99c0f7d",
+        "Autograde-Operate.pyz": "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c",
+        "Autograde-Setup.pyz": "b114e7969aab5ca15b3d828b5ffe2616dbfd752827db86fd755bd382e2f1afa4"
+      },
+      "input_formats": 2,
+      "installation_changed": false,
+      "ok": true,
+      "passed": true,
+      "production_approved": false,
+      "rejected": 8,
+      "release": "R10.49.62",
+      "scratch_removed": true,
+      "target": "ubuntu-amd64",
+      "temporary_file_bytes": 348726632
+    },
+    "Autograde-Server-R10.49.61-standard-ubuntu-arm64.zip": {
+      "edition": "standard",
+      "files": {
+        "Autograde-Compact-standard-ubuntu-arm64.zip": "c7de2cb5ecc0c8aa783567c486e21a926cb5281f7624050ca3838e9bfa430233",
+        "Autograde-Operate.pyz": "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c",
+        "Autograde-Setup.pyz": "b114e7969aab5ca15b3d828b5ffe2616dbfd752827db86fd755bd382e2f1afa4"
+      },
+      "input_formats": 2,
+      "installation_changed": false,
+      "ok": true,
+      "passed": true,
+      "production_approved": false,
+      "rejected": 8,
+      "release": "R10.49.62",
+      "scratch_removed": true,
+      "target": "ubuntu-arm64",
+      "temporary_file_bytes": 341951794
+    }
+  },
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "scratch_removed": true,
+  "temporary_file_bytes": 2072210714
+}

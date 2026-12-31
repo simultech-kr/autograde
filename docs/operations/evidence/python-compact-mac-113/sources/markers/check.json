@@ -1,0 +1,135 @@
+{
+  "copyright_holder_confirmed": false,
+  "github_api_rechecked_live": false,
+  "independent_license_text_found": false,
+  "mac": "1.12.0",
+  "mac_web_lock_sha256": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+  "markers": {
+    "client-only": {
+      "files_sha256": {
+        "error.js": "7d211552731db17e1ff8635eea0970ef57ecc91b04b95536b9fa5abbfafaec26",
+        "index.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "package.json": "4d6342705767832f299b9a59c28e4275bcf02db19472732f93f67d979441df8f"
+      },
+      "historical_signature_verifies": true,
+      "integrity": "sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==",
+      "introduced_git_blobs": {
+        "error.js": "2e0083d083ce452069106117a5643254bad84eaa",
+        "index.js": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "package.json": "9af6d8dfe9949064ba23a8f0a46134e14bb616d1"
+      },
+      "license_declaration": "MIT",
+      "mac_directories": [
+        "node_modules/next/dist/compiled/client-only",
+        "node_modules/client-only"
+      ],
+      "notice_in_package": false,
+      "npm_user": "sebmarkbage",
+      "part_ids": [
+        "part-0041",
+        "part-0112",
+        "part-0259",
+        "part-0299"
+      ],
+      "published_utc": "2022-09-03T01:07:11.981Z",
+      "react_path_commits_api": "https://api.github.com/repos/react/react/commits?path=packages%2Fclient-only&sha=599f5cd016e136d27f191af4312be13d20284397&per_page=1",
+      "react_path_commits_result": [],
+      "registry": "https://registry.npmjs.org/client-only",
+      "registry_signature": {
+        "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+        "sig": "MEYCIQCONIkLr5EhLzm5+uEnLCRP+UKwk93KtwvJPN0ngV7N1AIhAPEGlYfT5k5SZ5auol+Ox76phWquF/2i9g4NJ0VtB47O"
+      },
+      "sha256": "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19",
+      "source_revision_declared": false,
+      "tarball": "https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz",
+      "version": "0.0.1"
+    },
+    "server-only": {
+      "files_sha256": {
+        "empty.js": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "index.js": "2c4720b71eb03e5f75a83d43e6fd83c0446aa172a58a4d6ffbd74ecad72ba7b5",
+        "package.json": "e4b0cc01e2e0349c51c694fa97d8a642eb8322521ca1444b20bd1842594b4339"
+      },
+      "historical_signature_verifies": true,
+      "integrity": "sha512-qepMx2JxAa5jjfzxG79yPPq+8BuFToHd1hm7kI+Z4zAq1ftQiP7HcxMhDDItrbtwVeLg/cY2JnKnrcFkmiswNA==",
+      "introduced_git_blobs": {
+        "empty.js": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "index.js": "e480b5cf2285aae782298399c110d5a2bf816deb",
+        "package.json": "edeb4f256bff860b486c404b2c522796fcafc708"
+      },
+      "license_declaration": "MIT",
+      "mac_directories": [
+        "node_modules/next/dist/compiled/server-only"
+      ],
+      "notice_in_package": false,
+      "npm_user": "sebmarkbage",
+      "part_ids": [
+        "part-0199",
+        "part-0386"
+      ],
+      "published_utc": "2022-09-03T01:07:26.139Z",
+      "react_path_commits_api": "https://api.github.com/repos/react/react/commits?path=packages%2Fserver-only&sha=599f5cd016e136d27f191af4312be13d20284397&per_page=1",
+      "react_path_commits_result": [],
+      "registry": "https://registry.npmjs.org/server-only",
+      "registry_signature": {
+        "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+        "sig": "MEYCIQCeGfcu3ktYTYfj1mL68wFCKEMg0EhQvrNX6w544OTK2QIhALQ4NaS/nWcwmSHF25kAYQaNrkXC7GXp2OqeJeIfFpeT"
+      },
+      "sha256": "1e4047892103e8f81503c99fb88ad47394b8438088c999e683ae2e6987145271",
+      "source_revision_declared": false,
+      "tarball": "https://registry.npmjs.org/server-only/-/server-only-0.0.1.tgz",
+      "version": "0.0.1"
+    }
+  },
+  "next": {
+    "api": "https://api.github.com/repos/vercel/next.js/commits/ff19e7ad304fe10c05b67b0e1eb26cd32de00c18",
+    "author_login": "huozhi",
+    "github_reports_verified": true,
+    "url": "https://github.com/vercel/next.js/commit/ff19e7ad304fe10c05b67b0e1eb26cd32de00c18"
+  },
+  "npm_historical_key": {
+    "binds": [
+      "name",
+      "version",
+      "dist.integrity"
+    ],
+    "expired": true,
+    "expires": "2025-01-29T00:00:00.000Z",
+    "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE1Olb3zMAFFxXKHiIkQO5cJ3Yhl5i6UPp+IhuteBJbuHcA5UogKo0EWtlWwW6KSaKoTNEYL7JlCQiVnkhBktUgg==",
+    "keyid": "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA",
+    "keytype": "ecdsa-sha2-nistp256",
+    "scheme": "ecdsa-sha2-nistp256",
+    "specification": "https://docs.npmjs.com/cli/v11/commands/npm-audit/#audit-signatures",
+    "url": "https://registry.npmjs.org/-/npm/v1/keys"
+  },
+  "production_approved": false,
+  "review_required": true,
+  "rfc": {
+    "api": "https://api.github.com/repos/reactjs/rfcs/commits/d633174475a77d1538263cb42753b11ef641f5af",
+    "author_login": "sebmarkbage",
+    "commit_utc": "2022-10-25T02:02:30Z",
+    "github_reports_verified": true,
+    "sha256": "ad68b23c34e885f93de94743b9112791a2da23103efc6dc358f1c6e78c38d218",
+    "source": "https://raw.githubusercontent.com/reactjs/rfcs/d633174475a77d1538263cb42753b11ef641f5af/text/0227-server-module-conventions.md",
+    "url": "https://github.com/reactjs/rfcs/commit/d633174475a77d1538263cb42753b11ef641f5af"
+  },
+  "server": {
+    "editions": {
+      "google": {
+        "archive_sha256": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+        "lock_sha256": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6"
+      },
+      "standard": {
+        "archive_sha256": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b",
+        "lock_sha256": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6"
+      }
+    },
+    "version": "R10.49.44"
+  },
+  "styled_jsx": {
+    "api": "https://api.github.com/repos/vercel/styled-jsx/commits/ea0432b7b910d53bf305ab1fa68c14fa19e84a17",
+    "author_login": "huozhi",
+    "github_reports_verified": true,
+    "url": "https://github.com/vercel/styled-jsx/commit/ea0432b7b910d53bf305ab1fa68c14fa19e84a17"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "additional_preparation_bytes_removed": 10672,
+  "busy_preparation_bytes_retained": 10669,
+  "disks_and_inputs_logical_bytes_removed": 69384161164,
+  "guest_temporary_bytes_included_in_virtual_disks": true,
+  "passed": true,
+  "physical_reclaimed_bytes": null,
+  "production_approved": false,
+  "regression_trial_logical_bytes_removed": {
+    "cleanup": 5084762,
+    "regression": 5078409,
+    "report": 5083369
+  },
+  "synthetic": true,
+  "total_logical_bytes_removed": 69399418376
+}

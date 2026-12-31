@@ -1,0 +1,24 @@
+
+.checks{padding-left:20px;margin:8px 0}
+#result h3{margin-top:24px}
+#help-open{width:100%}
+#help{padding:0;max-width:calc(100% - 24px);width:32rem;max-height:90dvh;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+#help[open]{display:flex;flex-direction:column}
+#help::backdrop{background:#0c20378c}
+.help-tools,#issues{padding:16px 22px}
+.help-tools{border-bottom:1px solid var(--line)}
+.help-tools .toolbar{margin:0}
+#help-close{padding:6px 16px;border:1px solid var(--border);background:var(--paper)}
+#help-close:hover,#issues summary:hover{background:var(--light)}
+.help-tools label{display:block;margin:12px 0 4px}
+#help-filter{width:100%;font:inherit;line-height:1.4;padding:8px 10px;min-height:44px;color:var(--ink);background:var(--tone);border:1px solid var(--border);border-radius:6px}
+#issues{overflow-y:auto;overscroll-behavior:contain;padding-block:6px}
+#issues details{margin:0}
+#issues details+details{border-top:1px solid var(--line)}
+#issues summary{scroll-margin:6px}
+#issues code{color:inherit;font-weight:600;word-break:normal}
+#issues p{margin:0 0 12px}
+#issues details[open] summary{color:var(--ink)}
+@media(max-height:480px){#help[open]{display:block;overflow-y:auto}#issues{overflow:visible}}
+@media(max-width:374px){.help-tools,#issues{padding-inline:14px}}
+@media print{#help-open,#help[open]{display:none}}

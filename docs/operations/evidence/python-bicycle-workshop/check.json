@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-26",
+  "timeZone": "Asia/Seoul",
+  "audience": "instructor only",
+  "system": "Darwin",
+  "machine": "arm64",
+  "python": "3.12.7",
+  "filename": "Autograde-Python-Workshop-1.5.html",
+  "bytes": 27550375,
+  "sha256": "b335474ff0a6b6428af1dcf730c75934bf8e3091786ca946ea612048b4022cc9",
+  "second_build_identical": true,
+  "student_practice_zip": "d5cee30731a026d01a55a6e193a4a51465d63688481ae5295afd3697599e5f94",
+  "instructor_zip": "205486705c67c7e634c612bf2000cbf8c392e2932ef1cc2bc995eade57b51077",
+  "unit_tests_passed": 78,
+  "offline_flow": {
+    "status": "PASS",
+    "chrome": "159.0.8154.113",
+    "offline": true,
+    "scores": [
+      60,
+      100,
+      100
+    ],
+    "instructor_downloads": 3,
+    "screenshots": 7,
+    "widths": [
+      320,
+      375,
+      768,
+      1366
+    ],
+    "student_public_checks": [
+      0,
+      2,
+      3
+    ],
+    "student_main_py": true,
+    "custom_inputs": 5,
+    "rejected_inputs": 5,
+    "portal_images": 3,
+    "errors": []
+  },
+  "history": "PASS offline Chrome · 60→100→60→0→100 · keyboard, recovery, history, reset, text and reload",
+  "runtime": {
+    "chrome": "159.0.8154.113",
+    "offline": true,
+    "timeout_seconds": 12.0,
+    "errors": [],
+    "original_sha256": "1a9cb04fe924928d2dbd94272caa9c8e4a5617204833495a9d27e67409a3bc2a"
+  },
+  "grader_comparison": {
+    "method": "autograde.assignment_admin_grader.evaluate with a local fixture runner for fixed synthetic programs. Item pass versus nonpass and total points. No production server.",
+    "programs": 19,
+    "items": 95,
+    "result": "PASS offline Chrome · 19 submissions · 95 case results matched the server grader"
+  },
+  "screenshots": {
+    "result.png": "05bee7da59c4ca33f49622bb384830a89411fb1f1866e37cb9c998bd16437110",
+    "compare.png": "0bf2360ebad3f96c81e4bdf0114d71130c47b56acf4735e0ca738435c7a155ba",
+    "student.png": "75e53ac64c7b60e73ec126611bf751170f2eec3a1017f790daa50b0606ddf4c0",
+    "input.png": "ba5166ae4674ada4a9b8456e7e3e8ea3193d654d14de97604f94bcb5f70d823a"
+  },
+  "limits": [
+    "local Chrome only",
+    "no production submission",
+    "no classroom network or external distribution approval"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "checks": 36,
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "html_sha256": "924fab7c69fbbd69feabed5d0abc975ef6cee4f666e8183c05f056b193473d23",
+  "invalid_cases": 18,
+  "keyboard": true,
+  "production_approved": false,
+  "report_matrix": true,
+  "restored": false,
+  "service_probes": false,
+  "synchronized_navigation": true,
+  "synthetic": true,
+  "widths": [
+    320,
+    375,
+    460,
+    461,
+    670,
+    671,
+    940,
+    941,
+    1280
+  ]
+}

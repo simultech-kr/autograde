@@ -1,0 +1,118 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "receipt": {
+    "guest_result": {
+      "archive_sha256": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+      "backup_receipts": 2,
+      "bytes": 593882953,
+      "certificate_reason": true,
+      "external_certificate_warning": true,
+      "google_available": false,
+      "guest": {
+        "architecture": "aarch64",
+        "boot_id": "394ae66a-f5a1-4d80-9c12-13fcbe29fbc9",
+        "checker_sha256": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+        "containers_remaining": 0,
+        "network_interfaces": [
+          "lo"
+        ],
+        "node": "v26.15.1",
+        "python": "3.12.3",
+        "ubuntu": "24.04"
+      },
+      "history_count": 2,
+      "history_download": true,
+      "history_read_only": true,
+      "history_scope_change": true,
+      "history_teacher_denied": true,
+      "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "latest": 60,
+      "local_https": true,
+      "mfa": true,
+      "modified": false,
+      "offline": {
+        "changed_profile": false,
+        "cold_home": true,
+        "default_profile": true,
+        "installed_stopped": true,
+        "npm": 68,
+        "python": 12,
+        "repeated_install_unchanged": true,
+        "sha256": "c20b72ff2cb5b47de6e2ee6e62e7806b5806a6330efece5d794c2a747c3ea87b",
+        "statuses": [
+          "verified",
+          "checked",
+          "installed",
+          "already-installed"
+        ],
+        "temporary_removed": true
+      },
+      "operator_zip": "standard",
+      "passed": true,
+      "platform": "ubuntu",
+      "previous_best": 100,
+      "privileged_status_denied": true,
+      "production_approved": false,
+      "python_validation": [
+        100,
+        0
+      ],
+      "release_id": "classroom-0ad88b327a9f9230",
+      "release_name_registered": false,
+      "report_progress": {
+        "enrolled": 2,
+        "filters_checked": true,
+        "linked_scores": [
+          100,
+          60
+        ],
+        "peer_isolated": true,
+        "saved": 1,
+        "submitted": 1,
+        "teacher_history": true,
+        "versions": 3
+      },
+      "routes": [
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        }
+      ],
+      "scratch_removed": true,
+      "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+      "source_files": 487,
+      "stopped": true,
+      "support_fingerprint": "0ad88b327a9f9230",
+      "synthetic": true,
+      "teacher_scoped": true,
+      "ttl_present": true,
+      "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+      "worker_card": "ok",
+      "worker_count": 2
+    },
+    "inputs_sha256": "a42c015a6831d461249fcc4f72cd2afe976d5d8288e9cf4899d8dd1dda865d8a",
+    "report_sha256": "4288d26596727ff33c9ac8f25fae35e7da5732d6b844d8d243997b42133bec8b"
+  },
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 17528942105
+}

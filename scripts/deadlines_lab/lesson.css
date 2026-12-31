@@ -1,0 +1,25 @@
+#steps{grid-template-columns:repeat(5,minmax(0,1fr))}
+#steps .pending{border-color:var(--bad);color:var(--bad)}
+#expired button{margin-top:12px}
+.practiceTitle,.workrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.practiceTitle{justify-content:space-between}
+#lessonCount{border-radius:16px;padding:4px 13px;background:var(--soft);font-weight:650;color:var(--brand)}
+#lessonIn .row{margin:0}
+.workrow{margin-top:20px}
+#remainingTasks{margin-left:auto}
+#remainingTasks[aria-pressed=true]{background:var(--soft);border-color:var(--brand)}
+.privacy{font-size:.91rem}
+#practice h3{margin-top:26px;margin-bottom:8px;color:var(--brand)}
+#practice .check:has(input:checked) b{color:var(--good)}
+#practice .check{padding:10px 0}
+#practice .check:hover{background:var(--bg)}
+#practice .lessonHelp{margin-bottom:13px;padding:13px 16px;background:var(--soft);border-radius:6px;color:var(--ink)}
+#practice .check:focus-within{outline:2px solid var(--focus);outline-offset:4px}
+#practiceState{font-weight:600;flex:1}
+@media(max-width:680px){
+  #steps{display:flex;flex-wrap:wrap;gap:3px 14px}
+  #steps li{font-size:.85rem;flex:0 1 auto}
+  #remainingTasks{margin-left:0}
+  .workrow>*{flex:1 0 120px}
+  #practiceState{flex-basis:100%}
+}

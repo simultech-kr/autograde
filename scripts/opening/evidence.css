@@ -1,0 +1,13 @@
+#adminProof {margin:14px 0;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+#adminProof h3,#adminProof p {margin:0 0 .75em}
+#adminProof .picker {display:inline-flex;max-width:100%;padding:8px 12px;margin:0 0 6px;min-height:42px;box-sizing:border-box;align-items:center}
+#adminProof .picker input {position:absolute;width:1px;height:1px;opacity:0}
+#adminProof .picker:has(input:disabled) {opacity:.64;cursor:not-allowed}
+#adminProof [role=status]:empty,#verifications:empty {display:none}
+#verifications {margin:10px 0 0;padding:0;list-style:none}
+#verifications li {display:grid;grid-template-columns:158px 1fr;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding:9px 0;font-size:.94rem;overflow-wrap:anywhere;break-inside:avoid}
+#verifications b {font-weight:650}
+#verifications [data-tone=issue] b::before {content:"확인 · "}
+#reportReference {display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:6px 0}
+@media(max-width:640px) {#verifications li {grid-template-columns:auto;gap:4px} #adminProof{padding:10px}}
+@media print {#adminProof{display:block;break-inside:auto} #adminProof .screen {display:none!important} #verifications li {grid-template-columns:120px 1fr;font-size:9pt}}

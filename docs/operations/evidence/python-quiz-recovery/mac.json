@@ -1,0 +1,49 @@
+{
+  "action": "rebuild",
+  "bundle_sha256": "6d8e68b56bc1086fd339d8d32b6363f23624b1ca349980911ca0b0772c67fa62",
+  "ok": true,
+  "production_approved": false,
+  "products": {
+    "Autograde-Python-Faculty-R10.49.44.html": "427dff6af7f61f80300ab611a323c41e3b952f2e685f9ec39de186ed98926909",
+    "Autograde-Python-Institution-R10.49.44/CHECK.json": "9c66382b60de2b143144311e4bceaddb1cada3c7bd20e02370b12fe79c3181ae",
+    "Autograde-Python-Institution-R10.49.44/README.md": "654873cbe5fccf6bf81768f95cd2a415d631e4a840e53570f701977371b63205",
+    "Autograde-Python-Institution-R10.49.44/SHA256SUMS": "2cbdf9f69caf990283a29c8cf2587e0c77b97987cce06cc253948104ec3e7480",
+    "Autograde-Python-Institution-R10.49.44/server/google.tar.gz": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+    "Autograde-Python-Institution-R10.49.44/server/standard.tar.gz": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b",
+    "Autograde-Python-Setup-R10.49.44.zip": "6980f82c12539871d1139d290cd7daabacc087a57a9190a58306317e55d8a7dc"
+  },
+  "python": "3.12.7",
+  "repository": {
+    "commit": "75481c712df20cd7190760e8632219058eab9404",
+    "files": 461,
+    "tree": "3f0eec26623f4a34b70fb864f1586490d022fc52",
+    "tree_sha256": "409b11ac7277cae6c55d416b20d4f1131a9befb27254b6bb79acea61d4bdb7a4",
+    "version": "R10.49.44"
+  },
+  "server": {
+    "archives": {
+      "google": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c",
+      "standard": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b"
+    },
+    "installed_offline": true,
+    "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+    "modified": false,
+    "source_files": 425,
+    "wheel_sha256": "3a99465d35dcb72d228528b0b6223db02ae661141714799b1a4f8b851b3dc1ec"
+  },
+  "trial": true,
+  "versions": {
+    "R10.49.41": "f926081448a00f0cbda8e269d08d395d3d5870e4",
+    "R10.49.42": "762da9f8e4fc905f94c7d3b5e1f068d3fd496489",
+    "R10.49.43": "d636b448a5c1dd5e577e3cef0f905370b5b05377",
+    "R10.49.44": "75481c712df20cd7190760e8632219058eab9404"
+  },
+  "web": {
+    "app_paths": 9,
+    "generated_assets_byte_compared": false,
+    "next_built": true,
+    "node": "v26.13.0",
+    "semver_verified": true
+  },
+  "zlib": "1.2.12"
+}

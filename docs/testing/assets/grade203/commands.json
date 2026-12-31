@@ -1,0 +1,13 @@
+{
+  "doc_sha256": "b675dd5095040aa7c21078969ca5da305c338f4192982d92d25a60054821ad24",
+  "edition": "standard",
+  "institution_orders": 0,
+  "overwrite_refused": true,
+  "passed": true,
+  "production_approved": false,
+  "signature_required": true,
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "temporary_removed": true,
+  "tool_sha256": "8e770be22c26a87e76a5fe2609fb2560e4797dbc526dbe838acc46ae518b71a3"
+}

@@ -1,0 +1,16 @@
+{
+  "files": 8,
+  "folder": "build/python-class-demo/linux-proof-94/Autograde-Ubuntu-0.5.34-R9.4",
+  "logical_file_bytes": 550825158,
+  "observed_free_after": 398230597632,
+  "observed_free_before": 398230560768,
+  "originals": {
+    "build/python-class-demo/linux-proof-94/Autograde-Ubuntu-0.5.34-R9.4.zip": "9762a650215941003815beb92a8a8c4631c7f4aaf86ffa8b1eae4b79957a8719",
+    "build/python-class-demo/linux-proof-94/receipt.json": "10033529ed780ee8e779faaef3bea859b538961658e05d1edd3e7bdf704b3011",
+    "build/python-class-demo/linux-proof-94/zip-receipt.json": "d3356b2fed39aa2bc43b33179b067db74a0d5be2db2b6277613d4a2cd9eeef80"
+  },
+  "originals_reverified": true,
+  "production_approved": false,
+  "removed": true,
+  "synthetic": true
+}

@@ -1,0 +1,81 @@
+{
+  "classroom_sha256": "832d46233c264b0a555ef399886496fab95ec8ce5387cc613e5ff4dbf3a0d2bc",
+  "clean_stops": 2,
+  "edition": "google",
+  "external_google_account_tested": false,
+  "latest": 60,
+  "loopback": true,
+  "passed": true,
+  "physical_seats": false,
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best": 100,
+  "production_approved": false,
+  "readiness": [
+    {
+      "code": "stopped",
+      "completed": 0,
+      "elapsed_ms": 92,
+      "failed_at": 1,
+      "passed_routes": 0,
+      "phase": "fresh",
+      "routes": 0
+    },
+    {
+      "code": "https",
+      "completed": 0,
+      "elapsed_ms": 331,
+      "failed_at": 1,
+      "passed_routes": 8,
+      "phase": "fresh",
+      "routes": 16
+    },
+    {
+      "code": "stable",
+      "completed": 3,
+      "elapsed_ms": 21222,
+      "failed_at": null,
+      "passed_routes": 16,
+      "phase": "fresh",
+      "routes": 16
+    },
+    {
+      "code": "stopped",
+      "completed": 0,
+      "elapsed_ms": 97,
+      "failed_at": 1,
+      "passed_routes": 0,
+      "phase": "restored",
+      "routes": 0
+    },
+    {
+      "code": "https",
+      "completed": 0,
+      "elapsed_ms": 324,
+      "failed_at": 1,
+      "passed_routes": 8,
+      "phase": "restored",
+      "routes": 16
+    },
+    {
+      "code": "stable",
+      "completed": 3,
+      "elapsed_ms": 21225,
+      "failed_at": null,
+      "passed_routes": 16,
+      "phase": "restored",
+      "routes": 16
+    }
+  ],
+  "release": "R10.49.62",
+  "restored": true,
+  "scratch_removed": true,
+  "signed": false,
+  "synthetic": true,
+  "target": "macos-arm64",
+  "temporary_file_bytes": 1467191674,
+  "tool_sha256": "55a0c17beeafbf2a0c6504bb47a0a7f712fc2b77eb309fb929591a6d126ac292"
+}

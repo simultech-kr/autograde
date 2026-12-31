@@ -15,7 +15,7 @@ from autograde.operations_probe import probe_health
 from test_operations_probe import endpoint
 
 
-def _tls_server(tmp_path, monkeypatch, *, starts=-1, ends=8, wrong_host=False):
+def _tls_server(tmp_path, monkeypatch, *, starts=-1, ends=8, wrong_host=False, include_localhost=False):
     """Trust only this test's temporary CA in addition to the usual platform roots."""
     now = datetime.now(timezone.utc).replace(microsecond=0)
     ca_key = ec.generate_private_key(ec.SECP256R1())
@@ -37,13 +37,16 @@ def _tls_server(tmp_path, monkeypatch, *, starts=-1, ends=8, wrong_host=False):
     key = ec.generate_private_key(ec.SECP256R1())
     subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, 'private-fixture-server')])
     address = ipaddress.ip_address('127.0.0.2' if wrong_host else '127.0.0.1')
+    names = [x509.IPAddress(address)]
+    if include_localhost:
+        names.append(x509.DNSName("localhost"))
     expires = now + timedelta(days=ends)
     leaf = (x509.CertificateBuilder().issuer_name(issuer).subject_name(subject)
             .serial_number(x509.random_serial_number()).public_key(key.public_key())
             .not_valid_before(now + timedelta(days=starts)).not_valid_after(expires)
             .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
             .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()), critical=False)
-            .add_extension(x509.SubjectAlternativeName([x509.IPAddress(address)]), critical=False)
+            .add_extension(x509.SubjectAlternativeName(names), critical=False)
             .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
             .sign(ca_key, hashes.SHA256()))
     cert_file, key_file = tmp_path / 'leaf.pem', tmp_path / 'leaf.key'

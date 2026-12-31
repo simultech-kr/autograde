@@ -1,0 +1,27 @@
+{
+  "browser": "chrome",
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "matched_modules": [
+    "grading_recovery",
+    "instructor_grading_recovery",
+    "instructor_navigation",
+    "instructor_recovery_browser",
+    "instructor_recovery_progress",
+    "instructor_web",
+    "platform_http"
+  ],
+  "modules": [
+    "tests/unit/test_grading_recovery.py",
+    "tests/unit/test_recovery_progress.py",
+    "tests/integration/test_instructor_grading_recovery.py",
+    "tests/isolated/test_python_budget_recovery.py",
+    "tests/isolated/test_python_recovery.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 57704397,
+  "tests": 44,
+  "wheel_sha256": "36162376565246adf73be929d889c98c27b87b146c8b37650d7233ed6a9b98f6"
+}

@@ -1,0 +1,41 @@
+{
+  "configuration_matched": true,
+  "files": {
+    "Autograde-WSL2-0.5.40-x64.tar.gz": "01e1d6fa0e1a187ed1ef58946b23759b05f391022f4b9b5e99b8f4ee861686b2",
+    "Autograde-WSL2-Launcher-0.5.40.zip": "6afdbe96fbe841bc8ea6bddd65807a53bcfcda013884a10e2b436874899a46e8"
+  },
+  "passed": true,
+  "probe": {
+    "checker": "kit_verified",
+    "image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+    "non_wsl": "wsl_missing",
+    "pairing": {
+      "extension": "0.5.40",
+      "institution": "8a0f612166417a40b592987ace1b77d0ac109fbcc53a83c9731cefcafc6219fa",
+      "pairing": true
+    },
+    "python": {
+      "arch": "x64",
+      "check": "local-python",
+      "extension": "0.5.40",
+      "freshRun": true,
+      "ok": true,
+      "package": "wsl",
+      "practiceExamples": true,
+      "python": "3.12.12",
+      "siblingImport": true,
+      "stdin": true,
+      "unicode": true
+    }
+  },
+  "production_approved": false,
+  "profile": {
+    "apiUrl": "https://api.example.edu:20000",
+    "institutionId": "lab-demo",
+    "portalUrl": "https://class.example.edu:20010",
+    "schema": "autograde.ide-institution.v1"
+  },
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 551172723
+}

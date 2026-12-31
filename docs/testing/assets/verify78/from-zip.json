@@ -1,0 +1,22 @@
+{
+  "bytes": 26518004,
+  "checked_at_utc": "2026-12-28T00:35:20+00:00",
+  "copied": false,
+  "files": 6,
+  "files_matched": true,
+  "includes_private_grading_material": true,
+  "includes_server_source": true,
+  "internal_only": true,
+  "manifest_sha256": "8b82f8f632452dfaddd364b5f4d159ab47c0ea9bb95d41ec1b82c9c7cd0c7db3",
+  "network_denied": true,
+  "passed": true,
+  "production_approved": false,
+  "receipt_signed": false,
+  "redistribution_approved": false,
+  "release": "R10.49.62",
+  "schema": "autograde.admin-receipt.v1",
+  "scratch_removed": true,
+  "signature_verified": false,
+  "source_zip_sha256": "30b2813f4ac3f668ee7112a1ee88c6c07d26321813f85233f6a2d197e089a1fb",
+  "temporary_file_bytes": 65720
+}

@@ -1,0 +1,20 @@
+{
+  "free_space_delta_measured": false,
+  "historical_bytes": {
+    "guide_duplicates": 205725128,
+    "setup_duplicate": 210914434,
+    "stale_bytecode": 15684
+  },
+  "production_approved": false,
+  "removed_historical": 416655246,
+  "removed_temporary": 11587651264,
+  "retained_empty_directories": 20,
+  "temporary_bytes": {
+    "completed_trials": 9593198928,
+    "extracted_kits": 22430953,
+    "offline_rehearsals": 1286386813,
+    "superseded_trial": 685634570
+  },
+  "total_logical_bytes": 12004306510,
+  "unresolved_trials_preserved": true
+}

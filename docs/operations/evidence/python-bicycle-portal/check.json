@@ -1,0 +1,122 @@
+{
+  "scope": "Local HTTPS with synthetic accounts only. No campus deployment or customer evaluation.",
+  "runtime": [
+    "macOS arm64",
+    "Chrome",
+    "nginx",
+    "Next.js 16.4.6",
+    "uvicorn-asgi",
+    "Docker Python 3.12"
+  ],
+  "portal": {
+    "cases": 2,
+    "flows": [
+      "IDE publication then grant web practice and official uploads, manual refresh",
+      "Combined browser and IDE publication, opt-in automatic result refresh"
+    ],
+    "student_first_hint": 3,
+    "public_examples": 3,
+    "checks": 5,
+    "scores": [
+      60,
+      100
+    ],
+    "previous_best": 60,
+    "diff_points": 40,
+    "newly_passed": [
+      3,
+      4
+    ],
+    "no_student_identifiers_in_projection": true
+  },
+  "mac": {
+    "synthetic": true,
+    "class_started_empty": true,
+    "practice_passes": [
+      2,
+      3
+    ],
+    "student_a_scores": [
+      60,
+      100
+    ],
+    "previous_best": 60,
+    "student_b_submitted": false,
+    "teacher_verified": true,
+    "control_verified": true,
+    "cleanup": true,
+    "launch_from_minimal_environment": true,
+    "loopback_checks": 8,
+    "visible_session_limit_minutes": 45,
+    "timeout_soak_run": false,
+    "desk_widths": [
+      360,
+      768,
+      1366
+    ]
+  },
+  "additional_checks": {
+    "dark_mode_new_and_import_no_horizontal_overflow_px": [
+      320,
+      360,
+      768
+    ],
+    "offline_author_anchor_expanded": true,
+    "wrapper_zip_uploaded": false,
+    "valid_preview_created_draft": false
+  },
+  "test_groups_do_not_sum": {
+    "backend": 260,
+    "skipped_editor_rerun_with_lab": 1,
+    "mac_preparation_and_rehearsal": 26,
+    "web": 482,
+    "typecheck": true,
+    "build": true,
+    "google_and_ses_local_regression": 140
+  },
+  "offline_capture_tour": {
+    "name": "Autograde-Python-Portal-Tour.html",
+    "sha256": "42777b02389c3b03127c20e5579b765b9ffb43d26517ed3ae84ca622e75cb8a9",
+    "steps": 8,
+    "links_and_images_checked_px": [
+      1366,
+      360
+    ],
+    "network_requests": 0
+  },
+  "captures_sha256": {
+    "author.png": "f7e1bf7fdcaea2584ed3d17f2ea7ef89a7528de6322905d32e162511cbf1e3d1",
+    "browser-ready.png": "e90a53a20ba1663d8435d764f872c6591edc83482699a76b9b2987da3d5da715",
+    "code-diff.png": "01dace6c3e9dce1ce17c1ae12e1ceb2685556b2316ce66857441faab63e5b2d0",
+    "desk.png": "8608fa9cca68928b14dd6d206814304a639c1f33c0b00f49638dd9379b584d19",
+    "first-hint.png": "b69592d23e286eac2862fe0a8b276cbae4fe8865d4247c92e28342f4b544a2d2",
+    "live.png": "70ce7cda80a5157c524e3a20789332499edd361c9a68445c906d7ecf092b0456",
+    "practice-2.png": "c1307b689ada3a071a1dcd4119c3500d02d1f169281f3b8ed456930731dbd59a",
+    "student-100.png": "91ca6ab25687ad88908c65c0c0a5b16fd464877e8211d4a295abef84bfc19e0f",
+    "teacher-100.png": "98086fcbbc5ef6d39578fdfd48199b5d37568c793df7fa2dcbb5ca8aecd2661e",
+    "teacher-update.png": "f43f2637cdfad4fe5c4039c5e82783f70f683bd0a21ee64dfc26bda5be882b45",
+    "teaching-summary.png": "55a522e032b104151d4723c7db1e40a49d68fb656d97c01d265d07c427e75e58"
+  },
+  "inputs_sha256": {
+    "src/autograde/instructor_web.py": "a43c9c2090946de61fb94e4498c1845c0ef7594636d1814c5114a20677eb33ea",
+    "src/autograde/instructor_assignment_style.py": "a9bd3d85408041e624654555af3a3423d303831890d4a3cde97f26b38cd933e4",
+    "src/autograde/instructor_case_insights.py": "59cff3aca997189a647367a22ceb65193d38d11fc2a8104aaf965e0f94ee3dcb",
+    "src/autograde/assignment_admin.py": "d0eb19ccd895c5ba487142ba2051874535f4f51e4caa64debedb446397b431d3",
+    "src/autograde/python_workshop.py": "a8799faabfdf485bb4ed7230967fd6b1354b93cfb4302d10a27dbb545a008c1a",
+    "web/src/features/student/StudentScores.tsx": "952b9662a0b6fc63ee3b77df9a7dc4ff5d3c950ed961ab1c7d4996656eae864f",
+    "web/src/features/results/InstructorDashboard.tsx": "46d76a481e8bee3058dd897098251122c9ebed953354a90f06893c96fbcdb2ec",
+    "web/src/features/results/dashboard.module.css": "ded7ea3beef3cecfcd4a27a7b0b4b75f039bfc433688b06b13d1507a702bb6b4",
+    "web/src/features/student/workbench.module.css": "d257b2e7f322f4134a31276b1aaaebf032e94b041e93ed8819f78a23d578cd30",
+    "web/tests/student-workbench.test.ts": "0fe7d6329e08595c343edecc1463e8569f1dd5108f4524ddd46cb6d1674bc4e4",
+    "web/tests/instructor-dashboard.test.ts": "db2363ff027aa020f7baa176eaa57ee9caa39e5d147d54799d0a2afd5a3c6846",
+    "tests/integration/test_instructor_python.py": "da3b8678c56a2ae93121ef9580358ed4ac583d0804e29fba5ebf39755c069a54",
+    "tests/integration/test_instructor_teaching.py": "23dbf339519535c425b69d65fcc1f64f2ab577137cdb8b8156b2c88d0f4ac623",
+    "tests/unit/test_instructor_case_insights.py": "d5839babc4d1a96d4a02ca5299880f5a4d668a69939e7db5fe38ed3b4ce8d9da",
+    "tests/unit/test_prepare_bicycle_portal.py": "159b1a3655a8ba32dd2c5ce4bbe1921f6d7fb6d76c8db57074644eef7b1db179",
+    "tests/isolated/test_bicycle_portal.py": "119485d4bbf977b091f5e2b8d57201b6d95d6eaacd98140612f84ca770b32fa6",
+    "tests/isolated/check_bicycle_live_mac.py": "ee5d5e2c68a4720da92b7440c68054fc85a668659c89e6c98bc33c887581be04",
+    "scripts/prepare_bicycle_portal.py": "2452c79b62e944522b1d1b9706b21f349a3f1543d57e411f6dc79cb9c275b66f",
+    "scripts/faculty_tryout/bicycle-steps.js": "49f51216b232f2cae1722a81d1eb5c8fd3cddf2428bcf9a3632169e3cbe0d4f4",
+    "scripts/faculty_tryout/bicycle-steps.html": "4ecb914d03fdd751541849123283e0259b7d41e995ee46b7ecf973357982ab93"
+  }
+}

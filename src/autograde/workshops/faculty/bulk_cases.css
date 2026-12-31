@@ -1,0 +1,28 @@
+#bulk-open{color:var(--blue);border-color:var(--blue);background:var(--tint)}
+#bulk-dialog{width:min(760px,96%);max-height:92dvh;overscroll-behavior:contain}
+#bulk-dialog .bulk-head{margin-bottom:.5rem}
+.bulk-settings{display:grid;grid-template-columns:2fr 1fr;gap:1rem}
+#bulk-dialog textarea:not([name=hint],[name=evaluation],#bulk-task),#bulk-dialog pre{font:14px/1.5 "SFMono-Regular",Consolas,monospace}
+#bulk-dialog pre{max-height:9rem;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;background:var(--bg);padding:.65rem;margin:0;tab-size:4}
+#bulk-rows fieldset{padding:.9rem 1rem 1rem;min-inline-size:0;border:1px solid var(--line);border-radius:9px;margin:0}
+#bulk-rows legend{font-size:.9rem;font-weight:700;color:var(--blue);padding:0 .45rem}
+#bulk-rows .io{align-items:start}
+#bulk-rows textarea{min-height:0}
+#bulk-dialog details label,#bulk-task-help{margin:.3rem .9rem .75rem}
+#bulk-dialog details>summary{font-size:.96rem}
+#bulk-status,#bulk-note,.bulk-impact{border-radius:8px;color:var(--blue);background:var(--tint);padding:.8rem 1rem}
+#bulk-status[data-state=error]{background:var(--warnbg);color:var(--warn)}
+#bulk-status[data-state=idle]:empty{display:none}
+#bulk-status{scroll-margin-top:1rem}
+#bulk-score{font-size:1.13rem}
+#bulk-apply{width:100%}
+#bulk-note a{color:inherit}
+#bulk-input{resize:vertical}
+#bulk-dialog .bulk-edited{color:var(--warn)}
+@media(max-width:500px){
+ #bulk-dialog{padding:.9rem}
+ #bulk-dialog .bulk-settings{grid-template-columns:minmax(0,1fr);gap:.45rem}
+ #bulk-rows fieldset{padding:.7rem}
+ #bulk-dialog .strip button:not(#bulk-close){flex:auto}
+ #bulk-dialog .strip h2{font-size:1.05rem}
+}

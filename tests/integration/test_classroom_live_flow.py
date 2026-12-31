@@ -131,14 +131,26 @@ def test_student_event_validation_and_legacy_page_auth(api, tmp_path):
     assert report(api, token, 'file_saved', 1)[0] == 200
     assert report(api, token, 'submission_started', 1)[0] == 409
     assert request(api[0][1], '/v1/classroom/events', method='POST', data={})[0] == 401
-    assert request(api[0][0], '/courses/come3105/instructor/classroom')[0] == 401
-    status, headers, body = request(api[0][0], '/courses/come3105/instructor/classroom', authorization=AUTH)
+    room = '/courses/come3105/instructor/classroom'
+    assert request(api[0][0], room)[0] == 401
+    assert request(api[0][0], room + '?legacy=1')[0] == 401
+    # The canonical classroom opens the same UI as the results dashboard.
+    # A fresh bookmark must establish the cookie required for subsequent reads.
+    for query, suffix in [('', ''), ('?assignment_id=asn_come3105', '&assignment_id=asn_come3105')]:
+        status, headers, _ = request(api[0][0], room + query, authorization=AUTH)
+        assert status == 303 and headers['Location'] == '/app/classroom?course_key=come3105' + suffix
+        assert all(value in headers['Set-Cookie'] for value in ('Path=/', 'Secure', 'HttpOnly', 'SameSite=Strict'))
+        assert snapshot(api, cookie(headers))['summary']['total'] == 1
+    status, headers, body = request(api[0][0], room + '?legacy=1', authorization=AUTH)
     assert status == 200 and b'data-classroom-enhancement' in body
     assert "connect-src 'self'" in headers['Content-Security-Policy']
     assert headers['Content-Security-Policy'].count('script-src') == 1
     assert snapshot(api, cookie(headers))['summary']['total'] == 1
     # The UI preserves assignment selection in the URL; reload/bookmarks must
     # remain valid, while unrelated query parameters are still rejected.
-    selected = '/courses/come3105/instructor/classroom?assignment_id=asn_come3105'
-    assert request(api[0][0], selected, authorization=AUTH)[0] == 200
-    assert request(api[0][0], selected + '&student_key=other', authorization=AUTH)[0] == 400
+    selected = room + '?assignment_id=asn_come3105'
+    assert request(api[0][0], selected + '&legacy=1', authorization=AUTH)[0] == 200
+    for query in ('assignment_id=asn_come3105&student_key=other', 'assignment_id=a&assignment_id=b',
+                  'assignment_id=bad%0A', 'assignment_id=' + 'x' * 129, 'legacy=0'):
+        status, headers, _ = request(api[0][0], room + '?' + query, authorization=AUTH)
+        assert status == 400 and 'Location' not in headers

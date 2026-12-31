@@ -1,0 +1,1 @@
+{"base_commit": "0168c7490f60fa3690a1aa12084701d256bb8492", "base_comparison": {"matched": 425, "missing": 0, "modified": 0}, "build": null, "inventory_sha256": "bac31b32a595c622ed27d044f02caef32e8b36c800b851ff87b985db7bfb36d7", "ok": true, "production_approved": false, "restored_files_checked": true, "source_files": 425, "trial": true, "version": "R10.49.46"}

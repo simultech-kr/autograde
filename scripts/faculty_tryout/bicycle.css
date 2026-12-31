@@ -1,0 +1,21 @@
+header a{color:var(--blue);font-weight:650;padding:10px 0}
+#minutes button{padding:6px 1px}
+.custom-time{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px}
+#duration{width:5.5em;min-height:44px;padding:6px 9px;border:1px solid var(--soft);border-radius:8px;text-align:right;
+  font:inherit;font-size:16px;color:var(--ink);background:var(--paper)}
+#duration:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#duration[aria-invalid=true]{border-color:var(--alert)}
+#calculation,#case-comparison,#case-feedback>div{display:grid;gap:8px}
+aside{--alert:#963319}
+@media(prefers-color-scheme:dark){aside{--alert:#ffbba5}}
+#cases button{padding:5px 1px;font-size:14px;font-variant-numeric:tabular-nums}
+#cases b{display:block;font-size:15px}
+#cases button[aria-pressed=true]{background:var(--blue);color:var(--on)}
+#case-feedback{font-size:15px}
+#case-feedback>div>b{color:var(--blue)}
+#case-feedback .tip{padding:10px 12px}
+#practice .lower{color:var(--alert);font-weight:750}
+#practice td,#practice th{padding:4px 0}
+@media(min-width:821px){
+  aside:has(#cases),aside:has(#minutes){gap:10px}
+}

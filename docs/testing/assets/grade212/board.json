@@ -1,0 +1,26 @@
+{
+  "browser_errors": 0,
+  "chrome": "159.0.8154.113",
+  "client_storage_empty": true,
+  "combined_filters": true,
+  "draft_paths": 4,
+  "external_requests": 0,
+  "layouts": 24,
+  "linked_versions": true,
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "screenshot_sha256": "b5b72aab1e3d086d26b8a91abb9e45f1653bb9b802bb110b11b9e9e733157f97",
+  "synthetic": true,
+  "temporary_removed": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    768,
+    1280
+  ]
+}

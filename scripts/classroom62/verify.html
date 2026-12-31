@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>신규 서버 설치 파일 확인 · Autograde R10.49.62</title>
+<style>__CSS__
+select {display:block; width:100%; min-height:46px; background:var(--page); color:var(--ink);
+  font:inherit; border:1px solid var(--text); border-radius:.4rem; margin:.3rem 0 .85rem; padding:.55rem .65rem}
+h2 {margin-bottom:1rem}
+.controls,.layout>section {min-width:0}
+#target-info {padding:1rem; border-radius:.45rem; background:var(--wash); margin-top:1.2rem}
+#name, #pin {color:var(--ink);display:block;user-select:all;overflow-wrap:anywhere;word-break:normal}
+#name {font-weight:680}
+#pin {font-size:.875rem;margin-top:.3rem}
+summary {cursor:pointer;padding:.7rem 0;font-weight:650}
+.picker input:disabled+label {opacity:.65;cursor:default}
+@media (max-width:48rem) { #select {margin-top:.5rem} }
+#signature-info {margin-block:1rem;border-block:1px solid var(--line)}
+#signature-info[open] {padding-bottom:1rem}
+progress {width:100%;accent-color:var(--accent)}
+#result {margin-top:1.5rem}
+#match {color:var(--text);font-weight:500}
+#next {margin-top:1rem;padding-left:1.4rem}
+#next li {display:list-item;padding-block:.55rem;font-size:1rem}
+.picker span {min-width:0;overflow-wrap:anywhere}
+#message {overflow-wrap:anywhere}
+#files-help {font-size:.95rem}
+#choice {scroll-margin:1rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header><div class="wrap bar">
+  <div class="brand"><span class="mark" aria-hidden="true">A</span>Autograde</div>
+  <nav aria-label="설치 준비"><a href="#choice">서버 선택</a><a href="#select">ZIP 확인</a><a href="#result">확인 결과</a></nav>
+</div></header>
+<main class="wrap" id="main" tabindex="-1">
+  <div class="identity">전산 담당자용 · R10.49.62<span>내부 시험 전용</span></div>
+  <h1>신규 서버 설치 파일 확인</h1>
+  <p>서버 장비와 로그인 방식을 고르면 필요한 설치 파일 한 개를 안내합니다. 검증 화면의 지문은 먼저 별도 경로로 대조하세요.</p>
+  <noscript>JavaScript를 허용한 최신 브라우저에서 이 파일을 여세요.</noscript>
+  <div class="layout">
+    <section id="choice" tabindex="-1" aria-labelledby="device">
+      <h2 id="device">1. 설치할 서버 선택</h2>
+      <label for="target">서버 운영체제와 CPU</label>
+      <select id="target" autocomplete="off">
+        <option value="">장비 선택</option>
+        <option value="ubuntu-amd64">Ubuntu 24.04 · Intel / AMD 64비트</option>
+        <option value="ubuntu-arm64">Ubuntu 24.04 · ARM64</option>
+        <option value="macos-arm64">macOS · Apple Silicon</option>
+      </select>
+      <label for="edition">수업 로그인 방식</label>
+      <select id="edition" autocomplete="off">
+        <option value="">로그인 방식 선택</option>
+        <option value="standard">표준판 · 학번과 비밀번호</option>
+        <option value="google">Google 연동판 · Google 계정 지원</option>
+      </select>
+      <div id="target-info" aria-live="polite">
+        <p id="prompt">학생용 PC와 설치할 서버가 다르면 서버 기준으로 고르세요.</p>
+        <div id="expected" hidden>
+          <p id="name"></p>
+          <p id="size" class="small"></p>
+          <p id="kind" class="small"></p>
+          <details><summary>기준 SHA-256 보기</summary><code id="pin"></code></details>
+        </div>
+      </div>
+      <details><summary>서버의 CPU를 모르겠어요</summary>
+        <p>설치할 서버의 터미널에서 <code>uname -m</code>을 실행하세요. Ubuntu의 <code>x86_64</code>는 Intel / AMD, <code>aarch64</code>는 ARM64입니다. Mac은 Apple Silicon 모델만 지원합니다.</p>
+      </details>
+    </section>
+    <div class="controls">
+      <section id="select" tabindex="-1" aria-labelledby="select-title">
+        <h2 id="select-title">2. 받은 ZIP 확인</h2>
+        <p id="files-help">압축을 풀지 않은 원본을 선택하세요. 파일은 이 기기에서만 읽습니다.</p>
+        <div class="picker"><input id="zip" type="file" accept=".zip" autocomplete="off" aria-describedby="files-help chosen" disabled><label for="zip">설치 ZIP 선택</label><span id="chosen">선택한 파일 없음</span></div>
+        <details id="signature-info">
+          <summary>발행자 서명 확인 <span id="match">· 서명을 받은 경우</span></summary>
+          <p>설치본 목록에 대한 서명과 별도 경로로 받은 발행자의 공개키 지문을 준비하세요.</p>
+          <div class="picker"><input id="signature" type="file" autocomplete="off" aria-describedby="selected"><label for="signature">서명 파일 선택</label><span id="selected">선택 안 함</span></div>
+          <label for="fingerprint">공개키 지문 (SHA256:으로 시작)</label>
+          <input type="text" id="fingerprint" spellcheck="false" autocomplete="off" autocapitalize="none">
+          <p class="small">개인키나 비밀번호를 입력하지 마세요. 서명 확인을 취소하려면 초기화를 누르세요.</p>
+        </details>
+        <div class="actions">
+          <button id="verify" type="button" disabled>설치 파일 확인</button>
+          <button id="reset" type="button" disabled>초기화</button>
+        </div>
+      </section>
+      <section id="result" tabindex="-1" aria-labelledby="status" data-state="idle">
+        <div class="notice" role="status" aria-atomic="true"><h3 id="status">검증기 준비 중</h3><p id="message">준비가 끝나지 않으면 파일을 열지 마세요.</p></div>
+        <progress hidden id="progress" aria-label="파일 대조 진행률"></progress>
+        <ol hidden id="next">
+          <li>새 비공개 폴더에 바깥 ZIP만 풀고 <strong>START.html</strong>을 여세요.</li>
+          <li>장비와 계정 방식을 확인한 뒤 <strong>장비 준비</strong>에서 시작하세요. 안쪽 서버 ZIP은 압축을 유지합니다.</li>
+          <li>학생에게는 <strong>첫 수업 → 학생 안내 만들기</strong>에서 저장한 파일만 전달하세요.</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+  <footer><p><strong>설치 ZIP은 전산 담당자만 보관하세요.</strong> 서버 소스와 정답, 비공개 채점 자료가 포함됩니다.</p>
+  <p>이 화면은 신규 설치용입니다. 기존 서버를 갱신하거나 장비를 교체할 때는 해당 판의 갱신·복원 절차를 사용하세요.</p></footer>
+</main>
+<script type="application/octet-stream" id="manifest">__MANIFEST__</script>
+<script>__SCRIPT__</script>
+</body>
+</html>

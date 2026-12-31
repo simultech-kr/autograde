@@ -1,0 +1,56 @@
+--- a/tests/isolated/classroom_vm/accounts.py
++++ b/tests/isolated/classroom_vm/accounts.py
+@@ -153,6 +153,10 @@
+ # Map the two first-class deployment helpers directly to the exact .61
+ # QA bytes in the issued standard Ubuntu AMD64 archive. Only these
+ # source digests are accepted. No deployment files are modified on disk.
++# Remove the student-deadline requirements only for the exact historical
++# classroom QA inputs. Validate both releases before applying older deltas.
++DEADLINES_DEPLOY = "b3393acc4cc7ae02bc0fc074c7ba1782b53abf8c080245c4b9c4d446ef39d824"
++_DEADLINES_QA_DELTA = ((619, 622, b""), (623, 625, b""))
+ # The account review added two required-file rules for IDE disconnection.
+ # Restore the exact first-class helper in memory only for archived VM rehearsals.
+ ACCOUNTS_DEPLOY = "544214552d9d3ee8c468730e228215f75a46df3393f9fdcb8440668c0f6d8074"
+@@ -321,6 +325,9 @@
+             return _restore_fixture(data, _SUPERVISOR_QA_DELTA, target, path)
+         _require(digest == source, f"Unrecognized input {path}")
+         return _restore_fixture(data, delta, target, path)
++    if path == "scripts/deploy/deploy.py" and digest == DEADLINES_DEPLOY:
++        data = _restore_fixture(data, _DEADLINES_QA_DELTA, ACCOUNTS_DEPLOY, path)
++        digest = ACCOUNTS_DEPLOY
+     if path == "scripts/deploy/deploy.py" and digest == ACCOUNTS_DEPLOY:
+         data = _restore_fixture(data, _ACCOUNTS_QA_DELTA, FIRST_DEPLOY, path)
+         digest = FIRST_DEPLOY
+--- a/tests/unit/test_ubuntu_legacy_qa.py
++++ b/tests/unit/test_ubuntu_legacy_qa.py
+@@ -52,17 +52,23 @@
+ def test_ide_connection_rules_are_omitted_only_for_exact_historical_fixtures(monkeypatch):
+     current = (ROOT / DEPLOY).read_bytes()
+     assert b"STUDENT_IDE_FILES" in current
+-    previous = accounts._restore_fixture(current, accounts._ACCOUNTS_QA_DELTA, accounts.FIRST_DEPLOY, DEPLOY)
++    assert sha256(current).hexdigest() == accounts.DEADLINES_DEPLOY
++    dated = accounts._restore_fixture(current, accounts._DEADLINES_QA_DELTA, accounts.ACCOUNTS_DEPLOY, DEPLOY)
++    assert b"_STUDENT_DEADLINE_MODULES" in current and b"_STUDENT_DEADLINE_MODULES" not in dated
++    previous = accounts._restore_fixture(dated, accounts._ACCOUNTS_QA_DELTA, accounts.FIRST_DEPLOY, DEPLOY)
+     assert b"STUDENT_IDE_FILES" not in previous
+     expected = accounts.legacy_qa_source(DEPLOY, 61)
+     monkeypatch.setattr(accounts, "_read", lambda *_: previous)
+     assert accounts.legacy_qa_source(DEPLOY, 61) == expected
+-    for offset, _, _ in accounts._ACCOUNTS_QA_DELTA:
+-        lines = current.splitlines(keepends=True)
+-        lines[offset] += b" "
+-        monkeypatch.setattr(accounts, "_read", lambda *_: b"".join(lines))
+-        with pytest.raises(ValueError, match="Unrecognized"):
+-            accounts.legacy_qa_source(DEPLOY, 61)
++    monkeypatch.setattr(accounts, "_read", lambda *_: dated)
++    assert accounts.legacy_qa_source(DEPLOY, 61) == expected
++    for source, spans in ((current, accounts._DEADLINES_QA_DELTA), (dated, accounts._ACCOUNTS_QA_DELTA)):
++        for offset, _, _ in spans:
++            lines = source.splitlines(keepends=True)
++            lines[offset] += b" "
++            monkeypatch.setattr(accounts, "_read", lambda *_: b"".join(lines))
++            with pytest.raises(ValueError, match="Unrecognized"):
++                accounts.legacy_qa_source(DEPLOY, 61)
+     assert (ROOT / DEPLOY).read_bytes() == current
+ 
+ 

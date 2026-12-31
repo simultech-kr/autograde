@@ -15,6 +15,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 WITH_DRAFTS = ("R10.35.2", "R10.38", "R10.39")
 PORTABLE_RELEASES = ("R10.35.1", *WITH_DRAFTS, "R10.40")
+WITH_LEARNER_SAVE = ("R10.49.30", "R10.49.33")
 
 
 def _verified_studio(path):
@@ -33,6 +34,16 @@ def _verified_studio(path):
 
 
 def _studio_page(uri):
+    current = os.getenv("AUTOGRADE_INSTALLED_STUDIO")
+    if current:
+        from autograde.python_faculty_studio import STUDIO_SHA256
+        path = Path(current)
+        assert path.is_file() and not path.is_symlink() and path.stat().st_size == 18_487_100
+        raw = path.read_bytes()
+        assert sha256(raw).hexdigest() == STUDIO_SHA256 == "7857b49867c79997d98f31cd9243e4b71efe4522801243b9834d2ecddf8873f0"
+        with uri.open("xb") as out:
+            out.write(raw)
+        return dict(sha256=STUDIO_SHA256, bytes=len(raw), instructor_only=True, release="R10.49.33")
     bundle = os.getenv("AUTOGRADE_FACULTY_BUNDLE")
     if bundle:
         raw, release = _verified_studio(bundle)
@@ -148,7 +159,7 @@ def test_offline_faculty_rehearsal(tmp_path):
             expect(get("#student-export")).to_be_disabled()
             get("#approve").check()
             package = _save(faculty, "#download", "Autograde-Instructor-Python.zip")
-            if report.get("release") in WITH_DRAFTS:
+            if report.get("release") in (*WITH_DRAFTS, *WITH_LEARNER_SAVE):
                 _verify_download(faculty, package)
             with ZipFile(BytesIO(package)) as archive:
                 doc = json.loads(archive.read("document.json"))
@@ -156,6 +167,12 @@ def test_offline_faculty_rehearsal(tmp_path):
                 assert [t["input"] for t in doc["tests"]] == [t["input"] for t in lesson["tests"]]
             blob = _save(faculty, "#student-export", "student")
             n = _student(blob, lesson, runtime, student, tmp_path.resolve() / "public.html")
+            if report.get("release") in WITH_LEARNER_SAVE:
+                expect(student.locator("#ackDownload")).to_be_hidden()
+                expect(student.locator("#export")).to_have_attribute("aria-keyshortcuts", "Control+S Meta+S")
+                if key == "bicycle":
+                    (tmp_path / "Student.zip").write_bytes(blob)
+                    (tmp_path / "Instructor.zip").write_bytes(package)
             assert not errors, errors
             checks.append(dict(key=key, cases=len(lesson["tests"]), public=n, solution=100,
                                negative=doc["negative_score"], student_sha256=sha256(blob).hexdigest()))
@@ -230,7 +247,7 @@ def test_offline_studio_reopens_changed_rubric_and_uses_second_batch(tmp_path):
         get("#cases details").last.locator("[name=output]").fill("40")
         get("#approve").check()
         exported = _save(page, "#download", "Autograde-Instructor-Python.zip")
-        if report.get("release") in WITH_DRAFTS:
+        if report.get("release") in (*WITH_DRAFTS, *WITH_LEARNER_SAVE):
             _verify_download(page, exported)
         get("#blank").click()
         expect(get("#title")).to_have_value("")

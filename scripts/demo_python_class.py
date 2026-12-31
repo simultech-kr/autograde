@@ -28,6 +28,7 @@ from autograde.content_store import ContentService
 from autograde.course_admin import CourseAdminService, EnrollmentAdminService
 from autograde.course_deletion_runtime import configure_course_deletion
 from autograde.course_runtime import CourseRuntimeRegistry, SharedCourseWorker
+from autograde import pilot_portal_cli
 from autograde.instructor_web import InstructorWeb
 from autograde.pilot_portal_cli import _create_course_runtime
 from autograde.platform_auth import create_or_load_auth_secret, create_or_load_instructor_token
@@ -35,7 +36,7 @@ from autograde.platform_bundle import BUNDLE_MANIFEST_NAME, BundleError, BundleS
 from autograde.platform_http import DEFAULT_MAX_CONCURRENT_REQUESTS, create_server
 from autograde.platform_portal import CourseAPI, CoursePortal
 from autograde.platform_readiness import PortalReadiness
-from autograde.platform_runner_image import RunnerImageAvailabilityError
+from autograde.platform_runner_image import RunnerImageAvailabilityError, normalize_runner_image
 from autograde.platform_state import PlatformNotFound, PlatformStateStore
 from autograde.python_workshop import build_workshop
 from autograde.settings import AppPaths
@@ -110,8 +111,6 @@ def _serve_demo(paths, image, runtime, *, restored=None, proxy=None, identities=
             for student, name in zip(pins, ("연습생 가", "연습생 나", "연습생 다"), strict=True):
                 students.update_name(key, student, name=name, expected_name="", reason="합성 학생")
 
-        assignments = AssignmentAdminService(state, paths, course_status=courses.get_course,
-                                             grading_runtime=runtime, runner_image=image, languages=("python",))
         # Bind both ephemeral ports before constructing the facades to avoid a free-port race.
         web, api = [stack.enter_context(server_factory(
             ("127.0.0.1", 0), None, max_pending_requests=DEFAULT_MAX_CONCURRENT_REQUESTS,
@@ -124,6 +123,17 @@ def _serve_demo(paths, image, runtime, *, restored=None, proxy=None, identities=
                 require(re.fullmatch(r"https://127\.0\.0\.1:[1-9][0-9]{0,4}", public), "로컬 HTTPS 주소")
                 server.public_base_url = public
                 server.demo_tls_context = context
+        # HTTPS rehearsals use the same shared OCI cap as the installed portal.
+        workers = proxy.configured_workers if proxy is not None else 2
+        # The same rehearsal also runs against archived pre-limit wheels.
+        # A new portal imports both modules unconditionally at startup.
+        admission = {}
+        if hasattr(pilot_portal_cli, "portal_grading_slots"):
+            admission = dict(grading_slots=pilot_portal_cli.portal_grading_slots(runtime, workers))
+        assignments = AssignmentAdminService(state, paths, course_status=courses.get_course,
+                                             grading_runtime=runtime, runner_image=image,
+                                             languages=getattr(proxy, "languages", ("python",)),
+                                             **admission)
         bundles = BundleStore(paths.bundles)
         slots = threading.BoundedSemaphore(4)
 
@@ -137,17 +147,21 @@ def _serve_demo(paths, image, runtime, *, restored=None, proxy=None, identities=
 
         services = CourseRuntimeRegistry(courses, factory)
         configure_course_deletion(paths, courses, services)
-        # HTTPS rehearsals use the count read back from the disposable installer's CSV.
-        workers = proxy.configured_workers if proxy is not None else 2
-        worker = SharedCourseWorker(state, services, worker_count=workers, recovery_interval_seconds=.2)
+        worker = SharedCourseWorker(state, services, worker_count=workers, recovery_interval_seconds=.2,
+                                    **admission)
         content = ContentService(state, paths.root / "content")
         materials = StudentMaterialService(state, paths.root / "student-materials")
+        web_modules, checks = {}, {}
+        if getattr(proxy, "configured_rubrics", False):
+            web_modules["rubrics"] = pilot_portal_cli._open_instructor_rubrics(
+                {"instructor_rubric_web_enabled": proxy.configured_rubrics},
+                paths, state, secret, bundles, identities, checks)
         controller = InstructorWeb(
             courses, students, assignments, secret=secret, web_url=web.public_base_url,
             content_service=content, student_materials=materials, identities=identities,
             next_ui_policy=(lambda: frozenset({key})) if proxy else None,
             authorize=services[key]._authorize_instructor, bundle_store=bundles,
-            dashboard_service=lambda k: services[k],
+            dashboard_service=lambda k: services[k], **web_modules,
             submission_review=lambda k, auth, sid, index, **kw:
                 services[k].instructor_submission_page(auth, sid, index, fragment=True, **kw))
         web.facade = CoursePortal(services, secret, web.public_base_url, api.public_base_url,
@@ -156,6 +170,8 @@ def _serve_demo(paths, image, runtime, *, restored=None, proxy=None, identities=
                                student_materials=materials)
         stopping = threading.Event()
         web.readiness_check = api.readiness_check = PortalReadiness(paths, [worker, assignments], stopping)
+        if checks:
+            web.readiness_check = PortalReadiness(paths, [worker, assignments], stopping, module_checks=checks)
         for task in (assignments, worker):
             task.start()
             stack.callback(task.stop)
@@ -346,7 +362,10 @@ def _submission_bundle(bundles, source):
 
 
 def submit(client, assignment, bundles, source):
-    bundle = _submission_bundle(bundles, source)
+    return submit_bundle(client, assignment, _submission_bundle(bundles, source))
+
+
+def submit_bundle(client, assignment, bundle):
     accepted = client.request(f"/v1/assignments/{assignment}/submissions",
                               archive=bundle.path.read_bytes(), expected=(202,))
     sid = accepted["submission"]["submission_id"]
@@ -670,6 +689,14 @@ def check_restore(image, runtime="docker"):
         return checks
 
 
+def demo_image_reference(value, runtime):
+    # Docker Desktop displays single-name RepoDigests without the default
+    # registry and namespace. Keep the reviewed digest and the server policy.
+    if runtime == "docker" and re.fullmatch(r"[a-z0-9]+(?:[._-][a-z0-9]+)*@sha256:[0-9a-f]{64}", value):
+        value = "docker.io/library/" + value
+    return normalize_runner_image(value)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", required=True, help="로컬에 준비한 runtime/fixed-stdio 이미지의 저장소@sha256:…")
@@ -693,6 +720,7 @@ def main():
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     try:
+        args.image = demo_image_reference(args.image, args.runtime)
         if args.restore_check:
             return check_restore(args.image, args.runtime)
         if args.teach:

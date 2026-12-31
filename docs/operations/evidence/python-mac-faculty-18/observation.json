@@ -1,0 +1,56 @@
+{
+  "chrome": "159.0.8154.113",
+  "cookies": 0,
+  "csv_files_checked": 6,
+  "external_requests": 0,
+  "keyboard": [
+    "Tab",
+    "Space",
+    "Enter",
+    "ArrowLeft",
+    "ArrowRight",
+    "Escape"
+  ],
+  "offline": true,
+  "overflow": false,
+  "reload_cleared": true,
+  "reset_cancelled": true,
+  "reset_confirmed": true,
+  "screenshots": [
+    "observation.png"
+  ],
+  "sha256": "2ab0e63cfe532402a6b1d98f26ccba630de1bc38884ac498d71fed3679c450ce",
+  "status_counts": {
+    "complete": {
+      "failed": 1,
+      "help": 2,
+      "solo": 2,
+      "unseen": 0
+    },
+    "partial": {
+      "failed": 0,
+      "help": 0,
+      "solo": 1,
+      "unseen": 4
+    }
+  },
+  "storage_keys": 0,
+  "viewports": [
+    [
+      1366,
+      880,
+      "light"
+    ],
+    [
+      320,
+      720,
+      "dark"
+    ],
+    [
+      768,
+      1024,
+      "light"
+    ]
+  ],
+  "test_script_sha256": "a75a072948d4d61a4f7c894fd89aa1fd3be810cb3b9d3f7c3a663320eb9b78aa"
+}

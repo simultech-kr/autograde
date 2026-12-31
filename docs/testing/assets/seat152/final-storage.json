@@ -1,0 +1,15 @@
+{
+  "modules": [
+    "qa_run",
+    "stable_run",
+    "guided_units_retry",
+    "first_admin_deploy",
+    "verified_builds",
+    "verified_portal_copies",
+    "verified_seat_copies"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 263
+}

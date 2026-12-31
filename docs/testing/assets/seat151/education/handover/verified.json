@@ -1,0 +1,28 @@
+{
+  "cli_sample": "standard-arm64",
+  "external_requests": 0,
+  "file_changes_rejected": 2,
+  "google_tasks": 9,
+  "invalid_inputs": 23,
+  "manifest_sha256": "782cde951d0ea55686c7ea7c6ed38358cde2ca61652edbe4007bdd4982416ab1",
+  "page_sha256": "3102d0a2edd4606260f8cda3e6de4fb54850f6ff7ad69f25d30c51590a121cbd",
+  "passed": true,
+  "print_mocked": true,
+  "production_approved": false,
+  "release": "2dd0e0b5835f",
+  "seat_checklist": true,
+  "simulated_variants": 3,
+  "standard_tasks": 8,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    768,
+    1024,
+    1366
+  ]
+}

@@ -1,0 +1,37 @@
+#live{--error:#a4351d}
+@media(prefers-color-scheme:dark){#live{--error:#ffb59b}}
+#live .grid{grid-template-columns:minmax(0,1.76fr) minmax(315px,1fr);margin-bottom:8px}
+#live .sub{margin:6px 0;color:var(--ink)}
+#live h1{text-wrap:balance;font-size:clamp(1.55rem,2.45vw,2rem)}
+#live .row{gap:8px}
+#live article>.row{margin-bottom:10px}
+#live h2 small{font-weight:500;letter-spacing:0;margin-left:6px}
+#live #original{font-size:14px;padding:5px 10px;width:auto;background:var(--paper)}
+#code{display:block;background:#132938;color:#eff9fd;border:1px solid var(--edge);border-radius:8px;padding:12px 15px;width:100%;tab-size:4;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical;white-space:pre;min-height:116px}
+#code:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#live .actions{margin-top:10px;justify-content:flex-start}
+#live button:not(#original){min-height:42px}
+#live .actions button{padding:8px 12px;font-size:15px}
+#run,#stop{background:var(--blue);border-color:var(--blue);color:var(--on)}
+#run span{margin-left:8px;font-size:12px;font-weight:500}
+#live #restart{margin-left:auto}
+#live .result{border-top:1px solid var(--edge);padding-top:10px;margin:12px 0 0}
+#live .passed,#progress{color:var(--blue);font-weight:650}
+#live .failed,#hint.failed{color:var(--error);font-weight:650}
+#live #checks th{font-weight:500}
+#live td,#live th{padding:4px 1px}
+#live #hint{margin-top:10px;white-space:pre-wrap;font-size:15px}
+#live #why{font-size:15px;color:var(--soft)}
+#live aside .row{padding-top:12px;border-top:1px solid var(--edge)}
+#live #progress{font-size:15px}
+#live #custom{overflow-wrap:anywhere;word-break:break-all}
+#credits{font-size:14px;color:var(--soft);margin-bottom:10px}
+#credits summary{cursor:pointer;width:fit-content;padding:4px 0}
+#credits pre{white-space:pre-wrap;word-break:break-word;max-height:245px;overflow:auto}
+@media(max-width:820px){#live .grid{grid-template-columns:1fr}#code{font-size:16px}#run span{display:none}#live td,#live th{font-size:14px}}
+@media(max-width:540px){#live article,#live aside{padding:12px}#live #restart{margin-left:0}#live #original{font-size:13px}#live .actions button{padding:7px 9px}#live .actions{gap:6px}}
+#mobile-run{display:none}
+@media(max-width:820px){#mobile-run{display:block;background:var(--blue);color:var(--on);border-color:var(--blue)}}
+@media(max-width:400px){#code{font-size:14px;padding-inline:8px}#live .grid{margin-top:12px}}
+#live #checks td:nth-child(3){max-width:10ch;overflow-wrap:anywhere;word-break:break-all}
+#live #hint{overflow-wrap:anywhere}

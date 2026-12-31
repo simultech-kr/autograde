@@ -1,0 +1,19 @@
+{
+  "checks_sha256": "374faddd4ce0d5000e10d9b231daaa1fc448ce79b67453d1926cfcca886c0ba0",
+  "modules": {
+    "tests/integration/test_assignment_participation.py": 14,
+    "tests/integration/test_course_open_submissions.py": 11,
+    "tests/integration/test_course_opening.py": 22,
+    "tests/integration/test_course_privacy_archive_web.py": 9,
+    "tests/integration/test_course_start.py": 10,
+    "tests/integration/test_instructor_students.py": 17,
+    "tests/integration/test_instructor_web.py": 26,
+    "tests/integration/test_student_portal_home.py": 18
+  },
+  "passed": true,
+  "portal_sha256": "5b0a83c422a7af21d6b155432ff8e380314eabfb87e562527425c7aa3ae6b53c",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 151006569,
+  "tests": 127
+}

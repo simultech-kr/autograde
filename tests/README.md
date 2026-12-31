@@ -1,5 +1,7 @@
 # Tests
 
+포털 코드 변경 후 저장소 루트에서 `python3.12 -ISB scripts/check_portal_checkout.py --worktree`를 실행하면 임시 사본을 만들고 Python 시험 수집, 핵심 시험, Next.js 빌드, Chrome 화면 검증을 차례로 진행합니다. [준비물과 결과 읽는 법](../docs/testing/portal-checkout.md) · [개별 화면을 직접 열어 보기](../docs/operations/portal-development.md)
+
 - `unit/`: domain/state/auth/HTTP/scheduler/CLI/workspace/grader의 빠른 결정적 테스트
 - `integration/`: 실제 local Git repository와 HTTP server를 사용하는 collector/platform
   테스트 및 25명 direct-bundle 동시 제출·웹/password 과제 수령·assignment scope 검증

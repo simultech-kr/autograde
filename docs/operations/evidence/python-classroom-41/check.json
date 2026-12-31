@@ -1,0 +1,327 @@
+{
+  "version": "R10.49.41",
+  "production_approved": false,
+  "scope": "Ubuntu ARM64 synthetic web trials, two independent boots. Not school LAN, seats, IDE or external OAuth.",
+  "setup_sha256": "1eabfec5b0dde08b0589fb272d1966b3d3a64e8707af240d6837fe09616b71ac",
+  "field_sha256": "8249b0dbf198b3a0d7807b814c0716e6f09763e68467e58258e87ec9d4f9aa8e",
+  "faculty_sha256": "c80ded97a6440232efbc910942173af130c29601fe7307473be2c6f2ce2b4319",
+  "exercises": {
+    "variants": 22,
+    "downloads": 66,
+    "official_classroom_defaults": 3
+  },
+  "trials": [
+    {
+      "edition": "standard",
+      "trial": 1,
+      "started_utc": "2026-12-26T10:52:02.128275+00:00",
+      "server_sha256": "a0891d7c70b3b85a37158f2669fb0ec3394767e60473f670b08ffc9e6f8dc741",
+      "all_checks": 37,
+      "web_retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "phases": {
+        "first": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 21.213,
+            "max": 21.749
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.833,
+            "max": 6.091
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.073,
+            "max": 0.074
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 26.288,
+            "max": 26.505
+          }
+        },
+        "final": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 20.863,
+            "max": 21.183
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.627,
+            "max": 5.769
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.053,
+            "max": 0.069
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 25.967,
+            "max": 26.2
+          }
+        }
+      },
+      "first": {
+        "receipt": {
+          "p95": 1.634,
+          "max": 1.721
+        },
+        "visible": {
+          "p95": 28.666,
+          "max": 28.738
+        }
+      },
+      "final": {
+        "receipt": {
+          "p95": 1.661,
+          "max": 1.74
+        },
+        "visible": {
+          "p95": 28.677,
+          "max": 28.754
+        }
+      }
+    },
+    {
+      "edition": "google",
+      "trial": 1,
+      "started_utc": "2026-12-26T10:55:06.437985+00:00",
+      "server_sha256": "2305542b007fe8364c4b3e7f84928964204ac44833d0916096bd7c5b32f11e68",
+      "all_checks": 37,
+      "web_retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "phases": {
+        "first": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 20.522,
+            "max": 20.805
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.581,
+            "max": 5.606
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.03,
+            "max": 0.055
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 25.654,
+            "max": 25.723
+          }
+        },
+        "final": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 20.426,
+            "max": 20.852
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.362,
+            "max": 5.437
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.033,
+            "max": 0.041
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 25.306,
+            "max": 25.575
+          }
+        }
+      },
+      "first": {
+        "receipt": {
+          "p95": 1.632,
+          "max": 1.728
+        },
+        "visible": {
+          "p95": 28.658,
+          "max": 28.761
+        }
+      },
+      "final": {
+        "receipt": {
+          "p95": 1.685,
+          "max": 1.791
+        },
+        "visible": {
+          "p95": 28.714,
+          "max": 28.819
+        }
+      }
+    },
+    {
+      "edition": "standard",
+      "trial": 2,
+      "started_utc": "2026-12-26T10:58:19.821636+00:00",
+      "server_sha256": "a0891d7c70b3b85a37158f2669fb0ec3394767e60473f670b08ffc9e6f8dc741",
+      "all_checks": 37,
+      "web_retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "phases": {
+        "first": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 23.196,
+            "max": 23.253
+          },
+          "running_to_graded_seconds": {
+            "p95": 6.196,
+            "max": 6.378
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.054,
+            "max": 0.09
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 27.99,
+            "max": 28.035
+          }
+        },
+        "final": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 21.55,
+            "max": 21.562
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.854,
+            "max": 5.887
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.029,
+            "max": 0.032
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 26.562,
+            "max": 26.725
+          }
+        }
+      },
+      "first": {
+        "receipt": {
+          "p95": 1.539,
+          "max": 1.633
+        },
+        "visible": {
+          "p95": 31.564,
+          "max": 31.654
+        }
+      },
+      "final": {
+        "receipt": {
+          "p95": 1.883,
+          "max": 1.971
+        },
+        "visible": {
+          "p95": 28.921,
+          "max": 29.011
+        }
+      }
+    },
+    {
+      "edition": "google",
+      "trial": 2,
+      "started_utc": "2026-12-26T11:01:25.052995+00:00",
+      "server_sha256": "2305542b007fe8364c4b3e7f84928964204ac44833d0916096bd7c5b32f11e68",
+      "all_checks": 37,
+      "web_retries": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "phases": {
+        "first": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 21.218,
+            "max": 21.341
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.792,
+            "max": 5.821
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.035,
+            "max": 0.039
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 26.091,
+            "max": 26.114
+          }
+        },
+        "final": {
+          "submissions": 20,
+          "receipt_to_running_seconds": {
+            "p95": 21.039,
+            "max": 21.639
+          },
+          "running_to_graded_seconds": {
+            "p95": 5.565,
+            "max": 5.663
+          },
+          "graded_to_publication_seconds": {
+            "p95": 0.031,
+            "max": 0.103
+          },
+          "receipt_to_publication_seconds": {
+            "p95": 26.15,
+            "max": 26.432
+          }
+        }
+      },
+      "first": {
+        "receipt": {
+          "p95": 1.516,
+          "max": 1.635
+        },
+        "visible": {
+          "p95": 28.539,
+          "max": 28.664
+        }
+      },
+      "final": {
+        "receipt": {
+          "p95": 1.631,
+          "max": 1.73
+        },
+        "visible": {
+          "p95": 28.655,
+          "max": 28.759
+        }
+      }
+    }
+  ],
+  "all_editions": {
+    "submissions": 160,
+    "portal_results": 160,
+    "replays": 32,
+    "improved": 40,
+    "regressed": 40,
+    "previous_verified": 80,
+    "verified_logouts": 80,
+    "practice_downloads": 80,
+    "verified_exports": 8,
+    "longest_receipt": 1.971,
+    "longest_visible": 31.654,
+    "over_30_seconds": true
+  },
+  "faculty_standard_only": {
+    "submissions": 80,
+    "portal_results": 80,
+    "replays": 16,
+    "improved": 20,
+    "regressed": 20,
+    "previous_verified": 40,
+    "verified_logouts": 40,
+    "practice_downloads": 40,
+    "verified_exports": 4,
+    "longest_receipt": 1.971,
+    "longest_visible": 31.654,
+    "over_30_seconds": true
+  }
+}

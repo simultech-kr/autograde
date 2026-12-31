@@ -256,7 +256,7 @@ def test_storage_failure_is_retryable_and_does_not_admit_partial_submission(port
     def fail(*_args, **_kwargs):
         raise OSError("synthetic-private-detail-must-not-be-exposed")
     with monkeypatch.context() as context:
-        context.setattr(portal[4], "ingest", fail)
+        context.setattr(portal[4], "stage_ingest", fail)
         response = submit(portal, token, body)
         error(response, 503, "bundle_submission_unavailable")
         assert b"synthetic-private-detail" not in response[2]

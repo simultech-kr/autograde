@@ -96,11 +96,22 @@ def workshop_catalog():
     return _catalog(_TOPICS, _lessons())
 
 
+def topic_catalog():
+    """Numbered exercises remain usable if the separate demonstration is unavailable."""
+    return _catalog({name: _TOPICS[name] for name in PRESETS if name != "python-bicycle"}, _lessons())
+
+
+def bicycle_preview():
+    """Use the same explicit publication flags as student practice, even for instructors' previews."""
+    row, = _catalog({"python-bicycle": _TOPICS["python-bicycle"]}, {}, include_practice=True)
+    return row
+
+
 def cafe_catalog():
     return _catalog(_CAFE_TOPICS, _cafe_lessons())
 
 
-def _catalog(topics, lessons):
+def _catalog(topics, lessons, *, include_practice=False):
     rows = []
     for preset, topic in topics.items():
         document = _bicycle_document()[0] if preset == "python-bicycle" else _lesson_document(lessons[preset])
@@ -113,6 +124,8 @@ def _catalog(topics, lessons):
                          example_input=practice[0]["input"].rstrip(), example_output=practice[0]["output"].rstrip(),
                          test_count=len(document["tests"]), practice_count=len(practice),
                          max_score=sum(case["weight"] for case in document["tests"])))
+        if include_practice:
+            rows[-1]["examples"] = practice
     return rows
 
 
@@ -132,12 +145,17 @@ def _bicycle_document():
     return document, starter, private, tests
 
 
-def build_workshop(preset="python-bicycle"):
+def build_workshop(preset="python-bicycle", *, tariff=None):
     """Build only the requested exercise. Keep the original bicycle archives byte-compatible."""
     if not isinstance(preset, str) or preset not in DRAFT_PRESETS:
         raise ValueError("목록에서 Python 실습을 선택하세요.")
-    if preset != "python-bicycle":
-        if preset == QUICK_START:
+    if preset != "python-bicycle" or tariff is not None:
+        if tariff is not None:
+            from .python_tariff import Tariff
+            if preset != "python-bicycle":
+                raise ValueError("요금 조건은 자전거 과제에서만 설정할 수 있습니다.")
+            lesson = Tariff.parse(tariff).lesson()
+        elif preset == QUICK_START:
             lesson = _addition()
         elif preset in CAFE_PRESETS:
             lesson = _cafe_lessons()[preset]

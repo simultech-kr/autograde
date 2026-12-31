@@ -1,0 +1,13 @@
+{
+  "checked": false,
+  "production_approved": false,
+  "release": "R10.49.52",
+  "sha256": {
+    "Autograde-Server-Setup-R10.49.52.zip": "5be25e52279f23b871d51d3b5ba04eec0e87329a65f76235da8926066cbd8bc6",
+    "Autograde-Setup.pyz": "a3c4a1896bc4ddabb83bb23ae479fd6462b4dfb742b1f4e22f00a1573ef89aae",
+    "README.md": "2a0a630f572f6a44c69b9fe7351382e7343f70154c160d446e4257f9131d05a1",
+    "SHA256SUMS": "5b277f3f7efd3ab4eb10f67786a4798fff0e6c63dd0fc818c3802c08a8b39744",
+    "START.html": "8b8de986660c4256b109e67c15dd9eae4459974bed5d9fc8c5ff9e41bf6aa615"
+  },
+  "signed": false
+}

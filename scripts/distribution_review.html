@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@SCRIPT_HASH@'; style-src 'sha256-@STYLE_HASH@'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Autograde · Python 수업 배포 점검</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f6f7;--ink:#102d38;--muted:#48616b;--card:white;--edge:#ccdadd;--accent:#08634f;--tint:#e4f4ed;--warn:#954001;--line:#839aa0}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,'Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+header,main,footer{max-width:1090px;margin:auto;padding:0 22px}
+header,.line,nav,.filters,.result{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.line{justify-content:space-between}header{padding-block:18px}header strong{font-size:22px;letter-spacing:-.04em}
+header span,small,footer,figcaption,.muted{color:var(--muted);font-size:14px}nav a{font-weight:650}
+h1,h2,h3{margin:0;line-height:1.36;letter-spacing:-.035em}h1{font-size:clamp(25px,4vw,34px)}h2{font-size:23px}h3{font-size:18px}
+span.tag{display:inline-block;border-radius:6px;background:var(--tint);padding:3px 10px;color:var(--accent);font-weight:700}
+p{margin:6px 0 13px}a{color:var(--accent);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #2684e6;outline-offset:3px}
+.panel,section{border:1px solid var(--edge);background:var(--card);border-radius:14px;padding:22px;margin:0 0 18px}
+.panel{border-top:4px solid var(--accent)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+select,button,input{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:9px 12px;min-height:44px;max-width:100%}
+button,select,summary{cursor:pointer}button{font-weight:650}button:hover{background:var(--tint)}button:disabled{cursor:default;color:var(--muted);opacity:.7}
+label{font-size:14px;font-weight:600;display:block}.grid select,.filters select,.filters input{display:block;width:100%;font-size:16px;margin-top:5px}
+.filters{align-items:end;margin:16px 0 10px}.filters label{flex:1 0 180px;max-width:100%}
+.result{padding:12px 14px;border-radius:8px;background:var(--tint);margin-top:16px;gap:7px 24px;color:var(--accent);font-size:15px}
+.file{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,230px) auto;align-items:center;gap:12px;border-top:1px solid var(--edge);padding:16px 0}
+.file button{min-width:100px}details{margin-top:8px}summary{color:var(--accent);font-weight:630}
+code{display:block;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;padding:9px;background:var(--bg);border-radius:6px;margin:6px 0}
+[data-state=bad],.warning{color:var(--warn)}[data-state=ok]{color:var(--accent)}
+.line.end{border-top:1px solid var(--edge);padding-top:16px}.line.end button:first-of-type{background:var(--accent);color:var(--card);border-color:transparent}
+#list{list-style:none;padding:0;margin:10px 0}#list li{border-top:1px solid var(--edge);padding:12px 0;display:grid;grid-template-columns:145px minmax(0,1fr) minmax(0,1fr);gap:6px 16px}
+#list li a{display:inline-block;padding:4px;margin-right:9px}#list li div{align-self:start}
+#list li small{display:block}.linkbar{display:flex;gap:8px 20px;flex-wrap:wrap;margin:12px 0}
+.pager{display:flex;align-items:center;gap:14px;justify-content:center}
+footer{padding-bottom:26px}footer a{display:inline-block;padding:8px 0}
+@media(max-width:700px){header,main,footer{padding-inline:12px}section,.panel{padding:16px}h2{font-size:20px}.grid,#list li{grid-template-columns:minmax(0,1fr)}.file{grid-template-columns:1fr auto}.file>div{grid-column:1/-1}.result{display:grid}nav{gap:6px 15px}nav a{font-size:14px}.line.end{justify-content:flex-start}.filters label{flex-basis:100%}}
+@media(prefers-color-scheme:dark){:root{--bg:#101b21;--ink:#e6f2f4;--muted:#abc3c8;--card:#192a32;--edge:#3e565f;--line:#709197;--tint:#153e36;--accent:#91ecd2;--warn:#ffd0a7}}
+</style></head>
+<body>
+<header id="top"><strong>Autograde</strong><nav aria-label="점검 순서"><a href="#inputs">파일 확인</a><a href="#runner">채점기 설정</a><a href="#notices">고지 검색</a><a href="#review">출처 검토</a></nav></header>
+<main>
+<div class="panel">
+<div class="line"><h1>Python 수업 배포 점검</h1><span class="tag">전산 담당자용 · 내부 평가</span></div>
+<p>수업 서버와 장비를 선택하세요. 아래에서 별도로 받은 파일을 확인하고 설치에 필요한 설정값을 찾을 수 있습니다.</p>
+<div class="grid">
+<label>수업 서버<select id="edition"><option value="standard">일반형</option><option value="google">Google 선택형</option></select></label>
+<label>설치 장비<select id="platform"><option value="ubuntu-amd64">Ubuntu · x86-64</option><option value="macos-arm64">Mac · Apple Silicon</option></select></label>
+</div>
+<div class="result" id="summary" aria-live="polite"></div>
+</div>
+<section id="inputs"><div class="line"><h2>1. 받은 파일 확인</h2><strong id="count" aria-live="polite"></strong></div>
+<p class="muted">ZIP과 채점기 파일을 압축 해제 전에 대조합니다. 파일은 이 브라우저에서만 읽고 실행하거나 전송하지 않습니다. 원본이 일치해도 발행자 서명은 따로 확인하세요.</p>
+<div id="files"></div>
+<div class="line end"><button id="save" type="button">점검 기록 저장</button><button id="clear" type="button">확인 내역 초기화</button><small>기록에는 선택한 구성과 파일별 확인 상태만 남습니다.</small></div>
+<p id="message" role="status"></p></section>
+<section id="runner"><h2>2. 채점기와 서버 연결</h2>
+<p>운영 ZIP 안에서 사용할 서버와 별도 Linux 채점기입니다. 학생 PC에는 설치하지 않습니다.</p>
+<div class="grid">
+<div><h3>서버 설치 파일</h3><code id="archive"></code><small id="mode"></small></div>
+<div><h3>채점 환경</h3><code id="versions"></code><small>Docker 엔진에서 Linux와 선택한 CPU가 표시되는지 확인하세요.</small></div></div>
+<code>docker info --format '{{.OSType}} {{.Architecture}}'</code>
+<details id="commands"><summary>격리 실행 점검과 runner_image 설정값 보기</summary>
+<p>별도 경로로 발행자와 파일을 확인한 뒤, 이미 이 이미지가 설치된 서버에서 실행하세요. 해당 채점기 파일이 있는 폴더에서 진행합니다.</p>
+<code id="check"></code>
+<p>결과가 정상이고 출력된 이미지 주소가 아래와 같을 때만 서버 설정의 <strong>runner_image</strong>에 넣으세요. 자동으로 설정을 바꾸지 않습니다.</p><code id="ref"></code>
+<p class="muted">설치되지 않았으면 담당자에게 채점기 등록을 요청하세요. 다른 CPU이거나 주소가 다르면 설치를 중지하고 대상 장비와 패키지를 확인하세요.</p></details>
+<details id="fingerprints"><summary>서버와 별도 의존성 ZIP의 SHA-256 보기</summary><p>서버 압축 파일</p><code id="serverHash"></code><p>해당 서버와 CPU의 오프라인 의존성 ZIP</p><code id="dependencyHash"></code></details>
+<p class="muted">개발 장비의 합성 답안 시험에서 자전거 60 → 120 → 60점, 덧셈 70 → 100점으로 두 CPU의 결과가 같았습니다. Mac에서 ARM64는 직접, AMD64는 에뮬레이션으로 실행했습니다. 이 기록은 학교 서버의 점검 결과와 구분하세요. <a href="dual-cpu.json" target="_blank" rel="noopener noreferrer">채점기별 실행 시험 기록 보기</a></p>
+</section>
+<section id="notices"><h2>3. 채점기 구성과 고지 원문</h2>
+<p class="muted" id="intro"></p>
+<div class="filters"><label>구분<select id="group"><option value="">모든 항목</option><option value="grader-runtime">채점 이미지</option><option value="grader-python">Python과 pip</option><option value="grader-os">Debian 패키지</option><option value="grader-vendor">pip 내장 라이브러리</option></select></label><label>이름 또는 버전<input id="query" type="search" maxlength="100" autocomplete="off" placeholder="예: openssl"></label><button type="button" id="reset">검색 초기화</button></div>
+<div class="line"><strong id="matches" role="status"></strong><a href="grader/software.cdx.json" target="_blank" rel="noopener noreferrer">채점기 구성 목록 보기</a></div>
+<ul id="list"></ul><div class="pager" id="pager"><button type="button" id="prev">이전</button><span id="page"></span><button type="button" id="next">다음</button></div>
+</section>
+<section id="review"><h2>4. 배포 전 출처 검토</h2>
+<p>서버 설치 구성 4종을 합쳐 36개 검토 항목이 남아 있습니다. 브라우저 실습 6건, 웹 25건, Python 네이티브 모듈 4건과 자체 서버 계약 1건입니다.</p>
+<div class="linkbar"><a href="server/START.html" target="_blank" rel="noopener noreferrer">서버 구성 찾아보기</a><a href="server/review.html" target="_blank" rel="noopener noreferrer">항목별 검토 기록 작성</a><a href="server/issues.csv" download>확인 목록 CSV</a><a href="browser-sources.json" target="_blank" rel="noopener noreferrer">교수자·학생 실습 출처 보기</a></div>
+<details><summary>웹 원본과 고지 확인</summary><p id="registry"></p>
+<p>추가 확인할 웹 고지 5건은 client-only 두 위치, server-only, @next/font, unistore입니다. 비교 결과만으로 해당 버전의 고지 원문을 대신할 수 없습니다.</p>
+<div class="linkbar"><a href="web/registry.json" target="_blank" rel="noopener noreferrer">npm 원본 대조</a><a href="web/font.json" target="_blank" rel="noopener noreferrer">fontkit 비교</a><a href="web/unistore.json" target="_blank" rel="noopener noreferrer">unistore 비교</a><a href="server/supplements/web-notices.zip" download>웹 고지 부록 ZIP</a></div></details>
+<p class="warning">실제 설치 상태, 자체 배포 서명과 재배포 조건은 별도 확인이 필요합니다.</p></section>
+</main>
+<footer>교수자 시연 R10.49.28.2 · 서버 R10.49.28　<a href="#top">처음으로 ↑</a></footer>
+<script type="application/json" id="data">@REPORT_JSON@</script>
+<script>
+@LOGIC@
+</script></body></html>

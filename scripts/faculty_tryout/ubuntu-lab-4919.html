@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Autograde · Ubuntu 수업 준비</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--main:#102f38;--dim:#47616b;--border:#c9d9da;--green:#00685a;--tint:#e6f5ef;--bg:#f8faf8}
+body{margin:0;background:var(--bg);color:var(--main);font:16px/1.6 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(1100px,92vw);margin:auto;padding-bottom:3rem}
+header,footer,.row,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{padding:.95rem 0;border-bottom:1px solid var(--border)}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:790;font-size:1.32rem;letter-spacing:-.04em}
+.brand svg{width:32px;height:32px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.65rem,3.2vw,2.15rem);letter-spacing:-.045em;line-height:1.27;margin:1.4rem 0 .45rem}
+h2,h3,legend{font-size:1.08rem;font-weight:700}
+p,small,footer,header span{color:var(--dim)}
+small,footer,header span{font-size:.9rem}small{display:block}
+.tiles{display:grid;grid-template-columns:1fr 1.1fr;gap:1rem;margin:1.3rem 0}
+section,details{min-width:0;padding:1.25rem;background:white;border:1px solid var(--border);border-radius:12px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0;margin:0 0 .5rem}
+fieldset+fieldset{margin-top:1rem}
+.num{font-weight:700;color:var(--green);margin-right:.42rem}
+.option{cursor:pointer;display:flex;gap:.65rem;padding:.6rem .85rem;align-items:center;background:white;border-radius:8px;border:1px solid var(--border)}
+.option+.option{margin-top:.45rem}
+.option:hover{border-color:var(--green)}
+.option:has(:checked){background:var(--tint);border-color:var(--green)}
+input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:0;flex-shrink:0;accent-color:var(--green)}
+.opt{display:flex;align-items:center;gap:.6rem;min-height:46px;cursor:pointer}
+b{font-weight:660}
+.command{display:flex;flex-direction:column;gap:1rem}
+.bar{gap:.45rem;justify-content:flex-start}
+summary,button,a{color:var(--green);font-weight:680}
+a{text-underline-offset:4px}summary{cursor:pointer;min-height:44px;display:list-item;padding:.5rem .25rem}
+button{border:1px solid var(--border);font:inherit;font-weight:650;border-radius:7px;background:white;min-height:44px;padding:.55rem 1rem;cursor:pointer}
+button:first-child{background:var(--green);border-color:var(--green);color:white}
+button:hover{box-shadow:inset 0 0 0 1px currentColor}
+button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,pre:focus-visible{outline:3px solid #2568ca;outline-offset:4px}
+.note{font-weight:650;display:inline-block;padding:3px 9px;color:var(--green);font-size:.88rem;border-radius:5px;background:var(--tint)}
+pre,code{font:500 .93rem/1.65 ui-monospace,Menlo,Consolas,monospace}
+code{border-radius:4px;color:#0a514c;background:#ebf3f0;padding:.06em .27em}
+pre{padding:1rem;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:0;color:white;background:#102f38;user-select:all}
+#memo{background:#edf3f3;padding:.8rem;border-radius:6px}
+[role=status]{color:var(--green);font-weight:620}
+#alert:empty{display:none}
+#status{margin-top:.65rem}#status[aria-invalid=true],.attention{color:#8a380d}
+details{padding:.6rem 1.25rem;margin:.7rem 0}
+details[open]{padding-bottom:1.3rem}
+details p{margin-top:.6rem}
+details pre{margin:.8rem 0}
+ul,ol{margin:.55rem 0 0;padding-left:1.45rem}
+li+li{margin-top:.35rem}
+input[type=file]{font:inherit;margin-top:.8rem;max-width:100%;font-size:.94rem}
+input::file-selector-button{color:var(--green);border-radius:7px;background:#fff;border:1px solid var(--border);min-height:44px;padding:.55rem .85rem;font-weight:650;cursor:pointer}
+footer{padding-top:.8rem}
+[hidden]{display:none!important}
+@media(max-width:820px){.tiles{grid-template-columns:1fr}section{padding:1rem}details{padding:.5rem 1rem}.option{padding:.6rem}header{padding:.6rem 0}h1{margin-top:1.1rem}pre{font-size:.85rem}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#00685a"/><path d="m6 23 9-16 10 16M11 17l4 4 10-11" fill="none" stroke="white" stroke-width="2.8" stroke-linejoin="round"/></svg>Autograde</div><span>기관 평가용　·　Ubuntu 24.04 x86-64　·　R10.49.19</span></header>
+<h1>Python 수업 전 서버 점검</h1>
+<p>전산 담당자가 빈 시험 서버에서 사용합니다. 압축을 모두 풀고 <code>operations</code> 폴더에서 일반 사용자로 터미널을 여세요. 이 화면은 명령만 생성합니다.</p>
+<noscript>JavaScript를 켜거나 같은 폴더의 GUIDE.md를 여세요.</noscript>
+<div class="tiles">
+<section>
+<fieldset><legend><span class="num">1</span> 설치판</legend>
+<label class="option"><input type="radio" name="edition" value="standard" checked autocomplete="off"><span><b>표준판</b><small>포털 계정과 수강 허용 명단으로 진행</small></span></label>
+<label class="option"><input type="radio" name="edition" value="google" autocomplete="off"><span><b>Google 선택판</b><small>Google 로그인과 Classroom 설정 가능</small></span></label>
+</fieldset>
+<fieldset><legend><span class="num">2</span> 진행할 작업</legend>
+<label class="option"><input type="radio" name="mode" value="test" checked autocomplete="off"><span><b>장비만 점검</b><small>설치 원본과 실행 환경 등 18개 항목을 확인합니다.</small></span></label>
+<label class="option"><input type="radio" name="mode" value="prepare" autocomplete="off"><span><b>설치 파일과 의존성 준비</b><small>새 폴더에 원본을 풀고 패키지를 확인합니다.</small></span></label>
+<label class="option"><input type="radio" name="mode" value="run" autocomplete="off"><span><b>준비부터 모의 수업까지</b><small>20명 동시 제출과 별도 피드백 시험을 진행합니다.</small></span></label>
+</fieldset>
+</section>
+<section class="command" aria-labelledby="cmdtitle">
+<div class="row"><h2 id="cmdtitle"><span class="num">3</span> 터미널에서 실행</h2><span class="note" id="summary"></span></div>
+<p id="help"></p>
+<div id="install-panel" hidden><label class="opt"><input id="install" type="checkbox" autocomplete="off"><b>처음 사용하는 채점기 이미지도 등록</b></label>
+<small class="attention">기관에서 허용한 빈 시험 장비에만 선택하세요. 등록한 이미지는 시험이 끝난 뒤에도 남습니다.</small></div>
+<pre id="command" tabindex="0" aria-label="복사할 명령"></pre>
+<div class="bar"><button id="copy" type="button">명령 복사</button><button id="reset" type="button">처음으로</button></div>
+<p role="status" id="alert"></p>
+<div id="memo"><h3>실행 후 확인</h3><p id="next"></p></div>
+<small>채점기 등록이나 교내 서버 변경은 전산 담당자와 협의하세요. 기존 운영 장비에서는 시험을 실행하지 마세요.</small>
+</section>
+</div>
+<details>
+<summary>처음 실행하기 전에 준비할 도구와 파일 확인</summary>
+<p>Python 3.12와 venv, SQLite 3.37 이상, Git, OpenSSL, Nginx, Node.js 24.15 이상인 24.x 또는 26.x, npm, libatomic1, 로컬 Linux Docker와 containerd 이미지 저장소가 필요합니다. 일반 사용자가 실행해야 합니다.</p>
+<p>설치 전에 신뢰할 수 있는 별도 경로로 받은 배포 지문을 대조하세요. 아래 두 파일의 지문은 이 묶음에 포함된 원본을 식별합니다.</p>
+<pre>sha256sum Ubuntu-Lab.pyz Autograde-Python-Setup-R10.49.19.zip</pre>
+<p>Ubuntu-Lab.pyz<br><code>@@LAB_SHA@@</code></p>
+<p>설치 ZIP<br><code>@@SETUP_SHA@@</code></p>
+<p id="bundle"></p>
+</details>
+<details>
+<summary>점검 결과 파일에서 조치할 항목 찾기</summary>
+<p>아래 명령으로 장비만 다시 점검합니다. 터미널 마지막 줄에 표시된 새 JSON 파일을 선택하세요. 이 브라우저 안에서만 읽고, 서버에 전송하지 않습니다.</p>
+<pre id="jsoncmd" tabindex="0"></pre>
+<label><b>장비 점검 JSON</b> <input id="file" type="file" accept=".json,application/json" autocomplete="off"></label>
+<button id="clear" type="button">결과 지우기</button>
+<p role="status" id="status"></p>
+<ol id="actions"></ol>
+</details>
+<footer><span>시연할 때는 세 학생 모두 첫 제출 60점에서 멈추고 공통 피드백을 시작하세요.</span><a href="GUIDE.md">설치·시연 교안 열기</a></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const choice=name=>document.querySelector('input[name="'+name+'"]:checked').value;
+const editions={standard:"표준판",google:"Google 선택판"};
+const checks={
+  setup:["설치 원본","설치 ZIP을 새로 복사하고 지문을 대조하세요."],
+  offline:["의존성 ZIP","현재 선택한 판의 ubuntu-amd64.zip 경로와 지문을 대조하세요."],
+  os:["운영체제","Ubuntu 24.04 LTS인지 확인하세요."],
+  cpu:["CPU","uname -m이 x86_64로 표시되는 장비를 사용하세요."],
+  host:["실행 위치","컨테이너 외부의 Ubuntu 터미널을 사용하세요."],
+  user:["계정","sudo를 사용하지 말고 설치 전용 일반 사용자로 로그인하세요."],
+  python:["점검용 Python","CPython 3.12, python3.12-venv, ensurepip와 SQLite 3.37 이상을 준비하세요."],
+  python3:["설치용 Python","python3와 python3.12가 모두 3.12인지 확인하고 venv, SQLite 버전을 확인하세요."],
+  git:["Git","git --version과 시스템 실행 경로를 확인하세요."],
+  openssl:["OpenSSL","openssl version과 시스템 실행 경로를 확인하세요."],
+  nginx:["Nginx","nginx -v와 /usr/sbin 경로를 확인하세요."],
+  docker:["Docker","docker --version을 확인하고 일반 사용자로 실행하세요."],
+  node:["Node.js","libatomic1과 Node.js 실행 경로를 확인하세요. 24.15 이상인 24.x 또는 26.x 정식 버전이 필요합니다."],
+  npm:["npm","Node.js에 포함된 npm과 npm --version 출력을 확인하세요."],
+  engine:["Docker 엔진","로컬 Linux x86-64 엔진과 일반 사용자 소켓 권한, containerd 저장소를 확인하세요. 원격 Docker는 지원하지 않습니다."],
+  port_18080:["18080 · IDE API"],port_18081:["18081 · 웹 서버"],port_18082:["18082 · Next.js"]
+};
+const modes={
+  test:["장비 점검","설치 ZIP과 의존성 파일을 직접 복사한 위치에서 실행하세요. 서버 설치나 채점은 진행하지 않습니다.","모두 통과하면 ‘진행할 작업’에서 준비 또는 모의 수업을 선택하세요. 문제가 있으면 터미널 안내에 따라 해결하고 다시 점검합니다."],
+  prepare:["준비","새 수령 폴더와 오프라인 캐시를 만듭니다. 이미 준비했다면 교안에서 이어서 진행하세요.","표시된 수령 폴더에서 server/INSTALL.md를 열고 교안에 따라 verified-offline.env를 적용하세요. 모의 수업은 아직 실행하지 않았습니다."],
+  run:["모의 수업","전산 담당자가 승인한 시험 장비에서 실행하세요. 준비 과정이 포함되므로 따로 준비할 필요가 없습니다. 임시 서버와 실제 로컬 채점기를 사용합니다.","두 시험이 모두 통과한 뒤 새 classroom-20.html과 feedback.json을 확인하세요. 실제 설치는 교안 3절에서 진행합니다."]
+};
+let generation=0;
+function clearReport(){
+  generation++;$("file").value="";$("status").textContent="";$("status").removeAttribute("aria-invalid");$("actions").replaceChildren();
+}
+function change(reset){
+  generation++;
+  const ed=choice("edition"),mode=choice("mode"),data=modes[mode];
+  if(reset){$("install").checked=false;clearReport()}
+  $("install-panel").hidden=mode!=="run";
+  $("summary").textContent=editions[ed]+" · "+data[0];
+  $("help").textContent=data[1];$("next").textContent=data[2];
+  const prefix="python3.12 -ISB Ubuntu-Lab.pyz --edition "+ed;
+  $("command").textContent=prefix+(mode==="test"?"":" --"+mode)+(mode==="run"&&$("install").checked?" --install-grader":"");
+  $("jsoncmd").textContent='report="$(mktemp ./readiness.XXXXXXXX.json)" && (\n  '+prefix+' --json > "$report"\n  result=$?\n  echo "$report"\n  exit "$result"\n)';
+  $("bundle").textContent="선택한 판의 의존성 파일　offline/"+ed+"/ubuntu-amd64.zip";
+  $("alert").textContent="";
+  window.getSelection()?.removeAllRanges();
+}
+function reset(){
+  document.querySelector('[value="standard"]').checked=true;
+  document.querySelector('[value="test"]').checked=true;
+  change(true);
+}
+document.querySelectorAll('input[type=radio]').forEach(el=>el.onchange=()=>change(true));
+$("install").onchange=()=>change(false);
+$("reset").onclick=reset;
+$("clear").onclick=clearReport;
+$("copy").onclick=async()=>{
+  const ticket=generation;
+  try{
+    await navigator.clipboard.writeText($("command").textContent);
+    if(ticket===generation)$("alert").textContent="복사했습니다. operations 폴더의 터미널에 붙여넣으세요.";
+  }catch{
+    if(ticket!==generation)return;
+    window.getSelection().selectAllChildren($("command"));
+    $("alert").textContent="명령을 선택했습니다. Ctrl+C 또는 ⌘C로 복사하세요.";
+  }
+};
+function read(report) {
+  if(!report || report.schema!=="autograde.ubuntu.readiness.v1" || report.release!=="R10.49.19"
+    || report.offline!==true || report.production_approved!==false || report.grading_verified!==false
+    || !Array.isArray(report.checks) || report.checks.length!==Object.keys(checks).length)throw Error();
+  if(report.edition!==choice("edition"))throw Error("edition");
+  const ids=new Set(),failed=[];
+  for(const item of report.checks){
+    if(!item || typeof item.id!=="string" || !Object.hasOwn(checks,item.id) || ids.has(item.id)
+      || typeof item.ok!=="boolean" || typeof item.action!=="string" || typeof item.label!=="string"
+      || item.ok!==(item.action.length===0))throw Error();
+    ids.add(item.id);
+    if(!item.ok)failed.push(item.id);
+  }
+  if(report.failures!==failed.length || report.ok!==(failed.length===0))throw Error();
+  return failed;
+}
+$("file").onchange=async()=>{
+  const ticket=++generation,file=$("file").files[0];
+  $("actions").replaceChildren();$("status").textContent="";
+  if(!file)return;
+  try{
+    if(file.size===0||file.size>32768)throw Error();
+    const rows=read(JSON.parse(await file.text()));
+    if(ticket!==generation)return;
+    $("status").setAttribute("aria-invalid",String(rows.length>0));
+    $("status").textContent=editions[choice("edition")]+(rows.length?" · 확인 필요 "+rows.length+"건":" · 파일에 기록된 장비 점검 18개 통과. 실제 채점과 운영 승인은 별도입니다.");
+    for(const id of rows){
+      const li=document.createElement("li"),entry=checks[id];
+      li.textContent=entry[0]+"　"+(entry[1]||"기존 서비스를 중지하지 마세요. 전산 담당자와 포트를 확인하고 빈 시험 장비에서 다시 실행하세요.");
+      $("actions").append(li);
+    }
+  }catch(error){
+    if(ticket!==generation)return;
+    $("status").setAttribute("aria-invalid","true");
+    $("status").textContent=error.message==="edition"?"선택한 설치판과 파일이 다릅니다. 판을 확인하고 다시 선택하세요.":"점검 파일을 읽을 수 없습니다. 위 명령으로 새 JSON을 만드세요.";
+  }
+};
+window.addEventListener("pageshow",reset);
+reset();
+</script>
+</body>
+</html>

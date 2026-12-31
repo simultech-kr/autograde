@@ -5,6 +5,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import plistlib
 import sys
 
 if __package__:
@@ -45,6 +46,14 @@ V1048_CATALOG = "71dae541dc8311c36d4760bc2b2c62b12df7ff3798149fc4d03d97bc6cc38e7
 V1048_SBOM = "7eadecb570424ded78871d4b2b2debb673f009bbc274459ea07e4570f5470fee"
 V1048_SUPPLEMENT_CATALOG = "d593c5087849ae58eea6aadd8df43d791b0a291b07575139a3373b2c113edd24"
 V1048_SUPPLEMENT_SBOM = "41af86c06bfadb98986b2f810be4816f8dc1e484d0297c9868b376d52836f5d9"
+V1048_1_CATALOG = "3d6bc127251dcb66909cd6f98ff33b3c7eb3703a8198c351164b032b14fafd30"
+V1048_1_SBOM = "fdf256c53a957a7b3ffa40b5c430ccca10490dbe53338919507b2c55123582fe"
+V1049_CATALOG = notices.V1049_CATALOG
+V1049_SBOM = notices.V1049_SBOM
+V1049_SUPPLEMENT_CATALOG = "8a59f45d939ee79ddc2dc29b57ffd77f735d6ca5448ce53ceb2939c8e0abeaf6"
+V1049_SUPPLEMENT_SBOM = "b813817a728c5d4d34ae525e6c9b37d9e2df7c2276d4d3d187e7d0d5d695523c"
+V1049_2_SUPPLEMENT_CATALOG = "675f837bb192fd1a67cdc46b93ba95acc3d10b43ddd50151f7b74ec8eda5ed21"
+V1049_2_SUPPLEMENT_SBOM = "dbe8ee80ba23b5320546d92b6a73723c1bdfb6fa5d6fde6f67598d65031a17a7"
 V1048_1_SUPPLEMENT_CATALOG = "5f882897237d6328726268e85b5fa4525de9e63c89e6232fee0c1ead7162fe14"
 V1048_1_SUPPLEMENT_SBOM = "fa2ff83d1f10e0b015f133582bc9481675393ab4f2e99df956882afa06bbf655"
 
@@ -57,7 +66,9 @@ def integrated_pins():
         "10.46.1": (V1046_1_CATALOG, V1046_1_SBOM, V1046_1_SUPPLEMENT_CATALOG, V1046_1_SUPPLEMENT_SBOM),
         "10.47.0": (V1047_CATALOG, V1047_SBOM, V1047_SUPPLEMENT_CATALOG, V1047_SUPPLEMENT_SBOM),
         "10.48.0": (V1048_CATALOG, V1048_SBOM, V1048_SUPPLEMENT_CATALOG, V1048_SUPPLEMENT_SBOM),
-        "10.48.1": (notices.CATALOG_PIN, notices.SBOM_PIN, V1048_1_SUPPLEMENT_CATALOG, V1048_1_SUPPLEMENT_SBOM),
+        "10.48.1": (V1048_1_CATALOG, V1048_1_SBOM, V1048_1_SUPPLEMENT_CATALOG, V1048_1_SUPPLEMENT_SBOM),
+        "10.49.0": (V1049_CATALOG, V1049_SBOM, V1049_SUPPLEMENT_CATALOG, V1049_SUPPLEMENT_SBOM),
+        "10.49.2": (notices.CATALOG_PIN, notices.SBOM_PIN, V1049_2_SUPPLEMENT_CATALOG, V1049_2_SUPPLEMENT_SBOM),
     }
 
 
@@ -169,6 +180,22 @@ def verify(catalog_path, sbom_path, schemas=None, review_path=None):
                 review_items=len(review["items"]), review_verified=review_path is not None,
                 schema_validated=schemas is not None, coverage=sbom["compositions"][0]["aggregate"],
                 license_review_complete=False, production_approved=False, matched=True)
+
+
+def verify_installed(root):
+    """Bind the base catalog to the installed trial, independently of its folder name."""
+    summary = verify(root / notices.CATALOG, root / notices.SBOM)
+    release = summary["release"]
+    info = plistlib.loads(_read(root / "Autograde Python.app/Contents/Info.plist", "Mac 앱 정보"))
+    if info.get("CFBundleShortVersionString") != release:
+        raise ValueError("설치된 Mac 앱과 고지 목록의 버전이 다릅니다.")
+    original = {"10.41.13": V13_CATALOG, "10.41.14": V14_CATALOG}
+    original.update({key: pins[0] for key, pins in integrated_pins().items()})
+    if original[release] != summary["catalog_sha256"]:
+        raise ValueError("설치본에 포함된 원본 고지 목록을 선택하세요.")
+    if release in notices.WHEEL_PINS:
+        pinned(root / notices.SERVER_WHEEL, notices.WHEEL_PINS[release], "서버 패키지")
+    return summary
 
 
 def main():

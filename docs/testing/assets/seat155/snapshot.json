@@ -1,0 +1,11 @@
+{
+  "modules": [
+    "check_portal_snapshot",
+    "portal_source_bundle",
+    "portal_candidate"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 49
+}

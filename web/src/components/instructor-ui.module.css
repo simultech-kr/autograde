@@ -3,33 +3,23 @@
 .shell button { font-size:.9375rem; }
 .shell :is(input,select,textarea) { font-size:var(--field-text-size); }
 .shell select { min-height:var(--control-target); }
-.header { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:64px; padding:8px 24px; border-bottom:1px solid var(--border); background:var(--surface); }
-.brand { display:inline-flex; align-items:center; gap:10px; min-width:0; color:var(--text); font-size:19px; font-weight:750; letter-spacing:-.03em; text-decoration:none; }
-.mark { display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:var(--radius-md); background:var(--accent); color:var(--on-accent); font-size:19px; }
-.audience { padding-left:12px; border-left:1px solid var(--border); color:var(--muted); font-size:13px; font-weight:500; letter-spacing:0; }
-.portalNav { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.portalNav a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 12px; border:1px solid transparent; border-radius:var(--radius-sm); color:var(--muted); font-size:14px; font-weight:500; text-decoration:none; }
-.portalNav a:hover { background:var(--surface-raised); color:var(--text); border-color:var(--border); }
-.workspace { display:grid; grid-template-columns:minmax(0,1fr); min-height:calc(100vh - 64px); }
-.workspace[data-navigation-visible=true] { grid-template-columns:232px minmax(0,1fr); }
-.courseBar { min-width:0; padding:24px 16px; border-right:1px solid var(--border); background:var(--surface); }
-.courseContext { display:flex; flex-direction:column; gap:4px; margin:0 0 16px; padding:0 8px 16px; border-bottom:1px solid var(--border); color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
-.courseContext strong { color:var(--text); font-size:15px; line-height:1.5; font-weight:650; }
-.courseCode { font-size:13px; }
-.courseMenu { margin:0; }
-.courseMenu>summary { display:none; }
-.navGroup { margin-bottom:16px; }
-.navGroup:last-child { margin-bottom:0; }
-.navLabel { margin:0 12px 8px; color:var(--muted); font-size:13px; font-weight:600; }
-.courseNav a { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; margin:0; border:1px solid transparent; border-radius:var(--radius-sm); color:var(--muted); font-size:15px; font-weight:500; line-height:1.5; text-decoration:none; }
-.courseNav a:hover { background:var(--surface-raised); color:var(--text); }
-.courseNav a[aria-current=page] { background:var(--soft); color:var(--link); border-color:var(--border); font-weight:700; }
-.currentMarker { margin-left:auto; font-size:12px; white-space:nowrap; }
+.workspace { width:100%; max-width:var(--faculty-width); margin:auto; display:grid; grid-template-columns:minmax(0,1fr); min-height:calc(100vh - var(--faculty-top)); }
+.workspace[data-navigation-visible=true] { grid-template-columns:var(--faculty-rail) minmax(0,1fr); }
+.courseBar { min-width:0; border-right:1px solid var(--border); background:var(--surface); }
+/* Keep the same tracks while permissions are unknown. The slots contain
+   generic labels only, never a hidden copy of the last user's controls. */
+.switchSlot, .menuSlot { color:var(--muted); font-size:14px; font-weight:600; line-height:1.5; }
+.switchSlot { display:flex; align-items:center; justify-content:flex-end; min-height:var(--control-target); }
+.menuSlot { padding:16px 26px; }
+.emptyMenu { padding:20px 26px; color:var(--text); font-size:14px; line-height:1.6; word-break:keep-all; overflow-wrap:anywhere; }
+.emptyMenu p { margin:8px 0 0; color:var(--muted); font-weight:400; }
+@media not all and (max-width:1100px) { .courseBar>details { height:100%; } }
+.currentMarker { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
 .navIcon { width:18px; height:18px; flex:none; }
-.main { width:100%; min-width:0; max-width:1480px; margin:0 auto; padding:16px 24px 24px; }
+.main { width:100%; min-width:0; margin:0 auto; padding:16px var(--faculty-gutter) 24px; }
 .workspace:not([data-navigation-visible=true]) .main { max-width:1280px; }
 .heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin:0 0 16px; }
-.heading h1 { margin:0 0 8px; font-size:28px; font-weight:700; letter-spacing:-.035em; }
+.heading h1 { margin:0 0 8px; line-height:1.3; font-size:28px; font-weight:700; letter-spacing:-.035em; }
 .headingCopy { min-width:0; overflow-wrap:anywhere; }
 .eyebrow { margin:0 0 8px; color:var(--muted); font-size:13px; font-weight:600; }
 .description { max-width:760px; margin:0; color:var(--muted); font-size:15px; line-height:1.6; }
@@ -47,28 +37,13 @@
 .error { color:var(--error); background:var(--error-bg); }
 @media(max-width:1100px) {
  .workspace[data-navigation-visible=true] { grid-template-columns:minmax(0,1fr); align-content:start; }
- .courseBar { padding:12px 24px; border-right:0; border-bottom:1px solid var(--border); }
- .courseContext { display:none; }
- .courseMenu>summary { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 0; color:var(--muted); font-size:14px; cursor:pointer; list-style:none; }
- .courseMenu>summary::-webkit-details-marker { display:none; }
- .courseMenu>summary strong { margin-left:auto; color:var(--text); font-weight:600; }
- .courseMenu>summary>span:last-child { font-size:20px; line-height:1; }
- .courseMenu[open]>summary>span:last-child { transform:rotate(180deg); }
- .courseNav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:16px 0 4px; border-top:1px solid var(--border); }
- .navGroup { margin:0; }
- .main { padding:16px 24px 24px; }
+ .emptyMenu { display:none; }
+ .courseBar { border-right:0; border-bottom:1px solid var(--border); }
+ .menuSlot { display:flex; align-items:center; padding:8px var(--faculty-gutter); min-height:calc(var(--control-target) + 1px); }
+ .heading h1 { font-size:26px; }
 }
 @media(max-width:640px) {
- .header { min-height:64px; padding:10px 16px; flex-wrap:wrap; gap:4px 12px; }
- .brand { font-size:17px; gap:8px; }
- .audience { border:0; padding-left:0; font-size:13px; }
- .portalNav { gap:0; margin-left:auto; }
- .portalNav a { padding:8px; font-size:14px; }
- .courseBar { padding:10px 16px; }
- .courseNav { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 8px; }
- .courseNav a { padding:10px 8px; gap:8px; }
- .navLabel { margin-left:8px; }
- .main { padding:16px; }
+ .emptySwitch { display:none; }
  .heading { flex-direction:column; gap:8px; margin-bottom:16px; }
  .heading h1 { font-size:24px; }
  .label { align-self:flex-start; }
@@ -76,19 +51,13 @@
  .metricValue { font-size:26px; }
 }
 @media(max-width:359px) {
- .audience { display:none; }
- .courseNav { grid-template-columns:minmax(0,1fr); }
- .main { padding:16px 12px; }
  .metric { padding:16px; }
 }
 @media(forced-colors:active) {
- .mark,.badge,.label,.metric,.courseNav a[aria-current=page] { border:1px solid CanvasText; }
- .courseMenu>summary { border-bottom:1px solid CanvasText; }
+ .badge,.label,.metric { border:1px solid CanvasText; }
 }
-
 .shell :is(a,button,summary,input,select,textarea):focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 @media(forced-colors:active) {
- .courseNav a[aria-current=page] { border:2px solid Highlight; }
  .shell :is(a,button,summary,input,select,textarea):focus-visible { outline-color:Highlight; }
 }
 @media(prefers-reduced-motion:reduce) {

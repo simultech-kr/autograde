@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -85,12 +86,15 @@ def test_shared_lab_course_requests_do_not_spend_login_device_or_upload_budgets(
         assert preamble.count(f"limit_req_zone $binary_remote_addr zone=portal_{name}:") == 1
         assert f"rate={rate}r/s;" in preamble.split(f"zone=portal_{name}:")[1].splitlines()[0]
     course = web.split('location ^~ /student/api/course/ {')[1].split('\n    }')[0]
-    # Only the three read-only views may bypass the shared submission budget.
-    assert course.count('location ') == 1
+    # The read-only views and exact autosave path use independent budgets.
+    assert course.count('location ') == 2
     course, views = course.split(
         'location ~ ^/student/api/course/[a-z0-9_-]+(?:/(?:assignments|submissions)/[A-Za-z0-9_-]+)?$ {')
     assert 'limit_except GET { deny all; }' in views
     assert 'limit_req zone=portal_course_reads burst=160 nodelay;' in views
+    course, drafts = course.split('location ~ "^/student/api/course/[a-z0-9_-]{1,96}/assignments/[A-Za-z0-9_-]{1,256}/practice-draft$" {')
+    assert "limit_except POST { deny all; }" in drafts
+    assert "limit_req zone=portal_drafts burst=160 delay=40;" in drafts and drafts.count("limit_req ") == 1
     assert views.count("limit_req ") == 1 and course.count("limit_req ") == 1
     assert 'proxy_pass http://127.0.0.1:18081;' in views
     for directive in ('limit_req zone=portal_course burst=160 nodelay;', 'proxy_pass http://127.0.0.1:18081;',
@@ -108,3 +112,63 @@ def test_shared_lab_course_requests_do_not_spend_login_device_or_upload_budgets(
     assert 'limit_req zone=portal_api_uploads burst=100 nodelay;' in api
     assert 'limit_req zone=portal_api_reads burst=200 nodelay;' in api
     assert 'device-authorizations' not in api and 'assignment-claims' not in api
+
+
+def test_first_class_and_seat_turnover_have_separate_narrow_budgets():
+    conf = (ROOT / "config/nginx-autograde-portal.conf.example").read_text()
+    preamble, web, api = conf.split("server {")
+    for route in ("register", "enroll", "activate", "logout"):
+        zone = f"portal_{route}"
+        assert preamble.count(f"limit_req_zone $binary_remote_addr zone={zone}:2m rate=10r/s;") == 1
+        # Both the API and HTML sign-out forms use the same allowance.
+        assert web.count(f"limit_req zone={zone} ") == (2 if route == "logout" else 1)
+        assert zone not in api
+        location = web.split(f"location = /student/api/{route} {{")[1].split("\n    }")[0]
+        assert location.count("limit_req ") == 1 and "portal_web" not in location
+        for directive in ("limit_except POST { deny all; }", f"limit_req zone={zone} burst=64 nodelay;",
+                          "proxy_set_header Host $http_host;", "proxy_set_header X-Forwarded-Proto $scheme;",
+                          "proxy_pass http://127.0.0.1:18081;", "proxy_cache off;", "proxy_buffering off;",
+                          "client_max_body_size 64k;", "client_body_buffer_size 64k;",
+                          "proxy_intercept_errors off;", "access_log off;", "error_log /dev/null crit;"):
+            assert directive in location
+        assert "proxy_set_header Origin" not in location and "proxy_set_header Cookie" not in location
+
+
+def test_shared_seat_rechecks_and_protected_pages_leave_signin_and_logout_available():
+    conf = (ROOT / "config/nginx-autograde-portal.conf.example").read_text()
+    routes = (ROOT / "config/nginx-autograde-next.locations.conf.example").read_text()
+    preamble, web, api = conf.split("server {")
+    for zone, rate, uses in (("portal_session", 24, 1), ("portal_pages", 20, 2)):
+        assert preamble.count(f"limit_req_zone $binary_remote_addr zone={zone}:2m rate={rate}r/s;") == 1
+        assert web.count(f"limit_req zone={zone} ") == uses and zone not in api
+    assert routes.count("limit_req zone=portal_pages ") == 4
+    assert "portal_logout" not in routes and "portal_session" not in routes
+
+    def block(selector):
+        marker = f"location {selector} {{"
+        assert web.count(marker) == 1 and marker not in routes
+        return web.split(marker)[1].split("\n    }")[0]
+
+    reads = r"^/(?:student(?:/account)?|courses/[a-z0-9_-]+/(?:assignments|portal|results|materials|exam-papers))$"
+    exits = r"^/(?:student|courses/[a-z0-9_-]+(?:/(?:materials|exam-papers))?)/logout$"
+    course = "/courses/test_lab-1"
+    for path in ("/student", "/student/account", *(f"{course}/{name}" for name in
+                 ("assignments", "portal", "results", "materials", "exam-papers"))):
+        assert re.match(reads, path) and not re.match(exits, path)
+    for base in ("/student", course, course + "/materials", course + "/exam-papers"):
+        assert re.match(exits, base + "/logout") and not re.match(reads, base + "/logout")
+    for path in ("/student/login", "/student/password", "/student/api/login", course + "/claims",
+                 course + "/privacy", course + "/instructor/logout", course + "/materials/upload"):
+        assert not re.match(reads, path) and not re.match(exits, path)
+
+    for selector, zone in (("= /student/api/session", "portal_session"), ("~ " + reads, "portal_pages")):
+        location = block(selector)
+        assert "limit_except GET { deny all; }" in location and location.count("limit_except ") == 1
+        assert f"limit_req zone={zone} burst=160 nodelay;" in location and location.count("limit_req ") == 1
+        assert "proxy_set_header Origin" not in location and "proxy_set_header Cookie" not in location
+        for directive in ("proxy_set_header Host $http_host;", "proxy_set_header X-Forwarded-Proto $scheme;",
+                          "proxy_pass http://127.0.0.1:18081;", "proxy_cache off;", "proxy_buffering off;",
+                          "proxy_intercept_errors off;", "access_log off;", "error_log /dev/null crit;"):
+            assert directive in location
+    logout = block("~ " + exits)
+    assert "limit_except POST { deny all; }" in logout and logout == block("= /student/api/logout")

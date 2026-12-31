@@ -1,0 +1,30 @@
+{
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "images": {
+    "google-390.png": "644701303edf6194665edefd445e016ba91b152ca1e2609d9dcc480825543437",
+    "standard-1366.png": "eddddb86cb4c9a4511ce3a283982cc94355cc9fae6335262fae4b92f63cae5e8"
+  },
+  "javascript_enabled": false,
+  "passed": true,
+  "prints": 2,
+  "production_approved": false,
+  "release": "08ca712571a0",
+  "reports": {
+    "google": "28cc54f9015afa79310f900064ea95d91e89c7e79c486e9744dee65e5301b3ec",
+    "standard": "464daa918581a52aebe9e7bb5890485d1ff00aef4915ae3825a2d47d1594ffcf"
+  },
+  "screen_checks": 24,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    640,
+    768,
+    1024,
+    1366
+  ]
+}

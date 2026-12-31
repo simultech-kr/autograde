@@ -1,0 +1,94 @@
+{
+  "checks": {
+    "1366": {
+      "deep_link": true,
+      "empty_peer": true,
+      "latest": 35,
+      "live": true,
+      "missing": 24,
+      "previous_best": 95,
+      "recipients": 25,
+      "search_recovered": true,
+      "submitted": 1,
+      "theme": "light"
+    },
+    "320": {
+      "deep_link": true,
+      "empty_peer": true,
+      "latest": 35,
+      "live": true,
+      "missing": 24,
+      "previous_best": 95,
+      "recipients": 25,
+      "search_recovered": true,
+      "submitted": 1,
+      "theme": "light"
+    },
+    "390": {
+      "deep_link": true,
+      "empty_peer": true,
+      "latest": 35,
+      "live": true,
+      "missing": 24,
+      "previous_best": 95,
+      "recipients": 25,
+      "search_recovered": true,
+      "submitted": 1,
+      "theme": "dark"
+    },
+    "768": {
+      "deep_link": true,
+      "empty_peer": true,
+      "latest": 35,
+      "live": true,
+      "missing": 24,
+      "previous_best": 95,
+      "recipients": 25,
+      "search_recovered": true,
+      "submitted": 1,
+      "theme": "dark"
+    }
+  },
+  "checks_sha256": "dd8f69115c58f3220f6925b20264f06a13d128c512fe4d51f5c6892e0e98c2d3",
+  "inputs_sha256": "d49be644254a4b27ec754f0931823f6b81f02c61ec7b11852db0d85abfd0492f",
+  "passed": true,
+  "production_approved": false,
+  "receipt": {
+    "browser": "159.0.8154.113",
+    "graded": false,
+    "missing_after": 24,
+    "missing_before": 25,
+    "operations": [
+      "login_page",
+      "password_login",
+      "claim",
+      "device_start",
+      "redeem",
+      "token",
+      "download",
+      "submit",
+      "status"
+    ],
+    "passed": true,
+    "production_approved": false,
+    "reloads": 0,
+    "submitted_after": 1,
+    "synthetic": true
+  },
+  "scratch_bytes": 123089076,
+  "scratch_removed": true,
+  "screen_groups": [
+    "assignment_navigation",
+    "catalog_controls",
+    "portal_admin_navigation",
+    "portal_menu_fit",
+    "portal_menu_loading",
+    "portal_navigation",
+    "portal_navigation_archived",
+    "student_attempts_next",
+    "student_handoff",
+    "student_navigation_return",
+    "student_records"
+  ],
+  "synthetic": true
+}

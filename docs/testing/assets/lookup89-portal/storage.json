@@ -1,0 +1,21 @@
+{
+  "automatic": {
+    "portal": 981012523,
+    "portal-final": 981064488,
+    "portal-preview": 252231,
+    "portal-units": 135354
+  },
+  "automatic_portal_bytes": 1962464596,
+  "earlier_record_sha256": "8b77e606300139733b2e7080b2d0f4b7768472e78dcc6534121f21b54a6412d4",
+  "earlier_verifier_bytes": 2607625053,
+  "free_bytes_after_final_cleanup": 435320688640,
+  "free_bytes_before_final_cleanup": 435315032064,
+  "logical_bytes": 4575571715,
+  "originals_preserved": true,
+  "retired_after_verification": {
+    "full02": 304590,
+    "portal": 4872798,
+    "recheck": 304678
+  },
+  "virtual_machines_excluded": true
+}

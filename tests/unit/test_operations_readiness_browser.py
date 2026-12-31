@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from autograde.instructor_browser import SCRIPT
+from autograde.instructor_browser import OPERATIONS_SCRIPT as SCRIPT
 from autograde.operations_readiness_view import render
 
 
@@ -62,7 +62,36 @@ const complete = changes => output({state:'ready', checking:false, stale:false, 
 (async () => {
   const env = setup();
   try {
-    if (scenario === 'validation') {
+    if (scenario.startsWith('exports')) {
+      const card = env.d.querySelector('[data-readiness-card="exports"]');
+      assert.equal(card.dataset.readinessState,'checking');
+      assert.equal(card.querySelector('[data-readiness-title]').textContent,'제출물 내보내기');
+      const details = card.querySelector('details'); details.open = true;
+      const summary = details.querySelector('summary'); summary.focus();
+      await env.advance(2000);
+      const result = complete({state:'attention'});
+      result.checks.reverse();
+      Object.assign(result.checks[0],{state:'error',summary:'저장 공간 부족',actions:['공간 확인 <img src=x>']});
+      if (scenario === 'exports-missing') result.checks.shift();
+      await env.finish(env.requests[0],result);
+      assert.equal(details.open,true); assert.equal(env.d.activeElement,summary);
+      if (scenario === 'exports-missing') {
+        assert.equal(card.dataset.readinessState,'checking');
+        assert.equal(env.panel.dataset.readinessCurrent,'false');
+        assert.match(env.overall.textContent,/결과 형식/);
+        assert.equal(env.submit.disabled,true);
+      } else {
+        assert.equal(card.dataset.readinessState,'error');
+        assert.equal(card.querySelector('[data-readiness-summary]').textContent,'저장 공간 부족');
+        assert.equal(card.querySelector('[data-readiness-actions]').textContent,'공간 확인 <img src=x>');
+        assert.equal(card.querySelector('img'),null);
+        env.hidden(true); env.hidden(false); await env.advance(0);
+        await env.finish(env.requests[1],complete());
+        assert.equal(card.dataset.readinessState,'ok');
+        assert.equal(card.querySelector('[data-readiness-actions]').textContent,'');
+        assert.equal(env.panel.dataset.readinessCurrent,'true');
+      }
+    } else if (scenario === 'validation') {
       const card = env.d.querySelector('[data-readiness-card="validation"]');
       assert.equal(card.dataset.readinessState,'checking');
       await env.advance(2000);
@@ -188,7 +217,8 @@ const complete = changes => output({state:'ready', checking:false, stale:false, 
 """
 
 
-@pytest.mark.parametrize('scenario', ['complete', 'validation', 'auth401', 'auth403', 'malformed', 'pause', 'pagehide',
+@pytest.mark.parametrize('scenario', ['complete', 'validation', 'exports', 'exports-validation', 'exports-missing',
+                                     'auth401', 'auth403', 'malformed', 'pause', 'pagehide',
                                      'failures', 'timeout', 'freshness', 'initial-freshness', 'cooldown-pause', 'idle'])
 def test_readiness_polling_behavior(scenario):
     node = ROOT / '.cache/node-v24.18.0-darwin-arm64/bin/node'
@@ -201,8 +231,10 @@ def test_readiness_polling_behavior(scenario):
               'checks':[{'id':key, 'title':key, 'state':'checking', 'summary':'이전 표시',
                          'details':['기존 점검 내용'], 'actions':['기존 안내'], 'checked_at':None}
                         for key in ('next','external','workers','backup')]}
-    if scenario == 'validation':
+    if scenario in ('validation', 'exports-validation'):
         report['checks'].append(dict(report['checks'][0], id='validation', title='교수자 검증 환경'))
+    if scenario.startswith('exports') or scenario in ('auth403', 'pause'):
+        report['checks'].append(dict(report['checks'][0], id='exports', title='제출물 내보내기'))
     if scenario == 'initial-freshness':
         report.update(state='ready', checking=False, checked_at='2026-10-31T01:00:00Z', retry_after_seconds=0,
                       fresh_for_seconds=2)

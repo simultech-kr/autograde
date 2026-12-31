@@ -1,0 +1,151 @@
+{
+  "arch": "arm64",
+  "c_immediate": {
+    "durations_seconds": {
+      "begin_to_ack": {
+        "max": 0.222915,
+        "min": 0.043636,
+        "p95": 0.220466
+      },
+      "dispatch_to_running": {
+        "max": 1.201458,
+        "min": 0.003632,
+        "p95": 0.852481
+      },
+      "graded_to_published": {
+        "max": 0.009297,
+        "min": 0.000726,
+        "p95": 0.002585
+      },
+      "published_to_visible": {
+        "max": 0.424321,
+        "min": 0.015848,
+        "p95": 0.423981
+      },
+      "received_to_dispatch": {
+        "max": 11.573596,
+        "min": 1.855101,
+        "p95": 11.539968
+      },
+      "received_to_visible": {
+        "max": 12.980718,
+        "min": 3.330731,
+        "p95": 12.959479
+      },
+      "running_to_graded": {
+        "max": 1.327616,
+        "min": 1.129457,
+        "p95": 1.310692
+      }
+    },
+    "first_dispatch_position": 5,
+    "graded_before_cutoff": 7,
+    "last_dispatch_position": 34,
+    "over_target": 20,
+    "published_before_cutoff": 7,
+    "result_polls": 345,
+    "score_counts": {
+      "10": 20
+    },
+    "seconds_before_cutoff_at_receipt": {
+      "max": 7.777061,
+      "min": 7.594315,
+      "p95": 7.774239
+    },
+    "students": 20
+  },
+  "checkout": true,
+  "completed_at": "2026-12-27T13:43:40.316913Z",
+  "dashboard_matches": 40,
+  "docker": {
+    "cpus": 20,
+    "memory_bytes": 8214867968,
+    "version": "28.5.2"
+  },
+  "grade_calls": 40,
+  "grading_digest": "sha256:7b3e83b50d666f77eb5bc3faf45438a122263945ab4715c821a6ca8ec85e6159",
+  "host": "Darwin",
+  "http_activity": {
+    "active": 0,
+    "completed": 906,
+    "limit": 32,
+    "rejected": 0,
+    "slow": 0,
+    "timeouts": 0,
+    "wait_limit": 32,
+    "waiting": 0
+  },
+  "http_server": "builtin-pilot",
+  "met_target": false,
+  "new_attempts_refused_after_deadline": 2,
+  "other_student_denied": 2,
+  "over_target": 40,
+  "peak_jobs": 4,
+  "production_approved": false,
+  "published": 40,
+  "python_after_deadline": {
+    "durations_seconds": {
+      "begin_to_ack": {
+        "max": 0.191062,
+        "min": 0.034605,
+        "p95": 0.176162
+      },
+      "dispatch_to_running": {
+        "max": 1.217379,
+        "min": 0.005036,
+        "p95": 1.212628
+      },
+      "graded_to_published": {
+        "max": 8.598714,
+        "min": 0.000664,
+        "p95": 8.258289
+      },
+      "published_to_visible": {
+        "max": 0.455329,
+        "min": 0.028025,
+        "p95": 0.454155
+      },
+      "received_to_dispatch": {
+        "max": 14.82268,
+        "min": 0.098323,
+        "p95": 14.809729
+      },
+      "received_to_visible": {
+        "max": 17.046025,
+        "min": 8.323972,
+        "p95": 16.956707
+      },
+      "running_to_graded": {
+        "max": 2.078604,
+        "min": 1.821147,
+        "p95": 2.064008
+      }
+    },
+    "first_dispatch_position": 1,
+    "graded_before_cutoff": 10,
+    "last_dispatch_position": 40,
+    "over_target": 20,
+    "published_before_cutoff": 0,
+    "result_polls": 477,
+    "score_counts": {
+      "60": 10,
+      "100": 10
+    },
+    "seconds_before_cutoff_at_receipt": {
+      "max": 7.99385,
+      "min": 7.827386,
+      "p95": 7.990244
+    },
+    "students": 20
+  },
+  "remaining_containers": 0,
+  "replay_matches": 40,
+  "result_poll_seconds": 0.5,
+  "schema": "autograde.mixed-deadline.v1",
+  "submission_window_seconds": 0.208934,
+  "synthetic": true,
+  "target_seconds": 1.0,
+  "transport": "loopback-http",
+  "unique_receipts": 40,
+  "workers": 4
+}

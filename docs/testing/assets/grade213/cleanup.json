@@ -1,0 +1,12 @@
+{
+  "class_bytes": [
+    1026474979,
+    1026476768
+  ],
+  "class_scratch_files": 0,
+  "production_approved": false,
+  "staging_bytes": 1461454,
+  "staging_files": 8,
+  "staging_original_sha256": "ac54191d7175ea0894411ffcfafb53975a0acff8fc8454666ee907fcf7a89330",
+  "staging_removed": true
+}

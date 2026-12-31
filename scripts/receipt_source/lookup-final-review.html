@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-X1a3PmRf131DTT6YRQ2Yx2MFUzf5W4xFaVXRLtbKne0='; script-src 'sha256-inOdFzcVYjkC1QR87zfd0y0442RwhWRXKyfNzhqthFM='">
+<title>장비 반납 전 수업 복원 확인표 · Autograde R10.49.63</title>
+<style>
+:root{--bg:#fff;--ink:#142641;--body:#364d69;--accent:#154fbc;--line:#cbd7e5;--soft:#edf4ff;--alert:#89420a;--warm:#fff2dc;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#101827;--ink:#f5f8ff;--body:#c8d7ec;--accent:#a5c9ff;--line:#455469;--soft:#20314c;--alert:#ffdda1;--warm:#392918}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:1rem/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{width:min(100% - 2rem,63rem);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,nav,.summary,.buttons,.record{display:flex;align-items:center;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+.bar{padding:.75rem 0}
+.brand{font-size:1.16rem;letter-spacing:-.03em;font-weight:750;color:var(--ink)}
+.brand span{display:inline-grid;place-items:center;width:1.85rem;height:1.85rem;margin-right:.5rem;background:var(--accent);color:var(--bg);border-radius:.35rem}
+nav a{display:inline-flex;min-height:44px;align-items:center;font-size:.93rem;font-weight:650;color:var(--body);text-decoration:none}
+a{color:var(--accent);text-underline-offset:.18em}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{padding:2.4rem 0}
+h1,h2,strong{color:var(--ink)}
+h1,h2,p{margin:.45rem 0}
+h1{font-size:clamp(1.6rem,4vw,2.35rem);line-height:1.3;letter-spacing:-.045em}
+h2{font-size:1.2rem;letter-spacing:-.03em}
+h2 span,.over{color:var(--accent);font-weight:700;font-size:.91rem}
+h2 span{margin-right:.7rem}
+.alert{padding:.75rem 1rem;color:var(--alert);background:var(--warm);margin:1.15rem 0}
+.summary{padding:.85rem 1rem;background:var(--soft);gap:.5rem}
+.summary strong{display:block}
+.buttons{gap:.6rem}
+button{font:inherit;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:.35rem;padding:.5rem 1rem;cursor:pointer;font-weight:650;min-height:44px}
+button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+section{padding:1.3rem 0 .9rem;border-bottom:1px solid var(--line);scroll-margin:1rem}
+label{display:flex;align-items:flex-start;padding:.63rem .45rem;gap:.85rem;cursor:pointer;min-height:44px}
+label:hover,label:focus-within{background:var(--soft)}
+input{accent-color:var(--accent);width:1.22rem;height:1.22rem;margin:.15rem 0 0;flex:none}
+label strong{display:inline-block;min-width:8.5rem;margin-right:.35rem}
+aside{margin:1.3rem 0}
+small{font-size:.9rem}
+.record{display:none}
+@media(max-width:46rem){
+.bar{gap:.2rem}.bar nav{width:100%;gap:.3rem}nav a{font-size:.88rem}
+main{padding:1.3rem 0}label strong{display:block;min-width:0}
+.buttons{width:100%}button{flex:1;padding:.5rem .3rem}
+}
+@page{size:A4;margin:13mm}
+@media print{
+:root{color-scheme:light;--ink:#000;--body:#111;--accent:#111;--bg:#fff;--line:#999;--soft:#fff;--warm:#fff;--alert:#000}
+body{font-size:9.8pt;line-height:1.4}
+.wrap{width:100%}.bar{padding:0 0 2mm}.brand span{color:#111}
+main{padding:2mm 0}nav,.buttons,.screen{display:none}
+h1{font-size:17pt}h2{font-size:12pt;margin:0 0 1mm}p{margin:1mm 0}
+.summary,.alert{margin:2mm 0;padding:1.7mm 2mm;border:1px solid #aaa}
+section,aside{break-inside:avoid;padding:2.5mm 0;margin:0}
+label{padding:.9mm;min-height:0;gap:2mm}input{width:3.7mm;height:3.7mm;margin:0}label strong{display:inline;min-width:0}
+.record{display:flex;border-top:1px solid #aaa;padding:4mm 0;gap:3mm}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><span aria-hidden="true">A</span>Autograde</div>
+  <nav aria-label="복원 단계"><a href="#origin">원본 중지</a><a href="#review">복원 전 대조</a><a href="#after">복원 후 확인</a></nav>
+</div></header>
+<main class="wrap">
+  <p class="over">전산 담당자와 교수자 · R10.49.63 · 미서명 모의 수업용</p>
+  <h1>장비 반납 전 수업 복원 확인표</h1>
+  <p>독립 대장과 대조한 항목만 표시하세요. 확인 내용은 저장·전송되지 않으며 새로 열거나 돌아오면 초기화됩니다.</p>
+  <p class="alert">원본에서 .63 최종 기록을 발급하지 못했거나 발급 이후 변경 여부가 불분명하면 중단하세요. 백업만으로 마지막 상태를 확인할 수 없습니다.</p>
+  <div class="summary">
+    <div role="status" aria-live="polite" aria-atomic="true"><strong id="count">복원 전 확인 0 / 9 · 복원 후 확인 0 / 3</strong><span id="notice">미확인 항목이 남아 있습니다.</span></div>
+    <div class="buttons"><button type="button" id="clear">표시 지우기</button><button type="button" id="paper" class="primary">확인표 인쇄</button></div>
+  </div>
+  <noscript>개수를 자동으로 표시할 수 없습니다. 인쇄 후 직접 확인하세요.</noscript>
+  <section id="origin" tabindex="-1">
+    <h2><span>01</span>원본 서버를 중지한 상태에서</h2>
+    <label><input type="checkbox" autocomplete="off"><span><strong>마지막 쓰기</strong>제출·채점·공개를 마치고 서비스, 자동 재기동과 예약 작업을 중지했습니다.</span></label>
+    <label><input type="checkbox" autocomplete="off"><span><strong>최종 기록</strong>중지한 .63 원본에서 새 백업과 대조해 proof.json과 closures.json을 발급했습니다.</span></label>
+    <label><input type="checkbox" autocomplete="off"><span><strong>복사본 확인</strong>옮긴 백업과 기록을 독립 대장의 백업 ID 및 두 지문과 대조해 matched를 확인했습니다.</span></label>
+  </section>
+  <section id="review" tabindex="-1">
+    <h2><span>02</span>격리된 새 설치에서 복원 전 대조</h2>
+    <label><input type="checkbox" autocomplete="off"><span><strong>복원 연습</strong>같은 설치 ID·판·기종·절대 경로의 빈 설치에서 연습했고 백업 ID와 발급 시각이 일치합니다.</span></label>
+    <label><input type="checkbox" autocomplete="off"><span><strong>원본 변경 여부</strong>발급 이후 원본 재기동과 추가 쓰기가 없음을 독립 기록으로 확인했습니다.</span></label>
+    <label><input type="checkbox" autocomplete="off"><span><strong>개인정보·수강</strong>동의 변경, 수강 취소, 수업 보관과 파기 이력이 일치합니다.</span></label>
+    <label><input type="checkbox" autocomplete="off"><span><strong>접근 권한</strong>교수자 권한 회수, 계정 비활성화, 비밀번호와 MFA 변경 이력이 일치합니다.</span></label>
+    <label><input type="checkbox" autocomplete="off"><span><strong>과제·자료</strong>마지막 접수·점수, 재채점, 공개 범위와 학생별 자료 철회 이력이 일치합니다.</span></label>
+    <label><input type="checkbox" autocomplete="off"><span><strong>실습실</strong>좌석 정책, IDE 저장·삭제 이력, 확장 배포와 철회 기록을 확인했습니다.</span></label>
+    <p><strong>복원 전 9개 항목</strong>과 담당자 결정을 별도 대장에 기록하세요. 확인표는 복원 명령을 실행하지 않습니다.</p>
+  </section>
+  <section id="after" tabindex="-1">
+    <h2><span>03</span>복원을 마친 후</h2>
+    <label><input type="checkbox" autocomplete="off"><span><strong>새 백업</strong>중지 상태에서 새 백업을 만들고 복원한 서버 데이터와 직접 대조했습니다.</span></label>
+    <label><input type="checkbox" autocomplete="off"><span><strong>다시 로그인</strong>이전 세션 거부와 관리자 MFA, 학생 로그인, 회수한 권한·자료의 접근 거부를 확인했습니다.</span></label>
+    <label><input type="checkbox" autocomplete="off"><span><strong>모의 재제출</strong>IDE 저장본, 새 접수 한 건과 최신 점수·이전 최고점, 교수자 내보내기를 확인했습니다.</span></label>
+  </section>
+  <aside>
+    <p><strong>서비스 재개와 장비 반납은 별도로 승인하세요.</strong> 동시 접수와 실수업·운영·판매용 배포를 금지합니다.</p>
+    <p class="screen"><a href="README.md">단계별 명령과 중단 시 조치 보기</a> · 학생 정보·인증 정보·실제 지문은 인쇄물에 적지 마세요.</p>
+    <small class="record"><span>대장 문서 번호 __________________</span><span>검토자 ____________</span><span>확인 시각·시간대 __________________</span></small>
+  </aside>
+</main>
+<script>
+"use strict";
+const checks = [...document.querySelectorAll("input")];
+const after = [...document.querySelectorAll("#after input")];
+const before = checks.filter(item => !after.includes(item));
+const total = group => group.filter(item => item.checked).length;
+function update() {
+  const left = total(before), right = total(after);
+  document.getElementById("count").textContent = "복원 전 확인 "+left+" / "+before.length+" · 복원 후 확인 "+right+" / "+after.length;
+  document.getElementById("notice").textContent = left < before.length
+    ? "복원 전 확인이 남아 있습니다. 미확인 항목을 먼저 대조하세요."
+    : right < after.length ? "담당자 검토 후 복원하세요. 복원한 뒤 3단계를 확인합니다." : "표시를 마쳤습니다. 재개·반납 결정은 기관 대장에 별도로 기록하세요.";
+  document.getElementById("clear").disabled = left+right === 0;
+}
+function clearAll() { for (const item of checks) item.checked = false; update(); }
+for (const item of checks) item.addEventListener("change", update);
+document.getElementById("clear").addEventListener("click", () => {
+  if (confirm("이 화면의 확인 표시를 모두 지울까요?")) clearAll();
+});
+document.getElementById("paper").addEventListener("click", () => window.print());
+window.addEventListener("pageshow", clearAll);
+clearAll();
+</script>
+</body>
+</html>

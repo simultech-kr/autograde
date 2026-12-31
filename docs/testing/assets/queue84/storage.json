@@ -1,0 +1,23 @@
+{
+  "browser_final_check": 110851,
+  "cleared_reproducible_fixture_after_retest": 37176720,
+  "failure_logs_preserved": true,
+  "final_regression": 3322006167,
+  "free_after_staged_cleanup": 439959306240,
+  "free_before_staged_cleanup": 439959166976,
+  "guest_harness_tests": 613233,
+  "isolated_ubuntu_guests": 35172189841,
+  "logical_bytes_only": true,
+  "other_verified_tests": 3418106457,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "release_program_sha256": "9536b31dfffa4f48537195157514b532cd703a95a48b825e9709225ae5551280",
+  "scratch_removed": true,
+  "staged_copies": 138628,
+  "staged_copy_checksums": [
+    "66257ffd7ace5de17424ab8c092ef6b2cd8bc9de9c5b1f7667f485047cb6e3a3",
+    "547b74a24c83893f21d5d2e284b0961d6440ec783a065c8029550c333fa9ac96",
+    "9536b31dfffa4f48537195157514b532cd703a95a48b825e9709225ae5551280"
+  ],
+  "total_temporary_file_bytes": 41950341897
+}

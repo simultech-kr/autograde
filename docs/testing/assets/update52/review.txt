@@ -1,0 +1,1 @@
+Chrome 159.0.8154.113: 48 tab layouts and both gallery sizes passed offline.

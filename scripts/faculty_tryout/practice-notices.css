@@ -1,0 +1,8 @@
+#runtime-notices{border-top:1px solid var(--rule);font-size:15px}
+#runtime-notices summary{padding:12px 0;color:var(--tag);cursor:pointer;font-weight:650}
+#runtime-notices details{border-top:1px solid var(--rule)}
+#runtime-notices summary:focus-visible,#runtime-notices pre:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#runtime-notices a{display:inline-block;margin:8px 0 16px;padding:10px 14px;border:1px solid var(--tag);color:var(--tag);border-radius:6px}
+#runtime-notices a:hover{background:var(--tint)}
+#runtime-notices code,#runtime-notices pre{font:14px/1.55 ui-monospace,monospace;word-break:normal;overflow-wrap:anywhere}
+#runtime-notices pre{max-height:320px;overflow:auto;padding:16px;background:var(--tint);white-space:pre-wrap}

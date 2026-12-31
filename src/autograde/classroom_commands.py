@@ -40,7 +40,8 @@ def _identifier(value):
 
 
 def _create_payload(payload):
-    if not isinstance(payload, dict) or set(payload) - {'kind', 'assignment_id', 'message', 'request_key'}:
+    if not isinstance(payload, dict) or set(payload) - {
+            'kind', 'assignment_id', 'message', 'request_key', 'expected_submission_id'}:
         raise ValueError('invalid IDE request fields')
     kind, assignment = payload.get('kind'), payload.get('assignment_id')
     if not isinstance(kind, str) or kind not in ACTIONS or not _identifier(payload.get('request_key')):
@@ -54,7 +55,13 @@ def _create_payload(payload):
         raise ValueError('invalid IDE request message')
     if kind == 'notice' and not message.strip():
         raise ValueError('notice message is required')
-    return dict(kind=kind, assignment_id=assignment, message=message, request_key=payload['request_key'])
+    request = dict(kind=kind, assignment_id=assignment, message=message, request_key=payload['request_key'])
+    if 'expected_submission_id' in payload:
+        expected = payload['expected_submission_id']
+        if not assignment or not isinstance(expected, str) or not re.fullmatch(r'bsub_[A-Za-z0-9_-]{1,123}', expected):
+            raise ValueError('invalid submission for IDE request')
+        request['expected_submission_id'] = expected
+    return request
 
 
 def _response_payload(payload):
@@ -136,9 +143,29 @@ class ClassroomCommands:
                 WHERE assignment_id=? AND course_key=? AND active=1 AND ready=1
                   AND (opens_at IS NULL OR opens_at<=?)
                 UNION ALL SELECT 1 FROM platform_assignments
-                WHERE assignment_id=? AND course_key=? AND student_id=? AND active=1''',
-                (assignment, course_key, now, assignment, course_key, student_id)).fetchone():
+                WHERE assignment_id=? AND course_key=? AND student_id=? AND active=1 AND ready=1
+                  AND (opens_at IS NULL OR opens_at<=?)''',
+                (assignment, course_key, now, assignment, course_key, student_id, now)).fetchone():
             raise PlatformAccessDenied('IDE request assignment unavailable')
+
+    @staticmethod
+    def _check_submission(db, course, student_id, assignment, expected, now):
+        # Select the latest request even if its receipt is missing. Never fall
+        # back to a previous submission when sending feedback from Results.
+        row = db.execute('''SELECT c.submission_id
+            FROM bundle_submission_requests r
+            JOIN bundle_assignment_releases a ON a.assignment_id=r.assignment_id
+            LEFT JOIN bundle_submission_receipts c ON c.submission_id=r.submission_id
+              AND c.assignment_id=r.assignment_id AND c.course_key=a.course_key AND c.student_id=r.student_id
+              AND c.source_digest=r.source_digest AND c.source_size_bytes=r.source_size_bytes
+              AND c.received_at=r.received_at
+            WHERE r.student_id=? AND r.assignment_id=? AND a.course_key=?
+              AND a.active=1 AND a.ready=1 AND (a.opens_at IS NULL OR a.opens_at<=?)
+            ORDER BY r.received_at DESC,r.rowid DESC LIMIT 1''',
+            (student_id, assignment, course, now)).fetchone()
+        if not row or row['submission_id'] != expected:
+            raise PlatformAPIError(409, 'classroom_submission_changed',
+                                   '제출 상태가 바뀌었습니다. 최신 결과를 확인한 뒤 학생을 다시 선택하세요.')
 
     def create(self, course_key, student_key, payload, actor, *, at=None):
         payload = _create_payload(payload)
@@ -160,6 +187,9 @@ class ClassroomCommands:
                 if existing['request_json'] != encoded:
                     raise PlatformConflict('IDE request key already used')
                 return {'command': public_command(existing), 'duplicate': True}
+            if 'expected_submission_id' in payload:
+                self._check_submission(db, course_key, student['id'], payload['assignment_id'],
+                                       payload['expected_submission_id'], now)
             if db.execute("SELECT COUNT(*) FROM classroom_commands WHERE course_key=? AND student_id=? AND status IN ('queued','received','accepted')", (course_key, student['id'])).fetchone()[0] >= 5:
                 raise PlatformAPIError(429, 'classroom_request_limit', '이 학생에게 처리 중인 요청이 5개 있습니다. 완료 또는 만료 후 다시 시도하세요.')
             cutoff = utc_iso(_time(now) - timedelta(hours=1))

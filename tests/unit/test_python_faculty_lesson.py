@@ -188,6 +188,26 @@ def test_chrome_offline_modify_preview_download_reopen_and_import(tmp_path, html
         page.set_default_timeout(4000)
         page.goto(target.as_uri())
         assert page.is_disabled("#download") and page.input_value("#preset") == "addition"
+        # Exercise the 400-code-point Python boundary, including a surrogate
+        # pair at the cut. The practice ZIP must keep the full string.
+        tail = "가" * 399 + "🌱" + "여기부터 생략"
+        original = page.evaluate("() => current().tests[0].output")
+        page.click("[data-step=grading]")
+        first = page.locator("#cases details").first
+        if not first.evaluate("d=>d.open"):
+            first.locator("summary").click()
+        first.locator("[name=output]").fill(tail)
+        page.click("#preview")
+        page.locator("#feedback-review > summary").click()
+        public = page.locator("#feedback-content section").first
+        assert "앞 400자" in public.inner_text() and "여기부터 생략" not in public.inner_text()
+        assert public.locator(":scope > pre").last.text_content() == tail[:400]
+        public.locator("summary").click()
+        assert tail in public.inner_text() and "학생용 연습" in public.inner_text()
+        assert page.evaluate("() => publicMaterial(current()).cases[0].output").startswith(tail)
+        page.click("#close")
+        first.locator("[name=output]").fill(original.rstrip("\n"))
+        page.click("[data-step=problem]")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.check("#approve")
         page.once("dialog", lambda dialog: dialog.accept())

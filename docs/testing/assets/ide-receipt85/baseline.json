@@ -1,0 +1,17 @@
+{
+  "license_review_complete": false,
+  "matched_cases": 43,
+  "production_approved": false,
+  "reconstructed_profiles": 6,
+  "redistribution_approved": false,
+  "release": "R10.49.62",
+  "review_index_sha256": "df8276567f93b31884fd369f967dd296377bf6ade9b2073dcecda8325af89cd1",
+  "runtime": {
+    "checkout_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+    "checkout_compared": true,
+    "checkout_inputs": 444,
+    "checkout_modified": true,
+    "supplemental_inputs": 13
+  },
+  "signed": false
+}

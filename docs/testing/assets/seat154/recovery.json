@@ -1,0 +1,14 @@
+{
+  "modules": [
+    "first_class_recovery",
+    "stopped_closure",
+    "closure_history",
+    "board_restore_setup",
+    "emergency_recovery",
+    "emergency_guest"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 255
+}

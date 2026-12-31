@@ -1,0 +1,35 @@
+{
+  "active_amd64_excluded": true,
+  "after_verification": {
+    "checklist_duplicates": 454114,
+    "final_staging": 509746,
+    "helper_copy": 5374856,
+    "mac_preflight_superseded_after_retry": 283935158,
+    "replacement_staging": 10805644
+  },
+  "arm_free_delta": {
+    "base": 6644183040,
+    "clone": 4554416128
+  },
+  "automatically_removed": {
+    "arm": 17259067280,
+    "arm_clone_and_tar": 17687487968,
+    "backup": 15003476,
+    "cases": 141343277,
+    "checkcopy": 5403039,
+    "continuity": 12381606,
+    "detached-google": 2215230875,
+    "detached-standard": 2188844108,
+    "handoff-tests": 2402,
+    "mac-google": 2214707325,
+    "mac-standard": 2188318399,
+    "matrix": 3050357078,
+    "page": 0,
+    "tools": 30498750
+  },
+  "logical_bytes": 47309725101,
+  "originals_preserved": true,
+  "post_verification_delta": 303632384,
+  "post_verification_free_bytes_after": 435616702464,
+  "post_verification_free_bytes_before": 435313070080
+}

@@ -1,0 +1,20 @@
+{
+  "folders": [
+    "Autograde-Guide-R10.49.55",
+    "Autograde-Intake-R10.49.55",
+    "Autograde-Portal-Update-R10.49.55",
+    "Autograde-Review-R10.49.55",
+    "Autograde-Server-R10.49.55"
+  ],
+  "guide_sha256": "32a2ff5f5c49fbcf3c6a1cf6f72bad5cc7fe97e9359214025154363c121e25ae",
+  "identical_files": 637,
+  "intake_sha256": "dec6ee6112190881d03868addbebe0f346fee91ed55ae6109923b59bd4a88850",
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.55",
+  "review_pending": 43,
+  "review_sha256": "4d28e90def770fff21bc1e9685d8ee27260170ff2bbd5e1561c2334c49cbb3c4",
+  "signed": false,
+  "total_bytes": 737237920,
+  "verified_artifacts": 7
+}

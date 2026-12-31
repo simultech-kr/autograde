@@ -1,0 +1,33 @@
+{
+  "architecture": "aarch64",
+  "checker_sha256": "7fa598ad5badfd291f53a6db4b86e2d94db648cd537257be180e62e4132da3a6",
+  "docker_probe": false,
+  "editions": {
+    "google": {
+      "dependency_sha256": "d3926703de45ab0e382860670c1a458552e03525db3c9f5a1e9e0dad6faf1114",
+      "exit_code": 0,
+      "index.html_sha256": "c30d4516d9744ef7a1cd2b8f0e2f765a68b73438dd156efd897c086538a9b1f4",
+      "node": "v26.15.1",
+      "python": "3.12.3",
+      "report.json_sha256": "400f9b3e4484e0fd3d95f5fa97a56d0d708d8f2971b070fbcb7dd1ae97c009d8",
+      "server_sha256": "0348132cdbced103b501889297695b404f014de3bb8d9eb6824fffe3d4a6be11",
+      "source_files": 431,
+      "web_runtime_sha256": "e8ab41cf51157b07e5eebcb069a4d6fd9b109fadb41622a311dfc341f8a4a2e3"
+    },
+    "standard": {
+      "dependency_sha256": "051c5b48d37edc87b8baa68b67bbf137c53efbf9a39075808a5eb3bdb43d202e",
+      "exit_code": 0,
+      "index.html_sha256": "331035850b5dcf9e98463a24e6da4b60b20634cdb090485ee74fd64d70fd894c",
+      "node": "v26.15.1",
+      "python": "3.12.3",
+      "report.json_sha256": "9a1b856ceb7d09bbe2a84dee6ed85a36cd7c9f368658a86c9c988458f0b96b97",
+      "server_sha256": "bd6d468af4b74a3669421b3c0482ba15f28b45589f5c5478f5a924c0c2fc8204",
+      "source_files": 431,
+      "web_runtime_sha256": "00f9137a8360b1d741dd8c5459c3460e008a81be2e3b2f151d52d57a28648cca"
+    }
+  },
+  "network": false,
+  "production_approved": false,
+  "started": false,
+  "ubuntu": "24.04"
+}

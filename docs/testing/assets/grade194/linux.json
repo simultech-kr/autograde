@@ -1,0 +1,58 @@
+{
+  "cli_sha256": "18c6cb2684bdcb311b3834559c2c38cc5f3cea5c7314b524012b3486de14af74",
+  "expectations_met": true,
+  "full_cli_both_architectures": false,
+  "host_cpu": "arm64",
+  "host_mounts": false,
+  "live_installation": false,
+  "network": false,
+  "physical_server": false,
+  "production_approved": false,
+  "targets": {
+    "amd64": {
+      "cli_help": true,
+      "cpu": "x86_64",
+      "cyclonedx_refusal": true,
+      "image": "sha256:9116b511fe5eb74b0ac2a06c8c7086a48dc4833218a013345e3b0a2557e761b0",
+      "missing_stdlib": [],
+      "nonroot": true,
+      "os": "24.04",
+      "prerequisite_warning": false,
+      "profiles": {
+        "google": "ad4d74013d4aa741cfbe6ac2c679a69d7812841c01d82fdcf5d874b7c37d7cdc",
+        "standard": "5e2757174982fc85d7c3b8c067c302be39c0c30b891d750389b996555e08eb9f"
+      },
+      "python": "3.12.3",
+      "refused": [
+        "missing_root",
+        "linked_root",
+        "unsupported_manifest",
+        "upgrade_in_progress",
+        "linked_manifest"
+      ],
+      "removed": true,
+      "target": "ubuntu-amd64"
+    },
+    "arm64": {
+      "cli_help": false,
+      "cpu": "aarch64",
+      "cyclonedx_refusal": true,
+      "image": "sha256:23c7c2497bb24960154a7009f22d28253250bde90c8d54f31e1b7eb79b88ca41",
+      "missing_stdlib": [
+        "json",
+        "zipfile",
+        "tarfile",
+        "html.parser",
+        "http.client"
+      ],
+      "nonroot": true,
+      "os": "24.04",
+      "prerequisite_warning": true,
+      "profiles": {},
+      "python": "3.12.3",
+      "refused": [],
+      "removed": true,
+      "target": null
+    }
+  }
+}

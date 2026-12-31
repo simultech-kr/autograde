@@ -1,4 +1,5 @@
 """Real listener tests for split registration, proof, recovery and roster review."""
+import http.client
 import json
 import time
 import base64
@@ -51,7 +52,11 @@ def test_signup_does_not_enroll_and_roster_match_requires_separate_identity_proo
     assert 'password' not in json.dumps(data)
     status, _, pending = enroll(browser, data)
     assert status == 200
-    assert '1개 수업은 계정 활성화 대기' in pending['result']['message']
+    assert '1개 수업은 교수자 명단 확인' in pending['result']['message']
+    assert '활성화' not in pending['result']['message']
+    with pytest.raises(RegistrationError) as denied:
+        facade.members.store.issue_token('come3105', KEY, 'activate', actor='test-teacher', reason='synthetic identity verified')
+    assert denied.value.status == 409
     token = activation(facade.members.store)
     assert b'name="assignment_id"' not in browser.request('/courses/come3105')[2]
     data = api(browser)[2]['result']
@@ -65,6 +70,56 @@ def test_signup_does_not_enroll_and_roster_match_requires_separate_identity_proo
         stored = db.execute('SELECT * FROM student_membership_tokens').fetchone()
         assert token not in str(dict(stored)) and stored['used_at']
     assert api(browser, 'activate', {'csrf': data['csrf'], 'token': token})[0] == 403
+
+
+def test_signup_shows_next_step_only_for_requested_courses_and_one_activation(portal):
+    web, _, _, facade, _ = portal
+    browser = CookieBrowser(web)
+    store = facade.members.store
+    store.upload_eligibility('come3105', f'student_key\n{KEY}\n'.encode())
+    data = register(browser)
+    assert all(not course['eligible'] for course in data['courses'])
+    status, _, response = enroll(browser, data, ('come3105', 'come2201'))
+    assert status == 200
+    info = response['result']
+    assert {course['course_key']: course['eligible'] for course in info['courses']} == {
+        'come3105': True, 'come2201': False,
+    }
+    assert '1개 수업은 교수자 명단 확인' in info['message']
+    assert '1개 수업은 계정 활성화 대기' in info['message']
+    assert KEY not in info['message'] and 'come3105' not in info['message']
+    token = activation(store)
+    status, _, payload = api(browser, 'activate', {'csrf': data['csrf'], 'token': token})
+    assert status == 200
+    assert {c['course_key']: c['status'] for c in payload['result']['courses']} == {
+        'come3105': 'matched', 'come2201': 'pending',
+    }
+    assert '연결되었습니다' not in payload['result']['message']
+    store.upload_eligibility('come2201', f'student_key\n{KEY}\n'.encode())
+    result = api(browser)[2]['result']
+    assert all(c['enrolled'] for c in result['courses'])
+    assert 'message' not in result
+
+
+def test_roster_replacement_invalidates_activation_without_invalidating_the_login(portal):
+    web, _, _, facade, _ = portal
+    browser = CookieBrowser(web)
+    data = register(browser)
+    store = facade.members.store
+    old = activation(store)
+    assert enroll(browser, data)[0] == 200
+    before = browser.cookie('autograde_member')
+    change = store.preview_eligibility('come3105', b'student_key\n20269997\n', 'replace', actor='teacher')
+    store.apply_eligibility('come3105', change['change_id'], actor='teacher')
+    status, headers, response = api(browser, 'activate', {'csrf': data['csrf'], 'token': old})
+    assert status == 403 and response['error']['code'] == 'activation_status_changed'
+    assert headers.get_all('Set-Cookie') is None and browser.cookie('autograde_member') == before
+    assert all(value not in json.dumps(response) for value in ('come3105', '20269997', KEY, old))
+    pending = api(browser)[2]['result']
+    assert pending['authenticated'] and not pending['student']['verified']
+    assert not any(c['eligible'] or c['enrolled'] for c in pending['courses'])
+    assert '20269997' not in json.dumps(pending) and old not in json.dumps(pending)
+    assert api(browser, 'activate', {'csrf': data['csrf'], 'token': activation(store)})[0] == 200
 
 
 @pytest.mark.parametrize('both_on_roster', [False, True], ids=['mixed', 'all-connected'])
@@ -304,10 +359,100 @@ def test_navigation_scope_is_stable_only_for_the_current_login(portal):
     assert api(browser)[2]['result']['navigation_scope'] == tag
     status, _, signed_out = api(browser, 'logout', {'csrf': data['csrf']})
     assert status == 200 and 'navigation_scope' not in signed_out['result']
+    status, headers, denied = api(browser, 'session')
+    assert status == 401 and not headers.get_all('Set-Cookie') and 'result' not in denied
     status, _, signed_in = api(browser, 'login', {
         'csrf': signed_out['result']['csrf'], 'student_key': KEY, 'password': PASSWORD,
     })
     assert status == 200 and signed_in['result']['navigation_scope'] != tag
+    assert api(browser, 'session')[2]['result']['navigation_scope'] == signed_in['result']['navigation_scope']
+
+
+def test_session_probe_is_private_read_only_and_never_extends_login(portal, monkeypatch):
+    web, _, _, facade, _ = portal
+    browser = CookieBrowser(web)
+    now = 1000
+    facade.clock = lambda: now
+    status, headers, denied = api(browser, 'session')
+    assert status == 401 and 'result' not in denied
+    assert not headers.get_all('Set-Cookie') and not facade.members.sessions and not facade.sessions
+    data = register(browser)
+    grants = dict(facade.members.sessions)
+    monkeypatch.setattr(facade.members.store, 'summary', lambda *_: pytest.fail('probe must not load the catalog'))
+    for now in (1001, 1200, 1599):
+        status, headers, response = api(browser, 'session')
+        assert status == 200 and not headers.get_all('Set-Cookie')
+        assert response == {'ok': True, 'result': {'navigation_scope': data['navigation_scope'], 'expires_in': 1600 - now}}
+        assert facade.members.sessions == grants and not facade.sessions
+    assert api(browser, 'session?course_key=come3105')[0] == 403  # Unverified account.
+    now = 1600
+    status, headers, expired = api(browser, 'session')
+    assert status == 401 and 'result' not in expired and not headers.get_all('Set-Cookie')
+
+
+def test_session_probe_checks_only_the_current_course_without_reopening_claim(portal):
+    from autograde.course_admin import CourseAdminService
+    from autograde.student_membership_api import course_scope
+    web, _, services, facade, _ = portal
+    browser = CookieBrowser(web)
+    state = services['come3105'].state
+    facade.courses = CourseAdminService(state)
+    status, _, page = browser.course_login()
+    assert status == 200
+    session, = facade.sessions.values()
+    expected = course_scope(facade.members, session, 'come3105', session.credential.enrollment_id, session.course_revision)
+    assert browser.request('/courses/come3105/claims', data={'csrf': csrf(page), 'assignment_id': 'asn_come3105'})[0] == 200
+    assert not facade.sessions
+    path = 'session?course_key=come3105'
+    status, headers, response = api(browser, path)
+    assert status == 200 and not headers.get_all('Set-Cookie')
+    result = response['result']
+    assert set(result) == {'navigation_scope', 'course_scope', 'expires_in'}
+    assert result['course_scope'] == expected != result['navigation_scope']
+    assert expected != course_scope(facade.members, session, 'come3105', 'replacement', session.course_revision)
+    assert expected != api(browser, 'session?course_key=come2201')[2]['result']['course_scope']
+    assert api(browser, 'session?course_key=unknown')[0] == 403
+    with state._write() as db:
+        db.execute("UPDATE admin_courses SET status='preparation', auth_revision=auth_revision+1 WHERE course_key='come3105'")
+    assert api(browser, path)[0] == 403
+    with state._write() as db:
+        db.execute("UPDATE admin_courses SET status='active' WHERE course_key='come3105'")
+    reopened = api(browser, path)[2]['result']
+    assert reopened['navigation_scope'] == result['navigation_scope'] and reopened['course_scope'] != expected
+    with state._write() as db:
+        db.execute("UPDATE platform_enrollments SET active=0 WHERE course_key='come3105'")
+    status, headers, denied = api(browser, path)
+    assert status == 403 and 'result' not in denied and not headers.get_all('Set-Cookie')
+    assert api(browser, 'session')[0] == 200 and not facade.sessions
+
+
+def test_session_probe_allows_only_same_origin_web_get_and_course_selector(portal):
+    web, ide, *_ = portal
+    browser = CookieBrowser(web)
+    register(browser)
+    member = 'autograde_member=' + browser.cookie('autograde_member')
+    path = '/student/api/session'
+    assert request(ide, path, cookie=member)[0] == 404
+    assert request(web, path, cookie=member, origin=WEB)[0] == 200
+    for url, options, expected in [
+        (path, {'method': 'POST'}, 405), (path, {'origin': 'https://other.example.edu'}, 403),
+        (path + '?student_key=20260001', {}, 400), (path + '?course_key=', {}, 400),
+        (path + '?course_key=come3105&course_key=come2201', {}, 400),
+    ]:
+        status, headers, body = request(web, url, cookie=member, **options)
+        assert status == expected and 'Set-Cookie' not in headers
+        assert headers['Cache-Control'] == 'no-store' and b'navigation_scope' not in body
+    # Browsers need not send Origin on a GET. Same-site subdomains are not
+    # the portal itself and must not be able to check a student's login.
+    for site, expected in [('same-origin', 200), ('same-site', 403), ('cross-site', 403)]:
+        conn = http.client.HTTPConnection(*web.server_address[:2], timeout=5)
+        try:
+            conn.request('GET', path, headers={'Cookie': member, 'Sec-Fetch-Site': site})
+            response = conn.getresponse()
+            assert response.status == expected and not response.headers.get_all('Set-Cookie')
+            assert (b'navigation_scope' in response.read()) is (expected == 200)
+        finally:
+            conn.close()
 
 
 def test_instructor_activation_issue_requires_auth_scope_csrf_and_identity_confirmation(portal):
@@ -335,12 +480,14 @@ def test_instructor_activation_issue_requires_auth_scope_csrf_and_identity_confi
 
 
 def test_course_instructor_cannot_issue_common_password_reset_even_with_callback(portal):
+    from autograde.instructor_identity import InstructorPrincipal
     from autograde.student_registration_web import instructor_request
     _, _, _, facade, _ = portal
+    instructor = InstructorPrincipal('teacher-1', 'course-teacher', 'Teacher', 'instructor', 1, frozenset({'come3105'}))
     fake_web = SimpleNamespace(students=SimpleNamespace(state=facade.members.store.state),
-        principal=SimpleNamespace(username='course-teacher', role='instructor'), _base=lambda course: '/courses/come3105/instructor')
-    with pytest.raises(PlatformAccessDenied):
-        instructor_request(fake_web, 'POST', {'course_key': 'come3105'}, 'registrations/code',
+        principal=instructor, _base=lambda course: '/courses/come3105/instructor')
+    with pytest.raises(PlatformAccessDenied, match='관리자만'):
+        instructor_request(fake_web, 'POST', {'course_key': 'come3105', 'status': 'active'}, 'registrations/code',
             {'csrf': 'already checked by controller', 'student_key': KEY, 'purpose': 'reset', 'reason': 'identity verified', 'confirm': 'yes'}, {},
             reauthorize=lambda: None, reauthorize_reset=lambda: None)
 

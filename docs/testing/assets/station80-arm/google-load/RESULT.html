@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-J0Vl1aKjdv5TktlIPH0VS33K0va0o9d3nkhDJyPG12k='">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>40명 모의 동시 제출 · Google 연동판 · ARM64 | Autograde</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#18283e;--muted:#445b73;--line:#d4deea;--soft:#f1f6fe;
+--accent:#1656bd;--alt:#08725d;--bar:#b4d3fa}
+@media screen and (prefers-color-scheme:dark){
+:root{color-scheme:dark;--bg:#111b2b;--ink:#eef4fe;--muted:#b7c8dc;--line:#415674;--soft:#1a2b44;
+--accent:#98c1ff;--alt:#93e6bb;--bar:#2859a1}}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(68rem,100% - 2rem);color:var(--ink);background:var(--bg);
+font:1rem/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+header,.heading,.brand,figcaption,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}
+header,.heading,figcaption{justify-content:space-between}
+header,footer{color:var(--muted);font-size:.9rem;padding:1.25rem 0}
+header{border-bottom:1px solid var(--line)}
+.brand{gap:.625rem;font-size:1.25rem;font-weight:750;letter-spacing:-.03em;color:var(--ink)}
+.brand i{font-style:normal;text-align:center;color:var(--bg);background:var(--accent);
+border-radius:.45rem;width:1.7em;line-height:1.7}
+h1,h2,p,dl,dd,figure,ol{margin:0;padding:0}
+h1,h2{letter-spacing:-.035em;line-height:1.35}
+h1{font-size:1.75rem}h2{font-size:1.18rem}
+.heading{margin:1.5rem 0 .5rem}
+.heading strong{color:var(--alt);font-size:1.04rem}
+p,li,dt,small,figcaption,.legend,.plot,td span,th span{color:var(--muted)}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);
+border-left:.25rem solid var(--accent);margin:1.25rem 0 1.5rem;padding:1.125rem 0}
+dl div{padding:0 1.25rem}
+dl div+div{border-left:1px solid var(--line)}
+dt{font-size:.94rem}
+dd{font-size:1.6rem;font-weight:740;line-height:1.35;margin-top:.25rem}
+dl div:first-child dd,td b,.steps li::marker{color:var(--accent)}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:1.5rem 2rem}
+.cols section{min-width:0}
+.cols h2{border-bottom:2px solid var(--ink);padding-bottom:.625rem}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.94rem;text-align:right}
+th,td{padding:.625rem .35rem;border-bottom:1px solid var(--line)}
+th:first-child{width:32%;text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+thead th{text-align:center}
+th div{font-weight:500;text-align:right}
+small,th div{display:block;font-size:.88rem;margin-top:.25rem}
+th div>*,td>*{display:inline-block;width:50%}
+tbody th{font-weight:550}
+tbody tr:nth-last-child(2){border-top:2px solid var(--ink)}
+tbody tr:nth-last-child(-n+2){background:var(--soft)}
+tbody tr:nth-last-child(-n+2) th{font-weight:730;padding-left:.4rem}
+.note,.legend,figcaption,.plot{font-size:.9rem}
+.note,.legend{margin-top:.75rem}
+figcaption b{color:var(--ink);font-size:1rem}
+.legend span:before{display:inline-block;width:1.3rem;content:"";vertical-align:middle;
+border-top:3px solid var(--accent);margin-right:.375rem}
+.legend span+span:before{border-color:var(--alt);border-top-style:dashed}
+figure{margin-top:.875rem}
+.plot{position:relative;padding:0 .65rem 0 1.8rem;margin-top:.625rem}
+.scale{position:absolute;inset:0 auto 1.4rem 0;line-height:0;display:flex;flex-direction:column;
+justify-content:space-between;text-align:right}
+.axis{display:grid;grid-template-columns:repeat(3,1fr);line-height:1.4rem}
+.axis span:nth-child(2){text-align:center}.axis span:last-child{text-align:right}
+svg{display:block;width:100%;height:5.4rem;overflow:visible}
+path{fill:none;vector-effect:non-scaling-stroke}
+.guides{stroke:var(--line)}.queue{stroke:var(--accent);stroke-width:2.25;fill:var(--bar);fill-opacity:.4}
+.running{stroke:var(--alt);stroke-width:2;stroke-dasharray:5 3}
+.summary{margin:1.25rem 0;border-block:1px solid var(--line);padding:1rem 0}
+.summary p+p{margin-top:.375rem}
+b{color:var(--ink)}
+.steps{margin:.625rem 0 1.25rem;padding-left:1.625rem}
+.steps li{padding-left:.25rem;margin:.375rem 0}
+.steps li::marker{font-weight:700}
+footer{border-top:1px solid var(--line)}
+@media screen and (max-width:60rem){.cols{grid-template-columns:1fr}dl div{padding:0 .875rem}svg{height:7rem}}
+@media screen and (max-width:44rem){
+dl{grid-template-columns:1fr;padding:.25rem 1rem}
+dl div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .5rem;padding:.6rem 0}
+dl div+div{border-left:none;border-top:1px solid var(--line)}dd{font-size:1.25rem;margin:0}
+th div>*,td>*{display:block;width:100%}td b:before{content:"P95 "}td span:before{content:"최대 "}
+th div{display:none}th,td{padding:.45rem .15rem}table{font-size:.875rem}
+header{align-items:flex-start;flex-direction:column;padding:.875rem 0}h1{font-size:1.5rem}}
+@page{size:A4;margin:12mm}
+@media print{
+:root{font-size:10pt;--ink:#000;--muted:#282828;--line:#aaa;--accent:#124899;--alt:#111}
+body{width:100%}header,footer{padding:.5rem 0}.brand i{display:none}
+dl{border:1px solid;margin:.75rem 0 1rem}dl div{padding:0 .6rem}dd{font-size:1.32rem}
+.heading{margin-top:1rem}.cols{gap:1rem}table,.note,.plot,figcaption,.legend{font-size:.875rem}
+th,td{padding:.55rem .1rem}svg{height:5rem}
+.summary{margin:1rem 0;padding:.675rem 0}.steps{margin-bottom:1rem}
+section,table,li,footer{break-inside:avoid}}
+</style></head>
+<body>
+<header><span class="brand"><i aria-hidden="true">A</i>Autograde</span>
+<span>R10.49.62 · Google 연동판 · Ubuntu 24.04 ARM64</span></header>
+<main>
+<div class="heading"><h1>40명 모의 동시 제출 결과</h1><strong>점수 응답 80 / 80건 확인</strong></div>
+<p>모의 학생 40명이 웹에서 Python 과제를 두 차례 제출했습니다. 채점 작업자는 4개이고, 재제출 후 40명의 이전 점수도 확인했습니다.</p>
+<dl>
+<div><dt>요청 → 점수 응답 · 최장</dt><dd>56.505초</dd></div>
+<div><dt>접수 → 공개 · 60초 이상</dt><dd>0 / 80건</dd></div>
+<div><dt>공개 → 점수 응답 · P95</dt><dd>0.934초</dd></div>
+</dl>
+<div class="cols">
+<section><h2>제출부터 점수 응답까지</h2>
+<table aria-label="회차별 처리 시간, 단위 초"><thead><tr>
+<th scope="col">측정 구간<small>단위 초</small></th><th scope="col">첫 제출<div><b>P95</b><span>최대</span></div></th><th scope="col">재제출<div><b>P95</b><span>최대</span></div></th></tr></thead><tbody><tr><th scope="row">요청 → 접수</th><td><b>2.331</b><span>2.468</span></td><td><b>2.655</b><span>2.872</span></td></tr><tr><th scope="row">접수 → 채점 시작</th><td><b>48.356</b><span>49.056</span></td><td><b>45.453</b><span>46.667</span></td></tr><tr><th scope="row">채점 시작 → 완료</th><td><b>5.769</b><span>6.456</span></td><td><b>5.427</b><span>5.611</span></td></tr><tr><th scope="row">채점 완료 → 공개</th><td><b>0.017</b><span>0.018</span></td><td><b>0.031</b><span>0.052</span></td></tr><tr><th scope="row">접수 → 공개</th><td><b>53.661</b><span>53.873</span></td><td><b>50.376</b><span>51.104</span></td></tr><tr><th scope="row">요청 → 점수 응답</th><td><b>56.384</b><span>56.505</span></td><td><b>53.695</b><span>53.945</span></td></tr></tbody></table>
+<p class="note">P95는 짧은 시간부터 정렬해 회차별 40건 중 38번째, 전체 80건 중 76번째 값입니다. 구간별 P95나 최댓값은 더하지 않습니다.</p></section>
+<section><h2>채점 대기열 변화</h2>
+<div class="legend"><span>채점 대기</span><span>채점 중</span></div>
+<figure>
+<figcaption><b>첫 제출</b>최대 대기 36건 · 채점 중 최대 4건</figcaption>
+<div class="plot"><div class="scale"><span>40</span><span>20</span><span>0</span></div>
+<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+<path class="guides" d="M0 0H300M0 50H300M0 100H300M150 0V100"/>
+<path class="queue" d="M0.12 100H1.39V95H2.66V82.5H3.94V67.5H5.20V47.5H6.48V32.5H9.01V22.5H10.28V20H11.54V17.5H12.81V10H34.38V15H35.64V17.5H39.47V20H62.28V22.5H63.54V27.5H66.08V30H90.15V35H92.70V40H116.75V42.5H118.02V45H120.56V47.5H121.82V50H143.34V52.5H144.61V55H145.87V57.5H148.40V60H171.23V62.5H172.50V65H173.77V67.5H176.31V70H196.59V72.5H200.41V77.5H204.20V80H224.48V82.5H227.01V85H228.28V87.5H230.83V90H252.36V92.5H253.62V95H254.89V97.5H258.70V100H282.05"/><path class="running" d="M0.12 100H7.75V95H10.28V92.5H11.54V90H33.11V92.5H34.38V90H62.28V92.5H63.54V90H91.42V92.5H92.70V90H119.28V92.5H121.82V90H169.97V92.5H171.23V90H229.56V92.5H230.83V90H257.43V92.5H258.70V90H278.98V92.5H280.25V95H281.52V100H282.05"/>
+</svg>
+<div class="axis"><span>0초</span><span>30초</span><span>60초</span></div></div>
+</figure><figure>
+<figcaption><b>재제출</b>최대 대기 36건 · 채점 중 최대 4건</figcaption>
+<div class="plot"><div class="scale"><span>40</span><span>20</span><span>0</span></div>
+<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+<path class="guides" d="M0 0H300M0 50H300M0 100H300M150 0V100"/>
+<path class="queue" d="M0.12 100H1.39V97.5H2.66V85H3.96V70H5.23V60H6.50V47.5H7.76V42.5H9.03V32.5H10.29V27.5H11.56V20H12.83V17.5H14.09V12.5H15.36V10H31.84V12.5H33.11V15H36.92V17.5H39.46V20H59.74V22.5H61.01V25H63.54V27.5H67.38V30H85.16V32.5H86.43V35H88.97V37.5H92.77V40H110.52V42.5H113.06V45H115.59V47.5H118.12V50H135.88V52.5H138.42V55H140.97V57.5H143.50V60H162.51V65H167.59V67.5H170.12V70H186.59V72.5H190.41V75H194.21V77.5H195.47V80H211.96V82.5H215.76V85H218.29V87.5H222.09V90H238.62V92.5H241.15V95H246.22V97.5H247.48V100H269.77"/><path class="running" d="M0.12 100H5.23V97.5H7.76V95H10.29V92.5H12.83V90H30.57V92.5H31.84V90H35.66V92.5H36.92V90H83.89V92.5H85.16V90H137.16V92.5H138.42V90H139.70V92.5H140.97V90H161.23V92.5H162.51V90H168.86V92.5H170.12V90H189.15V92.5H190.41V90H192.94V92.5H194.21V90H244.94V92.5H246.22V90H263.98V92.5H265.24V95H269.04V97.5H269.77V100H269.77"/>
+</svg>
+<div class="axis"><span>0초</span><span>30초</span><span>60초</span></div></div>
+</figure>
+<p class="note">두 회차 모두 채점 시작 전 대기 구간의 P95가 가장 컸습니다. 각 회차 마지막 관측에서 대기 0건, 채점 중 0건을 확인했습니다.</p>
+</section></div>
+<div class="summary">
+<p><b>공개 후 점수 응답</b> 전체 80건의 P95는 0.934초, 최대는 0.965초입니다.</p>
+<p><b>웹 요청 재시도</b> 서버 혼잡 응답 후 0회, 요청 제한 응답 후 0회 다시 요청했습니다. 한 명이 여러 번 재시도할 수 있습니다.</p>
+</div>
+<section><h2>수업 전에 확인할 일</h2>
+<ol class="steps">
+<li>마감 직전과 비슷한 조건에서 실제 좌석과 대표 과제로 다시 시험하세요. 접수와 점수 확인에 필요한 시간을 각각 기록하세요.</li>
+<li>점수가 늦으면 교수자 화면에서 접수번호와 채점 대기열을 확인하세요. 이미 접수된 답안은 다시 제출할 필요가 없습니다.</li>
+</ol></section>
+</main>
+<footer>같은 장비에서 모의 계정으로 측정했습니다. 점수 응답은 점수가 담긴 첫 HTTPS 응답까지이며 화면 표시 시간은 제외합니다. 실제 Google 로그인은 별도 확인이 필요합니다. 이 결과는 정원·응답 시간을 보장하거나 운영을 승인하지 않습니다.</footer>
+</body></html>

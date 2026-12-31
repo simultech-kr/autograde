@@ -1,0 +1,116 @@
+#journey{border-bottom:1px solid var(--line);gap:22px;justify-content:flex-start;margin:0 auto}
+#journey button{padding:13px 4px;border:0;border-bottom:3px solid transparent;border-radius:0;line-height:1.4;min-height:48px}
+#journey button[aria-current]{background:none;border-color:currentColor;color:var(--blue)}
+#journey b{font:700 .9em var(--mono)}
+#experiment{max-width:1110px}
+#experiment .intro{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:clamp(18px,3.2vh,40px) 0 22px}
+#experiment .lead{font-size:1.02rem;color:var(--dim);margin-top:5px}
+#experiment .lead strong{color:var(--ink)}
+.topic,.preset,.helper,#experiment footer{color:var(--dim);font-size:.92rem}
+.topic{font-weight:750;color:var(--blue);margin-bottom:4px}
+.preset{font-weight:650;flex:none}
+.preset select{display:block;font:inherit;margin-top:4px}
+.preset select,#score-list input,#predictions span{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 14px}
+#experiment select:focus-visible,#score-list input:focus-visible,#predictions input:focus-visible+span,#check-sequence:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#experiment h1:focus,#editor h1:focus{outline:none}
+.workspace{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.workspace section{padding:clamp(18px,2.1vw,30px);min-width:0}
+.workhead,.move{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#experiment h2{font-size:1.16rem}
+.workhead{min-height:38px}
+.workhead button{color:var(--blue)}
+#score-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:20px 0 0}
+#score-list label{display:grid;text-align:center;gap:6px;color:var(--dim);font-size:.88rem;min-width:0}
+#score-list input{width:100%;min-width:0;display:block;font:650 clamp(1.25rem,2vw,1.65rem) var(--mono);text-align:center;padding:14px 0;background:var(--bg)}
+#score-list label[data-pass=yes] input{background:var(--mint);color:var(--ok)}
+#score-list label[data-pass=no] input,#invalid-score{color:var(--warn);background:var(--sand)}
+#score-list label[aria-current] input,#score-list input[aria-invalid=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+#invalid-score,#reason{padding:12px;border-radius:8px;margin-top:8px}
+#experiment fieldset{padding:0;border:0;margin:0;min-width:0}
+#experiment legend{font-size:1.04rem;font-weight:700;margin-bottom:12px;padding:0}
+#guessing,#stepping{margin-top:26px;border-top:1px solid var(--line);padding-top:22px}
+#predictions{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#predictions label{position:relative;cursor:pointer}
+#predictions input{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+#predictions span{display:grid;place-items:center;font-weight:650;padding:10px 0;min-height:44px}
+#predictions input:checked+span,#predictions span:hover{color:var(--blue);background:var(--soft);border-color:var(--blue)}
+#predictions input:checked+span{box-shadow:inset 0 0 0 1px currentColor}
+#experiment .move{margin-top:22px}
+#experiment .move button{min-height:44px;font-size:.99rem}
+#experiment #backward{border:1px solid var(--line)}
+#reason{background:var(--soft);min-height:74px}
+#reason p+p{font-weight:650;margin-top:6px}
+#my-guess,#progress{font-size:.91rem;color:var(--dim);font-weight:650}
+.track{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.track div{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;color:var(--blue);background:var(--soft);font-weight:650}
+.track div+div{background:var(--mint);color:var(--ok)}
+.track strong{font:700 1.6rem var(--mono)}
+#log table{width:100%;text-align:center;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+#log th,#log td{padding:7px 0}
+#log th{font-size:.88rem;font-weight:550;color:var(--dim)}
+#log tbody tr{border-top:1px solid var(--line)}
+#log tr[aria-current]{font-weight:750;background:var(--soft)}
+#log tr[aria-current] th{box-shadow:inset 3px 0 0 var(--blue);color:var(--blue)}
+#log tr[data-pass=yes] td:nth-child(3){color:var(--ok)}
+#log tr[data-pass=no] td:nth-child(3){color:var(--warn)}
+#check-sequence{border:1px solid var(--line);display:flex;align-items:center;background:var(--surface);border-radius:8px;padding:6px 12px;gap:6px 16px;flex-wrap:wrap;margin-top:14px}
+#check-sequence button{margin-left:auto;color:var(--blue)}
+#sequence-text{font:600 .98rem var(--mono)}
+#sequence-check{color:var(--dim);font-size:.93rem}
+#sequence-feedback:not(:empty){width:100%;font-size:.95rem}
+#sequence-feedback[data-tone=warn]{color:var(--warn)}
+#sequence-feedback[data-tone=ok]{color:var(--ok)}
+#editor .heading{margin-top:16px}
+#editor .panels{margin-top:12px}
+@media(min-width:901px){
+ #editor .code,#editor #source{height:clamp(216px,calc(100vh - 485px),500px)}
+}
+@media(min-width:901px) and (max-height:825px){
+ #editor .heading{margin-top:9px}
+ #editor #task{font-size:1rem;margin-top:2px}
+ #editor .toolbar,#editor .actions{min-height:45px;padding-block:4px}
+ #check-sequence{margin-top:9px;padding-block:2px}
+ #experiment .intro{margin:16px 0}
+ #experiment .workspace section{padding:20px 22px}
+ #guessing,#stepping{margin-top:18px;padding-top:16px}
+}
+@media(max-width:1030px){
+ .workspace{gap:12px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ #score-list{gap:6px}
+ .track div{font-size:.9rem;padding:10px}
+}
+@media(max-width:850px){
+ #experiment{max-width:620px}
+ #experiment .intro{display:block;margin:18px 0 14px}
+ .preset,.preset select{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .preset{margin-top:12px}
+ .workspace{grid-template-columns:minmax(0,1fr)}
+ #check-sequence{display:grid;grid-template-columns:auto 1fr}
+ #check-sequence button{grid-column:1/-1;margin:0;padding:6px}
+ #sequence-check{grid-column:1/-1}
+}
+@media(max-width:580px){
+ #journey{gap:8px}
+ #journey button{font-size:.87rem}
+ #experiment .lead,#experiment legend,#experiment .move button{font-size:.94rem}
+ .workspace section{padding:14px}
+ #score-list label{font-size:.78rem}
+ #score-list input{font-size:clamp(.96rem,4vw,1.24rem);padding:11px 0}
+ #score-list{gap:4px;margin-top:12px}
+ #experiment h2{font-size:1.04rem}
+ #guessing,#stepping{margin-top:16px;padding-top:16px}
+ .helper,#my-guess{font-size:.84rem}
+ #predictions{grid-template-columns:repeat(4,1fr)}
+ #predictions span{padding:8px 0}
+ .track div{padding:9px 10px}
+ #check-sequence{padding:8px;grid-template-columns:1fr;gap:4px}
+ #sequence-text{font-size:.85rem}
+ #experiment .move{margin-top:14px}
+ #forward.solid{padding-inline:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #score-list input,#predictions span{transition:background-color .16s}
+}
+@media print{
+ header button,#journey,.move,#experiment footer,.actions,.toolbar button,#check-sequence{display:none!important}
+}

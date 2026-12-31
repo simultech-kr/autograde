@@ -10,6 +10,7 @@ import { prepareNodeCompatibility, verifyNodeCompatibility } from '../../ide/cod
 import { verify as verifyOverlay } from '../../ide/code-oss/manage.mjs';
 import { openBuildJournal, buildStateFilename } from './build-resume.mjs';
 import { inputFingerprint, runtimeCoreFingerprint, snapshotPaths, snapshotMatches, dependencyPaths, assertReusableSource } from './build-inputs.mjs';
+import { readBuildInstitution, assertBuildInstitution, verifyBuiltInstitution } from './build-institution.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -17,7 +18,11 @@ export const windowsExtensionChecks = [
   'helpers', 'filesystemFixtures', 'learningEnvironment', 'learningExport', 'learningExportView',
   'sharedLearningSession', 'learningCheckpoint', 'managedExtensions', 'managedExtensionsApi', 'managedExtensionsView',
   'remoteLearning', 'remoteLearningView', 'localPractice', 'localPracticeView', 'nativePractice', 'screenShare', 'screenShareView',
-].map(name => `out/test/${name}.test.js`).concat('../../scripts/ide/check-practice-build.test.mjs');
+].map(name => `out/test/${name}.test.js`).concat([
+  '../../scripts/ide/check-practice-build.test.mjs',
+  '../../scripts/ide/windows-field-guide.test.mjs',
+  '../../scripts/ide/package-windows-classroom-check.test.mjs',
+]);
 export const windowsLauncherChecks = ['package-windows.test.mjs', 'windows-native-bootstrap.test.mjs',
   'screen-share-sender.test.mjs', 'classroom-runtime.test.mjs'];
 
@@ -34,8 +39,8 @@ export function parseOptions(args) {
     if (args[i] === '--include-wsl' && !result.includeWsl) { result.includeWsl = true; continue; }
     if (args[i] === '--local' && !result.local) { result.local = true; continue; }
     if (args[i] === '--resume' && !result.resume) { result.resume = true; continue; }
-    const key = { '--target': 'target', '--source': 'source', '--output': 'output' }[args[i]];
-    if (!key || result[key] || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error('Usage: build-runtime.mjs --target macos-arm64|linux-x64|windows-x64 --source PATH --output PATH [--include-wsl] [--local] [--resume]');
+    const key = { '--target': 'target', '--source': 'source', '--output': 'output', '--institution-profile': 'institutionProfile' }[args[i]];
+    if (!key || result[key] || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error('Usage: build-runtime.mjs --target macos-arm64|linux-x64|windows-x64 --source PATH --output PATH [--institution-profile FILE] [--include-wsl] [--local] [--resume]');
     result[key] = args[++i];
   }
   if (!['macos-arm64', 'linux-x64', 'windows-x64'].includes(result.target) || !result.source || !result.output) throw new Error('Specify a native target, a source directory and an output directory');
@@ -128,9 +133,34 @@ export function validateArtifact(output, artifact) {
   } catch { return false; }
 }
 
-export function validatePackageCheckpoint(output, kind, previous) {
+// An institutional build must never fall back to the public server just because
+// a path was omitted. Check under the build locks before superseding a report,
+// including earlier attempts that failed before publishing their first archive.
+export function requireProfileForReuse(output, target, institution) {
+  if (institution) return;
+  const record = name => {
+    const file = path.join(output, name);
+    if (!exists(file)) return {};
+    if (regular(file).size > 32 * 1024 * 1024) throw new Error('Build record too large');
+    return read(file);
+  };
+  const {steps = {}} = record(buildStateFilename);
+  if (Object.hasOwn(steps, 'institution-profile') ||
+      Object.values(steps).some(step => Object.hasOwn(step?.value ?? {}, 'institutionProfileSha256')) ||
+      Object.hasOwn(record(`build-${target}.json`), 'institutionProfileSha256')) {
+    throw new Error('Supply --institution-profile FILE to reuse an institutional build. Use a new full build for public defaults.');
+  }
+}
+
+export function packageInstitution(institution) {
+  return institution ? {institutionProfileSha256: institution.sha256} : {};
+}
+
+export function validatePackageCheckpoint(output, kind, previous, institution = null) {
   const checks = previous?.checks;
   if (!Array.isArray(checks) || !checks.includes(`package-${kind}`)) return false;
+  if (previous.institutionProfileSha256 !== institution?.sha256 ||
+      checks.includes(`${kind}-institution-profile`) !== Boolean(institution)) return false;
   if (kind !== 'macos' && !checks.includes(`${kind}-packaged-local-python`)) return false;
   if (kind === 'windows' && !checks.includes('windows-wsl2-launcher-checks')) return false;
   return validateArtifact(output, previous.artifact);
@@ -203,10 +233,66 @@ function sourceMapPaths(directory, relative = 'out') {
   return result;
 }
 
-export function buildRuntime({ target, source, output, includeWsl = false, local = false, resume = false }) {
+export function recordBuildInstitution(journal, target, institution) {
+  requireProfileForReuse(journal.output, target, institution);
+  // Keep the profile out of compiler identity and dependencies. Only packaging
+  // is invalidated on a change of institution. Never persist the input path.
+  if (institution) {
+    const profile = packageInstitution(institution);
+    journal.step('institution-profile', {key: profile,
+      validate: value => value?.institutionProfileSha256 === institution.sha256}, () => profile);
+  }
+}
+
+// The same locked package stage handles every native target and the WSL payload.
+export function packageRuntime({journal, kind, basename, suffix, inputs, institution, product, env, node, run}) {
+  const {source, output} = journal;
+  const profile = packageInstitution(institution);
+  const name = `package-${kind}`;
+  assertBuildInstitution(institution);
+  return journal.step(name, {key: {basename, suffix, pipeline: inputs.pipeline, ide: inputs.ide, ...profile}, deps: ['overlay-verification', 'launcher-and-policy-tests'],
+    validate: previous => validatePackageCheckpoint(output, kind, previous, institution)}, () => {
+    // Keep failed package trees outside the artifact directory: candidate
+    // finalization must not traverse partial apps or their runtime links.
+    const attempt = fs.mkdtempSync(path.join(path.dirname(output), `.${path.basename(output)}.package-attempt-`)), directory = path.join(attempt, basename);
+    run(node, [`ide/code-oss/package-${kind}.mjs`, '--source', source, '--node', node, '--output', directory,
+      ...(institution ? ['--institution-profile', institution.file] : [])]);
+    const checks = [name];
+    if (kind === 'macos') { run(node, ['ide/code-oss/check-extension-policy.mjs', directory]); checks.push('macos-policy-smoke'); }
+    else {
+      const electron = path.join(directory, 'editor/electron', kind === 'windows' ? `${product.nameShort}.exe` : product.applicationName);
+      const app = path.join(directory, 'editor/app');
+      const cliEnv = {...env, ELECTRON_RUN_AS_NODE: '1', VSCODE_CLI: '1', NODE_ENV: 'production'};
+      delete cliEnv.VSCODE_DEV;
+      run(electron, [path.join(app, 'out/cli.js'), app, '--version'], app, {env: cliEnv});
+      checks.push(`${kind}-packaged-cli-version`);
+      if (kind === 'linux') {
+        run(electron, [path.join(root, 'scripts/ide/check-linux-practice.cjs'), directory], app, {env: cliEnv});
+      }
+      // Both Windows packagers require the bundled Python receipt after
+      // classroom preparation, before they can publish an archive.
+      checks.push(`${kind}-packaged-local-python`);
+    }
+    if (kind === 'windows') checks.push('windows-native-job-acl-msvc-checks', 'windows-wsl2-launcher-checks');
+    if (institution) {
+      verifyBuiltInstitution(path.join(directory, kind === 'macos' ? 'Contents/Resources/autograde' : 'autograde'), institution);
+      checks.push(`${kind}-institution-profile`);
+    }
+    const artifact = publishArchive(`${directory}${suffix}`, output,
+      kind === 'macos' ? 'macos-native' : kind === 'wsl' ? 'windows-wsl2-payload' : kind === 'windows' ? 'windows-native' : 'linux-native');
+    // This uniquely created attempt belongs to this invocation. Failed attempts
+    // are preserved; only a verified and published package is cleaned up.
+    fs.rmSync(attempt, {recursive: true});
+    return {checks, artifact, ...profile};
+  });
+}
+
+export function buildRuntime({ target, source, output, includeWsl = false, local = false, resume = false, institutionProfile }) {
   if (typeof includeWsl !== 'boolean') throw new Error('Legacy include-wsl option must be a boolean');
   const pin = read(path.join(root, 'ide/code-oss/upstream.json'));
   assertBuildHost(target, pin);
+  const institution = readBuildInstitution(institutionProfile);
+  const profile = packageInstitution(institution);
   const provenance = readBuildSource(root, { local });
   if (pin.repository !== 'https://github.com/microsoft/vscode.git' || !/^[a-f0-9]{40}$/.test(pin.commit) || !/^\d+\.\d+\.\d+$/.test(pin.tag)) throw new Error('Invalid upstream pin');
   source = path.resolve(source); output = path.resolve(output);
@@ -229,11 +315,17 @@ export function buildRuntime({ target, source, output, includeWsl = false, local
     runtimeCore: runtimeCoreFingerprint(root),
   };
   const wsl = runtimeWslPolicy({target, output, resume});
+  // A legacy output without a checkpoint can be moved by openBuildJournal.
+  // Check its only remaining report first, then check under lock below.
+  if (resume && exists(output)?.isDirectory() && !exists(path.join(output, buildStateFilename))) {
+    requireProfileForReuse(output, target, institution);
+  }
   const identity = {target, hostname: os.hostname(), platform: process.platform, architecture: process.arch, node: pin.node, upstream: pin, local, includeWsl: wsl.checkpointIncludeWsl};
   const journal = openBuildJournal({source, output, identity, resume});
   source = journal.source; output = journal.output;
   try {
     if (exists(source)) assertReusableSource(source, pin);
+    recordBuildInstitution(journal, target, institution);
     // The canonical report certifies a completed invocation only. Preserve an
     // earlier report outside the finalizer's filename pattern while resuming.
     const reportPath = path.join(output, `build-${target}.json`);
@@ -244,11 +336,12 @@ export function buildRuntime({ target, source, output, includeWsl = false, local
     const npmCli = [path.join(path.dirname(node), 'node_modules/npm/bin/npm-cli.js'), path.resolve(path.dirname(node), '../lib/node_modules/npm/bin/npm-cli.js')].find(file => fs.existsSync(file));
     if (!npmCli) throw new Error('Cannot find npm in the official Node distribution');
     const npm = (args, cwd) => run(node, [npmCli, '--ignore-scripts=false', ...args], cwd);
-    const report = {schema: 1, ...provenance, buildTarget: target, includeWsl: wsl.includeWsl, upstream: pin,
+    const report = {schema: 1, ...provenance, ...profile, buildTarget: target, includeWsl: wsl.includeWsl, upstream: pin,
       extensionVersion: read(path.join(root, 'extensions/vscode/package.json')).version,
       host: {platform: process.platform, architecture: process.arch, node: process.versions.node, heapMiB: heap},
       buildInputs: inputs, checks: [], artifacts: [], acceptance: {institution: 'not-tested', windowsWsl2: 'not-tested', productionReady: false}};
     const complete = name => report.checks.push({name, result: 'passed'});
+    if (institution) complete('institution-profile');
     const stage = (name, {key, deps = [], directory = source, paths, exclude = [], validate = () => true}, action) => {
       const value = journal.step(name, {key, deps, validate: previous => previous && Object.hasOwn(previous, 'snapshot')
         && (paths ? Boolean(previous.snapshot) && snapshotMatches(directory, previous.snapshot) : previous.snapshot === null) && validate(previous)}, () => {
@@ -322,37 +415,7 @@ export function buildRuntime({ target, source, output, includeWsl = false, local
     stage('overlay-verification', {key: {extension: inputs.extension, ide: inputs.ide}, deps: [prior, 'native-electron-download'], validate: () => { verifyOverlay(source); return true; }},
       () => run(node, ['ide/code-oss/manage.mjs', 'verify', '--source', source]));
     const packageTarget = (kind, basename, suffix) => {
-      const name = `package-${kind}`;
-      const value = journal.step(name, {key: {basename, suffix, pipeline: inputs.pipeline, ide: inputs.ide}, deps: ['overlay-verification', 'launcher-and-policy-tests'],
-        validate: previous => validatePackageCheckpoint(output, kind, previous)}, () => {
-        // Keep failed package trees outside the artifact directory: candidate
-        // finalization must not traverse partial apps or their runtime links.
-        const attempt = fs.mkdtempSync(path.join(path.dirname(output), `.${path.basename(output)}.package-attempt-`)), directory = path.join(attempt, basename);
-        run(node, [`ide/code-oss/package-${kind}.mjs`, '--source', source, '--node', node, '--output', directory]);
-        const checks = [name];
-        if (kind === 'macos') { run(node, ['ide/code-oss/check-extension-policy.mjs', directory]); checks.push('macos-policy-smoke'); }
-        else {
-          const electron = path.join(directory, 'editor/electron', kind === 'windows' ? `${product.nameShort}.exe` : product.applicationName);
-          const app = path.join(directory, 'editor/app');
-          const cliEnv = {...env, ELECTRON_RUN_AS_NODE: '1', VSCODE_CLI: '1', NODE_ENV: 'production'};
-          delete cliEnv.VSCODE_DEV;
-          run(electron, [path.join(app, 'out/cli.js'), app, '--version'], app, {env: cliEnv});
-          checks.push(`${kind}-packaged-cli-version`);
-          if (kind === 'linux') {
-            run(electron, [path.join(root, 'scripts/ide/check-linux-practice.cjs'), directory], app, {env: cliEnv});
-          }
-          // Both Windows packagers require the bundled Python receipt after
-          // classroom preparation, before they can publish an archive.
-          checks.push(`${kind}-packaged-local-python`);
-        }
-        if (kind === 'windows') checks.push('windows-native-job-acl-msvc-checks', 'windows-wsl2-launcher-checks');
-        const artifact = publishArchive(`${directory}${suffix}`, output,
-          kind === 'macos' ? 'macos-native' : kind === 'wsl' ? 'windows-wsl2-payload' : kind === 'windows' ? 'windows-native' : 'linux-native');
-        // This uniquely created attempt belongs to this invocation. Failed attempts
-        // are preserved; only a verified and published package is cleaned up.
-        fs.rmSync(attempt, {recursive: true});
-        return {checks, artifact};
-      });
+      const value = packageRuntime({journal, kind, basename, suffix, inputs, institution, product, env, node, run});
       for (const checked of value.checks) complete(checked);
       report.artifacts.push(value.artifact);
     };
@@ -370,6 +433,7 @@ export function buildRuntime({ target, source, output, includeWsl = false, local
     if (runtimeCoreFingerprint(root) !== inputs.runtimeCore) throw new Error('Editor core inputs changed during the build; rerun with --resume');
     if (JSON.stringify(readBuildSource(root, {local})) !== JSON.stringify(provenance)) throw new Error('Autograde revision changed during the build; rerun with --resume');
     assertReusableSource(source, pin); verifyOverlay(source);
+    assertBuildInstitution(institution);
     // Preserve the prior proof only after every full-build check passed. Keeping
     // it active would make quick reuse reject this new report/checkpoint forever.
     preserveQuickRuntimeProof(output);

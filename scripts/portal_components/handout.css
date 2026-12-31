@@ -1,0 +1,29 @@
+button:disabled{cursor:default;opacity:.56}
+h3{font-size:18px;line-height:1.4;margin:0 0 5px}
+.selection button,.attention p,.issue button{font-size:15px}
+#totals{color:var(--note);font-size:15px}
+.attention{padding:0 0 0 14px;border-left:4px solid var(--alert);margin:24px 0 14px}
+.issue{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.issue[open] {padding-bottom:18px}
+.issue>summary{min-height:50px;padding:15px 18px;line-height:1.6;color:var(--ink)}
+.issue>summary strong{font-weight:650}
+.issue>summary span{color:var(--brand);font-size:14px;font-weight:600;float:right}
+.issue>summary .ask{color:var(--alert)}
+.issue>summary small{color:var(--note);margin-left:10px}
+.issue>p,.issue>div,.issue>button,.issue>details{margin:6px 18px 10px}
+.issue>p{font-size:15px}
+.issue>details{border-top:1px solid var(--line)}
+.issue>details summary{padding:12px 0;font-weight:600}
+.issue pre{background:var(--bg);padding:14px;font:14px/1.62 ui-monospace,monospace;max-height:280px;overflow:auto;white-space:pre-wrap;border-radius:6px;overflow-wrap:anywhere;word-break:normal}
+.issue code,.issue small{font-size:14px}
+#pins{padding:8px 18px}
+aside p{margin-top:8px;font-size:15px}
+@media(max-width:780px){
+ .selection{display:grid;grid-template-columns:1fr 1fr}
+ .selection label,#tip{grid-column:span 2}
+ .selection button{padding:8px 5px;height:100%;min-width:0}
+ .issue>summary{padding:13px}
+ .issue>summary span,.issue>summary small{display:block;float:none;margin:2px 0 0}
+ .issue>p,.issue>div,.issue>button,.issue>details{margin-left:13px;margin-right:13px}
+ .issue button{max-width:calc(100% - 26px)}
+}

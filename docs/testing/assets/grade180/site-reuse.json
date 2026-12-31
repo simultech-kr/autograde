@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "reuse": {
+    "change-google": {
+      "logical_bytes": 1260864441,
+      "receipts_unchanged": true,
+      "repeated_without_installation": true,
+      "summary_sha256": "ac22fd1466d5ada7670ef3fe1a1c273be99e2dc19de5aeee646166a93a0e30ed"
+    },
+    "change-standard": {
+      "logical_bytes": 1246125688,
+      "receipts_unchanged": true,
+      "repeated_without_installation": true,
+      "summary_sha256": "4bc00a9788591237129d649e3837e1eb7f2384b30e93ce57aba482c08ee8a4df"
+    },
+    "site-google": {
+      "logical_bytes": 695042152,
+      "receipts_unchanged": true,
+      "repeated_without_installation": true,
+      "summary_sha256": "858e82d083aca24a82b3575748b1653c703004842923a282fcb52ce743a0c310"
+    },
+    "site-standard": {
+      "logical_bytes": 687647396,
+      "receipts_unchanged": true,
+      "repeated_without_installation": true,
+      "summary_sha256": "d98499a0c789fd5423bde1323180f90bc572295f1fde8a3d080e61bbb109bc2c"
+    }
+  }
+}

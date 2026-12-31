@@ -1,0 +1,58 @@
+{
+  "bytes": 2881605,
+  "files": 188,
+  "full_sbom": false,
+  "installed_environment_checked": false,
+  "license_review_complete": false,
+  "packages": 98,
+  "production_approved": false,
+  "profiles": {
+    "google-macos-arm64": {
+      "bom_sha256": "de58d88411e239a31c9f698143303d4a95a92eba4e9c9c8f8b2093e5e383b75e",
+      "bundle_sha256": "0499cd2cfc02a2400d42e6fdd865e03d9470fe13f054a819c91651b7f657856a",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 20
+    },
+    "google-ubuntu-amd64": {
+      "bom_sha256": "a9ac79951454fdcb851bb59ff16f0d8646fe5b0f60684e11b1c3971f53a0dec2",
+      "bundle_sha256": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 20
+    },
+    "google-ubuntu-arm64": {
+      "bom_sha256": "c43e61788a6727a965eb8a3455d869908bf5dfd57c8122b035bac4b358da7b3d",
+      "bundle_sha256": "d3926703de45ab0e382860670c1a458552e03525db3c9f5a1e9e0dad6faf1114",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 20
+    },
+    "standard-macos-arm64": {
+      "bom_sha256": "eee58fa1caef164505a47214e236eb0e329b263ed94c463206a7a7cd7d95731d",
+      "bundle_sha256": "2583a79d99739eb6b4734ae0a42b1f465174ccda5e3986822ce67eaced1bf792",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 12
+    },
+    "standard-ubuntu-amd64": {
+      "bom_sha256": "cf07ab1e44bef8021d0bb4d7e2d2202892598debc4fdd7ceb3bed853216ae4cd",
+      "bundle_sha256": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 12
+    },
+    "standard-ubuntu-arm64": {
+      "bom_sha256": "1995cfdabca647cd255676fdbf2a638f2abe4f587a5bafafc892ff8fb2f27fbb",
+      "bundle_sha256": "051c5b48d37edc87b8baa68b67bbf137c53efbf9a39075808a5eb3bdb43d202e",
+      "missing_direct": 5,
+      "npm": 68,
+      "python": 12
+    }
+  },
+  "redistribution_approved": false,
+  "release": "e0d6c0c18db4",
+  "sums_sha256": "14acae63c4a256fa012daa1899c5f2f301643d290f6b3d90c069985e9f82f944",
+  "unique_texts": 179,
+  "verified": true
+}

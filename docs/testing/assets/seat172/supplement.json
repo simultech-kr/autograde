@@ -1,0 +1,10 @@
+{
+  "loopback": false,
+  "passed": 2,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_assisted_archive.py": "092bfc02c392c733d4a78ccf175e9897c5e1162dd4b92e7fa5fe173b589ecfcf"
+  }
+}

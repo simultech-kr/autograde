@@ -1,0 +1,25 @@
+{
+  "modules": [
+    "menu_release",
+    "server_setup",
+    "server_setup_integrity",
+    "ide_recovery_intake",
+    "ide_update",
+    "ide_update_distribution",
+    "ubuntu_ide_release",
+    "receipt_update",
+    "receipt_update_guide",
+    "receipt_update_evidence",
+    "receipt_vm_pressure",
+    "qa_run",
+    "receipt_replacement",
+    "ubuntu_receipt_release",
+    "ide_rehearsal",
+    "final_vm_evidence"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 2175300363,
+  "tests": 619
+}

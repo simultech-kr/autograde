@@ -1,0 +1,31 @@
+{
+  "base_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "base_comparison": {
+    "matched": 224,
+    "missing": 47,
+    "modified": 151
+  },
+  "build": {
+    "python": {
+      "rebuilt_archives": {
+        "google": "2305542b007fe8364c4b3e7f84928964204ac44833d0916096bd7c5b32f11e68",
+        "standard": "a0891d7c70b3b85a37158f2669fb0ec3394767e60473f670b08ffc9e6f8dc741"
+      },
+      "wheel_sha256": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa"
+    },
+    "web": {
+      "app_paths": 9,
+      "generated_assets_byte_compared": false,
+      "next_built": true,
+      "node": "v26.13.0",
+      "semver_verified": true
+    }
+  },
+  "inventory_sha256": "eb66693aea6d15b4855ff977a8bd039604c6719ef1a40a003f30bf2c917437d3",
+  "ok": true,
+  "production_approved": false,
+  "restored_files_checked": true,
+  "source_files": 422,
+  "trial": true,
+  "version": "R10.49.41"
+}

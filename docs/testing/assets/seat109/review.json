@@ -1,0 +1,35 @@
+{
+  "changing_source_files": 17,
+  "checks": {
+    "scripts/build_progress_update.py": "87e6703b879c5e4b2814d88d8daaf4690623315f5d53219f161b191e7f5fe2af",
+    "scripts/check_progress_update.py": "ee43de9c3072c18b3cff4631c4cbaf4b65fbc4a4436a5de1b0d244ff7b7aafcd",
+    "scripts/portal_update/progress_main.py": "2b87d6b4e306c9734b298742aa6c5cdf1a2a5333edd7ca9145e8b28bae10c5c1",
+    "scripts/portal_update/progress_preservation.py": "ce1d2abd2e878b7e74aa1ade5032f5ba3d83b5c839d837b3a6128b127f8cec86",
+    "scripts/portal_update/progress_release.py": "912888a5e3b779c59210d60689a0944ff22a951e13277282dda212d71f7ae412",
+    "tests/isolated/check_progress_upgrade.py": "d4725fa115425eaef55013070bdb76bad4626ce991a238626eeeb68e003aece6",
+    "tests/test_progress_preservation.py": "af0f4b3a72bf047f807491c8568afa8bfd0d9b7a93d6cf4ae03919520f603df6",
+    "tests/unit/test_progress_check.py": "d29cb159705b7847b236b83301d0c683148e3a34d88482397c71378c09623012",
+    "tests/unit/test_progress_update.py": "d13a2cd6ca8400b69f2ae3d36197bf2329244c187a8e5b546d4179426b5685f9"
+  },
+  "delivery_sha256": "01110310d771236e1bbc8966b258777648eada5f60534ccda886283bf7aa0be7",
+  "interruption_cases": 13,
+  "operator_guide": "a4a3766287436b18c69a9622a5424b8d55194245d5a972ee639ae4d7ea8941de",
+  "originals_verified": true,
+  "passed": true,
+  "platform": "macos-arm64",
+  "production_approved": false,
+  "python_modules_changed": 4,
+  "rehearsals": [
+    "standard",
+    "google"
+  ],
+  "reproducible_tool": "b70eb666cfea9c9ee5da92ab626c4b5eda841932f9e8d9c4f2f764e8728f4283",
+  "synthetic": true,
+  "test_cases": 69,
+  "tests": {
+    "test_progress_check": 4,
+    "test_progress_preservation": 38,
+    "test_progress_update": 27
+  },
+  "web_and_tests_changed": 13
+}

@@ -1,0 +1,32 @@
+{
+  "checks_per_view": 12,
+  "chrome": "159.0.8154.113",
+  "downloads": 32,
+  "errors": [],
+  "external_requests": 0,
+  "guide_sha256": "1551b9b2937ef757b52e40524d71055a0af577e74971b53983887f83638b0239",
+  "height": 800,
+  "imports_cancelled": 8,
+  "imports_confirmed": 24,
+  "imports_rejected": 168,
+  "invalid_cases": 21,
+  "keyboard_links": 32,
+  "manual": false,
+  "offline": true,
+  "passed": true,
+  "print_views": 8,
+  "production_approved": false,
+  "round_trips": 8,
+  "storage_reads": 0,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 8,
+  "widths": [
+    320,
+    390,
+    768,
+    1366
+  ]
+}

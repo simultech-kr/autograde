@@ -1,0 +1,28 @@
+{
+  "modules": [
+    "attachment_update",
+    "attachment_update_recovery",
+    "attachment_checker",
+    "school_service_kit",
+    "attachment_log",
+    "operations_check",
+    "operations_guidance",
+    "operations_records",
+    "grading_events",
+    "grading_report",
+    "grading_check",
+    "grading_recovery",
+    "operations_interruptions",
+    "interruption_board",
+    "current_portal",
+    "restore_lab_reports",
+    "backup_report_health",
+    "interruptions_update",
+    "interruptions_update_recovery"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 444
+}

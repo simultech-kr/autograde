@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '@@SCRIPT_PIN@@'; style-src '@@STYLE_PIN@@'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<title>Python 수업 파일 확인 · Autograde</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="frame bar">
+  <div class="brand"><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2058ce"/><path d="m7 16 5 5L23 9" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4" fill="none"/></svg>Autograde</div>
+  <span class="version">기관 평가용 · @@RELEASE@@</span>
+</div></header>
+<main class="frame">
+  <noscript>이 파일은 JavaScript를 허용한 Chrome에서 열어 주세요.</noscript>
+  <div class="title bar">
+    <div><h1>Python 수업 파일 확인</h1>
+    <p>배포하거나 열기 전에 수령 대상과 파일 내용을 확인하세요. 이 기기에서만 검사합니다.</p></div>
+    <button type="button" id="reset">입력 지우기</button>
+  </div>
+  <div class="columns">
+    <section aria-labelledby="choose">
+      <h2 id="choose">받은 자료</h2>
+      <label for="audience">수령 대상</label>
+      <select id="audience" aria-describedby="hint" autocomplete="off">
+        <option value="instructor">교수자</option>
+        <option value="student">학생</option>
+        <option value="institution">전산 담당자</option>
+      </select>
+      <p id="hint" class="hint"></p>
+      <label for="artifact">확인할 파일</label>
+      <input id="artifact" type="file" autocomplete="off" aria-describedby="artifact-hint">
+      <p id="artifact-hint" class="hint">압축을 풀거나 이름을 바꾸기 전의 원본을 하나씩 선택하세요.</p>
+      <label class="switch"><input id="signed" type="checkbox" aria-controls="proof" autocomplete="off">배포자 서명도 확인</label>
+      <div id="proof" hidden>
+        <label for="signature">배포 목록 서명</label>
+        <input id="signature" type="file" accept=".sig" autocomplete="off" aria-describedby="signature-hint">
+        <p id="signature-hint" class="hint">이 버전의 delivery.json.sig 파일을 선택하세요.</p>
+        <label for="fingerprint">별도로 확인한 공개키 지문</label>
+        <input type="text" id="fingerprint" placeholder="SHA256:…" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="96" aria-describedby="fingerprint-hint">
+        <p id="fingerprint-hint" class="hint">학교가 다른 경로로 확인한 지문을 입력하세요. 개인키와 비밀번호는 입력하지 마세요.</p>
+      </div>
+      <button type="button" id="verify" disabled>파일 확인</button>
+    </section>
+    <div class="stack">
+      <section aria-labelledby="heading">
+        <h2 id="heading">확인 결과</h2>
+        <div id="result" data-state="idle" role="status" aria-live="polite" aria-atomic="true">
+          <h3 id="headline">파일을 선택하세요</h3><p id="explain">기준 목록에 있는 파일과 대조합니다.</p>
+        </div>
+        <ol aria-label="항목별 결과">
+          <li>수령 대상과 파일명<span id="who"></span></li>
+          <li>배포자 서명<span id="trust"></span></li>
+          <li>파일 크기와 내용<span id="content"></span></li>
+        </ol>
+        <div id="receipt" hidden>
+          <strong id="checked"></strong>
+          <p class="hint">@@HASH_LABEL@@</p><code id="hash"></code>
+        </div>
+      </section>
+      <details>
+        <summary id="inventory-label">확인 가능한 파일</summary>
+        <ul id="inventory"></ul>
+      </details>
+    </div>
+  </div>
+  <footer>
+    <h2>확인 범위</h2>
+    <p>학교가 미리 확인한 도구를 사용하세요. 서명 없이도 목록과 파일의 일치 여부를 확인할 수 있습니다. 발행 주체는 별도로 확인한 공개키 지문과 서명이 모두 있어야 검증됩니다.</p>
+    <p>32MiB를 넘는 파일은 8MiB씩 나누어 모든 구간을 대조합니다. 프로그램을 실행하거나 설치 파일의 서명·공증과 기관의 배포 승인을 확인하지 않습니다.</p>
+  </footer>
+</main>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

@@ -2,6 +2,213 @@
 
 운영 데이터가 없는 시험용 컴퓨터에서 일반 사용자로 실행한다. 아래 명령은 `autograde` 저장소 최상위에서 같은 셸로 진행한다. 배포용 시연 ZIP에는 개발자용 시험 코드가 포함되지 않는다.
 
+## Python 수업 시험판에서 파일 수정과 재제출 검증
+
+같은 이름으로 다시 저장한 답안이 채점되는지, 응답 유실 뒤에 같은 학생의 제출 횟수가 잘못 늘지 않는지 검증한다. 운영 DB와 분리된 시험용 컴퓨터에 Chrome, Playwright, Nginx, Docker, 잠금 파일에 맞는 오프라인 패키지를 준비한다. 아래 명령에서 `kit`은 새 시험 설치본의 절대 경로, `digest`는 별도 검증한 SHA-256, `IMAGE`는 승인된 Python 채점 이미지의 digest 포함 참조다. 동시에 여러 설치 시험을 돌리지 않는다.
+
+```sh
+umask 077
+AUTOGRADE_TEST_RECEIPT_RECOVERY=1 AUTOGRADE_TEST_FILE_RESELECTION=1 \
+  python -B -m pytest -q -s -ra tests/isolated/test_institution_bulk_class.py \
+  --rehearse-institution-install --python-editor-browser chrome \
+  --candidate-archive "$kit" --candidate-sha256 "$digest" --isolated-grading-image "$IMAGE"
+```
+
+| 시험 상황 | 통과 기준 |
+| --- | --- |
+| 첫 답안이 서버에 도착하기 전에 연결 종료 | 접수번호 조회 후 같은 답안과 요청 번호로 다시 보내며 한 건만 접수된다. |
+| 두 번째 답안이 접수된 직후 응답 유실 | 저장된 접수번호가 조회된다. 코드 재전송 없이 최신 120점과 이전 60점이 표시된다. |
+| 세 번째 제출에서 파일 경로·크기·수정 시각은 그대로 두고 내용만 변경 | 다시 선택하면 수정한 내용이 보이고 본인 확인이 해제된다. 다시 확인하고 전송하면 최신 60점, 이전 최고 120점, 총 세 건으로 표시된다. |
+| 정산 기준 변경 | 최신 제출은 세 번째 코드와 60점, 최고점은 두 번째 코드와 120점이다. 각각 내보낸 CSV와 ZIP을 대조한다. |
+
+성공한 시험의 `Generated demonstration panels in` 뒤에 표시된 폴더에 합성 계정 화면 다섯 장이 있다. 실제 개인정보와 답안이 없는지 눈으로 확인한 뒤 다음 명령을 실행한다. `panels`는 해당 폴더의 절대 경로다.
+
+```sh
+python -IB scripts/build_python_score_walkthrough.py --trial \
+  --panels "$panels" --output ./Python-Score-Review.html
+```
+
+이 HTML은 오프라인으로 열 수 있다. 교수자 정산의 선택지는 화면 표시만 바꾸며 서버 점수를 수정하지 않는다. 새 캡처에는 `--trial`을 사용한다. 예전 버전의 승인 자료를 재현할 때만 원래 옵션을 사용한다.
+
+## 최신 웹 제출본 복원 시험
+
+[교수자 시연 절차](../operations/python-web-resume.md)와 신규 설치 시험본을 대상으로 한다. 이전 R10.49.7을 갱신하지 않는다.
+
+### 오프라인 시연 재현
+
+시연 자료의 여섯 화면은 특정 시험 회차에서 검토한 모의 학생 화면이다. 편집기 미제출 화면에는 정답이 포함될 수 있으므로 전체 캡처 폴더를 배포하지 않는다. 새로 찍은 화면을 쓰려면 이미지별로 검토한 뒤 빌더의 허용 목록을 갱신한다. Chrome과 Playwright를 설치한 Python 환경에서 실행한다.
+
+```sh
+set -eu
+umask 077
+delivery="$(cd ../output/python-resume-preview && pwd)"
+work="$(mktemp -d)"
+(cd "$delivery" && shasum -a 256 -c SHA256SUMS)
+unzip -q "$delivery/field/Autograde-Field-R10.49.7.zip" -d "$work/field"
+python3.12 -ISB scripts/build_python_resume_demo.py \
+  --lab "$work/field/Autograde-Python-Lab.zip" --screens "$delivery/evidence/screens" \
+  --output "$work/tour.html"
+cmp "$work/tour.html" "$delivery/Autograde-Python-Resume.html"
+python3.12 -IB tests/isolated/check_python_resume_demo.py "$work/tour.html" "$work/screens"
+```
+
+네 화면 폭에서 공개 예제 2/3과 수정 후 3/3, 문법 오류, 실행 중지와 탭 이동, 버전 비교, 새로고침 후 초기화, 외부 요청 부재를 확인한다. 화면 폭은 1366, 320, 390, 768px다.
+
+### 설치본에서 분반 전체의 최신 답안 대조
+
+이 저장소의 시험 환경에서 해시로 고정한 Python 채점 이미지와 Docker를 준비한다. 실운영 장비에서 실행하지 않는다. `IMAGE`는 아래 HTTPS 수업 시험과 같은 형식이다. 압축 파일의 해시는 별도 전달받은 값과 대조한다.
+
+```sh
+for edition in standard google
+do
+  folder="$delivery/operations/$edition"
+  kit="$folder/Autograde-Institution-Python.tar.gz"
+  (cd "$folder" && shasum -a 256 -c SHA256SUMS)
+  digest="$(awk 'NR==1 {print $1}' "$folder/SHA256SUMS")"
+  python -m pytest -q -s -ra \
+    tests/isolated/test_python_institution_install.py::test_python_institution_from_clean_archive \
+    --rehearse-institution-install --candidate-archive "$kit" --candidate-sha256 "$digest" \
+    --isolated-grading-image "$IMAGE" --institution-web-class-size 20 --institution-workers 8
+done
+```
+
+각 판에서 `WEB_RESTORE_METRICS`의 `verified_latest=20`, `stale_denied=1`, `other_student_denied=1`을 확인한다. 시험 도중 각 답안 끝에 고유한 주석을 붙인다. 동일한 점수의 다른 학생 답안을 돌려준 경우도 실패한다. `WEB_CLASS_METRICS`에서 결과 40건, 향상 10명, 하락 10명, 이전 점수·로그아웃 확인 각 20명을 대조한다. API 호출 시험에는 새 브라우저 로그인과 실제 좌석 교대가 포함되지 않는다.
+
+브라우저의 실제 재로그인과 수업 권한 회수는 아래 HTTPS 시험의 `test_student_python_restore_from_server`에서 검증한다. 수업 개요를 읽을 때 정답 본문이 없어야 하며, 학생이 복원을 선택한 후에만 최신 코드가 열려야 한다. 학생의 명시적 제출 전까지 접수 건수가 늘면 실패다.
+
+## 개정 과제의 정산 결과 점검
+
+이 시험은 저장소의 테스트 도구, Python 3.12, pytest, Playwright와 Chrome을 사용한다. 실운영 서버 접속 없이 루프백 HTTP에서 모의 학생 두 명에게 다른 채점 자료를 할당한다. 첫 화면에서 한 명을 검색한 뒤 경고를 따라가면 검색으로 가려졌던 학생과 달라진 평가 항목을 확인할 수 있다. CSV와 ZIP은 분반 두 명을 모두 포함해야 한다.
+
+```sh
+check_path="$(mktemp -d)"
+PYTHONPATH=src python3.12 -B tests/isolated/check_semester_basis.py "$check_path/screens"
+PYTHONPATH=src python3.12 -B tests/isolated/check_large_semester.py "$check_path/exports" --size 100x20
+```
+
+설치 패키지를 대조할 때는 [검증된 설치 파일](../operations/commercial-readiness.md#교수자-정산-검증용-기관-신규-설치-시험본)의 SHA-256을 먼저 확인한다. 각 설치 파일의 `source/release`에 있는 서버 wheel을 별도 폴더에 풀어 그 폴더를 `PYTHONPATH`로 지정한다. 결과의 `verified.json`에 적힌 두 모듈의 SHA-256이 해당 폴더의 소스와 일치하는지 대조한다. 설치본마다 새로운 결과 폴더를 쓰고, 같은 이름의 로컬 모듈을 가져오지 않았는지 확인한다.
+
+성적표 ZIP을 만들 때 서버는 내보내기 경로에 심볼릭 링크가 있으면 작업을 중단한다. Mac에서 `/var`를 거치는 임시 시험 경로는 실제 경로와 다를 수 있다. 위 시험은 새로 생성한 자체 임시 폴더만 실제 경로로 확인한다. 운영 저장소의 링크 검사를 끄지 않는다.
+
+## Mac 10.49.8 제출본 복원과 수업 시연
+
+[교수자용 진행표](../operations/python-mac-1049-8.md)와 같은 파일을 시험한다. Apple Silicon Mac에 Chrome, Swift 도구, Playwright가 있는 Python 3.12와 Docker Desktop의 로컬 채점 이미지가 필요하다. 먼저 배포 ZIP과 학생용 파일을 대조하고 오프라인 상태에서 첫 화면과 인쇄를 시험한다.
+
+```sh
+set -eu
+umask 077
+delivery="$(cd ../output/python-classroom-mac-1049-8 && pwd)"
+demo="$delivery/Autograde-Python-Professor-10.49.8-arm64.zip"
+checks="$(mktemp -d /private/tmp/ag-check.XXXXXXXX)"
+(cd "$delivery" && shasum -a 256 -c SHA256SUMS)
+python3.12 -IB tests/isolated/check_mac_resume_kit.py "$demo" "$checks/links"
+unzip -q "$demo" -d "$checks/demo"
+cmp "$delivery/student/Autograde-Python-Lab.zip" "$checks/demo/student/Autograde-Python-Lab.zip"
+```
+
+같은 셸에서 두 임시 홈에 설치한다. AppKit 설치 버튼으로 생성한 시험 앱을 그대로 사용한다. 아래 마지막 시험은 실제 마감 시각을 기다린다.
+
+```sh
+private_home="/private/tmp/agtrial-$(uuidgen)"
+python3.12 -ISB tests/isolated/check_mac_static_setup.py --release 10.49.8 \
+  --setup "$checks/demo/mac/Autograde-Python-Classroom-Setup-10.49.8-arm64.zip" \
+  --sha256 95691670c6e49acbc5de074fdb7c139d602ab13151868538c954f6e2570ec353 \
+  --installer-sha256 57f14b8bdbcb1ca3d02166aec190601f8c3bcbd7f0cb07f5b68e924259d41f25 \
+  --keep-install "$private_home" --evidence "$checks/install"
+trial="$private_home/ClickHome/Applications/AutogradeTrial-1049-8"
+python_bin="$trial/.local/venv/bin/python"
+export PATH="$trial/.local/nginx/commands:$trial/.local/bin:/usr/local/bin:/Applications/Docker.app/Contents/Resources/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+"$python_bin" -IB tests/isolated/check_mac_live_addition.py --prepared "$trial" \
+  --instructor "$checks/demo/instructor-only/Autograde-Instructor-Python.zip" --evidence "$checks/addition"
+"$python_bin" -IB tests/isolated/check_mac_trial_startup.py --prepared "$trial" --evidence "$checks/startup"
+"$python_bin" -IB tests/isolated/check_mac_trial_authoring.py --prepared "$trial" --evidence "$checks/authoring"
+"$python_bin" -IB tests/isolated/check_mac_resume_class.py --prepared "$trial" --evidence "$checks/restore"
+"$python_bin" -IB tests/isolated/check_mac_resume_class.py --prepared "$trial" --follow-guide --evidence "$checks/one-line"
+"$python_bin" -IB tests/isolated/check_mac_trial_policies.py --prepared "$trial" --wait-for-release --evidence "$checks/policies"
+printf '%s\n' "$checks" "$private_home"
+```
+
+`restore/resume.json`에서 다시 로그인, 새로고침, 브라우저 재시작 후 각각 1·2·3차 제출이 동일하게 복원되고 추가 접수가 없는지 확인한다. 최근 제출은 3차 60점, 공개 최고는 2차 100점이다. 제출한 두 명의 코드와 점수표를 대조하고 미제출 한 명의 점수가 공란인지 확인한다. 검증 기록을 보관한 뒤 이 시험에서 생성한 임시 폴더 두 곳만 정리한다. 외부 배포 서명·공증 시험은 [Mac 배포 검증](../operations/python-mac-trial-signing.md)을 따른다.
+
+`one-line/resume.json`은 교수자가 한 줄씩 수정하는 별도 경로다. 만점 직후 같은 탭의 코드가 살아 있는지 확인한다. 계산식 한 줄을 되돌리고 주석을 붙인 세 번째 제출은 새로고침과 브라우저 재시작 후 모두 복원하므로 복원 버전은 `[1, 2, 3, 3]`, 정식 제출은 세 건이다. 기본 예시로 만든 정산 ZIP과는 만점 답안의 구현이 다르므로 각 수업의 CSV와 ZIP을 섞지 않는다.
+
+## Mac 10.49.7 설치와 교수자 수업 재검증
+
+교수자에게는 [시연 안내](../operations/python-mac-1049-7.md)를 제공한다. 아래 절차는 개발자용이다. Apple Silicon Mac과 Chrome, Docker Desktop의 로컬 채점 이미지, 설치 시험용 Swift 도구와 Playwright가 포함된 Python 3.12가 필요하다. 이전 시연 파일을 덮어쓰지 않는다.
+
+먼저 원본 기관 자료와 통합 ZIP을 대조하고 실제 Chrome에서 설치 ZIP 및 과제 파일 저장, 학생 연습과 모의 채점, 정산 확인을 시험한다. 체크섬이 맞는 ZIP만 새 시험 폴더에서 사용한다.
+
+```sh
+set -eu
+umask 077
+out="$(cd ../output && pwd)"
+source_dir="$out/python-institution-1049-7"
+demo="$out/python-classroom-mac-1049-7/Autograde-Python-Professor-10.49.7-arm64.zip"
+checks="$(mktemp -d /private/tmp/ag-check.XXXXXXXX)"
+python3.12 -IB tests/isolated/check_opening_release.py --handoff "$source_dir" --mac-zip "$demo"
+unzip -q "$demo" -d "$checks/demo"
+(cd "$checks/demo" && shasum -a 256 -c SHA256SUMS)
+```
+
+설치 시험은 두 임시 홈에서 실행한다. 이 중 AppKit 설치 버튼으로 만든 한 곳만 후속 수업 시험을 위해 남긴다. `--keep-install`은 아직 존재하지 않는 `/private/tmp` 직속 폴더만 받는다. 임시 설치의 가상 환경에는 절대 경로가 있으므로 이동하지 않는다.
+
+```sh
+private_home="/private/tmp/agtrial-$(uuidgen)"
+python3.12 -ISB tests/isolated/check_mac_static_setup.py --release 10.49.7 \
+  --setup "$checks/demo/mac/Autograde-Python-Classroom-Setup-10.49.7-arm64.zip" \
+  --sha256 9532f21a2609630272a5baf8c1b57eef71b00c5f074428be502cf8dfefcc6f8d \
+  --installer-sha256 0d9c1f9f014b27cf547541b3284c18a2f85850874494306b48590d0518685cec \
+  --keep-install "$private_home" --evidence "$checks/install"
+trial="$private_home/ClickHome/Applications/AutogradeTrial-1049-7"
+python_bin="$trial/.local/venv/bin/python"
+export PATH="$trial/.local/nginx/commands:$trial/.local/bin:/usr/local/bin:/Applications/Docker.app/Contents/Resources/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+"$python_bin" -IB tests/isolated/check_mac_live_addition.py --prepared "$trial" \
+  --instructor "$checks/demo/instructor-only/Autograde-Instructor-Python.zip" --evidence "$checks/addition"
+"$python_bin" -IB tests/isolated/check_mac_trial_startup.py --prepared "$trial" --evidence "$checks/startup"
+"$python_bin" -IB tests/isolated/check_mac_trial_authoring.py --prepared "$trial" --evidence "$checks/authoring"
+"$python_bin" -IB tests/isolated/check_mac_portal_trial.py --prepared "$trial" --instructor-samples --evidence "$checks/settlement"
+"$python_bin" -IB tests/isolated/check_mac_trial_policies.py --prepared "$trial" --wait-for-release --evidence "$checks/policies"
+printf '%s\n' "$checks" "$private_home"
+```
+
+덧셈의 두 접수 번호가 다르고 최신 100점, 이전 최고 70점인지 확인한다. 새 탭에서 가져올 때 기존 파일 선택을 잃지 않아야 한다. 별도 자전거 실습은 3차 60점과 2차 100점의 CSV 및 코드 원본을 대조한다. 마감 시험은 실제 시각을 기다린다. 시험 종료 후 검증 기록을 보관하고 위에서 만든 두 임시 폴더만 정리한다. 설치 버튼은 자동화한 AppKit으로 시험하며 외부 배포 서명·공증과 사용자의 직접 설치 평가는 별도다.
+
+## Google 실습 연장과 20명 모의 수업
+
+2026년 12월 25일 한국 시간 기준으로 Apple Silicon Mac 한 대에서 Google 플러그인 분리 이후의 작업본을 시험했다. 이전에 배포한 R10.48과 R10.48.1의 승인 자료는 그대로 뒀다. [교수자 시연](../operations/python-professor-preview.md)에서 공유할 수 있는 자료를 구분했다.
+
+| 항목 | 실제로 확인한 범위 |
+| --- | --- |
+| 웹과 서버 | 임시 인증서, 로컬 Nginx, Uvicorn ASGI, Next.js 프로덕션 빌드, SQLite, Chrome, Linux arm64 Docker에서 합성 학생만 사용했다. 교수자 개인 계정, MFA 등록, 수업 권한과 로그아웃을 확인했다. |
+| Google로 로그인한 학생 | Google의 계정 선택과 응답은 로컬 시험용 제공자가 대신했다. CSV 대조, 두 탭 사이의 복귀, 계정 확인 후 명시적인 연장, 초안 유지, 100점 제출과 로그아웃은 실제 포털에서 진행했다. 운영 OAuth와 Classroom 접근은 별도 확인이 필요하다. |
+| 20명 동시 접속 | 브라우저 20개 세션이 모두 수업에 진입했다. 연습 ZIP 20개를 대조하고 배포 중단 시 재다운로드가 거부되는지 확인했다. |
+| 채점 작업자 8개 | 별도 HTTPS 제출 API 시험에서 20명 모두 60점에서 100점으로 올랐다. 고유 접수 40건, 채점 결과 40건, 이전 최고점 20건을 대조했다. 최초 및 재제출에서 4건씩 중복 전송도 확인했다. |
+| 접수부터 결과 공개 | 20건 중 19번째까지 최초 제출은 12.877초, 재제출은 13.389초가 걸렸다. API 접수까지의 95백분위는 각각 0.317초와 0.168초다. 기관 장비에서의 보장 시간으로 사용하지 않는다. |
+| 마감과 복구 | 마감 후 새 제출은 거부했다. 기존 접수의 재조회와 정산 CSV·ZIP 원본을 확인했다. 복원한 수업에서 이전 IDE 세션을 거부하고 새 수령 코드로 재제출했다. |
+
+### 같은 시험 반복하기
+
+아래 명령은 [준비 절차](#2-mac에서-https-수업-시험)에 맞춰 의존성, 채점 이미지, 로컬 Nginx 이미지와 Chrome을 준비한 뒤 실행한다. `IMAGE`와 `NGINX`는 다이제스트로 고정한다. 연습 ZIP의 HTML은 검증한 실습실의 원본을 사용한다. 명령 출력에서 건너뛴 시험이 없는지 확인한다.
+
+```sh
+(cd web && npm run typecheck && npm test && npm run build)
+export AUTOGRADE_PYTHON_LAB_HTML="/절대경로/Autograde-Python-Lab.html"
+python -m pytest -q -s -ra tests/isolated/test_python_practice_portal.py::test_python_editor_google_renewal \
+  tests/isolated/test_python_practice_portal.py::test_student_python_restore_from_server \
+  tests/isolated/test_python_practice_portal.py::test_python_editor_multidraft_renewal \
+  tests/isolated/test_student_draft_safety.py \
+  tests/isolated/test_python_practice_portal.py::test_python_editor_deadline \
+  --isolated-grading-image "$IMAGE" --classroom-nginx "$NGINX" --classroom-next web \
+  --python-editor-browser chrome --classroom-http-server uvicorn-asgi
+
+python -m pytest -q -s -ra tests/isolated/test_python_https_classroom.py::test_https_python_class_deadline_and_replays \
+  tests/isolated/test_python_practice_portal.py::test_classroom_practice_burst \
+  tests/isolated/test_python_student_browser_load.py::test_classroom_student_portal_cold_start \
+  --isolated-grading-image "$IMAGE" --classroom-nginx "$NGINX" --classroom-next web \
+  --python-editor-browser chrome --classroom-http-server uvicorn-asgi \
+  --classroom-size 20 --classroom-concurrent-login --classroom-workers 8
+```
+
 ## R10.3 학생 포털 연습 ZIP
 
 2026년 12월 16일 Apple Silicon Mac 한 대에서 로컬 HTTPS, Nginx, 프로덕션 빌드한 Next.js, SQLite, Python 3.12와 Linux arm64 Docker로 시험했다. 합성 수업의 교수자와 학생은 서로 다른 Chrome 프로필을 사용했다. 학교망의 속도나 실제 학생 장비의 수용 대수를 보장하는 자료로 사용할 수 없다.

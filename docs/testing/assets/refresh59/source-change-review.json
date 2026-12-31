@@ -1,0 +1,64 @@
+{
+  "standard": {
+    "files": 453,
+    "changed": [
+      "Autograde-Institution-Python/RELEASE.json",
+      "Autograde-Institution-Python/SHA256SUMS",
+      "Autograde-Institution-Python/source/.autograde-source-manifest.json",
+      "Autograde-Institution-Python/source/docs/operations/institution-operations.md",
+      "Autograde-Institution-Python/source/release/school_autograde-0.1.0-py3-none-any.whl",
+      "Autograde-Institution-Python/source/src/autograde/operations_live_browser.py",
+      "Autograde-Institution-Python/source/src/autograde/operations_live_view.py",
+      "Autograde-Institution-Python/source/src/autograde/student_portal_data.py",
+      "Autograde-Institution-Python/source/web/src/features/student/PendingReceipt.tsx",
+      "Autograde-Institution-Python/source/web/src/features/student/StudentPortal.tsx",
+      "Autograde-Institution-Python/source/web/src/features/student/model.ts",
+      "Autograde-Institution-Python/source/web/src/features/student/scoreboard.ts",
+      "Autograde-Institution-Python/source/web/src/features/student/student.module.css",
+      "Autograde-Institution-Python/source/web/src/features/student/useLearningHome.ts",
+      "Autograde-Institution-Python/source/web/src/features/student/workbench.module.css",
+      "Autograde-Institution-Python/source/web/tests/student-continuity.test.ts",
+      "Autograde-Institution-Python/source/web/tests/student-learning-home.test.ts",
+      "Autograde-Institution-Python/source/web/tests/student-scores.test.ts",
+      "Autograde-Institution-Python/source/web/tests/student-workbench.test.ts"
+    ],
+    "wheel_changed": [
+      "autograde/operations_live_browser.py",
+      "autograde/operations_live_view.py",
+      "autograde/student_portal_data.py",
+      "school_autograde-0.1.0.dist-info/RECORD"
+    ],
+    "identical_rebuild": true
+  },
+  "google": {
+    "files": 454,
+    "changed": [
+      "Autograde-Institution-Python/RELEASE.json",
+      "Autograde-Institution-Python/SHA256SUMS",
+      "Autograde-Institution-Python/source/.autograde-source-manifest.json",
+      "Autograde-Institution-Python/source/docs/operations/institution-operations.md",
+      "Autograde-Institution-Python/source/release/school_autograde-0.1.0-py3-none-any.whl",
+      "Autograde-Institution-Python/source/src/autograde/operations_live_browser.py",
+      "Autograde-Institution-Python/source/src/autograde/operations_live_view.py",
+      "Autograde-Institution-Python/source/src/autograde/student_portal_data.py",
+      "Autograde-Institution-Python/source/web/src/features/student/PendingReceipt.tsx",
+      "Autograde-Institution-Python/source/web/src/features/student/StudentPortal.tsx",
+      "Autograde-Institution-Python/source/web/src/features/student/model.ts",
+      "Autograde-Institution-Python/source/web/src/features/student/scoreboard.ts",
+      "Autograde-Institution-Python/source/web/src/features/student/student.module.css",
+      "Autograde-Institution-Python/source/web/src/features/student/useLearningHome.ts",
+      "Autograde-Institution-Python/source/web/src/features/student/workbench.module.css",
+      "Autograde-Institution-Python/source/web/tests/student-continuity.test.ts",
+      "Autograde-Institution-Python/source/web/tests/student-learning-home.test.ts",
+      "Autograde-Institution-Python/source/web/tests/student-scores.test.ts",
+      "Autograde-Institution-Python/source/web/tests/student-workbench.test.ts"
+    ],
+    "wheel_changed": [
+      "autograde/operations_live_browser.py",
+      "autograde/operations_live_view.py",
+      "autograde/student_portal_data.py",
+      "school_autograde-0.1.0.dist-info/RECORD"
+    ],
+    "identical_rebuild": true
+  }
+}

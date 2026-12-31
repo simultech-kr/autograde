@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "previous": "5aff34b1ea5181988ad0de22770a956bde4b23604434e532f26913633e0fc8f5",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 5403039,
+  "tools": {
+    "Autograde-CheckCopy.pyz": "30f06699309e3156a81be6f1c9b7f3fb73532a45a4160bf49adad6685cfe1537",
+    "Autograde-Continuity.pyz": "a410ad185d6e24a67b5e863f92347355e18832b2b5c699c84fef79b2bfed51d2"
+  }
+}

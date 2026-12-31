@@ -43,6 +43,34 @@ def member_login(web, key='20269999', password=PASSWORD):
         data={'csrf': csrf(body), 'student_key': key, 'password': password})
 
 
+def test_html_activation_rechecks_roster_and_retains_only_authorized_session(portal):
+    web, _, _, facade, _ = portal
+    store = facade.members.store
+    store.upload_eligibility('come3105', b'student_key\n20269999\n')
+    _, headers, _ = signup(web)
+    member = cookie(headers)
+    _, _, page = request(web, '/student/account', cookie=member)
+    token = store.issue_token('come3105', '20269999', 'activate', actor='teacher', reason='identity checked')['token']
+
+    def activate(value, nonce):
+        return request(web, '/student/activate', method='POST', origin=WEB, cookie=member,
+                       data={'csrf': nonce, 'token': value})
+
+    status, _, invalid = activate(token, 'incorrect')
+    assert status == 403 and b'name="token"' not in invalid and b'20269999' not in invalid
+    status, _, typo = activate('not-the-code', csrf(page))
+    assert status == 403 and '다시 입력하세요' in typo.decode()
+    assert b'<details id="account-activation" open>' in typo and b'not-the-code' not in typo
+    change = store.preview_eligibility('come3105', b'student_key\n20268888\n', 'replace', actor='teacher')
+    store.apply_eligibility('come3105', change['change_id'], actor='teacher')
+    status, headers, removed = activate(token, csrf(typo))
+    assert status == 403 and headers['Cache-Control'] == 'no-store'
+    assert token.encode() not in removed and b'20268888' not in removed
+    assert b'<details id="account-activation">' in removed and '수강 명단 확인 대기' in removed.decode()
+    assert not store.account('20269999')['verified']
+    assert request(web, '/student/account', cookie=member)[0] == 200
+
+
 def test_new_signup_selects_course_waits_for_roster_then_claims_with_same_session(portal):
     web, api, services, facade, _ = portal
     status, headers, body = signup(web)
@@ -51,12 +79,17 @@ def test_new_signup_selects_course_waits_for_roster_then_claims_with_same_sessio
     assert 'HttpOnly' in headers['Set-Cookie'] and 'Secure' in headers['Set-Cookie']
     status, headers, body = request(web, '/student/account', cookie=member)
     assert status == 200 and '수강 명단 확인 대기' in body.decode()
+    assert '수강 상태 다시 확인' in body.decode() and '계정 활성화 대기' not in body.decode()
+    assert b'<details id="account-activation">' in body
     assert headers['Cache-Control'] == 'no-store' and PASSWORD.encode() not in body
     with pytest.raises(PlatformNotFound):
         services['come3105'].state.get_student_by_key('20269999')
     assert b'name="assignment_id"' not in request(web, '/courses/come3105', cookie=member)[2]
     matched = facade.members.store.upload_eligibility('come3105', b'student_key\n20269999\n')
     assert matched == {'uploaded': 1, 'matched': 0}
+    _, _, ready = request(web, '/student/account', cookie=member)
+    assert '계정 활성화 대기' in ready.decode() and '수강 명단 확인 대기' not in ready.decode()
+    assert b'<details id="account-activation" open>' in ready
     activate_member(web)
     status, _, body = request(web, '/courses/come3105', cookie=member)
     assert status == 200 and b'name="assignment_id"' in body

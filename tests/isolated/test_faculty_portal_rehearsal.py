@@ -15,16 +15,38 @@ import test_python_institution_install as installation
 from test_faculty_studio import _save, _student, _verified_studio, _verify_download
 
 
-# Independent digest of MAKE-LESSON.html inside the reviewed R10.35.2 demo.
-STUDIO_SHA256 = "8d2a232ba82f9ae7cb22b853133e5698d4fb96e14262e38e7d80c1b8f13281dc"
+# Reviewed history of the installed editor and its per-case interpreter edition.
+STUDIO_PINS = {
+    18_507_868: "44cb995fb1b44dfe73623fe93d578c3ac5fba467000f891c0ae82c7396462ead",  # protected startup, bulk
+    18_487_100: "7857b49867c79997d98f31cd9243e4b71efe4522801243b9834d2ecddf8873f0",
+    18_507_640: "feeab9d3a2fbc817c2d2d9c49e41ad54d173d7c0eb2c20134eee6978a7f3c768",  # saved handout comparison
+    18_486_872: "4ea694d8691b19dd2706344312001b2188acd8c9d7be4245ad8720b3213ce3b7",
+    18_498_224: "705e8b818d8541c2a4399636d81049d145a91584a41c62839cece5e60eb5691d",  # grading notice review
+    18_495_891: "6d450864ebfd7f0884e3b273aa15fcc77147018bc320a74631974029fe42d153",  # bulk private tests
+    18_477_456: "66b73c96258b0a0094057198cb92e9e432cd14ea5976ae855c34a7b04b8e6eb1",
+    18_472_868: "cffc56ee4e36e614a577e4df1bead332e54d3424bed8f123ded084fb903fe070",
+    18_467_960: "7f49fb1ffec3866410fd5af03e962b85ab63fa8e412b024641cbd69ae31f2c37",
+    18_462_985: "8d2a232ba82f9ae7cb22b853133e5698d4fb96e14262e38e7d80c1b8f13281dc",
+    18_466_977: "46c6314e65191ca37775745921787d8397dd113a24b78a95841bec2823a85fdb",
+    18_464_661: "78b47f1f312d14e21f04d5f4de2670400fe42a74ea935dbfac0321cec9a463db",
+}
 
 
 def _reviewed_editor(downloaded):
     scripts = Path(__file__).resolve().parents[2] / "scripts"
     pins = run_path(str(scripts / "build_faculty_studio.py"))
     # The already distributed R10.35 portal still serves the original editor.
-    if downloaded is not None and sha256(downloaded).hexdigest() == pins["EDITOR"]:
-        return downloaded, False
+    if downloaded is not None:
+        original = sha256(downloaded).hexdigest()
+        if original in {"02b2484995a7c8ea86943953658c5e41bd99ce7f9faae698e5e0ae77c5644a04",
+                        "a10cb907ff8b36bab814df9f92e2fca3da1eeab1d23001041a037aebcaf0eb73"}:
+            return downloaded, True
+        if original == pins["EDITOR"]:
+            return downloaded, False
+        if original in {"a6459f4e8142210e997e5a16f3b42a999623147327f8e6b9c2f0326929f25c74",
+                        "deebe52c70f1e1051540db5b8ac311227f2fbb7bed77d31a7efacf43c8e710d3",
+                        "4d326b66d35c7fc8fb0bc225ef12fbb16d2d93069ef5e6398d7eae6e504def01"}:
+            return downloaded, True
     live = run_path(str(scripts / "python_faculty_lesson.py"))["render"]()
     if sha256(live).hexdigest() != pins["DRAFT_EDITOR"] or (downloaded is not None and downloaded != live):
         raise ValueError("Unexpected instructor editor returned by the portal")
@@ -46,7 +68,7 @@ def _faculty_sample(downloaded=None, installed_studio=None):
         print("Verified portable instructor bundle", release, flush=True)
         verify_save = release in ("R10.35.2", "R10.38", "R10.39")
     if installed_studio is not None:
-        assert len(installed_studio) == 18_462_985 and sha256(installed_studio).hexdigest() == STUDIO_SHA256
+        assert sha256(installed_studio).hexdigest() == STUDIO_PINS.get(len(installed_studio))
         if portable:
             assert html == installed_studio, "Installed studio differs from the reviewed portable bundle"
         # Test the response bytes even when a second copy is available offline.
@@ -154,7 +176,7 @@ def _installed_editor(teacher, root, web, base, screens, *, has_studio):
         raw = download("Python 과제 편집기 받기", "Autograde-Python-Editor.html", (1 << 20) - 1)
         studio = None
         if has_studio:
-            studio = download("모의 채점 편집기 받기", "MAKE-LESSON.html", 18_462_985)
+            studio = download("모의 채점 편집기 받기", "MAKE-LESSON.html", max(STUDIO_PINS))
             print("Faculty portal · downloaded full studio from the installed server", flush=True)
         panel.get_by_role("link", name="교수자용 ZIP 가져오기").click()
         expect(page.locator("#assignment-archive")).to_be_visible()
@@ -264,7 +286,7 @@ def test_faculty_portal_rehearsal(request, isolated_image, monkeypatch, tmp_path
             csrf=csrf, code="py104", name="Python 오프라인 과제 만들기", year="2026", semester="2",
             section="04", description="합성 수업"))
         course = base.split("/")[2]
-        teacher.request(base + "/status", expected=(303,), form=dict(csrf=csrf, confirm="yes", status="active"))
+        installation._start_course(teacher, base, csrf)
         # The shared transfer checks use synthetic seat 992002 for this section.
         pin = installation.enroll_one(demo, teacher, course, "992002")
         screens = tmp_path / "faculty"

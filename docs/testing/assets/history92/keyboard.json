@@ -1,0 +1,35 @@
+{
+  "actions": [
+    "Enter",
+    "focus link",
+    "Escape",
+    "check focus"
+  ],
+  "after_fix_widths": [
+    320,
+    1366,
+    375,
+    1366
+  ],
+  "before_fix": {
+    "failed_on_first_cycle": true,
+    "focus": "SUMMARY",
+    "open": false,
+    "width": 375
+  },
+  "inputs": {
+    "scripts/check_student_portal_fixture.py": "e8fb6d6190578cfdf9b5eb8f7a7809620d91867bf4c680136e91f6f24a90e487",
+    "src/autograde/instructor_browser.py": "9ae6bf8ffd8f7e363ce5c214ea810be1d00fa5cdde1c9467d4f1881da1b4996e",
+    "tests/isolated/check_portal_navigation.py": "de56b92a3638750b036a21e65425b226a5268bc285d3c9e9b4e10eb44ae44e2e"
+  },
+  "menus": [
+    "ag-task-menu",
+    "ag-utility"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 0,
+  "verified_cycles": 50
+}

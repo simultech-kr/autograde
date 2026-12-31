@@ -1,0 +1,60 @@
+{
+  "chrome": "159.0.8154.113",
+  "clipboard": "simulated success and denial",
+  "clipped_labels": 0,
+  "commands_executed": false,
+  "console_errors": 0,
+  "controls": {
+    "cpu": [
+      "amd64",
+      "arm64"
+    ],
+    "edition": [
+      "standard",
+      "google"
+    ],
+    "run": [
+      "01",
+      "02",
+      "03"
+    ]
+  },
+  "field_rehearsal": false,
+  "guide_sha256": "d5204e66944276b400006505a0d1494a1f0e5fa2ee2c6cb5a9566c6241b07b54",
+  "horizontal_overflow": 0,
+  "keyboard": true,
+  "layout_only": true,
+  "menu_shifts": 0,
+  "network_requests": 0,
+  "page_errors": 0,
+  "production_approved": false,
+  "profiles": 12,
+  "release": "R10.49.54",
+  "station_sha256": "1b60ed4112a6011eded3205ff66ffa52ba110e72e5f17ebf64149affc2aa76d1",
+  "steps": [
+    "#files",
+    "#prepare",
+    "#engine",
+    "#classroom"
+  ],
+  "syntax": "bash -n",
+  "syntax_checks": 36,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 264,
+  "widths": [
+    320,
+    360,
+    389,
+    390,
+    540,
+    640,
+    680,
+    681,
+    768,
+    1100,
+    1366
+  ]
+}

@@ -1,0 +1,57 @@
+<nav id="journey" class="wrap" aria-label="수업 활동" hidden>
+  <button id="walk" aria-current="step" aria-controls="experiment"><b>01</b> 예상하고 따라가기</button>
+  <button id="practice" aria-controls="editor"><b>02</b> Python으로 풀기</button>
+</nav>
+<main id="experiment" class="wrap" hidden>
+  <div class="intro">
+    <div><p class="topic">반복문과 조건문</p>
+      <h1 tabindex="-1" id="question">가장 길게 연속으로 통과한 횟수는?</h1>
+      <p class="lead">퀴즈에서 <strong>70점 이상</strong>이면 통과입니다. 70점 미만이면 연속 기록이 끊깁니다.</p>
+    </div>
+    <label class="preset">연습할 상황
+      <select id="scenario">
+        <option value="split">중간에 끊기는 경우</option>
+        <option value="equal">기준과 같은 점수</option>
+        <option value="early">앞 구간이 더 긴 경우</option>
+        <option value="none">모두 기준 미만인 경우</option>
+        <option value="edit" disabled>직접 바꾼 점수</option>
+      </select>
+    </label>
+  </div>
+  <div class="workspace">
+    <section class="workpad" aria-label="연습 점수와 예상">
+      <div class="workhead"><h2>퀴즈 점수</h2><button id="start-over">처음 점수로</button></div>
+      <p class="helper" id="hint-scores">점수를 바꿀 수 있습니다. 0~100 사이의 정수를 입력하세요.</p>
+      <div id="score-list"></div>
+      <p role="alert" id="invalid-score" hidden></p>
+      <div id="guessing">
+        <fieldset>
+          <legend>최장 기록을 예상해 보세요.</legend>
+          <div id="predictions"></div>
+        </fieldset>
+        <div class="move"><button id="begin" class="solid" disabled>한 단계씩 확인 →</button>
+          <button id="skip">예상 건너뛰기</button>
+        </div>
+      </div>
+      <div id="stepping" hidden>
+        <div class="workhead"><h2 id="step"></h2><span id="my-guess"></span></div>
+        <div id="reason" role="status" aria-atomic="true"></div>
+        <div class="move">
+          <button id="backward">← 이전</button>
+          <button id="forward" class="solid">다음 점수 →</button>
+          <button id="again">다시 예상</button>
+        </div>
+      </div>
+    </section>
+    <section id="log" aria-labelledby="log-title">
+      <div class="workhead"><h2 id="log-title">반복문 안의 기록</h2><span id="progress">0 / 6</span></div>
+      <div class="track"><div><span>현재 연속</span><strong id="now">0</strong></div>
+        <div><span>지금까지 최장</span><strong id="best">0</strong></div></div>
+      <table aria-label="점수별 연속 통과 기록">
+        <thead><tr><th>순서</th><th>점수</th><th>판정</th><th>현재</th><th>최장</th></tr></thead>
+        <tbody id="steps"></tbody>
+      </table>
+    </section>
+  </div>
+  <footer><strong>연습용 점수입니다.</strong> 여기서 바꾼 점수는 공개 예제와 공식 과제를 변경하지 않습니다. 다음 단계에서 직접 입력으로 시험해 보세요.</footer>
+</main>

@@ -1,0 +1,204 @@
+{
+  "cpython_sources": {
+    "blake2": {
+      "sha256": "07b257d44e9cc2d95d4911629c92138feafd16d63fef0a5fa7b38914dfd82349",
+      "url": "https://raw.githubusercontent.com/python/cpython/0b05ead877f909b7efe712db758012d9dbece7ce/Modules/_blake2/impl/blake2b-ref.c"
+    },
+    "env": {
+      "sha256": "a1d85af83f258f491118f280039abeb612546ae50c2868bd40692aa4209c2ad7",
+      "url": "https://raw.githubusercontent.com/pyodide/pyodide/8250fdc3dc7bfd587fd8f4cc267e173095c58445/Makefile.envs"
+    },
+    "hacl": {
+      "sha256": "17c0db96d40d1849f02546d5f55428fa89b61b07748d5b5df45cec25c5f29c0f",
+      "url": "https://raw.githubusercontent.com/python/cpython/0b05ead877f909b7efe712db758012d9dbece7ce/Modules/_hacl/Hacl_Hash_SHA3.c"
+    },
+    "karamel": {
+      "sha256": "d16a59f37a1d4982626870e370889eb9d332a9ad035661b8062f549fc734d061",
+      "url": "https://raw.githubusercontent.com/python/cpython/0b05ead877f909b7efe712db758012d9dbece7ce/Modules/_hacl/include/krml/internal/target.h"
+    },
+    "ref_blake2": {
+      "sha256": "628c4e70b2e509015381853ccc978c05c2c701ace3d9f5540051616a2b5ac037",
+      "url": "https://raw.githubusercontent.com/BLAKE2/libb2/620681a3b15c4d7239b9323b9da5ea208a959d3d/src/blake2b-ref.c"
+    },
+    "ref_hacl": {
+      "sha256": "17c0db96d40d1849f02546d5f55428fa89b61b07748d5b5df45cec25c5f29c0f",
+      "url": "https://raw.githubusercontent.com/hacl-star/hacl-star/bb3d0dc8d9d15a5cd51094d5b69e70aa09005ff0/dist/gcc-compatible/Hacl_Hash_SHA3.c"
+    },
+    "ref_karamel": {
+      "sha256": "58de767703e6401ba2a97b5a76d9ed950576b3dd09d9cc85873dbbb77e062ea0",
+      "url": "https://raw.githubusercontent.com/hacl-star/hacl-star/bb3d0dc8d9d15a5cd51094d5b69e70aa09005ff0/dist/karamel/include/krml/internal/target.h"
+    },
+    "refresh": {
+      "sha256": "d8b79058056e8ed823d3191ab98a45196379989c51aafa918d4005f4bfeec7ab",
+      "url": "https://raw.githubusercontent.com/python/cpython/0b05ead877f909b7efe712db758012d9dbece7ce/Modules/_hacl/refresh.sh"
+    },
+    "version": {
+      "sha256": "1ed375c3c731e1d43f1a055c65d81bed4369f841a515dcb5cc3ef0da5b6d3d00",
+      "url": "https://raw.githubusercontent.com/python/cpython/0b05ead877f909b7efe712db758012d9dbece7ce/Include/patchlevel.h"
+    }
+  },
+  "diff_format": "원본 행은 1부터 세며 삭제는 양 끝 포함, 변경은 원본 행과 CPython 행 순입니다.",
+  "faculty_sha256": "2a873c734931930284f59960f27c7630d64f39d6f0bdf73e831f165600bc757d",
+  "independent_binary_versions_confirmed": false,
+  "libb2_merge": "51aa35e9e17eef60d04add9619fe2a7eb938358c",
+  "libb2_pull": "https://api.github.com/repos/python/cpython/pulls/6286",
+  "license_review_complete": false,
+  "notices_sha256": "40ce3caf1d297a8a29604deb964316e51974e7854255a734b8f90f01e1f951ff",
+  "pages": [
+    {
+      "bytes": 18380017,
+      "location": "practice.html",
+      "notices": 14,
+      "notices_sha256": "40ce3caf1d297a8a29604deb964316e51974e7854255a734b8f90f01e1f951ff",
+      "page_sha256": "6dfa100d727935bdb586d35d0a694fb5cfcc0f2e297f499eeb2633cf5daa5e5b"
+    },
+    {
+      "bytes": 18498224,
+      "location": "MAKE-LESSON.html",
+      "notices": 14,
+      "notices_sha256": "40ce3caf1d297a8a29604deb964316e51974e7854255a734b8f90f01e1f951ff",
+      "page_sha256": "705e8b818d8541c2a4399636d81049d145a91584a41c62839cece5e60eb5691d"
+    },
+    {
+      "bytes": 18288850,
+      "location": "bicycle-120/student/Autograde-Python-Lab.zip!/Autograde-Python-Lab.html",
+      "notices": 14,
+      "notices_sha256": "40ce3caf1d297a8a29604deb964316e51974e7854255a734b8f90f01e1f951ff",
+      "page_sha256": "c4c523c5549247935878b01b71cca0d67c207f7abd6f30f5904fbff79f67d901"
+    }
+  ],
+  "pending": {
+    "blake2": {
+      "copyright_sha256": "071a570858ce312cfa2167828590e4926ad367e446d4f7774a89d2169e32123d",
+      "independent_version": null,
+      "name": "BLAKE2 · 참조 구현",
+      "notice_sha256": "61c528dbcae262013d1408cd24e7f9e6ab224c34752049f65c2b8eff033d3d2c",
+      "remaining": "빌드에 포함한 소스와 수정 이력을 확인하세요. CPython 버전은 상위 프로젝트에만 해당합니다.",
+      "source_diff": {
+        "cpython_lines": 379,
+        "reference_lines": 386,
+        "removed": [
+          [
+            147,
+            153
+          ]
+        ],
+        "replaced": [
+          [
+            343,
+            336
+          ]
+        ]
+      },
+      "summary": "두 설치판의 실습 WASM에서 CPython 모듈 초기화 이름 PyInit__blake2를 확인했습니다. 참조 구현 파일은 특정할 수 없습니다. 서버 패키지에는 CPython 3.12.7에서 가져온 보충 고지가 있습니다.",
+      "wasm_marker": "PyInit__blake2"
+    },
+    "compiler-rt": {
+      "independent_version": null,
+      "name": "LLVM compiler-rt",
+      "notice_sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "remaining": "실제 빌드에 링크한 파일과 수정 이력을 확인하세요. 소스 비교만으로 독립 버전을 확정할 수 없습니다.",
+      "summary": "WASM에 남은 내장 함수 경로 14개는 SDK·LLVM 18.1.2·수정 저장소에서 같은 Git 파일 ID를 가집니다. 17.0.4는 설명 파일에 적힌 버전입니다."
+    },
+    "hacl": {
+      "copyright_sha256": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c",
+      "independent_version": null,
+      "name": "HACL* · CPython 3.12.7",
+      "notice_sha256": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c",
+      "remaining": "빌드에 포함한 소스와 수정 이력을 확인하세요. CPython 버전은 상위 프로젝트에만 해당합니다.",
+      "source_diff": {
+        "cpython_lines": 734,
+        "reference_lines": 734,
+        "removed": [],
+        "replaced": []
+      },
+      "summary": "두 설치판의 실습 WASM에서 Modules/_hacl/Hacl_Hash_SHA3.c 경로를 확인했습니다. 서버 패키지에는 CPython 3.12.7에서 가져온 보충 고지가 있습니다.",
+      "wasm_marker": "./Modules/_hacl/Hacl_Hash_SHA3.c"
+    },
+    "karamel": {
+      "copyright_sha256": "6b7cb4bd5441f287eeb8b745073c11bc5d2974252bec3b6d8c101ff67f918a26",
+      "independent_version": null,
+      "name": "KaRaMeL · HACL* 지원 헤더",
+      "notice_sha256": "f2b3ad16a2033c21396032ff826d30b820979c1cec89bd36029edd74f1ad3779",
+      "remaining": "빌드에 포함한 소스와 수정 이력을 확인하세요. CPython 버전은 상위 프로젝트에만 해당합니다.",
+      "source_diff": {
+        "cpython_lines": 293,
+        "reference_lines": 384,
+        "removed": [
+          [
+            85,
+            159
+          ],
+          [
+            181,
+            196
+          ]
+        ],
+        "replaced": []
+      },
+      "summary": "두 설치판의 실습 WASM에서 KaRaMeL 문자열을 확인했습니다. 사용한 헤더 전체를 특정할 수 없습니다. 서버 패키지에는 CPython 3.12.7에서 가져온 보충 고지가 있습니다.",
+      "wasm_marker": "KaRaMeL"
+    },
+    "musl": {
+      "independent_version": null,
+      "name": "musl",
+      "notice_sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "remaining": "실제 빌드에 링크한 파일과 수정 이력을 확인하세요. 소스 비교만으로 독립 버전을 확정할 수 없습니다.",
+      "summary": "Emscripten 3.1.58의 musl 소스 1,628개 중 경로와 Git 파일 ID가 비교용 1.2.5와 1,438개, 수정 저장소와 1,619개 일치합니다."
+    },
+    "stackframe": {
+      "independent_version": null,
+      "name": "Stackframe",
+      "notice_sha256": "899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420",
+      "remaining": "이식한 코드와 실제 빌드에 포함한 변경 범위를 확인하세요.",
+      "summary": "Pyodide 0.27.7의 실행 자료 5개와 Stackframe 고지가 대조 기록과 같습니다. 1.3.4는 TypeScript 이식 전 비교한 패키지의 버전입니다."
+    }
+  },
+  "production_approved": false,
+  "publisher_verified": false,
+  "pyodide": {
+    "revision": "8250fdc3dc7bfd587fd8f4cc267e173095c58445",
+    "stackframe_git_revision": "e07cfd43e89b0565f41856e9285d154aee6c0be3",
+    "stackframe_port_revision": "b46e4a572d16dd96eb29b49f87fd8d34c2bc9c2e",
+    "stackframe_reference": "1.3.4",
+    "version": "0.27.7"
+  },
+  "pyodide_files": {
+    "pyodide-lock.json": "9c45b916001a750f4102fc287494f3eab215909c7535c626a20db80fd6333e2c",
+    "pyodide.asm.js": "6b4c90de5b7172873f04f21884d0e9d2274e305fe32116558fe3e4fbe3618d51",
+    "pyodide.asm.wasm": "a50dd1843f805a0b7c45b61037ee0d7b26dfe85efe0e18ef95a34ad24e401f5f",
+    "pyodide.js": "b4cb23a53aba19c221659b9fb40a2f18281d685691dc06647fb0afd0681baf98",
+    "python_stdlib.zip": "16611534726e5d8ac2bd8f926410b2dcb8d6f49aa24913463533b457a2115c16"
+  },
+  "release": "R10.49.27",
+  "runtime_comparison_sha256": "8046db6301bb70a625f3ad0d8885bc7dfb6f5c007320d809468e2ff1d0948cf1",
+  "runtime_tree_sha256": "d11cc3c8867205b678239bc75a94a32d9bacd024d96219c183821c17f6c9e1de",
+  "schema": "autograde.classroom-runtime-sources.v1",
+  "scope": "실습 화면 3개와 서버 설치본 2개의 브라우저 Python 자료 및 고지에 한정합니다.",
+  "sdk": {
+    "revision": "a41843e0860e52c948c1fce20307933c6631c800",
+    "version": "3.1.58"
+  },
+  "server_sha256": {
+    "google": "04182ab4a538a50b748d08c401d08a86515659a687b99d2609a8d6f5f520efe6",
+    "standard": "4812eaeec1f5195704a4d8b8b3b47476b5b155c59c0eea5418905d6a8e8a84e6"
+  },
+  "source_trees_sha256": "6c3de23a9b116fa781c93408b69d3ab0e5c6eb45062abf87cb33fce638b67c24",
+  "sources_review_sha256": "f7059aa6f6fbc092e73208efa3022201feb1edf333fedfa2470d8256bedd0188",
+  "verified_compiler_paths": [
+    "lib/builtins/absvdi2.c",
+    "lib/builtins/absvsi2.c",
+    "lib/builtins/absvti2.c",
+    "lib/builtins/addvdi3.c",
+    "lib/builtins/addvsi3.c",
+    "lib/builtins/addvti3.c",
+    "lib/builtins/clear_cache.c",
+    "lib/builtins/int_mulv_impl.inc",
+    "lib/builtins/negvdi2.c",
+    "lib/builtins/negvsi2.c",
+    "lib/builtins/negvti2.c",
+    "lib/builtins/subvdi3.c",
+    "lib/builtins/subvsi3.c",
+    "lib/builtins/subvti3.c"
+  ]
+}

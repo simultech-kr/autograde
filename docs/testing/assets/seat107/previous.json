@@ -1,0 +1,68 @@
+{
+  "attempts": {
+    "run1": {
+      "containers_left": 0,
+      "disposable": true,
+      "edition": "google",
+      "exception_type": "OperationalError",
+      "kit": "6a12eb0fd150c72bcf5e07dc16d24b94a46f9371270f3211f581c79542e445c6",
+      "log": "a4112f1b1c8e37de09195d1e4102924a5cef7a77c856aff2d246db3804672816",
+      "machine_stopped": true,
+      "passed": false,
+      "release": "5a5da6358baf77fab882b24f21175b84194e90b6",
+      "report_sha256": "65c59ca7d59dd46361d7602fca3da1378676d07d7db6cd8eeaf3e55d8e033bfc",
+      "sqlite_code": null,
+      "stage": "ide_submission",
+      "stamps": "ee3521a690f94e716861c1652d9ca1f13683a3942e5d9cf744d76d313790a920"
+    },
+    "run2": {
+      "containers_left": 0,
+      "disposable": true,
+      "editions": {
+        "google": {
+          "files": {
+            "RESULT.html": "56799895b001649fcdb901ce751b8fb104fecef5245bf077484d2225867605ce",
+            "summary.json": "e9137e19a8d07d2fc9959ddd7e039c4f91ec37017e589277a1393f016ce10e08",
+            "verified.json": "792cdf134e0124bd4676aeacb8ed1a2bfcee560a11f20940b2e66b57093932cf"
+          },
+          "published": 80,
+          "verified": true
+        },
+        "standard": {
+          "files": {
+            "RESULT.html": "4642159df0eb86bbb80d7100969fe71d3fa8ee42d1bdbf4455d0c07997b2fb8b",
+            "summary.json": "0622cabbab04235cfeeafa0117c5b9ce54d210fe421f53b7faa3d6b1e2dccb22",
+            "verified.json": "cc2fd30589a9f681ba0613e92886b7d03d8cd539eb9c57b31a19712e2e1c59ff"
+          },
+          "published": 80,
+          "verified": true
+        }
+      },
+      "kit": "c4a032ecd3ebf48dae7fba78256205d78cb57a3cfac88d3fb5b9f209815602f8",
+      "log": "1d3cf8af774bff11e55df95af5cd0a36575919e4375f1528f86915498edecfdd",
+      "machine_stopped": true,
+      "passed": true,
+      "release": "5a5da6358baf77fab882b24f21175b84194e90b6",
+      "report_sha256": "08d7aed41db00c43451dbcba3e0ada7c096d4bd9c7ffd8dd49ebb75a39c94521",
+      "stamps": "6ce26d336598e18705b7fa574e8eed287b8810aba54849c5e4f34551153ce463"
+    },
+    "run3": {
+      "containers_left": 0,
+      "disposable": true,
+      "edition": "standard",
+      "exception_type": "OperationalError",
+      "kit": "eccea5dc5dce6954785796dc0ab813d9634a40d2f1ce36eb6f964ba1a8982057",
+      "log": "5645ae9f6f4ea23a250058af5e4d72e1c745d31081768f42fd2bcd9617b9479f",
+      "machine_stopped": true,
+      "passed": false,
+      "release": "5a5da6358baf77fab882b24f21175b84194e90b6",
+      "report_sha256": "32c5da347a39a948bcc7c4ef93f8321669566ed2aabb339037438149cf37ec0f",
+      "sqlite_code": null,
+      "stage": "ide_device_token",
+      "stamps": "f1c1a9c5e23c6feecc6d513f0b2d4b5ad9b399afad2946af54ca08a1900d6d26"
+    }
+  },
+  "previous_build": true,
+  "production_approved": false,
+  "synthetic": true
+}

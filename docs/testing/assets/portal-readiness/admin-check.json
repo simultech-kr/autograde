@@ -1,0 +1,23 @@
+{
+  "offline": true,
+  "synthetic": true,
+  "chrome": "159.0.8154.113",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    1366,
+    375,
+    320
+  ],
+  "optional_card_layouts": 8,
+  "no_script": true,
+  "invalid_responses": [
+    "missing",
+    "duplicate",
+    "false-ready"
+  ],
+  "probe_posts": 0,
+  "ok": true
+}

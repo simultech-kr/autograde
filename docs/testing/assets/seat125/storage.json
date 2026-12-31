@@ -1,0 +1,13 @@
+{
+  "affects_production": false,
+  "completed_durable": true,
+  "free_after": 412291256320,
+  "free_before_last_transfer_completed": 401882394624,
+  "removed_logical_bytes": {
+    "blank_inputs": 15111572993,
+    "completed_pair": 30616757871,
+    "superseded_pair": 30616758077
+  },
+  "superseded_diagnostic_retained": true,
+  "total": 76345088941
+}

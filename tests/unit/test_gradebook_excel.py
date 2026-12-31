@@ -1,7 +1,9 @@
 from io import BytesIO
+import re
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from openpyxl import Workbook, load_workbook
+from openpyxl.chart import BarChart, Reference
 import pytest
 
 from autograde.gradebook_excel import GradebookFormatError, parse_workbook, template_bytes
@@ -29,6 +31,14 @@ def change_package(data, edit, extra=()):
         for name, value in extra:
             target.writestr(name, value)
     return output.getvalue()
+
+
+def cache_formula(data, number):
+    def edit(name, value):
+        if name != 'xl/worksheets/sheet1.xml':
+            return value
+        return re.sub(rb'<v(?:\s*/>|></v>)', f'<v>{number}</v>'.encode(), value)
+    return change_package(data, edit)
 
 
 def test_zero_blank_decimal_text_and_leading_zero_id_are_distinct():
@@ -67,6 +77,102 @@ def test_sheet_selection_uses_only_selected_data():
         parse_workbook(data, 'test.xlsx', sheet_name='없는 시트')
 
 
+@pytest.mark.parametrize('orientation', ['rows', 'columns'])
+def test_only_selected_worksheet_has_grade_table_limits(orientation):
+    def add(workbook):
+        cover = workbook.create_sheet('표지', 0)
+        cover.merge_cells('A1:D1')
+        cover['A1'] = '수업 안내'
+        notes = workbook.create_sheet('참고')
+        notes['A5002'] = '참고 문헌'
+    table = [['학번', '기말'], ['002', 70]]
+    data = excel(table if orientation == 'rows' else zip(*table), add)
+    parsed = parse_workbook(data, 'test.xlsx', sheet_name='성적', orientation=orientation)
+    assert parsed['sheet_name'] == '성적'
+    assert parsed['rows'][0]['values'] == {'column_2': 70}
+    with pytest.raises(GradebookFormatError, match='표지.*병합.*시트 이름'):
+        parse_workbook(data, 'test.xlsx', orientation=orientation)
+    with pytest.raises(GradebookFormatError, match='참고.*5,000'):
+        parse_workbook(data, 'test.xlsx', sheet_name='참고', orientation=orientation)
+
+
+def test_default_worksheet_skips_hidden_sheets_and_chart_tabs():
+    def add(workbook):
+        chart = BarChart()
+        chart.add_data(Reference(workbook['성적'], min_col=2, min_row=2, max_row=2))
+        workbook.create_chartsheet('추세', 0).add_chart(chart)
+        for state in ('hidden', 'veryHidden'):
+            other = workbook.create_sheet(state, 0)
+            other.append(['학번', '기말'])
+            other.append(['001', 10])
+            other.sheet_state = state
+    data = excel([['학번', '기말'], ['002', 70]], add)
+    parsed = parse_workbook(data, 'test.xlsx')
+    assert parsed['sheet_name'] == '성적' and parsed['sheet_names'] == ['성적']
+    assert parsed['rows'][0]['student_key'] == '002'
+    for name in ('hidden', 'veryHidden', '추세'):
+        with pytest.raises(GradebookFormatError, match='표시된 워크시트'):
+            parse_workbook(data, 'test.xlsx', sheet_name=name)
+
+
+def test_unselected_sheet_still_requires_complete_safe_xml():
+    def add(workbook):
+        workbook.create_sheet('표지').merge_cells('A1:D1')
+    data = excel([['학번', '기말'], ['002', 70]], add)
+    for xml in (b'<!DOCTYPE a [<!ENTITY x "expanded">]><a>&x;</a>',
+                b'<worksheet><mergeCell ref="A1:D1"/><unclosed></worksheet>'):
+        invalid = change_package(data, lambda name, value: xml if name == 'xl/worksheets/sheet2.xml' else value)
+        with pytest.raises(GradebookFormatError, match='읽을 수'):
+            parse_workbook(invalid, 'test.xlsx', sheet_name='성적')
+
+
+def test_distant_blank_row_is_bounded_before_materializing_the_table():
+    data = excel([['학번', '점수'], ['001', 50]])
+    far = change_package(data, lambda name, value: value.replace(
+        b'</sheetData>', b'<row r="1048576"/></sheetData>') if name == 'xl/worksheets/sheet1.xml' else value)
+    with pytest.raises(GradebookFormatError, match='5,000'):
+        parse_workbook(far, 'test.xlsx')
+
+
+@pytest.mark.parametrize('orientation', ['rows', 'columns'])
+def test_percent_scores_preserve_display_rounding_precision_and_original_units(orientation):
+    def style(workbook):
+        for index, fmt in enumerate(('0%', '0.0%', '0.00%', '0.000%', '0%', '0%', '0%'), 2):
+            row, column = (2, index) if orientation == 'rows' else (index, 2)
+            workbook.active.cell(row, column).number_format = fmt
+    rows = [['학번', '출석', '중간', '기말', '진척', '추가', '비고', '미입력', '원점수'],
+            ['001', 0.945, 0.8, 0.95555, 0, 1.1, '미응시', None, 0.75]]
+    data = excel(rows if orientation == 'rows' else zip(*rows), style)
+    result = parse_workbook(data, 'test.xlsx', orientation=orientation)
+    assert result['rows'][0]['values'] == {
+        'column_2': '95%', 'column_3': '80.0%', 'column_4': '95.56%', 'column_5': '0.000%',
+        'column_6': '110%', 'column_7': '미응시', 'column_8': None, 'column_9': 0.75}
+
+
+def test_cached_formula_percent_uses_saved_value_and_original_cell_style():
+    data = excel([['학번', '출석'], ['001', '=1/2']],
+                 lambda book: setattr(book.active['B2'], 'number_format', '0.00%'))
+    with pytest.raises(GradebookFormatError, match='B2.*계산 결과'):
+        parse_workbook(data, 'test.xlsx')
+    cached = cache_formula(data, 0.812)
+    assert parse_workbook(cached, 'test.xlsx')['rows'][0]['values'] == {'column_2': '81.20%'}
+
+
+@pytest.mark.parametrize('fmt', ['0.0#%', '0.0%;[Red](0.0%)', '0"%"', '0.0000000000000000%'])
+def test_custom_percent_errors_identify_source_cell_in_transposed_table(fmt):
+    data = excel([['학번', '001', '002'], ['출석', 1, 0.8]],
+                 lambda book: setattr(book.active['C2'], 'number_format', fmt))
+    with pytest.raises(GradebookFormatError, match='C2.*백분율.*0.00%.*텍스트'):
+        parse_workbook(data, 'test.xlsx', orientation='columns')
+
+
+def test_numeric_percent_student_id_is_never_reinterpreted_as_text():
+    data = excel([['출석', '학번'], [80, 1]],
+                 lambda book: setattr(book.active['B2'], 'number_format', '0%'))
+    with pytest.raises(GradebookFormatError, match='B2.*학번.*백분율.*텍스트'):
+        parse_workbook(data, 'test.xlsx')
+
+
 @pytest.mark.parametrize('rows,match', [
     ([['학번', '중간'], ['001', 1], ['001', 2]], '중복'),
     ([['학번', '중간', '중간'], ['001', 1, 2]], '중복'),
@@ -87,8 +193,7 @@ def test_formula_requires_saved_value_and_does_not_execute_it():
     data = excel([['학번', '중간'], ['001', '=SUM(1,2)']])
     with pytest.raises(GradebookFormatError, match='B2.*계산 결과'):
         parse_workbook(data, 'test.xlsx')
-    cached = change_package(data, lambda name, value: value.replace(b'<v />', b'<v>3</v>').replace(b'<v/>', b'<v>3</v>').replace(b'<v></v>', b'<v>3</v>')
-                            if name == 'xl/worksheets/sheet1.xml' else value)
+    cached = cache_formula(data, 3)
     assert parse_workbook(cached, 'test.xlsx')['rows'][0]['values']['column_2'] == 3
 
 

@@ -1,0 +1,75 @@
+{
+  "cli_sha256": "18c6cb2684bdcb311b3834559c2c38cc5f3cea5c7314b524012b3486de14af74",
+  "cyclonedx": {
+    "document_count": 2,
+    "document_sha256": {
+      "google.cdx.json": "e65b6efb9f56555b4ef732aa49228629c994860aa2da68c9904d8b40b205992b",
+      "standard.cdx.json": "1f1e1ef73700de2b22bba2c43c0351e4de28a714450c03f7992728152cb3a992"
+    },
+    "jsonschema": "4.25.1",
+    "ok": true,
+    "schema_sha256": {
+      "bom-1.6.schema.json": "18f57f7482593bad9f21b4feed09084640cbeff419d62ad5090c5ceccca5b37d",
+      "jsf-0.82.schema.json": "8bae002c25e723db7ee1f26afde680ae1a2b1a8f6b4b4b0fd65dc3becb090aae",
+      "spdx.schema.json": "4b345e2329f209f34e960ae2a8e7cb46a166907e6a45e94978565925dc47b359"
+    },
+    "schema_source": "https://raw.githubusercontent.com/CycloneDX/specification/52dc6af1178c975df9b4e880ed34fee682daa7de/schema/",
+    "specVersion": "1.6"
+  },
+  "difference_cdx_withheld": true,
+  "editions": {
+    "google": {
+      "archive_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+      "cdx_sha256": "e65b6efb9f56555b4ef732aa49228629c994860aa2da68c9904d8b40b205992b",
+      "checked_rows": 120,
+      "files_unchanged": 18022,
+      "installer_tools": 1,
+      "missing_direct_notice": [
+        "@img/sharp-libvips-darwin-arm64",
+        "@next/env",
+        "@next/swc-darwin-arm64",
+        "client-only",
+        "saxes"
+      ],
+      "npm_installed": 66,
+      "npm_optional_absent": 32,
+      "observed": 88,
+      "offline_sha256": "0499cd2cfc02a2400d42e6fdd865e03d9470fe13f054a819c91651b7f657856a",
+      "own_python": 1,
+      "python_dependencies": 20
+    },
+    "standard": {
+      "archive_sha256": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+      "cdx_sha256": "1f1e1ef73700de2b22bba2c43c0351e4de28a714450c03f7992728152cb3a992",
+      "checked_rows": 112,
+      "files_unchanged": 17224,
+      "installer_tools": 1,
+      "missing_direct_notice": [
+        "@img/sharp-libvips-darwin-arm64",
+        "@next/env",
+        "@next/swc-darwin-arm64",
+        "client-only",
+        "saxes"
+      ],
+      "npm_installed": 66,
+      "npm_optional_absent": 32,
+      "observed": 80,
+      "offline_sha256": "2583a79d99739eb6b4734ae0a42b1f465174ccda5e3986822ce67eaced1bf792",
+      "own_python": 1,
+      "python_dependencies": 12
+    }
+  },
+  "passed": true,
+  "production_approved": false,
+  "real_packages": true,
+  "release": "3405e7cc80d5",
+  "repaired": true,
+  "sample_sha256": "07b14f2042933c96e0707355b262c05a006f4131adf487c2541e865cc2dfb5bd",
+  "semver_rebuilt": true,
+  "server_started": false,
+  "simulated_installation_state": true,
+  "target": "macos-arm64",
+  "temporary_removed": true,
+  "unchanged_manifest_payload_change_detected": true,
+  "web_builds": 1
+}

@@ -1,0 +1,27 @@
+{
+  "archive": "Autograde-Portal-Update-R10.49.52.zip",
+  "bytes": 20793355,
+  "files": {
+    "README.md": "f1d18444c8c37505f7ca816a4dec77355733312cfb1fd4b7d2895d22d366bb16",
+    "START.html": "98d704086c64400ab149977a746ad0f8e3b8d49d1545d82c6a7edf92d1466d60",
+    "classroom.py": "d0ed4546bbfc1253dce533a0cd8686c1e3b054c62e6871fc65e9b843072c2a10",
+    "maintain.py": "abc9b8d8c865593749a1fdf1abf980d41afe8c26a30e29d10df1c3a2c020a621",
+    "scripts/deploy/upgrade_backup.py": "b021d7252104f6de46e5d659c32a8094ed497146e56f2f167d609d68c763bf37",
+    "scripts/deploy/upgrade_compatibility.py": "f4b1298ec568fc084ca83e695bd240cfa6ead55a241f522762d9200b46e13938",
+    "scripts/deploy/upgrade_release.py": "1db69ce7f5c6fd0f8d9a7fa421b003236f6817bc0dec05cbe5b0dc098ec84ad6",
+    "scripts/deploy/upgrade_tree.py": "fbfade14b6e9f3f66e7f693a5c6312cb2984bfe18c6f7f871d96d00e1294eec0",
+    "scripts/deploy/upgrade_web.py": "f0067ec4a093a1cb63a61a84e130d74d6812a92336b256f691478eb00d798be3",
+    "server/google.tar.gz": "d83355e4de896d7e65ad2cdb8d4319d136f671c591e50fc0f6de5b8c25aa40ca",
+    "server/standard.tar.gz": "4a82399a771496a7a44f22b0a26bc4e01abe3f3cb626de4d587e8cbb1c12cf0c"
+  },
+  "from_compact": {
+    "macos-arm64": "89c074ac1d3b053b6ea959ee3c7c7c5f537ed50f1c8e88e57b591cb71b964242",
+    "ubuntu-amd64": "89c074ac1d3b053b6ea959ee3c7c7c5f537ed50f1c8e88e57b591cb71b964242",
+    "ubuntu-arm64": "89c074ac1d3b053b6ea959ee3c7c7c5f537ed50f1c8e88e57b591cb71b964242"
+  },
+  "from_preview": "89c074ac1d3b053b6ea959ee3c7c7c5f537ed50f1c8e88e57b591cb71b964242",
+  "previous_update_unchanged": "cebe92f6eb8830db40d3a01ffb51c1e276cec804bf4678c5884727dcb2b1d851",
+  "production_approved": false,
+  "sha256": "89c074ac1d3b053b6ea959ee3c7c7c5f537ed50f1c8e88e57b591cb71b964242",
+  "signed": false
+}

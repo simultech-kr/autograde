@@ -1,0 +1,53 @@
+#!/bin/bash
+# Runs with a fresh, isolated Ubuntu engine. Never point this at a real server.
+set -euo pipefail
+umask 077
+cd "$HOME"
+test "$(id -u)" = 1000
+test -b /dev/vdb && test -b /dev/vdc
+test "$(ls /sys/class/net)" = lo
+test -z "$(docker image ls -q)" && test -z "$(docker ps -aq)"
+test "$(dpkg --print-architecture)" = arm64
+CPU=arm64
+FIELD="$HOME/media54/Autograde-Ubuntu-Field-R10.49.46.zip"
+TOOL="$HOME/media54/Autograde-Station-R10.49.54.pyz"
+TOOLS="$HOME/tools"
+GRADER="$TOOLS/Autograde-Python-Grader-linux-$CPU.pyz"
+export LANG=C.UTF-8 TERM=dumb PYTHONUNBUFFERED=1
+node --version
+python3.12 --version
+docker --version
+ZIP="$HOME/media54/Autograde-Server-R10.49.54-standard-ubuntu-$CPU.zip"
+python3.12 -ISB "$TOOL" --archive "$ZIP" --edition standard --verify-only --json
+python3.12 -ISB "$TOOL" --archive "$ZIP" --edition standard --prepare-qa "$FIELD" "$TOOLS" --json
+python3.12 -m venv "$TOOLS/venv"
+QA="$TOOLS/venv/bin/python"
+"$QA" -IB -m pip --isolated --disable-pip-version-check --no-cache-dir install -q --no-index --only-binary=:all: "$TOOLS"/wheels/*.whl
+"$QA" -IB -m pip --isolated --disable-pip-version-check check
+"$QA" -ISB "$GRADER" --verify-only
+if "$QA" -ISB "$TOOL" --archive "$ZIP" --edition standard --json >missing.json; then exit 1; fi
+grep -q '"code": "grader"' missing.json || { cat missing.json; exit 1; }
+echo "missing grader rejected"
+"$QA" -ISB "$GRADER" --install
+"$QA" -ISB "$GRADER" --check
+offset=1
+for edition in standard google; do
+    ZIP="$HOME/media54/Autograde-Server-R10.49.54-$edition-ubuntu-$CPU.zip"
+    echo "START $edition"
+    "$QA" -ISB "$TOOL" --archive "$ZIP" --edition "$edition" --json
+    result="$HOME/result-$edition"
+    "$QA" -ISB "$TOOL" --archive "$ZIP" --edition "$edition" --rehearse "$result" --json
+    test -z "$(docker ps -aq)"
+    test -z "$(find /tmp \( -name 'ag-tools-*' -o -name 'ag-station-*' -o -name 'ag-setup-*' -o -name 'ag-first-*' \) -print -quit)"
+    test "$(ls "$result" | wc -l)" = 2
+    for name in rehearsal.json RESULT.html; do
+        file="result-$edition/$name"
+        test "$(stat -c %s "$file")" -lt 64000
+        sha256sum "$file"
+        dd if="$file" of=/dev/vdb seek="$offset" bs=128K conv=notrunc
+        offset=$((offset+1))
+    done
+    sync
+    date -u
+done
+echo FINISHED

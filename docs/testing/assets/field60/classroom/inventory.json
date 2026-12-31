@@ -1,0 +1,43 @@
+{
+  "release": "R10.49.60",
+  "pin": "982e625b70d2a69b0a49410df8f2da703590cd326891b396f30f4fce95f2d7bd",
+  "production_approved": false,
+  "checks": [
+    {
+      "edition": "google",
+      "target": "macos-arm64",
+      "code": "verified",
+      "damaged_copy": "files"
+    },
+    {
+      "edition": "google",
+      "target": "ubuntu-amd64",
+      "code": "verified",
+      "damaged_copy": "files"
+    },
+    {
+      "edition": "google",
+      "target": "ubuntu-arm64",
+      "code": "verified",
+      "damaged_copy": "files"
+    },
+    {
+      "edition": "standard",
+      "target": "macos-arm64",
+      "code": "verified",
+      "damaged_copy": "files"
+    },
+    {
+      "edition": "standard",
+      "target": "ubuntu-amd64",
+      "code": "verified",
+      "damaged_copy": "files"
+    },
+    {
+      "edition": "standard",
+      "target": "ubuntu-arm64",
+      "code": "verified",
+      "damaged_copy": "files"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import hashlib
 import json
 from urllib.parse import quote, urlencode
 
+from .assignment_choice import display_title
 from .instructor_navigation import student_results_url
 from .instructor_responsive import result_table
 from .submission_presentation import SUBMISSION_LABELS as LABELS, instructor_stage, score_pair, valid_score
@@ -35,7 +36,10 @@ def assignment_labels(rows):
     for title, ids in groups.items():
         for index, assignment_id in enumerate(sorted(ids), 1):
             context = assignments[assignment_id].get('title_context')
-            labels[assignment_id] = title + (f' · {context}' if context else f' · 동명 과제 {index}' if len(ids) > 1 else '')
+            if context:
+                labels[assignment_id] = display_title(title, context)
+            else:
+                labels[assignment_id] = f'동명 과제 {index} · {title}' if len(ids) > 1 else title
     return labels
 
 
@@ -70,19 +74,56 @@ def _student_results_link(base, row, *, focus_key=None):
             f'aria-label="{_e(row["student_key"])} 전체 과제 보기">전체 과제 보기</a></div>')
 
 
-def case_review_page(state, course_key, base, form, selection, *, include_semester_student=False):
+def dashboard_guidance(state, dashboard, can_write):
+    """Read only metadata for the exact published rows on the classic screen."""
+    from .instructor_results_query import result_rows_sql
+
+    ids = [row['latest_submission_id'] for row in dashboard['rows']
+           if row['state'] == 'published' and row['assignment_ready'] and row['latest_submission_id']]
+    if not ids:
+        return {}
+    with state._connection() as db:
+        db.execute('BEGIN')
+        # The dashboard and this read may straddle a resubmission. Join back
+        # by all three identifiers so a new attempt never borrows an old link.
+        rows = db.execute(result_rows_sql(db) + '''
+            SELECT student_key,assignment_id,submission_id,note_revision,note_ack
+            FROM result_rows WHERE guidable=1 AND submission_id IN (SELECT value FROM json_each(:ids))''',
+            {'course': dashboard['course_key'], 'as_of': dashboard['generated_at'], 'ids': json.dumps(ids)})
+        return {(row['student_key'], row['assignment_id'], row['submission_id']):
+                (row['note_revision'], row['note_ack']) for row in rows if can_write or row['note_revision']}
+
+
+def _guidance_link(url, student, title, revision, acknowledged, *, focus_key=None):
+    state = 'confirmed' if acknowledged else 'pending' if revision else 'write'
+    label = {'confirmed': '피드백 · 학생 확인', 'pending': '피드백 확인 대기', 'write': '피드백 작성'}[state]
+    focus = f' data-focus-key="{_e(focus_key)}-guidance"' if focus_key else ''
+    stamp = ''
+    if acknowledged:
+        local = _time(acknowledged).astimezone(timezone(timedelta(hours=9))).strftime('%Y-%m-%d %H:%M:%S KST')
+        stamp = f' <time datetime="{_e(acknowledged)}">{local}</time>'
+    return (f'<div><a{focus} data-guidance="{state}" href="{_e(url)}#submission-guidance" '
+            f'aria-label="{_e(student)} · {_e(title)} · {label}">{label}</a>{stamp}</div>')
+
+
+def case_review_page(state, course_key, base, form, selection, *, include_semester_student=False,
+                     can_write_guidance=None):
     """Server-rendered drill-down for a course without a Next process."""
-    from .instructor_case_insights import FILTER_LABELS, precheck_guidance, precheck_link, teaching_link
+    from .instructor_case_insights import (
+        FILTER_LABELS, REASON_GUIDANCE, REASON_LABELS, precheck_guidance, precheck_link, teaching_link,
+    )
     from .instructor_results_query import CourseResultsQuery
     from .platform_service import PlatformAPIError
     from .platform_state import PlatformNotFound
 
     kind, index = selection
-    title = '실행 전 점검 실패 학생' if kind == 'precheck' else f'테스트 {index} · {FILTER_LABELS[kind]} 학생'
+    labels = {**FILTER_LABELS, **REASON_LABELS}
+    title = '실행 전 점검 실패 학생' if kind == 'precheck' else f'테스트 {index} · {labels[kind]} 학생'
     query = {k: form[k] for k in ('assignment_id', 'case_filter', 'page', 'student', 'sort', 'status') if k in form}
     assignment = query['assignment_id']
     try:
-        reader = CourseResultsQuery(state, include_semester_student=include_semester_student)
+        reader = CourseResultsQuery(state, include_semester_student=include_semester_student,
+                                    can_write_guidance=bool(can_write_guidance))
         data = reader.read(course_key, query)
     except PlatformAPIError as exc:
         if exc.status == 404:
@@ -103,6 +144,8 @@ def case_review_page(state, course_key, base, form, selection, *, include_semest
         guidance = '문법·컴파일 오류나 앞선 테스트의 실행 시간 초과로 이 테스트를 실행하지 못했습니다.'
     elif kind == 'failed':
         guidance = '재제출 후 채점 중인 학생은 공개가 끝나면 반영됩니다.'
+    elif kind in REASON_GUIDANCE:
+        guidance = REASON_GUIDANCE[kind]
     else:
         guidance = ('이 테스트의 직전 제출과 최신 제출을 비교합니다. 아래 이전 최고점은 과제 전체의 점수로, '
                     '직전 제출 점수와 다를 수 있습니다. 코드·이력 보기에서 두 제출을 확인하세요.')
@@ -113,6 +156,15 @@ def case_review_page(state, course_key, base, form, selection, *, include_semest
               f'<p class="hint">{guidance}</p>'
               f'<div class="actions"><a class="button secondary" href="{_e(detail)}">테스트별 현황으로</a>'
               f'<a class="button secondary" href="{_e(clear)}">과제 전체 명단</a>{teach}</div>')
+    if (can_write_guidance and kind not in REASON_LABELS and kind != 'resolved' and data['total']
+            and not query.get('student') and query.get('status', 'all') == 'all'):
+        group = urlencode({'assignment_id': assignment, 'case_filter': query['case_filter']})
+        body += (f'<p><a class="button secondary" data-testid="case-batch-guidance" '
+                 f'href="{_e(base + "/submissions/guidance-batch?" + group)}" target="_blank" '
+                 'rel="noopener noreferrer">공통 피드백 작성</a> '
+                 '<span class="hint">새 탭에서 대상 학생을 선택합니다.</span></p>')
+    if query.get('status') == 'guidance_pending':
+        body += '<p>피드백 확인 대기 · 최신 제출의 피드백에 아직 확인 응답이 없는 학생입니다. 이미 읽었을 수 있습니다.</p>'
     rows = []
     for row in data['rows']:
         name = _e(row['student_name'] or row['student_key'])
@@ -123,6 +175,10 @@ def case_review_page(state, course_key, base, form, selection, *, include_semest
         focus = f'#review-case-{index}' if case else ''
         link = (f'<a class="button secondary" href="{_e(row["detail_url"] + focus)}" '
                 f'aria-label="{name} 제출 코드와 이력 보기">코드·이력 보기</a>')
+        note = row.get('instructor_guidance', {})
+        if can_write_guidance is not None and (note or row.get('can_write_guidance')):
+            link += _guidance_link(row['detail_url'], row['student_key'], label,
+                                   note.get('revision'), note.get('acknowledged_at'))
         rows.append((student, f'{row["submission_count"]}회', _e(score_pair(row['score'], row['max_score'])),
                      previous, link))
     if rows:
@@ -188,7 +244,7 @@ def _score_cell(row, *, has_submission, waiting, valid):
     return primary + (f'<small class="result-score-note">{note}</small>' if note else '')
 
 
-def assignment_summaries(rows, course_base):
+def assignment_summaries(rows, course_base, *, followup=False):
     """Count current-enrolment rows per release, before any browser view filter."""
     labels = assignment_labels(rows)
     assignments = {}
@@ -217,6 +273,9 @@ def assignment_summaries(rows, course_base):
         links = ''.join(
             f'<a data-results-choice href="{_e(base + "?" + urlencode(dict(assignment_id=assignment_id, result_view=view)))}">{text}</a>'
             for view, text in views)
+        if followup and assignment_id in followup and not history_only and submitted:
+            from .instructor_guidance_followup import link
+            links += link(course_base, assignment_id)
         note = ('<p class="result-hint">숨김 과제 · 제출 이력만 표시하며 미제출은 집계하지 않습니다.</p>'
                 if history_only else '<p class="result-hint">이 과제의 현재 수강 인원 기준 · 재제출은 한 명으로 집계</p>')
         sections.append(f'<section class="assignment-participation" data-result-assignment-summary '
@@ -231,7 +290,7 @@ def assignment_summaries(rows, course_base):
     return '<div class="assignment-participation-list">' + ''.join(sections) + '</div>'
 
 
-def fragment(dashboard, *, portal, diagnostics):
+def fragment(dashboard, *, portal, diagnostics, guidance=None, followup=False):
     rows = ordered_rows(dashboard['rows'])
     labels = assignment_labels(rows)
     submitted = [row for row in rows if row.get('latest_submission_id')]
@@ -262,10 +321,16 @@ def fragment(dashboard, *, portal, diagnostics):
         elif has_submission and state in {'graded', 'published'}:
             label = '채점 결과 확인 필요'
         review = '아직 제출하지 않았습니다.'
+        note = None
         if has_submission:
             review_url = course_base + '/submissions/' + quote(row['latest_submission_id'], safe='')
             review = (f'<a data-focus-key="{key}-review" href="{review_url}">코드·제출 이력 확인</a>' if portal
                       else '학생 웹의 교수자 화면에서 코드 확인')
+            if portal and guidance:
+                note = guidance.get((row['student_key'], row['assignment_id'], row['latest_submission_id']))
+                if note:
+                    review += _guidance_link(review_url, row['student_key'], labels[row['assignment_id']],
+                                             *note, focus_key=key)
         detail = (f'<details id="result-details-{key}"><summary data-focus-key="{key}-details">접수·다운로드 정보</summary>'
                   f'<p>누적 제출 {int(row["submission_count"])}건 · 수락 {int(row["acceptance_count"])}건<br>'
                   f'서버 응답 준비 {int(row["download_count"])}건 · {_e(row["download_status"])}<br>'
@@ -283,7 +348,7 @@ def fragment(dashboard, *, portal, diagnostics):
             f'<time datetime="{_e(stamp or "")}" title="{_e(stamp or "")}">{_e(formatted)}</time>',
             review + detail))
         signature = json.dumps([row.get(name) for name in ('latest_submission_id', 'state', 'published_at', 'assignment_ready', 'score',
-            'max_score', 'submission_count', 'acceptance_count', 'download_count', 'download_status')])
+            'max_score', 'submission_count', 'acceptance_count', 'download_count', 'download_status')] + [note])
         attributes.append({'id': 'result-' + key, 'data-result-key': key,
             'data-assignment-id': row['assignment_id'],
             'data-publication': ('awaiting_publication' if valid and state == 'graded' else
@@ -309,7 +374,7 @@ def fragment(dashboard, *, portal, diagnostics):
     return (limited + summary + f'<p class="result-hint">제출 {len(submitted)}건 · 미제출 {len(rows) - len(submitted)}건 '
             '· 1건은 학생 1명 × 과제 1개입니다. 재제출 횟수 합계가 아닙니다.</p></div>'
             + ('<h2 class="results-participation-title">과제별 제출 현황</h2>' if rows else '')
-            + assignment_summaries(rows, course_base)
+            + assignment_summaries(rows, course_base, followup=followup)
             + '<p data-results-selection role="status" aria-live="polite">과제를 선택하면 제출·미제출 명단을 따로 확인할 수 있습니다.</p>'
             '<h2 id="student-results">학생별 제출·채점 결과</h2>'
             + result_table(('학생', '과제', '최신 제출 점수', '채점 상태', '최근 제출 (KST)', '제출 확인'), cells,
@@ -342,7 +407,7 @@ STYLE = """
 .results-toolbar button{cursor:pointer}.result-hint,[data-results-message]{color:var(--muted)}
 .results-toolbar a{display:inline-flex;align-items:center;border:1px solid var(--control-border,var(--border));background:var(--surface);text-decoration:none}
 .results-toolbar label{display:flex;flex-direction:column;gap:6px;font-weight:600;flex:1 1 200px;min-width:0;max-width:100%}
-.results-toolbar select{font-weight:400;width:100%;max-width:100%}
+.results-toolbar select{font-weight:400;width:100%;min-width:0;max-width:100%}
 [data-results-message]{border-inline-start:3px solid var(--border);padding:8px 12px;margin:12px 0;background:var(--surface-raised)}
 [data-results-time]{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
 .results-summary-title,.results-participation-title{font-size:1.05rem;margin:24px 0 8px}
@@ -353,7 +418,7 @@ STYLE = """
 .result-metric-unit{font-size:.9rem;margin-left:4px;font-weight:400}.result-metric-note{display:block;font-size:.8rem;color:var(--muted)}
 .assignment-participation-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:16px 0}
 .assignment-participation{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;min-width:0}
-.assignment-participation h3,.assignment-participation p{margin:0 0 8px}.assignment-participation h3{font-size:1rem}
+.assignment-participation h3,.assignment-participation p{margin:0 0 8px;overflow-wrap:anywhere}.assignment-participation h3{font-size:1rem}
 .assignment-participation .result-hint{font-size:.8rem;margin:10px 0 0}
 .participation-links{display:flex;flex-wrap:wrap;gap:8px}
 .participation-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);text-decoration:none}

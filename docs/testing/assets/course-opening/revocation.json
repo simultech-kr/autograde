@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "synthetic": true,
+  "chrome": "159.0.8154.113",
+  "mfa": true,
+  "grant_revoked_after_initial_check": true,
+  "teacher_response": 401,
+  "sign_in_link": true,
+  "course_status": "preparation",
+  "confirmed_by_admin": true
+}

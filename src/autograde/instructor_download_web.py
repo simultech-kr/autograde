@@ -4,6 +4,7 @@ import re
 from urllib.parse import quote
 
 from .instructor_assignment_catalog import has_results_view
+from .instructor_navigation import can_manage_courses
 from .platform_state import PlatformNotFound
 
 
@@ -32,6 +33,15 @@ def _services(ui):
     return (InstructorAssignmentDownloads(ui.assignments, store),
             InstructorSubmissionDownloads(ui.assignments.state, store,
                                           ui.assignments.paths.cache / 'instructor-submission-downloads'))
+
+
+def export_cache_notice(ui, error):
+    body = (f'<div class="notice error" role="alert">{escape(str(error))}</div>'
+            '<p>제출 원본과 점수는 변경되지 않았습니다. 문제가 계속되면 서버 관리자에게 '
+            f'오류 코드 <code>{escape(error.code)}</code>를 알려 주세요.</p>')
+    if getattr(ui, 'operations', None) is not None and can_manage_courses(ui):
+        body += '<p><a href="/instructor/operations#classroom-readiness">수업 시작 준비 점검 열기</a></p>'
+    return body
 
 
 def _page(ui, course, catalog, path):
@@ -104,8 +114,10 @@ def _page(ui, course, catalog, path):
                  '전체 이력은 재제출을 포함합니다. ZIP의 manifest.json에서 학번·제출 시각·코드 버전·점수를 확인할 수 있습니다.</p>')
         if item['submission_count']:
             submissions_path = ui._base(course) + '/assignments/' + quote(assignment_id, safe='') + '/downloads'
-            body += (f'<div class="actions"><a class="button" download href="{submissions_path}/submissions-latest.zip">학생별 최신 제출 ZIP</a>'
-                     f'<a class="button secondary" download href="{submissions_path}/submissions-all.zip">전체 제출 이력 ZIP</a></div>')
+            # Content-Disposition starts successful downloads. A download
+            # attribute would also save a 413/503 recovery page as a ZIP.
+            body += (f'<div class="actions"><a class="button" href="{submissions_path}/submissions-latest.zip">학생별 최신 제출 ZIP</a>'
+                     f'<a class="button secondary" href="{submissions_path}/submissions-all.zip">전체 제출 이력 ZIP</a></div>')
         else:
             body += '<p role="status">아직 제출한 학생이 없습니다.</p>'
         body += ('<p class="hint">일괄 다운로드 한도를 초과하거나 보관 원본을 읽을 수 없으면 사유를 안내합니다. '
@@ -128,7 +140,8 @@ def request(ui, method, course, route, *, reauthorize):
         return None
     from .platform_service import PlatformAPIError
     from .instructor_assignment_downloads import AssignmentDownloadUnavailable
-    from .instructor_submission_downloads import InstructorDownloadUnavailable, InstructorDownloadLimitError
+    from .instructor_submission_downloads import (InstructorDownloadUnavailable, InstructorDownloadLimitError,
+                                                 InstructorExportCacheError)
     if method != 'GET':
         raise PlatformAPIError(405, 'method_not_allowed', '파일 다운로드는 조회 요청만 허용합니다.')
     try:
@@ -169,6 +182,20 @@ def request(ui, method, course, route, *, reauthorize):
             '<p>제출·채점 현황에서 개별 제출을 선택해 다운로드해 주세요.</p>'
             f'<p><a href="{ui._base(course)}/submissions">제출·채점 현황으로</a></p>',
             course=course, status=413, current_path=ui._base(course) + '/assignments')
+    except InstructorExportCacheError as error:
+        reauthorize()
+        if submission:
+            path = ui._base(course) + '/submissions/' + submission[1]
+            if submission[2]:
+                path += '/files/' + submission[2]
+            url = path + ('#review-source' if submission[2] else '')
+            label = '제출 코드로 돌아가기' if submission[2] else '제출 이력으로 돌아가기'
+        else:
+            path = url = ui._base(course) + '/' + route.rsplit('/', 1)[0]
+            label = '과제 파일 다운로드로 돌아가기'
+        return ui._page('제출물 다운로드를 준비하지 못했습니다',
+            export_cache_notice(ui, error) + f'<p><a class="button" href="{escape(url)}">{label}</a></p>',
+            course=course, status=503, current_path=path)
     except (InstructorDownloadUnavailable, AssignmentDownloadUnavailable):
         return ui._page('다운로드할 원본 확인 필요',
             '<div class="notice error" role="alert">등록 또는 제출 원본을 읽을 수 없습니다. '

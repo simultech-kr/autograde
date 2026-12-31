@@ -1,0 +1,96 @@
+{
+  "account_history_restored": true,
+  "artifacts_sha256": {
+    "Autograde-Portal-Update-R10.49.60.zip": "34fd06415a341aac91cb51d6b3feaf09428ad81cee478a0f1b09cd84d6ae1d01",
+    "Autograde-Server-R10.49.60-google-macos-arm64.zip": "f9385dd70b5deecf7ae5c42561819ea1201ebd64b8594b3d0528ea3a6f86d976",
+    "Autograde-Server-R10.49.60-google-ubuntu-amd64.zip": "8b79efca65a9dbb402e6091a5800938453422d168b8a53c5d359a5a91cf20799",
+    "Autograde-Server-R10.49.60-google-ubuntu-arm64.zip": "7e1ce20523a35a9589de27725dda78eedbab7707792a6acd3bf8f084a333c685",
+    "Autograde-Server-R10.49.60-standard-macos-arm64.zip": "ab6616dc56333019c0186f71615ace4d3e0e26769537483730f74d3bb85d3952",
+    "Autograde-Server-R10.49.60-standard-ubuntu-amd64.zip": "bfa7403fdbb16b65e40d8d271fd0276771bc32dd762347fbe99f3b253ab47a6f",
+    "Autograde-Server-R10.49.60-standard-ubuntu-arm64.zip": "d030fa7a51235a6aecdbb34268064b0ee5250280d70325d07efed6c216b5b72b"
+  },
+  "chrome": "159.0.8154.113",
+  "evidence_sha256": {
+    "mac-install/google.json": "3e954b8a30af6abb422cad4733b62271dc600d085324ff0a57bca55bf5d5a163",
+    "mac-install/standard.json": "308fdb3d14e1d7c211bbc5ad86cbebaf94f6d84ec9a803ab48d21ff89c635728",
+    "mac-update/google.json": "e65f28e6cfa557c8751f29f4a63a9db926358f4a5105ea661cc8bed8fa33458c",
+    "mac-update/standard.json": "aa949bb2b23b738f3217f3c554fa8896dca9716781337f5ab015c68221a65df4"
+  },
+  "external_google_account_tested": false,
+  "external_network_tested": false,
+  "faculty_caption_trials": 4,
+  "faculty_history_denied": 403,
+  "first_course_receipts": [
+    0,
+    1,
+    1
+  ],
+  "first_course_widths": [
+    320,
+    375,
+    600,
+    601,
+    768,
+    800,
+    801,
+    1100,
+    1101,
+    1366
+  ],
+  "flow_status_trials": 4,
+  "fresh_installs": 2,
+  "grouped_control_layouts": 20,
+  "html_logout_trials": 4,
+  "installed_targets": [
+    "macos-arm64"
+  ],
+  "interruption_recovery_trials": 2,
+  "local_nginx_https": true,
+  "mac_browser_trials": 4,
+  "missing_css_recovery_trials": 2,
+  "next_logout_trials": 4,
+  "nonrenewing_dashboard_trials": 4,
+  "offline_classroom_recoveries": 4,
+  "ok": true,
+  "operations_layouts": 20,
+  "operations_read_only_trials": 4,
+  "operations_scheduled_refreshes": 4,
+  "operations_status": {
+    "administrator": 200,
+    "anonymous": 401,
+    "logged_out": 401,
+    "teacher": 403
+  },
+  "operations_widths": [
+    1366,
+    1100,
+    768,
+    375,
+    320
+  ],
+  "physical_seats": false,
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best": 100,
+  "previous_installers_sha256": {
+    "Autograde-Server-R10.49.59-google-macos-arm64.zip": "04f56fe1076a710ac5b7e4c8034c697790fe44f50bc970da841e9576b90ef49d",
+    "Autograde-Server-R10.49.59-standard-macos-arm64.zip": "9d4e45c51544f03cd46c242c1938e2079a98c59fef015a9e0e4f29cb101ba9bb"
+  },
+  "production_approved": false,
+  "program_rollbacks": 2,
+  "redistribution_approved": false,
+  "rejected_prior_scope_trials": 4,
+  "release": "R10.49.60",
+  "restored_prior_faculty_menus": 2,
+  "rollback": "portal-r10.49.60-r10.49.59",
+  "score_refresh_trials": 4,
+  "student_layouts": 60,
+  "synthetic": true,
+  "transition": "portal-r10.49.59-r10.49.60",
+  "upgrades": 2,
+  "verified_backup_baselines": 4,
+  "verified_restores": 2
+}

@@ -1,0 +1,50 @@
+{
+  "chrome": "159.0.8154.113",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "screenshots": {
+    "assignments-1366.png": "5ff8512e92bd7e8e4f61d39f3bc8e6c0fe9427d44b5548f211d20d6c84530e93",
+    "assignments-375.png": "5e5baa3847d846c41135afcde18a4bfb113c2afbd06538ab6797b01ea90c22b5",
+    "history-1366.png": "c4cf23ea2f324c489b2b1a9711a6210d7065aa242e210bd893103be78ce37d12",
+    "history-375.png": "54c808cb5d90c7df48977d67ef5d91e410ec51f34a44984b81e01051242f5ae7"
+  },
+  "synthetic": true,
+  "temporary_file_bytes": 2364163,
+  "views": [
+    {
+      "assignments": 102,
+      "direct_page": true,
+      "earliest_version": 1,
+      "first_feedback": true,
+      "latest": 60,
+      "logout_verified": true,
+      "no_horizontal_overflow": true,
+      "overview_hidden": true,
+      "pages_per_list": 6,
+      "previous_best": 100,
+      "record_writes": 0,
+      "restored_page": 6,
+      "scheme": "light",
+      "versions": 101,
+      "width": 1366
+    },
+    {
+      "assignments": 102,
+      "direct_page": true,
+      "earliest_version": 1,
+      "first_feedback": true,
+      "latest": 60,
+      "logout_verified": true,
+      "no_horizontal_overflow": true,
+      "overview_hidden": true,
+      "pages_per_list": 6,
+      "previous_best": 100,
+      "record_writes": 0,
+      "restored_page": 6,
+      "scheme": "dark",
+      "versions": 101,
+      "width": 375
+    }
+  ]
+}

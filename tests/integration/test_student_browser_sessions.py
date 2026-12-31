@@ -1,6 +1,7 @@
 """Real HTTP with a browser-like cookie jar, including Secure/Path handling."""
 from http.cookiejar import CookieJar, Cookie
 import http.client
+import json
 import re
 from urllib.parse import urlencode
 from urllib.request import Request
@@ -90,6 +91,30 @@ def test_entry_cookie_does_not_replace_authenticated_member_cookie(portal):
     assert entry.path == '/student'
     account = next(item for item in browser.jar if item.name == 'autograde_member')
     assert account.path == '/'
+
+
+def test_shared_seat_logout_confirmation_requires_original_login(portal):
+    web, _, _, _, _ = portal
+    browser = CookieBrowser(web)
+    assert browser.course_login()[0] == 200
+    _, _, first = browser.request('/student/account')
+    token = csrf(first)
+    value = {'csrf': token, 'reply': 'confirmed'}
+    for origin in (None, 'https://unrelated.invalid'):
+        assert browser.request('/student/logout', data=value, origin=origin)[0] == 403
+    assert browser.request('/student/logout', data={**value, 'reply': 'unknown'})[0] == 400
+    assert browser.request('/student/account')[0] == 200
+    status, headers, result = browser.request('/student/logout', data=value)
+    assert status == 200 and json.loads(result) == {'ok': True, 'signed_out': True}
+    assert len(headers.get_all('Set-Cookie')) == 2 and 'no-store' in headers['Cache-Control']
+    assert browser.cookie('autograde_member') is None
+    assert browser.request('/student/account')[0] == 403
+    assert browser.course_login()[0] == 200
+    successor = browser.cookie('autograde_member')
+    status, headers, _ = browser.request('/student/logout', data=value)
+    assert status == 403 and 'Set-Cookie' not in headers
+    assert browser.cookie('autograde_member') == successor
+    assert browser.request('/student/account')[0] == 200
 
 
 def test_previous_course_identity_cannot_return_after_next_student_logs_out(portal):
@@ -228,3 +253,46 @@ def test_direct_course_home_login_rotates_member_cookie(portal):
     status, headers, _ = browser.request('/courses/come3105/portal/login', data={'csrf': 'unused'}, origin=None)
     assert status == 403 and not headers.get_all('Set-Cookie')
     assert browser.cookie('autograde_member') == original
+
+
+def test_python_member_menu_and_course_tabs_are_distinct_and_reachable(portal):
+    web, *_ = portal
+    browser = CookieBrowser(web)
+    guest = browser.request('/courses/come3105/assignments')[2].decode()
+    assert 'aria-label="학생 메뉴"' not in guest and 'aria-label="수업 메뉴"' not in guest
+    assert browser.course_login()[0] == 200
+    for path in ('/student', '/student/account', '/student/password', '/courses/come3105/portal',
+                 '/courses/come3105/assignments', '/courses/come3105/results', '/courses/come3105/privacy'):
+        status, _, data = browser.request(path)
+        assert status == 200, path
+        page = data.decode()
+        menu = page.split('aria-label="학생 메뉴">')[1].split('</nav>')[0]
+        assert re.findall(r'>([^<>]+)</a>', menu) == ['내 수업', '수강 선택', '내 계정', '정보 활용 설정']
+        assert menu.startswith('<a href="/student"')
+        assert 'href="/student/account#course-catalog"' in menu
+        assert 'href="/student/account#account-settings"' in menu
+        if path.startswith('/courses/'):
+            assert 'href="/courses/come3105/privacy"' in menu
+            tabs = page.split('aria-label="수업 메뉴"')[1].split('</nav>')[0]
+            assert re.findall(r'>([^<>]+)</a>', tabs) == ['실습 과제', '내 점수']
+            if path.endswith('/results'):
+                assert 'data-parent-link href="/courses/come3105/assignments"' in page
+        else:
+            assert 'aria-label="수업 메뉴"' not in page
+            assert 'href="/student/account#privacy-settings"' in menu
+            if path != '/student/password':
+                for anchor in ('course-catalog', 'account-settings', 'privacy-settings'):
+                    assert f'id="{anchor}"' in page
+                assert 'href="/courses/come3105/privacy"' in page
+
+
+def test_python_pending_member_cannot_navigate_to_unverified_course_settings(portal):
+    web, *_ = portal
+    browser = CookieBrowser(web)
+    assert browser.signup()[0] == 303
+    _, _, body = browser.request('/student/account')
+    page = body.decode()
+    assert 'id="privacy-settings"' in page and 'aria-label="학생 메뉴"' in page
+    assert '/courses/come3105/privacy' not in page and '/courses/come3105/portal' not in page
+    assert browser.request('/student/logout', data={'csrf': csrf(body)})[0] == 303
+    assert 'aria-label="학생 메뉴"' not in browser.request('/student')[2].decode()

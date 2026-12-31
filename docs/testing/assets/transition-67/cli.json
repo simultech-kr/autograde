@@ -1,0 +1,82 @@
+{
+  "manifest_sha256": "8bad4f39613e0512b108930a444759bc221d4b3c3270b280288b6c57a31473bd",
+  "operator_zip_sha256": "eaf3937c50f30063dbfa149eb581dab2b741f663224d9390ab01837311b48aac",
+  "platform": "darwin",
+  "production_approved": false,
+  "publisher_verified": false,
+  "python": "3.12.7",
+  "rebuild_tool_sha256": "7464cfef0a563b579ea959a4f950dbdbc11355325dae807ddba4edc1889e9834",
+  "rebuilt_sha256": {
+    "Autograde-Compact-google-macos-arm64.zip": "89dfeb13291988b6a3faf689a0873ee906170a57cc64a22e46e303f774f4ef5e",
+    "Autograde-Compact-google-ubuntu-amd64.zip": "f605d068c520ba3e206d1f08905e53f1923ebcf23784d33bd25b7b5a6cfe1cd5",
+    "Autograde-Compact-google-ubuntu-arm64.zip": "9e62b087b5d1d3a5ed382f5163fff3df3e9471b295ad0792abe116348883ac05",
+    "Autograde-Compact-standard-macos-arm64.zip": "dc1513ed89d5d80667b9e7908d4fe45a45effb1c60c5d2e80925786444fe1fcb",
+    "Autograde-Compact-standard-ubuntu-amd64.zip": "c2fe0f213475b2fccd8593c32e1e514ba0d38ab750fef3731b714fdfaafd8f3a",
+    "Autograde-Compact-standard-ubuntu-arm64.zip": "7b90c59437811dde8c549429ab75dded3178ec3b78d0f7ec2eecc9b4281e58ce"
+  },
+  "receiver_previous_pair_refused": true,
+  "receiver_previous_signature_refused": true,
+  "receiver_sha256": "b99ca6b4bb53c458ca00ff0ccf3a538e679e7f4618efa10a2b7bdca8bd2de2c6",
+  "release": "R10.49.61",
+  "results": {
+    "Autograde-Portal-Update-R10.49.61.zip": {
+      "bytes": 21075446,
+      "same_size_change_refused": true,
+      "sha256": "e39865bde91041cf4c43ba6183154d20b68466dc70fcf21ccdabf5e80f4e0d46",
+      "staged": true,
+      "verified_again": true,
+      "verified_copy": true
+    },
+    "Autograde-Server-R10.49.61-google-macos-arm64.zip": {
+      "bytes": 113903364,
+      "same_size_change_refused": true,
+      "sha256": "21dd0ca053037a714e8ddb63784b828e7cb8c839b1c5cfad52938f23c815b7d4",
+      "staged": true,
+      "verified_again": true,
+      "verified_copy": true
+    },
+    "Autograde-Server-R10.49.61-google-ubuntu-amd64.zip": {
+      "bytes": 117494899,
+      "same_size_change_refused": true,
+      "sha256": "df1f0f0dd6d0ed24e2e21d0b6f4303081069bc9d3aab677c51410fde78be7b70",
+      "staged": true,
+      "verified_again": true,
+      "verified_copy": true
+    },
+    "Autograde-Server-R10.49.61-google-ubuntu-arm64.zip": {
+      "bytes": 115210643,
+      "same_size_change_refused": true,
+      "sha256": "9a20e6139d45f1b7701adaf37e859e4d67075266cff4dbd94a0d51316e34c778",
+      "staged": true,
+      "verified_again": true,
+      "verified_copy": true
+    },
+    "Autograde-Server-R10.49.61-standard-macos-arm64.zip": {
+      "bytes": 112838060,
+      "same_size_change_refused": true,
+      "sha256": "8732849cd181d291b4de05649f30a0c76d5240ac96b9b0687d308f751b086f42",
+      "staged": true,
+      "verified_again": true,
+      "verified_copy": true
+    },
+    "Autograde-Server-R10.49.61-standard-ubuntu-amd64.zip": {
+      "bytes": 116429580,
+      "same_size_change_refused": true,
+      "sha256": "c6ae370490ee133d419fedd9d2d32d4a7f4ba15acc8087c79ceb24914bedd9b9",
+      "staged": true,
+      "verified_again": true,
+      "verified_copy": true
+    },
+    "Autograde-Server-R10.49.61-standard-ubuntu-arm64.zip": {
+      "bytes": 114145606,
+      "same_size_change_refused": true,
+      "sha256": "54f63da9488c5909a7ebe91a44add7a84eb305bdbf567bb1105a7625f7a48d48",
+      "staged": true,
+      "verified_again": true,
+      "verified_copy": true
+    }
+  },
+  "stage_previous_signature_refused": true,
+  "synthetic_signer": true,
+  "tool_sha256": "3c4efd43f2e1b44dbda768a600d0be1f9f96cff1df0acb1ff51dc5cd1caeb630"
+}

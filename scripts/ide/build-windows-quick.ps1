@@ -3,6 +3,7 @@ param(
     [ValidateNotNullOrEmpty()][string]$Source,
     [ValidateNotNullOrEmpty()][string]$BuildOutput,
     [ValidateNotNullOrEmpty()][string]$Output,
+    [ValidateNotNullOrEmpty()][string]$InstitutionProfile,
     [switch]$Archive
 )
 
@@ -25,6 +26,9 @@ if ($PSBoundParameters.ContainsKey('BuildOutput')) {
 }
 if ($PSBoundParameters.ContainsKey('Output')) {
     $quickBuildArguments += '--output', $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
+}
+if ($PSBoundParameters.ContainsKey('InstitutionProfile')) {
+    $quickBuildArguments += '--institution-profile', $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($InstitutionProfile)
 }
 if ($Archive) { $quickBuildArguments += '--archive' }
 

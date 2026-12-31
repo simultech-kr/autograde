@@ -1,0 +1,42 @@
+{
+  "built": true,
+  "checked_files": 457,
+  "elapsed_seconds": 77.9,
+  "inputs_sha256": "aa959e782d7eb86b542f5657909c6b01b9169711940be6bf377f7b31a76440c7",
+  "install_scripts": false,
+  "lock_sha256": "599c40078d5f7640daece09de146cc47852475b19b74f1cf66a7d0adead85bf6",
+  "node": "v26.13.0",
+  "npm": "11.20.0",
+  "npm_offline": true,
+  "passed": true,
+  "patched_and_verified": true,
+  "private_cache": {
+    "bytes": 100091380,
+    "selection_sha256": "2b21ea6930e8d44609e2971f50d4ff463a0376e46cc5b2b4b041e109045f269b",
+    "sha512_blobs": 68
+  },
+  "production_approved": false,
+  "release": "R10.49.62",
+  "runtime_sha256": "1e2805955f4ed5c079c2ea95b5020d371ea9cad05e116a8786ed8bbc7ee38c4c",
+  "sandbox_network_denied": true,
+  "scratch_removed": true,
+  "source": {
+    "commit": "298bee63dbabb56274c655640ac24627b0513f96",
+    "sha256": "7076222e6684016054e6ebf99447db977fcbe76f2b871df2cc5a5a25079e5508",
+    "tree": "01d2faa189d29847181983059b521f1a142121b3"
+  },
+  "source_unchanged": true,
+  "target": "macos-arm64",
+  "temporary_file_bytes": 586627541,
+  "test_files": 30,
+  "tests": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 573,
+    "skipped": 0,
+    "tap_sha256": "0fd4ff479a1ba6f125abbcc5b8bd68c7f4a125e20daacbc653c4a774c7b28947",
+    "tests": 573,
+    "todo": 0
+  },
+  "typechecked": true
+}

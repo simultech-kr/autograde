@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from base64 import b64encode
 from hashlib import sha256
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -16,31 +17,46 @@ SCREENS = ("faculty/editor-1366.png", "faculty/review-1366.png", "faculty/readin
 REVIEWED = "2b50f7239377cec3d1eec184a5216fbb96fb976535b3e0467d4c0a0240388a0e"
 STUDIO_REVIEWED = "418697a84e71b0cff40a251e98bfa14f46f292a7d04f4efd8d75a7b6a7092772"
 CLASS_SCREENS = ("trial-1366.png", "second-published.png", "scores.png", "comparison-1366.png", "class-1366.png")
-CLASS_VERSION = "10.48.0"
+CLASS_VERSION = "10.49.0"
 CLASS_PREVIOUS = "55988500b4da2697e04be99c0f721c92639dd631299c8cd3dd39639f20ce782c"
-CLASS_REVIEWED = "f736f17ff01abdbaf2f832e1b1e3c2010489f2d142a0ed3387105d5b02944f1c"
+CLASS_REVIEWED = "342bf98d4231d8b09dcc0eb5f1f7cab396954cc6b8f98fa17d74c13fddbac118"
+CLASS_10492_REVIEWED = "c59b8d8a6a4e55e8744e13c4b97f1cbfd5272faf04bb9847301f851546be16ba"
+CLASS_1048_REVIEWED = "f736f17ff01abdbaf2f832e1b1e3c2010489f2d142a0ed3387105d5b02944f1c"
 CLASS_TRIAL = {
     "release": "R" + CLASS_VERSION, "synthetic": True, "local": True, "passed": True,
     "production_approved": False, "reentry_during_grading": True,
-    "application_sha256": "f500a87912f33296afcca79be431e525ed522528e6d67ff2860c74fea8de36e0",
+    "application_sha256": "ea83a11c4f10c1fc6962c6237797398f94074af31e73d306f1dfc38d9a9a3d67",
     "scores": [60, 100, 60], "distinct_submissions": 3, "peer_scores": [60, 100],
     "class_submitted": 2, "class_missing": 1, "cohort_submissions": 5, "compared_cases": 5,
     "all_students_csv_and_sources": True, "exports": ["latest", "best"],
 }
+
+CLASS_10492_TRIAL = dict(
+    CLASS_TRIAL, release="R10.49.2", verified_exit_bundle=True, pending_export_blocked=True,
+    temporary_directories_removed=True, recovery_with_fresh_profiles=True,
+    application_sha256="82db94f8e4ee2bf45cd28457e9452eb57c549510f361e8d0dfff35a17280f672",
+    guide_sha256="3d043a3f5698461e1e82993aa9cfa0e60712fc394d32dcad259db85fa6dd1fa1",
+)
 
 
 def _check_trial(root, fingerprint):
     # The approval digest covers only the five images. Separately require the
     # matching local run, even when an operator reviews a new set of captures.
     path = root.absolute() / "trial.json"
-    error = "Use the original synthetic Mac " + CLASS_VERSION + " trial.json and screenshots."
+    expected = CLASS_10492_TRIAL if fingerprint == CLASS_10492_REVIEWED else CLASS_TRIAL
+    if fingerprint == CLASS_1048_REVIEWED:
+        expected = dict(CLASS_TRIAL, release="R10.48.0",
+                        application_sha256="f500a87912f33296afcca79be431e525ed522528e6d67ff2860c74fea8de36e0")
+    version = expected["release"].removeprefix("R")
+    error = "Use the original synthetic Mac " + version + " trial.json and screenshots."
     if (fingerprint == CLASS_PREVIOUS or not path.is_file() or path.resolve(strict=True) != path
             or path.stat().st_nlink != 1 or not 0 < path.stat().st_size <= 32768):
         raise ValueError(error)
     report = json.loads(path.read_bytes())
     if not isinstance(report, dict) or any(
-            json.dumps(report.get(k)) != json.dumps(value) for k, value in CLASS_TRIAL.items()):
+            json.dumps(report.get(k)) != json.dumps(value) for k, value in expected.items()):
         raise ValueError(error)
+    return version
 
 
 def _screens(root: Path, names=SCREENS):
@@ -70,16 +86,18 @@ def _approval(faculty_studio, mac_class):
     return CLASS_REVIEWED if mac_class else STUDIO_REVIEWED if faculty_studio else REVIEWED
 
 
-def render(screens: Path, approved_sha256=None, *, faculty_studio=False, mac_class=False):
+def reviewed_tour(screens: Path, approved_sha256=None, *, faculty_studio=False, mac_class=False, practice=None):
     default = _approval(faculty_studio, mac_class)
-    if approved_sha256 is None:
-        approved_sha256 = default
     fingerprint, images = _screens(screens, CLASS_SCREENS if mac_class else SCREENS)
+    if approved_sha256 is None:
+        approved_sha256 = fingerprint if mac_class and fingerprint in (
+            CLASS_1048_REVIEWED, CLASS_10492_REVIEWED) else default
     if fingerprint != approved_sha256:
         raise ValueError("Unapproved screenshots. Review all five for identifiers and teaching content before approval.")
-    if mac_class:
-        _check_trial(screens, fingerprint)
-    page = _classroom_page() if mac_class else _studio_page() if faculty_studio else PAGE
+    version = _check_trial(screens, fingerprint) if mac_class else None
+    if practice is not None and version not in ("10.49.0", "10.49.2"):
+        raise ValueError("코드 실행은 검증한 10.49.0 또는 10.49.2 모의 수업과 연결해 주세요.")
+    page = _classroom_page(version, practice) if mac_class else _studio_page() if faculty_studio else PAGE
     for index, data in enumerate(images):
         tag = f"@@{index}@@"
         if page.count(tag) != 1:
@@ -88,19 +106,27 @@ def render(screens: Path, approved_sha256=None, *, faculty_studio=False, mac_cla
     for tag in ("style", "script"):
         code = page.split(f"<{tag}>")[1].split(f"</{tag}>")[0]
         page = page.replace(f"@@{tag}@@", "sha256-" + b64encode(sha256(code.encode()).digest()).decode("ascii"))
-    return page.encode()
+    if practice is not None:
+        # The runtime JSON is inert and separate from the one CSP-pinned script.
+        if page.count("@@lab@@") != 1:
+            raise ValueError("Missing student practice area")
+        page = page.replace("@@lab@@", practice["payload"])
+    return page.encode(), fingerprint, version
+
+
+def render(screens: Path, approved_sha256=None, *, faculty_studio=False, mac_class=False):
+    return reviewed_tour(screens, approved_sha256, faculty_studio=faculty_studio, mac_class=mac_class)[0]
 
 
 def build(screens: Path, output: Path, approved_sha256=None, *, faculty_studio=False, mac_class=False):
     output = output.absolute()
     if output.parent.resolve(strict=True) != output.parent or output.suffix.lower() != ".html":
         raise ValueError("Choose a new HTML file in an existing directory without links.")
-    if approved_sha256 is None:
-        approved_sha256 = _approval(faculty_studio, mac_class)
-    data = render(screens, approved_sha256, faculty_studio=faculty_studio, mac_class=mac_class)
+    data, fingerprint, _ = reviewed_tour(screens, approved_sha256, faculty_studio=faculty_studio,
+                                         mac_class=mac_class)
     with os.fdopen(os.open(output, os.O_EXCL | os.O_WRONLY | os.O_CREAT, 0o600), "wb") as out:
         out.write(data)
-    return dict(sha256=sha256(data).hexdigest(), screens_sha256=approved_sha256, bytes=len(data))
+    return dict(sha256=sha256(data).hexdigest(), screens_sha256=fingerprint, bytes=len(data))
 
 
 PAGE = """<!doctype html>
@@ -346,13 +372,41 @@ showTrial(1);
 """
 
 
-def _classroom_page():
+def _comparison():
+    """Use only student-facing feedback from the fixed bicycle lesson, never private I/O."""
+    instructor = Path(__file__).resolve().parents[1] / "src/autograde/workshops/python_bicycle/instructor"
+    tests = json.loads((instructor / "tests.json").read_text(encoding="utf-8"))["tests"]
+    # Results in the approved 2nd → 3rd submission screenshot, in rubric order.
+    scores = (20, 20, 0, 0, 20)
+    if ([case["public"] for case in tests] != [True, True, True, False, False]
+            or any(case["weight"] != 20 for case in tests)):
+        raise ValueError("Review the bicycle rubric against the approved comparison.")
+    buttons = []
+    details = []
+    for i, (case, score) in enumerate(zip(tests, scores, strict=True), 1):
+        visibility = "공개" if case["public"] else "비공개"
+        buttons.append(f'<button aria-controls="case-comparison" aria-label="테스트 {i}, 3차 {score}점">'
+                       f'{i}번<b>{score}점</b></button>')
+        feedback = (f'<p class="tip"><b>학생 힌트</b> {escape(case["hint"])}</p>' if not score else "")
+        details.append(f'<div hidden><b>테스트 {i} · {visibility} · 20점 → {score}점</b>'
+                       f'<p>{escape(case["evaluation"])}</p>{feedback}</div>')
+    return f"""<h2>2차 100점 → 3차 60점</h2>
+<p>테스트를 눌러 감점 이유를 확인하세요.</p>
+<div class="switch" id="cases" role="group" aria-label="테스트별 3차 점수">{"".join(buttons)}</div>
+<div id="case-comparison" aria-live="polite" aria-atomic="true">
+<div id="case-feedback">{"".join(details)}</div>
+<table id="practice" aria-label="연습 입력으로 비교한 두 답안의 요금">
+<thead><tr><th>연습 입력</th><th>2차 요금</th><th>3차 요금</th></tr></thead>
+<tbody></tbody></table></div>"""
+
+
+def _classroom_page(version=CLASS_VERSION, practice=None):
     """Reuse the reviewed offline tour shell, keyboard navigation and enlargement."""
     head, body = PAGE.split("<header>", 1)
     _, footer = body.split("<footer>", 1)
     start, remainder = footer.split("function select(group,after){", 1)
     _, navigation = remainder.split("nav.forEach((btn,i)=>btn.onclick=()=>go(i));", 1)
-    head = head.replace("Python 수업 3분 시연 · Autograde R10.35", f"Python 수업 미리보기 · Autograde {CLASS_VERSION}")
+    head = head.replace("Python 수업 3분 시연 · Autograde R10.35", f"Python 수업 미리보기 · Autograde {version}")
     head = head.replace("</style>", """
 :root{--blue:#006c59;--tint:#e2f5ef;--bg:#f2f6f7;--ink:#12293b}
 @media(prefers-color-scheme:dark){:root{--blue:#72dfba;--tint:#123c36;--bg:#0f1b23;--ink:#e7f5ff}}
@@ -365,14 +419,21 @@ td,th{border-bottom:1px solid var(--edge);padding:6px 0;text-align:right}
 td:first-child,th:first-child{text-align:left}
 @media(max-width:480px){nav button{font-size:13px}}
 </style>""")
+    saving = ("<b>시연 종료 → 정산 기준 선택 → 세 파일 한 번에 저장</b>을 누르세요. "
+              "저장한 폴더의 check.html에서 점수와 답안을 대조할 수 있습니다." if version == "10.49.2" else
+              "<b>학기 과제 정산 열기 → 전체 학생</b>을 선택하세요.")
     panels = [
         ("실습", "학생 실습", "무료 30분을 넘긴 첫 1분도 계산했나요?", "캠퍼스 자전거 대여료 계산하기",
          "제출 전 학생 실습 화면과 아직 비어 있는 최신 점수, 최고점", "실제 앱에서 60점 예시를 열고 먼저 예제 실행을 누릅니다.",
          """<h2>이용 시간을 바꿔 보세요</h2>
-<p>30분까지 무료입니다. 이후에는 10분마다 500원이고, 남는 시간도 한 구간으로 셉니다.</p>
-<div class="switch" id="minutes" aria-label="이용 시간"><button>30분</button><button>31분</button><button>41분</button></div>
-<div class="price" aria-live="polite"><div>첫 코드<b id="bug"></b></div><div>기대 요금<b id="right"></b></div></div>
-<p class="tip" id="why"></p>"""),
+<p>30분까지 무료입니다. 이후 10분당 500원으로, 남는 시간도 한 구간으로 셉니다. 최대 요금은 3,000원입니다.</p>
+<div class="switch" id="minutes" role="group" aria-label="이용 시간 예시">
+<button>30분</button><button>31분</button><button>40분</button><button>41분</button><button>50분</button></div>
+<label class="custom-time">직접 입력 (1~1,440분)<input id="duration" type="text" inputmode="numeric"
+ autocomplete="off" aria-describedby="why"></label>
+<div id="calculation" aria-live="polite" aria-atomic="true">
+<div class="price"><div>첫 코드<b id="bug"></b></div><div>기대 요금<b id="right"></b></div></div>
+<p class="tip" id="why"></p></div>"""),
         ("재제출", "학생 피드백", "나머지를 반영하면 31분과 41분의 요금이 어떻게 달라질까요?", "학생이 다시 연 과제 점수",
          "학생 화면에 공개된 2차 점수 100점, 이전 최고점 60점, 직전 대비 40점 상승", "채점 중에는 이전 최고점만 보입니다. 채점이 끝나고 결과가 공개되면 이번 점수와 증감이 표시됩니다.",
          """<h2>60점에서 100점으로</h2>
@@ -387,26 +448,28 @@ td:first-child,th:first-child{text-align:left}
 <div class="price" aria-live="polite"><div>이번 점수<b id="latest"></b></div><div>이전 최고점<b id="before"></b></div></div>
 <p id="summary"></p><p class="tip">학생 화면의 이전 최고점은 이번 제출을 제외합니다. 시연 안내의 최고점에는 이번 점수도 반영됩니다.</p>"""),
         ("비교", "교수자 검토", "어떤 변경으로 40점을 잃었을까요?", "교수자 검토 → 직전 제출과 비교",
-         "2차와 3차를 비교한 테스트별 결과와 나머지 조건이 사라진 코드", "왼쪽 평가 항목과 오른쪽 코드에서 바뀐 줄을 함께 살펴봅니다.",
-         """<h2>2차 100점 → 3차 60점</h2>
-<div class="track" aria-label="테스트 1부터 5까지의 3차 점수"><span>20점</span><span>20점</span><span class="miss">0점</span><span class="miss">0점</span><span>20점</span></div>
-<p>테스트 3과 4에서 각각 20점을 잃었습니다. 3차 답안에서는 나머지를 검사하는 조건과 구간 수를 늘리는 줄이 빠졌습니다.</p>
-<p class="tip">교수자 질문 · 30분, 31분, 40분, 41분을 차례로 넣으면 어느 값에서 요금이 달라지나요?</p>"""),
+         "2차와 3차를 비교한 테스트별 결과와 나머지 조건이 사라진 코드", "3차 답안에서는 나머지를 검사하고 한 구간을 더하는 두 줄이 빠졌습니다.",
+         _comparison()),
         ("정산", "분반 현황", "정산 기준을 바꾸면 어떤 답안을 받게 될까요?", "제출 2명 · 미제출 1명 · 제출물 5건",
          "분반 제출 현황과 학기 과제 정산 열기 버튼", "앱에서 학기 과제 정산을 열고 기준을 적용하면 CSV와 ZIP에 같은 제출본이 반영됩니다.",
-         """<h2>정산 기준 선택</h2>
+         f"""<h2>정산 기준 선택</h2>
 <div class="switch" id="basis" aria-label="정산 기준"><button>최신 제출</button><button>공개 최고점</button></div>
 <table aria-label="정산 미리보기"><thead><tr><th>모의 학생</th><th>코드</th><th>점수</th></tr></thead>
 <tbody><tr><td>990001</td><td>2차</td><td>100점</td></tr><tr><td>990002</td><td id="version"></td><td id="policy"></td></tr>
 <tr><td>990003</td><td>미제출</td><td>—</td></tr></tbody></table>
-<p class="tip" id="export" aria-live="polite"></p><p class="sub">앱에서 <b>학기 과제 정산 열기 → 전체 학생</b>을 선택하세요. CSV에는 3명 모두 표시되고 미제출 점수는 공란입니다. 제출물 ZIP에는 제출한 두 명의 코드가 담깁니다.</p>
+<p class="tip" id="export" aria-live="polite"></p><p class="sub">앱에서 {saving} CSV에는 3명 모두 표시되고 미제출 점수는 공란입니다. 제출물 ZIP에는 제출한 두 명의 코드가 담깁니다.</p>
 <p class="sub">다음 학기에 문제를 다시 쓰려면 <b>학기 수업 보관</b>에서 교수자용 ZIP을 따로 저장하세요. 정답과 비공개 테스트가 들어 있습니다.</p>"""),
     ]
     folder = Path(__file__).resolve().parent / "faculty_tryout"
     style = (folder / "facilitator.css").read_text(encoding="utf-8")
+    style += (folder / "bicycle.css").read_text(encoding="utf-8")
+    if practice:
+        style += practice["css"]
+        head = head.replace("script-src '@@script@@'", "script-src '@@script@@' "
+                            + practice["bridge_hash"] + " 'wasm-unsafe-eval'; worker-src blob:; frame-src 'self'")
     head = head.replace("</style>", style + "</style>")
     html = ['<header><b>Autograde</b><strong>Python 수업 미리보기</strong>'
-            f'<small>{CLASS_VERSION} · 모의 수업 캡처 · 제출 및 채점은 앱에서 진행</small>'
+            f'<small>{version} · 모의 수업 캡처 · 제출 및 채점은 앱에서 진행</small>'
             '<button id="open-debrief" aria-controls="debrief">교수자 실습 점검</button></header>',
             (folder / "facilitator.html").read_text(encoding="utf-8"),
             '<nav aria-label="시연 순서">']
@@ -414,20 +477,23 @@ td:first-child,th:first-child{text-align:left}
         html.append(f'<button>{name}<span>0{i}</span></button>')
     html.append('</nav>')
     for i, (_, label, title, subtitle, alt, note, content) in enumerate(panels):
+        if practice and not i:
+            html.append(practice["panel"])
+            continue
+        if practice:
+            label += " · 모의 수업 기록 (연습 코드와 별도)"
         html.append(f"""<section><p class="kicker">0{i+1} / 05　{label}</p><h1>{title}</h1>
 <div class="grid"><article><div class="row"><h2>{subtitle}</h2><small>누르면 확대됩니다</small></div>
 <figure><button class="shot"><img src="@@{i}@@" alt="{alt}"></button><figcaption>{note}</figcaption></figure>
 </article><aside>{content}</aside></div></section>""")
-    interactions = """
+    interactions = (folder / "bicycle.js").read_text(encoding="utf-8") + """
 function select(group,n){
   Array.from(group.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(n===i)));
   if(group.id==="minutes"){
-    const extra=[0,1,11][n];
-    id("bug").textContent=(Math.floor(extra/10)*500).toLocaleString('ko-KR')+"원";
-    id("right").textContent=(Math.ceil(extra/10)*500).toLocaleString('ko-KR')+"원";
-    id("why").textContent=["30분까지는 요금이 없습니다. 31분을 선택해 보세요.",
-      "1분을 10으로 나눈 몫은 0이지만, 이미 첫 유료 구간을 사용했습니다.",
-      "무료 시간을 뺀 11분은 10분 한 구간과 남은 1분으로 총 두 구간입니다."][n];
+    if(n>=0)id("duration").value=String(parseInt(group.children[n].textContent,10));
+    showFee();
+  }else if(group.id==="cases"){
+    compareCase(n);
   }else if(group.id==="attempt"){
     id("latest").textContent=["60점","100점","60점"][n];
     id("before").textContent=["없음","60점","100점"][n];
@@ -441,7 +507,7 @@ function select(group,n){
   }
 }
 function reset(){
-  select(id("minutes"),1);select(id("attempt"),2);select(id("basis"),0);
+  select(id("minutes"),1);select(id("attempt"),2);select(id("cases"),2);select(id("basis"),0);
 }
 reset();go(0);
 nav.forEach((btn,i)=>btn.onclick=()=>go(i));
@@ -453,7 +519,14 @@ id("next").onclick=()=>{
 """
     interactions += (folder / "facilitator.js").read_text(encoding="utf-8")
     keys = navigation.split('id("back").onclick=', 1)[1].replace(
-        'if(modal.open||', 'if(!id("debrief").hidden||modal.open||')
+        'if(modal.open||', 'if(e.target===id("duration")||!id("debrief").hidden||modal.open||')
+    if practice:
+        html.append('<script type="application/json" id="lab-data">@@lab@@</script>')
+        keys = keys.replace('if(e.target===id("duration")||', 'if(e.target===id("code")||e.target===id("duration")||')
+        # Let the editor display only the output from its current run. The
+        # simulation's values still drive the two fixed submissions in step 4.
+        interactions = interactions.replace("    showFee();", '    id("duration").dispatchEvent(new Event("practicechange"));')
+        interactions += "\n(()=>{\n" + practice["script"] + "\n})();\n"
     return head + "".join(html) + "<footer>" + start + interactions + 'id("back").onclick=' + keys
 
 

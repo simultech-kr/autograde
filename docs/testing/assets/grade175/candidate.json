@@ -1,0 +1,31 @@
+{
+  "candidate_sha256": "08de10c0aa15965f1fcb8092a6f759c74c8388e0c5c91cfe898ac84d922bfffb",
+  "changed": [
+    "src/autograde/course_gradebook.py",
+    "src/autograde/gradebook_excel.py",
+    "src/autograde/instructor_gradebook.py"
+  ],
+  "editions": {
+    "google": {
+      "files": 500,
+      "installer_sha256": "27472ff2e5ee00f9b606de479d80cfd116804f24343dd96782cd161c01060fff",
+      "python_modules": 278,
+      "source_files": 480,
+      "wheel_sha256": "96c8c292bb2b8413e23da9000d7e519a8f19c037e4eda3e929f9875b910e9e57"
+    },
+    "standard": {
+      "files": 499,
+      "installer_sha256": "7e48d0085d8cf64c7a74f104cab99f360f69b266ae12e91468742470fe6e7fe5",
+      "python_modules": 278,
+      "source_files": 480,
+      "wheel_sha256": "96c8c292bb2b8413e23da9000d7e519a8f19c037e4eda3e929f9875b910e9e57"
+    }
+  },
+  "inputs_sha256": "52007d50a9f0581bcf02cf6d375cba5c1ef5afa883cd4c745a23114c29752f22",
+  "installed_now": false,
+  "passed": true,
+  "previous": "6927bcf50145497f8bf3361589fae29e3a448e67",
+  "production_approved": false,
+  "source_bytes": 8504403,
+  "source_commit": "abc69d6ee0b92e5c6286e43446443b5d100e0632"
+}

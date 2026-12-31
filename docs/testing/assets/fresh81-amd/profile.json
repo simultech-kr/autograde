@@ -1,0 +1,45 @@
+{
+  "assembler_sha256": "180569baa23edb349723bc4b5ae3e50ba9c867cc2942ac1c19d9232740d95c8a",
+  "cpu": "Nehalem-v1",
+  "exit_scope": "sys_enter_exit_group events remaining in guest trace, grouped by caller role",
+  "guest_kernel": "6.8.0-163-generic",
+  "guest_only": true,
+  "init_sha256": "0773adde9249fffb3b0c9c5e830d177432c7b143cd3cd60ee78ca9166abce7f8",
+  "kernel_event_counts": {
+    "oom_kill": 0,
+    "python_exit_0": 381,
+    "python_exit_1": 19,
+    "python_exit_2": 2,
+    "python_signal_15": 9,
+    "python_signal_9": 4,
+    "signal_generate": 1,
+    "sys_enter_exit_group": 1,
+    "web_exit_0": 18,
+    "web_exit_other": 1,
+    "web_signal_11": 2,
+    "web_signal_15": 3
+  },
+  "native_hardware": false,
+  "node": "26.15.1",
+  "per_process_attribution": false,
+  "production_approved": false,
+  "python": "3.12.3",
+  "qemu": "8.2.2",
+  "role_matching": {
+    "python": [
+      "python",
+      "python3",
+      "python3.12"
+    ],
+    "web": [
+      "node",
+      "next-server"
+    ]
+  },
+  "signal_is_exit_proof": false,
+  "signal_scope": "signal_generate events remaining in guest trace, grouped by target role",
+  "tcg_thread": "multi",
+  "trace_complete_guaranteed": false,
+  "vcpu": 2,
+  "x86_64_v2_verified": true
+}

@@ -1,0 +1,155 @@
+{
+  "actual_google_signin": false,
+  "backup_monitor": [
+    [
+      "before",
+      "baseline",
+      "download",
+      "change",
+      "saved"
+    ],
+    [
+      "after",
+      "replacement"
+    ]
+  ],
+  "best": [
+    60,
+    60,
+    100
+  ],
+  "board_accepted": 2,
+  "board_enrolled": 2,
+  "board_resubmitted": [
+    0,
+    0,
+    1
+  ],
+  "board_submitted": 1,
+  "cold_transfer": true,
+  "content_revisions": 3,
+  "cross_student_denied": true,
+  "csv_policies": [
+    "latest",
+    "best"
+  ],
+  "csv_sha256": "f38d9dc1f7dd182999b42cd8e67b00759a7c7645a4eac1542852a7eb0768431d",
+  "distinct_certificates": true,
+  "distinct_machines": true,
+  "docker": "29.1.3",
+  "duplicate_install_refused": true,
+  "edition": "google",
+  "empty_pending": true,
+  "evidence_sha256": "7200ab0fa06cbc9feebf0d8521675392b1fb1bb7b399f75a80f63de3d2e1c8d8",
+  "exam_withdrawal": true,
+  "guests": 2,
+  "incorrect_pin_refused": true,
+  "interfaces": [
+    "lo"
+  ],
+  "observations": [
+    [
+      "installing",
+      "installed",
+      "guarded",
+      "first-ready",
+      "graded-60",
+      "stopped",
+      "blocked-service",
+      "blocked-archive",
+      "checked-source",
+      "sealed"
+    ],
+    [
+      "pending",
+      "blocked-report",
+      "blocked-clock",
+      "blocked-copy",
+      "checked-target",
+      "restored",
+      "checked-restored",
+      "ready",
+      "graded-100",
+      "stopped",
+      "backed-up"
+    ]
+  ],
+  "offline_restore_setup": true,
+  "os_builder": {
+    "ag-init": "44424ec1b267fadf2bbdbcee6bdb2435370a04fdaea9319aaf593d38bd04b9f3",
+    "ag-trial": "0a5fb2d3a9e42d8cd0cd06a68ffdbc8cdd3e26ad2ec801c47867e457e7433e1a",
+    "assemble": "cb8277c3f3517d330ff38ac6b1039aa486d60e4b0e0005514b630fca424e223a",
+    "boot.swift": "a2d0569b814ea59db115b7fd3da31e7eaf3244e9538458cf35a9afadf97f439a",
+    "classroom-test.service": "78a20ae44798cc67f00e9f175a18d286800c96ecba7fee26c9a704ef6c0431f2",
+    "prepare.sh": "ac2cbfff8ea33fd9c894d89241804ab40e3275aa2e97b95a3486bd08089cf532",
+    "verify-guest.py": "1d37e193ada6aabed664a4a33c9eaba7b367e02e7ac69d552007f560da90a76d"
+  },
+  "passed": true,
+  "pending_start_refused": true,
+  "physical_server_verified": false,
+  "previous_score": 60,
+  "private_columns_excluded": true,
+  "production_approved": false,
+  "published_latest": [
+    60,
+    60,
+    100
+  ],
+  "release": "f199b2ad85c3",
+  "release_checker": 2,
+  "replacement_backup_receipts": 2,
+  "reports": {
+    "restored": "7572e39495a6c2abd9925228a323d27c3a3dd1e0799377586efb16df09fbc0c0",
+    "source": "5c921788569a83f7b706c2159696509bb42228ece3de1e552885763cc5c1d87e",
+    "target": "f3a488c2a7ecb967b41311b0d719ee7aa46254591622e0eea4fee58a98c2fa6e"
+  },
+  "resubmission": 100,
+  "revoked_teacher_cookie": true,
+  "scoped_board": true,
+  "scratch_removed": true,
+  "server_manifest": "36beaee7124a946439b742dff4f489b93cacf86dc890278eddba6126e8bb5b69",
+  "source": {
+    "Autograde-Install.pyz": "bea6192cd10d4f09f055ed7b6e87d897b2b43d166cf6f9fc90f31de9b1786ce4",
+    "Autograde-Portal-google.zip": "bcd7cbd01de593489d4cc554acd591a633d96006f40b4c7417b075df1431ea10",
+    "Autograde-Restore-Setup-f199b2ad85c3.pyz": "e53bc76e7d131123d534c3b5d08020caf7a92f2a169fec6a389867e2c8abdc76",
+    "Autograde-Runtime-arm64.zip": "ec88a5af27e884dd67f7fe8cde2c252799795b03dbea2b4aeb7bb52802d240f5",
+    "Autograde-Transfer.pyz": "136a00662311f8e2af74edb0cba548b70e0f4e5030f4c3ae0d30547201adc2b0",
+    "autograde-portal@.service": "4cceb4b8da927eac39ccb9303edf553f7b67ad6eef75d2fd8d48bdd37aa9be8f",
+    "board_restore_lesson.py": "bbdbcd14bd122ab423f6aaf650d06897cfdc9779e8f294362c3ccd32f83820ac",
+    "boot_candidate.py": "42e7ecbe9cd50a2576b1fa15de4323fb56fdd2ee83d83147ecded58ecfc3fbbc",
+    "boot_lesson.py": "643d22c24ad63d0f697074d4c25e6678315e68a4cd7d113c2fa6a1c77d18b201",
+    "controller.py": "0c1cf7e2c42045563ee8c9618855773df3f8fbebfcdb72e41546ede3c8ebce14",
+    "field_backup.py": "3d3f2ef167393e3f377f71a00d615bac4bec7d328ea88bce763f211cacc7ffa0",
+    "field_content.py": "d4bd910ce47fedf88be3e1caf716cff869331dfe95451c5f951fc45529962c59",
+    "field_exam.py": "c5c6f8d701888dfd1a5b775b572b0d88e4c6002622e4574aa71356d3e2999379",
+    "offline_install_guest.py": "b11a6c3887192911338c65ec4c7159b4be482441d7901f3d7ca81c954c9841fc",
+    "portal_boot.py": "6019c7a928511d4e97b5107e5d6d925f4d3ea9387b2bc75b1f6cd8f01475720a",
+    "transfer_lesson.py": "f2a24621f23e0f6441f26b09a61741b416e715bde5d82d435c4b26d00d7450fc"
+  },
+  "stale_request_history_blocked": true,
+  "synthetic": true,
+  "synthetic_google_config": true,
+  "synthetic_students": 2,
+  "system": "Ubuntu 24.04 ARM64",
+  "target": {
+    "Autograde-Install.pyz": "bea6192cd10d4f09f055ed7b6e87d897b2b43d166cf6f9fc90f31de9b1786ce4",
+    "Autograde-Portal-google.zip": "bcd7cbd01de593489d4cc554acd591a633d96006f40b4c7417b075df1431ea10",
+    "Autograde-Restore-Setup-f199b2ad85c3.pyz": "e53bc76e7d131123d534c3b5d08020caf7a92f2a169fec6a389867e2c8abdc76",
+    "Autograde-Runtime-arm64.zip": "ec88a5af27e884dd67f7fe8cde2c252799795b03dbea2b4aeb7bb52802d240f5",
+    "Autograde-Transfer.pyz": "136a00662311f8e2af74edb0cba548b70e0f4e5030f4c3ae0d30547201adc2b0",
+    "autograde-portal@.service": "4cceb4b8da927eac39ccb9303edf553f7b67ad6eef75d2fd8d48bdd37aa9be8f",
+    "board_restore_lesson.py": "bbdbcd14bd122ab423f6aaf650d06897cfdc9779e8f294362c3ccd32f83820ac",
+    "boot_candidate.py": "42e7ecbe9cd50a2576b1fa15de4323fb56fdd2ee83d83147ecded58ecfc3fbbc",
+    "boot_lesson.py": "643d22c24ad63d0f697074d4c25e6678315e68a4cd7d113c2fa6a1c77d18b201",
+    "controller.py": "2ac162847d36fcf70ec03996be931ac3495aabca6b74c572c2cbe50fcc75f557",
+    "field_backup.py": "3d3f2ef167393e3f377f71a00d615bac4bec7d328ea88bce763f211cacc7ffa0",
+    "field_content.py": "d4bd910ce47fedf88be3e1caf716cff869331dfe95451c5f951fc45529962c59",
+    "field_exam.py": "c5c6f8d701888dfd1a5b775b572b0d88e4c6002622e4574aa71356d3e2999379",
+    "offline_install_guest.py": "b11a6c3887192911338c65ec4c7159b4be482441d7901f3d7ca81c954c9841fc",
+    "portal_boot.py": "6019c7a928511d4e97b5107e5d6d925f4d3ea9387b2bc75b1f6cd8f01475720a",
+    "transfer_lesson.py": "f2a24621f23e0f6441f26b09a61741b416e715bde5d82d435c4b26d00d7450fc"
+  },
+  "teacher_mfa": true,
+  "temporary_file_bytes": 30613700065,
+  "withdrawn_material_denied": true
+}

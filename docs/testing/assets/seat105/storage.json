@@ -1,0 +1,21 @@
+{
+  "includes_prior_phases": false,
+  "physical_reclaimed_bytes": null,
+  "retired": {
+    "baseline": 680619364,
+    "build_lab": 6851871,
+    "build_paths": 84422925,
+    "bundle_01": 134024432,
+    "bundle_02": 153695886,
+    "google": 689333432,
+    "new_wheel": 11926811,
+    "old_install_recovered": 679122784,
+    "old_wheel": 11925655,
+    "retention_01": 14500819,
+    "standard": 681932705,
+    "standard_recovered": 679037734
+  },
+  "retired_logical_bytes": 3827394418,
+  "synthetic": true,
+  "waiting_at_review": 2509107
+}

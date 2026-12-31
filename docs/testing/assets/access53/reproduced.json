@@ -1,0 +1,40 @@
+{
+  "added": [
+    "web/tests/navigation-shell.test.ts"
+  ],
+  "changed": [
+    "web/src/components/InstructorUI.tsx",
+    "web/src/components/instructor-ui.module.css",
+    "web/src/components/portal-location.module.css"
+  ],
+  "checkout_checked": true,
+  "local_documents": [
+    "README.md",
+    "web/README.md"
+  ],
+  "prior_release": "R10.49.52",
+  "production_approved": false,
+  "release": "R10.49.53",
+  "results": {
+    "google": {
+      "identical_archive": true,
+      "previous_sha256": "d83355e4de896d7e65ad2cdb8d4319d136f671c591e50fc0f6de5b8c25aa40ca",
+      "server_sha256": "6b26def385ff084c29b8828c5d3225ef95ebaefc67d3b49a5f7f314a94a0a4c1",
+      "source_files": 433,
+      "verified_local_links": 34,
+      "wheel_sha256": "8e9c11caafc101cbbd5fca4d9c3ace9cc691806ccfd296d0e600beafdcf211da"
+    },
+    "standard": {
+      "identical_archive": true,
+      "previous_sha256": "4a82399a771496a7a44f22b0a26bc4e01abe3f3cb626de4d587e8cbb1c12cf0c",
+      "server_sha256": "0a5e8d9e64710f3915e136cb081d8d4a6a048b174dbeef62b1e46cd9ff51255d",
+      "source_files": 433,
+      "verified_local_links": 31,
+      "wheel_sha256": "8e9c11caafc101cbbd5fca4d9c3ace9cc691806ccfd296d0e600beafdcf211da"
+    }
+  },
+  "reused_lab": true,
+  "reused_metadata": true,
+  "unchanged_wheel": true,
+  "verified_checkout_files": 430
+}

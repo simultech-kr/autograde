@@ -1,0 +1,3188 @@
+{
+  "home": {
+    "1366": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1366,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        822,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1246,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1920": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1920,
+        72
+      ],
+      "back": [
+        432,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        1216,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1640,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        172,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1101": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1101,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        557,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        981,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1100": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1100,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        137,
+        44
+      ],
+      "switch": [
+        564,
+        8,
+        342,
+        44
+      ],
+      "utility": [
+        980,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        291,
+        195,
+        251,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "768": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        768,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        137,
+        44
+      ],
+      "switch": [
+        336,
+        8,
+        238,
+        44
+      ],
+      "utility": [
+        648,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        269,
+        195,
+        229,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "640": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        640,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        608,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        550,
+        44
+      ],
+      "utility": [
+        540,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        328,
+        251,
+        296,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "375": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        375,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        343,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        285,
+        44
+      ],
+      "utility": [
+        275,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        343,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "320": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        320,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        288,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        230,
+        44
+      ],
+      "utility": [
+        220,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        288,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    }
+  },
+  "chooser": {
+    "1366": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1366,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        149,
+        44
+      ],
+      "switch": [
+        822,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1246,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1920": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1920,
+        72
+      ],
+      "back": [
+        432,
+        88,
+        149,
+        44
+      ],
+      "switch": [
+        1216,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1640,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        172,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1101": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1101,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        149,
+        44
+      ],
+      "switch": [
+        557,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        981,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1100": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1100,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        149,
+        44
+      ],
+      "switch": [
+        564,
+        8,
+        342,
+        44
+      ],
+      "utility": [
+        980,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        291,
+        195,
+        251,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "768": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        768,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        149,
+        44
+      ],
+      "switch": [
+        336,
+        8,
+        238,
+        44
+      ],
+      "utility": [
+        648,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        269,
+        195,
+        229,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "640": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        640,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        608,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        550,
+        44
+      ],
+      "utility": [
+        540,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        328,
+        251,
+        296,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "375": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        375,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        343,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        285,
+        44
+      ],
+      "utility": [
+        275,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        343,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "320": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        320,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        288,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        230,
+        44
+      ],
+      "utility": [
+        220,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        288,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    }
+  },
+  "assignments": {
+    "1366": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1366,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        822,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1246,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1920": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1920,
+        72
+      ],
+      "back": [
+        432,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        1216,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1640,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        172,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1101": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1101,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        557,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        981,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1100": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1100,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        137,
+        44
+      ],
+      "switch": [
+        564,
+        8,
+        342,
+        44
+      ],
+      "utility": [
+        980,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        291,
+        195,
+        251,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "768": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        768,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        137,
+        44
+      ],
+      "switch": [
+        336,
+        8,
+        238,
+        44
+      ],
+      "utility": [
+        648,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        269,
+        195,
+        229,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "640": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        640,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        608,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        550,
+        44
+      ],
+      "utility": [
+        540,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        328,
+        251,
+        296,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "375": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        375,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        343,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        285,
+        44
+      ],
+      "utility": [
+        275,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        343,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "320": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        320,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        288,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        230,
+        44
+      ],
+      "utility": [
+        220,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        288,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    }
+  },
+  "results": {
+    "1366": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1366,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        822,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1246,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1920": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1920,
+        72
+      ],
+      "back": [
+        432,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        1216,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1640,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        172,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1101": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1101,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        557,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        981,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1100": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1100,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        137,
+        44
+      ],
+      "switch": [
+        564,
+        8,
+        342,
+        44
+      ],
+      "utility": [
+        980,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        291,
+        195,
+        251,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "768": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        768,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        137,
+        44
+      ],
+      "switch": [
+        336,
+        8,
+        238,
+        44
+      ],
+      "utility": [
+        648,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        269,
+        195,
+        229,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "640": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        640,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        137,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        550,
+        44
+      ],
+      "utility": [
+        540,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        328,
+        251,
+        296,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "375": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        375,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        137,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        285,
+        44
+      ],
+      "utility": [
+        275,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        343,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "320": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        320,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        137,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        230,
+        44
+      ],
+      "utility": [
+        220,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        288,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    }
+  },
+  "classroom": {
+    "1366": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1366,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        822,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1246,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1920": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1920,
+        72
+      ],
+      "back": [
+        432,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        1216,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1640,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        172,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1101": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1101,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        137,
+        44
+      ],
+      "switch": [
+        557,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        981,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1100": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1100,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        137,
+        44
+      ],
+      "switch": [
+        564,
+        8,
+        342,
+        44
+      ],
+      "utility": [
+        980,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        291,
+        195,
+        251,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "768": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        768,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        137,
+        44
+      ],
+      "switch": [
+        336,
+        8,
+        238,
+        44
+      ],
+      "utility": [
+        648,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        269,
+        195,
+        229,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "640": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        640,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        137,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        550,
+        44
+      ],
+      "utility": [
+        540,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        328,
+        251,
+        296,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "375": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        375,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        137,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        285,
+        44
+      ],
+      "utility": [
+        275,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        343,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "320": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        320,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        137,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        230,
+        44
+      ],
+      "utility": [
+        220,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        288,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    }
+  },
+  "course": {
+    "1366": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1366,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        149,
+        44
+      ],
+      "switch": [
+        822,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1246,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1920": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1920,
+        72
+      ],
+      "back": [
+        432,
+        88,
+        149,
+        44
+      ],
+      "switch": [
+        1216,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        1640,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        172,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1101": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1101,
+        72
+      ],
+      "back": [
+        272,
+        88,
+        149,
+        44
+      ],
+      "switch": [
+        557,
+        14,
+        342,
+        44
+      ],
+      "utility": [
+        981,
+        14,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        12,
+        242,
+        223,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "1100": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1100,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        149,
+        44
+      ],
+      "switch": [
+        564,
+        8,
+        342,
+        44
+      ],
+      "utility": [
+        980,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        291,
+        195,
+        251,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "768": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        768,
+        114
+      ],
+      "back": [
+        24,
+        175,
+        149,
+        44
+      ],
+      "switch": [
+        336,
+        8,
+        238,
+        44
+      ],
+      "utility": [
+        648,
+        8,
+        96,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        269,
+        195,
+        229,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "640": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        640,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        608,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        550,
+        44
+      ],
+      "utility": [
+        540,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        328,
+        251,
+        296,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "375": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        375,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        343,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        285,
+        44
+      ],
+      "utility": [
+        275,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        343,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    },
+    "320": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        320,
+        170
+      ],
+      "back": [
+        16,
+        231,
+        288,
+        44
+      ],
+      "switch": [
+        16,
+        115,
+        230,
+        44
+      ],
+      "utility": [
+        220,
+        10,
+        84,
+        44
+      ],
+      "tasks": [
+        "home",
+        "classroom",
+        "assignments",
+        "reports",
+        "results",
+        "semester-results",
+        "gradebook",
+        "materials",
+        "students",
+        "registrations",
+        "environments",
+        "settings"
+      ],
+      "rail": [
+        16,
+        381,
+        288,
+        44
+      ],
+      "student": null,
+      "tabs": null
+    }
+  },
+  "student-practice": {
+    "1366": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1366,
+        110
+      ],
+      "back": [
+        123,
+        163,
+        165,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        123,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        123,
+        293,
+        1120,
+        45
+      ]
+    },
+    "1920": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1920,
+        110
+      ],
+      "back": [
+        400,
+        163,
+        165,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        400,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        400,
+        293,
+        1120,
+        45
+      ]
+    },
+    "1101": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1101,
+        110
+      ],
+      "back": [
+        24,
+        163,
+        165,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        24,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        24,
+        293,
+        1053,
+        45
+      ]
+    },
+    "1100": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1100,
+        110
+      ],
+      "back": [
+        24,
+        163,
+        165,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        24,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        24,
+        293,
+        1052,
+        45
+      ]
+    },
+    "768": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        768,
+        110
+      ],
+      "back": [
+        24,
+        163,
+        165,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        24,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        24,
+        293,
+        720,
+        45
+      ]
+    },
+    "640": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        640,
+        146
+      ],
+      "back": [
+        16,
+        222,
+        165,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        16,
+        65,
+        608,
+        44
+      ],
+      "tabs": [
+        16,
+        344,
+        608,
+        45
+      ]
+    },
+    "375": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        375,
+        146
+      ],
+      "back": [
+        16,
+        245,
+        165,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        16,
+        65,
+        343,
+        44
+      ],
+      "tabs": [
+        16,
+        367,
+        343,
+        45
+      ]
+    },
+    "320": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        320,
+        194
+      ],
+      "back": [
+        16,
+        293,
+        165,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        16,
+        65,
+        288,
+        92
+      ],
+      "tabs": [
+        16,
+        415,
+        288,
+        45
+      ]
+    }
+  },
+  "student-materials": {
+    "1366": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1366,
+        110
+      ],
+      "back": [
+        123,
+        163,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        123,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        123,
+        293,
+        1120,
+        45
+      ]
+    },
+    "1920": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1920,
+        110
+      ],
+      "back": [
+        400,
+        163,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        400,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        400,
+        293,
+        1120,
+        45
+      ]
+    },
+    "1101": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1101,
+        110
+      ],
+      "back": [
+        24,
+        163,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        24,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        24,
+        293,
+        1053,
+        45
+      ]
+    },
+    "1100": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1100,
+        110
+      ],
+      "back": [
+        24,
+        163,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        24,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        24,
+        293,
+        1052,
+        45
+      ]
+    },
+    "768": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        768,
+        110
+      ],
+      "back": [
+        24,
+        163,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        24,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        24,
+        293,
+        720,
+        45
+      ]
+    },
+    "640": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        640,
+        146
+      ],
+      "back": [
+        16,
+        222,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        16,
+        65,
+        608,
+        44
+      ],
+      "tabs": [
+        16,
+        344,
+        608,
+        45
+      ]
+    },
+    "375": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        375,
+        146
+      ],
+      "back": [
+        16,
+        245,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        16,
+        65,
+        343,
+        44
+      ],
+      "tabs": [
+        16,
+        367,
+        343,
+        45
+      ]
+    },
+    "320": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        320,
+        194
+      ],
+      "back": [
+        16,
+        293,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        16,
+        65,
+        288,
+        92
+      ],
+      "tabs": [
+        16,
+        415,
+        288,
+        45
+      ]
+    }
+  },
+  "student-scores": {
+    "1366": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1366,
+        110
+      ],
+      "back": [
+        123,
+        163,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        123,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        123,
+        293,
+        1120,
+        45
+      ]
+    },
+    "1920": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1920,
+        110
+      ],
+      "back": [
+        400,
+        163,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        400,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        400,
+        293,
+        1120,
+        45
+      ]
+    },
+    "1101": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1101,
+        110
+      ],
+      "back": [
+        24,
+        163,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        24,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        24,
+        293,
+        1053,
+        45
+      ]
+    },
+    "1100": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        1100,
+        110
+      ],
+      "back": [
+        24,
+        163,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        24,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        24,
+        293,
+        1052,
+        45
+      ]
+    },
+    "768": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        768,
+        110
+      ],
+      "back": [
+        24,
+        163,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        24,
+        65,
+        460,
+        44
+      ],
+      "tabs": [
+        24,
+        293,
+        720,
+        45
+      ]
+    },
+    "640": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        640,
+        146
+      ],
+      "back": [
+        16,
+        222,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        16,
+        65,
+        608,
+        44
+      ],
+      "tabs": [
+        16,
+        344,
+        608,
+        45
+      ]
+    },
+    "375": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        375,
+        146
+      ],
+      "back": [
+        16,
+        245,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        16,
+        65,
+        343,
+        44
+      ],
+      "tabs": [
+        16,
+        367,
+        343,
+        45
+      ]
+    },
+    "320": {
+      "overflow": 0,
+      "bad": [],
+      "header": [
+        0,
+        0,
+        320,
+        194
+      ],
+      "back": [
+        16,
+        293,
+        193,
+        44
+      ],
+      "switch": null,
+      "utility": null,
+      "tasks": [],
+      "rail": null,
+      "student": [
+        16,
+        65,
+        288,
+        92
+      ],
+      "tabs": [
+        16,
+        415,
+        288,
+        45
+      ]
+    }
+  }
+}

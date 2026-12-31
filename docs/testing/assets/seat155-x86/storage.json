@@ -1,0 +1,55 @@
+{
+  "attempts": 5,
+  "edition": "standard",
+  "empty_report_disks": true,
+  "installation_passed": false,
+  "logical_reduction_bytes": 1443149679,
+  "original_file_bytes": 1443862238,
+  "private_logs_included": false,
+  "production_approved": false,
+  "record_bytes": 712559,
+  "records": [
+    {
+      "console_sha256": "9a78bae5bc9521907ffb7d3f591b2407a49cf88907af6c35b82d36a07d84e48b",
+      "original_bytes": 288772168,
+      "packet_sha256": "91f2d17434a5b22c7e594dca92fbdcf6ab0af031169e8591052a72bd1aa79cde",
+      "recovered_files": 9,
+      "retained_bytes": 142127
+    },
+    {
+      "console_sha256": "c24a9bce2fc2e82605277ac408de744f4541160d04245079c9caaadfeb0495b8",
+      "original_bytes": 288772758,
+      "packet_sha256": "ca165df2c2ea3edb7050e83d18fcbcb12e79f19b725fe918cfc2c2ff60e94f24",
+      "recovered_files": 9,
+      "retained_bytes": 142107
+    },
+    {
+      "console_sha256": "603587d5aa355ed9073804ad69a1a9a0ab35f2dfcd7398e067977c6e35d59b07",
+      "original_bytes": 288772819,
+      "packet_sha256": "775a4827c25ac943a5657adc399459bb861dd80cc773066618e162f6bfec3c06",
+      "recovered_files": 9,
+      "retained_bytes": 143195
+    },
+    {
+      "console_sha256": "c212892ce9bd09cbb3fe68614ed881b1f05b3912013fa938337c94e4978b1aad",
+      "original_bytes": 288772390,
+      "packet_sha256": "36c6952f667d5a1185da3d0d3cfa091560f23d914395e07f91a9fd5007821892",
+      "recovered_files": 9,
+      "retained_bytes": 143339
+    },
+    {
+      "console_sha256": "d723c0e7357c6210743f20cc062900ffffe28c214dea803df15631a69745d8e2",
+      "original_bytes": 288772103,
+      "packet_sha256": "744d0992f2b6c2689edd1efaed5d3efa00efb6e1504717b21c70f1e934c5162b",
+      "recovered_files": 9,
+      "retained_bytes": 141791
+    }
+  ],
+  "recovered_files": 45,
+  "release": "7b9bba1fb0d4",
+  "source_only": true,
+  "transferred_student_data": false,
+  "verified_after_retirement": true,
+  "work_tree_kib_after": 700,
+  "work_tree_kib_before": 1246600
+}

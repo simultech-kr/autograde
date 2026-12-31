@@ -11,7 +11,7 @@ import time
 
 import pytest
 
-from autograde import operations_probe as probes
+from autograde import operations_probe as probes, submission_guard
 
 
 NEXT = {'ok': True, 'service': 'autograde-instructor-web', 'contract_version': '1'}
@@ -61,6 +61,8 @@ def endpoint(*, body=None, status=200, headers=None, before_headers=None, stream
             except (BrokenPipeError, ConnectionResetError, OSError):
                 pass
 
+        do_POST = do_GET
+
     server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
     server.daemon_threads = True
     if tls:
@@ -87,6 +89,33 @@ def test_real_health_probe_ignores_proxy_environment_and_sends_no_credentials(mo
         assert headers['accept'] == 'application/json'
         assert not {'authorization', 'cookie', 'proxy-authorization'} & headers.keys()
         assert headers['host'] == origin.removeprefix('http://')
+
+
+@pytest.mark.parametrize('status, response, code', [
+    (200, {'submission_guard': 'ag1', 'challenge': 'random'}, 'invalid_response'),
+    (200, {'submission_guard': 'ag1', 'challenge': 'expected', 'other': 'secret'}, 'invalid_response'),
+    (200, {'submission_guard': 'ag0', 'challenge': 'expected'}, 'invalid_response'),
+    (200, {'submission_guard': 'ag1', 'challenge': 'expected'}, 'ok'),
+    (200, b'{"submission_guard":"ag1","challenge":"old","challenge":"expected"}', 'invalid_response'),
+    (200, b' ' * 8192 + b'{"submission_guard":"ag1","challenge":"expected"}', 'invalid_response'),
+    (307, {}, 'redirect'), (401, {}, 'unauthorized'), (400, {}, 'http_error'),
+])
+def test_guard_accepts_only_this_challenge_and_no_extra_fields(monkeypatch, status, response, code):
+    markers, _ = submission_guard.probe_headers()
+    monkeypatch.setattr(submission_guard, 'probe_headers', lambda *, initial: (markers, 'expected'))
+    hdr = {'Content-Type': 'application/json', 'Location': '/redirected'}
+    with endpoint(body=response, status=status, headers=hdr) as (origin, requests):
+        result = probes.probe_health(origin + submission_guard.GUARD_PATH, 'submission_guard')
+        assert result == dict(state='ok' if code == 'ok' else 'error', code=code, http_status=status)
+        assert len(requests) == 1 and requests[0][:2] == ('POST', submission_guard.GUARD_PATH)
+
+
+def test_submission_probes_cannot_be_redirected_to_a_student_assignment(monkeypatch):
+    monkeypatch.setattr(socket, 'getaddrinfo', lambda *_a, **_kw: pytest.fail('unexpected DNS'))
+    for url in ['https://api.example/v1/assignments/course/submissions',
+                'https://wrong.example@api.example' + submission_guard.GUARD_PATH,
+                'https://api.example' + submission_guard.GUARD_PATH + '?x=1']:
+        assert probes.probe_health(url, 'submission_initial')['code'] == 'invalid_target'
 
 
 @pytest.mark.parametrize('body,expected,state', [
@@ -271,7 +300,9 @@ def test_https_uses_certificate_verification_and_hides_certificate_details(tmp_p
                                            serialization.NoEncryption()))
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(cert_path, key_path)
-    with endpoint(tls=context) as (origin, _):
+    with endpoint(tls=context) as (origin, received):
         result = probes.probe_health(origin + '/app/healthz', 'next')
         assert result == {'state': 'error', 'code': 'tls_error', 'http_status': None}
         assert 'private-fixture' not in json.dumps(result)
+        assert probes.probe_health(origin + submission_guard.GUARD_PATH, 'submission_guard') == result
+        assert not received

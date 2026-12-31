@@ -1,0 +1,17 @@
+{
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "images": {
+    "site-1366.png": "93bd35490027f84d90433ebe2869e691a8bd21bf95f0429426ce756f2ab7785c",
+    "site-390.png": "edacbf3fb1d833c095a74e8dd562cba2305363e01d8ea3f6ac4e5a2f192c61e0"
+  },
+  "keyboard_links": 4,
+  "layouts": 64,
+  "live_and_stopped": true,
+  "passed": true,
+  "print_checked": true,
+  "production_approved": false,
+  "rejected_cases_per_edition": 10,
+  "temporary_removed": true,
+  "zip_sha256": "e8ffc22ad2beb7728a4ffcfdc1fc6b42df24703dd5df7ca3653f06b85cc95460"
+}

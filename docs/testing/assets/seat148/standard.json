@@ -1,0 +1,65 @@
+{
+  "additional_checks": [
+    "draft-warn-cancel",
+    "draft-preserved",
+    "confirmed-logout-once",
+    "python-logout-clears-next",
+    "proxy-denial-retry",
+    "malformed-probe-no-post",
+    "lost-reply-one-delivery"
+  ],
+  "archive_sha256": "31f1132f2012f91d8d1e0715389607dc996c9c9f6bce1b90cebb215aee673f7d",
+  "bytes": 682281890,
+  "candidate_sha256": "d39013b8ce3e8c3516ec9763e58627b0dd543c3d89723f9350e3c6f4cd1abbb4",
+  "chrome": "159.0.8154.113",
+  "current": 60,
+  "distinct_marks": 2,
+  "distinct_pdfs": 2,
+  "google_available": false,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "local_https": true,
+  "modified": false,
+  "next_logout_cleared": 5,
+  "next_student_submissions": 0,
+  "operator_zip": "standard",
+  "passed": true,
+  "platform": "macos",
+  "prior_best": 100,
+  "private_column_hidden": true,
+  "production_approved": false,
+  "receipt_restored": true,
+  "release_id": "classroom-bd38d06145d2b9b1",
+  "retained_empty_directories": 4,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "source_commit": "2dd0e0b5835f64d295705130895dbcc20a716947",
+  "source_files": 477,
+  "submissions": 2,
+  "synthetic": true,
+  "web_errors": 0,
+  "wheel_sha256": "2f6cafd27311a3b2ae331ec415fddb802c41b60ae82fbe12e5fb7f20ac350284",
+  "worker_count": 2
+}

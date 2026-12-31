@@ -22,6 +22,10 @@ SOURCES = {
     "__main__.py": "scripts/portal_station.py",
 }
 RUNNER = "web/src/features/student/pythonRunner.ts"
+OLD_FRAME = "84e82d6f06470a08b43c8608ffb3075494182e3ca6d0c2e9ace70a459a751a7f"
+DECIMAL_FRAME = "2b3686562626696074ebc08659457149c7709f8a6b20020b95732ff23e711747"
+LEGACY_RUNNER = "af331ff28dd738705794dd4f621c1b0abc877d8771f07ffad9e54c7c5b587020"
+DECIMAL_RUNNER = "61134c9c18b266d40c73c47b9dcfc380cc1269892cd670670dbb0b008bba105c"
 TRANSPILE = """\
 const ts = require("typescript");
 const source = require("node:fs").readFileSync(0, "utf8");
@@ -48,6 +52,11 @@ def build(output: Path, *, root=ROOT, room=False):
     if output.suffix != ".pyz" or output.parent.resolve(strict=True) != output.parent or os.path.lexists(output):
         raise ValueError("기존 폴더 안에 새 .pyz 파일을 지정하세요.")
     files = {name: source(root / path) for name, path in SOURCES.items()}
+    # Both original station editions target the pre-isolation HTTPS frame.
+    # build_field_handoff binds the newer contract only to the reviewed .9 kit.
+    files["portal_station_http.py"] = files["portal_station_http.py"].replace(
+        DECIMAL_FRAME.encode(), OLD_FRAME.encode()).replace(
+        b"Pin the public route's actual bridge.", b"Pin the R10.34 route's actual bridge.")
     if room:
         files["portal_station.py"] = files["__main__.py"]
         files["__main__.py"] = source(root / "scripts/portal_station_room.py")
@@ -55,6 +64,11 @@ def build(output: Path, *, root=ROOT, room=False):
     # One implementation for the portal and the workstation. Node is required
     # only on the release builder, never for the route-only check.
     runner = source(root / RUNNER)
+    if not room and sha256(runner).hexdigest() == DECIMAL_RUNNER:
+        runner = runner.replace(b"One isolated frame per invocation and a fresh worker per input.",
+                                b"One invocation, one isolated frame and one worker.")
+        if sha256(runner).hexdigest() != LEGACY_RUNNER:
+            raise ValueError("이전 실행기 설명과 원본을 확인하세요.")
     body = subprocess.run(["node", "-e", TRANSPILE], cwd=root / "web", input=runner,
                           capture_output=True, timeout=30, check=True).stdout.decode("utf-8")
     files["station_runner.py"] = (f"SOURCE_SHA256 = '{sha256(runner).hexdigest()}'\n"

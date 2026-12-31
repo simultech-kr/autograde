@@ -1,0 +1,28 @@
+{
+  "logical_bytes": 387118690,
+  "observed_volume_free_delta": 385646592,
+  "rechecked_remaining_copies": 0,
+  "rows": [
+    {
+      "archive_sha256": "25393d30ccac014f2ddaf12b1800949f6e803bf24d3535bca02b1aed04c62da7",
+      "bytes": 211109840,
+      "copy": "build/python-professor-check/package.NQ3HNT/mac/Autograde-Python-Trial-10.49.0-arm64.pyz",
+      "delivery": "python-professor-delivery/mac/Autograde-Python-Setup-10.49.0-arm64.zip",
+      "files_verified": 16,
+      "member": "Autograde Python Setup.app/Contents/Resources/Trial.pyz",
+      "sha256": "0daedece939f2c5efa9c3d8d21e49640181a1fc1fabd3c4779991153f4fb4a55",
+      "status": "removed"
+    },
+    {
+      "archive_sha256": "dc4af797609e215212506bd5cde57762015ab9ebbc460322c2c45a6da7eb4452",
+      "bytes": 176008850,
+      "copy": "build/python-professor-check/live492.MYHpvP/Autograde-Python-Classroom-10.49.2-arm64.pyz",
+      "delivery": "python-classroom-mac-1049-2/Autograde-Python-Classroom-Setup-10.49.2-arm64.zip",
+      "files_verified": 27,
+      "member": "Autograde Python Setup.app/Contents/Resources/Trial.pyz",
+      "sha256": "367a807937955a43fbd6edf621b4e65c104a7e238ae64a7ada17a6dfafb0fc53",
+      "status": "removed"
+    }
+  ],
+  "source_archives_rechecked": true
+}

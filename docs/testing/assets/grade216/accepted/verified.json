@@ -1,0 +1,40 @@
+{
+  "actual_google_signin": false,
+  "candidate_sha256": "18e91402b22861c2127b9fb6192ffd8db8bd142c2c17e7ae8cc5e4029d542580",
+  "editions": {
+    "google": {
+      "archive_sha256": "0affad167e7f8fef7e173b94cf7f2326c54ed1155d9ea1b2e3d8b422c0a77900",
+      "edition": "google",
+      "server_sha256": "e93d9926b26b4406c22e5be5b6b43799dc60bcc11d109d413fb173fdce627c24",
+      "source_commit": "7e38d1d20d87abd2196773b41fe089cbe69626a9",
+      "tests": 176,
+      "wheel_files": 314,
+      "wheel_sha256": "257a41c44ead6f619c5abebcc4d77b95918840fcabcb2aec28771126ac5460e6"
+    },
+    "standard": {
+      "archive_sha256": "df5d66a3245dbf3d39f9a8b934d4fbd2978262bb02efa822922b092073f6c3d2",
+      "edition": "standard",
+      "server_sha256": "31b22e1fcfd4202ad2aecff0bb25afa070ef31eac2dd4461a0585cdc18d45553",
+      "source_commit": "7e38d1d20d87abd2196773b41fe089cbe69626a9",
+      "tests": 176,
+      "wheel_files": 314,
+      "wheel_sha256": "257a41c44ead6f619c5abebcc4d77b95918840fcabcb2aec28771126ac5460e6"
+    }
+  },
+  "modules": [
+    "unit/test_backup_report_health.py",
+    "unit/test_report_backup_panel.py",
+    "unit/test_restore_lab_reports.py",
+    "unit/test_deadline_lifecycle.py",
+    "integration/test_archive_extensions.py",
+    "integration/test_archive_extension_receipt.py",
+    "integration/test_instructor_student_deadlines.py",
+    "integration/test_individual_deadline_submission.py",
+    "integration/test_instructor_assignment_bulk.py",
+    "integration/test_instructor_assignment_deletion.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "skipped": 0,
+  "synthetic": true
+}

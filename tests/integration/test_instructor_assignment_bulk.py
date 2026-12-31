@@ -55,6 +55,21 @@ def visibility(browser, assignment_id, course='come2201'):
     return browser.web.catalog.get_release(course, assignment_id)['visibility']
 
 
+def test_private_python_copy_warning_appears_before_single_and_mixed_deletion_only(setup):
+    browser, state, _, _, assignments = setup
+    python = release(state, assignment_id='lab', environment_package='python-3.12')
+    other = release(state, assignment_id='normal')
+    selected = selections(python.assignment_id, other.assignment_id)
+    warning = '학생의 Python 실습 임시본은 삭제됩니다.'
+    assert warning not in browser.post(PREVIEW, action='archive', **selected).body
+    for item in (python, other):
+        assignments.archive_release('come2201', item.assignment_id)
+    assert warning in browser.get(BASE + '/assignments/lab').body
+    assert warning not in browser.get(BASE + '/assignments/normal').body
+    assert warning in browser.post(PREVIEW, action='delete', **selected).body
+    assert warning not in browser.post(PREVIEW, action='delete', **selections('normal')).body
+
+
 def test_bulk_archive_then_delete_requires_review_and_preserves_unselected(setup):
     browser, state, _, _, assignments = setup
     web, draft = published(setup, assignment_id='web_selected')
@@ -350,8 +365,9 @@ def test_same_named_releases_keep_deadline_and_identity_from_catalog_to_review(s
         assert len(inputs) == (20 if page == '1' else 1)
         for control in inputs:
             identity = control['name'].removeprefix('selected_')
-            assert control['aria-label'] == f'CLI <Lab> · 마감 2030-09-23 13:50 KST · 과제 구분 {identity} 선택'
+            number = int(identity.removeprefix('lab_')) + 1
+            assert control['aria-label'] == f'과제 {number:02d} · CLI <Lab> · 마감 2030-09-23 13:50 KST 선택'
     preview = browser.post(PREVIEW, action='archive', selected_lab_00='yes')
     assert preview.status == 200
-    assert '마감 2030-09-23 13:50 KST · 과제 구분 lab_00' in preview.body
-    assert 'lab_01' not in preview.body
+    assert '과제 01 · CLI &lt;Lab&gt;<div class="meta">마감 2030-09-23 13:50 KST</div>' in preview.body
+    assert '과제 구분' not in preview.body and 'lab_00' not in preview.body and 'lab_01' not in preview.body

@@ -1,0 +1,87 @@
+Upgrade kit · extracted maintenance programs matched the reviewed release
+Local OAuth configuration · missing file blocked · synthetic client verified offline
+Administrator export readiness passed without student data
+Administrator TLS warning matches the two short-lived listeners
+Admin Python grading probe passed before the first course was registered
+HTTPS classroom · admin settings switched scoped Next.js results on, off and on with navigation verified
+Fresh installation · MFA, new course, registration, scoped Next.js enable/disable/re-enable
+HTTPS · validated preview matches published student ZIP; stale preview refused
+Workshop catalog verified · fresh private signal draft
+HTTPS classroom · pre-submission practice, hidden tests and student denial verified
+Portal practice verified · fresh grant, public ZIP, unchanged grades and withdrawal
+HTTPS · student IDE archive matches preview and delivery ZIP for README.md and main.py
+Web submission verified · fresh, replay, withdrawal and IDE result
+Grading progress verified · fresh receipt, publication, student denial and portal assets
+HTTPS classroom · instructor example, hidden tests and student denial verified
+Grading progress verified · fresh receipt, publication, student denial and portal assets
+Adjacent results verified · resolved and latest code, student denied
+Receipt feedback verified · fresh selected scores, hints, private cases and student denial
+Cafe review started · fresh
+Cafe review verified · fresh private preview, four ZIPs, selected comparison and student denial
+Term import started · fresh
+Term schedule started · fresh
+Term import verified · fresh two private drafts, eight ZIPs and student denial
+Term schedule verified · fresh two KST windows and changed replay rejected
+TLS gradebook · CSV, ZIP and source verified 1 submitted, 0 missing
+HTTPS classroom · 2 student attempts verified after IDE logout · HTML and API
+Fresh installation · course claim, 60 -> 100, previous 60, export verified
+Semester verification started · fresh
+Semester verification · fresh HTTPS grade, source and checker digests for both policies
+Table draft started · fresh
+Table draft verified · fresh two tests, private grader and student preview
+Upgraded HTTPS · batch preview, two private acknowledgements, cross-student denial and retry
+HTTPS · student public differences, first error and review confirmation present
+HTTPS · recovered original cohort and recipient-specific comparisons
+HTTPS · verified student handout check, instructor editor and student denial
+Offline Chrome · score mismatch blocked export until instructor correction
+Offline Chrome · authenticated bulk studio · 100 → 120 preview and cancellation
+HTTPS · student private draft revision and exact source verified
+Prior HTTPS · three grade rows, default private columns, explicit selection, zero and blank
+HTTPS · three submitted sources, receipt IDs, versions, digests and grade exports matched
+Checked restore · pre-switch rehearsal matched the stopped course
+Practice upgrade · process exited between renames · external recovery verified twice
+Practice upgrade · missing CSS at live Next.js probe · previous runtime and record restored
+Checked restore · post-switch rehearsal matched the stopped course
+Local OAuth configuration preserved · no external Google calls
+Upgraded HTTPS · packaged and loaded Next.js semver 7.8.6 after repeat upgrade
+Upgraded HTTPS · Excel selected columns and assignment totals verified
+Upgraded HTTPS · previous draft and choices preserved · cross-session preview rejected 409
+HTTPS · three submitted sources, receipt IDs, versions, digests and grade exports matched
+HTTPS · verified student handout check, instructor editor and student denial
+Offline Chrome · score mismatch blocked export until instructor correction
+Offline Chrome · authenticated bulk studio · 100 → 120 preview and cancellation
+HTTPS · original assignment, student attempts and visible grading policy verified
+Upgraded HTTPS · roster, invitation, assignment, grading material and scores verified
+HTTPS · student private draft revision and exact source verified
+Upgraded HTTPS · two roster groups and browser permission changes verified
+HTTPS · student public differences, first error and review confirmation present
+HTTPS · test 3 output mismatch filter · 1 remaining
+HTTPS · recovered original cohort and recipient-specific comparisons
+HTTPS · test 3 output mismatch filter · 0 remaining
+HTTPS · recovered original cohort and recipient-specific comparisons
+Upgraded HTTPS · two private notes · +40 before and after upgrade · exact code comparisons
+Upgraded HTTPS · stale gradebook refused 409, fresh review published v2 with exam and assignment scores
+HTTPS · three submitted sources, receipt IDs, versions, digests and grade exports matched
+Offline restore · pre-switch snapshot rejected after grading and publication changed
+Restored HTTPS · packaged and loaded Next.js semver 7.8.6 after data restore
+HTTPS · student public differences, first error and review confirmation present
+Restored HTTPS · same storage, new editor feedback, input comparison and review entry
+HTTPS · student private draft revision and exact source verified
+HTTPS · three submitted sources, receipt IDs, versions, digests and grade exports matched
+Restored HTTPS · all three grade rows, original zero vs blank, private notes and merged scores
+HTTPS · test 3 output mismatch filter · 0 remaining
+HTTPS · recovered original cohort and recipient-specific comparisons
+HTTPS · verified student handout check, instructor editor and student denial
+Offline Chrome · score mismatch blocked export until instructor correction
+Offline Chrome · authenticated bulk studio · 100 → 120 preview and cancellation
+HTTPS · original assignment, student attempts and visible grading policy verified
+Restored HTTPS · both roster groups and browser permissions verified
+Restored HTTPS · roster, invitation, assignment, grading material and scores verified
+Restored HTTPS · both corrected submissions and their linked comparisons verified
+Upgraded HTTPS · batch preview, two private acknowledgements, cross-student denial and retry
+Restored HTTPS · new group only · test 3 passed by one · one waiting · exact versions 3 → 4
+Restored HTTPS · four original submissions, individual note and two batch acknowledgements intact
+performance-r10.49.38-r10.49.39 · google · unchanged DB · repeat no-op · MFA · 60 → 100 · confirmed feedback · backup
+.
+1 passed in 173.42s (0:02:53)
+3 original CLI stdout files retained after passing test and private installation cleanup

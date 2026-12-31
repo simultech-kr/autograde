@@ -1,0 +1,45 @@
+{
+  "arch": "aarch64",
+  "exercises": [
+    {
+      "checked_after_shutdown": true,
+      "duplicate_refused": true,
+      "exercise_passed": true,
+      "host_headers_verified": true,
+      "missing_cookie_rejected": true,
+      "no_cookie_replay": true,
+      "ports": [
+        443,
+        443
+      ],
+      "requests": 33,
+      "same_origin_refused_before_requests": true,
+      "topology": "two-hosts",
+      "wrong_ide_route_rejected": true
+    },
+    {
+      "checked_after_shutdown": true,
+      "duplicate_refused": true,
+      "exercise_passed": true,
+      "host_headers_verified": true,
+      "missing_cookie_rejected": true,
+      "no_cookie_replay": true,
+      "ports": [
+        20010,
+        20000
+      ],
+      "requests": 33,
+      "same_origin_refused_before_requests": true,
+      "topology": "two-ports",
+      "wrong_ide_route_rejected": true
+    }
+  ],
+  "local_container": true,
+  "physical_seats": false,
+  "platform": "linux",
+  "production_approved": false,
+  "python": "3.12.14",
+  "release": "R10.49.58",
+  "sha256": "9dd42fa2389f392df2d14a1eae4364f6505043664ac6875bfc3e6d1d268fc723",
+  "synthetic": true
+}

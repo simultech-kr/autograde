@@ -1,0 +1,199 @@
+{
+  "batches": {
+    "capacity": {
+      "free_bytes_after_cleanup": 430498385920,
+      "free_bytes_before_cleanup": 429481488384,
+      "modules": [
+        "station62_capacity"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 1010476286,
+      "tests": 41
+    },
+    "engine": {
+      "free_bytes_after_cleanup": 429982883840,
+      "free_bytes_before_cleanup": 429706723328,
+      "modules": [
+        "engine83",
+        "engine83_media",
+        "build_engine83",
+        "engine_unit83",
+        "engine83_vm",
+        "engine_report83",
+        "engine_portal83"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 275610934,
+      "tests": 222
+    },
+    "install": {
+      "free_bytes_after_cleanup": 430546096128,
+      "free_bytes_before_cleanup": 429837168640,
+      "modules": [
+        "station62_builder",
+        "station62_review",
+        "station62_review_page",
+        "institution_station62"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 692023824,
+      "tests": 112
+    },
+    "operations": {
+      "free_bytes_after_cleanup": 429990305792,
+      "free_bytes_before_cleanup": 429958238208,
+      "modules": [
+        "qa_run",
+        "lab_regression62",
+        "lab_node62",
+        "receipt_institution",
+        "institution_release_check",
+        "readiness62",
+        "portal_stability",
+        "institution_diagnose",
+        "station_diagnose",
+        "workspace_storage",
+        "verified_builds"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 27985144,
+      "tests": 280
+    },
+    "previous": {
+      "free_bytes_after_cleanup": 430009819136,
+      "free_bytes_before_cleanup": 429705760768,
+      "modules": [
+        "station61",
+        "station61_bundle",
+        "station61_capacity",
+        "station61_capacity_report",
+        "station61_evidence",
+        "station61_guest",
+        "station61_report",
+        "station61_start",
+        "station61_trial",
+        "station61_validate"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 303963935,
+      "tests": 249
+    },
+    "queue": {
+      "free_bytes_after_cleanup": 429974552576,
+      "free_bytes_before_cleanup": 429878890496,
+      "modules": [
+        "queue_db",
+        "queue_cli",
+        "queue_page",
+        "queue_cleanup",
+        "grading_recovery",
+        "platform_bundle_worker",
+        "engine_fault84",
+        "engine_fault84_queue"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 96116039,
+      "tests": 247
+    },
+    "workers": {
+      "free_bytes_after_cleanup": 430077370368,
+      "free_bytes_before_cleanup": 429138345984,
+      "modules": [
+        "station62_vm",
+        "worker_count62_review",
+        "worker_count62_child",
+        "worker_count62_vm"
+      ],
+      "passed": true,
+      "production_approved": false,
+      "scratch_removed": true,
+      "temporary_file_bytes": 915800982,
+      "tests": 102
+    }
+  },
+  "engine_checksums_sha256": "3cfd6fffc03d3587fbbc12fae46f8ca131a2325f3cf1cd7f9e85fe6efdd3b55a",
+  "largest_batch_bytes": 1010476286,
+  "modules": [
+    "station62_builder",
+    "station62_review",
+    "station62_review_page",
+    "institution_station62",
+    "station62_capacity",
+    "station62_vm",
+    "worker_count62_review",
+    "worker_count62_child",
+    "worker_count62_vm",
+    "station61",
+    "station61_bundle",
+    "station61_capacity",
+    "station61_capacity_report",
+    "station61_evidence",
+    "station61_guest",
+    "station61_report",
+    "station61_start",
+    "station61_trial",
+    "station61_validate",
+    "qa_run",
+    "lab_regression62",
+    "lab_node62",
+    "receipt_institution",
+    "institution_release_check",
+    "readiness62",
+    "portal_stability",
+    "institution_diagnose",
+    "station_diagnose",
+    "workspace_storage",
+    "verified_builds",
+    "engine83",
+    "engine83_media",
+    "build_engine83",
+    "engine_unit83",
+    "engine83_vm",
+    "engine_report83",
+    "engine_portal83",
+    "queue_db",
+    "queue_cli",
+    "queue_page",
+    "queue_cleanup",
+    "grading_recovery",
+    "platform_bundle_worker",
+    "engine_fault84",
+    "engine_fault84_queue"
+  ],
+  "passed": true,
+  "physical_seats_verified": false,
+  "production_approved": false,
+  "python_tests": 1253,
+  "queue_sha256": "9536b31dfffa4f48537195157514b532cd703a95a48b825e9709225ae5551280",
+  "readiness_sha256": "55a0c17beeafbf2a0c6504bb47a0a7f712fc2b77eb309fb929591a6d126ac292",
+  "release": "R10.49.62",
+  "review_sha256": "b2d4f22638913358b2c79b6d79b18d539be7f54ab0b3af15df5442dcc52039c0",
+  "scratch_removed": true,
+  "station_sha256": "dc28b08f2f0a93df0df23628d357a4d10accfd17a2131c495849e6acc29ae652",
+  "temporary_file_bytes": 3322006167,
+  "tests": 1367,
+  "windows": {
+    "modules": [
+      "scripts/ide/windows-field-guide.test.mjs",
+      "scripts/ide/package-windows-classroom-check.test.mjs",
+      "scripts/ide/check-windows-classroom.test.mjs",
+      "ide/code-oss/shared-session.test.mjs",
+      "ide/code-oss/wsl-launcher.test.mjs"
+    ],
+    "node": "v26.13.0",
+    "tests": 114
+  },
+  "windows_sha256": "ec55d9a398e28ccef53bf0a204a819f95d7e67e7f7dc28b73da4f596d25fe114"
+}

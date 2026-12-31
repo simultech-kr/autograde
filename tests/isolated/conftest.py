@@ -2,9 +2,14 @@ import pytest
 
 
 def pytest_addoption(parser):
+    parser.addoption("--recovery-python", help="Trusted Python environment with the new institutional wheel installed")
+    parser.addoption("--recovery-baseline-python", help="Trusted isolated Python environment for the earlier backup")
     parser.addoption("--deployment-wheel", help="Explicit trusted server wheel for a disposable local deployment smoke test")
     parser.addoption("--classroom-nginx", help="native (non-root Nginx) or a preloaded nginx@sha256:... on Docker Desktop")
     parser.addoption("--classroom-next", default="web", help="Path to built Next.js web directory for HTTPS acceptance")
+    parser.addoption("--classroom-long-wait", action="store_true",
+                     help="Hold the live receipt in the disposable classroom queue across the two-minute boundary")
+    parser.addoption("--classroom-extension-out", help="With --classroom-long-wait, use the compiled VS Code client for the submission")
     parser.addoption("--classroom-http-server", choices=("builtin-pilot", "uvicorn-asgi"), default="builtin-pilot",
                      help="HTTP transport for both backend listeners in the disposable HTTPS classroom")
     parser.addoption("--classroom-size", type=int, default=20, help="Number of synthetic students (20–60)")

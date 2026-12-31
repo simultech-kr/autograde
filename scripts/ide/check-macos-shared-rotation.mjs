@@ -37,7 +37,27 @@ async function exercise({ scratch, origin, assignment, student, claim, sample, r
   const { runLocalPractice } = load('localPractice');
   const session = await SharedLearningSession.fromEnvironment('Autograde IDE', process.env);
   assert.ok(session);
-  assert.deepEqual(fs.readdirSync(path.join(session.root, 'tmp')), []);
+  // A restored seat gets a fresh desktop as well as a fresh Code-OSS profile.
+  // Verify the actual child process, not just the launcher's computed options.
+  const suffix = Buffer.from(process.env.AUTOGRADE_SESSION_ID, 'hex').toString('base64url');
+  assert.match(suffix, /^[A-Za-z0-9_-]{16}$/);
+  for (const [key, folder] of Object.entries({
+    HOME:'home', TMPDIR:'tmp', XDG_CACHE_HOME:'cache', XDG_DATA_HOME:'data',
+    XDG_CONFIG_HOME:'config', XDG_STATE_HOME:'state',
+  })) {
+    const expected = path.join(session.root, folder, suffix);
+    assert.equal(process.env[key], expected);
+    assert.equal(fs.realpathSync(expected), expected);
+    assert.equal(fs.statSync(expected).mode & 0o777, 0o700);
+    assert.deepEqual(fs.readdirSync(expected), []);
+  }
+  assert.equal(process.env.ZDOTDIR, process.env.HOME);
+  assert.equal(process.env.HISTFILE, path.join(process.env.HOME, '.shell_history'));
+  assert.equal(process.env.PYTHON_HISTORY, path.join(process.env.HOME, '.python_history'));
+  assert.ok(!process.env.GITHUB_TOKEN && !process.env.PYTHONSTARTUP && !process.env.GIT_CONFIG_GLOBAL);
+  for (const target of [process.env.HISTFILE, process.env.PYTHON_HISTORY, path.join(process.env.HOME, '.zsh_history')]) {
+    fs.writeFileSync(target, 'synthetic', { flag:'wx', mode:0o600 });
+  }
   assert.deepEqual(fs.readdirSync(path.join(session.root, 'r/shared-data')), []);
   assert.deepEqual(fs.readdirSync(path.join(session.root, 'r/extensions')), []);
   assert.equal(session.authenticationUsed, false);
@@ -124,6 +144,7 @@ async function supervise(data) {
   // the machine discovery profile, user settings or production host is allowed.
   const options = { runtimeBase: seat, discoveryProfilePath: null, inherited: {
     PATH: '/usr/bin:/bin', HOME: data.scratch, LANG: 'en_US.UTF-8',
+    GITHUB_TOKEN: 'synthetic', PYTHONSTARTUP: '/synthetic/start.py', GIT_CONFIG_GLOBAL: '/synthetic/config',
   }};
   const events = [];
   let completed = false;
@@ -154,7 +175,7 @@ let raw = '';
 for await (const chunk of process.stdin) raw += chunk;
 const data = JSON.parse(raw);
 assert.match(data.scratch, /^\/private\/tmp\/agrot-[\w-]+$/);
-assert.equal(process.env.HOME, data.scratch);
+if (mode === 'supervisor') assert.equal(process.env.HOME, data.scratch);
 const root = fs.lstatSync(data.scratch);
 assert.ok(root.isDirectory() && root.uid === process.getuid() && !(root.mode & 0o077));
 assert.match(data.origin, /^http:\/\/127\.0\.0\.1:\d+$/);

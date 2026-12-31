@@ -1,0 +1,28 @@
+{
+  "cumulative_temporary_file_bytes": 9524095594,
+  "mac_archives_built": 1,
+  "per_run": {
+    "first": 136267060,
+    "first_standard": 1237901911,
+    "google": 1252091749,
+    "initial": 117498143,
+    "installed": 117494370,
+    "interrupted": 689715352,
+    "mac": 2266147800,
+    "rebuild": 136267010,
+    "shared": 2215328185,
+    "standard": 1237902130,
+    "tab_check": 117481884
+  },
+  "production_approved": false,
+  "remaining_work_files": 0,
+  "retained_empty_directories": {
+    "first_standard": 7,
+    "google": 7,
+    "interrupted": 4,
+    "standard": 7
+  },
+  "shared_extracts": 1,
+  "vsix_bytes": 5378915,
+  "zip_bytes": 565151022
+}

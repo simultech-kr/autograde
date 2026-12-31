@@ -23,6 +23,8 @@ export interface Assignment {
   readonly practiceExamples?: readonly PracticeExample[];
   readonly remotePracticeEnabled?: boolean;
   readonly repository?: AssignedRepository;
+  /** Session-local upload state. A prior server summary is not this attempt's result. */
+  readonly receiptCheck?: "sending" | "uncertain";
   readonly latestSubmission?: SubmissionSummary;
   readonly document?: AssignmentDocumentMetadata;
 }
@@ -54,6 +56,8 @@ export interface AssignedRepository {
 
 export interface SubmissionSummary {
   readonly id: string;
+  readonly assignmentId?: string;
+  readonly sourceSize?: number;
   readonly receivedAt?: string;
   readonly state: string;
   readonly gradingInterrupted?: boolean;

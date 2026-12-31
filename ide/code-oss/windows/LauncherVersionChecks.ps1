@@ -46,6 +46,25 @@ try {
         Assert-Rejected { Resolve-AutogradeLauncherVersion -LauncherRoot $launcherRoot -ExtensionVersion '0.5.23' }
     }
     Write-Output 'WSL launcher version checks passed (19 assertions).'
+    $pin = 'b' * 64
+    $other = 'a' * 64
+    $template = '{"schema":1,"extensionVersion":"0.5.22","assemblyVersion":"0.5.22.0","institutionProfileSha256":'
+    [IO.File]::WriteAllText($marker, ($template + '"' + $pin + '"}'), $encoding)
+    $info = Resolve-AutogradeLauncherInfo -LauncherRoot $launcherRoot
+    if ($info.institutionProfileSha256 -cne $pin) { throw 'The institution was not preserved.' }
+    Assert-Rejected { Resolve-AutogradeLauncherInfo -LauncherRoot $launcherRoot -InstitutionProfileSha256 $other }
+    Assert-Rejected { Resolve-AutogradeLauncherInfo -LauncherRoot $launcherRoot -ExtensionVersion '0.5.23' }
+    foreach ($invalid in @('null', '0', '""', ('"' + ('a' * 63) + '"'), ('"' + $pin.ToUpperInvariant() + '"'), ('"' + $pin + '\n"'))) {
+        [IO.File]::WriteAllText($marker, ($template + $invalid + '}'), $encoding)
+        Assert-Rejected { Resolve-AutogradeLauncherInfo -LauncherRoot $launcherRoot }
+    }
+    Remove-Item -LiteralPath $marker
+    $info = Resolve-AutogradeLauncherInfo -LauncherRoot $launcherRoot
+    if ($info.ContainsKey('institutionProfileSha256')) { throw 'Standalone build unexpectedly received a profile.' }
+    $info = Resolve-AutogradeLauncherInfo -LauncherRoot $launcherRoot -InstitutionProfileSha256 $pin
+    if ($info.institutionProfileSha256 -cne $pin) { throw 'The build argument was ignored.' }
+    Assert-Rejected { Resolve-AutogradeLauncherInfo -LauncherRoot $launcherRoot -InstitutionProfileSha256 'invalid' }
+    Write-Output 'WSL launcher institution checks passed (12 assertions).'
 } finally {
     if (Test-Path -LiteralPath $fixture) { Remove-Item -LiteralPath $fixture -Recurse -Force }
 }

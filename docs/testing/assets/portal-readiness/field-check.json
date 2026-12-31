@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "sha256": "b8d51b85892339de11f0091b2b6b32851bde3538184dea515869ba441db358b6",
+  "offline": true,
+  "chrome": "159.0.8154.113",
+  "widths": [
+    1366,
+    375,
+    320
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "invalid_addresses": 62,
+  "javascript_disabled": true,
+  "external_requests": 0,
+  "simulated_clipboard": [
+    "success",
+    "denied"
+  ],
+  "command_platforms": [
+    "Windows PowerShell",
+    "Mac \u00b7 Ubuntu"
+  ],
+  "command_executed": false
+}

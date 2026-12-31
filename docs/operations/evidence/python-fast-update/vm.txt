@@ -1,0 +1,28 @@
+Update SHA-256 fff68ba17f12cb91e7cd06648c288f364db5ed63d628f57bd33bbaa9311f2157
+Field kit SHA-256 63de301b78e5e848bcb7f7572302a3e9486339fed56b929073eba26cb1c2ceb4
+Linux 6.8.0-163-generic aarch64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+v26.15.1
+Python 3.12.3
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Linux 6.8.0-163-generic aarch64
+Python 25개와 npm 68개 오프라인 설치 및 모듈 점검 통과 · 현재 서버에 한정
+START standard
+Fresh installation · MFA, new course, registration, scoped Next.js enable/disable/re-enable
+Fresh installation · course claim, 60 -> 100, previous 60, export verified
+HTTPS · student private draft revision and exact source verified
+Preserved grants, private draft and 2 submissions. Stale backup and wrong pin rejected.
+HTTPS · student private draft revision and exact source verified
+Recovered installation · MFA, gradebook, 3 verified sources, 60 -> 100 -> 60, previous 100, logout
+9c710450f0c16e0af00e9f3aca39f1a5802d06ea3cb3c96962445b58ff98ae22  standard.json
+START google
+Fresh installation · MFA, new course, registration, scoped Next.js enable/disable/re-enable
+Fresh installation · course claim, 60 -> 100, previous 60, export verified
+HTTPS · student private draft revision and exact source verified
+Preserved grants, private draft and 2 submissions. Stale backup and wrong pin rejected.
+HTTPS · student private draft revision and exact source verified
+Recovered installation · MFA, gradebook, 3 verified sources, 60 -> 100 -> 60, previous 100, logout
+cec721ec5caeb355a999d3a98889b751c82014262af3c1a743142cdde315b048  google.json
+FINISHED
+[VM] trial result 0
+STOP

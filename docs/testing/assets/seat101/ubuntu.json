@@ -1,0 +1,39 @@
+{
+  "events": [
+    {
+      "event": "seat-ready",
+      "gui": "x11",
+      "sandbox": "user-namespace",
+      "seat": 1,
+      "terminal": true,
+      "version": "0.5.40"
+    },
+    {
+      "event": "session-cleaned",
+      "seat": 1
+    },
+    {
+      "event": "seat-ready",
+      "gui": "x11",
+      "sandbox": "user-namespace",
+      "seat": 2,
+      "terminal": true,
+      "version": "0.5.40"
+    },
+    {
+      "event": "session-cleaned",
+      "seat": 2
+    },
+    {
+      "event": "rotation-verified",
+      "lateHistoryWrite": "rejected",
+      "outsideFile": "preserved",
+      "seats": 2
+    }
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tar_sha256": "faa37c8a79a7525db48fa1535f0ecaca94f7da07dbf02733f23f8b883efc4fed",
+  "temporary_file_bytes": 550817004
+}

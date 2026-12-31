@@ -1,0 +1,20 @@
+{
+  "loopback": true,
+  "passed": 299,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_grade_storage.py": "2b8dd37baa0d73e886fc3fa651b27f121b5c068c151a815024c993cdbda128d8",
+    "tests/unit/test_gradebook_site.py": "60821187d1606e877ace5ada75f2ab406fabf00fd5e6804a60f68aaee4726aff",
+    "tests/unit/test_gradebook_site_trial.py": "cc0424cbab28b0253bd190a3ba312b08e7bc4bc0f4fbaa98b0b3e40169f4bd75",
+    "tests/unit/test_qa_storage.py": "c714342cdf2979e4ec150f30826ad7dfdf6df32f19726d974cfdeddee3c02be3",
+    "tests/unit/test_readiness_delivery.py": "fd6a63884530715bc3041f5c1e93d28228297b7cc818b0542253994b7e345ff4",
+    "tests/unit/test_readiness_delivery_records.py": "7e51b0c2fac40d61caa6e8298f618470ce97c3fd0e4db9c84c578e37f56ecad8",
+    "tests/unit/test_readiness_site.py": "01ad06c1b4913113642a0c4bdb01f368d0711edf36318b80ec12ac98540d82a2",
+    "tests/unit/test_readiness_ubuntu.py": "ad25691875ff8fcab9fabc9a8a90e65e5226e904d28f397c1ffda22f9ebe68b0",
+    "tests/unit/test_site_review.py": "e4f33d8966fe541f400ec7fe083a4f56337f8ed1f8164b0b8249b0755d373371",
+    "tests/unit/test_stable_run.py": "3dd643c7284771112e31eb46759594f3f6a79d1540baea5a6d640e8c0f5a4a57",
+    "tests/unit/test_vault_disk.py": "9473af36330ab33c3668a6eec395614523dc84fc3be6c4d7ffd2bc3739f6fb8d"
+  }
+}

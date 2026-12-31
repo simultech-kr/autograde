@@ -1,0 +1,10 @@
+{
+  "base_disk_bytes": 17259056613,
+  "busy_preparation": true,
+  "disks_removed": true,
+  "guest_cleanup_sha256": "7b1e631977a499a2fa804f2d920983384ce57aace2674c811ae96e9d1ffd8643",
+  "passed": true,
+  "preparation_bytes": 10656,
+  "production_approved": false,
+  "temporary_file_bytes": 34692182986
+}

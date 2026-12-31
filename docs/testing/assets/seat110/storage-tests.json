@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "qa_run",
+    "verified_seat_copies",
+    "workspace_storage"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 745862,
+  "tests": 61
+}

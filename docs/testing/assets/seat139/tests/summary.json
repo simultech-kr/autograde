@@ -1,0 +1,24 @@
+{
+  "errors": 0,
+  "failed": 0,
+  "modules": [
+    "board_restore_lesson",
+    "restore_setup_bundle",
+    "board_restore_setup",
+    "board_restore_page",
+    "board_restore_records",
+    "publication_move",
+    "publication_operations",
+    "transfer_review",
+    "transfer_content",
+    "transfer_publications",
+    "transfer_check",
+    "transfer_review_vm",
+    "stable_run"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 450
+}

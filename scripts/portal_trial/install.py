@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import plistlib
 import re
 import shutil
 import subprocess
@@ -16,6 +17,9 @@ from zipfile import BadZipFile, ZipFile
 import zlib
 
 INDEX = "REPLACE_WITH_INVENTORY_SHA256"
+VERSION = "10.49.2"
+BUILD = "1049.2"
+INSTALL_DIR = "AutogradeTrial-" + BUILD.replace(".", "-")
 MINIMUM = "15.0"
 APP = "Autograde Python.app"
 GRADER = "Autograde-Python-Grader-linux-arm64.pyz"
@@ -135,6 +139,13 @@ def provision(root, register):
     env.update(PATH=SYSTEM, PIP_CONFIG_FILE=os.devnull)
     execute(["/usr/bin/codesign", "--verify", "--strict", root / APP], env,
             "앱 무결성 확인에 실패했습니다. 설치본과 macOS 정책을 확인하세요.")
+    # Reject mixed releases here so a failed Finder check cannot strand the
+    # new folder after provisioning has already registered the Docker image.
+    with (root / APP / "Contents/Info.plist").open("rb") as stream:
+        info = plistlib.load(stream)
+    require(isinstance(info, dict) and info.get("CFBundleShortVersionString") == VERSION
+            and info.get("CFBundleVersion") == BUILD,
+            "설치 파일과 시연 앱 버전이 다릅니다. 같은 버전의 원본을 다시 받으세요.")
     print("2/3  전용 Python 환경과 포털을 준비합니다.", flush=True)
     # The Finder bootstrap is temporary. The venv must keep working after
     # the installer and its scratch folder have both been removed.
@@ -222,10 +233,10 @@ def install(archive, index, root, register):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Autograde Python 10.48.1 · 교수자 내부 시연용", allow_abbrev=False)
+    parser = argparse.ArgumentParser(description=f"Autograde Python {VERSION} · 교수자 내부 시연용", allow_abbrev=False)
     parser.add_argument("--install", action="store_true", help="새 전용 폴더에 시연 앱 설치")
     parser.add_argument("--install-grader", action="store_true", help="로컬 Docker에 지정된 채점 이미지가 없으면 등록")
-    parser.add_argument("--output", type=Path, help="설치할 새 폴더 (기본 ~/Applications/AutogradeTrial-1048-1)")
+    parser.add_argument("--output", type=Path, help=f"설치할 새 폴더 (기본 ~/Applications/{INSTALL_DIR})")
     args = parser.parse_args()
     if not args.install and (args.output or args.install_grader):
         parser.error("설치하려면 --install을 함께 지정하세요.")
@@ -243,7 +254,7 @@ def main():
                 apps = Path.home() / "Applications"
                 if not apps.exists():
                     apps.mkdir(mode=0o700)
-                root = apps / "AutogradeTrial-1048-1"
+                root = apps / INSTALL_DIR
             else:
                 root = args.output.absolute()
             install(archive, index, root, args.install_grader)
@@ -251,7 +262,7 @@ def main():
             return 0
     except InstallationError as exc:
         print(f"준비 중단 · {exc}", file=sys.stderr)
-    except (BadZipFile, KeyError, ValueError, RuntimeError, EOFError, zlib.error):
+    except (BadZipFile, KeyError, ValueError, RuntimeError, EOFError, zlib.error, plistlib.InvalidFileException):
         print("준비 중단 · 설치 파일이 손상됐습니다. 원본을 확인하세요.", file=sys.stderr)
     except OSError:
         print("준비 중단 · 저장 위치의 권한과 용량을 확인한 뒤 새 폴더에서 다시 시도하세요.", file=sys.stderr)

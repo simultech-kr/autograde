@@ -1,0 +1,35 @@
+{
+  "chrome": "159.0.8154.113",
+  "cli_sha256": "9cd0f8d920d048825240754ae76a377561a94f154dd8a1184bcd2f676b180958",
+  "commands": {
+    "google-live": "10e71107f946d7fd454eaa4afca4e581bddc914c443c9f8e9f8566e75009be01",
+    "google-local": "35ed6251ae72d92d8bcfe86e221e9e61f56d9f5337761bbbad31fb5671d74ab5",
+    "standard-live": "ea138b05e64dc1e2b5e35fb2dbd961237db529468ea452bb09bdda4319013c34",
+    "standard-local": "57686358f899e841e7f0fa502aeceda71036dc53962523e3da67b20eb1813781"
+  },
+  "external_requests": 0,
+  "keyboard_navigation": true,
+  "layouts": 64,
+  "live_installations": 0,
+  "notes_read_only": true,
+  "passed": true,
+  "print_layout": true,
+  "production_approved": false,
+  "rejected_notes_per_edition": 10,
+  "rejected_reports_per_edition": 8,
+  "release": "3405e7cc80d5",
+  "replayed_route_flags": {
+    "google": "d354ec1c604e678671d91965a4f03bbc5f974b2fa5f5e8d118cc3d461dee613b",
+    "standard": "d8fc474896d4148584036376278b3faf5d47455c32e356c28c8834631b97d60d"
+  },
+  "sums_sha256": "dd78257dc23f2e13f83ba1393521c51427b3f2b87a7aff023d427171eae46563",
+  "synthetic_failures": true,
+  "tasks": {
+    "google": 13,
+    "standard": 12
+  },
+  "temporary_removed": true,
+  "timer_expiry": true,
+  "verified": true,
+  "zip_sha256": "9563687f35129048623a1f40fc3edb65648613bed4782329e60684440a697151"
+}

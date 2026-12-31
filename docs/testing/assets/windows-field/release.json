@@ -1,0 +1,12 @@
+{
+  "revision": "R8.5",
+  "extension": "0.5.38",
+  "files": 22,
+  "sha256": {
+    "Autograde-Windows-Check-0.5.38.zip": "b0bbef54139c0c76e6a34defda5be32050158fac76286e816d667eb6ea200f6f",
+    "RESULTS.html": "1c2c7070cdd032decbba9c22ef2900f6249932778fecbed91cb951bc4107306c",
+    "README.md": "127a04f315ab24de8d75de3f9af035fb40374b7ced1f62e9bfde406d5db1978f"
+  },
+  "kit_verified": true,
+  "production_approved": false
+}

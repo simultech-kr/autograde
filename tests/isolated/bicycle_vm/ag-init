@@ -1,0 +1,47 @@
+#!/bin/bash
+# PID 1 in the disposable Ubuntu guest only. No guest NIC and one read-only share.
+set -eu
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root TERM=dumb LANG=C.UTF-8
+exec </dev/console >/dev/console 2>&1
+for pair in "proc /proc" "sysfs /sys" "devtmpfs /dev" "tmpfs /run" "devpts /dev/pts" "tmpfs /dev/shm" "cgroup2 /sys/fs/cgroup"; do
+    read -r fs dest <<< "$pair"
+    mkdir -p "$dest"
+    mountpoint -q "$dest" || mount -t "$fs" "$fs" "$dest"
+done
+chmod 1777 /dev/shm /tmp
+mkdir -p /run/lock
+hostname autograde-faculty-qa
+ip link set lo up
+epoch=$(sed -n 's/.* ag_epoch=\([0-9]\+\).*/\1/p' /proc/cmdline)
+test -n "$epoch"
+date -u -s "@$epoch"
+uname -smr
+head -2 /etc/os-release
+modprobe overlay
+modprobe virtiofs
+modprobe vmw_vsock_virtio_transport
+share=$(cat /etc/ag-shared)
+mkdir -p "$share"
+mount -t virtiofs -o ro,nodev,nosuid,noexec shared "$share"
+dockerd -H unix:///var/run/docker.sock --bridge=none --iptables=false --ip6tables=false \
+    --exec-opt native.cgroupdriver=cgroupfs >/var/log/engine 2>&1 &
+daemon=$!
+for step in $(seq 1 60); do
+    if grep -q 'API listen' /var/log/engine; then break; fi
+    kill -0 "$daemon" || break
+    sleep 1
+done
+tail -4 /var/log/engine
+test -S /var/run/docker.sock
+socat VSOCK-LISTEN:62374,fork UNIX-CONNECT:/var/run/docker.sock &
+bridge=$!
+echo 'READY LOCAL VM'
+# Ensure a forgotten VM cannot run indefinitely.
+for n in $(seq 1 1800); do
+    kill -0 "$bridge" && kill -0 "$daemon" || break
+    sleep 1
+done
+kill -TERM "$daemon" || :
+sync
+echo 1 >/proc/sys/kernel/sysrq
+echo o >/proc/sysrq-trigger

@@ -1,0 +1,44 @@
+{
+  "anonymous_api_fixture": true,
+  "editions": {
+    "google": {
+      "cdx_sha256": "c5a0b31daf8aa3807634b5bf859db19a9f132e063844ceb60e7174f07079a2b6",
+      "input_bom": "27a68dcaeb9da80be95a71d793d1943595357ef6976baf48cc9865474ec5f94b",
+      "installed_components": 88,
+      "live": [
+        "healthy"
+      ],
+      "local": true,
+      "package_difference_tested": false,
+      "wrong_edition_refused": true
+    },
+    "standard": {
+      "cdx_sha256": "f36a9d291c60220abcd6da5637da10505162d2bb91543424feeb78f1d2780320",
+      "input_bom": "96315764c76f7a562a5184b77d4a88737017a904e4593955dd21cf74506c5dc4",
+      "installed_components": 80,
+      "live": [
+        "healthy",
+        "css_missing",
+        "api_route",
+        "repaired"
+      ],
+      "local": true,
+      "package_difference_tested": true,
+      "wrong_edition_refused": true
+    }
+  },
+  "loopback_only": true,
+  "next": "16.4.6",
+  "nginx": "1.31.10",
+  "passed": true,
+  "platform": "macos-arm64",
+  "production_approved": false,
+  "real_authentication": false,
+  "real_packages": true,
+  "release": "3d1ca87cd4ba",
+  "simulated_installation_state": true,
+  "temporary_removed": true,
+  "tool_sha256": "b0a4dffe3b1e69bb19b3f3e33f052e22009cb09ad7f285b369480086df702bf1",
+  "web_builds": 1,
+  "zip_sha256": "a752abb14f66468084989fbd3753480a74244571fb53d1d7b987bcb51aa07f7b"
+}

@@ -1,0 +1,12 @@
+{
+  "held_empty_work_build_pairs": 3,
+  "logical_bytes": 492745435,
+  "package_inputs_checked": 456,
+  "passed": true,
+  "production_approved": false,
+  "restored_test_checks": 8,
+  "saved_release_and_results": true,
+  "scratch_removed": true,
+  "source_commit": "119301c96a60c831bffd5b1a61e0fc41cb975c35",
+  "temporary_files": 13234
+}

@@ -1,0 +1,540 @@
+{
+  "demo-1034": {
+    "copy_ns": 1797421078577869442,
+    "digest": "8accf06f73a36c6d90c73853dac7b468952d27ba4d17e046f0c96b20da07f7b9",
+    "manifest": "python-faculty-r1034/SHA256SUMS",
+    "manifest_pin": "3b32d128fafa078cd392b172a46fda98a6ac5017128be62c1ea7952ad89746d3",
+    "original_ns": 1797420684998331465,
+    "size": 16945610,
+    "source": "python-faculty-r1034/Autograde-Python-Demo-R10.34.1.zip",
+    "target": "station-r1034-checks/rebuild/Autograde-Python-Demo-R10.34.1.zip"
+  },
+  "extracted-1031-01": {
+    "copy_ns": 1797414402842416535,
+    "digest": "d62d5593f21c28df7444e5b3e3ebc356c6a226eaba763625ca91d47d23e61106",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414222941118461,
+    "size": 24408149,
+    "source": "python-web-class-r1031/demo/Autograde-Python-Teaching.html",
+    "target": "python-web-class-r1031-checks/extracted/Autograde-Python-Teaching.html"
+  },
+  "extracted-1031-02": {
+    "copy_ns": 1797414402843047701,
+    "digest": "13553162a83fea679bcd4d5be13da2cc1b1269a381806a3806908b844a882aee",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414334443399786,
+    "size": 13420,
+    "source": "python-web-class-r1031/demo/START-HERE.html",
+    "target": "python-web-class-r1031-checks/extracted/START-HERE.html"
+  },
+  "extracted-1031-03": {
+    "copy_ns": 1797414402843292534,
+    "digest": "cb801ff044ba91bb15786a919ba8cde1a95dd54ab9b32bca52ab588c95e8f506",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414292406553718,
+    "size": 1297,
+    "source": "python-web-class-r1031/demo/samples/grades-100.csv",
+    "target": "python-web-class-r1031-checks/extracted/samples/grades-100.csv"
+  },
+  "extracted-1031-04": {
+    "copy_ns": 1797414402843424076,
+    "digest": "22dd373e50566c41187ca9dcb0a6878d607611c3bcb67f37176f58c52e9afc15",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414292406112510,
+    "size": 1295,
+    "source": "python-web-class-r1031/demo/samples/grades-60.csv",
+    "target": "python-web-class-r1031-checks/extracted/samples/grades-60.csv"
+  },
+  "extracted-1031-05": {
+    "copy_ns": 1797414402843659326,
+    "digest": "057000de7ce4a0b47e53d128726247cd4a5ff511ee2c9f668f00e4853206eef7",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414292408107924,
+    "size": 38409,
+    "source": "python-web-class-r1031/demo/samples/hint.png",
+    "target": "python-web-class-r1031-checks/extracted/samples/hint.png"
+  },
+  "extracted-1031-06": {
+    "copy_ns": 1797414402843888867,
+    "digest": "6daa68a039886bab325b310be2965e4dd310cb38c83a228fc1a2c1cf757a6a4f",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414292408963965,
+    "size": 40155,
+    "source": "python-web-class-r1031/demo/samples/improved.png",
+    "target": "python-web-class-r1031-checks/extracted/samples/improved.png"
+  },
+  "extracted-1031-07": {
+    "copy_ns": 1797414402844144658,
+    "digest": "c4836c2c65af50f2af89e55aadddf805cbb4a69cd0a6f0713434f7d97d7443e8",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414292407694466,
+    "size": 42215,
+    "source": "python-web-class-r1031/demo/samples/instructor.png",
+    "target": "python-web-class-r1031-checks/extracted/samples/instructor.png"
+  },
+  "extracted-1031-08": {
+    "copy_ns": 1797414402844459033,
+    "digest": "93eae3c7f3b7902e38266fb7bdfa6c09d7289b2be4dadd5985ea7b9b5357590e",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414292408478091,
+    "size": 69469,
+    "source": "python-web-class-r1031/demo/samples/review.png",
+    "target": "python-web-class-r1031-checks/extracted/samples/review.png"
+  },
+  "extracted-1031-09": {
+    "copy_ns": 1797414402844638866,
+    "digest": "3950cc67ac3606af1a08c2ecff432aefff6bf8fa405ad7881a6a40e7cfc965e6",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414292407285175,
+    "size": 3166,
+    "source": "python-web-class-r1031/demo/samples/submissions-100.zip",
+    "target": "python-web-class-r1031-checks/extracted/samples/submissions-100.zip"
+  },
+  "extracted-1031-10": {
+    "copy_ns": 1797414402844790408,
+    "digest": "b41cf02b1b43224dd3c8660e60ba4a6676749e6bfa9eabcc739085032c8b4605",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414292406914759,
+    "size": 3166,
+    "source": "python-web-class-r1031/demo/samples/submissions-60.zip",
+    "target": "python-web-class-r1031-checks/extracted/samples/submissions-60.zip"
+  },
+  "extracted-1031-11": {
+    "copy_ns": 1797414402856656271,
+    "digest": "b6a5767fc743a2de0afdf4012c780e472197bf9d246d57718300b5520b5c979f",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414222947280538,
+    "size": 6854085,
+    "source": "python-web-class-r1031/demo/student/Autograde-Python-Lab.zip",
+    "target": "python-web-class-r1031-checks/extracted/student/Autograde-Python-Lab.zip"
+  },
+  "extracted-1031-12": {
+    "copy_ns": 1797414402857236229,
+    "digest": "9043c507b0bd9ffcde0abe6e8234eacce77239020a1b109cb04d0e58a634a52e",
+    "manifest": "python-web-class-r1031/SHA256SUMS",
+    "manifest_pin": "da5540c056cb1be1fe2cd19db202b902de9a0345228036ebca66b2d11a30d5c7",
+    "original_ns": 1797414223015155178,
+    "size": 10664,
+    "source": "python-web-class-r1031/demo/web-class.html",
+    "target": "python-web-class-r1031-checks/extracted/web-class.html"
+  },
+  "extracted-1033-01": {
+    "copy_ns": 1797417260155627485,
+    "digest": "d62d5593f21c28df7444e5b3e3ebc356c6a226eaba763625ca91d47d23e61106",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133232951464,
+    "size": 24408149,
+    "source": "python-class-r1033/demo/Autograde-Python-Teaching.html",
+    "target": "r1032-institution-checks/extracted/Autograde-Python-Teaching.html"
+  },
+  "extracted-1033-02": {
+    "copy_ns": 1797417260156206151,
+    "digest": "ece35efb9af8408b5397a5eb4ab117c53ea98ea4892e15a8573d557b03cc2384",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133247928160,
+    "size": 14678,
+    "source": "python-class-r1033/demo/START-HERE.html",
+    "target": "r1032-institution-checks/extracted/START-HERE.html"
+  },
+  "extracted-1033-03": {
+    "copy_ns": 1797417260156898900,
+    "digest": "cb17fa81127fd0cc15fe48735d0e598d2c14284338f5c5b9973960fb5edb5183",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133280310301,
+    "size": 181448,
+    "source": "python-class-r1033/demo/samples/editor-100.png",
+    "target": "r1032-institution-checks/extracted/samples/editor-100.png"
+  },
+  "extracted-1033-04": {
+    "copy_ns": 1797417260157494650,
+    "digest": "37b61d238a476ef8a775a21ce82e1dcb77d9f5c7184a1d9da8eb35016d7f2648",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133274811347,
+    "size": 180592,
+    "source": "python-class-r1033/demo/samples/editor-60.png",
+    "target": "r1032-institution-checks/extracted/samples/editor-60.png"
+  },
+  "extracted-1033-05": {
+    "copy_ns": 1797417260157666400,
+    "digest": "891df22423f61fe07dbdec0ff754fda729f2475a18336405bd9df303e45b82dc",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133260995150,
+    "size": 1587,
+    "source": "python-class-r1033/demo/samples/grades-100.csv",
+    "target": "r1032-institution-checks/extracted/samples/grades-100.csv"
+  },
+  "extracted-1033-06": {
+    "copy_ns": 1797417260157773941,
+    "digest": "37aa9deb8495dad92ca81d345734809552403f7e7fa3acc7bce60ec500dd1bd4",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133256760570,
+    "size": 1585,
+    "source": "python-class-r1033/demo/samples/grades-60.csv",
+    "target": "r1032-institution-checks/extracted/samples/grades-60.csv"
+  },
+  "extracted-1033-07": {
+    "copy_ns": 1797417260157983691,
+    "digest": "e9ee6e1c875fdf7d45387d5f8fb2a72a2763743289c314760cb789f1056ed482",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133294175082,
+    "size": 41063,
+    "source": "python-class-r1033/demo/samples/hint.png",
+    "target": "r1032-institution-checks/extracted/samples/hint.png"
+  },
+  "extracted-1033-08": {
+    "copy_ns": 1797417260158183316,
+    "digest": "f617bbf4c134082ae2846481834bf5cf362a813f5d91cee834e7229161848f6f",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133289257294,
+    "size": 40012,
+    "source": "python-class-r1033/demo/samples/improved.png",
+    "target": "r1032-institution-checks/extracted/samples/improved.png"
+  },
+  "extracted-1033-09": {
+    "copy_ns": 1797417260158417066,
+    "digest": "d406a0b3429a4c99f875dd0be1075de54c338aeef8d9739b6f836d865f9c9c5f",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133251600699,
+    "size": 56550,
+    "source": "python-class-r1033/demo/samples/instructor.png",
+    "target": "r1032-institution-checks/extracted/samples/instructor.png"
+  },
+  "extracted-1033-10": {
+    "copy_ns": 1797417260159028107,
+    "digest": "0832c78f223873eef2204185237a4f3ae5de1ffd873bb1f787ecae341f86f907",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133321487726,
+    "size": 152814,
+    "source": "python-class-r1033/demo/samples/renewal-warning.png",
+    "target": "r1032-institution-checks/extracted/samples/renewal-warning.png"
+  },
+  "extracted-1033-11": {
+    "copy_ns": 1797417260159293440,
+    "digest": "29253686058f99539bc371ac4998e609ca0108d26c4e64094ac9e111a0ea559e",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133284710423,
+    "size": 50462,
+    "source": "python-class-r1033/demo/samples/review.png",
+    "target": "r1032-institution-checks/extracted/samples/review.png"
+  },
+  "extracted-1033-12": {
+    "copy_ns": 1797417260159427565,
+    "digest": "85ac8e5eb8d1b8f2f9c8003b89e6fbcac7740be006cc56b8d80fe5d69aca93db",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133269868518,
+    "size": 4162,
+    "source": "python-class-r1033/demo/samples/submissions-100.zip",
+    "target": "r1032-institution-checks/extracted/samples/submissions-100.zip"
+  },
+  "extracted-1033-13": {
+    "copy_ns": 1797417260159536356,
+    "digest": "e9df451e7be001c3ee05d8b988255b3347b846a1614a71c23189ee120fa8bb88",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133264825272,
+    "size": 4153,
+    "source": "python-class-r1033/demo/samples/submissions-60.zip",
+    "target": "r1032-institution-checks/extracted/samples/submissions-60.zip"
+  },
+  "extracted-1033-14": {
+    "copy_ns": 1797417260170996097,
+    "digest": "b6a5767fc743a2de0afdf4012c780e472197bf9d246d57718300b5520b5c979f",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417133244506288,
+    "size": 6854085,
+    "source": "python-class-r1033/demo/student/Autograde-Python-Lab.zip",
+    "target": "r1032-institution-checks/extracted/student/Autograde-Python-Lab.zip"
+  },
+  "extracted-1033-15": {
+    "copy_ns": 1797417260171490097,
+    "digest": "cf0a6f0c3b3e1d1613cbc9ee8b626e41aa4e4659ebac735f5c1454bcf5b07757",
+    "manifest": "python-class-r1033/SHA256SUMS",
+    "manifest_pin": "fbaf77a6a777bc91f70e622f3f3b5b3223bfa5f2f904098d2919249572d8f666",
+    "original_ns": 1797417245489123294,
+    "size": 10664,
+    "source": "python-class-r1033/demo/web-class.html",
+    "target": "r1032-institution-checks/extracted/web-class.html"
+  },
+  "extracted-1034-01": {
+    "copy_ns": 1797419735673963439,
+    "digest": "d62d5593f21c28df7444e5b3e3ebc356c6a226eaba763625ca91d47d23e61106",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699589641989,
+    "size": 24408149,
+    "source": "python-class-r1034/demo/Autograde-Python-Teaching.html",
+    "target": "r1034-acceptance/extracted/Autograde-Python-Teaching.html"
+  },
+  "extracted-1034-02": {
+    "copy_ns": 1797419735674621688,
+    "digest": "a4de37209c53ce385f85e68d79cfbdd418c9e25f7fdd2126ad2dcafe6cbc8f72",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699605033718,
+    "size": 17803,
+    "source": "python-class-r1034/demo/START-HERE.html",
+    "target": "r1034-acceptance/extracted/START-HERE.html"
+  },
+  "extracted-1034-03": {
+    "copy_ns": 1797419735674929188,
+    "digest": "2ba4ba67c29aabd04b97d4e37ed832b6f2c8f1bbe2bc7f46130a6dae8650fe53",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699651638574,
+    "size": 20103,
+    "source": "python-class-r1034/demo/samples/browser-ready.png",
+    "target": "r1034-acceptance/extracted/samples/browser-ready.png"
+  },
+  "extracted-1034-04": {
+    "copy_ns": 1797419735675216021,
+    "digest": "1975327b76bbe337adb988a9ba91af1b33c1ec8f643f5414926623df273cbe3a",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699655008986,
+    "size": 39472,
+    "source": "python-class-r1034/demo/samples/browser-setup.png",
+    "target": "r1034-acceptance/extracted/samples/browser-setup.png"
+  },
+  "extracted-1034-05": {
+    "copy_ns": 1797419735675922353,
+    "digest": "91d213040f58a7defa660490627355e558faaf127e89fe91dbdf31f93c184cfc",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699624816651,
+    "size": 181351,
+    "source": "python-class-r1034/demo/samples/editor-100.png",
+    "target": "r1034-acceptance/extracted/samples/editor-100.png"
+  },
+  "extracted-1034-06": {
+    "copy_ns": 1797419735676627061,
+    "digest": "37b61d238a476ef8a775a21ce82e1dcb77d9f5c7184a1d9da8eb35016d7f2648",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699622114863,
+    "size": 180592,
+    "source": "python-class-r1034/demo/samples/editor-60.png",
+    "target": "r1034-acceptance/extracted/samples/editor-60.png"
+  },
+  "extracted-1034-07": {
+    "copy_ns": 1797419735676818810,
+    "digest": "1ad4ab980e5fa8fcac05dbbf2d7aeeeaa8ec13006df41fd205fe5a9a0386ee2f",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699613112083,
+    "size": 1587,
+    "source": "python-class-r1034/demo/samples/grades-100.csv",
+    "target": "r1034-acceptance/extracted/samples/grades-100.csv"
+  },
+  "extracted-1034-08": {
+    "copy_ns": 1797419735676970185,
+    "digest": "09e50d51814cea92a09389a2753dfe2337b9bcb17b90b54d0eff13ea7d41670e",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699610458545,
+    "size": 1585,
+    "source": "python-class-r1034/demo/samples/grades-60.csv",
+    "target": "r1034-acceptance/extracted/samples/grades-60.csv"
+  },
+  "extracted-1034-09": {
+    "copy_ns": 1797419735677232102,
+    "digest": "e9ee6e1c875fdf7d45387d5f8fb2a72a2763743289c314760cb789f1056ed482",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699633216806,
+    "size": 41063,
+    "source": "python-class-r1034/demo/samples/hint.png",
+    "target": "r1034-acceptance/extracted/samples/hint.png"
+  },
+  "extracted-1034-10": {
+    "copy_ns": 1797419735677495643,
+    "digest": "5da9b4e3b002b8f4a0a221bc1843af18953ae8341ec4311e6a3e9dafa216413d",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699630312477,
+    "size": 39751,
+    "source": "python-class-r1034/demo/samples/improved.png",
+    "target": "r1034-acceptance/extracted/samples/improved.png"
+  },
+  "extracted-1034-11": {
+    "copy_ns": 1797419735677771601,
+    "digest": "9ce5ff2e04dee219595abcd91bb795c0d8ad7f7ea333d0398b0717f578ca70c9",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699607795548,
+    "size": 56548,
+    "source": "python-class-r1034/demo/samples/instructor.png",
+    "target": "r1034-acceptance/extracted/samples/instructor.png"
+  },
+  "extracted-1034-12": {
+    "copy_ns": 1797419735678011892,
+    "digest": "4729084b7ab44c2dfe352144b33b4c27c820e47bb612ea6fefe146c1a08e27e2",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699658333648,
+    "size": 34036,
+    "source": "python-class-r1034/demo/samples/receipt-recovery.png",
+    "target": "r1034-acceptance/extracted/samples/receipt-recovery.png"
+  },
+  "extracted-1034-13": {
+    "copy_ns": 1797419735678579725,
+    "digest": "0832c78f223873eef2204185237a4f3ae5de1ffd873bb1f787ecae341f86f907",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699648610995,
+    "size": 152814,
+    "source": "python-class-r1034/demo/samples/renewal-warning.png",
+    "target": "r1034-acceptance/extracted/samples/renewal-warning.png"
+  },
+  "extracted-1034-14": {
+    "copy_ns": 1797419735678897391,
+    "digest": "29253686058f99539bc371ac4998e609ca0108d26c4e64094ac9e111a0ea559e",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699627448731,
+    "size": 50462,
+    "source": "python-class-r1034/demo/samples/review.png",
+    "target": "r1034-acceptance/extracted/samples/review.png"
+  },
+  "extracted-1034-15": {
+    "copy_ns": 1797419735679105266,
+    "digest": "be01bec847c1861bb8250fd1ba70342194144d13a6ca9e5e7242ca108391c5b9",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699661256186,
+    "size": 19161,
+    "source": "python-class-r1034/demo/samples/score-start.png",
+    "target": "r1034-acceptance/extracted/samples/score-start.png"
+  },
+  "extracted-1034-16": {
+    "copy_ns": 1797419735679277724,
+    "digest": "dfac63271054cf6d3575fe8e97d02ff457f2a47e54f3100a038e8ab8f7759ac3",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699619183616,
+    "size": 4159,
+    "source": "python-class-r1034/demo/samples/submissions-100.zip",
+    "target": "r1034-acceptance/extracted/samples/submissions-100.zip"
+  },
+  "extracted-1034-17": {
+    "copy_ns": 1797419735679435890,
+    "digest": "ea9e1f9d0103e67cfe80403cc2049fedc9611adb4616ba3511cd09af87d67008",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699616109037,
+    "size": 4157,
+    "source": "python-class-r1034/demo/samples/submissions-60.zip",
+    "target": "r1034-acceptance/extracted/samples/submissions-60.zip"
+  },
+  "extracted-1034-18": {
+    "copy_ns": 1797419735691664249,
+    "digest": "b6a5767fc743a2de0afdf4012c780e472197bf9d246d57718300b5520b5c979f",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419699601948056,
+    "size": 6854085,
+    "source": "python-class-r1034/demo/student/Autograde-Python-Lab.zip",
+    "target": "r1034-acceptance/extracted/student/Autograde-Python-Lab.zip"
+  },
+  "extracted-1034-19": {
+    "copy_ns": 1797419735692286248,
+    "digest": "a8ca07b7ecf3af035824baeb4270f421f4f834e3493792b55a52406c75fee21c",
+    "manifest": "python-class-r1034/SHA256SUMS",
+    "manifest_pin": "612d90df8d936478e30318843068c90cba834600e786e4d6aaf730f82695b127",
+    "original_ns": 1797419597009355654,
+    "size": 10664,
+    "source": "python-class-r1034/demo/web-class.html",
+    "target": "r1034-acceptance/extracted/web-class.html"
+  },
+  "from-branch-1024-html": {
+    "copy_ns": 1797404307654417369,
+    "digest": "ff501e115b3acdeebbbf82837df7212b5996da1c3d10e4779e019812810063f0",
+    "manifest": "python-release-1024-checks/from-branch/SHA256SUMS",
+    "manifest_pin": "2b7eab441d86a53d1a23917075885bbc9a6606b8cc83061c19344ea1a5f3d6fa",
+    "original_ns": 1797404259905494735,
+    "proof": "python-release-r1024/verification/delivery.json",
+    "proof_pin": "aa0b10976336ecdab5673709be4f046165eaaa016e2a25f8fa850ddd3e83d4a8",
+    "size": 27535592,
+    "source": "python-release-r1024/instructor/Autograde-Python-Classroom-R10.24.html",
+    "target": "python-release-1024-checks/from-branch/교수자용-수업시작.html"
+  },
+  "from-branch-1024-zip": {
+    "copy_ns": 1797404308403027078,
+    "digest": "4df1f11aa3ef918a6ea61d6646976178739ec89a42073ae122bfd348a8f5d8af",
+    "manifest": "python-release-1024-checks/from-branch/SHA256SUMS",
+    "manifest_pin": "2b7eab441d86a53d1a23917075885bbc9a6606b8cc83061c19344ea1a5f3d6fa",
+    "original_ns": 1797404259901108405,
+    "proof": "python-release-r1024/verification/delivery.json",
+    "proof_pin": "aa0b10976336ecdab5673709be4f046165eaaa016e2a25f8fa850ddd3e83d4a8",
+    "size": 13828010,
+    "source": "python-release-r1024/instructor/Autograde-Python-Classroom-R10.24.zip",
+    "target": "python-release-1024-checks/from-branch/Autograde-Python-Classroom-R10.24.zip"
+  },
+  "lab-1034": {
+    "copy_ns": 1797420595090719276,
+    "digest": "87acc332015485c058c44e7fa26310ff2551fcace6f25d2947973454598f6f6c",
+    "manifest": "python-faculty-r1034/SHA256SUMS",
+    "manifest_pin": "3b32d128fafa078cd392b172a46fda98a6ac5017128be62c1ea7952ad89746d3",
+    "original_ns": 1797420708348210638,
+    "size": 6854339,
+    "source": "python-faculty-r1034/handoff/student/Autograde-Python-Lab.zip",
+    "target": "station-r1034-checks/Autograde-Python-Lab.zip"
+  },
+  "portal-1038": {
+    "copy_ns": 1797433394829815950,
+    "digest": "8648f2ec4af01f4c3088474bfeb672ae09a4921cd7e7f5755c21486445bc0b34",
+    "manifest": "portal-origins150/SHA256SUMS",
+    "manifest_pin": "46bcf763c00368c1c97acb18eaccae754aca900881392e8164864fc27b0a814f",
+    "original_ns": 1797432783905611234,
+    "size": 134709,
+    "source": "portal-origins150/Autograde-Portal-R10.38-Review.zip",
+    "target": "portal-field150/rebuilt/Autograde-Portal-R10.38-Review.zip"
+  },
+  "second-1024-html": {
+    "copy_ns": 1797403984846276387,
+    "digest": "ff501e115b3acdeebbbf82837df7212b5996da1c3d10e4779e019812810063f0",
+    "manifest": "python-release-1024-checks/second/SHA256SUMS",
+    "manifest_pin": "2b7eab441d86a53d1a23917075885bbc9a6606b8cc83061c19344ea1a5f3d6fa",
+    "original_ns": 1797404259905494735,
+    "proof": "python-release-r1024/verification/delivery.json",
+    "proof_pin": "aa0b10976336ecdab5673709be4f046165eaaa016e2a25f8fa850ddd3e83d4a8",
+    "size": 27535592,
+    "source": "python-release-r1024/instructor/Autograde-Python-Classroom-R10.24.html",
+    "target": "python-release-1024-checks/second/교수자용-수업시작.html"
+  },
+  "second-1024-zip": {
+    "copy_ns": 1797403985618100659,
+    "digest": "4df1f11aa3ef918a6ea61d6646976178739ec89a42073ae122bfd348a8f5d8af",
+    "manifest": "python-release-1024-checks/second/SHA256SUMS",
+    "manifest_pin": "2b7eab441d86a53d1a23917075885bbc9a6606b8cc83061c19344ea1a5f3d6fa",
+    "original_ns": 1797404259901108405,
+    "proof": "python-release-r1024/verification/delivery.json",
+    "proof_pin": "aa0b10976336ecdab5673709be4f046165eaaa016e2a25f8fa850ddd3e83d4a8",
+    "size": 13828010,
+    "source": "python-release-r1024/instructor/Autograde-Python-Classroom-R10.24.zip",
+    "target": "python-release-1024-checks/second/Autograde-Python-Classroom-R10.24.zip"
+  }
+}

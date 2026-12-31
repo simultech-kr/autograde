@@ -1,0 +1,59 @@
+{
+  "difference_review_only": true,
+  "edition": "standard",
+  "files": {
+    "difference.json": "71f5174822bbe74f6211085bf6b3954a4a92c3c16c25cda380ebe7e0c0b7418d",
+    "installed.cdx.json": "f36a9d291c60220abcd6da5637da10505162d2bb91543424feeb78f1d2780320",
+    "review.json": "85c6ee09c86e43638636efc9ced1fa11f1247bbf40a9342ac16259898d094be7"
+  },
+  "grader_executed": false,
+  "input_bom_sha256": "96315764c76f7a562a5184b77d4a88737017a904e4593955dd21cf74506c5dc4",
+  "inspector_sha256": "b0a4dffe3b1e69bb19b3f3e33f052e22009cb09ad7f285b369480086df702bf1",
+  "installation": {
+    "conversion_to_restore_refused": true,
+    "guide_commands": [
+      "verify",
+      "preflight",
+      "install",
+      "install"
+    ],
+    "installation_state": "installed",
+    "installer_sha256": "5d11b00cb410b6abd0233bfde02c485758548e666c554ee837210f1307a3897e",
+    "intact_installation_entries": 17222,
+    "invalid_profile_refused": true,
+    "inventory_code": "ok",
+    "inventory_rows": 112,
+    "kit_bytes": 105058158,
+    "kit_sha256": "ede579eb2b57404038e4f960a113edb031dbdb70aaa24ddc943d71f79c3393ef",
+    "npm_installed": 66,
+    "npm_packed": 68,
+    "preflight_created_root": false,
+    "python_dependencies": 12,
+    "release_id": "classroom-3448a0899a955335",
+    "repeated_install_unchanged": true,
+    "seconds": {
+      "install": 26.32,
+      "package": 1.0,
+      "preflight": 1.06,
+      "repeat": 1.46
+    },
+    "temporary_cache_removed": true
+  },
+  "installation_unchanged": true,
+  "installed_components": 80,
+  "matched_inspector": true,
+  "package_removed": "client-only",
+  "passed": true,
+  "production_approved": false,
+  "prompt_checked": true,
+  "real_google_checked": false,
+  "release": "3d1ca87cd4ba",
+  "restored_same_cdx": true,
+  "schema_checked": true,
+  "service_started": false,
+  "synthetic": true,
+  "target": "macos-arm64",
+  "temporary_removed": true,
+  "tool_sha256": "2cd5835b4cfccc45f288e5324df19cfd31f94ea889d855c366bcda2e997c7818",
+  "unsafe_save_refused": true
+}

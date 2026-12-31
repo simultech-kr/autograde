@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Autograde | Python 첫 수업 시연</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html{background:#edf2f5;color:#132c40;word-break:keep-all;overflow-wrap:anywhere;font:15px/1.5 Arial,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic",sans-serif;letter-spacing:-.02em}
+body,h1,h2,h3,p,li,ol,figure{margin:0;padding:0}
+main{width:210mm;min-height:297mm;background:#fff;margin:auto;padding:12mm 15mm 10mm}
+header,footer,.grid,li,.stats{display:flex;justify-content:space-between;align-items:center}
+header{font-size:14px;font-weight:bold;padding-bottom:14px;border-bottom:2px solid #007566;color:#00695d}
+.brand{font:800 24px Arial,sans-serif;color:#132c40;letter-spacing:-1px}
+h1{font-size:34px;line-height:1.25;letter-spacing:-.05em;margin:18px 0 8px}
+h2{font-size:20px;letter-spacing:-.035em;margin:17px 0 6px}
+p{color:#344e60}
+.lead{font-size:17px}
+.grid{align-items:stretch;margin:9px 0 7px}
+.grid div{width:50%;padding:14px 20px;background:#f2f5f8}
+.grid div+div{background:#e4f6f1;border-left:4px solid white}
+.grid b{display:block;font-size:14px;color:#944216}
+.grid div+div b{color:#00685d}
+.grid code{font:600 22px ui-monospace,Menlo,Consolas,monospace;display:block;margin:7px 0}
+.grid p{font-size:15px}
+li{align-items:baseline;gap:16px;padding:7px 0;border-bottom:1px solid #d3dfe3}
+li:first-child{border-top:1px solid #d3dfe3}
+li span{color:#00685d;font-weight:700;font-size:14px}
+li p{flex:1}
+li b{width:115px;font-size:16px}
+.stats{align-items:stretch;margin:10px 0 8px;padding-top:10px;border-top:2px solid #11273b}
+.stats div{width:33%;padding-left:18px;border-left:1px solid #ccd8e1}
+.stats div:first-child{padding:0;border:none}
+.stats b{display:block;font-size:26px;letter-spacing:-.04em;line-height:1.45;color:#00685d}
+.timing{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px}
+.timing span{font-size:14px;color:#00685d}
+.over .timing span,.over .stats div:last-child b{color:#944216}
+.stats span{font-size:14px}
+.note,footer{font-size:13px;color:#476075}
+.last{margin-top:16px;padding:11px 18px;border-left:4px solid #00786a;background:#eff8f5}
+.last b{color:#00685d;font-size:16px}
+.last p{margin-top:4px}
+footer{margin-top:15px;border-top:1px solid #d3dfe3;padding-top:10px}
+@media screen and (max-width:810px){
+main{width:100%;min-height:0;padding:22px}
+header,footer,li,.grid,.stats{flex-wrap:wrap;gap:10px}
+li p,.grid div{flex-basis:100%}
+.grid div+div,.stats div{border:0}
+.stats div{width:auto;padding:0}
+h1{font-size:29px}
+}
+@media print{html,body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body><main>
+<header><span class="brand">Autograde</span><span>Python 수업 시연 · 교수자 전용</span></header>
+<h1>비교 연산자 한 글자가 바꾼 채점 결과</h1>
+<p class="lead">학생은 어떤 입력에서 틀렸는지 확인하고 다시 제출합니다. 교수자는 두 풀이의 차이를 보며 어떤 조건을 다시 설명할지 결정할 수 있습니다.</p>
+
+<section><h2>실습 예시　70, 69, 71점 중 70점 이상은 몇 번일까요?</h2>
+<figure class="grid">
+  <div><b>첫 풀이 · 60점</b><code>score &gt; 70</code><p>71점만 세어 1을 출력합니다. 힌트를 읽고 기준값과 같은 점수를 포함했는지 확인합니다.</p></div>
+  <div><b>수정한 풀이 · 100점</b><code>score &gt;= 70</code><p>70점과 71점을 세어 2를 출력합니다. 예제 3개와 비공개 테스트 2개를 모두 통과합니다.</p></div>
+</figure>
+<p>각 테스트의 배점은 20점입니다. 첫 풀이에서 놓친 두 항목을 통과해 40점이 올랐습니다.</p>
+</section>
+
+<section><h2>수업 포털에서 운영하는 순서</h2>
+<ol>
+  <li><span>01</span><b>과제 등록</b><p>@@preparation@@</p></li>
+  <li><span>02</span><b>코드 저장</b><p>학생이 ‘서버 임시본 → 자동 저장 켜기’를 선택합니다. 다음 시간에 다른 자리에서 로그인해 ‘임시본 불러오기’로 이어 쓸 수 있습니다.</p></li>
+  <li><span>03</span><b>제출과 피드백</b><p>연습 후 공식 제출하면 점수가 기록됩니다. 재제출 후에는 이번 점수와 이전 최고점을 비교하고 교수자가 두 코드의 차이를 확인합니다.</p></li>
+  <li><span>04</span><b>성적 공개</b><p>최신 점수와 최고점 중 반영 기준을 정합니다. 시험과 출석 점수를 함께 검토하고 학생에게 본인의 성적만 공개합니다.</p></li>
+</ol>
+</section>
+
+<section class="@@status@@"><h2 class="timing">20명이 동시에 제출했을 때의 대기시간<span>점수 조회 · 예시 목표 30초 @@verdict@@</span></h2>
+<figure class="stats">
+  <div><span>점수 조회 완료</span><b>@@total@@건 중 @@checked@@건</b></div>
+  <div><span>접수 확인까지 최장</span><b>@@receipt@@초</b></div>
+  <div><span>점수 조회까지 최장</span><b>@@visible@@초</b></div>
+</figure>
+<p class="note">표준판 모의 수업 @@samples@@회 · 매회 20명이 각 2회 제출 · Ubuntu 24.04 ARM64 가상 머신, 8 vCPU, 8 GiB, 채점 작업자 4개. 두 시간 모두 웹 제출 요청부터 측정했습니다. 교내망과 화면 표시 시간은 제외했으며 장비와 과제에 따라 달라집니다.</p>
+</section>
+
+<section class="last"><b>직접 해 보기　시연 ZIP을 풀고 Chrome에서 START.html을 여세요.</b>
+<p>‘과제 만들기 → Python 과제 만들기’에서 예시 오답을 실행해 보세요. 학생에게는 학생용 파일만 전달하세요. 시연 폴더에는 정답과 비공개 테스트가 있습니다.</p></section>
+<footer><span>Autograde　|　Python 3.12 · 기관 평가판 @@version@@</span><span>합성 데이터로 진행한 시연과 측정</span></footer>
+</main></body>
+</html>

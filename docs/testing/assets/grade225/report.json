@@ -1,0 +1,1 @@
+{"previous_checks": {"221": 84, "222": 75, "223": 35, "224": 36}, "production_approved": false, "source": "81c570880dc046dc3110f98dc56bb60676ad38b7", "verified": true, "visible_seconds": {"google": {"first": {"max": 59.403, "p95": 58.57}, "second": {"max": 35.428, "p95": 32.347}}, "standard": {"first": {"max": 32.611, "p95": 31.134}, "second": {"max": 44.019, "p95": 40.931}}}}

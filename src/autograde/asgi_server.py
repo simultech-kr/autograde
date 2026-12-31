@@ -22,6 +22,9 @@ from .platform_events import emit_operator_event
 
 
 _DRAIN_SECONDS = 20
+# Keep the same FIFO and slot limits while absorbing one short classroom burst.
+# This budget only covers admission. The application still checks the deadline.
+_SUBMISSION_PENDING_SECONDS = 5.0
 _MAX_HEADER_BYTES = 32 * 1024
 # Suppress Uvicorn's raw exception formatting on individual connections.
 # The shared dispatcher emits allowlisted events with correlation IDs.
@@ -33,6 +36,14 @@ class _Config(uvicorn.Config):
         # Even access_log=False normally clears process-wide logger handlers.
         # Do not change the host application's logging from either thread.
         pass
+
+
+def _submission_request(facade, scope):
+    path = scope.get("path", "")
+    return (scope["method"] == "POST" and path.endswith("/submissions")
+            and not scope.get("query_string") and callable(getattr(facade, "portal_request", None))
+            and http._STUDENT_CODE_FORM.fullmatch(path) is not None
+            and scope.get("raw_path") == path.encode("ascii"))
 
 
 class _ProxyHTTP(H11Protocol):
@@ -79,6 +90,7 @@ class _ProxyHTTP(H11Protocol):
     async def _dispatch(self, scope, receive, send):
         listener = self.listener
         cycle = self.cycle
+        submission = _submission_request(listener.facade, scope)
 
         async def send_if_connected(message):
             # Uvicorn may silently ignore a send after connection_lost, even
@@ -86,12 +98,16 @@ class _ProxyHTTP(H11Protocol):
             # current chunk and release the pinned file/transfer slot.
             if cycle.disconnected:
                 raise ConnectionAbortedError
+            if submission and message["type"] == "http.response.start" and message["status"] == 503:
+                listener.http_activity.submission_event("busy")
             await send(message)
             if cycle.disconnected:
                 raise ConnectionAbortedError
 
-        if not await listener._admit():
+        if not await listener._admit(submission=submission):
             listener.http_activity.admission(rejected=1)
+            if http.is_student_login(listener.facade, scope["method"], scope.get("path")):
+                listener.http_activity.student_login_response(503)
             await _unavailable(send)
             return
         try:
@@ -162,21 +178,30 @@ class ASGIServer:
         self.server_address = self.socket.getsockname()[:2]
         self.server_port = self.server_address[1]
 
-    async def _admit(self):
+    async def _admit(self, *, submission=False):
         # Owned by this listener's event loop. One bounded FIFO wave can wait
         # for a handler without allocating another worker or reading an upload.
-        if self._closing or self._requests >= self._capacity:
+        if self._closing:
+            return False
+        if self._requests >= self._capacity:
+            if submission:
+                self.http_activity.submission_event("full")
             return False
         self._requests += 1
         waiting = self._slots.locked()
         try:
             if waiting:
                 self.http_activity.admission(waiting=1)
-                await asyncio.wait_for(self._slots.acquire(), timeout=http._PENDING_TIMEOUT_SECONDS)
+                if submission:
+                    self.http_activity.submission_event("waited")
+                timeout = _SUBMISSION_PENDING_SECONDS if submission else http._PENDING_TIMEOUT_SECONDS
+                await asyncio.wait_for(self._slots.acquire(), timeout=timeout)
             else:
                 await self._slots.acquire()
         except asyncio.TimeoutError:
             self._requests -= 1
+            if submission:
+                self.http_activity.submission_event("expired")
             return False
         except BaseException:
             self._requests -= 1

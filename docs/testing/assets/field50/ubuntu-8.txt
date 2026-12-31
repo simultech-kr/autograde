@@ -1,0 +1,12 @@
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+v26.15.1
+Python 3.12.3
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Linux aarch64
+START standard workers=8
+bdf6ca2144310cf25aeb175b1cde5f05290b139e2600ec66ba9ea97864188938  standard/report.json
+START google workers=8
+3b394d378c541cc9fda3733bbd7e859e68441530f882dec041f2d89d6cb780ab  google/report.json
+FINISHED
+[VM] trial result 0
+STOP

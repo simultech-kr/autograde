@@ -36,7 +36,7 @@ def git(*arguments: str, cwd: Path | None = None) -> str:
 def student_remote(tmp_path: Path, name: str = "student") -> tuple[Path, str]:
     remote = tmp_path / f"{name}.git"
     working = tmp_path / f"{name}-working"
-    git("init", "--bare", str(remote))
+    git("init", "--bare", "--initial-branch=main", str(remote))
     git("init", "--initial-branch=main", str(working))
     git("config", "user.name", "Student", cwd=working)
     git("config", "user.email", "student@example.invalid", cwd=working)

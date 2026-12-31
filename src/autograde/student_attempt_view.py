@@ -2,7 +2,7 @@
 from decimal import Decimal
 from html import escape
 
-from .student_portal_view import deadline
+from .student_portal_view import assignment_label, deadline
 from .submission_presentation import score_pair, valid_score
 
 
@@ -28,11 +28,17 @@ def actions(course, row, prior=None):
     if row.get('feedback_policy') == 'score_only':
         body += '<p class="progress-hint">교수자가 총점만 공개한 과제입니다.</p>'
     elif row.get('feedback_policy') == 'details_allowed':
-        label = escape(f'{row["title"]} 버전 {row["version"]} 채점 상세 보기', quote=True)
+        label = escape(f'{assignment_label(row)} 버전 {row["version"]} 채점 상세 보기', quote=True)
         links.append(f'<a class="portal-action" href="{_url(course, row["submission_id"])}" '
                      f'aria-label="{label}">채점 상세 보기</a>')
     if row.get('previous_best_id'):
         links.append(f'<a class="portal-action" href="{_url(course, row["previous_best_id"])}">이전 최고점 제출 보기</a>')
+    if note := row.get('instructor_guidance'):
+        label = '확인한 교수자 피드백' if note['acknowledged_at'] else '새 교수자 피드백'
+        links.append(f'<a class="portal-action" href="{_url(course, row["submission_id"])}#guidance">{label}</a>')
+    if prior_note := row.get('previous_guidance_pending'):
+        links.append(f'<a class="portal-action" href="{_url(course, prior_note["submission_id"])}#guidance">'
+                     f'이전 제출의 미확인 피드백 {int(prior_note["count"])}건</a>')
     if links:
         body += '<div class="attempt-actions">' + ''.join(links) + '</div>'
     return body
@@ -75,7 +81,10 @@ def _criteria(result):
         title = escape(item.get('title') or f'평가 항목 {index}')
         points = ' · ' + score_pair(item['score'], item['max_score']) + '점' if 'score' in item else ''
         content = _location(item)
-        for field, heading in (('feedback', '채점 의견'), ('hint', '수정 힌트')):
+        fields = (('feedback', '채점 의견'), ('hint', '수정 힌트'))
+        if label == '수정 필요' and (item.get('hint') or '').strip():
+            fields = fields[::-1]
+        for field, heading in fields:
             if item.get(field):
                 content += f'<p><strong>{heading}</strong> {escape(item[field])}</p>'
         if label == '재검사 필요' and not item.get('hint'):
@@ -104,17 +113,34 @@ def _criteria(result):
     return body or '<p class="portal-help">이 버전에는 공개된 항목별 피드백이 없습니다.</p>'
 
 
-def render(course, row, payload):
+def _guidance(course, sid, note, csrf):
+    body = ('<section class="attempt-feedback" id="guidance"><h2>교수자 피드백</h2>'
+            f'<p>버전 {int(note["version"])}에 대한 의견 · {escape(deadline(note["updated_at"]))}</p>'
+            '<p>' + escape(note['message']).replace('\n', '<br>') + '</p>')
+    if note['acknowledged_at']:
+        body += f'<p>교수자에게 확인을 알렸습니다 · {escape(deadline(note["acknowledged_at"]))}</p>'
+    elif csrf:
+        body += (f'<form method="post" action="{_url(course, sid)}/guidance/acknowledge">'
+                 f'<input type="hidden" name="csrf" value="{escape(csrf, quote=True)}">'
+                 f'<input type="hidden" name="revision" value="{int(note["revision"])}">'
+                 '<p>확인하면 교수자에게 확인 시각이 전달됩니다. 점수는 바뀌지 않습니다.</p>'
+                 '<button type="submit">확인했어요</button></form>')
+    return body + '</section>'
+
+
+def render(course, row, payload, *, csrf=None):
     version = int(row['version'])
     current = row['newest_order'] == 1
     label = '최신 공식 제출' if current else '이전 공식 제출'
     anchor = ('current-' if current else 'history-') + row['submission_id']
     back = f'/courses/{escape(course, quote=True)}/results#{escape(anchor, quote=True)}'
-    body = (f'<article class="attempt-overview"><h2>{escape(row["title"])}</h2>'
+    body = (f'<article class="attempt-overview"><h2>{escape(assignment_label(row))}</h2>'
             f'<p>{label} · 버전 {version} · {escape(deadline(row["received_at"]))}</p>'
             f'<strong class="attempt-total">{score_pair(row["score"], row["max_score"])}점</strong>'
             + _change(row, row['prior_score'], row['prior_max_score']) + '</article>')
     if payload['feedback_available']:
+        if note := payload.get('instructor_guidance'):
+            body += _guidance(course, row['submission_id'], note, csrf)
         body += _criteria(payload['result'])
     else:
         body += '<p class="portal-help">교수자가 총점만 공개한 과제입니다.</p>'

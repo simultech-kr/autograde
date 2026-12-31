@@ -1,0 +1,66 @@
+{
+  "synthetic": true,
+  "https_loopback": true,
+  "title": "02 · 70점 이상 최장 연속 통과",
+  "version": "R10.49.45",
+  "standard_sha256": "3a64475ca3c05cd4691d3e3de18148876fb291dd645451418ef089ca07aa38b5",
+  "backend": "wheel",
+  "next_built": true,
+  "readiness": {
+    "next": true,
+    "instructor_portal": true,
+    "student_portal": true,
+    "student_bootstrap": true
+  },
+  "grader": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "chrome": "159.0.8154.113",
+  "instructor_sha256": "1812a7819b142c1ad8f80d7f9b167c19b489d80d252976b8bce2a913f07196c6",
+  "starter_sha256": "9ba95f39249716bb8efa3225dacf9e6633fb50ed079e6ac8da6754c32ecbdd24",
+  "practice_download_sha256": "2c1d8d4278db51744ce23504e3ded71d6ba8acaf3f4f7e41396f4404e7b6e00b",
+  "single_draft": true,
+  "validated_scores": [
+    100,
+    60
+  ],
+  "explicit_publications": 1,
+  "browser_practice": [
+    2,
+    3
+  ],
+  "submissions": [
+    60,
+    100
+  ],
+  "previous_best": 60,
+  "two_hints": true,
+  "private_io_visible": false,
+  "csv_graded": 1,
+  "csv_non_submitters_blank": 2,
+  "teacher_code_comparison": true,
+  "score_change": 40,
+  "external_requests": 0,
+  "production_approved": false,
+  "student_html_sha256": "cd65dd721b422df8d01ba26d7867876a28983cd620bd304327e3be18e2a6418d",
+  "downloaded_main_py_submitted": 2,
+  "temporary_class_removed": true,
+  "screenshots": {
+    "case-changes.png": "31aede9e66f57d955d1136bdbf0179e08ddba193fc0b502fcf2e1d1831d49b9f",
+    "comparison.png": "88ca80ae76af862ed31471da04ff09dc0e9da71b4b661c73c16d1c2005c0e729",
+    "diff.png": "adb3dfa093c4c4e4b2e36a889f5ed5973d391d59566646fed4706421f31c5a7b",
+    "draft.png": "b5c8083a661887f0e1564d4341ba58e5337e263fdf865fb86bb1e673091e16c1",
+    "feedback.png": "ac987c03269adcf3db012c17c1647dd1f0e2582a767c932ef933b47a548d1a30",
+    "hint-private.png": "d07735dbe2dd95cefc7717bfc2837c722e25dcb948a57df162fa82ac742091b2",
+    "hint-public.png": "2d1e89a2400d156368ae43ca63e001346a3814984adf0c59e5f4fc56331438fa",
+    "history.png": "556c63d8888b30eab0c7f043a233cd0a3ca72eb91ade5b61efeb8fca9992eab2",
+    "import-summary.png": "dab9c5f209daeb075ec82e6cb271769a8a92935022d7a847d5f821fd13e1dae4",
+    "import.png": "7408d1f67eb4e1b474589dcd262383eb84c037afb54ae130d2b955d8046fad49",
+    "preview-feedback.png": "11940974160c622b3b42fdbeac40f11d2b82bb72b3723aae9b1c2b78a9077cc3",
+    "progress.png": "06a3b8695c8be55a2b3ab3a595b3b23aa8c474362930c9ac72d14c2ca6eaf5bd",
+    "publish.png": "9b08900f096746cfda279255954fde93aafcb7c479fae492c55afd04ebc60aa2",
+    "published.png": "ce40a7f1fba617df84d3c14c87518d214914d882f1dc6cd02ca713b5d6fc931c",
+    "score-100.png": "3de98c8e2624f68df9dd2866d7ad8fc85ac50ba5f756c5ecdd887f3558c62e2a",
+    "score-60.png": "2b74b076f47791943fb4a3199d4609017e05667b19b93544e35eb967a910befe",
+    "semester.png": "eb80d9d02bc457d23a0b3e7f4cb161f4b39f63bd0c75211013979d9c36b2d6cf",
+    "validated.png": "f6f1a0d68a6732fdb5ccf32c79cbaf292c363a2bcfa3023b9c08efa60842e6f3"
+  }
+}

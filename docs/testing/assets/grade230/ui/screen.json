@@ -1,0 +1,63 @@
+{
+  "browser_errors": 0,
+  "cancelled_rejected": 6,
+  "chrome": "159.0.8154.113",
+  "client_storage_empty": true,
+  "complete_flows": 6,
+  "duplicate_seat_rejected": 2,
+  "earlier_status_rejected": 6,
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "expired_diagnostics": 2,
+  "expired_sessions": 2,
+  "external_requests": 0,
+  "incomplete_blocked": 6,
+  "keyboard_checked": true,
+  "lab_sha256": "ad1dc8429ff53a4abc21ac06e8ae1533dd44f70c857de411a5178baacc024acb",
+  "layouts": 504,
+  "mismatched_dispatch_rejected": 6,
+  "offline": true,
+  "old_receipt_rejected": 6,
+  "old_report_rejected": 6,
+  "page_sha256": "40e70bf7ec66b54331cd199e8abec4e5224232c5fa0a3094518a6f63eaea59f9",
+  "passed": true,
+  "physical_seats": false,
+  "print_checked": true,
+  "prior_ticket_rejected": 6,
+  "production_approved": false,
+  "receiver_sha256": "e9dcc3ef620369c717c2b58baca2f1a332e6459f2cd3f0e72235eb0bdab1a295",
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "repeat_exports_identical": 6,
+  "replaced_rejected": 6,
+  "screenshots": {
+    "practice.png": "9a1b95fc344feaa47fbb3fdf8a1b31144526eaa4011f39b908a601610a0c1bef",
+    "seats.png": "75a190a6040c431b9a26901ed26f497eba118c83abda236192f328f8683a9585"
+  },
+  "seat_sha256": "5e6b8d15e8832b30674b167d5692fd7cfa790d96776177e38181084fb9fa622e",
+  "synthetic": true,
+  "targets": [
+    "ubuntu-amd64",
+    "ubuntu-arm64",
+    "macos-arm64"
+  ],
+  "temporary_removed": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    680,
+    681,
+    1024,
+    1366
+  ],
+  "worksheet_rejections": 84,
+  "worksheet_resume_simulated_minutes": 46,
+  "worksheet_resumed": 6,
+  "zip_sha256": "79939e61b567ae30049fe8812fc9b946a7fa98a4b23c30b44b723d8488e63150"
+}

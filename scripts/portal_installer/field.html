@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-@CSP@'; base-uri 'none'; form-action 'none'">
+<title>Ubuntu 수업 서버 점검 | Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6fb;--paper:#fff;--text:#162640;--soft:#425574;--edge:#ced9e9;--blue:#1b4ea8;--pale:#eef4ff;--amber:#81420a;--warn:#fff5e3;--green:#056345}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--edge)}
+header>div,main{width:min(970px,100% - 32px);margin:auto}
+header>div,nav,.brand{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header>div{justify-content:space-between;padding:9px 0}
+.brand{font-size:20px;letter-spacing:-.02em}
+.brand b{background:#2454af;color:white;border-radius:6px;width:34px;text-align:center}
+a{color:var(--blue);font-size:15px;font-weight:650;display:inline-block;padding:9px 7px;min-height:44px;text-decoration:none}
+a:hover,summary:hover{text-decoration:underline}
+a:focus-visible,label:focus-within,summary:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+main{padding:32px 0 44px}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.035em;line-height:1.3;margin:4px 0 10px}
+h2{font-size:21px;line-height:1.4;margin-bottom:12px}
+h2 span,.version{color:var(--blue);font-size:14px;font-weight:700}
+h2 span{margin-right:10px;vertical-align:2px}
+h3,legend{font-size:17px;font-weight:680;padding:0}
+h3{margin-top:20px}
+p,small,dd,li,footer{color:var(--soft)}
+small,footer{font-size:14px}small{display:block}
+ul{padding-left:20px}
+li+li{margin-top:5px}
+aside{background:var(--warn);border-left:4px solid var(--amber);color:var(--amber);padding:12px 16px;margin:18px 0}
+section{background:var(--paper);border:1px solid var(--edge);border-radius:10px;margin:16px 0;padding:clamp(16px,3vw,26px);scroll-margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+fieldset{border:0;margin:16px 0 0;padding:0;min-width:0}
+legend{margin:0 0 8px}
+label{border:1px solid var(--edge);border-radius:8px;padding:12px;display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+label:has(:checked){background:var(--pale);border:2px solid var(--blue);padding:11px}
+input{margin:3px 0;width:20px;height:20px;flex:none;accent-color:var(--blue)}
+code,.digest{display:block;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;margin:8px 0;padding:12px 15px;border-radius:7px;background:#142a48;color:white;font:14px/1.65 ui-monospace,monospace;user-select:all}
+.digest{background:var(--pale);color:var(--text);padding:6px 12px}
+dt{font-size:15px;font-weight:650}
+dl{margin:14px 0 0}
+details{margin-top:16px;border-top:1px solid var(--edge)}
+summary{color:var(--blue);min-height:44px;padding:9px 0;font-weight:650;cursor:pointer}
+details p+p{margin-top:10px}
+.success{color:var(--green);font-weight:670}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dynamic,.prompt{display:none}
+@supports selector(main:has(input:checked)){
+.dynamic{display:block}
+.fallback{display:none}
+main:not(:has([name=arch]:checked)) .needs-choice,main:not(:has([name=edition]:checked)) .needs-choice,
+main:not(:has(#amd64:checked)) [data-arch=amd64],main:not(:has(#arm64:checked)) [data-arch=arm64],
+main:not(:has(#standard:checked)) [data-edition=standard],main:not(:has(#google:checked)) [data-edition=google],
+main:not(:has(#reuse:checked)) [data-image=reuse],main:not(:has(#register:checked)) [data-image=register]{display:none}
+main:not(:has([name=arch]:checked)) .prompt,main:not(:has([name=edition]:checked)) .prompt{display:block}
+}
+@media(max-width:675px){
+.grid{grid-template-columns:1fr;gap:8px}main{padding-top:20px}header>div{padding:14px 0 4px}
+nav{width:100%;gap:4px;justify-content:space-between}nav a{font-size:14px;padding-inline:0}code{padding:10px 12px}
+}
+@media screen and (prefers-color-scheme:dark){
+:root{--bg:#101c2e;--paper:#182842;--text:#f3f6fd;--soft:#ccdaf0;--edge:#4d6483;--blue:#a8ccff;--pale:#233e61;--amber:#ffda99;--warn:#42331c;--green:#87e4c7}
+code{background:#0c1729}
+}
+@media print{
+body{background:white;color:black;font-size:10pt;line-height:1.45}
+header>div,main{width:100%;padding:0}nav,footer a{display:none}
+h1{font-size:19pt}h2{font-size:14pt}h3,legend{font-size:12pt}
+section{padding:10px;margin:12px 0}code,.digest{background:white;color:black;border:1px solid #999;font-size:9pt}
+h2,h3,legend{break-after:avoid}fieldset,code,dl,aside{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div>
+<strong class="brand"><b aria-hidden="true">A</b>Autograde</strong>
+<nav aria-label="점검 순서"><a href="#prepare">장비 준비</a><a href="#select">파일 확인</a><a href="#run">모의 수업</a><a href="#report">결과 확인</a></nav>
+</div></header>
+<main id="main">
+<div class="version">기관 전산 담당자용 · Python 평가판 d833beb51633</div>
+<h1>Ubuntu 수업 서버 점검</h1>
+<p>가상 학생 40명이 웹과 IDE 통신 경로로 20명씩 두 차례 과제를 제출합니다. 채점 도중에 시험 서버를 중단한 뒤 재시작하고, 같은 장비에 새로 설치해 백업을 복원합니다.</p>
+<aside><strong>전용 시험 장비 한 대에서만 실행하세요.</strong> 운영 서버와 학생 PC에서는 실행하지 마세요. 설치 ZIP에는 비공개 채점 자료가 있습니다. 실제 학생 명단이나 학교 계정, 비밀번호와 운영 백업은 필요 없습니다.</aside>
+<section id="prepare">
+<h2><span>01</span>시험 장비 준비</h2>
+<ul>
+<li>Ubuntu 24.04 LTS에서 일반 사용자로 터미널을 여세요. Python 3.12와 venv·ensurepip, Node.js 24.15.0 이상인 24.x 또는 26.x 정식 버전, npm, Git, Nginx, OpenSSL이 필요합니다.</li>
+<li>기본 로컬 Docker를 쓸 수 있는지 확인하세요. 첫 이미지 등록에는 containerd 이미지 저장소가 필요합니다.</li>
+<li>127.0.0.1의 TCP 18080~18082, UDP 18082를 사용합니다. 포트가 사용 중이면 다른 시험 장비를 선택하세요.</li>
+</ul>
+<p>아래 명령으로 장비 종류를 확인하세요. 명령을 선택해 복사하고 터미널에서 실행합니다.</p>
+<code>dpkg --print-architecture</code>
+<p class="fallback">파일에 맞는 명령을 선택하려면 CSS :has 선택자를 지원하는 최신 브라우저에서 이 문서를 다시 여세요.</p>
+<div class="dynamic">
+<fieldset><legend>명령 결과와 일치하는 장비를 선택하세요</legend>
+<div class="grid">
+<label><input type="radio" name="arch" id="amd64" value="amd64"><span><b>amd64</b><small>Intel·AMD 64비트 · x86-64</small></span></label>
+<label><input type="radio" name="arch" id="arm64" value="arm64"><span><b>arm64</b><small>ARM 64비트 · aarch64</small></span></label>
+</div></fieldset>
+<fieldset><legend>받은 설치 ZIP을 선택하세요</legend>
+<div class="grid">
+<label><input type="radio" name="edition" id="standard" value="standard"><span><b>표준판</b><small>Autograde-Portal-standard.zip</small></span></label>
+<label><input type="radio" name="edition" id="google" value="google"><span><b>Google 연동판</b><small>Autograde-Portal-google.zip</small></span></label>
+</div></fieldset>
+</div>
+</section>
+<section id="select">
+<h2><span>02</span>파일과 장비 확인</h2>
+<p class="prompt"><a href="#prepare">장비 종류와 설치 ZIP을 선택하세요</a></p>
+<div class="dynamic needs-choice">
+<p>선택한 두 파일을 같은 개인 폴더에 놓고 압축을 풀지 않은 상태로 그 폴더에서 터미널을 여세요.</p>
+@hash@
+<p>아래 지문과 별도 경로로 전달받은 SHA-256 값이 모두 일치해야 합니다. 하나라도 다르면 실행을 중지하고 원본을 다시 받으세요.</p>
+<dl data-arch="amd64"><dt>Autograde-Check-ubuntu-amd64.pyz</dt><dd class="digest">@amd64@</dd></dl>
+<dl data-arch="arm64"><dt>Autograde-Check-ubuntu-arm64.pyz</dt><dd class="digest">@arm64@</dd></dl>
+<dl data-edition="standard"><dt>Autograde-Portal-standard.zip</dt><dd class="digest">@standard@</dd></dl>
+<dl data-edition="google"><dt>Autograde-Portal-google.zip</dt><dd class="digest">@google@</dd></dl>
+<h3>설치 ZIP과 검사 도구 대조</h3>
+<p>설치와 Docker 실행 없이 오프라인 구성 파일을 확인합니다.</p>
+@verify@
+<h3>장비와 기존 채점 이미지 확인</h3>
+<p>필수 도구와 기존 채점 이미지의 실행을 확인합니다. 이 단계에서는 이미지를 등록하지 않습니다.</p>
+@check@
+</div>
+</section>
+<section id="run">
+<h2><span>03</span>모의 수업 실행</h2>
+<p class="prompt"><a href="#prepare">장비 종류와 설치 ZIP을 선택하세요</a></p>
+<div class="dynamic needs-choice">
+<p>채점 이미지가 없다는 안내가 나왔을 때만 첫 등록을 선택하세요. 그 밖의 오류가 있으면 아래 해결 방법을 먼저 확인하세요.</p>
+<fieldset><legend>장비 점검 결과를 선택하세요</legend>
+<div class="grid">
+<label><input type="radio" name="image" id="reuse" value="reuse"><span><b>이미지 점검 통과</b><small>기존 채점 이미지를 그대로 사용합니다.</small></span></label>
+<label><input type="radio" name="image" id="register" value="register"><span><b>이미지 없음 · 첫 등록 승인</b><small>시험 장비의 Docker에 채점 이미지를 추가합니다.</small></span></label>
+</div></fieldset>
+<aside data-image="register">이미지 등록 권한을 먼저 확인하세요. 등록한 이미지는 시험이 끝나도 남아 다음 수업 시험에서 다시 사용할 수 있습니다.</aside>
+@run@
+<p>한 번만 실행하고 완료 안내가 나올 때까지 터미널을 열어 두세요. 학교 네트워크나 기존 Nginx 설정을 바꾸지 않습니다.</p>
+</div>
+<details><summary>점검이 멈추거나 오류가 날 때</summary>
+<p><b>포트나 Docker 오류</b> · 다른 시험이 실행 중인지, 장비와 로컬 Docker의 CPU 종류가 같은지, 기본 소켓 접근 권한이 있는지 확인하세요. 기존 서비스를 중지하거나 같은 이름의 다른 이미지를 덮어쓰지 마세요.</p>
+<p><b>기존 결과 폴더</b> · 지난 결과를 유지하세요. 새 개인 폴더에 원본 두 파일을 복사한 다음 그곳에서 다시 시도하세요.</p>
+<p><b>도중에 중단</b> · 시험 결과와 임시 경로를 보존하고 담당자에게 발생 단계, 시각과 오류 종류만 전달하세요. 폴더와 전체 로그에는 임시 인증 정보가 있을 수 있습니다.</p>
+</details>
+</section>
+<section id="report">
+<h2><span>04</span>결과 확인과 보관</h2>
+<p class="prompt"><a href="#prepare">장비 종류와 설치 ZIP을 선택하세요</a></p>
+<div class="dynamic needs-choice">
+<p>시험한 폴더에서 같은 원본 파일 두 개로 결과를 대조하세요. 보관한 결과도 서비스 실행 없이 확인할 수 있습니다.</p>
+@report@
+</div>
+<p>대조에 성공하면 결과 폴더에서 <b>RESULT.html</b>을 열고 다음 항목을 확인하세요.</p>
+<ul>
+<li>제출 결과 공개 80건과 원본 대조 80건</li>
+<li>복원 후 재제출한 학생의 최신 60점과 이전 최고 100점</li>
+<li>복원 뒤 추가 제출을 포함한 최종 백업 81건</li>
+</ul>
+<p class="success">성공한 시험의 임시 작업 사본은 자동으로 정리됩니다.</p>
+<p>RESULT.html, summary.json, verified.json을 원본 두 파일과 함께 보관하세요. 하나라도 누락되면 통과로 처리하지 마세요.</p>
+<aside><strong>실제 수업을 열기 전</strong> · ARM64는 가상 서버에서 시험했습니다. x86-64는 오프라인 의존성을 점검했으며 실물 장비에서 검증이 필요합니다. 교내망 접속, 실제 좌석 교대와 별도 장비 복구는 따로 확인하세요.</aside>
+<p data-edition="google">Google 연동판의 외부 로그인과 수업 권한은 기관에서 허용한 시험 계정으로 별도 확인하세요.</p>
+</section>
+<footer><span>기관 내부 평가용 · 상용 서명 전 · d833beb51633</span><a href="#main">처음으로 ↑</a></footer>
+</main>
+</body>
+</html>

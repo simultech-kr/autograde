@@ -1,0 +1,13 @@
+{
+  "archive_bytes": 21346,
+  "checked": true,
+  "internal_only": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "sha256": {
+    "Autograde-Switch-Check-R10.49.63.zip": "05a8161f53d650eddc2bee3e0e2906058e6874f4296c4e179120d833167e0f20",
+    "README.md": "18268369056e82597a6e1a60c6af16b5ffcaf62b7de4fa91250681b3b0a5e910",
+    "SHA256SUMS": "c29455649bb24fa64a4ca979b1234463486a3eca5811e04fe5f615c1d1bf2727",
+    "check_portal_switch.py": "8b1c8dfc04a6a5055178a68b4da3316e8973f74bd09da1f3090fdb64429d899a"
+  }
+}

@@ -6,7 +6,9 @@ import * as os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { learnerEnvironment, verifyRestrictedLaunch } from './learning-profile.mjs';
+import { applyLinuxEndpoints } from './linux-endpoints.mjs';
 import { sharedSessionLayout, prepareSharedSession, markSessionLaunching, recordSessionProcess,
+  cleanDesktopEnvironment, desktopSessionPaths, prepareDesktopDirectories,
   cleanupSharedSession, superviseSharedChild } from './shared-session.mjs';
 
 export class LinuxLaunchError extends Error {
@@ -39,7 +41,7 @@ function contained(root, relative, kind = 'file') {
 }
 
 export function loadLinuxBundle(root, { platform = process.platform, arch = process.arch,
-  nodeVersion = process.versions.node, statfs = fs.statfsSync } = {}) {
+  nodeVersion = process.versions.node, statfs = fs.statfsSync, endpoints = applyLinuxEndpoints } = {}) {
   if (platform !== 'linux') fail('linux_required', 'Linux용 앱은 Linux 데스크톱에서 실행해 주세요.');
   root = assertNativeLinuxStorage(root, statfs);
   const manifest = JSON.parse(fs.readFileSync(contained(root, 'linux-package.json'), 'utf8'));
@@ -58,14 +60,14 @@ export function loadLinuxBundle(root, { platform = process.platform, arch = proc
   contained(root, `${manifest.editorRoot}/out/main.js`);
   const defaults = JSON.parse(fs.readFileSync(contained(root, 'autograde/runtime-settings.json'), 'utf8'));
   if (!defaults || typeof defaults !== 'object' || Array.isArray(defaults)) fail('bundle_invalid', '앱 기본 설정이 올바르지 않습니다.');
-  return { root, manifest, source, executable, defaults };
+  try { return { root, manifest, source, executable, defaults: endpoints(defaults) }; }
+  catch { fail('institution_settings_invalid', '기관 서버 설정을 읽을 수 없습니다. 담당자가 /etc/autograde/institution-discovery.json의 내용과 소유권·권한을 확인하세요.'); }
 }
 
 // Start from the desktop essentials, excluding inherited tokens, Node injection,
 // shell startup scripts, IDE profiles, tool histories and language startup hooks.
 export function cleanLinuxEnvironment(inherited = process.env) {
-  const allowed = /^(?:PATH|HOME|USER|LOGNAME|SHELL|LANG|LANGUAGE|LC_[A-Z_]+|TERM|COLORTERM|TZ|DISPLAY|WAYLAND_DISPLAY|XAUTHORITY|XDG_RUNTIME_DIR|XDG_SESSION_TYPE|XDG_CURRENT_DESKTOP|XDG_SESSION_DESKTOP|DESKTOP_SESSION|XDG_CONFIG_DIRS|XDG_DATA_DIRS|DBUS_SESSION_BUS_ADDRESS|GTK_IM_MODULE|QT_IM_MODULE|XMODIFIERS|PULSE_SERVER|PIPEWIRE_REMOTE)$/;
-  return Object.fromEntries(Object.entries(inherited).filter(([name]) => allowed.test(name)));
+  return cleanDesktopEnvironment(inherited, 'linux');
 }
 
 function isLocalSocket(file) {
@@ -144,23 +146,9 @@ export function linuxLaunchSpec(bundle, layout, environment, sandbox, inherited 
     fail('unsafe_install', '임시 실습 폴더 경로가 너무 깁니다. 담당자에게 경로 확인을 요청해 주세요.');
   }
   if (!['x11', 'wayland'].includes(environment.gui)) fail('gui_unavailable', 'Linux 데스크톱 그래픽 환경을 확인할 수 없습니다.');
-  const temp = path.join(layout.root, 'tmp');
-  const home = path.join(layout.root, 'home');
-  const desktopEnv = cleanLinuxEnvironment(inherited);
-  // X11 normally finds ~/.Xauthority; HOME below is disposable. Keep the
-  // original authority path so changing HOME does not break authenticated X11.
-  if (!desktopEnv.XAUTHORITY && inherited.HOME && path.isAbsolute(inherited.HOME)) {
-    const authority = path.join(inherited.HOME, '.Xauthority');
-    if (fs.existsSync(authority)) desktopEnv.XAUTHORITY = authority;
-  }
-  const env = { ...learnerEnvironment(layout, desktopEnv),
+  const env = { ...learnerEnvironment(layout, cleanLinuxEnvironment(inherited)),
     AUTOGRADE_LINUX_DESKTOP: environment.gui,
-    TMPDIR: temp, TMP: temp, TEMP: temp,
-    HOME: home, ZDOTDIR: home, HISTFILE: path.join(home, '.shell_history'),
-    PYTHON_HISTORY: path.join(home, '.python_history'), PYTHONHISTFILE: path.join(home, '.python_history'),
-    LESSHISTFILE: path.join(home, '.lesshst'),
-    XDG_CONFIG_HOME: path.join(layout.root, 'config'), XDG_CACHE_HOME: path.join(layout.root, 'cache'),
-    XDG_DATA_HOME: path.join(layout.root, 'data'), XDG_STATE_HOME: path.join(layout.root, 'state'),
+    ...desktopSessionPaths(layout),
     VSCODE_CLI: '1', NODE_ENV: 'production',
   };
   if (sandbox.sandbox === 'setuid-helper') env.CHROME_DEVEL_SANDBOX = sandbox.helper;
@@ -168,7 +156,7 @@ export function linuxLaunchSpec(bundle, layout, environment, sandbox, inherited 
     args: [bundle.source, '--user-data-dir', path.join(layout.runtime, 'user-data'),
       '--extensions-dir', path.join(layout.runtime, 'extensions'), '--new-window',
       '--shared-data-dir', path.join(layout.runtime, 'shared-data'), `--ozone-platform=${environment.gui}`,
-      '--disable-updates', '--disable-telemetry', '--disable-crash-reporter',
+      '--disable-updates', '--disable-telemetry', '--disable-crash-reporter', '--use-inmemory-secretstorage',
       '--disable-extension=GitHub.copilot', '--disable-extension=GitHub.copilot-chat',
       '--disable-extension=vscode.vscode-api-tests', layout.workspace],
     options: { cwd: bundle.source, env, stdio: 'ignore', detached: true, shell: false },
@@ -189,7 +177,7 @@ export async function runLinuxSession(bundle, { environment = inspectLinuxEnviro
   try {
     if (layout.preservedLegacyProfiles) fail('session_failed', '이전 개인 실습 폴더가 남아 있습니다. 담당자가 보관 위치를 정리해야 새 실습을 시작할 수 있습니다.');
     verifyRestrictedLaunch(layout, bundle.source, new Set(bundle.manifest.approvedBuiltins));
-    for (const name of ['tmp', 'home', 'config', 'cache', 'data', 'state']) fs.mkdirSync(path.join(layout.root, name), { mode: 0o700 });
+    prepareDesktopDirectories(layout);
   } catch (error) { cleanupSharedSession(layout); throw error; }
   markSessionLaunching(layout);
   let child;

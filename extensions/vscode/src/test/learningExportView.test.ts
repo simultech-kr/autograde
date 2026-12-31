@@ -3,8 +3,10 @@ import test from "node:test";
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import * as path from "node:path";
 import { tmpdir } from "node:os";
-import { AutogradeClient } from "../api";
-import { createSubmissionBundle } from "../bundle";
+import { ApiError, AutogradeClient } from "../api";
+import { createSubmissionBundle, extractSubmissionBundle, sha256Hex } from "../bundle";
+import { EphemeralStudentState } from "../studentSessionState";
+import type { HistoryPage, SubmissionVersion } from "../submissionHistory";
 import { contentCanonicalJson, contentSha256, type ContentManifest, type ContentContext } from "../contentSync";
 import type { StudentMaterial } from "../studentMaterials";
 import { EXPORT_PRIVACY_TITLE, EXPORT_PRIVACY_CONTINUE } from "../exportPrivacy";
@@ -12,6 +14,33 @@ import { EXPORT_PRIVACY_TITLE, EXPORT_PRIVACY_CONTINUE } from "../exportPrivacy"
 interface Loader { _load(name: string, parent: unknown, main: boolean): unknown }
 const loader = require("node:module") as Loader, original = loader._load;
 interface Pick {category?: string; format?: string}
+type Item = {label:string; version:SubmissionVersion};
+type Button = {tooltip:string};
+let onShow: (p:Picker)=>void = ()=>assert.fail("unexpected page");
+let jumpTo: string | undefined, restart = false;
+class Picker {
+  public title = "";
+  public disposed = false;
+  public selectedItems: Item[] = [];
+  public activeItems: Item[] = [];
+  public items: Item[] = [];
+  public buttons: Button[] = [];
+  public accept = () => {};
+  public hide = () => {};
+  public change = () => {};
+  public trigger = (_button:Button) => {};
+  public onDidChangeSelection(listener:()=>void) {this.change = listener;}
+  public onDidTriggerButton(listener:(b:Button)=>void) {this.trigger = listener;}
+  public onDidAccept(listener:()=>void) {this.accept = listener;}
+  public onDidHide(listener:()=>void) {this.hide = listener;}
+  public show() {onShow(this);}
+  public dispose() {this.disposed=true;}
+  public move(name:string) {
+    const button=this.buttons.find(item=>item.tooltip.includes(name));
+    assert.ok(button,name);
+    this.trigger(button);
+  }
+}
 const messages: string[] = [];
 const pickerHints: string[] = [];
 const privacyNotices: {modal?: boolean; detail?: string}[] = [];
@@ -22,17 +51,25 @@ let documents: {isDirty: boolean; uri: {scheme: string; fsPath: string; authorit
 let remoteName: string | undefined, directoryScheme = "file", directoryAuthority = "";
 let folders: {uri: {scheme: string; fsPath: string; authority?: string}}[] = [];
 const stub = {
+  ThemeIcon: class {},
   CancellationTokenSource: class { public token = {isCancellationRequested: false}; public cancel() {this.token.isCancellationRequested = true;} public dispose() {} },
   env: {get remoteName() {return remoteName;}},
   workspace: {get isTrusted() {return trusted;}, get workspaceFolders() {return folders;}, get textDocuments() {return documents;}},
   ProgressLocation: {Notification: 1},
   window: {
+    createQuickPick:()=>new Picker(),
+    showInputBox:async (options:{validateInput:(v:string)=>string|undefined})=>{
+      assert.ok(options.validateInput("0"));assert.ok(options.validateInput("1.5"));
+      if(jumpTo) assert.equal(options.validateInput(jumpTo),undefined);
+      return jumpTo;
+    },
     showInformationMessage: async (message: string) => {messages.push(message);},
     showWarningMessage: async (message: string, options?: {modal?: boolean; detail?: string}) => {
       if (message === EXPORT_PRIVACY_TITLE) {privacyNotices.push(options ?? {}); afterPrivacy(); return privacyDecision;}
       messages.push(message); return options?.modal ? decision : undefined;
     },
     showQuickPick: async (items: Pick[], options: {canPickMany: boolean; placeHolder?: string}) => {
+      if(typeof items[0]==="string") return restart ? items[0] : undefined;
       if (options.placeHolder) pickerHints.push(options.placeHolder);
       picks++; afterPick();
       if (!options.canPickMany) return items.find(item => item.format === format);
@@ -46,6 +83,7 @@ const stub = {
 };
 loader._load = function(name, parent, main) {return name === "vscode" ? stub : original.call(this, name, parent, main);};
 const {LearningExportView} = require("../learningExportView") as typeof import("../learningExportView");
+const {pickSubmissionVersions} = require("../submissionHistoryPicker") as typeof import("../submissionHistoryPicker");
 loader._load = original;
 
 const context: ContentContext = {schema: "autograde.content.context.v1", course_key: "come2201", subject_scope: "a".repeat(64),
@@ -60,6 +98,7 @@ const material: StudentMaterial = {id: "mat_test", courseKey: "come2201", title:
   availability: "open", opensAt: "2026-01-01T00:00:00Z", closesAt: "2027-01-01T00:00:00Z", updated: false};
 
 async function fixture(cleanupMode?: "on_exit" | "next_start") {
+  onShow = ()=>assert.fail("unexpected page"); jumpTo = undefined; restart = false;
   messages.length = 0; trusted = true; selectedCategories = ["current"]; format = "folder"; picks = 0; dialogCount = 0;
   pickerHints.length = 0;
   afterPick = () => {}; afterDirectory = () => {}; documents = []; decision = "저장하고 내보내기";
@@ -92,8 +131,122 @@ async function fixture(cleanupMode?: "on_exit" | "next_start") {
     object: async () => {state.reads++; state.afterRead(); return notes;},
     verify: async () => {state.verifies++;},
   });
-  return {root, session, currentCode, cache, output, state, view, close: async () => {view.dispose(); await rm(root, {recursive: true, force: true});}};
+  const pages:number[]=[];
+  const enablePages = (total:number, changedAt=0) => {
+    client.getSubmissionHistory = async (key, cursor?:HistoryPage) => {
+      assert.equal(key,assignment.id);
+      const current=cursor?.page??1;
+      pages.push(current);
+      if (pages.length===changedAt) throw new ApiError("changed",409,"history_changed");
+      const revision=(changedAt && pages.length>changedAt ? "e":"f").repeat(64);
+      if(cursor) assert.deepEqual(cursor,{page:current,total,version:revision});
+      const last=total-(current-1)*100;
+      return {submissions:Array.from({length:Math.min(last,100)},(_,i)=>
+        ({...version,id:"bsub_"+(last-i),ordinal:last-i})),hasMore:last>100,pagination:{page:current,total,version:revision}};
+    };
+  };
+  return {root, session, currentCode, cache, output, state, view, client, assignment, pages, enablePages, close: async () => {view.dispose(); await rm(root, {recursive: true, force: true});}};
 }
+
+test("jump directly to the first version and restore only that submission in a new folder",async()=>{
+  const f=await fixture();
+  try{
+    f.enablePages(1000);jumpTo="1";
+    onShow=p=>{
+      if(f.pages.length===1){assert.match(p.title,/1\/10페이지/);p.move("번호");return;}
+      assert.match(p.title,/10\/10페이지/);
+      assert.match(p.activeItems[0]!.label,/버전 1 · /);
+      p.selectedItems=p.activeItems;p.accept();
+    };
+    const picked=await pickSubmissionVersions(f.client,{assignment:f.assignment,multiple:false,guard:()=>{},signal:new AbortController().signal});
+    assert.deepEqual(f.pages,[1,10]);assert.equal(f.state.reads,0);
+    const version=picked![0]!;
+    assert.equal(version.id,"bsub_1");
+    const bytes=await f.client.getSubmissionSource(version);
+    assert.equal(sha256Hex(bytes),version.sourceDigest);
+    const restored=path.join(f.root,"restored");
+    await extractSubmissionBundle(bytes,restored);
+    assert.equal(await readFile(path.join(restored,"main.cpp"),"utf8"),"previous submitted code");
+    assert.equal(await readFile(path.join(f.currentCode,"main.cpp"),"utf8"),"current code");
+  }finally{await f.close();}
+});
+
+test("export keeps version choices across pages, including on revisiting and unchecking",async()=>{
+  const f=await fixture();
+  try {
+    f.enablePages(101);selectedCategories=["submissions"];
+    onShow=p=>{
+      if(f.pages.length===1){p.selectedItems=p.items.slice(0,2);p.change();assert.match(p.title,/2개 선택/);p.move("과거 제출");}
+      else if(f.pages.length===2){p.selectedItems=p.items;p.move("최근 제출");}
+      else{assert.equal(p.selectedItems.length,2);p.selectedItems=p.items.slice(1,2);p.accept();}
+    };
+    await f.view.show();
+    assert.deepEqual(f.pages,[1,2,1]);
+    assert.equal(f.state.reads,2,messages.join(" "));
+    const root=path.join(f.output,(await readdir(f.output))[0]!);
+    assert.deepEqual((await readdir(path.join(root,"submissions/assignment-1"))).sort(),["bsub_1","bsub_100"]);
+    const info=await readFile(path.join(root,"EXPORT-INFO.json"),"utf8");
+    assert.match(info,/버전 1 ·/);assert.match(info,/버전 100 ·/);assert.doesNotMatch(info,/버전 101 ·/);
+  }finally{await f.close();}
+});
+
+test("a changed page requires explicit restart and discards all prior selections",async()=>{
+  for(const approved of [false,true]){
+    const f=await fixture();
+    try{
+      f.enablePages(205,2);selectedCategories=["submissions"];restart=approved;
+      onShow=p=>{
+        if(f.pages.length===1){p.selectedItems=p.items.slice(0,2);p.move("최초");}
+        else{assert.equal(p.selectedItems.length,0);p.selectedItems=[p.items[2]!];p.accept();}
+      };
+      await f.view.show();
+      assert.deepEqual(f.pages,approved?[1,3,1]:[1,3]);
+      assert.equal(f.state.reads,Number(approved),messages.join(" "));
+      assert.equal((await readdir(f.output)).length,Number(approved));
+    }finally{await f.close();}
+  }
+});
+
+test("closing a seat with the picker open clears the list and cancels late choices",async()=>{
+  const f=await fixture(), seat=new EphemeralStudentState();
+  try{
+    f.enablePages(101);
+    const shown:Picker[]=[];
+    onShow=p=>{shown.push(p);seat.clear();p.selectedItems=p.items;p.accept();};
+    const result=await pickSubmissionVersions(f.client,{assignment:f.assignment,multiple:false,signal:seat.signal,guard:()=>{}});
+    assert.equal(result,undefined);assert.equal(shown[0]!.disposed,true);
+    assert.deepEqual(f.pages,[1]);assert.equal(f.state.reads,0);
+  }finally{await f.close();}
+});
+
+test("the export limit accounts for previous pages before any source is downloaded",async()=>{
+  const f=await fixture();
+  try{
+    f.enablePages(101);selectedCategories=["submissions"];
+    onShow=p=>{
+      p.selectedItems=p.items;p.change();
+      if(f.pages.length===1){p.move("과거 제출");return;}
+      assert.match(p.title,/최대 100개/);
+      p.accept(); // Refused while over the limit. Esc cancels the whole export.
+      p.hide();
+    };
+    await f.view.show();
+    assert.deepEqual(f.pages,[1,2]);
+    assert.equal(f.state.reads,0);
+    assert.equal(dialogCount,0);
+  }finally{await f.close();}
+});
+
+test("a different login between page picks stops the next read, download and export",async()=>{
+  const f=await fixture();
+  try{
+    f.enablePages(101);selectedCategories=["submissions"];
+    onShow=p=>{p.selectedItems=p.items.slice(0,1);f.state.generation++;p.move("과거 제출");};
+    await f.view.show();
+    assert.deepEqual(f.pages,[1]);assert.equal(f.state.reads,0);
+    assert.deepEqual(await readdir(f.output),[]);
+  }finally{await f.close();}
+});
 
 test("offline current-code export requires no server login and never submits or switches workspace", async () => {
   const f = await fixture();

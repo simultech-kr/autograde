@@ -24,6 +24,8 @@ def test_patch_catalog_and_supplement_are_distinct_from_the_original():
     assert pins["10.47.0"][0] == recheck.texts.CATALOG_1047
     assert pins["10.48.0"][0] == recheck.texts.CATALOG_1048
     assert pins["10.48.1"][0] == recheck.texts.CATALOG_1048_1
+    assert pins["10.49.0"][0] == recheck.texts.CATALOG_1049
+    assert pins["10.49.2"][0] == recheck.texts.CATALOG_1049_2
     assert pins[recheck.notices.VERSION][:2] == (recheck.notices.CATALOG_PIN, recheck.notices.SBOM_PIN)
     assert len({digest for release in pins.values() for digest in release}) == 4 * len(pins)
 

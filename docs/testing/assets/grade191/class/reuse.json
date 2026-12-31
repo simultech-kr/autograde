@@ -1,0 +1,22 @@
+{
+  "production_approved": false,
+  "total_trial_bytes": 2504543619,
+  "trials": {
+    "google": {
+      "remaining_work_files": 0,
+      "retained_directories": 4,
+      "retained_record_bytes": 8487,
+      "reused": true,
+      "summary_sha256": "aa257d960181379992ce7c6a224b02594844b4c765bc24fba79ef1156917154e",
+      "trial_bytes": 1259634308
+    },
+    "standard": {
+      "remaining_work_files": 0,
+      "retained_directories": 4,
+      "retained_record_bytes": 7793,
+      "reused": true,
+      "summary_sha256": "2606700aa8641d0f64735ee935b732acc7af7e687e0f92dec4c2972cd9419777",
+      "trial_bytes": 1244909311
+    }
+  }
+}

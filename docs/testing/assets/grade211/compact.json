@@ -1,0 +1,18 @@
+{
+  "catalog_sha256": "a8ac0a3ec87b5d35c6d53c3079e1a3e6da80eb970bb6bca7b7977015294b525b",
+  "delivery_signature_checked": false,
+  "includes_server": false,
+  "installed": false,
+  "orders_created": 0,
+  "previous": "3405e7cc80d5",
+  "production_approved": false,
+  "release": "3d1ca87cd4ba",
+  "reviewed_installers": 2,
+  "rollback_supported": false,
+  "staged_kits": 3,
+  "sums_sha256": "0f7a4925dc392afc04609adcc92ea9ef8ffc154234e958dcc445a9560ea283d0",
+  "temporary_removed": true,
+  "tool_files": 9,
+  "verified": true,
+  "zip_sha256": "99fcd73f135b5be21c85227c6f92213e231a23196a1345fd5dc1c249edbbf68e"
+}

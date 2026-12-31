@@ -28,6 +28,7 @@ APP = Path("/Applications/Visual Studio Code.app/Contents")
 VERSION = "0.5.35"
 VSIX = "bc0fce74b414ca614882136c919353be9dd6454375524022adbbd90b5fd90ae2"
 IMPORT_VSIX = "10e2456ee232e2ac1ea07e8b48e35e09224fceabb7f15ea526500856bae06f51"
+RECEIPT_VSIX = "45eca5c34e191e8b06d68736c544b087ae3a0eac8523e23f628c3fa6763eb817"
 
 
 def require(value, step):
@@ -65,7 +66,10 @@ def check_classroom(root, teacher, *, release=BUILDER["RELEASE"]):
             return len(modules)
 
 
-def prepare_editor(root, vsix, api, portal, *, import_trial=False):
+def prepare_editor(root, vsix, api, portal, *, import_trial=False, receipt_trial=False):
+    require(not (import_trial and receipt_trial), "single preview selection")
+    digest, extension = (RECEIPT_VSIX, "0.5.38") if receipt_trial else (
+        (IMPORT_VSIX, "0.5.36") if import_trial else (VSIX, VERSION))
     for origin in (api, portal):
         require(re.fullmatch(r"http://127\.0\.0\.1:\d+", origin), "synthetic loopback classroom")
     profile = root / "profile"
@@ -90,7 +94,7 @@ def prepare_editor(root, vsix, api, portal, *, import_trial=False):
     env = {k: os.environ[k] for k in ("PATH", "LANG", "LC_ALL", "USER", "SHELL", "TMPDIR") if k in os.environ}
     env.update(HOME=str(root), NO_PROXY="localhost,127.0.0.1", HTTPS_PROXY="http://127.0.0.1:1",
                HTTP_PROXY="http://127.0.0.1:1", VSCODE_DISABLE_CRASH_REPORTER="1")
-    package = checked_copy(vsix, root / "autograde.vsix", IMPORT_VSIX if import_trial else VSIX, 8 << 20)
+    package = checked_copy(vsix, root / "autograde.vsix", digest, 8 << 20)
     flags = ["--user-data-dir", str(profile), "--extensions-dir", str(root / "extensions"),
              "--disable-telemetry", "--disable-updates", "--locale=en"]
     cli = APP / "Resources/app/bin/code"
@@ -98,14 +102,14 @@ def prepare_editor(root, vsix, api, portal, *, import_trial=False):
         return subprocess.check_output([cli, *flags, *args], cwd=root, env=env,
                                        stderr=subprocess.DEVNULL, text=True, timeout=90).strip()
     run("--install-extension", package)
-    require(run("--list-extensions", "--show-versions") == "autograde.autograde-vscode@" + ("0.5.36" if import_trial else VERSION),
+    require(run("--list-extensions", "--show-versions") == "autograde.autograde-vscode@" + extension,
             "single installed extension")
     return flags, env, run("--version").splitlines()[0]
 
 
 @contextmanager
-def editor(pw, root, vsix, api, portal, *, import_trial=False):
-    flags, env, version = prepare_editor(root, vsix, api, portal, import_trial=import_trial)
+def editor(pw, root, vsix, api, portal, *, import_trial=False, receipt_trial=False):
+    flags, env, version = prepare_editor(root, vsix, api, portal, import_trial=import_trial, receipt_trial=receipt_trial)
     args = [APP / "MacOS/Code", *flags, "--use-mock-keychain", "--skip-welcome", "--skip-release-notes",
             "--new-window", "--disable-crash-reporter", "--disable-background-networking",
             "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0", root / "classroom"]

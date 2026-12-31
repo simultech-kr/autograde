@@ -1,0 +1,75 @@
+{
+  "chrome": "159.0.8154.113",
+  "clipboard": "simulated and denied",
+  "external_requests": 0,
+  "faculty_sha256": "427dff6af7f61f80300ab611a323c41e3b952f2e685f9ec39de186ed98926909",
+  "ok": true,
+  "production_approved": false,
+  "screen_count": 28,
+  "sha256": "427dff6af7f61f80300ab611a323c41e3b952f2e685f9ec39de186ed98926909",
+  "slides": 6,
+  "trace_69": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "trace_70": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      6,
+      6
+    ]
+  ],
+  "viewports": [
+    [
+      1366,
+      850,
+      "light"
+    ],
+    [
+      320,
+      800,
+      "dark"
+    ]
+  ]
+}

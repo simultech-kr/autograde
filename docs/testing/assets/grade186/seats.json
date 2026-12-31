@@ -1,0 +1,28 @@
+{
+  "modules": [
+    "tests/unit/test_public_check_kit.py",
+    "tests/unit/test_readiness_diagnostics.py",
+    "tests/unit/test_site55_builder.py",
+    "tests/unit/test_site55_guide.py",
+    "tests/unit/test_site55_install.py",
+    "tests/unit/test_site55_probe.py",
+    "tests/unit/test_site55_receipt.py",
+    "tests/unit/test_site55_summary.py",
+    "tests/unit/test_site61_evidence.py",
+    "tests/unit/test_site61_guide.py",
+    "tests/unit/test_site61_room.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 409,
+  "verified": {
+    "R10.49.55": "9a065a2e0d7b70dd233ab9ee3d822fcb096775d88ba7e2749177496895b2e5d6",
+    "R10.49.56": "e0314545d4b6d9ec047fe80fa5d6a01ef8496b0699ea1018e9dde83aed568ebd",
+    "R10.49.57": "044fa4d0d9fef7b26c8b5a593a43b0c006dd7afb70b80dd57d0254664332efb0",
+    "R10.49.58": "41b4c4e33837e9a7038978281daf896e2ee12a3b4f1d874083ac160ee289e7f8",
+    "R10.49.59": "85ddd35a509c3da6b0a234d877a432110003bcbd411f85bc5333f156a554b86b",
+    "R10.49.60": "7d0f4dbdcc4d0fa5f3877403c3ba677b9f52d8cdd064da6cf413b66d12458ab2",
+    "R10.49.61": "133489c21984c4d3901ed1857d192baaee0143fa42685c161c6ec22db2c3c29a"
+  }
+}

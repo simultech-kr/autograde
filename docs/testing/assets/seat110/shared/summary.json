@@ -1,0 +1,11 @@
+{
+  "extension": "0.5.42",
+  "extractions": 1,
+  "mac_cdhash": "6c84a145fb114600fb319ce1d8af403efdc51bdc322580bf27c29daf247a9679",
+  "mac_ide_sha256": "49a917e77c37e6f472d1b1a026b38f3033ee193527491e3e334fb43e250effdf",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 2438673299
+}

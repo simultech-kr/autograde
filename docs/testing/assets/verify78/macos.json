@@ -1,0 +1,42 @@
+{
+  "copied_and_rechecked": true,
+  "cpu": "arm64",
+  "handout": {
+    "Autograde-Portal-Update-R10.49.62.zip": "fb00ce12fae5086ccba31ccf1ebded7be6bb28facdcba2aa04fa37f4e675668a",
+    "Autograde-Replacement-R10.49.62.zip": "252461ff26c90ff6420b1281e828dbe6beca2818bdd8c4367d90e88a8e68e69c",
+    "REPLACEMENT.md": "416526775d6f40ec9a73af12f195b2520763e9e082cd681d5ccee210d6529a73",
+    "SHA256SUMS": "c286178e384964aff06e7001440106651cdb3f7a53a1bf57007e3ecc59533f82",
+    "START.html": "95304fea6c65bc65d8689ad7eeb6e9d83b65a8e0ad99ac67a11842ac71b7a69a",
+    "UPDATE.md": "24b80f6da6332c6c61d1ee97a8d608b1ffd37490bfc83bc3e8f30bac93ff6221"
+  },
+  "manifest_sha256": "8b82f8f632452dfaddd364b5f4d159ab47c0ea9bb95d41ec1b82c9c7cd0c7db3",
+  "original_unchanged": true,
+  "passed": true,
+  "private_key_removed_before_test": true,
+  "private_modes": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "python": "3.12.7",
+  "rejected": [
+    "unsigned_copy",
+    "fingerprint_missing",
+    "fingerprint_changed",
+    "other_manifest",
+    "nested_destination",
+    "existing_output",
+    "changed_Autograde-Portal-Update-R10.49.62.zip",
+    "changed_Autograde-Replacement-R10.49.62.zip",
+    "changed_REPLACEMENT.md",
+    "changed_SHA256SUMS",
+    "changed_START.html",
+    "changed_UPDATE.md"
+  ],
+  "release": "R10.49.62",
+  "scratch_removed": true,
+  "synthetic_signer": true,
+  "system": "macOS 27.2.1",
+  "test_signature_verified": true,
+  "tool_sha256": "b5088c483906362c5ff38c8ab8993177d5ff1e5beacd9e60401f837322da38b3",
+  "trial_network": false,
+  "unsigned_distinguished": true
+}

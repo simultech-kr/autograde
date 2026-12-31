@@ -1,0 +1,169 @@
+{
+  "archive_sha256": "e6a7e2c888c67c19ff28fdd351bdab54c508406257927a837a552aa34b909f72",
+  "bytes": 734619992,
+  "commands": [
+    {
+      "accepted": false,
+      "kind": "save_submit",
+      "receipt_matched": false,
+      "result_code": "student_declined",
+      "status": "declined"
+    },
+    {
+      "accepted": true,
+      "kind": "save_submit",
+      "receipt_matched": false,
+      "result_code": "submission_unconfirmed",
+      "status": "failed"
+    },
+    {
+      "accepted": true,
+      "kind": "save_submit",
+      "receipt_matched": false,
+      "result_code": "cancelled",
+      "status": "failed"
+    },
+    {
+      "accepted": true,
+      "kind": "save_submit",
+      "receipt_matched": true,
+      "result_code": "submission_received",
+      "status": "completed"
+    },
+    {
+      "accepted": true,
+      "kind": "save_submit",
+      "receipt_matched": false,
+      "result_code": "submission_unconfirmed",
+      "status": "failed"
+    },
+    {
+      "accepted": true,
+      "kind": "save_submit",
+      "receipt_matched": false,
+      "result_code": "submission_unconfirmed",
+      "status": "failed"
+    }
+  ],
+  "dashboard_matched": true,
+  "editor": "1.143.1",
+  "extension": "0.5.44",
+  "extension_removed": true,
+  "google_available": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "launches": 2,
+  "matched_runtime_files": 245,
+  "modified": false,
+  "operator_zip": "google",
+  "other_student_submissions": 0,
+  "passed": true,
+  "platform": "macos",
+  "portal_matched": true,
+  "preview": true,
+  "production_approved": false,
+  "release_id": "classroom-cabe6c83d82c9b75",
+  "reopened_scores": [
+    60,
+    100
+  ],
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "saved_draft_preserved": true,
+  "scenarios": [
+    {
+      "events": [
+        "new"
+      ],
+      "scenario": "direct",
+      "uploads": 1
+    },
+    {
+      "events": [
+        "new"
+      ],
+      "scenario": "direct",
+      "uploads": 1
+    },
+    {
+      "events": [
+        "new",
+        "hidden",
+        "replay",
+        "hidden",
+        "replay",
+        "hidden",
+        "found"
+      ],
+      "scenario": "lost",
+      "uploads": 3
+    },
+    {
+      "events": [
+        "competing",
+        "submission_changed"
+      ],
+      "scenario": "race",
+      "uploads": 1
+    }
+  ],
+  "scores": [
+    {
+      "capture": "score-1.png",
+      "previous_best": null,
+      "score": 60,
+      "seat": "A",
+      "sha256": "309fc952bfd1ba139198476f77a312526908b0e08f90bdd75d6fca7cfce963d1"
+    },
+    {
+      "capture": "score-2.png",
+      "previous_best": 60,
+      "score": 100,
+      "seat": "A",
+      "sha256": "5b5b9723a51a43f8bc9afe8317efeea8218f3fa97326aec5e2b887e5969b944f"
+    },
+    {
+      "capture": "score-3.png",
+      "previous_best": 100,
+      "score": 60,
+      "seat": "A",
+      "sha256": "a5343efa271a29367b1bfdd4686bdcdc957d8579bdfeb1079369395550689d92"
+    },
+    {
+      "capture": "score-4.png",
+      "previous_best": 100,
+      "score": 100,
+      "seat": "A",
+      "sha256": "68e8ce7b0bf4d131e52c022ce3207a37411ae93e7b4efdffc2a1d0efe3fda751"
+    }
+  ],
+  "source_after_uninstall": true,
+  "source_commit": "9de84a281e7fa7ba42c002b7692f11f8dbf46dbf",
+  "source_files": 476,
+  "synthetic": true,
+  "unique_receipts": 4,
+  "vsix_sha256": "c56514259355ea0dd574fbd6a39d8bdc8ecf1e12b1ff55bc50770c9691899c38",
+  "wheel_sha256": "068b3c5266f63c2ac58909d78403db8d624f0b0f7bb5d51f372c53131084e859",
+  "worker_count": 2
+}

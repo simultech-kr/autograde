@@ -239,12 +239,15 @@ class InstructorIdentityStore:
             if row['role'] == 'admin':
                 raise ValueError('관리자는 모든 수업에 접근합니다. 제한 계정은 instructor 역할로 만드세요.')
             if allowed:
+                if not row['active']:
+                    raise ValueError('중지된 계정에는 담당 분반을 추가할 수 없습니다. 계정 상태를 확인하세요.')
                 changed = db.execute('INSERT OR IGNORE INTO instructor_grants VALUES(?,?)', (row['user_id'], course)).rowcount
             else:
                 changed = db.execute('DELETE FROM instructor_grants WHERE user_id=? AND course_key=?', (row['user_id'], course)).rowcount
             if changed:
                 db.execute('UPDATE instructors SET revision=revision+1 WHERE user_id=?', (row['user_id'],))
                 self._audit(db, 'course_granted' if allowed else 'course_revoked', row['user_id'], course, actor)
+            return row['user_id'] if changed else None
 
     def list_accounts(self):
         with self._connect() as db:
@@ -283,11 +286,14 @@ class InstructorIdentityStore:
             self._verified.pop(fingerprint, None)
         return None
 
+    def browser_session(self, authorization, *, touch_session):
+        if not self.browser_auth or not isinstance(authorization, str) or not authorization.startswith('InstructorSession '):
+            raise PlatformAPIError(401, 'instructor_login_required', '교수자 웹에 다시 로그인하세요.')
+        return self.prepare_browser_auth().session(authorization.removeprefix('InstructorSession '), touch=touch_session)
+
     def authenticate(self, authorization, *, touch_session=True):
         if self.browser_auth:
-            if not isinstance(authorization, str) or not authorization.startswith('InstructorSession '):
-                raise PlatformAPIError(401, 'instructor_login_required', '교수자 웹에 다시 로그인하세요.')
-            return self.prepare_browser_auth().session(authorization[18:], touch=touch_session)['principal']
+            return self.browser_session(authorization, touch_session=touch_session)['principal']
         return self._authenticate_basic(authorization)
 
     def _authenticate_basic(self, authorization):
@@ -345,7 +351,9 @@ class InstructorIdentityStore:
             self._slots.release()
 
     def authorize_course(self, authorization, course):
-        principal = self.authenticate(authorization)
+        # Called by the course service after the web controller and during
+        # legacy /submissions/live refresh. Authorization is not user input.
+        principal = self.authenticate(authorization, touch_session=False)
         if not principal.allows(course):
             raise PlatformAPIError(403, 'instructor_course_denied', '담당 교과목·분반이 아닙니다.')
         return principal
@@ -361,11 +369,21 @@ class ScopedCourses:
             raise PlatformNotFound()
         return self.service.get_course(key)
 
-    def list_courses(self, **options):
-        return [c for c in self.service.list_courses(**options) if self.principal.allows(c['course_key'])]
+    def _course_rows(self, reader, course_keys, **options):
+        if self.principal.role != 'admin':
+            grants = self.principal.courses
+            course_keys = grants if course_keys is None else grants.intersection(course_keys)
+        if course_keys is not None:
+            if not course_keys:
+                return []
+            options['course_keys'] = course_keys
+        return [c for c in reader(**options) if self.principal.allows(c['course_key'])]
 
-    def management_overview(self):
-        return [c for c in self.service.management_overview() if self.principal.allows(c['course_key'])]
+    def list_courses(self, *, course_keys=None, **options):
+        return self._course_rows(self.service.list_courses, course_keys, **options)
+
+    def management_overview(self, *, course_keys=None):
+        return self._course_rows(self.service.management_overview, course_keys)
 
     def create_course(self, **fields):
         if self.principal.role != 'admin':

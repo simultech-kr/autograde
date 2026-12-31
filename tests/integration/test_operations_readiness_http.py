@@ -85,6 +85,163 @@ def await_complete(server, session):
         time.sleep(.01)
 
 
+def test_admin_receives_ide_backup_changes_without_student_or_approval_identifiers(
+        readiness_http, tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    from io import BytesIO
+    from autograde.course_admin import CourseAdminService
+    from autograde.deployment_backup import create_snapshot
+    from autograde.extension_distribution import ExtensionDistribution
+    from autograde.learning_checkpoints import LearningCheckpointStore
+    from autograde.operations import OperationsService
+    from autograde.platform_auth import create_or_load_auth_secret
+    from autograde.platform_bundle import BundleStore
+    from autograde.platform_state import PlatformStateStore
+    from autograde.settings import AppPaths
+    from test_extension_distribution_http import package
+
+    server, web, _, session, secret, probe = readiness_http
+    paths = AppPaths(tmp_path.resolve() / 'monitored').ensure()
+    create_or_load_auth_secret(paths.platform_auth_secret)
+    state = PlatformStateStore(paths.database)
+    courses = CourseAdminService(state)
+    key = courses.create_course(code='qa101', name='QA', year=2027, semester='1')['course_key']
+    courses.set_status(key, 'active')
+    extensions = ExtensionDistribution(state, paths.root / 'ide-extensions')
+    release = extensions.upload(key, package(), 'private.vsix', 'qa-operator')['release_id']
+    extensions.publish(key, release, 'qa-operator')
+    dest = paths.root.parent / 'vault'
+    dest.mkdir(mode=0o700)
+    backup = create_snapshot(paths, dest)
+    probe.release.set()
+    monkeypatch.setattr('autograde.operations.shutil.disk_usage',
+                        lambda _: SimpleNamespace(total=10 * 1024**3, free=5 * 1024**3))
+    web.operations = OperationsService(paths, workers=[SimpleNamespace(healthy=True)],
+                                       readiness=web.operations.readiness, cache_seconds=0)
+    fields = form_fields(server, session)
+    assert request(server, START, method='POST', cookie=session, origin=WEB, data=fields)[0] == 303
+    assert await_complete(server, session)['state'] == 'ready'
+    work = LearningCheckpointStore(paths.database.with_name(paths.database.name + '.learning-checkpoints'),
+                                    BundleStore(paths.bundles))
+    tree = tmp_path / 'editor'
+    tree.mkdir()
+    (tree / 'main.py').write_text("print('student-sentinel')")
+    raw = BundleStore(tmp_path / 'client').create_from_directory(tree, kind='submission').path.read_bytes()
+    item = work.save(course_key=key, student_identity='student-private', assignment_id='fixture',
+                     idempotency_key='fixture-save', source=BytesIO(raw), content_length=len(raw),
+                     clock=lambda: datetime.now(timezone.utc), authorize=lambda: None)['checkpoint']
+
+    def verify(checkpoints, plugins):
+        changed = 'changed' in (checkpoints, plugins)
+        payloads = {}
+        for resource in (PAGE, STATUS, PAGE + '/status', DIAGNOSTICS):
+            status, headers, content = request(server, resource, cookie=session)
+            assert status == 200 and headers['Cache-Control'] == 'no-store'
+            assert all(marker not in content.decode() for marker in (
+                secret, 'ide_stamp', 'private.vsix', 'qa-operator', 'student-private', 'student-sentinel',
+                release, item['git_commit'], item['checkpoint_id'], backup['sha256'], str(paths.root)))
+            if resource != PAGE:
+                payloads[resource] = json.loads(content)
+        card, = [c for c in payloads[STATUS]['checks'] if c['id'] == 'backup']
+        assert card['state'] == ('warning' if changed else 'ok')
+        diagnostic = payloads[DIAGNOSTICS]['backup']
+        assert diagnostic['ide_changes'] == dict(checkpoints=checkpoints, extensions=plugins)
+        assert diagnostic['coverage'] == ('ide_changed' if changed else 'current')
+        rows = dict(payloads[PAGE + '/status']['overview']['health'])
+        assert rows['백업 이후 정식 제출 기록'] == '접수 0건 · 채점 0건 · 공개 0건'
+        labels = {'same': '변경 없음', 'changed': '변경 있음'}
+        assert rows['백업 이후 IDE 작업 저장본'] == labels[checkpoints]
+        assert rows['백업 이후 IDE 확장 등록·승인·철회'] == labels[plugins]
+
+    verify('changed', 'same')
+    extensions.withdraw(key, release, 'qa-operator')
+    verify('changed', 'changed')
+    create_snapshot(paths, dest)
+    verify('same', 'same')
+
+
+def test_admin_sees_why_a_recent_snapshot_cannot_be_restored_after_closure(
+        readiness_http, tmp_path, monkeypatch):
+    from autograde.course_admin import CourseAdminService
+    from autograde.deployment_backup import create_snapshot
+    from autograde.operations import OperationsService
+    from autograde.platform_auth import create_or_load_auth_secret
+    from autograde.platform_state import PlatformStateStore
+    from autograde.settings import AppPaths
+
+    server, web, _, session, secret, probe = readiness_http
+    # Monitor an independent, stopped data tree. Never snapshot the serving HTTP fixture.
+    root = tmp_path.resolve() / 'monitored'
+    paths = AppPaths(root).ensure()
+    create_or_load_auth_secret(paths.platform_auth_secret)
+    courses = CourseAdminService(PlatformStateStore(paths.database))
+    dest = root.parent / 'vault'
+    dest.mkdir(mode=0o700)
+    created = create_snapshot(paths, dest)
+    courses.set_status('come2201', 'archived')
+    probe.release.set()
+    monkeypatch.setattr('autograde.operations.shutil.disk_usage',
+                        lambda _: SimpleNamespace(total=10 * 1024**3, free=5 * 1024**3))
+    web.operations = OperationsService(paths, workers=[SimpleNamespace(healthy=True)],
+                                       readiness=web.operations.readiness, cache_seconds=0)
+    fields = form_fields(server, session)
+    assert request(server, START, method='POST', cookie=session, origin=WEB, data=fields)[0] == 303
+    report = await_complete(server, session)
+    assert report['state'] == 'attention'
+    card, = [item for item in report['checks'] if item['id'] == 'backup']
+    assert card['state'] == 'error' and '보관·삭제' in card['summary']
+    assert '파기 이력' in card['actions'][0]
+    status, headers, page = request(server, PAGE, cookie=session)
+    assert status == 200 and headers['Cache-Control'] == 'no-store'
+    assert b'href="#operations-closure-history"' in page
+    assert b'href="/instructor/operations/closure-history.json"' in page
+    status, headers, diagnostics = request(server, DIAGNOSTICS, cookie=session)
+    assert status == 200 and headers['Cache-Control'] == 'no-store'
+    assert json.loads(diagnostics)['backup']['coverage'] == 'closure_changed'
+    for item in (str(root), created['sha256'], created['snapshot_id'], secret, 'closure_stamp', 'come2201'):
+        assert item not in diagnostics.decode() and item not in json.dumps(report)
+    create_snapshot(paths, dest)
+    current = read_status(server, session)
+    assert current['state'] == 'ready'
+    assert next(c for c in current['checks'] if c['id'] == 'backup')['state'] == 'ok'
+    assert '접수 0건 · 채점 0건 · 공개 0건' in str(current)
+    code, _, data = request(server, PAGE + '/status', cookie=session)
+    assert code == 200
+    overview = json.loads(data)['overview']
+    assert ['백업 이후 정식 제출 기록', '접수 0건 · 채점 0건 · 공개 0건'] in overview['health']
+    assert 'submission_stamp' not in str(overview) and 'snapshot_id' not in str(overview)
+
+
+def test_portal_failure_overrides_healthy_routes_without_polling_again(readiness_http):
+    from autograde.operations_portal import CHECKS
+    server, web, _, session, _, _ = readiness_http
+    calls = []
+
+    def portal(website, api):
+        calls.append((website, api))
+        return dict(dict.fromkeys(CHECKS, 'ok'), student_portal='not_found',
+                    javascript='not_checked', stylesheet='not_checked')
+
+    web.operations.readiness = ClassroomReadiness(
+        public_api_url=PRIVATE_API, public_web_url=PRIVATE_WEB, portal_probe=portal,
+        probe=lambda *a, **kw: dict(state='ok', code='ok', http_status=200))
+    fields = form_fields(server, session)
+    assert read_status(server, session)['checks'][2]['state'] == 'unknown' and not calls
+    assert request(server, START, method='POST', cookie=session, origin=WEB, data=fields)[0] == 303
+    result = await_complete(server, session)
+    assert result['state'] == 'attention'
+    local, external, card = result['checks'][:3]
+    assert local['state'] == external['state'] == 'ok'
+    assert card['id'] == 'portal' and card['state'] == 'error'
+    assert '/app/student' in card['details'][0] and '404' in card['details'][0]
+    assert 'Nginx' in card['actions'][0]
+    page = request(server, PAGE, cookie=session)[2].decode()
+    assert 'data-readiness-jump="portal"' in page and '/app/student' in page
+    assert read_status(server, session)['checks'][2] == card
+    assert calls == [(PRIVATE_WEB, PRIVATE_API)]
+    assert 'private-web.invalid' not in str(result) and 'private-api.invalid' not in str(result)
+
+
 @pytest.mark.parametrize('issue, expected, text', [
     ('expiring', 'warning', '14일 이내'), ('tls_expired', 'error', '만료되었습니다'),
     ('tls_name_mismatch', 'error', '인증서 이름 불일치'), ('tls_not_yet_valid', 'error', '유효기간 시작 전'),
@@ -238,6 +395,28 @@ def test_python_probe_requires_explicit_admin_post_and_fixed_config(readiness_ht
     assert result['checks'][-1]['summary'] == '실채점 통과'
 
 
+def test_grade_server_can_be_ready_but_submission_header_check_still_blocks(readiness_http):
+    server, web, _, session, _, _ = readiness_http
+
+    def stripped(url, expected, *, timeout):
+        if expected == 'submission_guard':
+            return dict(code='invalid_response', http_status=200, body=PRIVATE_ERROR)
+        return dict(state='ok', code='ok', http_status=200)
+
+    web.operations.readiness = ClassroomReadiness(
+        public_api_url=PRIVATE_API, public_web_url=PRIVATE_WEB, probe=stripped)
+    fields = form_fields(server, session)
+    assert request(server, START, method='POST', cookie=session, origin=WEB, data=fields)[0] == 303
+    external = next(r for r in await_complete(server, session)['checks'] if r['id'] == 'external')
+    assert external['state'] == 'error'
+    assert external['summary'] == 'IDE 재제출 헤더 전달을 확인하지 못했습니다.'
+    assert 'IDE 최초 제출 헤더: 정상 응답' in str(external['details'])
+    assert 'IDE 재제출 헤더: Autograde 상태 응답과 다름' in str(external['details'])
+    html = request(server, PAGE, cookie=session)[2].decode()
+    assert 'Autograde-Expected-Latest' in html and '제출 횟수가 늘지 않습니다' in html
+    assert PRIVATE_ERROR not in html and PRIVATE_API not in html
+
+
 def test_explicit_post_stays_responsive_and_single_flight_then_uses_cooldown(readiness_http):
     server, _, _, session, _, probe = readiness_http
     fields = form_fields(server, session)
@@ -249,7 +428,10 @@ def test_explicit_post_stays_responsive_and_single_flight_then_uses_cooldown(rea
     assert current['checking'] is True and current['state'] == 'checking'
     assert all(card['state'] == 'checking' for card in current['checks'][:2])
     assert request(server, DIAGNOSTICS, cookie=session)[0] == 200
-    assert request(server, START, method='POST', cookie=session, origin=WEB, data=fields)[0] == 303
+    status, headers, _ = request(server, START, method='POST', cookie=session, origin=WEB, data=fields)
+    assert status == 303 and headers['Location'] == PAGE + '#readiness-not-started'
+    body = request(server, PAGE, cookie=session)[2].decode()
+    assert 'id="readiness-not-started"' in body and '이번 요청은 실행되지 않았습니다.' in body
     assert len(probe.calls) == 1 and not probe.release.is_set()
     probe.release.set()
     result = await_complete(server, session)
@@ -259,10 +441,11 @@ def test_explicit_post_stays_responsive_and_single_flight_then_uses_cooldown(rea
     assert 0 < result['retry_after_seconds'] <= 30
     assert all(card['state'] == 'ok' for card in result['checks'][:3])
     assert [(expected, timeout) for _, expected, timeout in probe.calls] == [
-        ('next', 3.0), ('next', 3.0), ('ready', 3.0), ('ready', 3.0), ('ide_api', 3.0)]
+        ('next', 3.0), ('next', 3.0), ('ready', 3.0), ('ready', 3.0), ('ide_api', 3.0),
+        ('submission_initial', 3.0), ('submission_guard', 3.0)]
     assert request(server, START, method='POST', cookie=session, origin=WEB, data=fields)[0] == 303
     assert read_status(server, session)['checking'] is False
-    assert len(probe.calls) == 5
+    assert len(probe.calls) == 7
 
 
 def test_csrf_origin_query_and_user_supplied_targets_cannot_start_checks(readiness_http):
@@ -332,4 +515,4 @@ def test_diagnostics_and_status_exclude_probe_addresses_bodies_and_exception_tex
         for private in (PRIVATE_WEB, PRIVATE_API, PRIVATE_ERROR, secret,
                         'private-seat-01', 'private seat label', str(web.operations.paths.root)):
             assert private.encode() not in body
-    assert len(probe.calls) == 5
+    assert len(probe.calls) == 7

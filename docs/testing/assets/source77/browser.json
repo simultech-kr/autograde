@@ -1,0 +1,45 @@
+{
+  "chrome": "159.0.8154.113",
+  "downloads": {
+    "Autograde-Portal-Update-R10.49.62.zip": "fb00ce12fae5086ccba31ccf1ebded7be6bb28facdcba2aa04fa37f4e675668a",
+    "Autograde-Replacement-R10.49.62.zip": "252461ff26c90ff6420b1281e828dbe6beca2818bdd8c4367d90e88a8e68e69c"
+  },
+  "errors": 0,
+  "external_requests": 0,
+  "fragments": [
+    "#main",
+    "#verify",
+    "#upgrade",
+    "#replacement"
+  ],
+  "images": {
+    "desktop-light.png": "25db0a970d3537a6a220dc0b4b79e897050e7f92ecb05fd0611fd499c1bee2e4",
+    "mobile-dark.png": "51011fe246c28802bf333c903a535b23c58cd60a2f329687514004e09eae7481"
+  },
+  "keyboard_links_per_view": 9,
+  "offline": true,
+  "opened_and_returned": [
+    "SHA256SUMS",
+    "UPDATE.md",
+    "REPLACEMENT.md"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "start_sha256": "95304fea6c65bc65d8689ad7eeb6e9d83b65a8e0ad99ac67a11842ac71b7a69a",
+  "sums_sha256": "c286178e384964aff06e7001440106651cdb3f7a53a1bf57007e3ecc59533f82",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 14,
+  "widths": [
+    320,
+    375,
+    720,
+    768,
+    928,
+    1024,
+    1366
+  ]
+}

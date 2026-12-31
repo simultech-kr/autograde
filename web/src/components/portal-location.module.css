@@ -1,6 +1,25 @@
-.locationRow { display:flex; align-items:center; flex-wrap:wrap; gap:0 16px; margin-bottom:8px; }
+.locationRow { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 24px; margin-bottom:8px; }
 .back { display:inline-flex; align-items:center; gap:8px; min-height:44px; overflow-wrap:anywhere; color:var(--link,var(--accent)); font-size:14px; text-decoration:none; }
-.breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; color:var(--muted); font-size:13px; }
+.breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; min-width:0; color:var(--muted); font-size:13px; }
 .breadcrumb a { color:var(--muted); min-height:44px; overflow-wrap:anywhere; display:inline-flex; align-items:center; }
 .breadcrumb [aria-current=page] { color:var(--text); font-weight:600; }
 .back:hover { text-decoration:underline; }
+/* Only the repeated course context may shrink. The full name and section
+   remain visible in the heading and the route stays in the accessibility tree. */
+.locationRow[data-compact], .locationRow[data-compact] .breadcrumb { flex-wrap:nowrap; }
+.locationRow[data-compact] .back, .locationRow[data-compact] .breadcrumb > :not(.context) { flex:none; }
+.locationRow[data-compact] .breadcrumb .context {
+  min-width:0; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:44px;
+}
+@media(max-width:640px) {
+  .locationRow { flex-direction:column; align-items:flex-start; }
+  [data-portal="instructor"] .back { align-self:stretch; }
+  .breadcrumb { gap:0 4px; font-size:12px; }
+  /* The instructor view has one course parent. Let the course wrap inside its
+     44px target, keeping the separator and destination together during login. */
+  [data-portal="instructor"] .breadcrumb { flex-wrap:nowrap; max-width:100%; }
+  [data-portal="instructor"] .breadcrumb a { min-width:0; line-height:1.5; }
+  [data-portal="instructor"] .breadcrumb span { flex:none; }
+  /* The course heading and current tab already identify the destination. */
+  .locationRow[data-compact] .breadcrumb { display:none; }
+}

@@ -1,0 +1,25 @@
+[Unit]
+Description=Autograde classroom portal for %i
+Wants=network-online.target docker.service
+After=network-online.target docker.service time-sync.target
+StartLimitIntervalSec=300
+StartLimitBurst=4
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=%i
+UMask=0077
+Environment=LANG=C.UTF-8
+ExecStart=/usr/bin/python3.12 -ISB /usr/local/lib/autograde-boot/portal_boot.py run
+NoNewPrivileges=yes
+LimitCORE=0
+KillMode=mixed
+TimeoutStartSec=360
+TimeoutStopSec=130
+Restart=on-failure
+RestartPreventExitStatus=78
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+{
+  "browser_tested": false,
+  "external_google_account_tested": false,
+  "guest_log_sha256": "93fa310622db9e18ecf8587b1b7944f2f08f5191ba450948700f23ced36eef3e",
+  "inputs_sha256": "913ac4053456b0d17fa279ac443d221ef40f7a138c8ded0230435c5901b2ec48",
+  "interruption_recovery_tested": false,
+  "mode": "install",
+  "ok": true,
+  "production_approved": false,
+  "receipts": {
+    "google.json": "1f49ea7d0c78ab2cf4019824c3d744356d4f72c3e3265d8574a064167b6f0628",
+    "standard.json": "6ae9bfe6280f9c66c1be71753ad02c6745ea56efea91b25c5711a2ea97d3766b"
+  },
+  "release": "R10.49.56",
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "virtual_machine": true
+}

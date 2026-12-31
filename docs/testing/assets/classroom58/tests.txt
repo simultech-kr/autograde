@@ -1,0 +1,30 @@
+R10.49.58 통합 설치본 대조
+
+저장소 루트에서 Bash와 Python 3.12로 실행한다. 설치본과 기준 자료는 이번 판으로 맞춘다.
+새 설치본 6개와 갱신 ZIP, 수령 도구가 있는 제작 환경에서만 실행한다.
+브라우저 검사는 Playwright와 Chrome이 필요하다. 실제 학교 계정은 사용하지 않는다.
+
+set -eu
+umask 077
+media="$(cd ../output && pwd -P)"
+kits="$media/Autograde-Classroom-R10.49.58"
+pin=75d9e723034c535995d1f8647e8096c6de119c31167024964c7c1719ddfab90b
+run="$(mktemp -d)"
+run="$(cd "$run" && pwd -P)"
+
+python3.12 -ISB scripts/build_classroom55.py --release 58 --with-update --media "$media" --output "$kits" --check
+python3.12 -ISB scripts/check_classroom55_components.py --release 58 --media "$media" --kits "$kits" --sha256 "$pin"
+python3.12 -ISB tests/isolated/check_classroom55_media.py --release 58 --media "$media" --kits "$kits" --sha256 "$pin" --output "$run/media"
+python3.12 -IB tests/isolated/check_classroom55_flow.py --release 58 --media "$media" --kits "$kits" --sha256 "$pin" --output "$run/flow"
+python3.12 -IB tests/isolated/check_classroom55_guide.py --release 58 --kits "$kits" --output "$run/layout"
+
+실패 판단
+통합 ZIP, 서버 전용 ZIP, 좌석 점검 도구 또는 채점기가 서로 다른 판이면 설치를 멈춘다.
+선택 화면에서 다른 장비를 골라도 갱신 파일은 .57에서 .58로 가는 동일한 한 개를 가리켜야 한다.
+학생 안내에 설치 도구나 교수자 전용 링크가 포함되면 배포를 멈춘다.
+메뉴 이동, 가로 넘침, 글자 잘림, 외부 요청, 콘솔 오류는 모두 0이어야 한다.
+
+재현 범위
+media.json의 58개 검사는 파일과 검사 명령의 응답을 다룬다. 이 단계에서는 서버를 켜거나 채점하지 않는다.
+실제 설치·복원은 ../site58/tests.txt, 수령 파일의 검증은 ../receipt58/tests.txt에 별도 수록했다.
+교내망과 외부 인증, 발행자 승인과 라이선스 검토는 별도 절차다.

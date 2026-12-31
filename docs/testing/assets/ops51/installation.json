@@ -1,0 +1,40 @@
+{
+  "google": {
+    "archive_sha256": "1f867e35a921748cce50711fde2bfc4b01bcfb61ca26a0dfd4adca3eaca4f77a",
+    "coverage": [
+      "missing",
+      "current",
+      "destination",
+      "current",
+      "closure_changed",
+      "current"
+    ],
+    "latest_rehearsal": true,
+    "offline_pack_sha256": "0499cd2cfc02a2400d42e6fdd865e03d9470fe13f054a819c91651b7f657856a",
+    "original_restore_blocked": true,
+    "production_approved": false,
+    "repeat_installed": true,
+    "service_started": false,
+    "source_files": 432,
+    "synthetic": true
+  },
+  "standard": {
+    "archive_sha256": "19520e23c40310a04198b1dd7efcbaf02baaf3059bf1eac5ed1539b1e8cb1176",
+    "coverage": [
+      "missing",
+      "current",
+      "destination",
+      "current",
+      "closure_changed",
+      "current"
+    ],
+    "latest_rehearsal": true,
+    "offline_pack_sha256": "2583a79d99739eb6b4734ae0a42b1f465174ccda5e3986822ce67eaced1bf792",
+    "original_restore_blocked": true,
+    "production_approved": false,
+    "repeat_installed": true,
+    "service_started": false,
+    "source_files": 432,
+    "synthetic": true
+  }
+}

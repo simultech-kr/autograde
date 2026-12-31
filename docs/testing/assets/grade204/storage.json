@@ -1,0 +1,40 @@
+{
+  "count": 3,
+  "final_retired": true,
+  "free_bytes_delta_during_first_pass": 153513984,
+  "logical_bytes": 154150290,
+  "originals_verified": true,
+  "removed": [
+    {
+      "bytes": 51381768,
+      "checked_entries": 13,
+      "copy": "teaching-r90/verified/Autograde-Python-0.5.34/Autograde-Python-Offline-macOS-arm64.zip",
+      "receipt": ".teacher-check-R9.0.json",
+      "release": "R9.0",
+      "sha256": "23cbace8f3d688157a7f60e1f79de91297889cd3023bc27719db19977b6101fb",
+      "source": "teaching-r90/0.5.34/teacher/Autograde-Python-Offline-macOS-arm64.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 51383077,
+      "checked_entries": 13,
+      "copy": "teaching-r91/verified/Autograde-Python-0.5.34/Autograde-Python-Offline-macOS-arm64.zip",
+      "receipt": ".teacher-check-R9.1.json",
+      "release": "R9.1",
+      "sha256": "7f285318aefff3fd3df579cfcd6689b1f6dfdb56b852810c0058d355c5f31c9f",
+      "source": "teaching-r91/0.5.34/teacher/Autograde-Python-Offline-macOS-arm64.zip",
+      "status": "removed"
+    },
+    {
+      "bytes": 51385445,
+      "checked_entries": 13,
+      "copy": "teaching-r92/verified/Autograde-Python-0.5.34/Autograde-Python-Offline-macOS-arm64.zip",
+      "receipt": ".teacher-check-R9.2.json",
+      "release": "R9.2",
+      "sha256": "02ee5c620e615419cf50c903f1f55ba176a287d849cbcb265cb759b7b3e564b2",
+      "source": "teaching-r92/0.5.34/teacher/Autograde-Python-Offline-macOS-arm64.zip",
+      "status": "removed"
+    }
+  ],
+  "restoration_tested": true
+}

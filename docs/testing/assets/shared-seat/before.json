@@ -1,0 +1,12 @@
+{
+  "chrome": "159.0.8154.113",
+  "synthetic": true,
+  "baseline": true,
+  "review": {
+    "warning": false,
+    "discardedWithoutReview": true
+  },
+  "changed": {
+    "openedNextAccount": true
+  }
+}

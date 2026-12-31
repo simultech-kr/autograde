@@ -1,0 +1,29 @@
+{
+  "passed": 504,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/integration/test_operations_history_http.py": "5660a6e2fc6e59cb5dbbec59a282580530895aac3c8eaa95afb54c8c94462add",
+    "tests/integration/test_operations_readiness_http.py": "b03141a533b80560ca48b8b9bf7f5eb35991d6fc259dc1884496ef4af2d0cf1a",
+    "tests/integration/test_operations_support_http.py": "bed390f3d282a34926f51f5713472f50a3ad56c4967f7bc396354b024b6767d8",
+    "tests/integration/test_operations_support_reasons_http.py": "202488a968876f84d2bfe467ece2b6dcef024776c8e59c729c49c25ed7686dae",
+    "tests/unit/test_assisted_update_recovery.py": "f8770952ac8f37e82ae13d68e2018d2decd057cdd659030688df05a4f4159589",
+    "tests/unit/test_instructor_report_progress.py": "5fd0011be61b4b93b2b838b1b1271ed5ee9fa0291003dce87347644fedace3a6",
+    "tests/unit/test_instructor_reports.py": "1ec37cb9d298e3bbe2a9f45b6bf645d95e793e0c3c33b35a08af837e02cd9e9a",
+    "tests/unit/test_lab_report_retention.py": "f5e7f206e0cec91557ab7000fd6016136d04c7e74497810d4beea02c3a5d9356",
+    "tests/unit/test_lab_reports.py": "bdff59b8f3bd2dfc503b23d87b50df7c5e589e7117b2c03e26eff6ef936150c2",
+    "tests/unit/test_operations_history.py": "01dd45b44f9c72deba86b1ba8583720e96af013eda7b2fb5b4d2c577c278e4e5",
+    "tests/unit/test_operations_history_update.py": "a02ba959c41cf29598d90e25f19299b3640db1d00a0acfb0835fdf945198b819",
+    "tests/unit/test_operations_identity.py": "84428a7b750dfe69e3287295f0287c1f5f6468d7ec0f4ddcb3e7459a8acca9ae",
+    "tests/unit/test_operations_portal.py": "8ffb874b57842b4663ceee6ab7157942ab9855d6373af80fc90d32f8c6b09a7c",
+    "tests/unit/test_operations_readiness.py": "748aa9aebbfa1c91cfe445b301b4f9209eb48e9a173a308116bd74e89d407306",
+    "tests/unit/test_operations_reasons.py": "3aa790b6690b0e6630e7198f8893ddc0a8018f0232cbee55d1eaf0d8838dc6a9",
+    "tests/unit/test_operations_release.py": "0f0c692230bfdec51091812a6278841b3aa0097fef4a1d9cf46507b431ac5297",
+    "tests/unit/test_operations_support.py": "45eec0e4d426532b5400eb4d731e492fe55ba9724e4abd6c8e4f9cedad140046",
+    "tests/unit/test_portal_candidate.py": "00c7ada5e898445a142f40e4cba488016793b78ee61a4ca65a592e860af96045",
+    "tests/unit/test_portal_packages.py": "2220b9c5e24cb673088ea08c4b75854f7e2f640056cf97a560307eabd87ef802",
+    "tests/unit/test_portal_source_bundle.py": "3d490d929fd25b5facafc0b7e77035e6a5860924e54c045e5daa913dfdcf6c4a",
+    "tests/unit/test_readiness_update.py": "dfc511ba6726c14253397ad42568e36a038839fb7e9b53221849be3d4d121255"
+  }
+}

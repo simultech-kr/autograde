@@ -1,0 +1,20 @@
+{
+  "modules": [
+    "service_delivery",
+    "service_offline",
+    "service_order",
+    "teaching_kit_copies",
+    "service_lab_tools",
+    "service_lab",
+    "deadlines_offline",
+    "offline_order",
+    "portal_offline",
+    "build_portal_offline",
+    "current_portal"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 208
+}

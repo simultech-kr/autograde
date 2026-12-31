@@ -1,0 +1,44 @@
+<section id="panel-results" aria-labelledby="results-title" hidden>
+  <article>
+    <div class="kicker">실습실 운영 · 모의 학생 20명</div>
+    <h2 id="results-title">제출을 누른 뒤<br>언제 점수를 볼 수 있나요?</h2>
+    <p>접수번호가 보이면 서버에 답안이 저장된 상태입니다. 채점 중에는 다시 제출하지 않아도 됩니다. ‘내 점수’에서 이번 제출의 결과와 이전 최고점을 확인하세요.</p>
+    <div class="actions"><a id="results" class="primary" href="results.html" target="_blank" rel="noopener">버전별 측정 결과 비교 ↗</a></div>
+    <small>R10.49.39 표준판 · Ubuntu 24.04 ARM64 가상 머신 · 8 vCPU · 8 GiB · 채점 작업자 4개. 교내망과 브라우저 표시 시간은 제외했습니다.</small>
+  </article>
+  <aside>
+    <div class="row"><h3>최장 대기시간</h3><label>시점 <select id="wave"><option value="first">첫 제출</option><option value="final">재제출</option></select></label></div>
+    <b class="big" id="worst" role="status"></b>
+    <p>제출 요청부터 점수 조회까지 · 목표 30초</p>
+    <hr>
+    <div class="bar">접수 확인<meter id="receipt" min="0" high="30" optimum="0" max="60" aria-label="요청부터 접수 확인까지 최장 시간"></meter><b id="receipt-time"></b></div>
+    <div class="bar">점수 조회<meter id="visible" min="0" high="30" optimum="0" max="60" aria-label="요청부터 점수 조회까지 최장 시간"></meter><b id="visible-time"></b></div>
+    <p id="target"></p>
+    <small>각 항목은 제출 버튼을 누른 시점부터 잰 최장 시간입니다. 점수 조회 시간에 접수 대기가 포함됩니다.</small>
+  </aside>
+</section>
+<script>
+const titles = {
+  practice: document.querySelector('h1').textContent,
+  scores: '교수가 공개한 점수는 어떻게 보일까요?',
+  results: '20명이 동시에 제출한 결과'
+};
+for (const step of steps) step.addEventListener('click', () => {
+  document.querySelector('h1').textContent = titles[step.id.slice(5)];
+});
+const trials = @@runs@@;
+const scale = Math.max(60, ...Object.values(trials).flatMap(Object.values));
+function showTrial(){
+  const row = trials[byId('wave').value];
+  for (const key of ['receipt','visible']) {
+    byId(key).max = scale;
+    byId(key).value = row[key];
+    byId(key+'-time').textContent = row[key].toFixed(2) + '초';
+  }
+  byId('worst').textContent = row.visible.toFixed(2) + '초';
+  for (const key of ['target','worst']) byId(key).dataset.over = String(row.visible > 30);
+  byId('target').textContent = row.visible <= 30 ? '이 시험에서는 모두 30초 안에 조회했습니다.' : '이 시험에서는 30초를 넘긴 학생이 있었습니다.';
+}
+byId('wave').addEventListener('change',showTrial);
+showTrial();
+</script>

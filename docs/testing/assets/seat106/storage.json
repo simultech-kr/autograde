@@ -1,0 +1,14 @@
+{
+  "physical_reclaimed_bytes": null,
+  "prior_runs_included": false,
+  "retired": {
+    "build": 84480319,
+    "deploy": 98635299,
+    "google": 1251786028,
+    "regression": 268215396,
+    "standard": 1237002128,
+    "worker": 11926808
+  },
+  "retired_logical_bytes": 2952045978,
+  "synthetic": true
+}

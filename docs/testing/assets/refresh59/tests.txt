@@ -1,0 +1,66 @@
+R10.49.59 · 수강 명단 연결, 메뉴 위치, 점수 표시와 채점기 운영 검수
+macOS ARM64, Bash, Python 3.12, Node.js 26.13.0, Chrome 159.0.8154.113, Playwright.
+저장소 루트에서 실행한다. 내부 제작 자료와 이전 판의 원본을 포함한 ../output 기준이다.
+시험 Python에는 프로젝트 시험 의존성·pytest·Playwright가 필요하다. 실사용 계정과 강좌는 사용하지 않는다.
+
+set -eu
+umask 077
+media="$(cd ../output && pwd -P)"
+d="$(mktemp -d)"
+d="$(cd "$d" && pwd -P)"
+py="$PWD/.cache/asgi-acceptance/bin/python"
+export AUTOGRADE_SOURCE_TEST_KITS="$media" PYTHONPATH="$PWD:$PWD/src:$PWD/tests/integration"
+evidence="$PWD/docs/testing/assets/refresh59"
+update="$media/Autograde-Portal-Update-R10.49.59"
+tour="$media/Autograde-Walkthrough-R10.49.59"
+
+기본 검사와 선택한 소스 대조
+python3.12 -ISB scripts/check_institution_release.py --release 59 --media "$media"
+python3.12 -ISB scripts/check_institution_release.py --release 59 --media "$media" --compare-source --rebuild
+python3.12 -ISB scripts/build_portal_trial.py --release 59 --check "$media" > "$d/issued.json"
+cmp "$d/issued.json" "$evidence/issued.json"
+python3.12 -ISB scripts/build_portal_walkthrough.py --release 59 --output "$tour" --check
+python3.12 -ISB scripts/build_portal_walkthrough.py --release 59 --doc-pages --output "$evidence/tour" --check
+python3.12 -ISB scripts/build_evaluation_start.py --media "$media" --release 59 --check
+
+화면과 인계서
+"$py" -IB tests/isolated/check_evaluation_start.py --media "$media" --release 59 --output "$d/start"
+"$py" -IB tests/isolated/check_start_walkthrough.py --release 59 --input "$tour" --output "$d/tour"
+"$py" -IB tests/isolated/check_start_walkthrough.py --release 59 --doc-pages --input "$evidence/tour" --output "$d/docs"
+"$py" -IB tests/isolated/check_start_handbook.py --page "$media/Autograde-Guide-R10.49.59/START.html" --output "$d/guide"
+"$py" -IB tests/isolated/check_operations_guide.py "$update/Autograde-Portal-Update-R10.49.59.zip" "$d/operations"
+
+내부 시험용 사본은 원본 밖의 새 로컬 경로에만 만든다. 파일 2,388개, 합계 약 1.80 GB.
+python3.12 -ISB scripts/check_institution_release.py --media "$media" --release 59 --compare-source --internal-copy "$d/copy"
+python3.12 -ISB scripts/check_institution_release.py --media "$d/copy" --release 59 --compare-source
+"$py" -IB tests/isolated/check_evaluation_start.py --media "$d/copy" --output "$d/copy-ui" --release 59
+cmp "$d/start/report.json" "$d/copy-ui/report.json"
+실제 사본 시험에서는 공백과 한글이 모두 들어간 경로를 사용했다. 별도 사본에서 메뉴 비교 HTML 누락·절단·다른 화면 교체,
+이전 판의 제작 자료가 없는 상태의 재조립을 각각 거부했다. 시험 후 생성한 임시 사본만 정리했다.
+
+설치본의 재료를 다시 빌드하는 경우
+같은 Git 기준 커밋과 수정 상태, 검증한 빌드 도구 캐시, uv 0.10.9가 필요하다.
+python3.12 -IB examples/python-workshop/browser/build_lab.py --zip --out "$d"
+python3.12 -IB scripts/build_python_institution.py --trial --python-lab "$d/Autograde-Python-Lab.zip" --output "$d/standard.tar.gz"
+python3.12 -IB scripts/build_python_institution.py --trial --with-google --python-lab "$d/Autograde-Python-Lab.zip" --output "$d/google.tar.gz"
+shasum -a 256 "$d/standard.tar.gz" "$d/google.tar.gz"
+표준 654b4b081a08f33efade121403278ea91209647bf9f8cf6e385ecbbec92d81ea
+Google d9603634dac2b3e81f228de1edf6ce1c880d7f264a1c36f6bcbe76aa58ed30a4
+서버 wheel 공통 3c0a4143479118ec35dbb226e14fb9a69a18d465d78f3c5b5a19e8a12395aab6
+기준 커밋이 바뀌면 설치 기록과 tar의 지문도 달라질 수 있다. 과거 지문을 새 값으로 임의 교체하지 않는다.
+
+메뉴와 대기열
+python3.12 -ISB scripts/check_portal_checkout.py --worktree --output "$PWD/build/portal-check-$(date +%Y%m%d-%H%M%S)"
+python3.12 -ISB tests/isolated/refresh_report.py --check
+"$py" -IB tests/isolated/check_refresh_report.py --output "$d/chart"
+"$py" -B -m pytest -q -p no:cacheprovider --basetemp "$d/menu" --tb=short tests/unit/test_{evaluation_start,walkthrough_bundle,first_class_delivery}.py tests/isolated/test_refresh_report.py
+
+회귀 시험
+"$py" -B -m pytest -p no:cacheprovider --basetemp "$d/suite" -q -rs --tb=short tests/unit/test_{account_acceptance,account_handbook,account_release_probe,account_update,menu_release,portal_compact,portal_components,portal_intake,portal_intake_access,portal_intake_notices,portal_intake_ubuntu,portal_trial,portal_update,portal_reassemble,server_delivery,start_update,walkthrough_bundle,first_class_delivery,python_institution_kit,python_teacher_kit,trial_board,evaluation_start,institution_release_check,provenance_board,provenance_web,provenance_image,provenance_browser,provenance_python,followup_worklist}.py
+포털 작업 사본에서 서버 823건, 웹 547건, 브라우저 묶음 8개가 통과했다.
+메뉴 및 대기열 보고서 시험은 104건 통과했다. 위의 넓은 회귀 시험에서는 당시 1,242건 통과, 4건 건너뜀이었다.
+네 건은 출처 검증 캐시가 설정된 환경에서 별도로 실행한 483건에 포함돼 통과했다. 범위가 겹쳐 합산하지 않는다.
+다른 환경에서 재현하는 경우 새 산출물을 기존 자료와 섞지 말고 시험마다 새 폴더를 사용한다.
+
+Mac 및 Ubuntu 시험은 ../../refresh-mac-59.md, ../../refresh-linux-59.md를 따른다.
+서버와 채점기를 묶은 설치판의 검증 방법은 ../../classroom-59.md, 출처 검증은 ../provenance59/tests.txt를 참조한다.

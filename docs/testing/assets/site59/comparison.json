@@ -1,0 +1,122 @@
+{
+  "cli_sha256": "31aae2241606effbf923d9720d9528645a7bd14fa4e92e172686bb1a55084d79",
+  "external_google_account_tested": false,
+  "loopback": true,
+  "physical_seats": false,
+  "platform": "macos-arm64",
+  "production_approved": false,
+  "release": "R10.49.59",
+  "synthetic": true,
+  "trials": {
+    "google": {
+      "account_layouts": 30,
+      "account_menu_stable": true,
+      "classroom_sha256": "d8ba7b9e564b5362f8818b29a21f0f36914d1ebdb771e85c35951d76156719dd",
+      "elapsed_seconds": 236.0,
+      "faculty_admin_history_status": 403,
+      "installer": "04f56fe1076a710ac5b7e4c8034c697790fe44f50bc970da841e9576b90ef49d",
+      "matched_except_setup_page_and_elapsed_seconds": true,
+      "menu_layouts": 36,
+      "previous_best": 100,
+      "reference_sha256": "9ad5faa6b277ab85dc759cd1a87d8e73adfd57825262947349edab05d9e3ec46",
+      "revoked_old_ide": true,
+      "score_history": [
+        60,
+        100,
+        60
+      ],
+      "seat_checks": [
+        {
+          "checks": {
+            "ide_api": "ok",
+            "instructor_login": "ok",
+            "instructor_portal": "ok",
+            "javascript": "ok",
+            "public_api": "ok",
+            "public_next": "ok",
+            "public_web": "ok",
+            "student_bootstrap": "ok",
+            "student_portal": "ok",
+            "stylesheet": "ok"
+          },
+          "phase": "first_start",
+          "receipt_sha256": "a1af0c67edeaf23fd9d4cb1ca4a0ac7c44c6123e2dd54d9c517e6466520dde34"
+        },
+        {
+          "checks": {
+            "ide_api": "ok",
+            "instructor_login": "ok",
+            "instructor_portal": "ok",
+            "javascript": "ok",
+            "public_api": "ok",
+            "public_next": "ok",
+            "public_web": "ok",
+            "student_bootstrap": "ok",
+            "student_portal": "ok",
+            "stylesheet": "ok"
+          },
+          "phase": "after_restore",
+          "receipt_sha256": "ce33828cf588c19ddb8cba27355d53c7220814439cb734c852dfe7f305bf32bb"
+        }
+      ],
+      "stops": 2,
+      "summary_sha256": "1b9b2aab9c9b140ec6588ad36b4af27bf3fb1abc88937dcf3b1afa77c259539f",
+      "trial_sha256": "b24839d866c739551fea64faa8fb0e23a398e2bb54a111ddb4ee269f46409ded"
+    },
+    "standard": {
+      "account_layouts": 30,
+      "account_menu_stable": true,
+      "classroom_sha256": "30688729040134b4ad070f7b23d9c641a7a8f398704dbb12a86bd231a5943ce1",
+      "elapsed_seconds": 230.4,
+      "faculty_admin_history_status": 403,
+      "installer": "9d4e45c51544f03cd46c242c1938e2079a98c59fef015a9e0e4f29cb101ba9bb",
+      "matched_except_setup_page_and_elapsed_seconds": true,
+      "menu_layouts": 36,
+      "previous_best": 100,
+      "reference_sha256": "5a7aea299217442950db551cb08924fe8074255859ef54321154fb84b11a69a4",
+      "revoked_old_ide": true,
+      "score_history": [
+        60,
+        100,
+        60
+      ],
+      "seat_checks": [
+        {
+          "checks": {
+            "ide_api": "ok",
+            "instructor_login": "ok",
+            "instructor_portal": "ok",
+            "javascript": "ok",
+            "public_api": "ok",
+            "public_next": "ok",
+            "public_web": "ok",
+            "student_bootstrap": "ok",
+            "student_portal": "ok",
+            "stylesheet": "ok"
+          },
+          "phase": "first_start",
+          "receipt_sha256": "c772b4c521d877c46043c8a1e4d50c0ff47bd89a928b98e6fb34c257c3a0d6b4"
+        },
+        {
+          "checks": {
+            "ide_api": "ok",
+            "instructor_login": "ok",
+            "instructor_portal": "ok",
+            "javascript": "ok",
+            "public_api": "ok",
+            "public_next": "ok",
+            "public_web": "ok",
+            "student_bootstrap": "ok",
+            "student_portal": "ok",
+            "stylesheet": "ok"
+          },
+          "phase": "after_restore",
+          "receipt_sha256": "d019913d9e60c03c0cd6153c3ed9ee6cb3ccdcac966df5aec6eeddb2ed463b43"
+        }
+      ],
+      "stops": 2,
+      "summary_sha256": "baa12abf87d386777d0b6cab78f5458e112ae7f05fdcbff6c95b95be8b5c67e6",
+      "trial_sha256": "b45e222043bbb5e90482845d9f6bd4afe247508b1b4b82940e998667d589f559"
+    }
+  }
+}

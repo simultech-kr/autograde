@@ -1,0 +1,90 @@
+{
+  "guest_result": {
+    "actual_google_signin": false,
+    "arch": "arm64",
+    "checker_sha256": "a0742e828db33c5b10cef6d21c62449676186bf54b49c2cf9305e86b462abda6",
+    "editions": {
+      "google": {
+        "admin_created": true,
+        "archive_sha256": "a3fce23bd067ac1734a534f8febdfbcc5e29de3377fed4deea9916194b813529",
+        "cache_removed": true,
+        "changed_profile_blocked": true,
+        "checks": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "edition": "google",
+        "google_dependency": true,
+        "grade_tested": false,
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+        "release_id": "classroom-5e01533c797da985",
+        "repeated_install": true,
+        "restarted": true,
+        "stopped": true,
+        "synthetic_google_config": true
+      },
+      "standard": {
+        "admin_created": true,
+        "archive_sha256": "b389b41a3d08af8e53c346ded28de9fa444825afbf91029ea9bcf4db326fb102",
+        "cache_removed": true,
+        "changed_profile_blocked": true,
+        "checks": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "edition": "standard",
+        "google_dependency": false,
+        "grade_tested": false,
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+        "release_id": "classroom-727d4f8070ea4308",
+        "repeated_install": true,
+        "restarted": true,
+        "stopped": true,
+        "synthetic_google_config": false
+      }
+    },
+    "installer_sha256": "3f3ddc4a771806473b20ae23aa6a7e41074f7d963960da258ebea8982e87567b",
+    "interfaces": [
+      "lo"
+    ],
+    "operator_zip": "both",
+    "passed": true,
+    "production_approved": false,
+    "synthetic": true,
+    "ubuntu": "24.04"
+  },
+  "inputs_sha256": "10880d1d900d9a4f3e2e6d329529d2eebb562af134822f25c7848ffa1f4afb97",
+  "report_sha256": "4104f79cdbb0b6f34d91eb4ab2164a3fdd945d0688ea29df4cf06d74ea957285"
+}

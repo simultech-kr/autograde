@@ -1,0 +1,151 @@
+{
+  "previous": {
+    "wheel_sha256": "3c0a4143479118ec35dbb226e14fb9a69a18d465d78f3c5b5a19e8a12395aab6",
+    "pip_check": true
+  },
+  "base": {
+    "wheel_sha256": "586b6adf7988b0125d3c654eab9c9e0692af7410123d913bd28aa25e1d7d709d",
+    "pip_check": true,
+    "older": {
+      "elapsed": 0.05,
+      "diff": {
+        "receipts": {
+          "backup": 1,
+          "reference": 2,
+          "missing": 1,
+          "extra": 0,
+          "changed": 0
+        },
+        "results": {
+          "backup": 1,
+          "reference": 2,
+          "missing": 1,
+          "extra": 0,
+          "changed": 0
+        },
+        "published": {
+          "backup": 0,
+          "reference": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        }
+      },
+      "ok": false
+    },
+    "match": {
+      "elapsed": 0.097,
+      "diff": {
+        "receipts": {
+          "backup": 2,
+          "reference": 2,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "results": {
+          "backup": 2,
+          "reference": 2,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "published": {
+          "backup": 2,
+          "reference": 2,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      },
+      "ok": true
+    },
+    "actual_restore": {
+      "earlier_backup_compatible": true,
+      "installed_restore_seconds": 0.338,
+      "report_revisions": 2,
+      "restored_history_matches": true,
+      "services_started": false,
+      "snapshot_sha256_matches": true,
+      "stale_refused": true,
+      "submission_receipts": 1,
+      "synthetic": true
+    }
+  },
+  "google": {
+    "wheel_sha256": "586b6adf7988b0125d3c654eab9c9e0692af7410123d913bd28aa25e1d7d709d",
+    "pip_check": true,
+    "older": {
+      "elapsed": 0.041,
+      "diff": {
+        "receipts": {
+          "backup": 1,
+          "reference": 2,
+          "missing": 1,
+          "extra": 0,
+          "changed": 0
+        },
+        "results": {
+          "backup": 1,
+          "reference": 2,
+          "missing": 1,
+          "extra": 0,
+          "changed": 0
+        },
+        "published": {
+          "backup": 0,
+          "reference": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        }
+      },
+      "ok": false
+    },
+    "match": {
+      "elapsed": 0.091,
+      "diff": {
+        "receipts": {
+          "backup": 2,
+          "reference": 2,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "results": {
+          "backup": 2,
+          "reference": 2,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "published": {
+          "backup": 2,
+          "reference": 2,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      },
+      "ok": true
+    },
+    "actual_restore": {
+      "earlier_backup_compatible": true,
+      "installed_restore_seconds": 0.317,
+      "report_revisions": 2,
+      "restored_history_matches": true,
+      "services_started": false,
+      "snapshot_sha256_matches": true,
+      "stale_refused": true,
+      "submission_receipts": 1,
+      "synthetic": true
+    }
+  },
+  "baseline": "R10.49.59",
+  "synthetic": true,
+  "platform": "macOS arm64",
+  "python": "3.12.7",
+  "installed": "fresh-venv",
+  "full_host_rehearsal": false,
+  "production_approved": false
+}

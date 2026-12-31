@@ -1,0 +1,31 @@
+{
+  "loopback": true,
+  "passed": 957,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_check_portal_snapshot.py": "0ebbccadd3a5018d80615d6f18dae71b65fbfe63a7bca670906cf49859560317",
+    "tests/unit/test_connection_update.py": "e504e9294eccc7aca20ee54118286b1712a49b934f5038aee2f0aa232ef56ef7",
+    "tests/unit/test_fast_update_recovery.py": "4a47fe3bf9b251069db0adfcdd3c45683eec5baba5920563cc4eed74e53dcd38",
+    "tests/unit/test_first_admin.py": "9344cba9d86efe57d25d7c1611b47071fbeac6dcd70aa28dee2428d6e847a3d2",
+    "tests/unit/test_first_admin_deploy.py": "ea73819d48d568d10c086f802fd3201b0cb6083abf1dec19719e9d20a056c387",
+    "tests/unit/test_login_update_distribution.py": "d48c3c00e9d84516403b2f83f7075bae809dbbeeb34b0be9f8be39d775664756",
+    "tests/unit/test_ops_transaction_recovery.py": "667c7b2e8d43ded73ba845cd11b67a3ae7aa2c3a2f06c22c729710ae652a72ec",
+    "tests/unit/test_portal_accounts_records.py": "76e4170239eaa23eb162be15e9772de995723a0ea2e373cd19d297b6f90ef863",
+    "tests/unit/test_portal_ops_update.py": "0d84191f1d971d31c888d3cd525e36fed06ce3f251caf486d7e41ea58db95e8a",
+    "tests/unit/test_portal_snapshot_release.py": "efe71633b7ce8c5a52bb2a7730b76859781bd82766cd834e71c31d07f0cd7002",
+    "tests/unit/test_progress_update.py": "598fc806bcd0481e5132ff7d19b3575be8b9cef390272a3f8e698be375355729",
+    "tests/unit/test_qa_run.py": "01fcf2861a8f5f25c83a30d2d5b5644cf117e56aa964d8f78d4f14764eaa25bc",
+    "tests/unit/test_retry_update.py": "917435c05797a0bcc0357b904d49fce9f7911269e0e6131491e2e4a9b522c39d",
+    "tests/unit/test_seat_update.py": "74eb1869353564af45ff7480c0cb862ead2b04b656e09d45f098b28fb79cb8bd",
+    "tests/unit/test_seat_update_delivery.py": "3f6c1026533ab5a9c6a627a31df06a8637a98a1e3a8f244df98673061d6127c2",
+    "tests/unit/test_stable_retry.py": "0016e2227efc58fdc625eb6dc5a794cceeb7dc367bfc5f20b796902a95bae300",
+    "tests/unit/test_upgrade_backup.py": "c71132517e7e6405f16216e728696bbaa7cfa2fe3d28f96641acf17823aa2345",
+    "tests/unit/test_upgrade_compatibility.py": "61d9fe3600e183f5068cd86dda26047048a1eb176618e9ff6c7cff1b98afb370",
+    "tests/unit/test_upgrade_legacy_source.py": "f595d57eeeb3a900d1a3f5b8493f8f7b7a09fb40934e8c11e1bee076e659edb7",
+    "tests/unit/test_upgrade_recipe_guard.py": "d5b6d63571b53055b4fd068e1d213d07caa6a7f199b5d96b3925c4b7006c9317",
+    "tests/unit/test_upgrade_release.py": "7ebdce1c46f097a0d51586ca3352e70abd7fcd2647c46ecec8709e4b8bb8dfe3",
+    "tests/unit/test_upgrade_schema.py": "9c5771711b51d7cc0f9855387e8b7e08bb3120f357271f86ce95331987ee88ac"
+  }
+}

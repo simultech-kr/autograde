@@ -1,0 +1,16 @@
+{
+  "modules": [
+    "tests/unit/test_lookup_replacement.py",
+    "tests/unit/test_receipt_replacement.py",
+    "tests/unit/test_server_setup.py",
+    "tests/unit/test_server_operations.py",
+    "tests/unit/test_receipt_scope.py",
+    "tests/unit/test_receipt_institution.py",
+    "tests/unit/test_ide_recovery_intake.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 30498750,
+  "tests": 133
+}

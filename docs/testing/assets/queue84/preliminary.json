@@ -1,0 +1,32 @@
+{
+  "cli01": {
+    "scratch_removed": true,
+    "summary_sha256": "35945bfae49953a82f175152bac012c172a8c359e11ec4b4df50d63ecdb5f16f",
+    "temporary_file_bytes": 9589415,
+    "tests": 34
+  },
+  "data02": {
+    "scratch_removed": true,
+    "summary_sha256": "be05fab1572717774a9cee9531866cdf45719219439c418066c9dd6483fca38a",
+    "temporary_file_bytes": 86151506,
+    "tests": 121
+  },
+  "guard01": {
+    "scratch_removed": true,
+    "summary_sha256": "2f7453fe396aaefcd502e2234c03879e7c086a0f5c278a9ecc2b86812c3f771f",
+    "temporary_file_bytes": 447787,
+    "tests": 24
+  },
+  "regression01": {
+    "scratch_removed": true,
+    "summary_sha256": "9068c45b845d5ab71de79a94555a45eda800af1353eb8fc65f4385da18953521",
+    "temporary_file_bytes": 3321917749,
+    "tests": 1327
+  },
+  "regression02": {
+    "scratch_removed": true,
+    "summary_sha256": "686004493cfd9d294f719b338e2aa8993d2987cbbbb78702efcfe2bc5c4aba1f",
+    "temporary_file_bytes": 3322006167,
+    "tests": 1367
+  }
+}

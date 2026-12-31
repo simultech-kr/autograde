@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{{css_hash}}'; script-src 'sha256-{{js_hash}}'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>공급사 고지 검토 · Autograde</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="row"><strong class="brand"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect rx="8" width="32" height="32" fill="#2056cb"/><path d="M7 24 15.3 7h1.4L25 24h-4.4l-1.4-3.3h-6.1l1.8-3.8h2.6L16 13.1 11.1 24Z" fill="white"/></svg>Autograde</strong><span class="caption">공급사 검토용</span></div>
+<button type="button" id="save" disabled class="primary">전체 검토 자료 받기</button>
+</div></header>
+<main class="wrap">
+<p id="failure" role="alert">검토 자료를 확인 중입니다. 화면이 열리지 않으면 최신 Chrome에서 원본 파일을 여세요.</p>
+<div id="ready" hidden>
+<section class="row heading" aria-label="검토 대상">
+<div><p class="kicker">학교 설치본 <b id="release"></b></p>
+<h1>설치 파일 고지 검토</h1>
+<p>직접 고지를 찾지 못한 패키지 5개입니다. 배포 전에 원문과 적용 범위를 확인하세요.</p></div>
+<div class="selectors row">
+<label>기종<select id="target"><option value="ubuntu-amd64">Ubuntu · AMD64</option><option value="ubuntu-arm64">Ubuntu · ARM64</option><option value="macos-arm64">Mac · Apple Silicon</option></select></label>
+<label>설치판<select id="edition"><option value="standard">표준판</option><option value="google">Google 연동판</option></select></label>
+</div></section>
+<details id="compare" class="box">
+<summary><strong>후보판과 설치 입력 대조</strong><span id="compareText"></span></summary>
+<div class="pad"><p id="scope"></p><div id="hashes"></div><details><summary>변경된 서버 모듈</summary><div id="changes"></div></details></div>
+</details>
+<div class="layout">
+<aside aria-label="패키지 선택">
+<p class="kicker">검토 항목</p>
+<div id="options"></div>
+<label id="compact">검토 항목<select id="family"></select></label>
+<p class="note">이 화면에서는 파일을 외부로 전송하지 않습니다. 문의 초안을 저장한 뒤 대상과 내용을 검토하세요.</p>
+</aside>
+<section class="box main" aria-labelledby="package">
+<div class="pad"><div class="row">
+<div><p class="kicker" id="category"></p><h2 id="package"></h2></div>
+<button type="button" id="request">문의 초안 받기</button></div>
+<p class="route" id="via"></p>
+<div class="guide" id="guide"></div>
+<details id="packageInfo"><summary>파일 지문과 출처 보기</summary><div id="proof"></div></details>
+</div>
+<div class="results">
+<h3 id="subheading"></h3>
+<div class="row tools">
+<label>구성 요소 검색<input type="search" id="search" maxlength="120" autocomplete="off" placeholder="이름, 버전, 문서 경로" aria-controls="entries"></label>
+<label id="by">근거 유형<select id="filter" aria-controls="entries"></select></label>
+<button id="reset" type="button">초기화</button></div>
+<p id="count" role="status" aria-live="polite"></p>
+<div id="entries"></div>
+<button type="button" id="more" hidden>더 보기</button>
+</div>
+</section>
+</div>
+<footer>전체 ZIP에는 두 설치판과 세 기종의 검토 기록, 원문, 문의 초안이 들어 있습니다. 실제 링크 범위와 소스 제공 조건, 재배포 권한은 담당자 확인이 필요합니다. 이 자료는 서명되지 않았습니다.</footer>
+</div>
+</main>
+<dialog id="viewer" aria-labelledby="docTitle"><div class="row"><h2 id="docTitle">원문</h2><button type="button" id="close" autofocus>닫기</button></div><pre id="text" tabindex="0"></pre><button type="button" id="original" class="primary">원문 저장</button></dialog>
+<script type="application/json" id="data">{{data}}</script>
+<script>{{js}}</script>
+</body>
+</html>

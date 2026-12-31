@@ -30,6 +30,18 @@ R1041_KIT = "b366d72ac9eeeec0a0398a2a471b9802202832b58af788bf35089c7497932844"
 R1046_KIT = "198ab0589c2bfd43667c58a26913cb1152a579711158d77852f122acaa61a67f"
 R1047_KIT = "40173da9e1d9fa5b4f6327c9431aeb7dff69e3a7f1911bb1321bad63f4b44b9d"
 R1048_KIT = "2aaa94aa7a026416c1c536a8cfa6365533830664dbe52ed04eb11571ec7ee895"
+# The two installations have distinct lock sets even though they share a wheel.
+CASE_UPDATES = {
+    "c5f02bc35ee7c8d79312b127b12347625e136fd631354ea8d1feb293c82afc81":
+        "06cc15207b31e64d0c360f8ee3063c8bd0258c4a9ecc65c5d959a8e9e62fda38",
+    "066e2ee360423edc060240698ab7d200131c297e6673dd585b788fb30737cce2":
+        "2ba39df7ce17e706d025f47dd01efbaea6b601c4586a164f7b0bc89f7237785f",
+}
+CASE_REVIEW = {
+    "case_review_transition": "Reviewed transition verified · python-case-review-r10.49.2-r10.49.3",
+    "case_review_upgrade": "Python case review verified · upgrade",
+    "case_review_rollback": "Python case review verified · rollback",
+}
 R1047_GRADER = "ba9144c0795897ffba8c9d339b1cc295a6bec64ef9a420bdf0d3ef079cb4b90f"
 R1047_PORTAL = "fdb0d65a5472d6e0d85d10a05b6f0f4bf62845074c9c2d1a9a5fb55ebe7fccc0"
 GRADE_CONTINUITY = {
@@ -74,14 +86,25 @@ CLASS_STAGES = {
 CLASS_METRICS = "CLASS_METRICS "
 WEB_CLASS_STAGES = {
     **CLASS_STAGES,
+    **{wave + "_visibility_timeout":
+       f"{label} 접수 후 360초 안에 점수를 확인하지 못했습니다. 운영 상태에서 채점 대기와 동시 채점 상한을 확인하고 "
+       "채점이 끝난 건은 공개 설정을 확인하세요. 시험 장비에서 같은 인원으로 다시 검증하세요."
+       for wave, label in (("first", "첫 제출"), ("final", "재제출"))},
+    **{wave + "_interrupted":
+       f"{label} 접수 후 채점이 중단됐습니다. 해당 과제의 처리 실패 내역에서 채점 엔진과 과제 설정을 확인하세요."
+       for wave, label in (("first", "첫 제출"), ("final", "재제출"))},
+    "guidance": "제출별 피드백 검증에 실패했습니다. 교수자 작성 권한과 공개 범위, 학생별 확인 기록, 재제출 이력을 점검하세요.",
     "login": "학생 웹 로그인에 실패했습니다. 수강 명단과 세션, 포털 요청 제한을 확인하세요.",
     "practice": "실습 파일을 받지 못했습니다. 연습 ZIP 공개와 웹 제출 허용 여부, 파일 전송을 확인하세요.",
+    "restore": "최신 제출본 복원 또는 접근 제한을 확인하지 못했습니다. 제출본 보관, 과제 권한과 이전 답안·다른 학생 답안 차단을 점검하세요.",
 }
 TIMINGS = ("setup_seconds", "first_receipt_seconds", "first_result_seconds",
            "final_receipt_seconds", "final_result_seconds")
 RETRIES = ("web_429", "api_429", "api_busy", "result", "catalog")
 WEB_TIMINGS = (*TIMINGS, "practice_seconds", "first_visible_seconds", "final_visible_seconds")
 WEB_RETRIES = ("web_429", "web_busy")
+WEB_RETRY_STAGES = {"login": "로그인·수업 열기", "practice": "실습 ZIP", "first": "첫 제출·점수 확인",
+                    "final": "재제출·점수 확인", "export": "결과 대조", "logout": "로그아웃·세션 확인"}
 HELP = {
     "input": "설치본과 별도로 받은 SHA-256, 파일 경로와 시험 도구 버전을 확인하세요.",
     "host": "일반 사용자 계정, Python 3.12, Git, Node.js, npm, Nginx, OpenSSL, Docker 설치를 확인하세요.",
@@ -89,6 +112,8 @@ HELP = {
     "image": "로컬 Docker 엔진과 승인된 Linux 채점 이미지의 이름, 다이제스트, CPU 종류를 확인하세요.",
     "dependencies": "Python 가상환경과 패키지 저장소 연결, 잠금 파일의 해시를 확인하세요.",
     "install": "서버 설치와 Next.js 빌드에 필요한 의존성, 임시 저장 공간, 내부 포트를 확인하세요.",
+    "install_timeout": "최초 설치가 900초 안에 끝나지 않았습니다. 시험 장비의 CPU·디스크 여유 공간과 패키지 캐시, Next.js 빌드 진행 상태를 확인하세요.",
+    "repeat_install_timeout": "최초 설치 후 같은 설정으로 다시 실행한 설치 확인이 120초 안에 끝나지 않았습니다. 이전 설치 프로세스의 종료 여부와 설치 경로 잠금을 확인하세요.",
     "portal": "포털과 IDE API의 Nginx 전달 경로, HTTPS 인증서와 CSS·JS 응답을 확인하세요.",
     "grading": "격리 채점기, MFA 시계, 학생용 파일, 제출과 성적 정산을 확인하세요.",
     "syntax": "별도 모의 분반에서 문법 오류 답안의 점수와 강의 예시 권한을 확인하세요. 수정 후에는 예시가 닫혀야 하며 복귀 후에는 원본과 점수가 유지돼야 합니다.",
@@ -134,6 +159,18 @@ class Failure(Exception):
     pass
 
 
+def _installation_timeout(lines):
+    # Only an explicit subprocess timeout establishes the cause. The outer
+    # rehearsal clock includes provisioning, grading and backup as well.
+    markers = [line for line in lines if line.startswith("INSTALL_TIMEOUT ")]
+    if not markers:
+        return None
+    if len(markers) != 1 or any(line.startswith((COMMON["runtime"], COMMON["repeat_install"])) for line in lines):
+        return "evidence"
+    return {"INSTALL_TIMEOUT initial 900": "install_timeout",
+            "INSTALL_TIMEOUT repeat 120": "repeat_install_timeout"}.get(markers[0], "evidence")
+
+
 def valid_class_size(value):
     return type(value) is int and 20 <= value <= 60
 
@@ -161,7 +198,12 @@ def validate_capacity(metrics: dict, class_size: int, *, web=False, workers=4) -
     if web:
         counts.update(practice_downloads=n, web_submissions=2 * n, ide_claims=0, cross_student_denials=1)
     timings, retry_names = (WEB_TIMINGS, WEB_RETRIES) if web else (TIMINGS, RETRIES)
-    if (set(metrics) != {*counts, *timings, "retries"}
+    # The standalone reader also verifies older archives without a breakdown.
+    breakdown = web and "retry_stages" in metrics
+    expected = {*counts, *timings, "retries"}
+    if breakdown:
+        expected.add("retry_stages")
+    if (set(metrics) != expected
             or any(type(metrics[k]) is not int or metrics[k] != v for k, v in counts.items())):
         raise Failure("capacity_evidence")
     retries = metrics["retries"]
@@ -169,6 +211,18 @@ def validate_capacity(metrics: dict, class_size: int, *, web=False, workers=4) -
             or any(type(v) is not int or not 0 <= v <= n * 100 for v in retries.values())):
         raise Failure("capacity_evidence")
     clean = {**counts, "retries": {k: retries[k] for k in retry_names}}
+    if breakdown:
+        stages = metrics["retry_stages"]
+        if type(stages) is not dict or stages.keys() != WEB_RETRY_STAGES.keys():
+            raise Failure("capacity_evidence")
+        for stage, row in stages.items():
+            if (type(row) is not dict or row.keys() != retries.keys()
+                    or any(type(v) is not int or v < 0 for v in row.values())
+                    or (stage not in ("first", "final") and row["web_busy"])):
+                raise Failure("capacity_evidence")
+        if any(sum(row[k] for row in stages.values()) != v for k, v in retries.items()):
+            raise Failure("capacity_evidence")
+        clean["retry_stages"] = {stage: {k: stages[stage][k] for k in WEB_RETRIES} for stage in WEB_RETRY_STAGES}
     for field in timings:
         clean[field] = _timing_pair(metrics[field])
     return clean
@@ -177,7 +231,7 @@ def validate_capacity(metrics: dict, class_size: int, *, web=False, workers=4) -
 def _unique_object(pairs):
     obj = dict(pairs)
     if len(obj) != len(pairs):
-        raise Failure("capacity_evidence")
+        raise ValueError("Duplicate JSON key")
     return obj
 
 
@@ -191,6 +245,43 @@ def _capacity_record(lines, class_size, *, web=False, workers=4):
                                  web=web, workers=workers)
     except (ValueError, RecursionError):
         raise Failure("capacity_evidence") from None
+
+
+def _restore_record(lines, students):
+    """Require one complete restore wave without retaining student identities or code."""
+    marker = "WEB_RESTORE_METRICS "
+    try:
+        payload, = (line[len(marker):] for line in lines if line.startswith(marker))
+        if len(payload) > 512:
+            raise ValueError
+        raw = json.loads(payload, object_pairs_hook=_unique_object)
+        counts = dict(verified_latest=students, stale_denied=1, other_student_denied=1)
+        if (type(raw) is not dict or set(raw) != {*counts, "restore_seconds"}
+                or any(type(raw[k]) is not int or raw[k] != v for k, v in counts.items())):
+            raise ValueError
+        seconds = _timing_pair(raw["restore_seconds"])
+        if seconds["max"] > 1800 or any(round(v, 3) != v for v in seconds.values()):
+            raise ValueError
+        return dict(**counts, restore_seconds=seconds)
+    except (Failure, ValueError, OverflowError, RecursionError):
+        raise Failure("web_capacity_restore") from None
+
+
+def _guidance_record(lines, students):
+    """Require all seats and negative controls. No identifiers enter the report."""
+    marker = "WEB_GUIDANCE_METRICS "
+    try:
+        payload, = (line[len(marker):] for line in lines if line.startswith(marker))
+        if len(payload) > 256:
+            raise ValueError
+        raw = json.loads(payload, object_pairs_hook=_unique_object)
+        expected = dict(messages=students, acknowledged=students, retained=students,
+                        other_student_denied=1, stale_denied=1, replay_verified=1)
+        if raw != expected or any(type(count) is not int for count in raw.values()):
+            raise ValueError
+        return expected
+    except (ValueError, OverflowError, RecursionError):
+        raise Failure("web_capacity_guidance") from None
 
 
 def _phase_records(lines, metrics, *, web=False):
@@ -296,6 +387,31 @@ def verify_junit(path, expected=TEST):
         raise Failure("evidence")
 
 
+def check_handover_paths(role, site, transfer, report):
+    """Reject known unusable handovers before installing any dependencies."""
+    output = report.resolve()
+    if (not site.is_absolute() or not transfer.is_absolute()
+            or site.resolve() != site or transfer.resolve() != transfer
+            or site.is_relative_to(transfer) or transfer.is_relative_to(site)
+            or output.is_relative_to(transfer) or output.is_relative_to(site)):
+        raise ValueError("설치 폴더와 전달 폴더는 서로 독립된 실제 절대 경로로 지정하고 결과 JSON은 두 폴더 밖에 저장하세요.")
+    if os.path.lexists(site) or not site.parent.is_dir():
+        raise ValueError("두 장비에서 같은 절대 경로를 지정하세요. 설치 폴더는 없어야 하고 상위 폴더는 있어야 합니다.")
+    if role == "source":
+        if os.path.lexists(transfer) or not transfer.parent.is_dir():
+            raise ValueError("원본 장비에서는 기존 상위 폴더 아래에 새 전달 폴더 경로를 지정하세요.")
+        return
+    if not transfer.is_dir() or transfer.stat().st_uid != os.getuid() or transfer.stat().st_mode & 0o077:
+        raise ValueError("복원 장비에는 현재 사용자만 접근할 수 있는 전달 폴더가 필요합니다.")
+    for name in ("expected.json", "synthetic.json", "backup.tar.gz", "before-rotation.tar.gz", "latest"):
+        item = transfer / name
+        if item.is_symlink() or not (item.is_dir() if name == "latest" else item.is_file()):
+            raise ValueError(f"전달 폴더에서 {name}을 확인하세요. 원본 장비에서 만든 자료를 빠짐없이 복사하세요.")
+    proof = (transfer / "synthetic.json").stat()
+    if proof.st_nlink != 1 or proof.st_uid != os.getuid() or proof.st_mode & 0o077:
+        raise ValueError("synthetic.json은 링크 없이 현재 사용자만 읽을 수 있도록 전달하세요.")
+
+
 def host_checks(image):
     if (not __debug__ or sys.version_info[:2] != (3, 12) or sys.platform not in {"linux", "darwin"}
             or os.geteuid() == 0 or not all(shutil.which(p) for p in ("node", "npm", "git", "nginx", "docker", "openssl"))):
@@ -374,6 +490,9 @@ def run_tests(root, python, args, kit, previous, env, result):
     schedule = previous and cafe and args.previous_sha256 == R1041_KIT
     continuity = previous and _grade_continuity_target(root, args.previous_sha256)
     budget = previous and args.previous_sha256 == R1047_KIT
+    case_review = previous and (args.previous_sha256 in CASE_UPDATES or args.sha256 in CASE_UPDATES.values())
+    if case_review and CASE_UPDATES.get(args.previous_sha256) != args.sha256:
+        raise Failure("input")
     if budget and args.sha256 != R1048_KIT:
         # Both tarballs were verified before extraction. Never infer this
         # directional recipe transition from a matching package version.
@@ -732,18 +851,25 @@ def run_tests(root, python, args, kit, previous, env, result):
     try:
         output = subprocess.run(call, cwd=root, env=env, capture_output=True, timeout=1800)
     except subprocess.TimeoutExpired as exc:
-        if class_size is not None and exc.stdout:
-            stage = _active_class_stage(exc.stdout.decode(errors="replace").splitlines(), web=web)
+        if not args.role and exc.stdout:
+            lines = exc.stdout.decode(errors="replace").splitlines()
+            stage = _installation_timeout(lines)
+            if not stage and class_size is not None:
+                stage = _active_class_stage(lines, web=web)
             if stage:
                 raise Failure(stage) from None
         raise
     lines = output.stdout.decode(errors="replace").splitlines()
     result["checks"] = {name: any(line.startswith(marker) for line in lines)
                         for name, marker in checks.items()}
-    if continuity or budget:
+    if not args.role:
+        stage = _installation_timeout(lines)
+        if stage:
+            raise Failure(stage if output.returncode else "evidence")
+    if continuity or budget or case_review:
         # Require each exact milestone once, in order, within this run only.
         last = -1
-        milestones = GRADING_BUDGET if budget else GRADE_CONTINUITY
+        milestones = CASE_REVIEW if case_review else GRADING_BUDGET if budget else GRADE_CONTINUITY
         for name, marker in milestones.items():
             hits = [i for i, line in enumerate(lines) if line.startswith(marker)]
             valid = len(hits) == 1 and lines[hits[0]] == marker and hits[0] > last
@@ -787,8 +913,11 @@ def run_tests(root, python, args, kit, previous, env, result):
     if not all(result["checks"].values()):
         raise Failure("evidence")
     if args.role:
-        status = json.loads(lines[-1])
-        if (status.get("role") != args.role or status.get("sha256") != args.sha256
+        try:
+            status = json.loads(lines[-1], object_pairs_hook=_unique_object)
+        except (ValueError, RecursionError):
+            raise Failure("evidence") from None
+        if (not isinstance(status, dict) or status.get("role") != args.role or status.get("sha256") != args.sha256
                 or any(status.get(key) is not True for key in ("stopped", "latest", "synthetic"))):
             raise Failure("evidence")
     else:
@@ -802,6 +931,10 @@ def run_tests(root, python, args, kit, previous, env, result):
                     raise Failure("capacity_evidence")
                 result["checks"]["worker_count"] = True
             metrics = _capacity_record(lines, class_size, web=web, workers=expected)
+            if web and web_submission and b"def restore(" in (root / WEB_SUBMISSION).read_bytes():
+                metrics["restore"] = _restore_record(lines, class_size)
+            if web and (root / "src/autograde/submission_guidance.py").is_file():
+                metrics["guidance"] = _guidance_record(lines, class_size)
             if phases:
                 result["phases"] = _phase_records(lines, metrics, web=web)
                 result["checks"]["phases"] = True
@@ -877,7 +1010,7 @@ def main():
                         help="첫 제출과 재제출 각각의 대기·채점·공개 시간 통계를 수집합니다.")
     parser.add_argument("--role", choices=("source", "recover"), help="두 장비 이관 시험의 역할")
     parser.add_argument("--site", type=Path, help="두 장비에서 같은 새 설치 경로")
-    parser.add_argument("--handover", type=Path, help="합성 인증 자료가 포함되는 전용 전달 경로")
+    parser.add_argument("--handover", type=Path, help="원본 장비에서는 새 경로, 복원 장비에서는 복사한 비공개 전달 폴더")
     args = parser.parse_args()
     web = args.web_class_size is not None
     class_size = args.web_class_size if web else args.class_size
@@ -893,10 +1026,14 @@ def main():
     if bool(args.previous) != bool(args.previous_sha256):
         parser.error("이전 설치 파일과 해당 파일의 SHA-256을 함께 지정하세요.")
     if args.role:
-        if (args.previous or not args.site or not args.handover or sys.platform != "linux"
-                or not args.site.is_absolute() or not args.handover.is_absolute()
-                or os.path.lexists(args.site) or os.path.lexists(args.handover) != (args.role == "recover")):
+        if args.previous or not args.site or not args.handover or sys.platform != "linux":
             parser.error("전용 Linux 시험 장비에서 이관용 절대 경로와 역할을 확인하세요. 갱신 시험과 별도로 실행합니다.")
+        try:
+            check_handover_paths(args.role, args.site, args.handover, args.report)
+        except ValueError as exc:
+            parser.error(str(exc))
+        except (OSError, RuntimeError):
+            parser.error("설치·전달 폴더의 경로와 접근 권한을 확인하세요.")
     elif args.site or args.handover:
         parser.error("이관 시험의 역할을 지정하세요.")
     if not hasattr(os, "geteuid") or sys.version_info[:2] != (3, 12) or not __debug__:
@@ -928,11 +1065,18 @@ def main():
                       f"공개 처리 {phase['graded_to_publication_seconds']['p95']:.3g}초")
         if web:
             print(f"웹 전용 수업 · 실습 ZIP {data['practice_downloads']}건 · IDE 수령 0건")
+            if "restore" in data:
+                print(f"최신 제출본 {data['restore']['verified_latest']}건 복원 · 이전 제출본과 다른 학생 답안 접근 차단")
             print(f"제출 요청부터 점수 확인까지(p95) · 첫 제출 {data['first_visible_seconds']['p95']:.3g}초 · "
                   f"재제출 {data['final_visible_seconds']['p95']:.3g}초")
         print(f"합성 학생 {data['students']}명 · 제출 {data['submissions']}건 · "
               f"점수 상승 {data['improved']}명 · 하락 {data['regressed']}명 · "
               f"자동 재시도 {sum(data['retries'].values())}회")
+        if web and "retry_stages" in data:
+            for stage, label in WEB_RETRY_STAGES.items():
+                counts = data["retry_stages"][stage]
+                if any(counts.values()):
+                    print(f"{label} · 요청 제한(429) {counts['web_429']}회 · 제출 서버 지연 {counts['web_busy']}회")
         print(f"접수부터 결과 공개까지(p95) · 첫 제출 {data['first_result_seconds']['p95']:.3g}초 · "
               f"재제출 {data['final_result_seconds']['p95']:.3g}초")
     print(result.get("guidance", "요청한 설치 시험을 통과했습니다. 결과 JSON에서 검증 범위를 확인하세요."))

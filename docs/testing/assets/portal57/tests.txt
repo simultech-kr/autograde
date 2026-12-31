@@ -1,0 +1,40 @@
+R10.49.57 · 교수자 공용 PC, 수업 안내, 설치본 및 탐색 시험
+macOS ARM64, Bash, Python 3.12, Node.js 26, Chrome 159.0.8154.113, Playwright.
+저장소 루트에서 시험했다. ../output은 11개 원본 묶음과 이전 판 대조 자료가 있는 제작 폴더다.
+시험용 Python에는 개발 의존성, pytest와 Playwright가 설치돼 있다.
+사용자 자료를 보관하지 않는 별도 검증 경로에서 아래 명령을 실행한다.
+
+set -eu
+umask 077
+media="$(cd ../output && pwd -P)"
+d="$(mktemp -d)"
+py="$PWD/.cache/asgi-acceptance/bin/python"
+export AUTOGRADE_SOURCE_TEST_KITS="$media" PYTHONPATH="$PWD:$PWD/src"
+evidence="$PWD/docs/testing/assets/portal57"
+update="$media/Autograde-Portal-Update-R10.49.57"
+server="$media/Autograde-Server-R10.49.57"
+tour="$media/Autograde-Walkthrough-R10.49.57"
+
+python3.12 -ISB scripts/build_portal_trial.py --release 57 --check "$media"
+python3.12 -ISB scripts/build_portal_trial.py --release 57 --media "$media" --update "$update/Autograde-Portal-Update-R10.49.57.zip" --output "$d/reproduced"
+python3.12 -ISB tests/isolated/check_seat_acceptance.py --evidence "$evidence" --server "$server" --update "$update" --output "$d/acceptance.json"
+cmp "$d/acceptance.json" "$evidence/acceptance.json"
+python3.12 -ISB scripts/build_portal_walkthrough.py --release 57 --output "$tour" --check
+python3.12 -ISB scripts/build_portal_walkthrough.py --release 57 --doc-pages --output "$evidence/tour" --check
+python3.12 -ISB scripts/build_evaluation_start.py --media "$media" --check
+"$py" -IB tests/isolated/check_evaluation_start.py --media "$media" --output "$d/start"
+"$py" -IB tests/isolated/check_start_walkthrough.py --release 57 --input "$tour" --output "$d/tour"
+"$py" -IB tests/isolated/check_start_walkthrough.py --release 57 --doc-pages --input "$evidence/tour" --output "$d/docs"
+"$py" -IB tests/isolated/check_start_handbook.py --page "$media/Autograde-Guide-R10.49.57/START.html" --output "$d/guide"
+"$py" -IB tests/isolated/check_operations_guide.py "$update/Autograde-Portal-Update-R10.49.57.zip" "$d/operations"
+
+개별 실행 결과. 각 묶음에 함께 포함되는 시험이 있으므로 합산하지 않는다.
+"$py" -B -m pytest --basetemp="$d/package" -q -rs --tb=short tests/unit/test_{account_acceptance,account_handbook,account_release_probe,account_update,menu_release,portal_compact,portal_components,portal_intake,portal_intake_access,portal_intake_notices,portal_intake_ubuntu,portal_trial,portal_update,portal_reassemble,server_delivery,start_update,walkthrough_bundle,first_class_delivery,python_institution_kit,python_teacher_kit}.py
+위 명령의 설치·갱신 중간 회귀 시험 913건 통과. 이후 저장소 시연의 경로 대조를 추가해 아래 범위를 재시험했다.
+"$py" -B -m pytest --basetemp="$d/doc-qa" -q --tb=short tests/unit/test_{walkthrough_bundle,first_class_delivery,evaluation_start}.py
+57건 통과. 경로·파일 변경, 누락, 잘못된 링크, 심볼릭 링크, 하드 링크, 기존 자료 보존과 발행 파일 대조를 포함한다.
+"$py" -B -m pytest -q -p no:cacheprovider tests/unit/test_seat_acceptance.py tests/unit/test_account_acceptance.py tests/unit/test_fit_acceptance.py
+Mac 시험 기록의 형식·기대값·지문 재검사 125건 통과.
+
+실기 시험에는 별도 환경이 필요하다. mac-install/tests.txt와 tests/isolated/classroom_vm/FACULTY_SEAT.md를 따른다.
+보완 자료는 docs/testing/assets/provenance57/tests.txt, 통합판은 docs/testing/assets/classroom57/tests.txt를 참조한다.

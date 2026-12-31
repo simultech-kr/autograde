@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "readiness62",
+    "portal_stability",
+    "institution_diagnose"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 341493,
+  "tests": 130
+}

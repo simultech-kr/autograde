@@ -1,0 +1,756 @@
+{
+  "016809c2063e0f2066d11deec4fa7d563455b454fab66c3563ab5b52cccbb9e9": {
+    "publisher": {
+      "commit": "1c40227f0875ab17fbf5df0ea7590e837e4365c0",
+      "signer": "https://github.com/jsdom/webidl-conversions/.github/workflows/publish.yml@refs/tags/v8.0.1",
+      "workflow": {
+        "path": ".github/workflows/publish.yml",
+        "ref": "refs/tags/v8.0.1",
+        "repository": "https://github.com/jsdom/webidl-conversions"
+      }
+    },
+    "snapshot": "e1d726f82a4189d8fae2350423b7e5e73604ddc325a755341a4f382905f5d7fc"
+  },
+  "05c8cf8e7c3a6b56cada7668fe9342b10f4b625efc92aba9ba05b9e8fe4d71a3": {
+    "publisher": null,
+    "snapshot": "1b11c81210e70948244eee58cc076465b03341984ba3172e36c65cfea7362d4e"
+  },
+  "0782e1cd4af4a6a030843235a48e55dc690c36f9428b0b672dc53350806dcf21": {
+    "publisher": null,
+    "snapshot": "6d3cb21e84df6ca4389e1279e4682ed00e04ec952f1e16343f995ff6e229506d"
+  },
+  "10e108c9cf7d5f2879053dff18515fb405abf2ccef63eaaf017d9c571687a1d3": {
+    "publisher": null,
+    "snapshot": "c606a18219da238b62848f2751b15178821084607d061d542e1c5d6864796c51"
+  },
+  "12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435": {
+    "publisher": {
+      "environment": "publish",
+      "kind": "GitHub",
+      "repository": "urllib3/urllib3",
+      "workflow": "publish.yml"
+    },
+    "snapshot": "a4dcd74ef2a7aedfda69f121c52cd12c2bc245fddd15d88e5fbe4784d371887c"
+  },
+  "13a77d8ee9818bd5cc19aafb1eca23724a3ed1afc41f39095c9f19b485a2e3a4": {
+    "publisher": {
+      "commit": "21c237281e6a94bc7b6d0cf65890256e7cbdbe33",
+      "signer": "https://github.com/browserslist/caniuse-lite/.github/workflows/release.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/release.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/browserslist/caniuse-lite"
+      }
+    },
+    "snapshot": "c615b1f01b49e24f8847d581d252d673a60a0243a3eeec38c571f0acdfefa3c5"
+  },
+  "18f8eaea8d271e281bdd93a3a0b3b1a313879f37147ae3170da3b5ef12a85eb6": {
+    "publisher": null,
+    "snapshot": "c844965e5811155642aa08a705553874c6fb9257b97367c17fa06daf1ca4a2cf"
+  },
+  "1af7c4bfb45888f31f014c606b858a75ca8f3b98c61859e27ca26d94dfc6a36f": {
+    "publisher": null,
+    "snapshot": "42fd47f38e1beb9265f6d1b37c1bcee085a2e134f1fc210956c1edd11b7b234b"
+  },
+  "1cdf52fbbe1ccbd175c365d2b8e63f46e590e74aff23fa6a44a6ec51522e96db": {
+    "publisher": null,
+    "snapshot": "dbc39de0404b3e9e672029d36acb0a33fd85f4969e885ec578f4360bdc8cc3a6"
+  },
+  "1e1ce33e978ae97fcfcff5638477032b801c46c7c65cf717f95fbc2248f79a9d": {
+    "publisher": null,
+    "snapshot": "9251e96d31dc263eea59669f483a5f3254e2568c71f01ebc3a2787dfa57992d7"
+  },
+  "23fbce9d140e7611c37d3e92e862d2ed871731aa56ceba37c9e008588d5bf7b2": {
+    "publisher": null,
+    "snapshot": "e581ffcb376c6272c7b9a3c8a6eb1558351105dcd2148509144aa2be57c8fab8"
+  },
+  "255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360": {
+    "publisher": {
+      "environment": "publish",
+      "kind": "GitHub",
+      "repository": "pallets/click",
+      "workflow": "publish.yaml"
+    },
+    "snapshot": "2a6569723b5744649dc318da44224e05bcf9149fff0a5faeea435330cc9aff88"
+  },
+  "270dec0fc06cff86481da8af2dd8f18dee6b602790b14ef0e1c2c18d7da39427": {
+    "publisher": {
+      "commit": "98928b7d26bd5c50dee12af0e433b47825d84df0",
+      "signer": "https://github.com/lovell/detect-libc/.github/workflows/ci.yml@refs/tags/v2.1.2",
+      "workflow": {
+        "path": ".github/workflows/ci.yml",
+        "ref": "refs/tags/v2.1.2",
+        "repository": "https://github.com/lovell/detect-libc"
+      }
+    },
+    "snapshot": "277107c99c989b253de591c986a9bc1e8b4f30b858d1b66e7efdfcd794a1a093"
+  },
+  "29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a": {
+    "publisher": null,
+    "snapshot": "a75df055faf1f5df7f3b96ce63cefae44fc2a884be77f597f6954f80e32b2733"
+  },
+  "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0": {
+    "publisher": {
+      "environment": "publish",
+      "kind": "GitHub",
+      "repository": "psf/requests",
+      "workflow": "publish.yml"
+    },
+    "snapshot": "ae6f31e85b4e2e17e6be72f19ecde5473dc251f774890a6ad96ed250a74ed5dd"
+  },
+  "2abf595a86b87dd22951218848ec4ad89c018db0e656716dc04b8b2f9290a0f4": {
+    "publisher": {
+      "commit": "38eab360daff8f72927dd6083e755ca37d6d624e",
+      "signer": "https://github.com/nodejs/undici/.github/workflows/release.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/release.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/nodejs/undici"
+      }
+    },
+    "snapshot": "65d8f0eb8693b911bde165659f481ccb877a9ef8cb1021f5abaa23571181ab68"
+  },
+  "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d": {
+    "publisher": {
+      "commit": "51a990faa26ade5586a4934ac9673c98d8893326",
+      "signer": "https://github.com/lovell/sharp/.github/workflows/ci.yml@refs/tags/v0.35.5",
+      "workflow": {
+        "path": ".github/workflows/ci.yml",
+        "ref": "refs/tags/v0.35.5",
+        "repository": "https://github.com/lovell/sharp"
+      }
+    },
+    "snapshot": "2ab04fae835cddd0dad82116c5e0b79b297bbe6c9a118f13dc33fbc3055b283f"
+  },
+  "302995d590e3c0a11eeb40d1d0f299c1df1800135d599d85cdd5faeb614f32d6": {
+    "publisher": {
+      "commit": "1d34f91dfde6bba84d08b683aaba164c7194dacb",
+      "signer": "https://github.com/react/react/.github/workflows/runtime_release_from_ci.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/runtime_release_from_ci.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/react/react"
+      }
+    },
+    "snapshot": "8344eb18019705b2e0c24a26f7bd040c32cd6c21a4fdf2a7aa33b634b63e7fae"
+  },
+  "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4": {
+    "publisher": {
+      "environment": "pypi",
+      "kind": "GitHub",
+      "repository": "kjd/idna",
+      "workflow": "deploy.yml"
+    },
+    "snapshot": "e7a5c44ae26e1a191fa06c5e24b64dba51bd0d293b1e204619bca53071da8988"
+  },
+  "3626e5db5802f6a02b30dad8c5a790bce0086d0bcb5ef5e892bfb1c37795dce3": {
+    "publisher": null,
+    "snapshot": "1e4b75988aab2806797b4bc26257982868242cf567ff2a703bb75a6b978dc1de"
+  },
+  "3638be310796dc356da96affa5370e6ca9b4dcd2e4bbd3548b1cd3d6e3150297": {
+    "publisher": {
+      "commit": "9230c1c0ca98a5a6b0ca84c02566303631b3fd0b",
+      "signer": "https://github.com/remusao/tldts/.github/workflows/release.yml@refs/heads/master",
+      "workflow": {
+        "path": ".github/workflows/release.yml",
+        "ref": "refs/heads/master",
+        "repository": "https://github.com/remusao/tldts"
+      }
+    },
+    "snapshot": "130d4a7a39b77a15ce82933405318021c4cef47987630ea1a975372ac87f3df3"
+  },
+  "381cefd6ed7b22bff38372719eb71c037b7554ad798ab71b8fd605763c37aed8": {
+    "publisher": {
+      "commit": "7614048e8bc775796bdaf623cdfe28c4b97fdab9",
+      "signer": "https://github.com/jsdom/whatwg-mimetype/.github/workflows/publish.yml@refs/tags/v5.0.0",
+      "workflow": {
+        "path": ".github/workflows/publish.yml",
+        "ref": "refs/tags/v5.0.0",
+        "repository": "https://github.com/jsdom/whatwg-mimetype"
+      }
+    },
+    "snapshot": "7c6bc7afc041b55cf9302378177296061e3e99c32a536cf21662b89912088204"
+  },
+  "39f71a0e53077678990e1d339a1d9f18c5212737e349fbbd61da37c3e97286a1": {
+    "publisher": {
+      "commit": "265f1e1a192594708281809c8c7730b65acb36f3",
+      "signer": "https://github.com/jsdom/w3c-xmlserializer/.github/workflows/publish.yml@refs/tags/v6.0.0",
+      "workflow": {
+        "path": ".github/workflows/publish.yml",
+        "ref": "refs/tags/v6.0.0",
+        "repository": "https://github.com/jsdom/w3c-xmlserializer"
+      }
+    },
+    "snapshot": "c29706ef66dc180bd5dea155b977f1015f8f07e9b5c3a25f926dd7fe7e687f51"
+  },
+  "3b6bbbe6b308f5c383938ca4a31926cd5d79c4651ed8c5fda16a97da2014a9ac": {
+    "publisher": {
+      "commit": "51a990faa26ade5586a4934ac9673c98d8893326",
+      "signer": "https://github.com/lovell/sharp/.github/workflows/ci.yml@refs/tags/v0.35.5",
+      "workflow": {
+        "path": ".github/workflows/ci.yml",
+        "ref": "refs/tags/v0.35.5",
+        "repository": "https://github.com/lovell/sharp"
+      }
+    },
+    "snapshot": "c9c7c14d080da0aefcb0e17147f08a4c92004fa1fbd7e2ced6a68ff22c05621c"
+  },
+  "3d40b1428dae32a6328ea20543abaafb72101a2652a95f43ec8757fef213f0be": {
+    "publisher": null,
+    "snapshot": "b9f0557ec9476289e3a5fbf01a2e612006d818d90505f1b2c9842cc2b2464e4a"
+  },
+  "3de0ff851b7c1d1c7d79655750b18a3b48cf59f56c8fec7bf8a29b250405b945": {
+    "publisher": {
+      "commit": "568b0b490d00e60c5a93e315648d1fb954e9c761",
+      "signer": "https://github.com/swc-project/swc/.github/workflows/publish-misc-packages.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/publish-misc-packages.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/swc-project/swc"
+      }
+    },
+    "snapshot": "f24a38a22eff59521219dd14d981c5b1ce276799851f9c0c1e0a2e9e1d02cb27"
+  },
+  "4017b0fce125096b8573b39c989fdb1a4b19cf761e683398184550fea0e66587": {
+    "publisher": null,
+    "snapshot": "80adb582717fe3326c0dbc041389d83e6e7cf4fa42f923b7a3752f4e783812b8"
+  },
+  "42484b6c98ce658ee672927a3f7b9ac8920dfff3e406c01fbd62e2a8761bb7f9": {
+    "publisher": null,
+    "snapshot": "14bf1fc6e554e8170534533459ce95abee63c5e70e8eb9b16802957d1a9bc2f4"
+  },
+  "433210122e8149972f64054c54b0ce0872e5f15a3c5835aab57ff1a8e6d071b1": {
+    "publisher": null,
+    "snapshot": "4d5da1b17cbfe4570489a441ba6a0269b359f5cccd674d44d651a15709e0442c"
+  },
+  "48dc5a26cec36bbc2fecf88aa95583af6e9e566a67006077a97b71f5b3a8dec1": {
+    "publisher": {
+      "commit": "058c0f55f369a70bcb113d660ae562b9066f2d44",
+      "signer": "https://github.com/jsdom/jsdom/.github/workflows/publish.yml@refs/tags/v30.1.3",
+      "workflow": {
+        "path": ".github/workflows/publish.yml",
+        "ref": "refs/tags/v30.1.3",
+        "repository": "https://github.com/jsdom/jsdom"
+      }
+    },
+    "snapshot": "2157346f9e2476301429055c640afcd4fce1a88db4df06f146de6273653cd61b"
+  },
+  "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845": {
+    "publisher": {
+      "commit": "ebb95f8add54eee8bed840e3fb587e4cbec857d7",
+      "signer": "https://github.com/lovell/sharp-libvips/.github/workflows/ci.yml@refs/tags/v1.3.4",
+      "workflow": {
+        "path": ".github/workflows/ci.yml",
+        "ref": "refs/tags/v1.3.4",
+        "repository": "https://github.com/lovell/sharp-libvips"
+      }
+    },
+    "snapshot": "3b671b0267f40fe49e01c34fc128e579f1bb138fc70cd57a1273826270896ea1"
+  },
+  "4c06bfe733d006103a4c070dcf8e0a3b2eb6b6a83e20e21c32d2d3b9c3ffae0a": {
+    "publisher": null,
+    "snapshot": "6c4061e98d012b7f7691073e1fccd6cfa82038f0e9c2382b97c3199777d8bede"
+  },
+  "505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf": {
+    "publisher": {
+      "environment": "pypi",
+      "kind": "GitHub",
+      "repository": "Kludex/uvicorn",
+      "workflow": "publish.yml"
+    },
+    "snapshot": "66d094a39926985828ee5a3a12e6293f6473ba32d6a7382449f4db1701bc1fac"
+  },
+  "52168af984c322e5548bebfb437a9976244824338ea5b8a5b1e0cdaaf06480cb": {
+    "publisher": {
+      "commit": "51a990faa26ade5586a4934ac9673c98d8893326",
+      "signer": "https://github.com/lovell/sharp/.github/workflows/ci.yml@refs/tags/v0.35.5",
+      "workflow": {
+        "path": ".github/workflows/ci.yml",
+        "ref": "refs/tags/v0.35.5",
+        "repository": "https://github.com/lovell/sharp"
+      }
+    },
+    "snapshot": "92d3bcf281fe8d57fa557e96efd1807afdd64168751f6a6d8cbf4feb7da6f56a"
+  },
+  "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2": {
+    "publisher": null,
+    "snapshot": "c875f34fdf118a88d86f8c9fde30de3e8dfd4260106ad12e750f8b048adcb03a"
+  },
+  "556787285d3244c07686a355de5b5a4c4d0019a12785bf24764e756a96ea3334": {
+    "publisher": {
+      "commit": "51a990faa26ade5586a4934ac9673c98d8893326",
+      "signer": "https://github.com/lovell/sharp/.github/workflows/ci.yml@refs/tags/v0.35.5",
+      "workflow": {
+        "path": ".github/workflows/ci.yml",
+        "ref": "refs/tags/v0.35.5",
+        "repository": "https://github.com/lovell/sharp"
+      }
+    },
+    "snapshot": "6b4f1e89eefd2b9eddf0712cd61f2adfd6b67482767797f14183e435dadabb7b"
+  },
+  "5a4024110c49476e1538a70fd65b9e59d038fcc280b78eb933c24e10453afbf9": {
+    "publisher": {
+      "commit": "1d34f91dfde6bba84d08b683aaba164c7194dacb",
+      "signer": "https://github.com/react/react/.github/workflows/runtime_release_from_ci.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/runtime_release_from_ci.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/react/react"
+      }
+    },
+    "snapshot": "e5e421f06e0bf37876d6f3b4599376db3d452a0896dd2f7bba09bbd89e5442b2"
+  },
+  "5ae134779aa22c2c04b691d361bc1f3c004c354e81c7ee166ea1c6e848eedc4f": {
+    "publisher": {
+      "commit": "d76f633e0201c1299d735a6544c4c4a05c882f0b",
+      "signer": "https://github.com/ai/nanoid/.github/workflows/release.yml@refs/tags/3.3.20",
+      "workflow": {
+        "path": ".github/workflows/release.yml",
+        "ref": "refs/tags/3.3.20",
+        "repository": "https://github.com/ai/nanoid"
+      }
+    },
+    "snapshot": "3179f1c7390a825c602e76450f12d9c1f5c1223834300c670fe30e7d61778c0f"
+  },
+  "5f4bef2762c82df93bcebb536a261db6b93011de61077c10553110b955f6bab0": {
+    "publisher": {
+      "commit": "54b876b6b161b0ecda19562eb264bec637e60d6d",
+      "signer": "https://github.com/vercel/next.js/.github/workflows/build_and_deploy.yml@refs/tags/v16.4.6",
+      "workflow": {
+        "path": ".github/workflows/build_and_deploy.yml",
+        "ref": "refs/tags/v16.4.6",
+        "repository": "https://github.com/vercel/next.js"
+      }
+    },
+    "snapshot": "9070640d2ff24682111be5b2069669ed72d25c7c2608d1d4b79f968c1de2aaf4"
+  },
+  "63985bd4ce64e9a0142d70465c3a7f54c488f3ef6da3f9512d54a728cde46870": {
+    "publisher": {
+      "commit": "8b1079528c02bd3eb6f180e47011cf2075849961",
+      "signer": "https://github.com/mdn/data/.github/workflows/publish-release.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/publish-release.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/mdn/data"
+      }
+    },
+    "snapshot": "b4d3c6e8a2513c05c42fa5fbdc2847b64a1fc7e67d89652b8baa26b230c32ab5"
+  },
+  "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86": {
+    "publisher": null,
+    "snapshot": "db2493d2ea67fa78bc9450f9093537d733968d41fda32836292a52bfc693676c"
+  },
+  "66f635d5eeabae44807534976913a102cf615b9a045368359c9f79ae6ee2119e": {
+    "publisher": null,
+    "snapshot": "4127d431a552505b7132f78f49d356f9c50c0def51932b5553bdcf756a238c8a"
+  },
+  "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890": {
+    "publisher": null,
+    "snapshot": "01bf9602bb00d94b637d31d7a1087b2effb26012a20c6d9de8d8e6187588c926"
+  },
+  "6c2df3ac33d4b8647191ad8942a579e6004be00c25846677eab85f04702d85b1": {
+    "publisher": {
+      "commit": "179fa91fbdb8786b661f6bfb2b6de2885d4860f8",
+      "signer": "https://github.com/lovell/colour/.github/workflows/ci.yml@refs/tags/v1.1.0",
+      "workflow": {
+        "path": ".github/workflows/ci.yml",
+        "ref": "refs/tags/v1.1.0",
+        "repository": "https://github.com/lovell/colour"
+      }
+    },
+    "snapshot": "5fceb3ed588bf7de4fe95da7bb00a2b7c745cf29de7611c1ba7ad3382193fd92"
+  },
+  "6de4a93bc8b000a510d4dc77acb85953dbf50a21fc46f5ab68e09a5d2206805f": {
+    "publisher": null,
+    "snapshot": "89717f33ea4ab154b052fd080eee4fde8267d75ed3ad5ed9f8de681cb3472a61"
+  },
+  "71ae6e18972e8cccfb5fe09a5e1a47ad2897e8e13c9c10029168e8fa4a03c71d": {
+    "publisher": {
+      "commit": "6d09104f21991d496aa2a8535d21bdea91a9c216",
+      "signer": "https://github.com/jsdom/tr46/.github/workflows/publish.yml@refs/tags/v7.0.0",
+      "workflow": {
+        "path": ".github/workflows/publish.yml",
+        "ref": "refs/tags/v7.0.0",
+        "repository": "https://github.com/jsdom/tr46"
+      }
+    },
+    "snapshot": "91977d25cc109303dcbfaef4a8de8899714f860b5497c4d1e7f3344d2451d193"
+  },
+  "728346ae9c63ebfb6758cf528731b019dba90dfb186292cf7c30263c64d253bc": {
+    "publisher": {
+      "commit": "6df32c44a40de2746fb9dbf61542ce6ed26f2af7",
+      "signer": "https://github.com/remusao/tldts/.github/workflows/release.yml@refs/heads/master",
+      "workflow": {
+        "path": ".github/workflows/release.yml",
+        "ref": "refs/heads/master",
+        "repository": "https://github.com/remusao/tldts"
+      }
+    },
+    "snapshot": "1404804589d59804b55b711232ba91071024606de376894778a837cd2805e8d2"
+  },
+  "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f": {
+    "publisher": {
+      "environment": "release",
+      "kind": "GitHub",
+      "repository": "certifi/python-certifi",
+      "workflow": "release.yml"
+    },
+    "snapshot": "9baebdf9e9de5948ca331b4360b226c1d22164859001c1fe93bac1941190e948"
+  },
+  "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa": {
+    "publisher": null,
+    "snapshot": "1b7146d12268be88eb83721c484a36d7ebf068a9551a3ce24d38532683294d05"
+  },
+  "7d8660ef79e84afbb778fea2d064a37b68e1aa76d1f4b0ee8a1573b719b64c02": {
+    "publisher": {
+      "commit": "ff9cc5e8556f488c045c884b4de367c5faed8522",
+      "signer": "https://github.com/nodejs/undici/.github/workflows/release.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/release.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/nodejs/undici"
+      }
+    },
+    "snapshot": "c14481804e2c0367cf04c6b939f481f7a9589cea6360260c497977e92ecdfa84"
+  },
+  "8408153d68a9773291fc1da39a8b85a50044bddbabd2dd72e9229776b7b15e28": {
+    "publisher": {
+      "environment": "pypi",
+      "kind": "GitHub",
+      "repository": "Kludex/python-multipart",
+      "workflow": "publish.yml"
+    },
+    "snapshot": "77b6f43105ecf6646b88e944536f187f71755289d62ef4a90d2efbc32e29f5ab"
+  },
+  "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04": {
+    "publisher": {
+      "environment": null,
+      "kind": "GitHub",
+      "repository": "pyca/cryptography",
+      "workflow": "pypi-publish.yml"
+    },
+    "snapshot": "9ed0b4a2db2514698e4aceed0e0fd5137e20abcdd71298767281d37c5c82be8b"
+  },
+  "8a63ac9cde6d1c8e207769473c4cc5d19d5623f320431864a683bd368652da20": {
+    "publisher": {
+      "commit": "5bd3a2081dea4a58722ed314adc0962f7fbe5740",
+      "signer": "https://github.com/jsdom/data-urls/.github/workflows/publish.yml@refs/tags/v8.0.0",
+      "workflow": {
+        "path": ".github/workflows/publish.yml",
+        "ref": "refs/tags/v8.0.0",
+        "repository": "https://github.com/jsdom/data-urls"
+      }
+    },
+    "snapshot": "81272b3a4facb2123844b39fd35fca4fb9ddd779411e9c6c7489557fc180bcc7"
+  },
+  "8a88d23cacb60ccf5a3cad7a76558ce6c825b70a5751500fa825c68d7c79fb7d": {
+    "publisher": null,
+    "snapshot": "8ab9204ed5ebd26e304391aa33a4841f1752524333adbdd4a0bb4424bcc3dc05"
+  },
+  "8a89fce4e2b00c5141929ecde8336e955901e8fa2c7f01c6b5c9732639dd4175": {
+    "publisher": null,
+    "snapshot": "0912b8d8b280e089aed0eb31874347bb35a160e8ce8225a14ee3b949de12a2b1"
+  },
+  "954cc114e2e4f57464f6d2f6640ec9b7a8e493ad4373c692b2d37d135da2806a": {
+    "publisher": {
+      "commit": "54b876b6b161b0ecda19562eb264bec637e60d6d",
+      "signer": "https://github.com/vercel/next.js/.github/workflows/build_and_deploy.yml@refs/tags/v16.4.6",
+      "workflow": {
+        "path": ".github/workflows/build_and_deploy.yml",
+        "ref": "refs/tags/v16.4.6",
+        "repository": "https://github.com/vercel/next.js"
+      }
+    },
+    "snapshot": "3a4f2e0767cdd96cc3ac82da32b62ddc24cd0d4caaf309371483f009a1ef072a"
+  },
+  "9695f19eb812ce0f0de0eb6a1065a4ae040270d5eaef3962e7082cfd8c709e0d": {
+    "publisher": {
+      "commit": "54b876b6b161b0ecda19562eb264bec637e60d6d",
+      "signer": "https://github.com/vercel/next.js/.github/workflows/build_and_deploy.yml@refs/tags/v16.4.6",
+      "workflow": {
+        "path": ".github/workflows/build_and_deploy.yml",
+        "ref": "refs/tags/v16.4.6",
+        "repository": "https://github.com/vercel/next.js"
+      }
+    },
+    "snapshot": "f0c94973390898a3f3ad5ec9d297866b47c6257cecddb5d79fd3b10c2ab946e0"
+  },
+  "96e268b0cbda016ac519513294fcd17032264085b600abaac58b93049477e132": {
+    "publisher": {
+      "environment": "pypi",
+      "kind": "GitHub",
+      "repository": "jawah/charset_normalizer",
+      "workflow": "cd.yml"
+    },
+    "snapshot": "ee45024d9455faee7a6ec162c3b0b2f19b0d5fff875cc93352880b26ff5b32e5"
+  },
+  "97bd9f68c7804f52dae45cc25f50f2165838fd1104d53e43c5eb45d1720fdc77": {
+    "publisher": null,
+    "snapshot": "94c9ebbf52896b57b5701501232fed8c530931fdab2f00182634276ec82ddb6d"
+  },
+  "9819815615cee4bb63cdab40ae6cc46b5956970c001ba6b27670338de42c1979": {
+    "publisher": {
+      "commit": "25e65a1af44afaa2e1d4c616a5f66b0ed758145f",
+      "signer": "https://github.com/nodejs/undici/.github/workflows/release.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/release.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/nodejs/undici"
+      }
+    },
+    "snapshot": "1e9ef6f79fe5a80256fb77378ef7c20602e4d615cb844ae50c20be974796f82c"
+  },
+  "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079": {
+    "publisher": {
+      "environment": null,
+      "kind": "GitHub",
+      "repository": "pyca/cryptography",
+      "workflow": "pypi-publish.yml"
+    },
+    "snapshot": "420f3a765ee6f748b20f0245705d6b335ddd81b52d6dafcec7caedf8822a1411"
+  },
+  "9f8413255be6492501f0d9344034aa517d578afd5e7114ebb26627eee9a62670": {
+    "publisher": {
+      "commit": "40708dd809cfb1dd658270dc85597bf9f68a6ccc",
+      "signer": "https://github.com/salesforce/tough-cookie/.github/workflows/publish.yaml@refs/tags/v6.0.2",
+      "workflow": {
+        "path": ".github/workflows/publish.yaml",
+        "ref": "refs/tags/v6.0.2",
+        "repository": "https://github.com/salesforce/tough-cookie"
+      }
+    },
+    "snapshot": "a38956376aab3bb8433e8803823987cbe60d33cdb1946d2ec199c751ee63ada7"
+  },
+  "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e": {
+    "publisher": null,
+    "snapshot": "1fe1e1c23b504f95b71bba839da78dc22b1e5a59459baa01816508421917e598"
+  },
+  "a099dc43ef69c335fda8cdaca7ace8a08bdd8ed064558b5f72bb7fab7aeb36a0": {
+    "publisher": null,
+    "snapshot": "ec1cbb36ab63615a63e6b9e40402e29a03e194ccd4f3c29ce4d8cc9c95bff4a2"
+  },
+  "a0a0f32768e284ee8b6885a473d69fecdfcf9efe4c23fc3bffa0c3282352157e": {
+    "publisher": {
+      "commit": "17963c0e2a1c5e923c241e4254cabaa484488145",
+      "signer": "https://github.com/web-platform-dx/baseline-browser-mapping/.github/workflows/publish.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/publish.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/web-platform-dx/baseline-browser-mapping"
+      }
+    },
+    "snapshot": "1fbf3a714804baa137acb4283f11a800ad7b788b9ec5ea8909a136b20903ef60"
+  },
+  "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61": {
+    "publisher": null,
+    "snapshot": "39a980ec0df434d331e4546be41e9882e782d9b6a70bcf0375810158c72bc899"
+  },
+  "b6e425bb136422af133754814046a640c1573349755c63130c424abcee398621": {
+    "publisher": null,
+    "snapshot": "7cea42f0ad639101de3b4ec6a89e8e74de7938e6b3b6e2085e96cefafdd2f520"
+  },
+  "bc5282c79f68d01e1516385aee4ffbe6ba955f023e685f3cf2fd3ffcb00c8841": {
+    "publisher": null,
+    "snapshot": "a2f2669009af7f7da27035bc467d3c263a217952f6433cb1e3828c1f291132c6"
+  },
+  "bdf900298963e4bd95b76aa95e96d29f05687e6ae662d617061778267b576da8": {
+    "publisher": null,
+    "snapshot": "05a71ac330cf4c99decec5c60cb30b041bf93c28a9fc83b0f15641404d3ea477"
+  },
+  "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf": {
+    "publisher": null,
+    "snapshot": "8c5b5271ec9e3b57b7749f55bab0ee331f7d0ef5e99a38535659d32c45335442"
+  },
+  "c6584c324e8b1e5d0403c6c16ee2b25dd61567c13f0449a58820350c21cd71bf": {
+    "publisher": {
+      "commit": "b37b033b585ad5e575afeccadb426ea41bc6cea4",
+      "signer": "https://github.com/npm/node-semver/.github/workflows/release-integration.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/release.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/npm/node-semver"
+      }
+    },
+    "snapshot": "b9288d5ad269f97a760935c7727576f9c8f3a41588689d1e73a9993bbc71b37e"
+  },
+  "c8433695d1c2580d44caf1e99ff07b8b7c3928f810ebdcd9b2b0f38152a11e30": {
+    "publisher": {
+      "commit": "54b876b6b161b0ecda19562eb264bec637e60d6d",
+      "signer": "https://github.com/vercel/next.js/.github/workflows/build_and_deploy.yml@refs/tags/v16.4.6",
+      "workflow": {
+        "path": ".github/workflows/build_and_deploy.yml",
+        "ref": "refs/tags/v16.4.6",
+        "repository": "https://github.com/vercel/next.js"
+      }
+    },
+    "snapshot": "63b76e41ecd0878a2c1dfa7e79c54ad770b1638b54ee6b3853948be64465a323"
+  },
+  "cb694a4965908f7775a0c757f00cf4e624d193cd71d77988fbcca0f597b88d82": {
+    "publisher": null,
+    "snapshot": "5ec7bc60456b5272e4abae3e0eeaae1ac7be1905ce5ce6625b69226273d13816"
+  },
+  "d18739bbd7d0091d30d2cca58e120c8b70ac09a5a21aa4b2b3e9afb2dc4084d8": {
+    "publisher": null,
+    "snapshot": "5898a1b2ae17cd5078b400016446086928b02d5407011f97f4e853917e3e2e3a"
+  },
+  "d2cf324ff10baf8c34e1c79309bf2bfe15ee9b6e957f665737b9a9604c0744f1": {
+    "publisher": {
+      "commit": "eb9e1fe793740bb3280bdf5bf98147f857f011bd",
+      "signer": "https://github.com/postcss/postcss/.github/workflows/release.yml@refs/tags/8.5.23",
+      "workflow": {
+        "path": ".github/workflows/release.yml",
+        "ref": "refs/tags/8.5.23",
+        "repository": "https://github.com/postcss/postcss"
+      }
+    },
+    "snapshot": "71f55a21dbf692a16a049813a35cd1528e16ace137409bd00fd91e5f1a774422"
+  },
+  "d3aedb2807967b7eb37fd11b03b7e3701e725af79c650d0812ff7213f8f882d9": {
+    "publisher": null,
+    "snapshot": "a4a3c9ec11e16485c4c378e81233beac332a16e298f7ec62dde1f92cb11cde35"
+  },
+  "d5de6c6b89fb1bd6574cb236d19a19f6635a6630e41f127a88b72c177f6ca321": {
+    "publisher": null,
+    "snapshot": "4149261c9aba41c0247f366ac127670e9c11be22c70934869e52953aab4e4138"
+  },
+  "d62c1e5c66034adde83ed83d8bade9b3009d32b06448dc0222e725dd0e4a4e46": {
+    "publisher": null,
+    "snapshot": "ec9bfaccfd917218a96e425f8352e816a6b1769cd36f88ff7d94154fa2e9c06a"
+  },
+  "da197bde9d1885d93a967837ca24f23b60d63ec3029a5995b04e15c71e46615d": {
+    "publisher": null,
+    "snapshot": "4cd6585ac88421fc51410be4e1d8e787d4da2d53c37af5c337652f6946741c67"
+  },
+  "dbeffb1e6cdbbbba07f799da4635333d0e20c210a32278dded85441ec4cb6a17": {
+    "publisher": {
+      "commit": "1d34f91dfde6bba84d08b683aaba164c7194dacb",
+      "signer": "https://github.com/react/react/.github/workflows/runtime_release_from_ci.yml@refs/heads/main",
+      "workflow": {
+        "path": ".github/workflows/runtime_release_from_ci.yml",
+        "ref": "refs/heads/main",
+        "repository": "https://github.com/react/react"
+      }
+    },
+    "snapshot": "3a493a30bbed51167389b4e0146782dc38aea537859a2506d4cf8b89371e543a"
+  },
+  "dcd7bc3868e2d3518d08944559952e4a68f581d89a84b6892de9fd8f40860b19": {
+    "publisher": null,
+    "snapshot": "6621cc1addb194d79d470f9a9a1844e69d43ffbd34237c0510e01838fd4aad32"
+  },
+  "e01cc90bdafb14295f15a8dfbcddd37834250e9dfab4763ff686fb751915d9ce": {
+    "publisher": null,
+    "snapshot": "380d840500f0fff945ccfdb54b8686af8ec6fcaf3f1baccf56e2ae2e3d30f65f"
+  },
+  "e12439d177634a6570ac58b762bcb3e34fb7631ff4922a7b0a9628a8acf6d70b": {
+    "publisher": {
+      "commit": "6a0e2ad72245ec3b7dfb122709c9f5762313b928",
+      "signer": "https://github.com/jsdom/whatwg-url/.github/workflows/publish.yml@refs/tags/v17.3.0",
+      "workflow": {
+        "path": ".github/workflows/publish.yml",
+        "ref": "refs/tags/v17.3.0",
+        "repository": "https://github.com/jsdom/whatwg-url"
+      }
+    },
+    "snapshot": "339f75505eeb1e79c1c0275d5dd29d13bef52172dbfe449cbb3ae9adb1235e31"
+  },
+  "e253ba86f5a1242108600445612f533b94c6d6a6a31e84de2bbc05a8ad0bb85f": {
+    "publisher": {
+      "commit": "54b876b6b161b0ecda19562eb264bec637e60d6d",
+      "signer": "https://github.com/vercel/next.js/.github/workflows/build_and_deploy.yml@refs/tags/v16.4.6",
+      "workflow": {
+        "path": ".github/workflows/build_and_deploy.yml",
+        "ref": "refs/tags/v16.4.6",
+        "repository": "https://github.com/vercel/next.js"
+      }
+    },
+    "snapshot": "07d7c1d3baa677fd46b5f7597eec433682e47c8af8d4373822f524fcbbdab9be"
+  },
+  "e2d7745e73f55ab3275e26d8df8026453c9ddd3cb85a017d273c329472da2468": {
+    "publisher": null,
+    "snapshot": "099f4128f577c08ef7b0c23c3983e2c295bb8cd186efa9abfa0974a35ca78d37"
+  },
+  "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109": {
+    "publisher": {
+      "commit": "ebb95f8add54eee8bed840e3fb587e4cbec857d7",
+      "signer": "https://github.com/lovell/sharp-libvips/.github/workflows/ci.yml@refs/tags/v1.3.4",
+      "workflow": {
+        "path": ".github/workflows/ci.yml",
+        "ref": "refs/tags/v1.3.4",
+        "repository": "https://github.com/lovell/sharp-libvips"
+      }
+    },
+    "snapshot": "7cf4c6cdab5fbf87ca9ec2089dd9a4f8f297f371750eb89bb3a74894239dd7b0"
+  },
+  "e4ce59f9fbac44349abab87279ab658f6b4614916bec5e088ae3be9323e193bb": {
+    "publisher": null,
+    "snapshot": "045fce6748e1a840cfa000f3f7ccaff53c1304c79d5d4416092aa56041041025"
+  },
+  "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f": {
+    "publisher": {
+      "commit": "ebb95f8add54eee8bed840e3fb587e4cbec857d7",
+      "signer": "https://github.com/lovell/sharp-libvips/.github/workflows/ci.yml@refs/tags/v1.3.4",
+      "workflow": {
+        "path": ".github/workflows/ci.yml",
+        "ref": "refs/tags/v1.3.4",
+        "repository": "https://github.com/lovell/sharp-libvips"
+      }
+    },
+    "snapshot": "ca15607610449f37ba709596929dd0ab916d61050c2cebc32ba82b1b9e8cc352"
+  },
+  "eb8d28f85e3fff74434b29557c4fc66b6039f8f92d3e812492426a54c8368a7a": {
+    "publisher": {
+      "commit": "b3e1a74ac48df34369a93ad87507147e9531d1d0",
+      "signer": "https://github.com/jsdom/html-encoding-sniffer/.github/workflows/publish.yml@refs/tags/v7.0.0",
+      "workflow": {
+        "path": ".github/workflows/publish.yml",
+        "ref": "refs/tags/v7.0.0",
+        "repository": "https://github.com/jsdom/html-encoding-sniffer"
+      }
+    },
+    "snapshot": "f7c117bfb7abcc02215bbb905f6176f0cbc5c576d54e20b65885484e12bd76cb"
+  },
+  "f16b9bebc3ce358cbc1196d2ce052c8aad0742a0ab869ec07f85de586abb6058": {
+    "publisher": {
+      "email": "google-cloud-sdk-py@oss-exit-gate-prod.iam.gserviceaccount.com",
+      "kind": "Google"
+    },
+    "snapshot": "c84e56ad231a8936ed4ff0ad9315019c85f57d9433983d809d8ca942e07e8e9c"
+  },
+  "f3501f8ee1c73f7568fecb22c11231162c0467e59262461da5579519307427a3": {
+    "publisher": null,
+    "snapshot": "5f94e153efa7cd0d72be46d9983d184da2556c63e2efb4bceb966a08fd3ea602"
+  },
+  "f4d1aa9f2017fa5b8fa57e1f34ae467b492a1d9ef7815b1d84eaeaf861770f3e": {
+    "publisher": null,
+    "snapshot": "9cf5a5c809bab63267344b01acfdd903914ee49ad17934cb91bab255ab1dca90"
+  },
+  "f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf": {
+    "publisher": null,
+    "snapshot": "014fc5926b97db012afb7284ad02feec54dce5a6e2f9c4177e54c6f7ad1a4980"
+  },
+  "f93f36ae30dbc07243b5ca8e060dee3713fc60968a9475715606c54fa48b48d9": {
+    "publisher": {
+      "commit": "a007e7256d47924f43389e3eaf66d2825f6773ef",
+      "signer": "https://github.com/fb55/entities/.github/workflows/publish.yml@refs/tags/v9.0.0",
+      "workflow": {
+        "path": ".github/workflows/publish.yml",
+        "ref": "refs/tags/v9.0.0",
+        "repository": "https://github.com/fb55/entities"
+      }
+    },
+    "snapshot": "3a19ab9b5bc783ea3a1708d1a94e86b78996b2302e78e515ad8639288a8f5f9b"
+  },
+  "fa8f5efb344d6908a1ce62f4a24e2e5780f825d6f53f5f50ec5ffacac72936cb": {
+    "publisher": {
+      "environment": null,
+      "kind": "GitHub",
+      "repository": "pyca/cryptography",
+      "workflow": "pypi-publish.yml"
+    },
+    "snapshot": "b3e4df8396aeb85a1eb4f2314148b0005088944a9430ec45e86ad0a0fed0762a"
+  },
+  "ffa77ffdbdc82e5f67a0fd74d750990375a7dfd8685ec7f10a27c0db128f7766": {
+    "publisher": null,
+    "snapshot": "dccc808e6e216557cb946b77de4cbb54bc28262aab2048d555b4ddef0bfff18c"
+  }
+}

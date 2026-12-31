@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_SHA__'; script-src 'sha256-__SCRIPT_SHA__'">
+<title>수업 대기 시간 점검 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f5f8fa;--paper:#fff;--ink:#122e43;--muted:#486075;--line:#d3dfe5;--edge:#697e8b;--brand:#112f45;--accent:#006b60;--pale:#e4f5f1;--warn:#913312;--warning:#fff1e7;--focus:#005ebb;--inset:clamp(1rem,2.5vw,1.5rem)}
+@media screen and (prefers-color-scheme:dark){
+  :root{color-scheme:dark;--bg:#0f1b25;--paper:#172938;--ink:#f0f6ff;--muted:#b9cddc;--line:#365062;--edge:#8ea9b8;--brand:#102333;--accent:#75e4cf;--pale:#113c3a;--warn:#ffc6a7;--warning:#472c24;--focus:#90caff}
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+header{background:var(--brand);color:white}
+header>div,main{margin:auto;width:min(70rem,100% - 2 * var(--inset))}
+.row,.tools,.pair{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.row{justify-content:space-between;gap:1rem}
+header>div{padding:1rem 0}
+header b{font-size:1.2rem;letter-spacing:-.03em}
+header span{color:#cde1ec;font-size:.875rem}
+header b::before{display:inline-block;content:"";width:.6rem;height:.9rem;background:#66d9c4;margin-right:.6rem;clip-path:polygon(0 55%,100% 0,100% 45%,0 100%)}
+main{padding:2rem 0 3rem}
+h1,h2,h3,p,ol,ul{margin:0}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.35}
+h1{font-size:clamp(1.5rem,3vw,1.8rem)}
+h2{font-size:1.2rem}
+h3{font-size:1rem}
+label,button,select{font-size:.9375rem;font-weight:650}
+button,select,input{font-family:inherit;min-height:2.75rem;border-radius:.4rem;border:1px solid var(--edge);color:var(--ink);background:var(--paper);padding:.5rem .8rem}
+button,select{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent);background:var(--pale)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button:disabled{cursor:default}
+input{width:100%;min-width:0;padding-right:2rem;font-size:1rem;font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--muted);opacity:1}
+input[aria-invalid="true"]{border:2px solid var(--warn)}
+.sub,small,ol{font-size:.9rem;color:var(--muted)}
+.intro{margin:.6rem 0 1.5rem;color:var(--muted)}
+.intro strong{color:var(--ink)}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:.6rem;margin-top:1.25rem}
+.bench{display:grid;grid-template-columns:1fr 1fr 1.45fr}
+.bench>div{padding:var(--inset);min-width:0}
+.bench>div+div{border-left:1px solid var(--line)}
+.value{display:flex;gap:.4rem;align-items:baseline;margin:.2rem 0 1rem}
+.value b{font-size:clamp(1.8rem,3vw,2.25rem);letter-spacing:-.035em;line-height:1.3}
+.field{position:relative;margin-top:.3rem}
+.field span{position:absolute;right:.8rem;top:50%;transform:translateY(-50%);color:var(--muted)}
+.error{color:var(--warn);font-size:.875rem;margin-top:.35rem}
+.error:empty,#issues:empty{display:none}
+#outcome{background:var(--bg);border-radius:0 .6rem .6rem 0}
+#outcome[data-state="within"]{background:var(--pale)}
+#outcome[data-state="within"] h2{color:var(--accent)}
+#outcome:is([data-state="over"],[data-state="invalid"]){background:var(--warning)}
+#outcome:is([data-state="over"],[data-state="invalid"]) h2{color:var(--warn)}
+#outcome h2{margin:.3rem 0 .5rem}
+#issues{font-size:.9rem;padding-left:1.25rem;margin-top:.6rem}
+li+li{margin-top:.4rem}
+.foot{margin-top:.75rem}
+#reset{white-space:nowrap}
+.tools>div{display:flex;align-items:center;gap:.5rem;min-width:0}
+.tools>div+div{margin-left:.5rem}
+.tools label{flex:none}
+#comparison{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#comparison>div{border-top:1px solid var(--line);border-inline-start:1px solid var(--line);padding:1rem var(--inset)}
+#comparison>div:first-child{border-inline-start:none}
+#comparison [aria-current="true"]{background:var(--pale)}
+#comparison [aria-current="true"] h3{color:var(--accent)}
+#comparison [aria-current="true"] h3::before{content:"✓ ";font-weight:700}
+#comparison dl{font-size:.92rem;margin:.5rem 0}
+#comparison dl div{display:flex;justify-content:space-between;gap:.5rem}
+#comparison dt{color:var(--muted)}
+#comparison dd{margin:0;font-weight:600}
+#comparison [data-state="within"] p{color:var(--accent);font-weight:700}
+#comparison :is([data-state="over"],[data-state="invalid"]) p{color:var(--warn);font-weight:700}
+.comparison-title{padding:1rem var(--inset)}
+.comparison-title p{margin-top:.3rem}
+#workers-title{white-space:nowrap}
+.table-head{padding:var(--inset)}
+.table-head h2 span{font-size:.9rem;color:var(--accent);margin-right:.65rem}
+table{width:100%;border-spacing:0;border-collapse:collapse;text-align:left;font-size:.9375rem}
+td,th{padding:.65rem var(--inset);border-top:1px solid var(--line)}
+thead{color:var(--muted);font-size:.875rem}
+th{font-weight:600}
+thead th:not(:first-child){text-align:center}
+th small{display:block;font-weight:400}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;text-align:right}
+[data-stat="p95"],.pair>span:first-child{color:var(--muted)}
+tr[data-route="all"]{background:var(--pale)}
+tr[data-route="all"] th{color:var(--accent)}
+td.excess [data-stat="max"]{color:var(--warn);text-decoration:underline;text-underline-offset:.2rem}
+.mobile{display:none}
+.note{padding:1rem var(--inset);border-top:1px solid var(--line)}
+.note p+p{margin-top:.5rem}
+.fieldwork{margin-top:1.75rem}
+ol{padding-left:1.4rem;margin:.75rem 0}
+li::marker{color:var(--accent);font-weight:700}
+.paper-only{display:none}
+.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media screen and (max-width:59rem){
+  .tools{width:100%}
+  .bench{grid-template-columns:1fr 1fr}
+  #outcome{grid-column:1/-1;border-left:none;border-top:1px solid var(--line);border-radius:0 0 .6rem .6rem}
+  #comparison{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #comparison>div:nth-child(odd){border-inline-start:none}
+  td,th{padding:.65rem .75rem}
+}
+@media screen and (max-width:47rem){
+  main{padding-top:1.25rem}
+  .tools{display:grid;grid-template-columns:1fr 1fr auto;align-items:end}
+  .tools>div{display:grid;gap:.3rem}
+  .tools>div+div{margin-left:0}
+  .tools select{min-width:0;width:100%}
+  .table-head,.foot{align-items:start;gap:.5rem}
+  .table-head{flex-direction:column}
+  table,tbody,td,th{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;padding:.75rem var(--inset);border-top:1px solid var(--line);gap:.35rem}
+  tbody th,td{padding:0;border:none;grid-column:1/-1}
+  tbody th{display:flex;align-items:baseline;justify-content:space-between}
+  tbody th small{display:inline;margin-left:.5rem}
+  .mobile{display:inline;color:var(--muted);font-size:.875rem}
+  td .pair{grid-template-columns:repeat(3,minmax(0,1fr))}
+  td .mobile{text-align:left}
+}
+@media screen and (max-width:29rem){
+  .bench{grid-template-columns:1fr}
+  .bench>div+div{border-left:none;border-top:1px solid var(--line)}
+  .value{margin:.1rem 0 .5rem}
+  header .row{gap:.35rem}
+  .tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tools select{padding-inline:.4rem}
+  #print{grid-column:1/-1}
+  #comparison{grid-template-columns:1fr}
+  #comparison>div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:.4rem;padding:.85rem var(--inset);border-inline-start:none}
+  #comparison dl{display:flex;flex-wrap:wrap;gap:.25rem 1rem;grid-column:1/-1;grid-row:2;margin:0}
+  #comparison dl div{gap:.35rem}
+  .foot{display:block}
+  #reset{margin-top:.5rem}
+}
+@media screen and (max-width:22rem){
+  .tools{grid-template-columns:1fr}
+  .tools>div{grid-template-columns:4rem 1fr}
+}
+@page{size:A4;margin:10mm}
+@media print{
+  body{font-size:10pt;line-height:1.3;background:white;color:black}
+  main,header>div{width:100%;padding:.25rem 0}
+  header{background:white;color:black;border-bottom:1px solid}
+  header span,small,.sub,ol{color:#222;font-size:9pt}
+  header b::before,.tools,.foot,.field,label,.screen{display:none}
+  .paper-only{display:block}
+  .sheet,.fieldwork{margin-top:.45rem}
+  .intro{font-size:10pt;margin:.4rem 0}
+  .bench{grid-template-columns:1fr 1fr 2.25fr}
+  .bench>div,.table-head,.note{padding:.3rem .6rem}
+  .bench,.measurement,li,.fieldwork,.comparison{break-inside:avoid}
+  .comparison-title{padding:.3rem .6rem}
+  .comparison-title p{margin-top:.1rem}
+  #comparison>div{padding:.25rem .5rem}
+  #comparison h3,#comparison dl{font-size:9pt}
+  #comparison dl{margin:.12rem 0}
+  #comparison p{font-size:8.5pt}
+  #print-context{font-size:10pt}
+  .value{margin:.1rem 0}
+  .value b,h1{font-size:16pt}
+  h2,#outcome h2{font-size:11pt}
+  #issues,th,td,th small,#outcome p{font-size:9pt}
+  li+li{margin-top:.15rem}
+  th small{display:inline;margin-left:.4rem}
+  th,td{padding:.17rem .55rem}
+  ol{margin:.3rem 0}
+  .error{display:none}
+  .note p+p{margin-top:.2rem}
+  .record{margin-top:.4rem}
+  .record p{padding-top:.7rem;border-bottom:1px solid #6b7580;padding-bottom:.2rem}
+  .record table{margin-top:.5rem}
+  .record td,.record th{border:1px solid #6b7580;text-align:left}
+  .record td{height:1.65rem}
+}
+</style>
+</head>
+<body>
+<header><div class="row"><b>Autograde</b><span>기관 평가용 · e27cbae6b282</span></div></header>
+<main>
+  <div class="row">
+    <h1>수업 대기 시간 점검</h1>
+    <strong id="print-context" class="paper-only"></strong>
+    <div class="tools">
+      <div>
+        <label for="edition">설치판</label>
+        <select id="edition" autocomplete="off">
+          <option value="standard">표준판</option><option value="google">Google 연동판</option>
+        </select>
+      </div>
+      <div>
+        <label for="workers">작업자</label>
+        <select id="workers" autocomplete="off">
+          <option value="4">4개 (기본)</option><option value="2">2개</option>
+        </select>
+      </div>
+      <button type="button" id="print">점검표 인쇄</button>
+    </div>
+  </div>
+  <p class="intro"><strong>40명 동시 제출</strong> · 학생 웹 20명과 IDE API 20명이 Python 과제를 제출한 뒤 마감 전 마지막 25초에 다시 제출했습니다.<br>
+    매 회차 10명은 입력마다 0.20초 대기하는 답안을 냈습니다. Apple Silicon Mac 1대 · 로컬 HTTPS · 합성 계정 사용</p>
+  <noscript>측정값과 목표 비교를 보려면 이 파일에서 JavaScript를 실행할 수 있는 브라우저를 사용하세요.</noscript>
+  <p id="incomplete" role="alert" hidden>작업자 2개와 4개의 측정값을 모두 확인할 수 없습니다. 점검표 원본을 다시 받아 주세요.</p>
+  <section aria-label="수업 목표 비교">
+    <div class="bench sheet">
+      <div>
+        <h3>접수까지 최장</h3>
+        <p class="value"><b id="receipt-max">—</b>초</p>
+        <label for="receipt-target">접수 목표<span class="hidden"> (초)</span></label>
+        <div class="field"><input id="receipt-target" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="미설정" aria-describedby="target-guide receipt-error"><span>초</span></div>
+        <p class="error" id="receipt-error"></p>
+        <p class="paper-only" id="receipt-print"></p>
+      </div>
+      <div>
+        <h3>결과 확인까지 최장</h3>
+        <p class="value"><b id="visible-max">—</b>초</p>
+        <label for="visible-target">결과 확인 목표<span class="hidden"> (초)</span></label>
+        <div class="field"><input id="visible-target" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="미설정" aria-describedby="target-guide visible-error"><span>초</span></div>
+        <p class="error" id="visible-error"></p>
+        <p class="paper-only" id="visible-print"></p>
+      </div>
+      <div id="outcome" data-state="empty" role="status" aria-atomic="true">
+        <p class="sub" id="scope"></p>
+        <h2 id="verdict">수업 목표를 정해 주세요</h2>
+        <p id="reason"></p>
+        <ul id="issues"></ul>
+      </div>
+    </div>
+    <div class="row foot">
+      <p class="sub" id="target-guide">허용 시간을 초 단위로 입력하세요. 소수 셋째 자리까지 비교하며 입력값을 저장하거나 전송하지 않습니다.</p>
+      <button type="button" id="reset">목표 지우기</button>
+    </div>
+  </section>
+  <section class="sheet comparison" aria-labelledby="comparison-title">
+    <div class="comparison-title">
+      <h2 id="comparison-title">작업자 수에 따른 최장 시간</h2>
+      <p class="sub">네 가지 설정을 같은 목표로 비교합니다. ✓는 현재 선택한 설정입니다. 실습실 장비에서는 시간 차이가 달라질 수 있습니다.</p>
+    </div>
+    <div id="comparison"></div>
+  </section>
+  <section class="sheet measurement" aria-labelledby="table-title">
+    <div class="row table-head">
+      <h2 id="table-title"><span id="edition-title"></span><span id="workers-title"></span>회차별 대기 시간</h2>
+      <small>단위 초 · 1밀리초(ms) 단위로 올림</small>
+    </div>
+    <table id="measurements" aria-labelledby="table-title" aria-describedby="legend">
+      <thead><tr>
+        <th scope="col">제출 회차 · 경로</th>
+        <th scope="col">접수 응답<span class="pair"><span>P95</span><span>최장</span></span></th>
+        <th scope="col">서버 공개<span class="pair"><span>P95</span><span>최장</span></span></th>
+        <th scope="col">결과 확인<span class="pair"><span>P95</span><span>최장</span></span></th>
+      </tr></thead>
+      <tbody id="timings"></tbody>
+    </table>
+    <div class="note sub" id="legend">
+      <p><strong>P95</strong>는 짧은 순서로 40명 중 38번째, 20명 중 19번째입니다. 최장은 가장 오래 기다린 한 명의 시간입니다.</p>
+      <p>접수 응답과 결과 확인은 전송을 시작한 시점부터 잽니다. 서버 공개는 서버 접수부터 점수 공개까지입니다. 세 시간은 겹치므로 합산하지 마세요. 결과 확인에는 조회 대기가 포함되며 화면 표시 시간은 제외됩니다.</p>
+    </div>
+  </section>
+  <section class="fieldwork" aria-labelledby="field-title">
+    <h2 id="field-title">교내망에서 다시 확인할 항목</h2>
+    <p class="intro">Google 연동판 작업자 2개로 진행한 첫 시험은 연습 ZIP을 받다가 중단돼 재시험 값을 사용했습니다. 실제 실습실 성능은 별도 확인이 필요합니다.</p>
+    <ol>
+      <li>시험 분반에서 설치판, 장비, 채점 작업자 수와 허용 시간을 확인합니다.</li>
+      <li>실습실 PC에서 동시에 제출하고 모든 결과가 공개되면 답안을 바꿔 다시 제출합니다.</li>
+      <li>접수번호로 결과를 확인해 최신 점수와 이전 최고점을 대조합니다. 목표 초과와 채점 중단을 구분해 기록합니다.</li>
+    </ol>
+    <p class="sub screen">점검표를 인쇄하면 현장 기록란이 함께 나옵니다. 학생 이름과 학번은 기록하지 마세요.</p>
+    <div class="paper-only record">
+      <h3>교내망 현장 기록 · 개인 정보 제외</h3>
+      <p>시험일　　　　　　　　　설치판 및 장비　　　　　　　　　　　작업자 수</p>
+      <table aria-label="현장 기록란">
+        <thead><tr><th>회차</th><th>경로</th><th>인원</th><th>최장 접수(초)</th><th>최장 확인(초)</th><th>오류 건수</th></tr></thead>
+        <tbody>
+          <tr><th>첫 제출</th><th>학생 웹</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th>첫 제출</th><th>IDE</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th>재제출</th><th>학생 웹</th><td></td><td></td><td></td><td></td></tr>
+          <tr><th>재제출</th><th>IDE</th><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <p>확인한 문제와 다음 조치</p>
+    </div>
+  </section>
+</main>
+<script>
+"use strict";
+const DATA = __TIMING_DATA__;
+const DEFAULT_DATA = __DEFAULT_TIMING_DATA__;
+const byId = id => document.getElementById(id);
+const editions = byId("edition");
+const workers = byId("workers");
+const reports = {"4": DEFAULT_DATA, "2": DATA};
+const waves = {first:"첫 제출",second:"재제출"};
+const routes = {all:"전체",web:"학생 웹",ide:"IDE API"};
+const phases = {receipt:"접수 응답",published:"서버 공개",visible:"결과 확인"};
+const goals = ["receipt","visible"];
+const format = seconds => seconds.toFixed(3);
+function complete(report) {
+  return Object.keys(waves).every(wave => Object.keys(phases).every(phase => {
+    const metrics = Object.keys(routes).map(route => report?.[wave]?.[route]?.[phase]);
+    return metrics.every(m => Number.isFinite(m?.p95) && Number.isFinite(m?.max) &&
+      m.p95 >= 0 && m.max >= m.p95) && metrics[0].max === Math.max(metrics[1].max, metrics[2].max);
+  }));
+}
+function longest(report, phase) {
+  return Math.max(...Object.keys(waves).map(wave => report[wave].all[phase].max));
+}
+function element(tag, text, name) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (name) node.className = name;
+  return node;
+}
+function showEdition() {
+  const selected = editions.selectedOptions[0].textContent;
+  const report = reports[workers.value][editions.value];
+  const workerLabel = "작업자 " + workers.value + "개";
+  const context = selected + " · " + workerLabel;
+  byId("scope").textContent = context + " · 모의 수업 목표 비교";
+  byId("print-context").textContent = context;
+  byId("edition-title").textContent = selected;
+  byId("workers-title").textContent = workerLabel;
+  for (const phase of goals) {
+    byId(phase + "-max").textContent = format(longest(report, phase));
+  }
+  const body = byId("timings");
+  body.replaceChildren();
+  for (const [wave, waveName] of Object.entries(waves)) {
+    for (const [route, routeName] of Object.entries(routes)) {
+      const tr = element("tr");
+      tr.dataset.wave = wave;
+      tr.dataset.route = route;
+      const header = element("th");
+      header.scope = "row";
+      const title = element("span", waveName);
+      title.append(element("small", routeName + (route === "all" ? " 40명" : " 20명")));
+      const labels = element("span", "P95 / 최장", "mobile");
+      labels.setAttribute("aria-hidden", "true");
+      header.append(title, labels);
+      tr.append(header);
+      for (const [phase, phaseName] of Object.entries(phases)) {
+        const field = element("td");
+        field.dataset.phase = phase;
+        const pair = element("span", "", "pair");
+        const label = element("span", phaseName, "mobile");
+        label.setAttribute("aria-hidden", "true");
+        pair.append(label);
+        const metric = report[wave][route][phase];
+        field.setAttribute("aria-label", phaseName + " P95 " + format(metric.p95) + "초, 최장 " + format(metric.max) + "초");
+        for (const stat of ["p95","max"]) {
+          const value = element(stat === "max" ? "strong" : "span", format(metric[stat]));
+          value.dataset.stat = stat;
+          pair.append(value);
+        }
+        field.append(pair);
+        tr.append(field);
+      }
+      body.append(tr);
+    }
+  }
+  compare();
+}
+function compareSettings(limits, state) {
+  const panel = byId("comparison");
+  const labels = {empty:"목표 미설정", invalid:"입력 확인", partial:"목표 1개 미설정",
+                  within:"목표 충족", over:"목표 초과"};
+  panel.replaceChildren();
+  for (const edition of editions.options) {
+    for (const count of workers.options) {
+      const row = element("div");
+      row.dataset.edition = edition.value;
+      row.dataset.workers = count.value;
+      if (edition.selected && count.selected) row.setAttribute("aria-current", "true");
+      const report = reports[count.value][edition.value];
+      const fields = element("dl");
+      const failed = [];
+      for (const phase of goals) {
+        const maximum = longest(report, phase);
+        if (phase in limits && maximum > limits[phase]) failed.push(phases[phase]);
+        const line = element("div");
+        const value = element("span", format(maximum));
+        value.dataset.goal = phase;
+        const quantity = element("dd");
+        quantity.append(value, "초");
+        line.append(element("dt", phases[phase]), quantity);
+        fields.append(line);
+      }
+      const result = ["within","over"].includes(state) ? (failed.length ? "over" : "within") : state;
+      row.dataset.state = result;
+      row.append(element("h3", edition.textContent + " · " + count.value + "개"), fields,
+                 element("p", labels[result], "sub"));
+      panel.append(row);
+    }
+  }
+}
+function compare() {
+  const limits = {};
+  const errors = [];
+  for (const phase of goals) {
+    const input = byId(phase + "-target");
+    const text = input.value.trim();
+    const invalid = !!text && (!/^\d{1,6}(?:\.\d{1,3})?$/.test(text) || Number(text) <= 0);
+    const msg = invalid ? "0.001~999999.999 사이의 숫자를 소수 셋째 자리 이내로 입력하세요." : "";
+    input.setAttribute("aria-invalid", String(invalid));
+    input.setCustomValidity(msg);
+    byId(phase + "-error").textContent = msg;
+    if (invalid) errors.push(phases[phase]);
+    else if (text) limits[phase] = Number(text);
+    byId(phase + "-print").textContent = "목표 " + (invalid ? "입력 오류" : text ? text + "초" : "미설정");
+  }
+  const list = byId("issues");
+  list.replaceChildren();
+  const report = reports[workers.value][editions.value];
+  for (const tr of byId("timings").rows) {
+    const {wave, route} = tr.dataset;
+    const failed = [];
+    for (const phase of goals) {
+      const value = report[wave][route][phase].max;
+      const over = phase in limits && value > limits[phase];
+      tr.querySelector('[data-phase="' + phase + '"]').classList.toggle("excess", over);
+      if (over) failed.push(phases[phase] + " " + format(value) + "초");
+    }
+    if (route !== "all" && failed.length) {
+      list.append(element("li", waves[wave] + " · " + routes[route] + " — " + failed.join(", ")));
+    }
+  }
+  const count = Object.keys(limits).length;
+  let state, heading, message;
+  if (errors.length) {
+    state = "invalid";
+    heading = "입력값 확인 필요";
+    message = errors.join("·") + " 목표를 수정하세요.";
+  } else if (count === 0) {
+    state = "empty";
+    heading = "목표 미설정";
+    message = "기관에서 허용하는 두 시간을 입력하면 첫 제출과 재제출의 경로별 최장 시간을 비교합니다.";
+  } else if (count === 1) {
+    state = "partial";
+    heading = "목표 1개 미설정";
+    message = ("receipt" in limits ? "결과 확인" : "접수") + " 목표를 입력하면 전체 결과를 확인할 수 있습니다.";
+  } else if (list.childElementCount) {
+    state = "over";
+    heading = "모의 수업에서 목표 초과";
+    message = "표시된 회차와 경로를 현장에서 다시 점검하세요.";
+  } else {
+    state = "within";
+    heading = "모의 수업에서 목표 충족";
+    message = "두 회차 모두 학생 웹과 IDE API의 최장 시간이 목표 이내였습니다. 실제 교내망에서 다시 확인하세요.";
+  }
+  if (list.childElementCount && state !== "over") message += " 입력한 목표를 초과한 항목은 다음과 같습니다.";
+  byId("outcome").dataset.state = state;
+  byId("verdict").textContent = heading;
+  byId("reason").textContent = message;
+  compareSettings(limits, state);
+}
+if (["4","2"].every(n => ["standard","google"].every(edition => complete(reports[n]?.[edition])))) {
+  editions.addEventListener("change", showEdition);
+  workers.addEventListener("change", showEdition);
+  for (const phase of goals) byId(phase + "-target").addEventListener("input", compare);
+  byId("reset").addEventListener("click", () => {
+    for (const phase of goals) byId(phase + "-target").value = "";
+    compare();
+    byId("receipt-target").focus();
+  });
+  byId("print").addEventListener("click", () => window.print());
+  showEdition();
+} else {
+  byId("incomplete").hidden = false;
+  for (const control of document.querySelectorAll("select,input,button")) control.disabled = true;
+  for (const section of document.querySelectorAll("section")) section.hidden = true;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "release": "R10.49.50",
+  "passed": 438,
+  "summary": "438 passed in 52.03s",
+  "modules_sha256": {
+    "tests/unit/test_portal_review_returns.py": "ec86df7c8a93bb9c1cc83ab7e4d6e96b39d27b2396a49fe53191e1359b638f9f",
+    "tests/unit/test_portal_room.py": "aabb29571985f38aed726d060a87b3dd6d7f5d7813a422e71fcc43c1a4a2edf1",
+    "tests/unit/test_portal_lab_room.py": "1d41c7d9ce475e9a054dfd5120e87ac042af30b2fb24968b6e510c5ecba39580",
+    "tests/unit/test_portal_active_field_runner.py": "a38f3299b446ac9c4c86f32dcfc44e129516e6555925f40e6764a3f25b7ecb2f",
+    "tests/unit/test_portal_field_records.py": "57dd151d86aabaedf4f69f47908173a75dd7cdaf69a624e36585a85af65b5a13",
+    "tests/unit/test_portal_ux_room.py": "2943852c2e9a6b54f2a1db7c058821d1d9291ce4ce8f57bf164a6a6dd24d98ff",
+    "tests/unit/test_portal_ux_handoff.py": "06f70de38a3b2c74b92a6eb29ef9b98dd26991f4184644007debd6d5f9854066",
+    "tests/unit/test_portal_ux_receiving.py": "d314837721428edb488832f2ba777ea3b73cf4dddfdbfe27da04568e4dc1d413",
+    "tests/unit/test_portal_lab_receiving.py": "7d9db44e951148ff69adefd967b98eaa7f29207d7db649777d19bf4040c1060f",
+    "tests/unit/test_portal_inventory.py": "e8da52262129f0a96e0f06f23d8652c55730f56849df8e1a9e6ae166188707fb",
+    "tests/unit/test_portal_receiving.py": "b50c27366f300bc307912840b3d1b7dc5ab4bb4bc89f015fc4e2f011d95b706d",
+    "tests/unit/test_portal_evidence_board.py": "7e019f12a21c38192bf59989221455e7e82e7f3f20e822330e615e1e4d63b71a",
+    "tests/unit/test_portal_evidence_medium.py": "42df8eb583037964c86fa217480e5fc97bdc02587538403ce4ecb77c5d9aa4b1",
+    "tests/unit/test_portal_browser_evidence.py": "d2539b120d8ac8b86224cd19ae3ef40177da719423b4a020b979ed8ab32218c2",
+    "tests/unit/test_portal_arm_evidence.py": "0d49a88c7b78b59c4e80d9c78171c3a6695849786201beaa926dfd1a5d67a4ec",
+    "tests/unit/test_portal_wheel_evidence.py": "290650386b516903b432bcb1d715bb5ea9405b8b212aa5c0ee96a4074401a4b0",
+    "tests/unit/test_portal_npm_missing.py": "102fa06de09d8dce54acae24e623b32141a2242a0c36f4f7808c14a11802eabd",
+    "tests/unit/test_portal_amd64.py": "8afc18b6f0d0cdb6e0a26552f047bc3db4f10ad804bf42ef46fa8f08ae89c0e6",
+    "tests/unit/test_publication_field_briefing.py": "32962a056728582e8e941b690edf3e601247d3de0c84b7d2e480a2dcd61cc889",
+    "tests/unit/test_ubuntu_field_4927.py": "b5d168ea6ac84c42179a1995345b93320889e8d9d6e575724d6434c1f25f1901",
+    "tests/unit/test_x86_room.py": "a103008e4b69827226fa397389e70189b617812b130efd6d29ce22bccba09661",
+    "tests/unit/test_quiz_amd64.py": "2e2433c0af9583633aa290023ebf64953133d4a6a71bd96f3722b5c610e62762"
+  },
+  "production_approved": false
+}

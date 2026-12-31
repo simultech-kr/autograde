@@ -1,0 +1,18 @@
+{
+  "modules": [
+    "tests/unit/test_platform_service_bundle.py",
+    "tests/unit/test_platform_bundle_worker.py",
+    "tests/unit/test_platform_bundle.py",
+    "tests/unit/test_platform_http_bundle.py",
+    "tests/unit/test_python_web_submission.py",
+    "tests/unit/test_bundle_platform_state.py",
+    "tests/integration/test_bundle_platform_25_load.py",
+    "tests/unit/test_ide_upload_retention.py",
+    "tests/unit/test_bundle_auth_history_retention.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 153695886,
+  "tests": 212
+}

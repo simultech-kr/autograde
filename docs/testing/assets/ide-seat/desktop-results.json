@@ -1,0 +1,32 @@
+{
+  "macOS": true,
+  "synthetic": true,
+  "gui_sessions": 2,
+  "integrated_zsh": 2,
+  "empty_on_exit": 2,
+  "fresh_starter": true,
+  "previous_path_absent": true,
+  "unique_receipts": 4,
+  "results": [
+    {
+      "seat": 1,
+      "latest": 60,
+      "previous_best": null
+    },
+    {
+      "seat": 1,
+      "latest": 100,
+      "previous_best": 60
+    },
+    {
+      "seat": 1,
+      "latest": 60,
+      "previous_best": 100
+    },
+    {
+      "seat": 2,
+      "latest": 100,
+      "previous_best": null
+    }
+  ]
+}

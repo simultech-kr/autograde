@@ -1,0 +1,8 @@
+{
+  "chrome": "159.0.8154.113",
+  "passed": true,
+  "pre_fix_score_page_still_visible": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "synthetic": true
+}

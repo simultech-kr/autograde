@@ -1,0 +1,13 @@
+{
+  "sha256": "bcec2248b9c0e86432fc67b40a0676300f53fd1f25a917c297d89f7eccb37d54",
+  "files": {
+    "START.html": "7bc6250b238bd7e873d71095007de81452003a5f6f3a72d8ef491b3436c3eb81",
+    "check-submission.pyz": "e8ff875163c7f1d1b87660c0d7cfff2357f480c3ea8defe008573001bebc481b"
+  },
+  "layouts": 8,
+  "chrome": "159.0.8154.113",
+  "scratch_removed": true,
+  "passed": true,
+  "clipboard_simulated": true,
+  "external_requests": 0
+}

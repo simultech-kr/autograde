@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-__STYLE_SHA256__'; script-src 'sha256-__SCRIPT_SHA256__'">
+<title>배포 파일 수령 확인 · Autograde R10.49.55</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#16263b;--muted:#445972;--paper:#fff;--tone:#f3f6fa;--line:#d6dfe9;--border:#8191a5;--accent:#155ac5;--light:#eaf3ff;--caution:#8a4606;--cream:#fff4dc;--ok:#005844;--mint:#e4f8ee;--danger:#a12f1b;--alert:#fff0ec}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--ink:#eef4ff;--muted:#bbcae2;--paper:#121c2b;--tone:#1d2c41;--line:#384b65;--border:#8fa6be;--accent:#9dc7ff;--light:#203b5f;--caution:#ffda97;--cream:#49331c;--ok:#8fe4c6;--mint:#163c36;--danger:#ffb5a5;--alert:#462529}}
+[hidden]{display:none!important}
+html{scrollbar-gutter:stable;scroll-padding-block:80px 16px}
+body{margin:auto;width:min(1144px,91%);color:var(--ink);background:var(--paper);font:1rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere;word-break:keep-all}
+h1,h2,p{margin:0}
+header,header strong,nav a,.actions,.pick{display:flex;align-items:center}
+header{min-height:72px;gap:12px;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+header strong{font-size:1.32rem;color:var(--ink);gap:10px;letter-spacing:-.045em;margin-right:auto}
+header strong:before{content:"A";display:grid;place-items:center;width:34px;height:34px;background:var(--accent);border-radius:8px;color:var(--paper)}
+header b{font-size:.82rem;color:var(--caution);background:var(--cream);border-radius:6px;padding:4px 9px}
+h1,h2{line-height:1.35;letter-spacing:-.037em}
+h1{font-size:1.8rem;margin:28px 0 8px}
+h2{font-size:1.35rem}
+p,small,footer,.chosen{color:var(--muted)}
+p{margin-top:8px}
+small,footer,.chosen,.hint{font-size:.91rem}
+small{display:block;margin-top:6px}
+.lead{margin:0 0 20px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:2}
+nav a{padding:10px 3px 7px;min-height:52px;justify-content:center;text-align:center;text-decoration:none;border-bottom:3px solid transparent;color:var(--muted);font-weight:650}
+nav a:hover{background:var(--tone)}
+nav a[aria-current]{color:var(--accent);border-bottom-color:currentColor;background:var(--light)}
+.skip{position:absolute;top:-8rem;left:1rem;background:var(--paper);color:var(--accent);padding:10px;z-index:3}
+.skip:focus{top:8px}
+main{display:grid;grid-template-columns:minmax(295px,1fr) minmax(0,2fr);margin:26px 0 32px;gap:32px;align-items:start}
+aside{border-right:1px solid var(--line);padding-right:24px}
+aside,section,.fields>div{min-width:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+aside .fields{grid-template-columns:100%}
+.fields>div{display:grid;grid-template-rows:subgrid;grid-row:span 2}
+label{display:block;font-size:.94rem;font-weight:650;margin:16px 0 5px}
+code,#fingerprint{font:.91rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:normal}
+.label{margin-top:20px}
+#expected-name{display:block;user-select:all;margin-top:6px;min-height:4.4rem;color:var(--ink);background:var(--tone);padding:12px;border-radius:6px}
+#scope{min-height:3rem}
+.caution,.feedback{margin-top:18px;padding:14px 16px;border-radius:6px}
+.caution{color:var(--caution);background:var(--cream);font-size:.93rem}
+button,select,.pick,#fingerprint{display:flex;min-height:46px;background:var(--paper);color:inherit;border:1px solid var(--border);border-radius:6px;padding:8px 12px;font:inherit;font-size:.95rem}
+select,#fingerprint,.pick{width:100%;min-width:0}
+button,select,input[type=file]{cursor:pointer}
+select:disabled{opacity:1;cursor:default;color:var(--muted);background:var(--tone)}
+.pick{position:relative;padding:0;min-width:0}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:1rem}
+.pick b{display:flex;align-self:stretch;align-items:center;flex:none;background:var(--tone);color:var(--accent);border-right:1px solid var(--line);padding:7px 13px;border-radius:6px 0 0 6px;font-weight:650}
+.pick:hover b,.pick:focus-within b,#reset:hover{background:var(--light)}
+.bundle{margin-top:15px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
+.bundle .pick{width:auto;background:var(--light);border-color:var(--accent);color:var(--accent);padding:8px 14px;font-weight:650;margin:0}
+.bundle .pick:hover{text-decoration:underline;text-underline-offset:4px}
+.bundle small{margin:0;flex:1 1 210px}
+.chosen{min-width:0;padding:6px 10px;word-break:normal}
+.chosen.selected{color:var(--ink)}
+#fingerprint{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.actions{margin-top:18px;gap:10px}
+button{font-weight:650;align-items:center;justify-content:center}
+button:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px}
+#verify{color:var(--paper);background:var(--accent);border-color:transparent;min-width:11rem}
+#verify:disabled{cursor:wait}
+.feedback{background:var(--tone);color:var(--ink)}
+.feedback[data-state=busy]{background:var(--light);color:var(--accent)}
+.feedback[data-state=pass]{background:var(--mint);color:var(--ok)}
+.feedback[data-state=fail]{background:var(--alert);color:var(--danger)}
+#message,#results{font-size:.94rem;color:inherit;margin-top:4px}
+progress{width:100%;height:10px;accent-color:var(--accent);display:block;margin-top:8px}
+footer{border-top:1px solid var(--line);padding:18px 0 28px}
+:focus-visible,.pick:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+nav a:focus-visible{outline-offset:-5px}
+select[aria-invalid],#fingerprint[aria-invalid],.pick:has([aria-invalid]){border:2px solid var(--danger)}
+.problem{color:var(--danger);font-size:.91rem;margin-top:6px}
+@media(min-width:801px) and (min-height:820px){aside{position:sticky;top:78px}}
+@media(min-width:801px) and (max-width:1000px),(min-width:561px) and (max-width:630px){
+.fields .pick{flex-direction:column;align-items:stretch}
+.fields .pick b{padding:7px 10px;border:0;border-bottom:1px solid var(--line);border-radius:6px 6px 0 0}
+.fields label code{display:block}}
+@media(max-width:800px){
+main{grid-template-columns:100%;gap:22px;margin-top:20px}
+aside{border:0;border-bottom:1px solid var(--line);padding:0 0 18px}
+aside .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#scope,#expected-name{min-height:0}
+.label{margin-top:14px}}
+@media(max-width:560px){
+header{min-height:60px;font-size:.8rem;gap:6px;flex-wrap:wrap}
+header strong{font-size:1.1rem;gap:7px}
+header strong:before{width:28px;height:28px}
+header b{font-size:.75rem;padding:3px 5px}
+nav a{font-size:.89rem;min-height:62px;line-height:1.4}
+h1{font-size:1.55rem;margin-top:20px}
+h2{font-size:1.18rem}
+.lead{font-size:.95rem;margin-bottom:16px}
+.fields,aside .fields{grid-template-columns:100%}
+label{margin-top:12px}
+.feedback,.caution{padding:12px}
+.actions{flex-wrap:wrap;gap:8px}
+#verify{flex:1;min-width:0}
+button{padding:8px 10px}}
+@media(forced-colors:active){:focus-visible,.pick:focus-within{outline-color:Highlight}#verify{border-color:ButtonText}nav a[aria-current]{border-bottom-color:LinkText}}
+</style>
+</head>
+<body>
+<a class="skip" href="#settings">검증 항목으로 이동</a>
+<header><strong>Autograde</strong><span>R10.49.55</span><b>기관 평가용</b></header>
+<h1>배포 파일 수령 확인</h1>
+<p class="lead">전산 담당자가 압축을 풀기 전에 발행자 서명과 받은 ZIP을 확인합니다. 파일은 이 기기에서만 읽습니다.</p>
+<nav aria-label="수령할 자료">
+<a href="#classroom" aria-current="page">채점기 포함 설치</a>
+<a href="#server">서버 전용 설치</a>
+<a href="#update">.54 수업 갱신</a>
+</nav>
+<noscript>JavaScript를 켜고 다시 여세요. 검증이 끝나기 전에는 파일을 실행하지 마세요.</noscript>
+<main>
+<aside id="settings" tabindex="-1" aria-labelledby="settings-title">
+<h2 id="settings-title">설치 대상</h2>
+<p class="hint" id="scope"></p>
+<div class="fields">
+<div><label for="target">서버 장비</label>
+<select id="target" autocomplete="off">
+<option value="">서버 장비 선택</option>
+<option value="ubuntu-amd64">Ubuntu 24.04 · x86-64</option>
+<option value="ubuntu-arm64">Ubuntu 24.04 · ARM64</option>
+<option value="macos-arm64">macOS · Apple Silicon</option>
+</select></div>
+<div><label for="edition">설치판</label>
+<select id="edition" autocomplete="off">
+<option value="">설치판 선택</option>
+<option value="standard">표준판</option>
+<option value="google">Google 연동판</option>
+</select></div>
+</div>
+<p class="hint label">확인할 ZIP 이름</p>
+<code id="expected-name" aria-live="polite"></code>
+<p class="hint">작업이나 설치 대상을 바꾸면 입력과 결과가 지워집니다.</p>
+<p class="caution"><strong>기관 내부 시험 전용</strong><br>ZIP에 정답과 비공개 평가 자료가 포함됩니다. 학생에게 전달하지 마세요. 검증을 통과해도 실제 수업 운영과 재배포 승인은 별도로 받아야 합니다.</p>
+</aside>
+<section id="inputs" aria-labelledby="inputs-title">
+<h2 id="inputs-title">발행자가 보낸 파일 4개</h2>
+<p class="hint">배포 폴더에서 목록·서명·공개키를 함께 고른 뒤 <code>artifacts</code>에서 ZIP을 선택하세요. 아래에서 한 개씩 고를 수도 있습니다.</p>
+<div class="bundle">
+<label for="bundle" class="pick">파일 함께 선택<input type="file" id="bundle" multiple accept=".json,.sig,.pub,.zip" aria-describedby="bundle-hint"></label>
+<small id="bundle-hint">원본 3개 또는 ZIP 포함 4개를 선택하세요. 이전 파일과 입력한 지문은 지워집니다.</small>
+</div>
+<div class="fields">
+<div><label for="manifest">배포 목록 · <code>delivery.json</code></label>
+<div class="pick"><input id="manifest" type="file" accept=".json"><b aria-hidden="true">파일 선택</b><span class="chosen" aria-hidden="true">선택 안 함</span></div></div>
+<div><label for="signature">목록 서명 · <code>delivery.json.sig</code></label>
+<div class="pick"><input id="signature" type="file" accept=".sig"><b aria-hidden="true">파일 선택</b><span class="chosen" aria-hidden="true">선택 안 함</span></div></div>
+<div><label for="publisher">발행자 공개키 · <code>publisher.pub</code></label>
+<div class="pick"><input id="publisher" type="file" accept=".pub"><b aria-hidden="true">파일 선택</b><span class="chosen" aria-hidden="true">선택 안 함</span></div></div>
+<div><label for="archive">설치 또는 갱신 ZIP</label>
+<div class="pick"><input id="archive" type="file" accept=".zip" aria-describedby="expected-name"><b aria-hidden="true">파일 선택</b><span class="chosen" aria-hidden="true">선택 안 함</span></div></div>
+</div>
+<label for="fingerprint">별도 경로로 확인한 발행자 공개키 지문</label>
+<input id="fingerprint" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="SHA256:…" aria-describedby="key-hint">
+<small id="key-hint">기관이 신뢰하는 별도 경로로 지문과 키의 현재 사용 여부를 확인하세요. 확인할 수 없으면 중단하세요. 개인키나 비밀번호는 입력하지 마세요.</small>
+<p id="problem" class="problem" hidden></p>
+<div class="actions">
+<button id="verify" type="button" disabled>서명과 ZIP 확인</button>
+<button id="reset" type="button">입력 초기화</button>
+</div>
+<div id="status" class="feedback" data-state="idle" role="status" aria-atomic="true" tabindex="-1">
+<strong id="headline">검증 전</strong>
+<p id="message">설치 대상과 원본 파일, 별도로 받은 공개키 지문을 확인하세요.</p>
+<progress id="progress" value="0" max="1" aria-label="ZIP 내용 대조 진행률" hidden></progress>
+<p id="results" hidden></p>
+</div>
+</section>
+</main>
+<footer>이 화면은 선택한 파일의 내용만 대조합니다. 저장 경로, 다른 파일과 발행자 키의 사용 중단 여부는 검사하지 않습니다. 파일을 변경하거나 다시 받으면 새로 확인하세요.</footer>
+<script>
+__SSH_VERIFY__
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const tabs = [...document.querySelectorAll('nav a')];
+  const target = get('target'), edition = get('edition');
+  const bundle = get('bundle'), list = get('manifest'), proof = get('signature'), publisher = get('publisher');
+  const zip = get('archive'), key = get('fingerprint');
+  const files = [list, proof, publisher, zip];
+  const button = get('verify'), status = get('status'), progress = get('progress');
+  const result = get('results');
+  const chunkSize = 8 * 1024 * 1024;
+  const decode = encoded => Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+  const classroom = decode('__CLASSROOM_BASE64__');
+  const server = decode('__SERVER_BASE64__');
+  const scope = {
+    classroom: '채점기를 함께 설치할 새 서버의 장비와 설치판을 선택하세요.',
+    server: '채점 이미지를 별도로 준비한 새 서버의 장비와 설치판을 선택하세요.',
+    update: '기관 설치형 R10.49.54 전용 공통 ZIP입니다. Git 설치본과 클라우드에는 적용하지 마세요.'
+  };
+  let task, revision = 0, observedKey = '';
+
+  function filename() {
+    if (task === 'update') return 'Autograde-Portal-Update-R10.49.55.zip';
+    if (!target.value || !edition.value) return '';
+    const product = task === 'classroom' ? 'Classroom' : 'Server';
+    return 'Autograde-' + product + '-R10.49.55-' + edition.value + '-' + target.value + '.zip';
+  }
+
+  function show(state, title, message) {
+    status.dataset.state = state;
+    get('headline').textContent = title;
+    get('message').textContent = message;
+    button.disabled = state === 'busy';
+    progress.hidden = true;
+    result.hidden = true;
+    result.textContent = '';
+  }
+
+  function invalidate() {
+    revision++;
+    observedKey = key.value;
+    progress.value = 0;
+    get('problem').hidden = true;
+    get('problem').textContent = '';
+    for (const field of [target, edition, bundle, ...files, key]) {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-errormessage');
+    }
+    for (const input of files) {
+      const label = input.parentElement.querySelector('.chosen');
+      label.textContent = input.files[0]?.name || '선택 안 함';
+      label.classList.toggle('selected', !!input.files.length);
+    }
+    const name = filename();
+    get('expected-name').textContent = name || '서버 장비와 설치판을 선택하세요.';
+    const ready = name && files.every(f => f.files.length === 1) && key.value.trim();
+    show('idle', '검증 전', !name ? '서버 장비와 설치판을 선택하세요.' :
+      ready ? '‘서명과 ZIP 확인’을 눌러 현재 선택을 검증하세요.' : '파일 4개와 별도로 확인한 공개키 지문이 필요합니다.');
+  }
+
+  function clearInputs() {
+    for (const input of [bundle, ...files, key]) input.value = '';
+    invalidate();
+  }
+
+  function problemAt(field, message) {
+    show('fail', '검증을 중단했습니다', message);
+    const problem = get('problem');
+    const group = field.closest('.fields,.bundle');
+    (group || get('key-hint')).after(problem);
+    problem.textContent = message;
+    problem.hidden = false;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-errormessage', 'problem');
+    field.focus();
+    problem.scrollIntoView({block:'nearest'});
+  }
+
+  function chooseTogether() {
+    const selection = Array.from(bundle.files);
+    clearInputs();
+    const reject = message => problemAt(bundle, message);
+    const names = ['delivery.json', 'delivery.json.sig', 'publisher.pub'];
+    const chosen = new Map(selection.map(file => [file.name, file]));
+    if (chosen.size !== selection.length) return reject('같은 이름의 파일이 여러 개입니다. 배포 폴더 한 곳에서 원본을 하나씩 선택하세요.');
+    const archives = selection.filter(file => file.name.endsWith('.zip'));
+    if (archives.length > 1) return reject('ZIP은 설치 대상에 맞는 한 개만 선택하세요.');
+    if (selection.some(file => !names.includes(file.name) && !file.name.endsWith('.zip'))) {
+      return reject('확인할 수 없는 파일이 있습니다. delivery.json, delivery.json.sig, publisher.pub와 지정한 ZIP만 선택하세요.');
+    }
+    if (!names.every(name => chosen.has(name))) return reject('목록·서명·공개키 3개를 모두 선택하세요. ZIP은 나중에 따로 선택할 수 있습니다.');
+    if (archives.length) {
+      if (!filename()) return reject('먼저 서버 장비와 설치판을 선택한 다음 파일을 함께 선택하세요.');
+      if (archives[0].name !== filename()) return reject(messages.filename);
+      names.push(filename());
+    }
+    try {
+      for (const [index, name] of names.entries()) {
+        const data = new DataTransfer();
+        data.items.add(chosen.get(name));
+        files[index].files = data.files;
+        if (files[index].files[0]?.name !== name) throw new Error();
+      }
+    } catch {
+      clearInputs();
+      return reject('이 브라우저에서는 함께 선택할 수 없습니다. 아래에서 한 개씩 선택하세요.');
+    }
+    invalidate();
+    show('idle', names.length + '개 선택 완료', archives.length
+      ? '별도 경로로 확인한 지문을 입력하고 검증하세요.' : 'artifacts 폴더에서 지정한 ZIP을 선택하고 별도로 받은 지문을 입력하세요.');
+  }
+
+  function activate(hash, force = false) {
+    const current = tabs.find(tab => tab.hash === hash) || tabs[0];
+    const next = current.hash.slice(1);
+    if (next === task && !force) return;
+    task = next;
+    for (const tab of tabs) {
+      if (tab === current) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    }
+    get('scope').textContent = scope[task];
+    target.disabled = edition.disabled = task === 'update';
+    target.options[0].textContent = target.disabled ? '기존 서버 유지' : '서버 장비 선택';
+    edition.options[0].textContent = edition.disabled ? '기존 설치판 유지' : '설치판 선택';
+    target.value = edition.value = '';
+    clearInputs();
+  }
+
+  const messages = {
+    settings: '설치할 서버 장비와 설치판을 선택하세요.',
+    catalog: '검증 화면의 배포 목록을 확인할 수 없습니다. 기관에서 확인한 도구를 다시 받으세요.',
+    manifest: '목록이 일치하지 않습니다. 작업에 맞는 배포 폴더의 원본 delivery.json을 선택하세요.',
+    signature: '목록 서명이 올바르지 않습니다. 같은 배포 폴더의 delivery.json.sig 원본을 확인하세요.',
+    publisher: '공개키가 올바르지 않거나 서명에 사용한 키와 다릅니다. 같은 배포 폴더의 publisher.pub를 확인하세요.',
+    fingerprint: '공개키 지문을 확인할 수 없습니다. 별도 경로로 받은 SHA256:으로 시작하는 지문 전체를 대조하세요.',
+    namespace: '용도가 다른 서명입니다. 기관 평가용 배포 목록 서명을 확인하세요.',
+    missing: '압축을 풀지 않은 원본 ZIP 한 개를 선택하세요.',
+    filename: 'ZIP 이름이 다릅니다. 작업과 서버 장비, 설치판을 확인하고 파일명을 바꾸지 않은 원본을 선택하세요.',
+    size: 'ZIP 크기가 다릅니다. 다운로드가 끝났는지 확인하고 원본을 다시 받으세요.',
+    unsupported: '이 브라우저에서 서명을 확인할 수 없습니다. 파일 실행을 중단하고 기관이 승인한 다른 검증 환경을 사용하세요.',
+    read: '파일을 읽을 수 없습니다. 읽기 권한과 저장 위치를 확인한 뒤 다시 선택하세요.',
+    content: 'ZIP 내용이 다릅니다. 파일을 열지 말고 발행자에게 원본을 다시 받으세요.'
+  };
+
+  function fail(code) {
+    throw Object.assign(new Error(code), {code});
+  }
+
+  function selected(input, name, max, code) {
+    const file = input.files[0];
+    if (!file || input.files.length !== 1 || file.name !== name || !file.size || file.size > max) fail(code);
+    return file;
+  }
+
+  // Use verify.py's one-line OpenSSH public-key format. The shared SSHSIG
+  // verifier checks the binary key structure and matches the complete blob.
+  function publicBlob(data) {
+    const line = String.fromCharCode(...new Uint8Array(data));
+    const match = /^ssh-ed25519[ \t]+([a-zA-Z0-9+/]{68})(?:[ \t]+[^\x00-\x1f\x7f]*)?(?:\r?\n)?$/.exec(line);
+    if (!match || match[0].length !== line.length) fail('publisher');
+    return match[1];
+  }
+
+  async function verify() {
+    invalidate();
+    const current = revision, name = filename(), file = zip.files[0], fingerprint = key.value.trim();
+    const embedded = task === 'classroom' ? classroom : server;
+    let field = !target.value ? target : edition;
+    show('busy', '검증 중', '배포 목록 원본과 발행자 서명을 확인하고 있습니다.');
+    try {
+      if (!name) fail('settings');
+      field = list;
+      const raw = selected(list, 'delivery.json', embedded.length, 'manifest');
+      if (raw.size !== embedded.length) fail('manifest');
+      const manifest = new Uint8Array(await raw.arrayBuffer());
+      if (current !== revision) return;
+      if (manifest.length !== embedded.length || !manifest.every((b,i) => b === embedded[i])) fail('manifest');
+      const catalog = JSON.parse(new TextDecoder().decode(manifest));
+      const item = catalog.artifacts.find(row => row.name === name);
+      if (catalog.schema !== 'autograde.delivery.v1' || catalog.production_approved !== false ||
+          !item || item.audience !== 'institution' || item.release !== 'R10.49.55' ||
+          !Number.isSafeInteger(item.size) || item.size <= 0 || !Array.isArray(item.chunks) ||
+          item.chunks.length !== Math.ceil(item.size / chunkSize)) fail('catalog');
+      field = proof;
+      const signature = selected(proof, 'delivery.json.sig', 4096, 'signature');
+      const bytes = await signature.arrayBuffer();
+      if (current !== revision) return;
+      let armor;
+      try { armor = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes); }
+      catch { fail('signature'); }
+      field = publisher;
+      const pub = selected(publisher, 'publisher.pub', 4096, 'publisher');
+      const blob = publicBlob(await pub.arrayBuffer());
+      if (current !== revision) return;
+      field = proof;
+      await verifyDeliverySignature(armor, manifest, fingerprint, '__NAMESPACE__', blob);
+      if (current !== revision) return;
+      field = zip;
+      if (!file || zip.files.length !== 1) fail('missing');
+      if (file.name !== name) fail('filename');
+      if (file.size !== item.size) fail('size');
+      get('message').textContent = 'ZIP 내용을 대조하고 있습니다. 파일을 이동하거나 열지 마세요.';
+      progress.max = item.size;
+      progress.hidden = false;
+      for (const [i, expected] of item.chunks.entries()) {
+        const start = i * chunkSize, end = Math.min(start + chunkSize, item.size);
+        const block = await file.slice(start, end).arrayBuffer();
+        if (current !== revision) return;
+        if (block.byteLength !== end - start) fail('read');
+        const digest = await crypto.subtle.digest('SHA-256', block);
+        if (current !== revision) return;
+        const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+        if (hex !== expected) fail('content');
+        progress.value = end;
+      }
+      show('pass', '목록·서명·공개키 지문·ZIP이 일치합니다', name);
+      result.textContent = task === 'update'
+        ? '기존 설치 폴더 밖에 풀고 START.html에서 갱신 전 점검과 백업 절차를 확인하세요. 수업 보관은 학생 정보를 파기합니다.'
+        : '전용 새 폴더에 풀고 START.html을 여세요. 기존 수업이 있는 폴더에는 설치하지 마세요.';
+      result.hidden = false;
+      status.focus();
+    } catch (error) {
+      if (current !== revision) return;
+      const code = Object.hasOwn(messages, error?.code) ? error.code : 'read';
+      if (code === 'fingerprint') field = key;
+      if (code === 'publisher') field = publisher;
+      if (code === 'unsupported' || code === 'catalog') {
+        show('fail', '검증을 중단했습니다', messages[code]);
+        status.focus();
+      } else {
+        problemAt(field, messages[code]);
+      }
+    }
+  }
+
+  for (const select of [target, edition]) {
+    select.addEventListener('input', clearInputs);
+    select.addEventListener('change', clearInputs);
+  }
+  bundle.addEventListener('input', invalidate);
+  bundle.addEventListener('change', chooseTogether);
+  for (const field of [...files, key]) {
+    field.addEventListener('input', invalidate);
+    field.addEventListener('change', () => {
+      // A focus move after Enter commits the same text without editing it.
+      if (field !== key || key.value !== observedKey) invalidate();
+    });
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', event => {
+      if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      if (location.hash !== tab.hash) history.pushState(null, '', tab.hash);
+      activate(tab.hash);
+      get('settings').scrollIntoView({block:'nearest'});
+    });
+  }
+  document.querySelector('.skip').addEventListener('click', event => {
+    event.preventDefault();
+    get('settings').focus();
+  });
+  key.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing && !button.disabled) verify();
+  });
+  button.addEventListener('click', verify);
+  get('reset').addEventListener('click', () => { clearInputs(); list.focus(); });
+  addEventListener('hashchange', () => activate(location.hash));
+  addEventListener('popstate', () => activate(location.hash));
+  addEventListener('pageshow', () => activate(location.hash, true));
+  activate(location.hash, true);
+})();
+</script>
+</body>
+</html>

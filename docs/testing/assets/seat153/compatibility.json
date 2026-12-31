@@ -1,0 +1,14 @@
+{
+  "modules": [
+    "upgrade_legacy_source",
+    "classroom_maintenance",
+    "fast_update_recovery",
+    "login_update_distribution",
+    "progress_update",
+    "seat_update"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 239
+}

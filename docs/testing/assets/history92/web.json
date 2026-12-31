@@ -1,0 +1,26 @@
+{
+  "node": "v26.13.0",
+  "passed": true,
+  "production_approved": false,
+  "source_sha256": {
+    "web/src/features/student/SourceDownload.tsx": "0660eaea8dab7c74baec3e92e9ad0dfd12d410265435dd9531359b765caecd98",
+    "web/src/features/student/StudentPortal.tsx": "34bb6f2e94b920c1d66bbe29930fe5a9643db1118405d7e7a01d2197057f0ff3",
+    "web/src/features/student/StudentRecords.tsx": "b0d3846a1c56f3c1fa9323b6edc13d256ca734d8f0f69be80fff07f14add4789",
+    "web/src/features/student/StudentScores.tsx": "c02d7f39b7ec238b70e94beb3df20b8f8cfd01837ad1e6bf09d6b835b63fa4db",
+    "web/src/features/student/workbench.module.css": "67e4d2ea6938c286f4857315d01936098f5ee4007971a2f9d300d27019d584ad",
+    "web/src/features/student/workbench.ts": "89a99ba6e4fdbce103bd4b834ff44c53f29dc839fa391b89a551ab0dd3a1bf3c",
+    "web/tests/student-continuity.test.ts": "81c9872530d57e99069ac249ed795032303ee754d448dd5437f7f5fcdad100c0"
+  },
+  "synthetic": true,
+  "test_result_hash": "f0e885438b2cf34e36885d90a9c58572577fab2935b626eb9ed35631b2749655",
+  "tests": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 583,
+    "skipped": 0,
+    "tests": 583,
+    "todo": 0
+  },
+  "typecheck": true,
+  "typescript": "5.9.3"
+}

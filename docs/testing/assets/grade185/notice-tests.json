@@ -1,0 +1,14 @@
+{
+  "passed": 58,
+  "production_approved": false,
+  "remote_services": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_component_sources.py": "3198bf56357795d8cf8ac1d85d1dde5f6b95ff1e722ff8519264f9f0426afda5",
+    "tests/unit/test_portal_disclosure.py": "302c04a79465c1e41fc31c82506c5b719365041d035a5e3433d1cd2107ccc6d4",
+    "tests/unit/test_portal_notices.py": "9b41a4da3f6866d439fdb2693b5e79193106ed5fa2f7eeb847fddaa79fccd73d",
+    "tests/unit/test_portal_source_bundle.py": "3d490d929fd25b5facafc0b7e77035e6a5860924e54c045e5daa913dfdcf6c4a",
+    "tests/unit/test_supplemental_sources.py": "838e286013eacebcb926be346215c627f8f72239b95bf9cb284c60bccfa71abb"
+  }
+}

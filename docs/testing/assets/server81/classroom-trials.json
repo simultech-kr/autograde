@@ -1,0 +1,67 @@
+{
+  "concurrent_jobs": true,
+  "observed_free_after_bytes": 415073447936,
+  "observed_free_before_bytes": 411773730816,
+  "observed_free_delta_bytes": 3299717120,
+  "regular_file_bytes": 3808762676,
+  "removed": [
+    {
+      "archive_rechecked": true,
+      "archive_sha256": "2743e8abad0026ef9fb32e13e1e5b89514ee085c9e072534f424d95ac8f36c3c",
+      "logical_bytes": 761718946,
+      "members": 43,
+      "receipt_sha256": "90316ed9f355ecbb1d78e6422037c8ecc4dab08d677239d8efbc43ecf1f90ab4",
+      "release": "R10.19",
+      "removed_only_expansion": true
+    },
+    {
+      "archive_rechecked": true,
+      "archive_sha256": "7a202f87bdfa40a7846aabcb54bcc5c4f42afa8f543c6c992b42735405934f7a",
+      "logical_bytes": 761752386,
+      "members": 43,
+      "receipt_sha256": "d2675e50ab4cb508be7a7385ee820b51f320b91d70da53effef2e437142ae594",
+      "release": "R10.20",
+      "removed_only_expansion": true
+    },
+    {
+      "archive_rechecked": true,
+      "archive_sha256": "8e741a57ea280ba645b637a4e0380a30f9686394150276d57cee3099ccab7d9a",
+      "logical_bytes": 761758776,
+      "members": 43,
+      "receipt_sha256": "1437338345f16d2607acf4ca7ca75fbc79f0979314c26e4b638d94cf6451c720",
+      "release": "R10.21",
+      "removed_only_expansion": true
+    },
+    {
+      "archive_rechecked": true,
+      "archive_sha256": "83a5c18567efb5d3257812f545e481d413967884d7a92ae77d231c3d543d7752",
+      "logical_bytes": 761765485,
+      "members": 43,
+      "receipt_sha256": "9a4204e4492642d3c17535ce4c74d0c77a6fb73a012c7d7721a7f4f99b11dcfe",
+      "release": "R10.22",
+      "removed_only_expansion": true
+    },
+    {
+      "archive_rechecked": true,
+      "archive_sha256": "0fb08d978218e0131dad85e1980b340b5fcfe02b069374d506f902d15ec86cef",
+      "logical_bytes": 761767083,
+      "members": 43,
+      "receipt_sha256": "81bb5785b5e10f3e1c8a0c67f10265d9ba847b0e400794cdc12ccef8d3b78bc5",
+      "release": "R10.23",
+      "removed_only_expansion": true
+    }
+  ],
+  "retained_archive_and_receipts": true,
+  "verified_after_cleanup": {
+    "modules": [
+      "verified_builds",
+      "workspace_storage",
+      "semester_release_classroom"
+    ],
+    "passed": true,
+    "production_approved": false,
+    "scratch_removed": true,
+    "temporary_file_bytes": 819296,
+    "tests": 56
+  }
+}

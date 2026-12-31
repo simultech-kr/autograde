@@ -1,0 +1,68 @@
+{
+  "check": "PASSED",
+  "chrome": "159.0.8154.113",
+  "offline": true,
+  "web_errors": 0,
+  "external_requests": 0,
+  "workbook_html_sha256": "d43d7ddcb29581f4fde4f40b5075a6646451ef74a27e39bc394307f7d1e329eb",
+  "choices": {
+    "count": 75,
+    "streak": 80,
+    "best": 4
+  },
+  "downloads": {
+    "all": {
+      "instructor": "841798021c8de720c6744a536aa7eed2d0972ce927456f8d4d50960bdc4fbdb3",
+      "starter": "c46d16e50da79bbbb6ea2355f657df8a5cf8c35ff35db9a21f74011c3ab634c7",
+      "html": "e228f36ba92db199534712c37877ec4d80ebf75400dc21fa9c0e46b3e491e216"
+    },
+    "first_and_last": {
+      "instructor": "9338676a123ed0ed65211100cde40204c05d342dbe6f022680e465b152defc73",
+      "starter": "7de7f5e2d81ab03b5f56a4d0399fb601950bf160afaf67e69940f312c6905552",
+      "html": "3f585025fc54c1e0a8d320c488e297442ec5b4cddd63a950bbdc9d605c46a88e"
+    },
+    "last": {
+      "instructor": "c028a9c99af87c38d8640678596d3167fb0067f2da50d7af3be6cb0bb484da85",
+      "starter": "758ecfd2fd2f6e814f807708e7f29de10b74c05acdeccd729edab6991a509e85",
+      "html": "10b7bd2b43dccebbb2c6e4a95836eb820f84cc19de6066eacdea4056e586654a"
+    }
+  },
+  "inner_zips_validated": 6,
+  "preview_run": true,
+  "public_tables": 3,
+  "assignment_hints": 3,
+  "starter_hint": true,
+  "public_checks": {
+    "count": [
+      2,
+      3
+    ],
+    "streak": [
+      2,
+      3
+    ],
+    "best": [
+      2,
+      3
+    ]
+  },
+  "profile_resume": true,
+  "restore_rejections": [
+    "invalid_json",
+    "score_field",
+    "changed_identity",
+    "overlong_code",
+    "wrong_order",
+    "different_workbook"
+  ],
+  "restore_cancel": true,
+  "reset": true,
+  "saved_python": true,
+  "grades_restored": false,
+  "widths": {
+    "320": "light",
+    "375": "dark",
+    "800": "dark",
+    "1366": "light"
+  }
+}

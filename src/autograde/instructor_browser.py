@@ -1,18 +1,159 @@
 """Fixed, hash-authorized progressive enhancement; no browser persistence."""
 import base64
 import hashlib
+from importlib.resources import files
+from .maintenance_view import SCRIPT as MAINTENANCE_SCRIPT
 from .instructor_draft_browser import SCRIPT as DRAFT_SAVE_SCRIPT
 from .instructor_import_browser import SCRIPT as IMPORT_SCRIPT
 from .instructor_material_upload_browser import SCRIPT as MATERIAL_UPLOAD_SCRIPT
+from .operations_live_browser import SCRIPT as BOARD_SCRIPT
 from .operations_readiness_browser import SCRIPT as READINESS_SCRIPT
 from .operations_seats_browser import SCRIPT as SEATS_SCRIPT
 
 
+_SHARED = files('autograde').joinpath('instructor_seat.js').read_text(encoding='utf-8').removeprefix('export ')
+_SEAT = _SHARED + r"""
+  const seat = document.querySelector('[data-faculty-scope]');
+  let facultySeat = null;
+  if (seat) {
+    facultySeat = watchFacultySeat(seat.dataset.facultyScope, seat.dataset.facultyCsrf || seat.querySelector('input[name=csrf]').value,
+      Number(seat.dataset.facultyTtl), curtain => {
+        for (const child of Array.from(document.body.children)) {
+          if (child !== curtain) child.remove();
+        }
+      });
+  } else if (document.querySelector('[data-faculty-login]')) {
+    try {
+      const channel = new BroadcastChannel('autograde:faculty:session');
+      channel.postMessage('check');
+      channel.close();
+    } catch { /* No signal required for login. Other tabs still verify on return. */ }
+  }
+"""
+_SEAT += MAINTENANCE_SCRIPT
+_ACCESS = "(() => { 'use strict';" + _SEAT + "})();"
+ACCESS_HASH = base64.b64encode(hashlib.sha256(_ACCESS.encode('utf-8')).digest()).decode('ascii')
+ACCESS_TAG = '<script data-instructor-session>' + _ACCESS + '</script>'
+ACCESS_CSP = f"; script-src 'sha256-{ACCESS_HASH}'; connect-src 'self'"
+
+_NAVIGATION = r"""
+  const portalMenu = document.querySelector('details.portal-menu');
+  const utilities = document.querySelector('details.ag-utility');
+  function dismissMenu(panel, event) {
+    if (event.key !== 'Escape' || !panel.open) return;
+    event.preventDefault();
+    panel.open = false;
+    panel.querySelector('summary').focus();
+  }
+  if (utilities) {
+    utilities.addEventListener('keydown', event => dismissMenu(utilities, event));
+    const closeOutside = event => {
+      if (utilities.open && !utilities.contains(event.target)) utilities.open = false;
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+  }
+  if (portalMenu) {
+    const compactMenu = window.matchMedia('(max-width: 1100px)');
+    const rail = portalMenu.querySelector('nav.portal-navigation');
+    const header = document.querySelector('header.ag-faculty');
+    // Scroll only the menu. Moving the page here would hide the heading or
+    // override a return link to a student's submission.
+    const revealTask = () => {
+      if (compactMenu.matches || !rail) return;
+      if (header) rail.style.setProperty('--menu-header-height', header.offsetHeight + 'px');
+      const current = rail.querySelector('a[aria-current="page"]');
+      if (!current) return;
+      const bounds = rail.getBoundingClientRect();
+      const item = current.getBoundingClientRect();
+      if (item.bottom > bounds.bottom) rail.scrollTop += Math.ceil(item.bottom - bounds.bottom) + 8;
+      else if (item.top < bounds.top) rail.scrollTop -= Math.ceil(bounds.top - item.top) + 8;
+    };
+    // When a resize crosses the breakpoint twice before paint, a queued
+    // change can arrive after the user has reopened the compact menu.
+    let compactLayout;
+    const fitMenu = () => {
+      const compact = compactMenu.matches;
+      if (compactLayout !== compact) {
+        compactLayout = compact;
+        portalMenu.open = !compact;
+      }
+      revealTask();
+    };
+    fitMenu(); compactMenu.addEventListener('change', fitMenu);
+    if (rail && window.ResizeObserver) {
+      const resize = new ResizeObserver(revealTask);
+      resize.observe(rail);
+      if (header) resize.observe(header);
+    }
+    portalMenu.addEventListener('keydown', event => {
+      if (compactMenu.matches) dismissMenu(portalMenu, event);
+    });
+  }
+"""
+
 SCRIPT = r"""(() => {
   'use strict';
-  /* classroom-readiness */
-  /* operations-seats */
-  const handoff = document.querySelector('[data-student-handoff]');
+""" + _SEAT + r"""
+  const lesson = document.querySelector('[data-lesson-fresh-ms]');
+  if (lesson) {
+    // Expire the existing observation locally, even after a suspended tab.
+    // Never probe services or reload a teacher's form on a timer.
+    const budget = Number(lesson.dataset.lessonFreshMs);
+    const loaded = Date.now();
+    const start = performance.now();
+    let timer;
+    function expireLesson() {
+      window.clearTimeout(timer);
+      const wall = Date.now() - loaded;
+      const left = budget - Math.max(performance.now(), start + wall);
+      if (wall >= 0 && Number.isFinite(left) && left > 0) {
+        timer = window.setTimeout(expireLesson, Math.ceil(left));
+        return;
+      }
+      const badge = lesson.querySelector('[role=status]');
+      badge.dataset.tone = 'info';
+      badge.textContent = '다시 점검 필요';
+      lesson.querySelector('p').textContent = '점검 결과가 만료되었습니다. 수업 개요를 새로고침해 최근 점검을 확인하세요.';
+      lesson.removeAttribute('data-lesson-fresh-ms');
+      window.removeEventListener('pageshow', expireLesson);
+      document.removeEventListener('visibilitychange', expireLesson);
+    }
+    window.addEventListener('pageshow', expireLesson);
+    document.addEventListener('visibilitychange', expireLesson);
+    expireLesson();
+  }
+  const receipt = document.querySelector('[data-code-receipt]');
+  if (receipt) {
+    const details = receipt.querySelector('details');
+    const field = details.querySelector('input[readonly]');
+    const selectCode = receipt.querySelector('[data-select-code]');
+    const note = receipt.querySelector('[data-code-note]');
+    const until = Date.now() + 15 * 60 * 1000;
+    const clearCode = () => {
+      details.open = false;
+      field.value = '';
+      field.removeAttribute('value');
+      details.remove();
+      note.textContent = '코드 표시가 종료되었습니다. 학생의 이용 상태를 명단에서 확인하세요.';
+    };
+    selectCode.hidden = false;
+    selectCode.addEventListener('click', () => {
+      field.focus();
+      field.select();
+    });
+    const cover = () => {
+      details.open = false;
+      field.setSelectionRange(0, 0);
+      if (Date.now() >= until) clearCode();
+    };
+    cover();
+    window.addEventListener('pageshow', cover);
+    document.addEventListener('visibilitychange', cover);
+    window.addEventListener('pagehide', clearCode, {once:true});
+    window.setTimeout(clearCode, 15 * 60 * 1000);
+  }
+  const handoff = document.querySelector('[data-student-handoff], [data-course-invitation]');
   if (handoff) {
     const url = handoff.querySelector('[data-handoff-url]');
     const notice = handoff.querySelector('[data-handoff-notice]');
@@ -34,15 +175,121 @@ SCRIPT = r"""(() => {
         }
       });
     };
-    bindCopy('[data-copy-notice]', notice, '수령 안내');
+    bindCopy('[data-copy-notice]', notice, handoff.hasAttribute('data-course-invitation') ? '수강 안내' : '수령 안내');
     bindCopy('[data-copy-url]', url, '링크');
   }
-  const portalMenu = document.querySelector('details.portal-menu');
-  if (portalMenu) {
-    const desktopMenu = window.matchMedia('(min-width: 1101px)');
-    const fitMenu = () => { portalMenu.open = desktopMenu.matches; };
-    fitMenu(); desktopMenu.addEventListener('change', fitMenu);
-  }
+  // An opening timer prompts a single server read. A local clock or a stale
+  // page can never authorize a roster, extend a session, or navigate away.
+  document.querySelectorAll('[data-opening-path]').forEach(panel => {
+    const path = panel.dataset.openingPath;
+    const scope = /^\/courses\/([a-z0-9_-]{1,96})\/instructor\/assignments\/([A-Za-z0-9_-]{1,256})$/.exec(path);
+    if (!scope) return;
+    const button = panel.querySelector('[data-opening-check]');
+    const status = panel.querySelector('[data-opening-status]');
+    const link = panel.querySelector('[data-opening-results]');
+    const badge = document.querySelector('[data-release-visibility]');
+    const heading = document.querySelector('#browser-setup-heading');
+    const schedule = panel.closest('#browser-setup').querySelector('form');
+    const expireNotice = () => {
+      // This is an obsolete, read-only announcement. Never replace a form
+      // or navigate away from unsaved changes elsewhere on the page.
+      if (heading) heading.textContent = '수령·제출 현황';
+      panel.parentElement.querySelectorAll(':scope > p').forEach(node => { node.hidden = true; });
+      if (schedule) {
+        schedule.hidden = true;
+        schedule.querySelectorAll('button[type="submit"]').forEach(node => { node.disabled = true; });
+      }
+      if (handoff && !handoff.dataset.expired) {
+        handoff.dataset.expired = 'true';
+        const note = document.createElement('p');
+        note.id = 'handoff-heading';
+        note.textContent = '이전 사전 공지는 더 이상 복사할 수 없습니다. 최신 설정에서 현재 수령 안내를 확인하세요.';
+        const fresh = panel.querySelector('[data-opening-details]').cloneNode(true);
+        fresh.textContent = '최신 수령 안내 확인 ↗';
+        fresh.removeAttribute('data-opening-details');
+        fresh.hash = 'student-handoff';
+        handoff.replaceChildren(note, fresh);
+      }
+    };
+    let timer, controller;
+    const reset = () => {
+      clearTimeout(timer);
+      if (controller) controller.abort();
+      controller = null;
+      button.disabled = false;
+      link.hidden = true; link.removeAttribute('href');
+    };
+    const wait = (start, now) => {
+      const delay = Date.parse(start) - Date.parse(now);
+      if (!Number.isFinite(delay)) throw new Error('invalid opening time');
+      // Cap long timers below the browser's signed 32-bit limit.
+      timer = setTimeout(check, Math.min(2000000000, Math.max(500, delay + 100)));
+    };
+    const check = async () => {
+      reset();
+      if (document.hidden) return;
+      if (!navigator.onLine) {
+        status.textContent = '오프라인입니다. 연결되면 시작 여부를 다시 확인합니다.'; return;
+      }
+      const request = new AbortController();
+      controller = request;
+      const timeout = setTimeout(() => request.abort(), 10000);
+      button.disabled = true;
+      status.textContent = '서버에서 수령 시작 여부를 확인하고 있습니다.';
+      try {
+        const response = await fetch(path + '/opening', {credentials: 'same-origin', cache: 'no-store',
+          redirect: 'error', signal: request.signal});
+        if (controller !== request) return;
+        if ([401,403,404].includes(response.status)) {
+          expireNotice();
+          status.textContent = '과제 또는 접근 권한을 확인할 수 없습니다. 최신 설정을 열어 다시 확인하세요.'; return;
+        }
+        if (!response.ok) throw new Error('opening');
+        const data = await response.json();
+        if (controller !== request) return;
+        if (data.course_key !== scope[1] || data.assignment_id !== scope[2]) throw new Error('scope');
+        if (data.state === 'scheduled' && data.opens_at === panel.dataset.opensAt) {
+          wait(data.opens_at, data.server_time);
+          if (data.revision === null) {
+            status.textContent = '수령 시작 시각입니다. 서버에서 다시 확인하고 있습니다.';
+          } else if (data.revision !== panel.dataset.openingRevision) {
+            expireNotice();
+            status.textContent = '예약 또는 공지 내용이 바뀌었습니다. 최신 설정을 확인하세요. 시작 시 다시 확인합니다.';
+          } else {
+            status.textContent = '아직 수령 시작 전입니다. 시작 시 자동으로 다시 확인합니다.';
+          }
+          return;
+        }
+        const opened = data.state === 'open', closed = data.state === 'closed';
+        if (badge) badge.textContent = opened ? '공개 · 기간 중' : closed ? '공개 · 마감' : '공개 상태 확인 필요';
+        expireNotice();
+        if (!opened && !closed) {
+          status.textContent = '일정 또는 공개 상태가 바뀌었습니다. 최신 설정을 열어 공지를 다시 확인하세요.';
+          return;
+        }
+        status.textContent = opened ? '수령이 시작되었습니다. 현재 제출 방식 · ' + data.method :
+          '수령 기간이 끝났습니다. 이 과제의 제출 결과를 확인하세요.';
+        button.textContent = '상태 다시 확인';
+        link.href = '/courses/' + scope[1] + '/instructor/submissions?assignment_id=' + scope[2];
+        link.hidden = false;
+      } catch {
+        if (controller === request) status.textContent = '시작 여부를 확인하지 못했습니다. 연결을 확인하고 다시 시도하세요.';
+      } finally {
+        clearTimeout(timeout);
+        if (controller === request) { controller = null; button.disabled = false; }
+      }
+    };
+    button.hidden = false;
+    button.addEventListener('click', check);
+    document.addEventListener('visibilitychange', () => document.hidden ? reset() : check());
+    window.addEventListener('offline', check);
+    window.addEventListener('online', check);
+    window.addEventListener('pagehide', reset);
+    window.addEventListener('pageshow', event => { if (event.persisted) check(); });
+    status.textContent = '시작 시 서버에서 확인한 후 이 과제의 제출 명단을 새 탭에서 열 수 있습니다.';
+    wait(panel.dataset.opensAt, panel.dataset.serverTime);
+  });
+""" + _NAVIGATION + r"""
   // The fragment itself must be focusable. Otherwise the browser's initial
   // fragment navigation clears an earlier focus() on the disclosure button.
   const reuseToggle = document.querySelector('summary#reuse-assignment');
@@ -55,6 +302,27 @@ SCRIPT = r"""(() => {
     };
     revealCopy();
     window.addEventListener('hashchange', revealCopy);
+  }
+  const individual = document.querySelector('form[data-form-kind="student-deadline"]');
+  if (individual) {
+    const {student_key: student, due_at: due, confirm} = individual.elements;
+    const summary = individual.querySelector('[data-deadline-confirm]');
+    const initial = summary.textContent;
+    for (const option of student.options) {
+      if (option.value) option.textContent = option.dataset.student;
+    }
+    const refresh = () => {
+      confirm.checked = false;
+      if (!student.value) { summary.textContent = initial; return; }
+      const {student: name, current} = student.selectedOptions[0].dataset;
+      summary.textContent = name + ' · 기존 마감 ' + current + (due.value
+        ? ' → ' + due.value.replace('T', ' ') + ' KST · 이 학생에게만 적용합니다.'
+        : ' KST · 새 개인 마감을 입력하세요.');
+    };
+    student.addEventListener('change', refresh);
+    due.addEventListener('input', refresh);
+    window.addEventListener('pageshow', refresh);
+    refresh();
   }
   const guarded = [...document.querySelectorAll('form[data-dirty-guard]')];
   const baselines = new Map();
@@ -86,6 +354,33 @@ SCRIPT = r"""(() => {
     if (notice) notice.textContent = text;
   };
   const showDirty = form => {
+    if (form.dataset.formKind === 'rubric-assessment') {
+      showStatus(form, dirty(form) ? '저장 전입니다. 평가 기록 저장을 눌러야 이력에 남습니다.' : '');
+      return;
+    }
+    if (form.dataset.formKind?.startsWith('rubric')) {
+      showStatus(form, dirty(form) ? '아직 등록되지 않았습니다. 미리보기에서 확인 후 등록하세요.' :
+        '미리보기 후 등록하면 저장됩니다.');
+      const output = form.querySelector('[data-rubric-total]');
+      if (!output) return;
+      const inputs = Array.from(form.querySelectorAll('input[name$="_points"]'), el => el.value.trim());
+      const valid = text => /^(?:0|[1-9][0-9]{0,5})(?:[.][0-9]{1,6})?$/.test(text) && Number(text) > 0;
+      const maximum = form.elements.namedItem('maximum').value.trim();
+      if (!valid(maximum) || !inputs.every(valid)) {
+        output.textContent = '총 배점과 모든 항목의 배점을 입력하세요.';
+        return;
+      }
+      const units = text => Math.round(Number(text) * 1000000);
+      const total = inputs.reduce((sum,text) => sum + units(text), 0);
+      const missing = units(maximum) - total;
+      output.textContent = '배점 합계 ' + (total / 1000000) + '점 / ' + maximum + '점 · '
+        + (missing === 0 ? '배점 일치' : Math.abs(missing) / 1000000 + (missing > 0 ? '점 부족' : '점 초과'));
+      return;
+    }
+    if (form.dataset.formKind === 'tariff') {
+      showStatus(form, dirty(form) ? '변경한 요금은 초안을 만들 때 저장됩니다.' : '');
+      return;
+    }
     if (form.hasAttribute('data-batch-pending')) {
       showStatus(form, '붙여넣은 표가 아직 편집기에 반영되지 않았습니다. 표를 추가하거나 지운 뒤 저장하세요.');
       return;
@@ -99,10 +394,12 @@ SCRIPT = r"""(() => {
     if (archive) {
       const file = archive.files[0];
       const invalid = file && (!file.size || file.size > Number(archive.dataset.assignmentArchive));
-      archive.setCustomValidity(invalid ? '비어 있지 않은 25 MiB 이하의 등록 자료 전체 ZIP을 선택하세요.' : '');
+      archive.setCustomValidity(invalid ? '비어 있지 않은 25 MiB 이하의 교수자용 ZIP을 선택하세요.' : '');
+      const review = form.querySelector('[data-import-check]');
+      const waiting = review && !review.hidden && !form.querySelector('[name=review_sha256]');
       showStatus(form, invalid ? archive.validationMessage :
-        file ? '파일 선택 완료 · 비공개 초안으로 가져와야 저장됩니다.' :
-          '교수자용 등록 자료 전체 ZIP을 선택하세요.');
+        file && waiting ? '파일을 선택했습니다. ‘저장 전 확인’에서 과제명과 배점을 확인하세요.' :
+        file ? '파일 선택 완료 · 비공개 초안으로 가져와야 저장됩니다.' : '');
       return;
     }
     const selected = uploadForm(form) && [...form.querySelectorAll('input[type=file]')].some(el => el.files.length > 0);
@@ -110,6 +407,62 @@ SCRIPT = r"""(() => {
       dirty(form) ? '미저장 변경이 있습니다. 이 영역의 저장 버튼을 눌러 주세요.' : '입력 변경 없음');
   };
 
+  document.querySelectorAll('[data-batch-guidance]').forEach(group => {
+    const choices = [...group.querySelectorAll('input[type="checkbox"]')];
+    const maximum = Number(group.dataset.batchGuidance);
+    const all = group.querySelector('[data-batch-all]');
+    const clear = group.querySelector('[data-batch-clear]');
+    const count = group.querySelector('[data-batch-count]');
+    const message = group.querySelector('textarea');
+    const preview = group.querySelector('button[type="submit"]');
+    const search = group.querySelector('.batch-search');
+    const rows = choices.map(input => {
+      const row = input.closest('li');
+      return { input, row, key: row.querySelector('strong').textContent.toLowerCase() };
+    });
+    let shown = choices;
+    const refresh = () => {
+      const n = choices.filter(c => c.checked).length;
+      const filtered = search.value.trim().length > 0;
+      const hidden = n - shown.filter(c => c.checked).length;
+      count.textContent = (filtered ? '검색 결과 ' + shown.length + '명 · ' : '') + n + '명 선택' +
+        (hidden ? ' (목록 밖 ' + hidden + '명 포함)' : '') +
+        (n > maximum ? ' · 최대 ' + maximum + '명까지 선택하세요.' : '');
+      clear.disabled = !n;
+      all.textContent = filtered ? '검색 결과 선택' : '전체 선택';
+      all.hidden = shown.length + hidden > maximum;
+      all.disabled = !shown.length || shown.length + hidden === n;
+      preview.disabled = !n || n > maximum || !message.value.trim();
+    };
+    const filter = () => {
+      const query = search.value.trim().toLowerCase();
+      shown = [];
+      for (const { input, row, key } of rows) {
+        row.hidden = !key.includes(query);
+        if (!row.hidden) shown.push(input);
+      }
+      refresh();
+    };
+    search.hidden = choices.length < 3;
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) event.preventDefault();
+    });
+    all.addEventListener('click', () => { shown.forEach(c => c.checked = true); refresh(); });
+    clear.addEventListener('click', () => { choices.forEach(c => c.checked = false); refresh(); });
+    group.addEventListener('input', event => event.target === search ? filter() : refresh());
+    window.addEventListener('pageshow', filter);
+    group.querySelector('.batch-controls').hidden = false;
+    filter();
+  });
+
+  document.querySelectorAll('[data-catalog-filters]').forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      if (open) document.getElementById('q')?.focus();
+    });
+  });
   document.querySelectorAll('form[data-assignment-bulk]').forEach(form => {
     const choices = [...form.querySelectorAll('[data-assignment-select]')];
     const toggle = form.querySelector('[data-assignment-select-all]');
@@ -159,10 +512,12 @@ SCRIPT = r"""(() => {
     const form = editor.closest('form');
     const rows = [...editor.querySelectorAll('[data-case]')];
     const guide = editor.querySelector('[data-practice-guide]');
+    const repeat = editor.querySelector('[data-case-repeat]');
+    const repeatList = repeat?.querySelector('[data-case-repeat-list]');
     const tools = editor.querySelector('[data-case-tools]');
     const batch = editor.querySelector('[data-case-batch]');
     const negative = form.querySelector('[name=negative_score]');
-    const panel = document.querySelector('[data-check-breakdown]');
+    const panel = document.querySelector('[data-check-breakdown], [data-check-passed]');
     const expandParents = el => {
       for (let parent = el.parentElement; parent; parent = parent.parentElement) {
         if (parent.tagName === 'DETAILS') parent.open = true;
@@ -196,6 +551,59 @@ SCRIPT = r"""(() => {
         });
       });
     }
+    const reviewInputs = (active, enabled) => {
+      if (!repeatList) return;
+      // A textarea blur can fire change between a link's mousedown and click.
+      // Keep the original link alive when the displayed review is identical.
+      const next = repeatList.cloneNode(false);
+      const groups = new Map();
+      if (enabled) active.forEach((row, index) => {
+        const input = row.querySelector('[name$="_input"]').value;
+        const output = row.querySelector('[name$="_output"]').value;
+        const weight = row.querySelector('[name$="_weight"]').value;
+        if (!weight && !input && !output) return;
+        if (!groups.has(input)) groups.set(input, []);
+        groups.get(input).push({row, index, output, weight, visible:row.querySelector('[name$="_public"]').checked,
+          practice:!!row.querySelector('[data-case-practice]')?.checked});
+      });
+      for (const items of groups.values()) {
+        if (items.length < 2) continue;
+        const conflicts = items.some(item => item.output !== items[0].output);
+        const mixed = items.some(item => item.visible !== items[0].visible);
+        const mixedPractice = items.some(item => item.practice !== items[0].practice);
+        const points = items.reduce((sum,item) => sum + Number(item.weight), 0);
+        const complete = items.every(item => Number(item.weight) > 0 && Number(item.weight) <= 10000);
+        const note = document.createElement('p');
+        const links = document.createElement('div');
+        links.className = 'actions';
+        note.textContent = (conflicts ? '예상 출력이 다릅니다. 공백과 마지막 줄바꿈까지 확인하세요.' :
+          mixed || mixedPractice ? '검증 전에 수정하세요.' :
+          '같은 입력과 출력이 반복됩니다. 배점을 나눠 적용할지 확인하세요.') +
+          (complete ? ' 합계 ' + Number(points.toPrecision(12)) + '점.' : '') +
+          (mixed ? ' 공개와 비공개에 같은 입력을 사용합니다. 입력을 다르게 지정하세요.' :
+            mixedPractice ? ' 같은 입력에 연습 예제 제공 여부가 다릅니다. 입력을 바꾸거나 연습 예제 설정을 맞추세요.' : '');
+        for (const {row,index} of items) {
+          const link = document.createElement('a');
+          const field = row.querySelector(conflicts ? '[name$="_output"]' : '[name$="_input"]');
+          link.className = 'button secondary';
+          link.textContent = '케이스 ' + (index + 1);
+          link.href = '#' + field.id;
+          links.append(link);
+        }
+        next.append(note,links);
+      }
+      if (!repeatList.isEqualNode(next)) repeatList.replaceChildren(...next.childNodes);
+      repeat.hidden = !repeatList.childElementCount;
+    };
+    repeatList?.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (!link) return;
+      event.preventDefault();
+      const field = document.getElementById(link.hash.slice(1));
+      if (!field || !editor.contains(field) || field.disabled) return;
+      expandParents(field);
+      field.focus();
+    });
     const settings = document.querySelector('[data-language-settings]');
     const filled = row => [...row.querySelectorAll('input:not([type=checkbox]),textarea')].some(el => el.value !== '');
     const controls = row => [...row.querySelectorAll('input,textarea')];
@@ -272,7 +680,10 @@ SCRIPT = r"""(() => {
       const weights = active.map(row => row.querySelector('[name$="_weight"]'));
       const invalid = weights.some(el => !el.validity.valid);
       const total = weights.reduce((sum, el) => sum + Number(el.value || 0), 0);
-      negative.setCustomValidity(!invalid && total > 0 && Number(negative.value) >= total ?
+      reviewInputs(active, python);
+      const tolerance = python ? Math.min(total, 1) * 1e-9 : 0;
+      negative.setCustomValidity(!invalid && total > 0 && (Number(negative.value) >= total ||
+        total - Number(negative.value) <= tolerance) ?
         '오답 기대 점수는 배점 합계보다 낮아야 합니다.' : '');
       editor.querySelector('[data-case-total]').textContent = `${active.length} / 50개 · ` +
         (invalid || !Number.isFinite(total) ? '배점을 확인하세요' : `입력 배점 합계 ${Number(total.toPrecision(12))}점`);
@@ -356,17 +767,31 @@ SCRIPT = r"""(() => {
     none.addEventListener('change', () => {
       if (none.checked) due.value = '';
     });
-    if (!policy) {
-      const requireDeadline = () => { due.required = !none.checked; };
-      none.addEventListener('change', requireDeadline);
-      due.addEventListener('input', requireDeadline);
-      due.addEventListener('change', requireDeadline);
-      requireDeadline();
-      return;
-    }
-    policy.addEventListener('change', () => {
+    const opens = schedule.querySelector('[name=opens_at]');
+    policy?.addEventListener('change', () => {
       if (policy.value === 'after_deadline') none.checked = false;
     });
+    const validate = () => {
+      const deferred = policy?.value === 'after_deadline';
+      due.required = deferred || !none.checked;
+      let message = '';
+      if (!due.value && due.required)
+        message = deferred ? '마감 이후 공개하려면 마감 시각을 입력하세요.' : '마감 시각을 입력하거나 마감 없음을 선택하세요.';
+      else if (opens && due.valueAsNumber <= opens.valueAsNumber)
+        message = '마감은 수령 시작 이후여야 합니다.';
+      due.setCustomValidity(message);
+    };
+    due.addEventListener('invalid', () => {
+      const details = schedule.closest('details');
+      if (details) details.open = true;
+    });
+    for (const field of [due, opens, none, policy]) {
+      field?.addEventListener('input', validate);
+      field?.addEventListener('change', validate);
+    }
+    schedule.closest('form')?.addEventListener('autograde:server-values', validate);
+    window.addEventListener('pageshow', validate);
+    validate();
   });
   guarded.forEach(form => {
     if (form.hasAttribute('data-recovered')) {
@@ -380,7 +805,7 @@ SCRIPT = r"""(() => {
     if (uploadForm(form)) form.addEventListener('invalid', event => {
       if (form.querySelector('[data-assignment-archive]')) {
         showStatus(form, event.target.name === 'due_at' ? '마감 시각을 입력하거나 마감 없음을 선택하세요.' :
-          event.target.validity.customError ? event.target.validationMessage : '등록 자료 전체 ZIP을 선택하세요.');
+          event.target.validity.customError ? event.target.validationMessage : '교수자용 ZIP을 선택하세요.');
         return;
       }
       const reasons = [];
@@ -401,6 +826,39 @@ SCRIPT = r"""(() => {
   /* draft-inline-save */
   document.addEventListener('submit', event => {
     if (event.defaultPrevented) return;
+    const limit = Number(event.target.dataset.maxFormKib);
+    if (limit) {
+      // URL encoding and CRLF expansion count towards the HTTP request limit.
+      const encoded = new URLSearchParams();
+      for (const [key, value] of new FormData(event.target)) {
+        encoded.append(key, value.replace(/\r\n|\r|\n/g, '\r\n'));
+      }
+      if (event.submitter?.name) encoded.append(event.submitter.name, event.submitter.value);
+      if (encoded.toString().length > limit * 1024) {
+        event.preventDefault();
+        showStatus(event.target, '전송 한도(' + limit + ' KiB)를 넘었습니다. 입력 내용은 이 화면에 남아 있습니다. 긴 설명이나 사유를 줄인 뒤 다시 시도하세요.');
+        const status = event.target.querySelector('[data-save-status]');
+        status.tabIndex = -1;
+        status.focus();
+        return;
+      }
+    }
+    if (event.target.dataset.formKind?.startsWith('rubric') && event.submitter?.value.startsWith('remove_')
+        && !window.confirm('이 항목을 작성 중인 기준에서 삭제할까요? 등록된 버전은 그대로 유지됩니다.')) {
+      event.preventDefault();
+      return;
+    }
+    if (event.target.dataset.formKind === 'rubric-assessment') {
+      const empty = [...event.target.querySelectorAll('select[name$="_level"]')].filter(select =>
+        !select.value && [...select.closest('fieldset').querySelectorAll('input[type="number"],textarea')]
+          .some(control => control.value.trim()));
+      if (empty.length && !window.confirm('미평가로 남긴 ' + empty.length + '개 항목의 줄 번호와 판정 사유는 저장되지 않습니다. 이대로 저장할까요?')) {
+        event.preventDefault();
+        showStatus(event.target, '저장을 취소했습니다. 평가 수준을 선택하면 근거를 함께 저장합니다.');
+        empty[0].focus();
+        return;
+      }
+    }
     const otherDirty = guarded.some(form => form !== event.target && dirty(form));
     if (otherDirty && /\/instructor\/drafts\/[a-zA-Z0-9_-]+\/(?:checks|publish)$/.test(event.target.getAttribute('action'))) {
       event.preventDefault();
@@ -496,8 +954,15 @@ SCRIPT = r"""(() => {
     window.addEventListener('pagehide', stop); window.addEventListener('pageshow', resume);
     schedule();
   });
-})();""".replace('/* material-batch-upload */', MATERIAL_UPLOAD_SCRIPT).replace('/* draft-inline-save */', DRAFT_SAVE_SCRIPT).replace('/* classroom-readiness */', READINESS_SCRIPT).replace('/* operations-seats */', SEATS_SCRIPT).replace('/* assignment-import */', IMPORT_SCRIPT)
+})();""".replace('/* material-batch-upload */', MATERIAL_UPLOAD_SCRIPT).replace('/* draft-inline-save */', DRAFT_SAVE_SCRIPT).replace('/* assignment-import */', IMPORT_SCRIPT)
 
 SCRIPT_HASH = base64.b64encode(hashlib.sha256(SCRIPT.encode('utf-8')).digest()).decode('ascii')
 SCRIPT_CSP = f"; script-src 'sha256-{SCRIPT_HASH}'; connect-src 'self'"
 SCRIPT_TAG = '<script data-instructor-enhancement>' + SCRIPT + '</script>'
+
+# Do not ship the live operations controllers to every instructor task.
+OPERATIONS_SCRIPT = ("(() => { 'use strict';" + _SEAT + _NAVIGATION + BOARD_SCRIPT
+                     + "const readiness = " + READINESS_SCRIPT + SEATS_SCRIPT + "})();")
+OPERATIONS_HASH = base64.b64encode(hashlib.sha256(OPERATIONS_SCRIPT.encode('utf-8')).digest()).decode('ascii')
+OPERATIONS_TAG = '<script data-instructor-operations>' + OPERATIONS_SCRIPT + '</script>'
+OPERATIONS_CSP = f"; script-src 'sha256-{OPERATIONS_HASH}'; connect-src 'self'"

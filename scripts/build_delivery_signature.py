@@ -38,14 +38,19 @@ def _base64(data):
     return b64encode(data).decode("ascii")
 
 
-def _terminal(raw, training):
+def _terminal(raw, training, *, pair=False):
+    entry = "institution_pair" if pair else "verifier"
     files = {
         "__main__.py": (
-            "from base64 import b64decode\nfrom verifier import main\n"
+            f"from base64 import b64decode\nfrom {entry} import main\n"
             f"raise SystemExit(main(b64decode('{_base64(raw)}'), practice={training!r}))\n"
         ).encode(),
         "verifier.py": (SOURCE / "verify.py").read_bytes(),
     }
+    if pair:
+        if training:
+            raise ValueError("기관용 파일 확인에 연습용 서명을 사용할 수 없습니다.")
+        files["institution_pair.py"] = (SOURCE / "institution_pair.py").read_bytes()
     result = io.BytesIO()
     with zipfile.ZipFile(result, "w") as archive:
         for name, data in files.items():
@@ -57,8 +62,40 @@ def _terminal(raw, training):
     return result.getvalue()
 
 
-def _page(raw, example=None):
+def _institution_screen(raw, text, script):
+    """Keep the institutional audience fixed across page restore and input reset."""
+    rows = json.loads(raw)["artifacts"]
+    if not rows or any(row["audience"] != "institution" for row in rows):
+        raise ValueError("기관 전용 배포 목록이 필요합니다.")
+    # Validate the entire manifest, including the filename alphabet, before rendering names.
+    CLI["_select"](raw, rows[0]["name"], "institution")
+
+    def replace(source, old, new):
+        if source.count(old) != 1:
+            raise ValueError("기관용 검증 화면의 서식을 확인하세요.")
+        return source.replace(old, new)
+
+    names = "".join(f'<code>{row["name"]}</code>' for row in rows)
+    start = text.index('<label for="audience">')
+    end = text.index("</select>", start) + len("</select>")
+    text = replace(text, text[start:end],
+                   '<input id="audience" type="hidden" value="institution">'
+                   '<p>수령 대상 · <b>전산 담당자</b></p>' + names)
+    text = replace(text, "전산 담당자에게 터미널 검증을 요청하세요.", "별도의 터미널 검증 도구를 사용하세요.")
+    text = replace(text, "32MiB를 초과하면 8MiB씩 나누어 모든 구간을 대조합니다.",
+                   "배포 목록에 구간별 지문이 있으면 8MiB씩 나누어 모든 구간을 대조합니다.")
+    script = replace(script, "audience.value=sample ? 'student' : 'instructor';", "audience.value='institution';")
+    script = replace(script, "reset(); audience.focus();", "reset(); input.focus();")
+    script = replace(script, "기관 설치 평가판 또는 설치 점검 ZIP을 선택하세요.", "위 목록의 원본 파일을 선택하세요.")
+    script = replace(script, "학교 전산 담당자에게 별도로 받은", "다른 경로로 확인한")
+    script = replace(script, "전산 담당자에게 터미널 검증을 요청하세요.", "별도의 터미널 검증 도구를 사용하세요.")
+    return text, script
+
+
+def _page(raw, example=None, *, institution_only=False):
     training = example is not None
+    if training and institution_only:
+        raise ValueError("기관용 검증 화면에서는 연습용 서명을 사용할 수 없습니다.")
     css = (SOURCE / "verify.css").read_text(encoding="utf-8").strip()
     script = (SOURCE / "sshsig.js").read_text(encoding="utf-8").strip() + "\n"
     script += (SOURCE / "screen.js").read_text(encoding="utf-8").strip()
@@ -97,6 +134,11 @@ def _page(raw, example=None):
                   '비밀번호나 개인키는 입력하지 마세요.</p>',
             LIMITS="학교가 미리 확인한 검증 화면을 사용하세요. 수령한 파일에 동봉된 지문을 그대로 신뢰하면 배포자를 확인할 수 없습니다.",
         )
+    if institution_only:
+        text, script = _institution_screen(raw, text, script)
+        values.update(TITLE="기관 배포 파일을 확인하세요",
+                      INTRO="전산 담당자 전용입니다. 배포 목록 서명과 별도로 확인한 공개키 지문을 준비하세요. "
+                            "선택한 파일은 이 기기에서만 확인합니다.")
     values.update(SCRIPT=script, STYLE=css, SCRIPT_HASH="sha256-" + _base64(sha256(script.encode()).digest()),
                   STYLE_HASH="sha256-" + _base64(sha256(css.encode()).digest()))
     for key, value in values.items():

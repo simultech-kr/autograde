@@ -1,0 +1,17 @@
+{
+  "bytes_before_retry": 288772103,
+  "complete": false,
+  "console_sha256": "d723c0e7357c6210743f20cc062900ffffe28c214dea803df15631a69745d8e2",
+  "edition": "standard",
+  "error": "nonzero_install_exit",
+  "exit": 1,
+  "markers": [
+    "[guest] Ubuntu 24.04 x86_64 linux/amd64 v24.18.0 systemd lo 2",
+    "[field] program-cc7630e873de3118807ac21410f772a261cdb26c944c0221bfc1d64270e11954",
+    "[boot] installing"
+  ],
+  "production_approved": false,
+  "release": "7b9bba1fb0d4",
+  "stopped_at": "install",
+  "trial": "dbus-source"
+}

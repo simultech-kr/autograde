@@ -1,0 +1,61 @@
+{
+  "approvals_transferred": false,
+  "candidate": "7e38d1d20d87",
+  "candidate_sha256": "18e91402b22861c2127b9fb6192ffd8db8bd142c2c17e7ae8cc5e4029d542580",
+  "copies": 3,
+  "document_signed": false,
+  "file_match": true,
+  "full_sbom": false,
+  "license_review_complete": false,
+  "messages_sent": 0,
+  "network_used": false,
+  "originals": 256,
+  "packages": 9,
+  "production_approved": false,
+  "profiles": 6,
+  "reader": "Autograde-Supplier-3d1ca87cd4ba-7e38d1d20d87.html",
+  "redistribution_approved": false,
+  "references": 553,
+  "release": "3d1ca87cd4ba",
+  "sha256": "282ea51d8545b0a957eecc6791503e701b478a39b80817180d921815061a4b9d",
+  "size": 937711,
+  "swc": {
+    "crate": 195,
+    "repository": 68,
+    "unresolved": 2
+  },
+  "targets": {
+    "macos-arm64": {
+      "git_files": 7,
+      "images": {
+        "declared_versions": 28,
+        "defined_symbols": 27,
+        "source_markers": 23,
+        "tagged_versions": 6
+      },
+      "registry": 256
+    },
+    "ubuntu-amd64": {
+      "git_files": 7,
+      "images": {
+        "declared_versions": 28,
+        "defined_symbols": 3,
+        "source_markers": 22,
+        "tagged_versions": 4
+      },
+      "registry": 262
+    },
+    "ubuntu-arm64": {
+      "git_files": 7,
+      "images": {
+        "declared_versions": 28,
+        "defined_symbols": 3,
+        "source_markers": 22,
+        "tagged_versions": 4
+      },
+      "registry": 259
+    }
+  },
+  "zip_bytes": 653301,
+  "zip_sha256": "b1c6244cb3fbebadd18f3123688d6dba45382580f9faf87d321f82f104ebc862"
+}

@@ -1,0 +1,156 @@
+{
+  "artifacts": [
+    {
+      "audience": "institution",
+      "chunks": [
+        "d2c45f52a6c64e2dbcbc6aff4409e911a39d3d7d7e431efb2661fdd7cccc6643",
+        "1fb5ba591df1005ce63bfcda99dc3d88a18facb80890a340279f54dfe12d8c4e",
+        "06afdb55e2d9fc4b2dd73877cad1e8457c146d294e1d57d1a5882a0903467bee"
+      ],
+      "name": "Autograde-Portal-Update-R10.49.52.zip",
+      "release": "R10.49.52",
+      "sha256": "89c074ac1d3b053b6ea959ee3c7c7c5f537ed50f1c8e88e57b591cb71b964242",
+      "size": 20793355
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "90ccfd27086a7d51e9bb64f4eb49928f5ae6747bd85e722c7c5087407ee2ae90",
+        "b2a0f3bd565dd0d013e243d689274632cfb0a6adac37d3bbe3c688089edd69b1",
+        "4f819eccb2119433b89a6ec330501457d4921f37888ee37e61aed894b1412f4b",
+        "561f195712f4977ad0feba048e4fe4a331988b1d907fd79c4e19a878bebde559",
+        "5afe9cffa5261ba311bb2a2e70d192a8747913a9f09f86b5d49bad78d8ba636a",
+        "777b7fba5fb0c481b101c713a4bad6bad71d4b053d1e71fcc7f828c7dcc5ed55",
+        "fd34507a854192670ebe7dafad4b59fabe2e5a769d47ed1c8acb390e46e132d0",
+        "8858a162c5e525b480eeb64f017b4828d571d31f9dc27b210108f581d1d13fed",
+        "9a3f010b29b3616a5ee686023c0c27b9b60ca2ece6b1a481b095029a60ed2cca",
+        "b750c6f163778fc9f79253e80280df3b11156684b33710eb25a03cff82251b53",
+        "7d67c26eac485d95b078e12068a314bf9ab9bd7f4f47c0064d4bf991532996bd",
+        "9944dd051e16ea00ac79ba44cbed330efc0e1b0e55dc4f52d394aa456e7ae486",
+        "03d6dedfbc0583e3dbf98cac2a5d69981c9c197815e40ecca2367c7a002d3166",
+        "6f6d77550c0508e11e6dfd2fd10c79331b328c8513fb46e4adb47a42c0600e36"
+      ],
+      "name": "Autograde-Server-R10.49.52-google-macos-arm64.zip",
+      "release": "R10.49.52",
+      "sha256": "960342a711f99e6adccd869c6926aab2ae9a7b1825e219e2bd6d80d9a98e798e",
+      "size": 113759299
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "32e4a5d247e0a5ac246a4b4a3abe36ef737be60d84785d7703f076039668fcd8",
+        "ce175de43b16fbd61f96356836745704e65025c5caef86f1c50e4b350207ab7b",
+        "b728dd3f98e3a1292172a29cc9010f0a77a52887d9f37e0df4b50cf8126fec01",
+        "766f2786181de62057fa9d1e3f372fa252187b47f822466b89b115d0be4d962a",
+        "404d1b52f4aeba701adde3adf77d65d7b7e2ee257d6311f0b053b45571cf385d",
+        "a4f4e55b54bad8dfea61023164f6bed77b548a64bed9f7e2f2b864c828ab869a",
+        "9a5e0ee62e1ecc9312bffffd7ac3d9c77586437a5d9bcf3aa6c85657e2016f11",
+        "6f11e8d1d34b4e186ef905603d299104b5cca5b1ac7ba96cc53eee575c1e275b",
+        "7487d56c85e9b64ed550b3dbd9d5091e7d762c713bcca3c65e6992771aa8b91a",
+        "2f45843348aaa3c25e8125fef8029166f358df2ece78f3e60c1a7ca43343d27b",
+        "6f23d6999dcc338fc8994fb6a90e124f70b4e20b0164ac1738c9d529251deddb",
+        "364e8c0959009fca71dcfd10307aa280583e901b8bdb12e81c531dad89f84660",
+        "32b32127b0e35577736d810db89255a81ecf51ea2f707ed9a8552fcf82737487",
+        "5f12193b48bec8dd05e5b972c3afca1afec73eb03b12490f2dc9e9112c519485"
+      ],
+      "name": "Autograde-Server-R10.49.52-google-ubuntu-amd64.zip",
+      "release": "R10.49.52",
+      "sha256": "2b9125325c579eec668566be4db3cfc9f723a2952d523f1aa7e2470ffe3ddffe",
+      "size": 117350829
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "b2243400ddc3b3e1f5156b22a7ceae124a258ccfbf0fa7e57c357a72e7bc9b8d",
+        "750e66ce165bea47ff55c16eb91ec128e0cf95c5608728cee1faf5d1df60f9b3",
+        "f5fe2a22d3d470d34a4f80b4ea9e25d38da34c63ccc23fbe6f603326880a5779",
+        "281d305d41f9f2e2b1d9cdae1ced8d2a90e4f8ffe1c522b7bddb231afaaa5268",
+        "bf6bc15cb85c544a476efbc808274d604b8cb5b6cba28c3eef2f71d4c1b59e9d",
+        "deabd9f37d7b769af562bc57496e77a8706f9ebfe99762da6d1792bf6e47edba",
+        "8722381ac49e3148f3efa52e8f2fe93e93e87abb7c61d25a45a3243fbe0f1053",
+        "193b520699c2b4d0fdbe20b59d08f622e1976ac115e7b857829630df60cf1b33",
+        "098c750ad7e7fd860f1b18d8906034345b1f1f145237638d10c9ae7dcb3b1382",
+        "3949c527baa01e5269deee410cdd0580efc8e015a63c13c213a4ff62fe69657b",
+        "faa014780f5f8ea7f8f24d7ff090ba87748b4d9bc212515b0e480d4c81195c27",
+        "1b7b592d4d85c7f5599ae9d643fbd788c48f043be9fa33f4694024aa22a62677",
+        "95e767b628b255522d969925aab5729b3077a8a70c108ba811ced0c3bdd29469",
+        "f8848a31a50b182a55a194073b3f41bd80e4e371b21f40b1ca07701bd13b2d53"
+      ],
+      "name": "Autograde-Server-R10.49.52-google-ubuntu-arm64.zip",
+      "release": "R10.49.52",
+      "sha256": "55f58d7507da07214923ee6ed295a70712cdb13fec3a8a5f6648c726c951fa5f",
+      "size": 115066576
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "6dfda053ea06dbafedb8b59b084601fb676439a0d60ac2a68779190ab70950bb",
+        "d09212a94220a97d5c79cc672de47de0bb14abd1fb30c3cd22ff2609cd7fc4f7",
+        "030cc300e22077e935638a93cf0909616d69f2bd61c1067b6e0619712bbbd7df",
+        "23c6b6a7e4ac9d6a044848bda03bcec823a36a715a07753c1a566a2777a4a12c",
+        "20454725c781f3a745f36f91d26caf63501fe2c9dce3ecf8708c3bbf736baa1c",
+        "ee49d1e67f9fd0213afd2533e3aab6c639795021d7a58b01e6bccf0c7f18e9e0",
+        "5a36d34b2275c31b502ae5a871dad0d4f3d30d3186cb069986851992ad361876",
+        "74d205d4b04fb6dcf63074f01f286ed1229bbd53a63086213939991137221dff",
+        "cbe1b294164b272ed53ef514faf699d1f6f77b04e873a8c139c734703a0062f5",
+        "1d7b24487eace8562ae1e41f3ad671be3bd2c27d00b499c27642a0b80a7531c4",
+        "e3a8309850dfd538a6bdc6c5f66f7d11c19ad1e39dde72b92cfa3badddad0e7c",
+        "b3ce2e8709ffe46f54bd5acd35539e4a4d28d1856941f61f2b4cdbaba20cf743",
+        "4a2bf1b633d572548e9ab237251ad802f99bba24bfca524454b3f92dd761a851",
+        "bd8513ccaad3e64759fae1f4ffbf6648e59ad1ecfeea6a17cfface3af12dcc62"
+      ],
+      "name": "Autograde-Server-R10.49.52-standard-macos-arm64.zip",
+      "release": "R10.49.52",
+      "sha256": "e667c137286f7e96ec4414d1d719773506a66a5911ff93bb90eb075e4ac8607f",
+      "size": 112694407
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "b85d9799fb43fb6b73ba2dd29543f863b3036ac868c3694e1720ffd842a4d198",
+        "7bcbe29a1d2d497fdb3cdff65a48251b03f9f3d45cb5e5ecfac026b674f09481",
+        "7fea24d06434d8b2f9f02a797fd06944104bdd5fd32e0bde486150bcf202948c",
+        "5ebc9edf79d15415be6e56c69954a2f076665f106a9c76dc79a7d120e262d598",
+        "02a2efe670403d2cf43c24f4420f067165297b8a5ef5074fd4a2ab864e7b187f",
+        "0977ea6a794cae184d616857c43dabb0c322da4794155b8b91790a49a86d8e45",
+        "15a22fe8804fae8451bfa51b9185accf4f10a7717ce719fff55d8c1cb48a73aa",
+        "29f061127d24d8ca00c60137442f08aee5257bf184a0e1c8e4789fc22ca83991",
+        "8ef3616e7d6b7f51c185539296ef6588b6fb93a17f5ef742c333365c477074c8",
+        "e7665158ae782801738295e5d546a21bcb5ad9fc69ad1dd2caa80dd40d11558d",
+        "373a8a0cec1e727ce67e5523e3e5e028dbf81cb8f347de3aefe7e30eead63580",
+        "69d11973003cebc309068808626ba63161d347d63a1718b371d840696d2f6b98",
+        "20eac6324c743663728bb26ec6e709447f3a774eb8dfbbf354304953e2946265",
+        "ae947c4a5b867ded55d679e488ae4cdeae9dfa8cf7ce49df565d3d31e618d8f2"
+      ],
+      "name": "Autograde-Server-R10.49.52-standard-ubuntu-amd64.zip",
+      "release": "R10.49.52",
+      "sha256": "5f38463bdef9613daeb398e119e8146ac468fc848f698728a9ec9bbc7dada733",
+      "size": 116285922
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "a51dd4b22dd4340f369b662a3cd46312d66f59c6fc23b0b1c2cd5f7bd189d5d1",
+        "4af3d89369dd0ff7ebb77551ed6f9ce4aad1745ff538c13bee077d7e731b59f6",
+        "0a9838f9927830380d9258aefe64969bfd2a4cdd2d58247f1bd42244089bd968",
+        "3131b9524b8ec4e16801ee4654cf8d56a706ef3d091f6bd5abb1da426bdf80c0",
+        "1e590768ec30d2ef9612f970d7f4dae079b9e21c279bce566918f03c13a6c4da",
+        "6aef3228269055b12d50e7d2409ae5314ee8853b219342fcea56def136de3718",
+        "f04efc6f2b3771e8052f2e486e5a860b79f6e9ecbe4e69a537f3e77e320b114f",
+        "8269e540fe9baf0643dc5496ed11dbbfb3471b844f5cfb0108f0f667e19a1c6d",
+        "8cd59462ad7b78306affbc310f5586e62acbccf15aef89f140c249c0ace9a07e",
+        "56b14f681e8a9a6c008dfa1e736292e29b673146dc61db4b0c7c2bc29eacb530",
+        "fac53ea8ea8aa5ba297c8ec1688fdd3557bfddc9d3d1b5fb059b8beca4569744",
+        "2925d8a1ab7c1470228381269f8f6ef7dae0a2d83ead3c4fae56b82b92ddd37a",
+        "f6a5733b9c0896be586cc8b094dfa895a64b3452cb916e23b54c335fe7a38a90",
+        "e2344fe7e26125499536ced0d44606b5e427c4627f0886c1bacab91447e4d4ac"
+      ],
+      "name": "Autograde-Server-R10.49.52-standard-ubuntu-arm64.zip",
+      "release": "R10.49.52",
+      "sha256": "86199e35137fefd0ebd14bce1c4b2f6d7fdc4438d8cf3e90ac83699fb5fbc340",
+      "size": 114001936
+    }
+  ],
+  "production_approved": false,
+  "schema": "autograde.delivery.v1"
+}

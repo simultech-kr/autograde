@@ -10,7 +10,7 @@ import json
 import math
 import secrets
 
-from .course_deletion import _columns, _foreign_keys, _q, _tables
+from .course_deletion import _columns, _foreign_keys, _preview_columns, _q, _tables
 from .platform_state import PlatformConflict, utc_iso
 from .privacy_file_guard import privacy_file_guard
 
@@ -84,11 +84,16 @@ def _targets(db, key):
                            'ON selected.table_name=? AND selected.row_id=p.rowid', (table, parent))
     # References through preserved assignment/paper parents still identify a
     # student's activity and must be erased as well.
-    for table, parent, column in (
+    personal_references = [
         ('bundle_submission_requests', 'bundle_assignment_releases', 'assignment_id'),
         ('bundle_download_events', 'bundle_assignment_releases', 'assignment_id'),
         ('exam_paper_requests', 'exam_papers', 'paper_id'),
-    ):
+    ]
+    if 'bundle_student_deadline_changes' in tables:
+        # Only the class-wide deadline history belongs to the retained release.
+        # Purge individual grants (including their reasons) even without a submission.
+        personal_references.append(('bundle_student_deadline_changes', 'bundle_assignment_releases', 'assignment_id'))
+    for table, parent, column in personal_references:
         db.execute(f'INSERT OR IGNORE INTO ag_privacy_rows SELECT ?,c.rowid FROM {_q(table)} c '
                    f'JOIN {_q(parent)} p USING({_q(column)}) WHERE p.course_key=?', (table, key))
     # Repeat closure after those source records have been seeded.
@@ -105,7 +110,7 @@ def _targets(db, key):
                            'ON selected.table_name=? AND selected.row_id=p.rowid', (table, parent))
     rows = {}
     for table in tables:
-        selected = [dict(row) for row in db.execute(f'SELECT t.rowid AS __rowid__,t.* FROM {_q(table)} t '
+        selected = [dict(row) for row in db.execute(f'SELECT t.rowid AS __rowid__,{_preview_columns(table)} FROM {_q(table)} t '
             'JOIN ag_privacy_rows s ON s.table_name=? AND s.row_id=t.rowid', (table,))]
         if selected:
             if any(row.get('course_key', key) != key for row in selected):
@@ -151,7 +156,7 @@ def _aggregate(db, key):
 
 def _review(service, db, key):
     from .course_admin import _course
-    from .course_deletion import _idle, _digest
+    from .course_deletion import _idle, _digest, _require_privacy_cleanup
     course = _course(db, key)
     _idle(db, key)
     rows = _targets(db, key)
@@ -162,6 +167,7 @@ def _review(service, db, key):
     files = service.privacy_file_planner(db, key, rows) if service.privacy_file_planner else None
     if files is None and any(rows.get(table) for table in ('bundle_submission_requests', 'student_materials', 'content_collections')):
         raise PlatformConflict('학생 파일 파기 기능이 연결되지 않았습니다. 운영 설정을 확인한 뒤 보관하세요.')
+    _require_privacy_cleanup(service, files)
     summary = files.summary if files else {'files': 0, 'bytes': 0, 'configured': False}
     counts = {table: len(items) for table, items in rows.items()}
     return dict(course=course, enrollments=counts.get('platform_enrollments', 0),
@@ -345,6 +351,13 @@ def finish_cleanup(service, key, *, staged=None):
 
 def checkpoint_erasure(state):
     with state._connection() as db:
+        # secure_delete scrubs the deleted cells, but a previous page split
+        # may already have left a copy in the unused part of a *live* page.
+        # SQLite backup() copies that space even with an empty freelist.
+        # Rebuild outside the deletion transaction, then discard the WAL.
+        # Any error leaves cleanup pending and prevents a verified backup.
+        db.execute('PRAGMA secure_delete=ON')
+        db.execute('VACUUM')
         if db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0]:
             raise PlatformConflict('수업 개인정보의 이전 데이터베이스 기록 정리가 대기 중입니다.')
 

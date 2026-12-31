@@ -50,6 +50,7 @@ def test_rehearsal_cli_returns_only_counts_without_touching_a_live_path_or_runni
     result = json.loads(output)["result"]
     assert result["snapshot_id"] == snapshot["snapshot_id"]
     assert not result["access_review_required"] and not result["access_review_confirmed"]
+    assert result["checks"]["submission_history_compared"] is True
     assert result["checks"]["closure_history_compared"] and not result["services_started"] and not result["restored"]
     assert inventory(paths.root.parent) == before and not sentinel.exists()
     assert operations_cli.main(["verify-backup", snapshot["archive"], "--sha256", "0" * 64]) == 1
@@ -82,6 +83,7 @@ def test_operator_must_compare_closures_or_record_independent_review(school, cap
     trial = json.loads(capsys.readouterr().out)["result"]
     assert trial["snapshot_id"] == saved["snapshot_id"]
     assert trial["access_review_required"] and not trial["access_review_confirmed"]
+    assert trial["checks"]["submission_history_compared"] is False
     before = inventory(paths.root.parent)
     for confirmation, code in [([], "access_review_required"),
                                (["--confirm-access-review", "private-value"], "access_review_mismatch")]:
@@ -90,12 +92,15 @@ def test_operator_must_compare_closures_or_record_independent_review(school, cap
         assert json.loads(output)["error"] == code and "private-value" not in output
         if code == "access_review_required":
             assert all(term in output for term in ("rehearse-restore", "--confirm-access-review", "snapshot_id",
-                                                   "교수자", "동의", "성적", "학생별 자료", "좌석 토큰"))
+                                                   "교수자", "동의", "성적", "학생별 자료", "좌석 토큰",
+                                                   "IDE 작업 저장본", "확장 승인·철회"))
         assert not paths.root.exists() and inventory(paths.root.parent) == before
     assert operations_cli.main(args + options + ["--confirm-access-review", trial["snapshot_id"]]) == 0
     result = json.loads(capsys.readouterr().out)["result"]
     assert result["external_closure_review_confirmed"]
     assert result["access_review_required"] and result["access_review_confirmed"]
+    assert result["checks"]["submission_history_compared"] is False
+    assert "공식 제출·점수" in result["warning"]
     assert "자동 대조하지 않았습니다" in result["warning"]
     assert "성적·학생별 자료 공개 철회" in result["warning"]
     assert not result["checks"]["closure_history_compared"]

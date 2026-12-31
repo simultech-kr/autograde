@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 from difflib import unified_diff
 from hashlib import sha256
 from io import BytesIO
@@ -23,6 +22,7 @@ try:
     import check_mac_trial_authoring as author
     import check_mac_trial_faculty as faculty
     import check_mac_trial_term as term
+    from mac_term_receipts import legacy_exporter, verify_semester
 finally:
     sys.path.pop(0)
 
@@ -288,7 +288,7 @@ def teach(ui, key, doc, code, evidence, delivery, *, guide_examples):
         check_hand_edit(ui, key, entry, student, code, evidence)
         assert len(posts) == 2
         print(key, "guide examples, paired review, switch and hand edit verified", flush=True)
-    return receipt["submission_id"]
+    return assignment, receipt["submission_id"]
 
 
 def create_presets(ui, lessons, evidence):
@@ -375,7 +375,10 @@ def semester_before_finish(ui, evidence):
     for width in (320, 375, 768, 1280):
         guide.set_viewport_size(dict(width=width, height=880))
         guide.emulate_media(color_scheme="dark" if width == 375 else "light")
-        buttons = guide.locator("#ending button:visible")
+        if guide.locator("#save-results").count():
+            expect(guide.locator("#save-results")).to_be_enabled()
+            assert guide.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        buttons = guide.locator("#ending > button:visible")
         expect(buttons).to_have_count(4)
         rects = [button.bounding_box() for button in buttons.all()]
         assert all(0 <= r["x"] and r["x"] + r["width"] <= width and r["height"] >= 44 for r in rects)
@@ -470,32 +473,23 @@ def check(root, delivery, evidence, *, presets=False, guide_examples=False):
                 print("Three private drafts ready, no automatic publication", flush=True)
                 solutions = {}
                 for key, (doc, code) in lessons.items():
-                    receipt = teach(ui, key, doc, code, evidence / key, delivery, guide_examples=guide_examples)
-                    solutions[receipt] = code["solution"].encode()
+                    task, receipt = teach(ui, key, doc, code, evidence / key, delivery, guide_examples=guide_examples)
+                    solutions[receipt] = (task, code["solution"].encode())
                 assert len(solutions) == 3 and not ui.display["drafts"]
                 page = semester_before_finish(ui, evidence) if guide_examples else author.show(ui, "semester")
                 sheet = faculty.download(ui, page, "grades.csv", "latest")
-                with sheet.open(encoding="utf-8-sig", newline="") as stream:
-                    grades = {row["학번"]: row for row in csv.DictReader(stream)}
-                assert set(grades) == {"990001", "990002", "990003"}
-                student = grades[trial.STUDENT]
-                cells = {value: float(student[k.removesuffix("제출 ID") + "점수"])
-                         for k, value in student.items() if k.endswith("] 제출 ID") and value}
-                assert cells == dict.fromkeys(solutions, 100)
+                course = urlsplit(page.url).path.split("/")[-3]
                 with ZipFile(faculty.download(ui, page, "submissions.zip", "latest")) as bundle:
-                    assert bundle.read("grades.csv") == sheet.read_bytes()
-                    manifest = json.loads(bundle.read("manifest.json"))
-                    records = manifest["students"]
-                    assert manifest["policy"] == "latest" and len(records) == 3
-                    for record in records:
+                    manifest = verify_semester(bundle, sheet.read_bytes(), course, "latest",
+                                               legacy=legacy_exporter(source / "src/autograde/semester_results.py"))
+                    delivered = {}
+                    for record in manifest["students"]:
                         for cell in record["cells"]:
-                            if cell.get("submission_id"):
+                            if cell["submission_id"] is not None:
                                 assert record["student_key"] == trial.STUDENT
-                                assert cell["version"] == 2 and cell["score"] == cells[cell["submission_id"]]
-                            else:
-                                assert cell["score"] is None and cell["directory"] is None
-                    delivered = {c["submission_id"]: bundle.read(c["directory"] + "/main.py")
-                                 for s in records for c in s["cells"] if c.get("submission_id")}
+                                assert cell["version"] == 2 and cell["score"] == cell["max_score"] == 100
+                                delivered[cell["submission_id"]] = (cell["assignment_id"],
+                                                                     bundle.read(cell["directory"] + "/main.py"))
                     assert delivered == solutions
                 print("Matched semester CSV, receipts and all three latest submissions", flush=True)
                 if presets or guide_examples:
@@ -511,6 +505,8 @@ def check(root, delivery, evidence, *, presets=False, guide_examples=False):
                     form = page.locator('form[action$="/assignments/import"]')
                     form.locator("[name=file]").set_input_files(instructor(delivery, key))
                     form.locator("[name=no_deadline]").check()
+                    form.locator("[data-import-preview]").click()
+                    expect(form.locator("[data-import-summary]")).to_be_visible()
                     form.get_by_role("button", name="비공개 초안으로 가져오기").click()
                     expect(page.locator("[data-draft-revision]")).to_have_text("1")
                     expect(page.locator("#draft-problem [name=title]")).to_have_value(doc["title"])

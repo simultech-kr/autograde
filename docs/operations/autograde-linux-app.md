@@ -1,5 +1,7 @@
 # Ubuntu 실습실용 Autograde IDE
 
+**Ubuntu Desktop 24.04 x86-64에서 새 시험을 진행할 때**는 [0.5.40 시작 안내](../guide/ubuntu-seat-0540.html)와 [설치·기관 설정](ubuntu-seat-0540.md)을 사용합니다. [X11 검증 결과](../testing/ubuntu-seat-0540.md)와 아래의 과거 버전별 설치 자료를 구분하세요.
+
 대상은 Ubuntu Desktop 22.04·24.04의 x86-64 PC와 로컬 X11·Wayland 세션이다. 한 PC에서 여러 학생이 교대로 실습할 수 있다. 운영자가 배포본을 설치한 뒤 학생은 앱 메뉴의 **Autograde IDE**를 클릭한다.
 
 ## Ubuntu 24.04 실습석 설치
@@ -119,6 +121,8 @@ python -m pytest -q -s tests/isolated/test_linux_python_classroom.py \
 - 설치 스크립트 `scripts/ide/install-ubuntu-ide.sh`
 - 실행 점검 스크립트 `scripts/ide/check-linux-workbench.mjs`
 - 수업 준비 점검 스크립트 `scripts/ide/check-ubuntu-classroom.mjs`
+
+설치 스크립트가 두 점검 파일의 SHA-256을 검사합니다. 세 스크립트를 같은 커밋에서 가져와 새 배포 디렉터리에 함께 게시하세요. 기존 디렉터리는 이전 설치 스크립트를 쓰는 좌석을 위해 유지합니다. 점검 도구가 0.5.38의 Python 파일을 인식하더라도 위 설치 스크립트가 받는 IDE는 0.5.26입니다.
 
 저장소가 있는 좌석에서는 아래 예시의 URL을 기관에서 준비한 **디렉터리 주소**로 교체한다.
 

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>첫 오답에서 재제출까지 · Autograde Python</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#122639;font:16px/1.63 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,header,footer{max-width:1184px;margin:auto;padding:0 clamp(16px,4vw,52px)}
+header,footer,.bar,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-block:22px 16px;border-bottom:1px solid #d5dfe7}
+header strong{display:flex;gap:12px;align-items:center;letter-spacing:-.04em;font-size:20px}
+.mark{display:grid;place-items:center;width:32px;height:32px;background:#164f9b;border-radius:8px;color:white;font:700 21px monospace}
+small,footer,figcaption,.intro{font-size:14px;color:#465e73}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(26px,3.3vw,38px);letter-spacing:-.05em;line-height:1.3;margin:25px 0 7px}
+button{font:inherit;font-weight:650;background:white;color:#183952;border:1px solid #c7d4df;padding:10px 15px;border-radius:8px;cursor:pointer}
+button:hover:enabled{background:#e5eef9}button:focus-visible,summary:focus-visible{outline:3px solid #be5a09;outline-offset:3px}
+button:disabled{color:#657582;background:#edf1f4;cursor:default}
+nav{margin:22px 0 17px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+nav button{text-align:left;border:0;background:#e7edf3;display:flex;gap:10px;align-items:center}
+nav button span{font:600 13px ui-monospace,monospace;color:#4c667e}
+nav [aria-current=step],.primary{color:#fff;background:#14539c}nav [aria-current] span{color:#cce1ff}
+nav button[aria-current]:hover,.primary:hover:enabled{background:#0f457d}
+section{background:white;border:1px solid #d6dfe7;border-radius:14px;padding:clamp(16px,2.7vw,32px)}
+section+section{margin-top:16px}
+.enhanced section{margin-top:0}
+h2{font-size:clamp(21px,2.5vw,28px);letter-spacing:-.045em;line-height:1.4;margin:6px 0}
+h3{font-size:16px;letter-spacing:-.02em}
+.role{color:#126454;font-size:14px;font-weight:700}
+.explain{color:#37536a;margin-bottom:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.box{padding:16px 20px;border-radius:8px;background:#eff4f8}
+.box p{font-size:15px;margin-top:4px;color:#304e66}
+.code{font:500 16px/1.75 ui-monospace,Consolas,monospace;letter-spacing:-.02em;background:#11263d;color:#f2f5fb;border-radius:9px;padding:17px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.code b{color:#f7c497}.code em{color:#97efda;font-style:normal}
+figure{margin:18px auto 0}figcaption{margin-bottom:6px;font-size:13px}
+.frame{max-width:100%;background:white;border:1px solid #d3dfe9;border-radius:6px;overflow:auto;overscroll-behavior:contain}
+img{display:block;width:100%;height:auto}.tall{max-height:355px}.tall img{margin-top:-27%}
+details{border-top:1px solid #dbe3eb;margin-top:20px;padding-top:14px}summary{cursor:pointer;color:#154f91;font-weight:600}
+details[open] .frame{max-height:none}details[open] img{margin:0}
+.bar{margin:16px 0}.bar span{font-variant-numeric:tabular-nums;color:#37536a}
+footer{padding-block:16px 24px;font-size:13px}strong{font-weight:750}
+.markers{display:grid;grid-template-columns:61px repeat(7,1fr);text-align:center;gap:3px;align-items:center;max-width:475px;margin:7px auto}
+.markers span{display:grid;place-items:center;min-height:30px;font:500 16px/1.6 ui-monospace,monospace}
+.markers .key{font:600 13px system-ui;color:#3a556c}
+.markers span:nth-child(8n+5){color:#843912;background:#fff0d7;border-radius:4px;font-weight:bold}
+[hidden]{display:none!important}
+@media(max-width:730px){nav{grid-template-columns:1fr 1fr;margin:14px 0}.grid{grid-template-columns:1fr;gap:10px}.box,.code{padding:13px}.markers{grid-template-columns:45px repeat(7,1fr);gap:1px}.markers .key{font-size:12px}.code{font-size:14px}
+nav button{font-size:14px;gap:6px;padding:11px 9px}.frame img{min-width:795px}.frame.tall img{margin-top:-215px}.frame.tall{max-height:340px}.bar{gap:6px}.bar button{padding:10px;font-size:14px}.bar span{font-size:14px}
+header{padding-block:14px;gap:5px}h1{margin-top:17px}.intro{font-size:13px}.explain{font-size:15px}}
+@media screen and (max-width:730px){
+figure:after{content:"화면을 좌우로 밀어 나머지 부분을 확인하세요.";font-size:13px;color:#405874}}
+@media screen and (min-width:1000px) and (max-height:850px){
+header{padding-block:10px}h1{margin-top:12px;font-size:30px}nav{margin-block:12px}section{padding:18px 24px}
+.grid{margin:10px 0}figure{margin-top:10px}.explain{margin-bottom:12px}.tall img{margin-top:-35.9%}.tall{max-height:260px}}
+@media print{
+@page{size:A4 landscape;margin:14mm}
+body{background:white;font-size:12pt}header,nav,.bar,footer,details,.intro,h1{display:none!important}main{padding:0}
+section[hidden],section{display:block!important;break-after:page;break-inside:avoid;border:none;padding:0;margin:0!important}
+section:last-of-type{break-after:auto}
+.frame img{min-width:0;margin:0}.frame{overflow:hidden;max-width:225mm;margin:auto}
+#hint .frame{height:61.8mm;max-height:61.8mm;max-width:245mm}
+#hint .frame img{margin-top:-35.9%;width:100%;min-width:0}
+#retry .frame{max-width:219mm}
+#track .frame{max-width:243mm}
+.grid{grid-template-columns:1fr 1fr;gap:15px;margin:16px 0}.code,.code em,.code b{color:#122639}
+.code{font-size:14pt;background:#f1f5f9;border:1px solid #d3dfe9;padding:10px 20px}.box p{font-size:12pt}
+.markers{margin:0}.markers span{min-height:21px}
+section:before{content:"Autograde  /  Python 3.12  ·  R10.49.30  ·  모의 수업 화면";font-weight:700;font-size:11pt;display:block;border-bottom:1px solid #d5dfe7;padding-bottom:9px;margin-bottom:14px}
+.role{font-size:12pt}.explain{margin-bottom:16px}h2{font-size:23pt;margin-block:6px}figcaption{font-size:11pt}
+#lesson h2{margin-block:14px}#lesson .grid{margin-block:32px}#lesson .frame{max-width:265mm}#lesson .box{padding:23px}}
+</style>
+</head>
+<body>
+<header><strong><span class="mark" aria-hidden="true">A</span>Autograde <small>Python 3.12</small></strong><small>교수자 시연 &nbsp; / &nbsp; R10.49.30</small></header>
+<main>
+<h1>학생은 틀린 부분을 어떻게 찾을까요?</h1>
+<p class="intro">모의 수업에서 실제로 채점한 한 학생의 기록입니다. 화면 속 버튼은 캡처 이미지입니다.</p>
+<nav aria-label="시연 단계" hidden>
+<button aria-controls="lesson"><span>01</span> 과제 설계</button><button aria-controls="hint"><span>02</span> 수정 힌트</button><button aria-controls="retry"><span>03</span> 재제출</button><button aria-controls="track"><span>04</span> 교수자 확인</button>
+</nav>
+<section id="lesson">
+<div class="role">01 &nbsp; 교수자 · 출제</div>
+<h2>문자열을 바꾸지 않고 출력하는 과제입니다</h2>
+<p class="explain">한 줄을 입력받아 그대로 출력합니다. 눈으로 세기 어려운 긴 문자열을 사용해 학생이 오류 위치를 찾을 수 있는지 확인합니다.</p>
+<div class="grid"><div class="box"><h3>공개 테스트 · 60점</h3><p>‘가’를 420번 반복한 뒤 줄을 바꿉니다. 줄바꿈까지 포함하면 입력과 예상 출력은 각각 421자입니다.</p></div>
+<div class="box"><h3>비공개 테스트 · 40점</h3><p>다른 문자열에도 같은 원리가 적용되는지 평가합니다. 학생은 평가 요소와 힌트를 볼 수 있습니다.</p></div></div>
+<figure><figcaption>교수자 화면 · 과제 공개 전 채점 조건</figcaption><div class="frame" tabindex="0" role="region" aria-label="채점 조건 화면"><img src="{{review}}" alt="Python 3.12. 공개 1개, 비공개 1개, 만점 100점. 채점 즉시 점수와 피드백 공개."></div></figure>
+</section>
+<section id="hint">
+<div class="role">02 &nbsp; 학생 · 첫 제출 &nbsp; 0 / 100점</div>
+<h2>예시가 끝난 뒤의 오류도 위치를 알려줍니다</h2>
+<p class="explain">화면에는 예시가 400자까지 보입니다. 채점기는 전체 출력을 비교해 처음 다른 위치인 <strong>1행 410열</strong>을 알려줍니다.</p>
+<div class="grid"><div class="code" aria-label="첫 제출 코드">s = input()
+print(s[:409] + <b>'!'</b> + s[410:])</div>
+<div class="markers" aria-label="시연용 설명. 410번째 가가 느낌표로 바뀌었습니다.">
+<span class="key">위치</span><span class="key">407</span><span class="key">408</span><span class="key">409</span><span class="key">410</span><span class="key">411</span><span class="key">412</span><span class="key">413</span>
+<span class="key">예상</span><span>가</span><span>가</span><span>가</span><span>가</span><span>가</span><span>가</span><span>가</span>
+<span class="key">제출</span><span>가</span><span>가</span><span>가</span><span>!</span><span>가</span><span>가</span><span>가</span>
+</div></div>
+<figure><figcaption>학생 화면 · 위 문자 비교표는 설명용입니다. 아래에서 실제 채점 힌트를 확인하세요.</figcaption><div class="frame tall" tabindex="0" role="region" aria-label="첫 제출 힌트"><img src="{{feedback}}" alt="첫 차이 1행 410열. 예상 글자, 실제 기호. 421자 중 처음 다른 위치를 안내. 비공개 테스트에서는 입력값, 정답과 위치를 숨김."></div></figure>
+<details><summary>첫 제출 화면 전체 보기</summary></details>
+</section>
+<section id="retry">
+<div class="role">03 &nbsp; 학생 · 재제출 &nbsp; 100 / 100점</div>
+<h2>수정한 코드로 다시 제출하면 점수가 바뀝니다</h2>
+<p class="explain">문자열 중간을 교체한 부분을 제거합니다. 이번 제출은 100점이고, 이전 제출 중 최고점은 0점입니다.</p>
+<div class="code" aria-label="수정한 코드">s = input()
+<em>print(s)</em></div>
+<figure><figcaption>학생 화면 · 버전 2와 버전 1의 점수 차이</figcaption><div class="frame" tabindex="0" role="region" aria-label="재제출 점수 화면"><img src="{{result-2}}" alt="이번 제출 100점, 직전 대비 100점 상승. 이전 최고점 0점."></div></figure>
+</section>
+<section id="track">
+<div class="role">04 &nbsp; 교수자 · 제출 이력</div>
+<h2>두 번의 제출을 같은 학생의 기록으로 확인합니다</h2>
+<p class="explain">교수자 화면에서도 최신 제출 100점과 이전 최고점 0점이 구분됩니다. 수업 중에는 ‘이력·코드 확인’에서 두 버전의 풀이를 비교할 수 있습니다.</p>
+<figure><figcaption>교수자 화면 · 합성 학번 992006 · 누적 제출 2회</figcaption><div class="frame" tabindex="0" role="region" aria-label="교수자 결과 화면"><img src="{{teacher}}" alt="문자열 한 줄을 그대로 출력하기. 2회 제출. 최신 점수 100점, 이전 최고점 0점. 이력 확인과 ZIP 받기."></div></figure>
+<div class="grid"><div class="box"><h3>수업에서 물어볼 질문</h3><p>출력의 410번째 문자와 Python의 문자열 인덱스 409는 어떤 관계인가요?</p></div><div class="box"><h3>다음 실습</h3><p>한 글자만 입력했을 때도 원래 코드가 같은 결과를 낼지 예측하고, 짧은 입력과 긴 입력으로 확인해 보세요.</p></div></div>
+</section>
+<div class="bar" hidden><button id="back">이전</button><span id="progress" aria-live="polite"></span><button id="next" class="primary">다음</button></div>
+</main>
+<footer><span>외부 연결 없이 열립니다. 실제 학생 정보는 사용하지 않았습니다.</span><span>표준판 · HTTPS 포털 실측</span></footer>
+<script>
+const panels = Array.from(document.querySelectorAll('section'));
+const steps = Array.from(document.querySelectorAll('nav button'));
+const back = document.querySelector('#back'), next = document.querySelector('#next');
+const hintFrame = document.querySelector('.tall'), detail = document.querySelector('details');
+let current = 0;
+function show(n, reposition=true){
+  current=n;
+  panels.forEach((panel,i)=>{
+    panel.hidden=i!==n;
+    if(i===n) steps[i].setAttribute('aria-current','step');
+    else steps[i].removeAttribute('aria-current');
+  });
+  back.disabled=n===0;
+  next.textContent=n===3?'처음부터 보기':steps[n+1].lastChild.textContent.trim()+' →';
+  document.querySelector('#progress').textContent=(n+1)+' / 4';
+  if(reposition){
+    window.scrollTo(0,0);
+    const heading=panels[n].querySelector('h2');
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+  }
+}
+steps.forEach((step,i)=>step.onclick=()=>show(i));
+back.onclick=()=>show(Math.max(current-1,0));
+next.onclick=()=>show((current+1)%4);
+detail.ontoggle=()=>{
+  hintFrame.classList.toggle('tall',!detail.open);
+  detail.querySelector('summary').textContent=detail.open?'전체 화면 접기':'첫 제출 화면 전체 보기';
+  if(detail.open) hintFrame.scrollIntoView({block:'start'});
+};
+document.querySelector('nav').hidden=document.querySelector('.bar').hidden=false;
+document.body.classList.add('enhanced');
+show(0,false);
+</script>
+</body>
+</html>

@@ -18,11 +18,19 @@ ROOT = Path(__file__).resolve().parents[2]
 CAFE = '67ff1bb568a2c21c6a184be09d2138adbdcf4e9d1542cdfafd1602b95ef8fe10'
 # R10.44 and R10.45 share a server but only the latter has the new score view.
 # The guide targets an explicit portal version. Never guess it from the ZIP name.
-CURRENT = 'R10.48'
-WEEKLY_RELEASES = ('R10.44', 'R10.45', 'R10.46', 'R10.47', CURRENT)
+TEMPLATE_RELEASE = 'R10.48'
+TRIAL = 'trial'
+CURRENT = TRIAL
+WEEKLY_RELEASES = ('R10.44', 'R10.45', 'R10.46', 'R10.47', TEMPLATE_RELEASE, TRIAL)
 FEEDBACK_1044 = '8acd32878136de17a10a2cd11374e7b7958f6a16abc4d3f493bf577ed603d9e3'
 FEEDBACK_1046 = '87af8461b9256f90e74e6242ba36a05e993c353c4d28b46045befbb62c34bf26'
 BUDGET_1048 = '0ccb35e7dad439b1146e1886383dad9af61b2a694a4db120d98f88cf485e79be'
+# Trial only. Checked against the server wheels of both .28 editions and
+# the current trial. Keep the historical handout selections above intact.
+FEEDBACK_TRIAL = '450d464ae9d9a4344b2e2c39ee3211172762ba27db7ae1711cd5d432f12796c7'
+BUDGET_TRIAL = 'ddb741f3dce51d0a5023f6d5e8e1a9c32ef28b3fa468cb7af0735ddc36be20c0'
+TERM_TRIAL = '65b5e4b9d17436ae250b675eaecbe490018d85fba8fa1e6662727e105781b82c'
+RUNNER_TRIAL = 'ad088c651dcc29566a1faf6b7ef62455a14e51deda10eaebebbc4b62c1421064'
 
 
 class GuideVersionError(ValueError):
@@ -36,26 +44,36 @@ def guide_html(release):
     def section(match):
         return match[2] if WEEKLY_RELEASES.index(match[1]) <= target else ''
 
-    page = re.sub(r'<!-- since (R10\.\d+) -->\n(.*?)<!-- end -->\n', section, source, flags=re.S)
-    if '<!-- since' in page or '<!-- end' in page or re.findall(r'R10\.\d+', page) != [CURRENT] * 3:
+    page = re.sub(r'<!-- since (R10\.\d+|trial) -->\n(.*?)<!-- end -->\n', section, source, flags=re.S)
+    if '<!-- since' in page or '<!-- end' in page or re.findall(r'R10\.\d+', page) != [TEMPLATE_RELEASE] * 3:
         raise GuideVersionError('Check the instructor guide version markers')
-    return page.replace(CURRENT, release).encode('utf-8')
+    return page.replace(TEMPLATE_RELEASE, 'Python 수업 시험판' if release == TRIAL else release).encode('utf-8')
 
 
 def check_guide_version(target, release):
-    if release not in WEEKLY_RELEASES or any(
-        label.upper() != release for label in re.findall(r'R\d+\.\d+', target.name, re.I)
-    ):
+    labels = re.findall(r'R\d+\.\d+|(?<![a-z])trial(?![a-z])', target.name, re.I)
+    if release not in WEEKLY_RELEASES or any(label.lower() != release.lower() for label in labels):
         raise GuideVersionError('Instructor ZIP name and --handout-release do not match')
     pin = FEEDBACK_1046 if release in ('R10.46', 'R10.47', 'R10.48') else FEEDBACK_1044
+    if release == TRIAL:
+        pin = FEEDBACK_TRIAL
     # Read from the same package used by the test, including when it is a zipped wheel.
     source = package_files('autograde')
     checks = [(pin, ('instructor_browser.py', 'instructor_check_feedback.py'))]
-    if release == 'R10.48':
+    if release in ('R10.48', TRIAL):
         # The feedback UI alone is also present in R10.47, without budget recovery.
-        checks.append((BUDGET_1048, ('assignment_admin_grader.py', 'fixed_stdio_grader.py',
-                                     'platform_bundle_worker.py', 'instructor_grading_recovery.py',
-                                     'grading_recovery.py', 'instructor_web.py')))
+        budget = BUDGET_TRIAL if release == TRIAL else BUDGET_1048
+        checks.append((budget, ('assignment_admin_grader.py', 'fixed_stdio_grader.py',
+                                'platform_bundle_worker.py', 'instructor_grading_recovery.py',
+                                'grading_recovery.py', 'instructor_web.py')))
+    if release == TRIAL:
+        checks.append((RUNNER_TRIAL, ('workshops/faculty/case_runner.js',)))
+        # The template and controls implement how pasted test cases retain
+        # line endings. Check their bytes alongside the Python importer.
+        checks.append((TERM_TRIAL, ('python_lab_browser.py', 'python_faculty_studio.py',
+                                    'python_term_import.py', 'instructor_term_import.py',
+                                    'instructor_term_import_browser.py', 'workshops/faculty/editor.html',
+                                    'workshops/faculty/faculty_studio.js')))
     for expected, files in checks:
         if sha256(b''.join((source / name).read_bytes() for name in files)).hexdigest() != expected:
             raise GuideVersionError('Load the server wheel matching --handout-release via PYTHONPATH')

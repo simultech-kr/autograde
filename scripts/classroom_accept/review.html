@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-@CSS_PIN@'; script-src 'sha256-@JS_PIN@'; base-uri 'none'; form-action 'none'">
+<title>실습실 인수 점검 | Autograde</title>
+<style>@CSS@</style>
+</head>
+<body>
+<header><div class="wrap nav"><b>Autograde</b><a href="../START.html" id="back">← 설치 안내</a><button id="reset">처음부터</button></div></header>
+<main class="wrap">
+<div class="intro"><div><h1>실습실 인수 점검</h1><p>전산 담당자와 교수자가 함께 진행합니다. 파일은 이 창에서만 읽습니다.</p></div>
+<div id="clock" role="timer">점검 전</div></div>
+<ol id="steps"><li>수령 자료</li><li>서버 연결</li><li>학생 좌석</li><li>수업 확인</li></ol>
+<p id="identity" hidden></p>
+<div role="alert" id="alert" tabindex="-1"></div>
+<section id="order">
+  <h2>수령한 두 파일을 열어 주세요</h2>
+  <p>서버 설치와 기동을 마친 뒤, 같은 요청 번호의 <code>verified</code> 폴더에서 찾습니다. 파일을 열면 서버 기종과 설치판을 자동으로 선택합니다.</p>
+  <div class="pair">
+    <article><h3>발급 상태</h3><code>verified/status.json</code><div id="statusIn"></div></article>
+    <article><h3>수령 내역</h3><code>verified/classroom/receipt.json</code><div id="receiptIn"></div></article>
+  </div>
+  <p id="matched" role="status"></p>
+  <div class="row"><button id="prepare" class="primary" disabled>서버 점검으로</button></div>
+  <details><summary>시작하기 전에 준비할 것</summary>
+    <p>서로 다른 실습실 컴퓨터 두 대와 시험 계정 두 개, Python 3.12가 필요합니다. 서버와 두 PC의 시각을 맞추세요. 서버 점검이 끝나면 좌석과 수업 확인을 15분 안에 마쳐야 합니다. 백업 복원 연습과 모의 수업을 미리 진행하세요.</p>
+    <p>여기서는 수령 도구가 확인한 발급 당시 상태를 대조합니다. 변경이 의심되면 새로 확인하세요. 서명 확인은 설치 안내의 학교 수령 절차에서 진행합니다.</p>
+  </details>
+</section>
+<section id="server" hidden>
+  <h2>서버에서 설치 파일과 접속 경로 확인</h2>
+  <p>설치 계정으로 <code>tool/lab</code> 폴더에서 실행하세요. 설치 폴더 경로를 입력하고, 결과는 설치·도구 폴더 밖의 새 폴더에 저장합니다.</p>
+  <div id="serverCmd"></div>
+  <div id="reportIn"></div>
+  <div id="serverState" role="status"></div>
+  <div class="row"><button id="orderAgain">수령 자료로 돌아가기</button><button id="newTicket">점검 번호 다시 받기</button><button id="goSeats" class="primary" disabled>좌석 점검으로</button></div>
+  <details><summary>검사기 SHA-256 확인</summary><code id="labPin"></code></details>
+</section>
+<section id="seats" hidden>
+  <h2>서로 다른 두 자리에서 연결 확인</h2>
+  <p>각 PC의 빈 폴더에 <code>tool/lab/Seat.pyz</code>와 서버 점검 결과 폴더의 <code>room.json</code>만 복사하세요. 각 폴더에서 해당 좌석 명령을 실행하고 생성된 JSON을 이 화면에서 엽니다.</p>
+  <details><summary>공용 PC에서 사용한 파일과 주소 정보</summary>
+    <p><code>room.json</code>에 학교 포털과 API 주소가 들어 있습니다. 학교 안에서만 사용하고 검사가 끝나면 공용 PC에서 복사본과 결과를 삭제하세요. 학번이나 비밀번호는 사용하지 않습니다.</p>
+    <p>별도로 전달받은 지문과 대조하세요. Seat.pyz SHA-256</p><code id="seatPin"></code>
+  </details>
+  <div class="pair" id="stations"></div>
+  <div class="row"><button id="serverAgain">서버 다시 점검</button><button class="primary" id="goReview" disabled>수업 확인으로</button></div>
+</section>
+<section id="review" hidden>
+  <h2>수업 검수와 운영 진단</h2>
+  <p>좌석 A와 B의 연결을 확인했습니다. 자동 점검으로 알 수 없는 항목은 시험 분반에서 직접 확인한 경우에만 표시하세요.</p>
+  <div id="manual"></div>
+  <h3>관리자와 담당 교수자 확인</h3>
+  <p>아래 버튼을 누른 뒤 관리자가 같은 서버의 <b>서버·실습실 운영</b>에서 <b>Python 예제 채점</b>을 포함해 새로 점검하고 상세 진단 JSON을 받습니다.</p>
+  <div class="row"><button id="begin">5분 점검 시작</button><span id="opsClock" role="timer"></span></div>
+  <div id="opsIn" hidden></div><div id="opsState" role="status"></div><div id="approvals"></div>
+  <p id="verdict" role="status"></p>
+  <div class="row"><button id="seatsAgain">좌석 다시 확인</button><button id="download" class="primary" disabled>확인 기록 저장</button></div>
+</section>
+<section id="complete" hidden>
+  <h2>확인 기록을 만들었습니다</h2>
+  <p>브라우저의 다운로드 목록에서 파일을 확인하세요. 운영과 재배포 승인은 기관과 공급사의 별도 절차입니다.</p>
+  <div id="summary"></div><div class="row"><button id="again">다시 저장</button><button id="print">인쇄</button></div>
+</section>
+<aside id="expired" hidden><h2>접속 점검 시간이 지났습니다</h2><p>발급 자료는 유지했습니다. 새 점검 번호로 서버와 좌석을 다시 확인하세요.</p><button id="restart" class="primary">서버 점검부터 다시 시작</button></aside>
+<footer>브라우저를 닫으면 입력한 내용이 지워집니다. 이 점검은 학생 개인정보와 로그인 정보를 요청하지 않습니다.</footer>
+</main>
+<script>@JS@</script>
+</body>
+</html>

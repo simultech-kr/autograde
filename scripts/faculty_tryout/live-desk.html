@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>수업 전환 · Autograde</title>
+<style nonce='DESK_NONCE'>
+:root{color-scheme:light dark;--ink:#102944;--sub:#43596f;--brand:#124ba5;--accent:#006b59;--line:#cedbe7;--paper:#fff;--pale:#f1f6fc;--hover:#e7f1ff;--danger:#a12522;--focus:#dc7200}
+*{box-sizing:border-box}
+body,button{font:16px/1.55 system-ui,-apple-system,"Malgun Gothic",sans-serif;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;color:var(--ink);background:var(--paper)}
+header,main,footer{width:min(1020px,92%);margin:auto}
+header,footer,.files,.actions,.brand,.clock,.role .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header,footer{padding:17px 0;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+header{border-bottom:1px solid var(--line)}
+.brand b{font-size:21px;font-weight:800;color:var(--brand)}
+.brand span{border-left:1px solid var(--line);padding-left:12px}
+.clock{gap:8px;font-variant-numeric:tabular-nums}
+.clock strong{font-size:19px;color:var(--accent)}
+.clock.soon strong,#status.error{color:var(--danger)}
+main{padding:32px 0 16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.1vw,40px);line-height:1.25;letter-spacing:-.04em;margin:6px 0 10px}
+h2{font-size:19px;letter-spacing:-.025em}
+p,li{color:var(--sub)}
+.kicker{color:var(--accent);font-size:15px;font-weight:750}
+button,summary{cursor:pointer;font-weight:700}
+button{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:10px 18px;color:var(--brand)}
+button:hover{background:var(--hover);border-color:currentColor}
+button:disabled,button[aria-disabled="true"]{cursor:wait;opacity:.64}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 14px}
+.role{padding:19px 22px 22px;text-align:left;border-radius:10px;display:flex;flex-direction:column;gap:3px}
+.role .top{width:100%;margin-bottom:10px;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--accent)}
+.role .top:after{content:"↗";font-size:21px;line-height:1}
+.role strong{font-size:24px;letter-spacing:-.03em;color:var(--ink)}
+.role small{font-size:15px;color:var(--sub);font-weight:450}
+#teacher{background:#154b9d;border-color:#154b9d}
+#teacher:hover{background:#0c3875}
+#teacher strong{color:white}
+#teacher .top,#teacher small{color:#e1eeff}
+.role .score{display:block;padding-top:9px;margin-top:10px;border-top:1px solid currentColor;color:var(--accent);font-weight:750;font-size:15px;grid-column:1/-1}
+#teacher .score{color:white;border-color:#ffffff70}
+.tip{font-size:14px}
+.tip b{color:var(--ink)}
+#status{color:var(--accent);font-weight:650;font-size:14px;margin-top:6px;min-height:22px}
+.files{background:var(--pale);gap:20px;padding:19px 22px;border-radius:10px;margin:4px 0 18px}
+.files p{margin-top:4px;font-size:15px}
+#kit{flex:none}
+summary{padding:14px 0}
+ol{margin:0 0 12px;padding-left:24px}
+li{padding:5px 0 5px 5px}
+li::marker{color:var(--brand);font-weight:bold}
+li b{color:var(--ink)}
+code{font-size:14px;color:var(--brand)}
+footer{border-top:1px solid var(--line)}
+footer p{flex:1;min-width:min(330px,100%)}
+footer b{color:var(--ink)}
+#end{color:var(--danger);font-size:15px}
+dialog{border:0;color:var(--ink);background:var(--paper);border-radius:12px;padding:26px;width:min(92%,440px)}
+dialog::backdrop{background:rgb(8 25 47 / 60%)}
+dialog h2{font-size:22px;margin-bottom:10px}
+.actions{margin-top:24px;justify-content:flex-end;flex-wrap:wrap}
+#confirm-end{background:#a12522;border-color:#a12522;color:white}
+#confirm-end:hover{background:#7d1917}
+@media(prefers-color-scheme:dark){
+  :root{--ink:#f1f6fb;--sub:#bfcede;--brand:#a6ccff;--accent:#78e2cc;--line:#455b74;--paper:#101d2d;--pale:#1c2d43;--hover:#213854;--danger:#ffada5;--focus:#ffce82}
+}
+@media(max-width:800px){
+  main{padding:24px 0 14px}
+  .roles{grid-template-columns:1fr;gap:10px;margin-top:18px}
+  .role{display:grid;grid-template-columns:1fr auto;padding:14px 17px;align-items:center}
+  .role .top{grid-area:1/2;margin:0}
+  .role strong{grid-area:1/1;font-size:21px}
+  .role small{grid-column:1/-1}
+  .files{align-items:stretch;flex-direction:column;padding:16px;gap:14px}
+  #end{width:100%}
+}
+@media(max-width:480px){header,.brand{gap:7px}.brand span{display:none}.brand b{font-size:18px}header{padding:13px 0}.clock{font-size:13px;gap:5px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Autograde</b><span>Python 수업 시연</span></div>
+  <div class="clock">남은 시간 <strong id="timer" role="timer">45:00</strong></div>
+</header>
+<main>
+  <p class="kicker">이 Mac에서만 진행하는 시험 수업</p>
+  <h1>자전거 대여료 계산 실습</h1>
+  <p>교수자로 과제를 공개한 뒤 학생 A로 제출해 보세요. 제출한 코드는 이 Mac에서 채점합니다.<br>
+     모의 계정만 사용하며 학교 성적에 반영되지 않습니다. 실제 학생 정보는 입력하지 마세요.</p>
+  <section class="roles" aria-label="역할별 수업 창">
+    <button type="button" class="role" id="teacher" aria-label="교수자" aria-describedby="teacher-purpose">
+      <span class="top">수업 관리</span><strong>교수자</strong>
+      <small id="teacher-purpose">과제 등록 · 피드백 · 성적 정산</small>
+      <span id="teacher-score" class="score">현황 확인 중</span>
+    </button>
+    <button type="button" class="role" id="a" aria-label="학생 A" aria-describedby="a-purpose">
+      <span class="top">990001</span><strong>학생 A</strong>
+      <small id="a-purpose">코드 제출 · 의견 확인 · 재제출</small>
+      <span id="a-score" class="score">현황 확인 중</span>
+    </button>
+    <button type="button" class="role" id="b" aria-label="학생 B" aria-describedby="b-purpose">
+      <span class="top">990002</span><strong>학생 B</strong>
+      <small id="b-purpose">답안 분리와 미제출 상태 확인</small>
+      <span id="b-score" class="score">현황 확인 중</span>
+    </button>
+  </section>
+  <p class="tip">역할을 누르면 열어 둔 창으로 돌아갑니다. 이 화면은 Chrome 메뉴의 <b>창 → 수업 전환 · Autograde</b>에서 찾으세요.</p>
+  <p id="status" role="status"></p>
+  <section class="files" aria-labelledby="materials">
+    <div>
+      <h2 id="materials">교수자용 실습 자료</h2>
+      <p>등록 ZIP과 예시 답안이 있습니다. 학생에게는 <b>학생용</b> 폴더의 연습 ZIP만 전달하세요.<br>
+        시연 중 내려받은 자료는 <b>받은 파일</b> 폴더에 모입니다. 종료 전에 필요한 파일을 따로 복사하세요.</p>
+    </div>
+    <button type="button" id="kit">Finder에서 자료 열기</button>
+  </section>
+  <details>
+    <summary>처음이라면 · 과제 등록부터 정산까지</summary>
+    <ol>
+      <li><b>교수자</b>에서 <b>과제 관리 → 이전 과제 가져오기</b>를 열고 교수자용 ZIP을 선택하세요. 마감과 배점을 확인한 후 비공개 초안으로 가져옵니다.</li>
+      <li>정답 100점과 예시 오답 60점을 검증한 뒤 과제를 공개하세요. <b>브라우저 실습 설정</b>에서 연습과 웹 제출을 모두 허용합니다.</li>
+      <li><b>학생 A</b>로 과제를 열고 <b>웹에서 공식 제출</b>에서 <code>1-60.py</code>를 선택하세요. 코드와 모의 제출임을 확인하고 제출하세요. 교수자 창에서 해당 답안에 의견을 남기고 학생 A로 확인합니다.</li>
+      <li><code>2-100.py</code>를 제출하고 <code>1-60.py</code>를 한 번 더 제출하세요. 최신 점수는 60점, 이전 최고점은 100점입니다.</li>
+      <li><b>학생 B</b>에게 A의 코드와 점수가 보이지 않는지 확인하세요. B는 제출하지 않습니다. 교수자 창에서 <b>학기 과제 정산</b>을 열고 점수 기준과 미제출 학생을 확인하세요.</li>
+    </ol>
+    <p>과제를 공개하기 전에 학생 창을 열었다면 과제 목록을 새로고침하세요. 로그인 화면이 보이면 해당 역할의 창만 모두 닫고 이 화면에서 다시 선택하세요. 작성 중인 코드는 창을 닫기 전에 저장하세요.</p>
+  </details>
+</main>
+<footer>
+  <p><b>이 창을 닫거나 45분이 지나면 임시 수업과 기록이 삭제됩니다.</b><br>
+    필요한 파일은 먼저 저장하세요. 임시 폴더 밖에 직접 저장한 파일은 남습니다.</p>
+  <button type="button" id="end">시연 종료</button>
+</footer>
+<dialog id="ending" aria-labelledby="question" aria-describedby="warning">
+  <h2 id="question">시연을 종료할까요?</h2>
+  <p id="warning">교수자와 두 학생의 창이 닫히고 임시 과제, 답안, 점수가 삭제됩니다. 임시 폴더 밖에 직접 저장한 파일은 남습니다.</p>
+  <div class="actions">
+    <button type="button" id="cancel-end" autofocus>취소</button>
+    <button type="button" id="confirm-end">종료하고 삭제</button>
+  </div>
+</dialog>
+<script nonce='DESK_NONCE'>
+(() => {
+  const byId = id => document.getElementById(id);
+  const status = byId('status'), ending = byId('ending'), timer = byId('timer');
+  const roles = ['teacher', 'a', 'b', 'kit'];
+  const start = Date.now(), began = performance.now();
+  let busy = false, expired = false, clearMessage;
+  function message(text, error = false) {
+    clearTimeout(clearMessage);
+    status.classList.toggle('error', error);
+    status.textContent = text;
+  }
+  function updateClock() {
+    const elapsed = Math.max(Date.now() - start, performance.now() - began);
+    const seconds = Math.max(0, REMAINING_SECONDS - Math.floor(elapsed / 1000));
+    const two = value => String(value).padStart(2, '0');
+    timer.textContent = two(Math.floor(seconds / 60)) + ':' + two(seconds % 60);
+    timer.parentNode.classList.toggle('soon', seconds <= 300);
+    if (!seconds && !expired) {
+      expired = true;
+      roles.forEach(id => { byId(id).disabled = true; });
+      message('45분이 지나 시연이 끝났습니다.');
+    }
+  }
+  async function run(action) {
+    if (busy || (expired && action !== 'end')) return;
+    busy = true;
+    const buttons = document.querySelectorAll('button');
+    buttons.forEach(button => button.setAttribute('aria-disabled', 'true'));
+    message(action === 'end' ? '임시 수업을 정리하고 있습니다.' : '여는 중입니다…');
+    try {
+      const result = await window.facultyAction(action);
+      if (!result || result.ok !== true) throw new Error();
+      if (action === 'end') return;
+      if (!expired) message(action === 'kit' ? 'Finder에서 실습 자료를 열었습니다.' :
+        byId(action).getAttribute('aria-label') + ' 창을 열었습니다.');
+      clearMessage = setTimeout(() => message(''), 3600);
+    } catch {
+      message(action === 'end' ? '종료하지 못했습니다. 다시 시도하거나 이 창을 닫아 주세요.' :
+        '열지 못했습니다. 시연이 실행 중인지 확인한 후 다시 시도하세요.', true);
+    } finally {
+      busy = false;
+      buttons.forEach(button => button.removeAttribute('aria-disabled'));
+    }
+  }
+  roles.forEach(id => byId(id).addEventListener('click', () => run(id)));
+  byId('end').addEventListener('click', () => { if (!busy) ending.showModal(); });
+  byId('cancel-end').addEventListener('click', () => ending.close());
+  byId('confirm-end').addEventListener('click', () => { ending.close(); run('end'); });
+  updateClock();
+  setInterval(updateClock, 1000);
+  document.addEventListener('visibilitychange', updateClock);
+  let pending = false;
+  async function refresh() {
+    if (expired || busy || pending || document.hidden) return;
+    pending = true;
+    let snapshot;
+    try {
+      const result = await window.facultyAction('progress');
+      if (result?.ok) snapshot = result.status;
+    } catch {}
+    for (const role of ['teacher','a','b']) {
+      byId(role + '-score').textContent = snapshot?.[role] || '현황 확인 필요';
+    }
+    pending = false;
+  }
+  refresh();
+  setInterval(refresh, 3000);
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('focus', refresh);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>@TITLE@ · Autograde</title>
+<style>
+:root{color-scheme:light dark;--ink:#142a3a;--body:#30475a;--accent:#006c61;--tint:#e3f5f0;--bg:#fff;--line:#d6e1e5;--console:#142938;--cmd:#ebf5f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:1rem/1.78 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{border-bottom:1px solid var(--line)}
+header div,main{margin:auto;width:min(69rem,92%)}
+header div{display:flex;align-items:center;justify-content:space-between;gap:1em;padding-block:1rem}
+header strong{font-size:1.3rem;letter-spacing:-.04em}
+header span{font-size:.91rem}
+main{display:grid;grid-template-columns:13.2rem minmax(0,1fr);gap:clamp(1.5rem,4vw,4.5rem);padding-block:3.5rem 7rem}
+nav{position:sticky;top:2rem;align-self:start;display:grid;gap:.22rem}
+a{color:var(--accent);text-underline-offset:.22rem;font-weight:630}
+nav a{display:flex;align-items:center;gap:.8em;text-decoration:none;padding:.65em .6em;border-radius:.45rem;color:var(--body)}
+nav b{display:grid;place-items:center;min-width:1.8em;line-height:1.8;color:var(--accent);background:var(--tint);border-radius:50%;font-size:.88em}
+nav a:hover,nav a:focus-visible{background:var(--tint);color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,strong{color:var(--ink)}
+h1,h2{line-height:1.34;letter-spacing:-.04em;margin:0 0 .65em}
+h1{font-size:clamp(1.85rem,4vw,2.6rem)}
+h2{font-size:1.44rem}
+section{scroll-margin-top:2rem;margin-block:2.3rem;padding-top:2rem;border-top:1px solid var(--line)}
+section:target{border-color:var(--accent)}
+section:target h2,.label strong{color:var(--accent)}
+.label{font-size:.92rem;margin:0 0 .7rem}
+.summary{font-size:1.1rem;line-height:1.7}
+code{font-family:ui-monospace,monospace;font-size:.91em}
+p code{color:var(--accent)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;padding:1.15rem;line-height:1.7;background:var(--console);color:var(--cmd);border-radius:.6rem}
+@media(prefers-color-scheme:dark){:root{--ink:#edf5fb;--body:#c4d4df;--bg:#0e1c25;--line:#35505f;--accent:#76e2cb;--tint:#193b3b;--console:#1b3443}}
+@media(max-width:48rem){main{display:flex;flex-direction:column;padding-block:1.6rem 3rem}nav{position:static;grid-template-columns:1fr 1fr;width:100%;font-size:.94rem}nav a{padding:.6em .2em;gap:.45em}article{min-width:0}header span{font-size:.82rem}pre{padding:.9rem}}
+@media print{nav,header,article>a{display:none}main{display:block;width:100%;padding:0}body{font-size:10pt}body,pre,p code,h1,h2,strong,.label strong,section:target h2{background:white;color:black}h2{break-after:avoid}pre{break-inside:avoid;border:1px solid #aaa}}
+</style>
+<header id="top"><div><strong>Autograde</strong><span>서버 운영 안내서</span></div></header>
+<main>
+<nav aria-label="이전 단계">@NAV@</nav>
+<article>
+<p class="label">@LABEL@</p><h1>@TITLE@</h1>
+<p class="summary">@INTRO@</p>
+@STEPS@
+<a href="#top">처음으로 돌아가기 ↑</a>
+</article>
+</main>
+</html>

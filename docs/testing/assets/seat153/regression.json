@@ -1,0 +1,16 @@
+{
+  "modules": [
+    "setup_upgrade_guard",
+    "first_admin",
+    "first_admin_deploy",
+    "deployment_runner",
+    "upgrade_release",
+    "portal_source_bundle",
+    "pack_portal_trial",
+    "portal_candidate"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "tests": 547
+}

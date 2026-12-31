@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; base-uri 'none'; form-action 'none'; script-src '@@script@@'; style-src '@@style@@'">
+<title>교수자용 Python 수업 시연 · Autograde</title>
+<style>
+:root{color-scheme:light;--ink:#112f38;--sub:#425d65;--green:#00675f;--line:#d2e1de;--mint:#d9f6e9;--white:white;--canvas:#f4f7f6}
+*{box-sizing:border-box}
+body{background:var(--canvas);color:var(--ink);font:16px/1.65 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+header,main,footer{max-width:1110px;margin:auto;padding:0 3%}
+header,footer,.actions,.brand{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+header{padding-block:1.1rem}.brand{font-weight:800;font-size:1.23rem;letter-spacing:-.04em;color:var(--green);gap:.52rem}
+.mark{width:1.7rem;height:1.7rem}header small{font-weight:690;color:#8e440c;background:#fff1dc;padding:.15rem .65rem;border-radius:4px}
+h1,h2,h3,p,ol,pre{margin:0}h1,h2,h3{line-height:1.36;letter-spacing:-.034em}h1{font-size:clamp(1.65rem,3.4vw,2.33rem)}h2{font-size:1.38rem}h3{font-size:1.08rem}
+.hero{background:#10313b;color:white;padding:clamp(20px,4vw,34px);border-radius:15px;display:grid;grid-template-columns:1.7fr 1fr;gap:1.4rem;align-items:center}
+.hero p{color:#e0f0f1;margin-top:.65rem;max-width:36rem}.hero small{color:#9af3d2;display:block;font-weight:700;margin-bottom:.6rem}
+a,button{color:var(--green);font-weight:680;text-underline-offset:.2em}
+button,a.btn{font-size:.94rem;line-height:1.45;font-family:inherit;text-align:center;background:var(--white);border:1px solid var(--line);border-radius:7px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:.6rem .9rem;cursor:pointer;text-decoration:none;gap:.52rem}
+a.btn:hover,button:hover{border-color:var(--green);text-decoration:underline}
+a:focus-visible,button:focus-visible,pre:focus-visible{outline:3px solid #ec9c25;outline-offset:3px}
+.hero .btn{color:#0a3d35;background:#a6f6d4;border-color:transparent;margin-top:1.15rem}.hero .btn:hover{background:#c4ffe7}
+.timeline{display:flex;align-items:end;gap:.7rem;text-align:center;background:#1e454e;padding:1.2rem 1.15rem .95rem;border-radius:10px}
+.timeline div{flex:1;display:grid;gap:.3rem;justify-items:center}
+.timeline span{font-size:.88rem;color:#ceebec}.timeline b{font-size:1.2rem;font-variant-numeric:tabular-nums}.timeline i{width:78%;background:#aed5dd;border-radius:4px 4px 0 0;height:2.1rem}.timeline div:nth-child(2) i{height:4.2rem;background:#93f0cb}
+.intro{padding:1.8rem 0 1rem}.intro p,.sub,footer{color:var(--sub);font-size:.95rem}.intro p{margin-top:.3rem}
+.tabs{display:flex;border-bottom:1px solid var(--line);gap:.5rem}
+.tabs button{border:0;border-radius:0;background:none;color:var(--sub);padding:.65rem 1.15rem;border-bottom:3px solid transparent;flex:1}
+.tabs button[aria-selected=true]{border-color:var(--green);color:var(--green);background:var(--mint)}
+section.panel{background:var(--white);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:clamp(16px,3vw,27px)}
+.columns{display:grid;grid-template-columns:1fr .8fr;gap:2rem}.columns>*{min-width:0}
+ol{padding-left:1.55rem}li{padding-left:.25rem}li::marker{color:var(--green);font-weight:700}li+li{margin-top:.65rem}
+section h3{margin-bottom:.6rem}aside{padding:1.1rem;background:var(--canvas);border-radius:8px}
+aside a{display:block;margin-top:.5rem}aside a.btn,.actions{margin-top:.9rem}.btn.emph{color:var(--white);background:var(--green);border-color:var(--green)}
+.path{display:block;font-size:.84rem;margin-top:.65rem;word-break:break-all}
+.attempts{margin-top:.9rem;display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}.attempts button[aria-pressed=true]{background:var(--green);color:var(--white);border-color:var(--green)}
+pre{color:#e5f9ef;background:#12333d;line-height:1.6;padding:.85rem 1rem;tab-size:4;font-family:ui-monospace,monospace;font-size:.88rem;white-space:pre;overflow:auto;border-radius:8px}
+.try{display:grid;grid-template-columns:1.2fr 1fr;gap:1.55rem}.try>div{min-width:0}.try .actions{justify-content:flex-start;margin-top:.55rem}
+#message{font-size:.88rem;color:var(--green)}.result{margin-top:1rem;border-top:1px solid var(--line);padding-top:.65rem}.result strong{display:block;color:var(--green);font-size:1.25rem}
+details{margin-top:1.15rem;border:1px solid var(--line);border-radius:7px;padding:.9rem 1.1rem;background:var(--white)}summary{font-weight:660;cursor:pointer}details ol{margin-top:.7rem}
+footer{padding-block:1rem 2rem;font-size:.86rem}footer a{margin-left:.5rem}
+[hidden]{display:none!important}
+figure{margin:1rem 0 0}figcaption{font-weight:650;font-size:.92rem;margin-bottom:.35rem}figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px}
+@media(max-width:730px){pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}.hero,.columns,.try{grid-template-columns:1fr;gap:1rem}.timeline{display:none}header{padding-block:.8rem}.tabs button{padding:.55rem .22rem;font-size:.88rem}.tabs{gap:0}.attempts button{padding:.45rem .5rem;font-size:.85rem;flex:1}.brand{font-size:1.08rem}.intro{padding:1.35rem 0 .7rem}header small{font-size:.77rem}pre{font-size:.8rem}.try .actions{gap:.45rem}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e6f6f3;--sub:#b7cfce;--green:#95edd0;--line:#385457;--mint:#193f3e;--white:#132c32;--canvas:#0b1e24}header small{background:#462c1c;color:#ffd5a0}.hero{border:1px solid #385457}}
+</style></head><body>
+<header><div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#00776a"/><path d="m7 24 9-17 9 17M9 16l6 6 8-11" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Autograde</div><small>교수자 전용 · 정답 포함</small></header>
+<main>
+<div class="hero">
+<div><small>Python &nbsp; / &nbsp; 조건문과 나머지 연산</small>
+<h1>31분을 빌렸는데 왜 0원일까요?</h1>
+<p>30분까지 무료인 자전거 대여료를 계산해 보세요. 학생이 힌트를 읽고 코드를 고칠 때 점수와 피드백이 어떻게 달라지는지 확인할 수 있습니다.</p>
+<a class="btn" href="lab/practice.html" target="_blank" rel="noopener">5분 모의 수업 시작 <span aria-hidden="true">↗</span></a>
+<p>@@next_step@@이 PC에서만 채점합니다. 학생 성적에는 남지 않습니다.</p></div>
+<div class="timeline" aria-label="모의 제출 예시, 120점 만점"><div><b>60점</b><i></i><span>첫 제출</span></div><div><b>120점</b><i></i><span>수정 후</span></div><div><b>60점</b><i></i><span>재제출</span></div></div>
+</div>
+<div class="intro"><h2>수업 포털에서 직접 시연하기</h2>
+<p>시험 분반과 교수자·모의 학생 계정이 필요합니다. 서로 다른 브라우저 프로필을 사용하세요. 아래 파일을 받거나 코드를 복사해도 자동으로 제출되지는 않습니다.</p></div>
+<div role="tablist" class="tabs" aria-label="수업 진행 순서">
+<button id="t1" role="tab" aria-controls="p1" aria-selected="true">1. 과제 준비</button>
+<button id="t2" role="tab" aria-controls="p2" aria-selected="false" tabindex="-1">2. 학생 제출</button>
+<button id="t3" role="tab" aria-controls="p3" aria-selected="false" tabindex="-1">3. 성적 비교</button>
+</div>
+<section class="panel" id="p1" role="tabpanel" aria-labelledby="t1" tabindex="0">
+<div class="columns"><div><h3>교수자로 과제를 등록하세요</h3>
+<ol>
+<li><b>과제 관리 → 이전 과제 가져오기</b>에서 교수자용 ZIP을 선택합니다. 공개 3개, 비공개 4개, 총 120점인지 확인하세요.</li>
+<li>마감을 시연 이후로 정하고 결과를 즉시 공개하도록 설정합니다. <b>비공개 초안으로 가져오기</b>를 누릅니다.</li>
+<li>코드와 출처를 확인한 뒤 <b>현재 저장 버전 검증 시작</b>을 누릅니다. 정답 120점, 검증용 오답 0점과 학생 미리보기를 확인하고 공개하세요.</li>
+<li><b>브라우저 실습 설정</b>에서 연습 ZIP과 웹 공식 제출을 허용합니다. 준비 완료 2/2를 확인한 뒤 <b>수령 안내 복사</b>로 학생 링크를 받으세요.</li>
+</ol></div>
+<aside><h3>캠퍼스 자전거 대여료 계산하기</h3>
+<p>교수자용 파일에는 정답과 채점 기준이 들어 있습니다. 학생에게는 포털의 수령 안내만 보내세요.</p>
+<a class="btn emph" href="lab/bicycle-120/instructor-only/Autograde-Instructor-Python.zip" download>교수자용 과제 ZIP 받기 ↓</a>
+<span class="sub path">lab/bicycle-120/instructor-only/Autograde-Instructor-Python.zip</span>
+<div class="result"><b>시연 단계를 바꾸려면</b><p class="sub">위의 ‘학생 제출’을 선택하세요. 이 창은 안내용이며 포털과 연결되지 않습니다.</p></div></aside></div>
+</section>
+<section class="panel" id="p2" role="tabpanel" aria-labelledby="t2" tabindex="0" hidden>
+<h3>모의 학생으로 실습 코드를 바꿔 보세요</h3>
+<p class="sub">수령 링크에서 브라우저 실습을 열고 예시 코드를 붙여 넣으세요. 시연용 계정에서만 사용하고 실제 학생 답안으로 제출하지 마세요.</p>
+<div class="attempts" role="group" aria-label="시연용 답안 선택">
+<button aria-pressed="true">1차 · 처음 코드</button><button aria-pressed="false">2차 · 수정 코드</button><button aria-pressed="false">3차 · 다시 비교</button>
+</div>
+<div class="try"><div>
+<pre tabindex="0" aria-label="첫 답안">@@partial@@</pre><pre tabindex="0" aria-label="수정 답안" hidden>@@solution@@</pre><pre tabindex="0" aria-label="비교 답안" hidden>@@revision@@</pre>
+<div class="actions"><button id="copy">코드 복사</button>
+<a href="instructor-only/attempt-1/main.py" download class="btn">main.py 받기</a>
+<a href="instructor-only/attempt-2/main.py" download class="btn" hidden>main.py 받기</a>
+<a href="instructor-only/attempt-3/main.py" download class="btn" hidden>main.py 받기</a></div>
+<p id="message" role="status"></p></div>
+<div><div id="predictions" aria-live="polite">
+<aside><h3>31분에 0원이 나옵니다</h3><p>10으로 나눈 몫만 계산하면 1분이 남아도 요금이 붙지 않습니다. 공개 예제 3개 중 2개가 통과합니다.</p><div class="result">예상 점수<strong>60 / 120점</strong>이전 제출 없음</div></aside>
+<aside hidden><h3>나머지가 있으면 한 구간을 더합니다</h3><p>31분에는 500원, 50분에는 1,000원입니다. 공개 예제 3개를 모두 통과합니다.</p><div class="result">예상 점수<strong>120 / 120점</strong>이전 최고 60점</div></aside>
+<aside hidden><h3>최신 결과와 최고점을 구분합니다</h3><p>첫 계산식으로 되돌려 별도 버전으로 제출합니다. 마지막 답안에서 31분 요금은 다시 0원이 됩니다.</p><div class="result">예상 점수<strong>60 / 120점</strong>이전 최고 120점</div></aside>
+</div><div class="result"><b>예제 실행 → 제출 전 확인하기</b><p class="sub">과제명과 코드를 확인하고 공식 제출하세요. 접수번호가 나오면 채점을 기다리세요.</p></div></div>
+</div></section>
+<section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" tabindex="0" hidden>
+<div class="columns"><div><h3>교수자와 학생 화면을 대조하세요</h3>
+<ol><li>학생 포털의 점수 화면에서 <b>이번 제출 60점</b>과 <b>이전 최고 120점</b>이 구분되는지 확인합니다.</li>
+<li>교수자 포털의 <b>제출·채점 현황</b>에서 같은 학생을 선택합니다. 세 번의 접수 시각과 코드를 대조하세요.</li>
+<li><b>학기 정산</b>에서 최신 제출 기준과 최고점 기준으로 각각 점수 CSV와 제출물을 내려받습니다. 3차와 2차 답안이 각각 맞는지 확인하세요.</li></ol></div>
+<aside><h3>실제 수업에서 결정할 사항</h3><p>최신 답안을 평가할지, 가장 높은 점수를 인정할지 학생에게 먼저 안내하세요. 예시에서는 이 선택에 따라 60점 차이가 납니다.</p>
+<a href="lab/scores.html" target="_blank" rel="noopener">기존 시연의 점수 화면 보기 ↗</a>
+</aside></div>
+<figure><figcaption>학생 포털 · 재제출 직후의 결과</figcaption><a href="panels/result-3.png" target="_blank" rel="noopener"><img src="panels/result-3.png" alt="모의 학생의 세 번째 제출 60점, 이전 최고 120점, 직전 대비 60점 하락. 새 탭에서 확대"></a></figure>
+<figure><figcaption>교수자 포털 · 같은 학생의 제출 이력</figcaption><a href="panels/teacher.png" target="_blank" rel="noopener"><img src="panels/teacher.png" alt="모의 학생 992005의 제출 3회, 최신 60점과 이전 최고 120점. 새 탭에서 확대"></a></figure>
+<p class="sub">두 화면은 시험 서버에서 생성한 모의 학생의 기록입니다. 이미지를 누르면 확대할 수 있습니다.</p></section>
+<details><summary>제출 직후 연결이 끊겼다면</summary><ol>
+<li>같은 탭에서 <b>접수번호만 조회</b>를 누릅니다. 접수번호가 있으면 채점 결과를 기다립니다.</li>
+<li>조회가 실패하면 연결을 확인하고 다시 조회하세요. 기록이 없고 마감 전이라면 <b>같은 답안 다시 확인</b>을 눌러 코드를 검토하고 다시 제출합니다.</li>
+<li>탭을 닫거나 로그아웃했다면 <b>공식 제출 이력</b>에서 접수 시각과 버전을 확인합니다. 이전 최고점만으로 새 제출의 성공 여부를 판단하지 마세요.</li>
+</ol></details>
+</main>
+<footer><span>Autograde · Python 수업 시연 @@release@@</span><div><a href="lab/START.html" target="_blank" rel="noopener">전체 실습 도구 ↗</a><a href="lab/MAKE-LESSON.html" target="_blank" rel="noopener">과제 편집기 ↗</a></div></footer>
+<script>
+const all = s => Array.from(document.querySelectorAll(s));
+const tabs = all('[role=tab]');
+function tab(index) {
+  tabs.forEach((t,i)=>{
+    t.setAttribute('aria-selected', String(i===index));
+    t.tabIndex=i===index?0:-1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden=i!==index;
+  });
+  tabs[index].focus();
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>tab(i));
+  t.addEventListener('keydown',e=>{
+    const index={ArrowRight:(i+1)%3,ArrowLeft:(i+2)%3,Home:0,End:2}[e.key];
+    if(Number.isInteger(index)){e.preventDefault();tab(index)}
+  });
+});
+const attempts=all('.attempts button'), code=all('pre'), log=document.getElementById('message');
+// Local file links can open Python source as a new document in Chrome.
+// Export the exact text of the selected example without leaving this tab.
+all('.try a[download]').forEach((link,i)=>link.addEventListener('click',event=>{
+  event.preventDefault();
+  const url=URL.createObjectURL(new Blob([code[i].textContent],{type:'application/octet-stream'}));
+  const a=document.createElement('a');
+  a.download='main.py';a.href=url;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}));
+let choice=0;
+attempts.forEach((b,i)=>b.addEventListener('click',()=>{
+  choice=i;
+  log.textContent='';
+  attempts.forEach((t,j)=>t.setAttribute('aria-pressed',String(i===j)));
+  for(const group of [code,all('.try a'),all('#predictions aside')]) group.forEach((x,j)=>x.hidden=i!==j);
+}));
+document.getElementById('copy').addEventListener('click',async()=>{
+  const item=code[choice];
+  try{
+    await navigator.clipboard.writeText(item.textContent);
+    if(item===code[choice])log.textContent='시연 코드를 복사했습니다. 학생 실습 편집기에 붙여 넣으세요.';
+  }catch{
+    if(item!==code[choice])return;
+    const r=document.createRange();r.selectNodeContents(item);
+    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
+    log.textContent='코드를 선택했습니다. Ctrl+C 또는 ⌘C를 누르세요.';
+  }
+});
+</script></body></html>

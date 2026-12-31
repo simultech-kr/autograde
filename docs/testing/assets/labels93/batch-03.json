@@ -1,0 +1,19 @@
+{
+  "checks_sha256": "374faddd4ce0d5000e10d9b231daaa1fc448ce79b67453d1926cfcca886c0ba0",
+  "modules": {
+    "tests/unit/test_backup_health.py": 47,
+    "tests/unit/test_classroom_grading_capacity.py": 13,
+    "tests/unit/test_course_worker_wakeup.py": 12,
+    "tests/unit/test_deployment_backup.py": 18,
+    "tests/unit/test_instructor_reports.py": 18,
+    "tests/unit/test_operations_readiness.py": 114,
+    "tests/unit/test_portal_browser_smoke.py": 78,
+    "tests/unit/test_portal_checkout.py": 74
+  },
+  "passed": true,
+  "portal_sha256": "5b0a83c422a7af21d6b155432ff8e380314eabfb87e562527425c7aa3ae6b53c",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 98038724,
+  "tests": 374
+}

@@ -1,0 +1,174 @@
+{
+  "admission_check_passed": true,
+  "archive_sha256": "8fcca8ba4976dd5ccc510d8aad50a917fa1a2680e8f139669613cf6adc008815",
+  "drain_seconds": 2.978,
+  "exports": [
+    "latest",
+    "best"
+  ],
+  "first": {
+    "max_remaining_seconds": 69.274,
+    "min_remaining_seconds": 67.2,
+    "receipt_seconds": {
+      "max": 2.218,
+      "p95": 2.096
+    }
+  },
+  "google_available": true,
+  "ide": 20,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "lookup_after_deadline": true,
+  "modified": false,
+  "operator_zip": "google",
+  "passed": true,
+  "platform": "macos",
+  "production_approved": false,
+  "published": 80,
+  "receipt_lookups": 80,
+  "rejected_upload_persisted": false,
+  "release_id": "classroom-44c37f0771dc7d32",
+  "replacement": {
+    "after_deadline": true,
+    "blocked_bad_digest": true,
+    "direct_launch_denied": true,
+    "exports": [
+      "latest",
+      "best"
+    ],
+    "foreign_source_denials": 40,
+    "ide_tokens_denied": 20,
+    "instructor_session_denied": true,
+    "original": {
+      "archives": 80,
+      "published": 80,
+      "receipts": 80,
+      "sha256": "b32f6ab591413704a2029e6784450e00f3cd66eb22050eea94b204d2809374d5",
+      "source_bytes": 21360,
+      "students": 40
+    },
+    "original_and_restored_match": true,
+    "previous_best": 100,
+    "protected_setup": true,
+    "replacement_backup_receipts": 81,
+    "report_checked": true,
+    "restored_stopped": true,
+    "resubmission_score": 60,
+    "separate_database": true,
+    "separate_physical_host": false,
+    "source_downloads": 80,
+    "student_sessions_denied": 40
+  },
+  "replays": 8,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": true,
+  "second": {
+    "max_remaining_seconds": 24.714,
+    "min_remaining_seconds": 23.771,
+    "receipt_seconds": {
+      "max": 1.074,
+      "p95": 0.86
+    }
+  },
+  "setup_seconds": {
+    "max": 4.558,
+    "p95": 4.396
+  },
+  "source_commit": "58b007f9d7f68167ac81d7e3ef2629f42e02e8e3",
+  "source_files": 459,
+  "students": 40,
+  "submissions": 80,
+  "synthetic": true,
+  "temporary_file_bytes": 1251772228,
+  "timing": {
+    "graded_to_publication_seconds": {
+      "max": 0.08,
+      "p95": 0.069
+    },
+    "receipt_to_publication_seconds": {
+      "max": 110.194,
+      "p95": 107.91
+    },
+    "receipt_to_running_seconds": {
+      "max": 107.716,
+      "p95": 103.241
+    },
+    "running_to_graded_seconds": {
+      "max": 6.178,
+      "p95": 6.098
+    },
+    "submissions": 40
+  },
+  "unpublished_on_restart": 38,
+  "unpublished_on_stop": 40,
+  "verified_backup_receipts": 80,
+  "web": 20,
+  "wheel_sha256": "167e581d8eafc8b37ca253d70d90b4b8fb6242b8d409a0b4a908e9c1d64b4a85",
+  "worker_count": 2
+}

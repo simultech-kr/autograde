@@ -1,0 +1,48 @@
+{
+  "archive_sha256": "b81fc9145a406eb562d7976e1f9dea265e5c79a634e0d56ad853f1ad40673857",
+  "checks": [
+    "fresh installation, first administrator MFA and new section",
+    "separate instructor with access to the assigned section",
+    "roster before activation, course opening and invitation",
+    "membership changed after issuance, session rechecked and fresh code issued",
+    "invited student registration, opt-in, verification and roster match",
+    "enrollment count and scoped list, Python assignment setup and recheck",
+    "two-seat guide and instructor board, web receipts 0/1/1, resubmitted 0/0/1, IDE 0",
+    "Python practice, official submission and grade"
+  ],
+  "edition": "google",
+  "google_signin": false,
+  "harness_sha256": {
+    "scripts/faculty_live.py": "c39cc432f9e977801869507d173f370f01f0701ddd782f85eaf57b5150c74a96",
+    "tests/isolated/check_first_course.py": "95d8eb9d8c3c81491a1fa294289a8a1d7abf91960d71b9e2c2645794797cf8a4",
+    "tests/isolated/check_first_course_board.py": "32771986c84854a6e85d57d381fa177936acc54113e3caa1c966b1292c472e03",
+    "tests/isolated/classroom_https.py": "635687f912fd1006bebcd7ab9769767848f5918f692cd2995878b22ce7553454",
+    "tests/isolated/first_course_server.py": "cbfef4949b2482d844266d112791e18522b301db3132376aaa836294abc43f2e"
+  },
+  "images": {
+    "assigned-1366.png": "0be7d8232c2fdcc9fd27d7de654d3eecd2fa442a1dc388e070b9e10295e5e6b0",
+    "board-1366.png": "952f995851a984f72e18f6a030a3855b61e16bdb17f5a5d657031de2bf72b687",
+    "board-375.png": "1b6a1ef10261b17971a55efe694cdc234a303d9e831d5e4f948654befaaa73e0",
+    "grant-1366.png": "b3c1e9b230db231ff4596c20a19d06aecacf4c6f765c563821301151e41d6f4e",
+    "hint-375.png": "33d9379fc067fb4864b7c80afc2370a55e62429cc5df797a6b452db5177ee384",
+    "pending-375.png": "61401871e3983bffa91ca9efc8bbf262dc06e636dfb22ce84021e4995a3fcdf1",
+    "result-1366.png": "54883822f9e4f746dc1de634cf9180fa7612ea645b61b0ea89afaca2115fb164"
+  },
+  "local_https": true,
+  "next_build": true,
+  "passed": true,
+  "previous_best": 60,
+  "production_approved": false,
+  "retained_empty_directories": 2,
+  "scores": [
+    60,
+    100
+  ],
+  "scratch_removed": false,
+  "server_sha256": "c2468dac85e8873294422877c47881bbffd43855dbd31a2a193bca6a33777c5d",
+  "source_commit": "119301c96a60c831bffd5b1a61e0fc41cb975c35",
+  "start_flow": true,
+  "synthetic": true,
+  "wheel_entries": 302,
+  "wheel_sha256": "a598b76640968efe9168f7f7ff77cc682e3ebc21ef4d24ad022242dd23b98a30"
+}

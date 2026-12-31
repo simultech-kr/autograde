@@ -1,0 +1,26 @@
+{
+  "modules": [
+    "deadlines_components",
+    "deadlines_offline",
+    "deadlines_opening",
+    "deadlines_school",
+    "deadlines_delivery",
+    "deadlines_inspect",
+    "deadlines_desk",
+    "deadlines_site",
+    "school_grader",
+    "school_ledger_store",
+    "school_ledger_cli",
+    "school_ledger_status",
+    "school_ledger_gate",
+    "school_dispatch",
+    "school_receiver_archive",
+    "school_intake_desk",
+    "school_intake_package"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 320
+}

@@ -1,0 +1,8 @@
+.kitBox{margin-top:16px;background:var(--bg)}
+#order .kitBox .row{margin-top:12px}
+#kitState{font-size:.93rem;flex:1 1 190px}
+#matched{font-weight:650;margin-top:15px}
+#steps .done:before{content:"✓ "}
+#summary{break-inside:avoid}
+@media(max-width:680px){.nav a{font-size:.9rem}.kitBox .row{align-items:stretch;flex-direction:column}#kitState{flex:auto}}
+@media print{#identity{display:block;color:#000}.wrap{max-width:100%}}

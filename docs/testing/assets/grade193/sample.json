@@ -1,0 +1,1 @@
+{"checked_at":"2026-12-30T12:00:51Z","code":"ok","edition":"standard","ok":true,"production_approved":false,"release":"3405e7cc80d5","rounds":{"after":{"health":"ok","instructor":"ok","student":"ok"},"before":{"health":"ok","instructor":"ok","student":"ok"},"https":{"health":"ok","instructor":"ok","student":"ok"}},"schema":"autograde.portal-health.v1"}

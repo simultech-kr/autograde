@@ -77,7 +77,7 @@ def test_every_concurrent_practice_download_matches_instructor_bytes():
         web._practice(seats, digest)
 
 
-@pytest.mark.parametrize("change", [None, "stale", "stale_score", "best", "digest", "history", "failed"])
+@pytest.mark.parametrize("change", [None, "stale", "stale_score", "best", "digest", "history", "infra_failed", "assessment_failed"])
 def test_resubmission_waits_for_the_right_visible_attempt_and_checks_prior_best(monkeypatch, change):
     monkeypatch.setattr(web.time, "sleep", lambda _: None)
     prior = ("first", 100, "digest1", b"first")
@@ -95,13 +95,18 @@ def test_resubmission_waits_for_the_right_visible_attempt_and_checks_prior_best(
         row["previous_best_score"] = 60
     if change == "digest":
         row["code_version"] = "digest1"
-    if change == "failed":
-        pending["state"] = "infra_failed"
+    interrupted = change in {"infra_failed", "assessment_failed"}
+    if interrupted:
+        pending["state"] = change
     feed = iter([[pending, former], [row] if change == "history" else [row, former]])
     portal = SimpleNamespace(request=lambda _: {"result": _projection(rows=next(feed))})
     seat = web.WebSeat(portal, "", SCOPE, "synthetic", REVISION)
     args = seat, TRIAL, STUDENT, current, prior
-    if change:
+    if interrupted:
+        with pytest.raises(web._GradeInterrupted, match="Grading stopped after receipt"):
+            web._visible(*args)
+        assert next(feed) == [row, former]
+    elif change:
         with pytest.raises(AssertionError):
             web._visible(*args)
     else:
@@ -251,6 +256,14 @@ def test_web_evidence_counts_only_the_new_cohort_and_both_exports_include_seed(m
     assert metrics["ide_claims"] == 0 and metrics["cross_student_denials"] == 1
     assert metrics["improved"] == 11 and metrics["regressed"] == 10 and metrics["verified_exports"] == 2
     assert metrics["retries"] == dict(web_429=6*n, web_busy=2*n)
+    assert metrics["retry_stages"] == {
+        "login": dict(web_429=3*n, web_busy=0),
+        "practice": dict(web_429=n, web_busy=0),
+        "first": dict(web_429=0, web_busy=n),
+        "final": dict(web_429=0, web_busy=n),
+        "export": dict(web_429=0, web_busy=0),
+        "logout": dict(web_429=2*n, web_busy=0),
+    }
     log = capsys.readouterr().out
     stages = "enroll login practice first final export logout".split()
     assert log.splitlines() == ["WEB_CLASS_STAGE " + key for key in stages]
@@ -316,3 +329,46 @@ def test_detail_counts_include_seed_and_distinguish_ide_acceptance_from_all_subm
                 "전체 제출 41명 · IDE 수락 1명 · 접수 80건"):
         with pytest.raises(AssertionError):
             web._participant_counts(bad, 40)
+
+
+@pytest.mark.parametrize("issue", ["", "best_only", "wrong_owner", "unexpected_read", "grant_lost"])
+def test_restore_wave_checks_exact_latest_bytes_binding_and_denials(issue):
+    # The two accounts have opposite score trends and unique contents.
+    roster = {
+        "1": [("first1", 100, "a", b"full"), ("last1", 60, "b", b"lower score\n")],
+        "2": [("first2", 60, "c", b"partial"), ("last2", 100, "d", b"full score\n")],
+    }
+
+    def client(student):
+        prior, current = roster[student]
+
+        def request(path, *, form=None, expected=(200,)):
+            if path == SCOPE:
+                rows = [dict(submission_id=record[0]) for record in (current, prior)]
+                view = _projection(student, rows)
+                view["overview"]["assignments"][0]["web_restore_available"] = issue != "grant_lost"
+                return {"result": view}
+            assert path == SCOPE + "/submissions"
+            assert form["action"] == "restore" and form["csrf"] == "course-token" and form["revision"] == REVISION
+            if form["submission_id"] != current[0]:
+                assert student == "1" and form["submission_id"] in {"first1", "last2"} and expected == (404,)
+                denied = {"error": {"code": "restore_not_available"}}
+                if issue == "unexpected_read":
+                    denied["result"] = {}
+                return denied
+            content = prior[3] if issue == "best_only" and student == "1" else current[3]
+            return {"result": dict(schema_version=1, course_key=TRIAL.course, assignment_id=TRIAL.assignment,
+                                   student_key="2" if issue == "wrong_owner" else student,
+                                   submission_id=current[0], revision=REVISION,
+                                   source=base64.urlsafe_b64encode(content).decode().rstrip("="))}
+
+        return web.WebSeat(SimpleNamespace(request=request), "csrf", SCOPE, "course-token", REVISION)
+
+    seats = [client(key) for key in roster]
+    if issue:
+        with pytest.raises(AssertionError):
+            web._restore_wave(seats, TRIAL, roster)
+    else:
+        result = web._restore_wave(seats, TRIAL, roster)
+        assert result["verified_latest"] == 2 and result["stale_denied"] == result["other_student_denied"] == 1
+        assert set(result["restore_seconds"]) == {"p95", "max"}

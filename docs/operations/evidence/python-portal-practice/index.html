@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: file:; base-uri 'none'; form-action 'none'">
+<title>한 글자를 고쳐 다시 제출하기 · Autograde Python 수업</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-padding-top:6rem;color-scheme:light dark}
+body{--ink:#12233f;--muted:#495f78;--bg:#f7f9fc;--line:#c5d1df;--link:#104da8;--panel:#fff;--accent:#007562;margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){body{--ink:#edf4ff;--muted:#b0c5df;--bg:#111b2b;--panel:#17253a;--line:#415776;--link:#9bc7ff;--accent:#79ddce}}
+nav{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:1}
+main,nav div{width:min(1120px,92%);margin:auto}
+nav div{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px}
+a{color:var(--link);text-underline-offset:4px}
+nav a{display:flex;align-items:center;min-height:52px;font-size:15px;font-weight:650;text-decoration:none}
+nav a:first-child{margin-right:auto;color:var(--ink);letter-spacing:-.03em;font-size:19px}
+a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+nav a:hover{text-decoration:underline}
+header{padding:44px 0 18px}
+h1,h2{letter-spacing:-.045em;line-height:1.25;margin:.3em 0}
+h1{font-size:clamp(29px,4.5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px)}
+p{max-width:48em;color:var(--muted);margin:8px 0 16px}
+code{font: .94em ui-monospace,monospace;color:var(--ink)}
+small{font-size:14px;font-weight:700;color:var(--accent)}
+section{padding:24px 0;border-bottom:1px solid var(--line)}
+figure{margin:18px 0}
+figcaption{margin:7px 0;color:var(--muted);font-size:15px}
+figure a{display:block}
+img{display:block;width:100%;border:1px solid var(--line);border-radius:8px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pair figure{margin:5px 0 16px}
+.narrow{max-width:780px}
+details{margin:24px 0}
+summary{cursor:pointer;min-height:44px;color:var(--link);font-weight:650}
+footer{padding:26px 0 56px;font-size:15px}
+@media(max-width:700px){nav div{gap:0 15px}nav a{min-height:44px;font-size:14px}nav a:first-child{width:100%}html{scroll-padding-top:110px}header{padding-top:26px}.pair{grid-template-columns:1fr}.narrow{max-width:380px;margin:auto}body{font-size:16px}}
+@media print{nav{display:none}figure{break-inside:avoid}header,section{padding:4px 0}}
+</style>
+</head>
+<body id="top">
+<nav aria-label="수업 장면"><div><a href="#top">Autograde · Python</a><a href="#practice">예제 실행</a><a href="#newline">줄바꿈</a><a href="#submit">재제출</a><a href="#teacher">교수자 확인</a></div></nav>
+<main>
+<header>
+<small>Python 수업 시연  /  문자열 입출력</small>
+<h1>한 글자를 고쳐 다시 제출하기</h1>
+<p>학생이 예상 출력과 내 출력을 비교하고, 답안을 고쳐 다시 제출하면 교수자에게 무엇이 보이는지 살펴봅니다.</p>
+<p>시험 서버에서 모의 학생으로 진행한 실제 화면 기록입니다. 각 이미지를 선택하면 원본 크기로 볼 수 있습니다.</p>
+</header>
+<section id="practice">
+<small>01　학생 · 공개 예제</small>
+<h2>410번째 글자가 왜 달라졌을까요?</h2>
+<p>420개의 ‘가’ 중 한 글자를 ‘!’로 바꿨습니다. 예상 출력과 내 출력이 첫 차이로 이동합니다. 학생은 두 칸에서 강조된 글자를 비교하고 코드에서 인덱스 409를 찾습니다. 연습은 점수에 반영되지 않습니다.</p>
+<figure><a href="practice.png"><img src="practice.png" alt="첫 차이 1행 410열, 예상한 글자 가와 실제로 출력한 기호 !가 나란히 표시된 Python 편집기"></a><figcaption>입력한 문자열을 그대로 출력하려면 가운데 기호를 끼워 넣는 부분을 고칩니다.</figcaption></figure>
+<details><summary>작은 화면에서 첫 오류로 이동하기</summary><div class="pair narrow">
+<figure><a href="mobile.png"><img src="mobile.png" alt="휴대폰 폭에서 첫 오류 보기로 이동한 결과"></a><figcaption>밝은 테마 · 375픽셀</figcaption></figure>
+<figure><a href="dark-mobile.png"><img src="dark-mobile.png" alt="어두운 테마에서 강조된 첫 차이와 제출 전 확인 버튼"></a><figcaption>어두운 테마 · 375픽셀</figcaption></figure>
+</div></details>
+</section>
+<section id="newline">
+<small>02　학생 · 출력 형식</small>
+<h2>모든 글자가 같은데 왜 틀렸을까요?</h2>
+<p><code>print(input(), end='')</code>로 실행하면 마지막 줄바꿈이 빠집니다. 421열에서 ‘줄바꿈’과 ‘출력 끝’을 비교해 보세요. 학생이 공백이나 줄바꿈을 눈으로 세지 않아도 됩니다.</p>
+<figure><a href="dark-newline.png"><img src="dark-newline.png" alt="421열의 예상 줄바꿈과 실제 출력 끝을 구별하는 화면"></a><figcaption>학생이 <code>end=''</code>를 지우고 다시 실행하면 마지막 줄바꿈이 들어갑니다.</figcaption></figure>
+<details><summary>같은 오류를 밝은 테마에서 보기</summary><figure><a href="newline.png"><img src="newline.png" alt="밝은 테마의 줄바꿈 오류 표시"></a></figure></details>
+</section>
+<section id="submit">
+<small>03　학생 · 공식 제출</small>
+<h2>첫 답안 0점에서 수정본 100점까지</h2>
+<p>한 글자를 바꾼 첫 답안과 <code>print(s)</code>로 고친 답안을 학생이 직접 확인하고 제출했습니다. 제출 확인 창을 닫았다가 다시 열면 같은 코드라도 확인란을 다시 선택해야 합니다.</p>
+<div class="pair">
+<figure><a href="result-1.png"><img src="result-1.png" alt="첫 공식 제출 결과 0점, 이전 점수 없음"></a><figcaption>첫 제출 · ‘평가 항목·수정 힌트 보기’에서 원인을 확인합니다.</figcaption></figure>
+<figure><a href="result-2.png"><img src="result-2.png" alt="버전 2의 최신 점수 100점과 이전 최고 0점"></a><figcaption>재제출 · 직전 버전보다 100점 올랐습니다.</figcaption></figure>
+</div>
+</section>
+<section id="teacher">
+<small>04　교수자 · 제출 현황</small>
+<h2>학생이 고친 답안과 이전 기록을 함께 확인합니다</h2>
+<p>누적 제출 2회, 최신 100점, 이전 최고 0점이 한 행에 표시됩니다. 수업 중에는 ‘이력·코드 확인’에서 수정한 부분을 살피고, 필요할 때 제출 ZIP을 받습니다.</p>
+<figure><a href="teacher.png"><img src="teacher.png" alt="교수자 화면의 모의 학생 제출 횟수, 최신 점수와 이전 최고점, 코드 확인과 다운로드 메뉴"></a></figure>
+</section>
+<footer><a href="#top">처음으로 돌아가기</a><p>기관 도입 검토용 · 화면에 보이는 학번과 수업은 합성 자료입니다.</p></footer>
+</main></body></html>

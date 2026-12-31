@@ -1,0 +1,112 @@
+{
+  "guest_result": {
+    "actual_google_signin": false,
+    "arch": "arm64",
+    "editions": {
+      "google": {
+        "admin_created": true,
+        "archive_sha256": "f9045a2b79000304c350b4aea73c0e61756bdbf729cbf5aeda18a12d9b3f07ea",
+        "cache_removed": true,
+        "changed_profile_blocked": true,
+        "checks": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "edition": "google",
+        "google_dependency": true,
+        "grade_tested": false,
+        "grader_registered": false,
+        "handout_sha256": "946592670dd31db50b80b8dceae1603aed4db611c67265017761cc15bde84b98",
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+        "installer_sha256": "f8f8c05984ca7db2217187c624daa586c3992f1915ab8291beb1163c1fc968bd",
+        "python_probe": {
+          "negative_score": 0,
+          "solution_score": 100,
+          "tests_per_answer": 5
+        },
+        "release_id": "classroom-69b97103828f1026",
+        "repeated_install": true,
+        "restarted": true,
+        "runtime_sha256": "ec88a5af27e884dd67f7fe8cde2c252799795b03dbea2b4aeb7bb52802d240f5",
+        "service_running": true,
+        "source_manifest_sha256": "69b97103828f10268114e5fa7c6ecb7829bfd447a29e99790ee52ca30f5f3fab",
+        "stopped": true,
+        "synthetic_google_config": true
+      },
+      "standard": {
+        "admin_created": true,
+        "archive_sha256": "c3f948b732b371b56c7163d94d46ae547ceae41412dcbf66174e2ceb43cd79f9",
+        "cache_removed": true,
+        "changed_profile_blocked": true,
+        "checks": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "edition": "standard",
+        "google_dependency": false,
+        "grade_tested": false,
+        "grader_registered": true,
+        "handout_sha256": "743cfff4aec8dbf94c5c59a7a5865fd7b97a283c709c7d13f8c7449af4442d20",
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+        "installer_sha256": "f8f8c05984ca7db2217187c624daa586c3992f1915ab8291beb1163c1fc968bd",
+        "python_probe": {
+          "negative_score": 0,
+          "solution_score": 100,
+          "tests_per_answer": 5
+        },
+        "release_id": "classroom-62eed62eb5a56613",
+        "repeated_install": true,
+        "restarted": true,
+        "runtime_sha256": "ec88a5af27e884dd67f7fe8cde2c252799795b03dbea2b4aeb7bb52802d240f5",
+        "service_running": true,
+        "source_manifest_sha256": "62eed62eb5a566133e7cdf030d1f41152064aff4bf266cc837f9ffc0413b6ea0",
+        "stopped": true,
+        "synthetic_google_config": false
+      }
+    },
+    "interfaces": [
+      "lo"
+    ],
+    "offline": true,
+    "operator_zip": "both",
+    "passed": true,
+    "production_approved": false,
+    "release": "43753621c90a",
+    "synthetic": true,
+    "ubuntu": "24.04"
+  },
+  "inputs_sha256": "a04bf9ce4e969c31d505e98e3b5a012074837e182bfb99216d6f5dc8e0476137",
+  "report_sha256": "dc39a563299bad2128782d46d14a13116085b19a890212b728e7f4ac000d7122"
+}

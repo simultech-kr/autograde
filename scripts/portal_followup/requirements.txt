@@ -1,0 +1,4 @@
+# Isolated, build-time proof verification only. Never added to a student or server installation.
+pypi-attestations==0.0.32
+sigstore==4.6.0
+cryptography==51.0.1

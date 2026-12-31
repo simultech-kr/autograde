@@ -1,0 +1,81 @@
+{
+  "archive_sha256": "2c33fa342780ee21a0d323768e593723ffb7ca241b009ab6b4a1e56a03c84c3a",
+  "dashboard_matched": true,
+  "editor": "1.143.1",
+  "extension": "0.5.42",
+  "extension_removed": true,
+  "fresh_claim_required": true,
+  "google_available": false,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "launches": 2,
+  "matched_runtime_files": 245,
+  "modified": false,
+  "operator_zip": "standard",
+  "other_student_submissions": 0,
+  "passed": true,
+  "picker_cancelled_and_resumed": true,
+  "platform": "macos",
+  "portal_matched": true,
+  "production_approved": false,
+  "release_id": "classroom-b12a251d2ec58051",
+  "retained_empty_directories": 4,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "saved_draft_preserved": true,
+  "scores": [
+    {
+      "capture": "score-1.png",
+      "previous_best": null,
+      "score": 60,
+      "seat": "A",
+      "sha256": "309fc952bfd1ba139198476f77a312526908b0e08f90bdd75d6fca7cfce963d1"
+    },
+    {
+      "capture": "score-2.png",
+      "previous_best": 60,
+      "score": 100,
+      "seat": "A",
+      "sha256": "5b5b9723a51a43f8bc9afe8317efeea8218f3fa97326aec5e2b887e5969b944f"
+    },
+    {
+      "capture": "score-3.png",
+      "previous_best": 100,
+      "score": 60,
+      "seat": "A",
+      "sha256": "a5343efa271a29367b1bfdd4686bdcdc957d8579bdfeb1079369395550689d92"
+    }
+  ],
+  "scratch_removed": false,
+  "source_after_uninstall": true,
+  "source_commit": "98d4db2c08589bce33d7154c1010dac491bd88f7",
+  "source_files": 459,
+  "synthetic": true,
+  "temporary_file_bytes": 725100055,
+  "tools_stayed_open": true,
+  "unique_receipts": 3,
+  "vsix_sha256": "3caecae7837dbb7debc5f076b0b8fa58a0e299b9d21115fb0fbca2fd5e148b79",
+  "wheel_sha256": "c963854ad859be688e73636d62399fbc4bf99946c6c524089b8c5a5555a31878",
+  "worker_count": 2
+}

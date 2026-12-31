@@ -1,0 +1,25 @@
+{
+  "modules": [
+    "deadlines_lab",
+    "deadlines_network",
+    "classroom_accept_package",
+    "classroom_accept_seat",
+    "classroom_accept_server",
+    "inspection_cli",
+    "inspection_routes",
+    "opening_readiness",
+    "school_intake_desk",
+    "school_intake_package",
+    "school_ledger_gate",
+    "school_ledger_status",
+    "deadlines_school",
+    "deadlines_opening",
+    "deadlines_offline",
+    "deadlines_components"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 339
+}

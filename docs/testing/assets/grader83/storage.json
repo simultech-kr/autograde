@@ -1,0 +1,100 @@
+{
+  "local_staging": {
+    "files": {
+      "Autograde-Engine-R10.49.62": 53628,
+      "page01/dark.png": 97713,
+      "page01/light.png": 142408,
+      "page02/comparison.png": 160563,
+      "page02/dark.png": 97713,
+      "page02/light.png": 142408,
+      "v1": 13197,
+      "v2": 13394
+    },
+    "free_after": 440203399168,
+    "free_before": 440202686464,
+    "production_approved": false,
+    "staging_bytes": 721024,
+    "verified": true
+  },
+  "note": "Cumulative logical sizes of disposable files from independent runs, including virtual disks. Filesystem free space is observed separately.",
+  "physical_total_measured": false,
+  "production_approved": false,
+  "separate_trials": {
+    "engine-portal83-arm": {
+      "storage_sha256": "42f3c5e3d0a3ca053d904fc9d65a3441493e0566723f907881114947d2e6535f",
+      "temporary_file_bytes": 17586213839
+    },
+    "engine-unit83-arm": {
+      "storage_sha256": "35a14cee5c40f5b8ad5883e829c7331f44c439b446f2634a9afacbce69935dd3",
+      "temporary_file_bytes": 22281729931
+    },
+    "engine83-arm": {
+      "storage_sha256": "75b0249a4226d169466707e9bec43d6c7016cfdcd8328bc6316565776ca38caf",
+      "temporary_file_bytes": 69929634615
+    }
+  },
+  "temporary_file_bytes": 113329080532,
+  "verification": {
+    "build/engine83-media/smoke01": {
+      "bytes": 1154,
+      "scratch_removed": true,
+      "summary_sha256": "9cd21f3d332f8e38e9cbd386cdab8bfa906144478d8d148948c8090f1388c4cb"
+    },
+    "build/engine83-media/unit01": {
+      "bytes": 15903,
+      "scratch_removed": true,
+      "summary_sha256": "7603c30f9de1f5367d43f35cbac862dbfdf1882e1ac7c525ecd81279e587bc90"
+    },
+    "build/grader83/cli01": {
+      "bytes": 22197,
+      "scratch_removed": true,
+      "summary_sha256": "653ee5e6d436a01eb6d617905c3f310bc9904b86289209f3d41a2f5da7e29f5d"
+    },
+    "build/grader83/cli02": {
+      "bytes": 492595,
+      "scratch_removed": true,
+      "summary_sha256": "26c4388806a27889e1d8a0298de8a564a2574008f131193f9246b40c073fdb77"
+    },
+    "build/grader83/cli03": {
+      "bytes": 476134,
+      "scratch_removed": true,
+      "summary_sha256": "2b07a785dedd3a6c8d9b6e7ee1bcc9025fbc09ff402230d415c24ea648242ac4"
+    },
+    "build/grader83/op01": {
+      "bytes": 303253634,
+      "scratch_removed": true,
+      "summary_sha256": "8d072d2e2ae07f0de2e737931ceb8b927080962b00d9bb1ec38daea69aaf6993"
+    },
+    "build/grader83/page01": {
+      "bytes": 53628,
+      "scratch_removed": true,
+      "summary_sha256": "3d399dab324aeb67d3ebb9bda860a6b404242ea787fb9b80ab1ba9462fb73ec3"
+    },
+    "build/grader83/page02": {
+      "bytes": 62351,
+      "scratch_removed": true,
+      "summary_sha256": "13391231d84b4a8f6877f89b355d1465782c40faa3dcc0386ef85eae58f7db6a"
+    },
+    "build/grader83/regcheck01": {
+      "bytes": 256248,
+      "scratch_removed": true,
+      "summary_sha256": "e13d07c164ee7e34736efc1441b04f1f3e8c4c672107177ef74a4668ff7146eb"
+    },
+    "build/grader83/regcheck02": {
+      "bytes": 257556,
+      "scratch_removed": true,
+      "summary_sha256": "9d39881b45b3817bfb49a82802a787969fae6705829fb4ca58ba863c56f0ce56"
+    },
+    "build/grader83/regression01": {
+      "bytes": 3225888105,
+      "scratch_removed": true,
+      "summary_sha256": "c5004995c8b065112d908297dc70356ba294c8d86bcd06ba00801076fa454263"
+    },
+    "build/grader83/report01": {
+      "bytes": 1618,
+      "scratch_removed": true,
+      "summary_sha256": "246c8d9bbd8fdca97b13a9ca15f66a552a8b9a803b5f41aa5ca7500c275fecf1"
+    }
+  },
+  "verification_and_staging_bytes": 3531502147
+}

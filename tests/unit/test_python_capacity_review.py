@@ -192,3 +192,40 @@ def test_single_script_without_project_uses_exclusive_output_and_rejects_duplica
     run = subprocess.run(command, cwd=tmp_path, capture_output=True)
     assert run.returncode != 0 and not result.exists()
     assert b"private" not in run.stderr + run.stdout
+
+
+@pytest.mark.parametrize("fault", [None, "missing", "extra", "bool", "negative", "total", "route", "busy", "ill_typed"])
+def test_web_retry_stages_accept_only_complete_aggregate_counts(fault):
+    runner = runpy.run_path(str(SCRIPT.with_name("check_python_institution.py")))
+    assert runner["WEB_RETRY_STAGES"] == review["WEB_RETRY_STAGES"]
+    data = sample(8, students=20)
+    m = data["runs"][0]["web_capacity"]
+    stages = {key: dict(web_429=0, web_busy=0) for key in review["WEB_RETRY_STAGES"]}
+    stages["login"]["web_429"] = 3
+    stages["first"]["web_busy"] = 2
+    m["retry_stages"] = stages
+    if fault is None:
+        assert runner["validate_capacity"](m, 20, web=True, workers=8) == m
+        assert review["_validate"](data)[1] == m
+        return
+    if fault == "missing":
+        del stages["practice"]
+    elif fault == "extra":
+        stages["student-key"] = dict(web_429=0, web_busy=0)
+    elif fault == "bool":
+        stages["first"]["web_429"] = False
+    elif fault == "negative":
+        stages["export"]["web_429"] = -1
+        stages["login"]["web_429"] += 1
+    elif fault == "total":
+        stages["login"]["web_429"] = 2
+    elif fault == "route":
+        stages["logout"]["path"] = "/private"
+    elif fault == "busy":
+        stages["first"]["web_busy"] = stages["login"]["web_busy"] = 1
+    elif fault == "ill_typed":
+        stages["first"] = None
+    with pytest.raises(runner["Failure"]):
+        runner["validate_capacity"](m, 20, web=True, workers=8)
+    with pytest.raises(ValueError):
+        review["_validate"](data)

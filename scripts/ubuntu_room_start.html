@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+@@policy@@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 실습실 준비 점검 · Autograde</title>
+<style>@@style@@
+header a{margin-left:auto;font-weight:650;padding:.55rem 0}
+a{text-underline-offset:.22em}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;flex-wrap:wrap}
+.intro h1{margin-top:0}
+.intro p{margin-bottom:0}
+.sample{display:grid;gap:.18rem;padding:.85rem 1.1rem;border-radius:.7rem;background:var(--soft);text-decoration:none}
+.sample small{color:var(--muted);font-size:.88rem}
+.sample:hover strong{text-decoration:underline}
+.before{margin:.35rem 0 1.25rem;padding-left:1rem;border-left:3px solid var(--accent)}
+.before b{color:var(--ink)}
+.steps{border:1px solid var(--line);border-radius:.9rem;background:var(--card)}
+.step{display:grid;grid-template-columns:minmax(13rem,1fr) minmax(0,2.2fr);gap:1.6rem;padding:1.3rem 1.5rem}
+.step+.step{border-top:1px solid var(--line)}
+.step h2{display:flex;align-items:center;gap:.6rem;font-size:1.16rem}
+.number{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--soft);color:var(--accent);font-size:.95rem}
+.option-label{display:block;font-size:.9rem;color:var(--muted);font-weight:650;margin-top:.8rem}
+.option{margin-top:.6rem;padding:.25rem 0;font-weight:650}
+.option small{display:block;color:var(--muted);font-size:.875rem;font-weight:400}
+.run,.step>div{min-width:0}
+.run p{font-size:.94rem;margin-top:.15rem}
+.run p b{color:var(--ink)}
+.run pre{margin:.65rem 0 .6rem;border:1px solid var(--line);line-height:1.6;word-break:normal;overflow-wrap:anywhere;user-select:all}
+.run pre span,.before code{white-space:nowrap}
+.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .8rem}
+.buttons button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;color:var(--accent);border-color:var(--accent);padding:.5rem 1rem}
+.buttons button::before{content:"";width:.65rem;height:.8rem;border:1.5px solid;border-radius:2px;box-shadow:-3px -3px 0 -1px var(--card),-4px -4px 0 -1px currentColor}
+.buttons button:hover{background:var(--soft)}
+.buttons [role=status]{font-size:.91rem;font-weight:600;color:var(--accent);margin:0}
+.buttons [role=status].manual{color:var(--warn)}
+.readout{font-size:.96rem;margin:0}
+.readout code{font-weight:700;color:var(--accent)}
+footer{border:0;font-size:.91rem;margin-bottom:.2rem}
+@media screen and (max-width:730px){
+  .intro{padding-top:1.3rem;gap:.95rem}
+  .sample{width:100%}
+  .step{grid-template-columns:minmax(0,1fr);gap:.65rem;padding:1.15rem}
+  .step h2{font-size:1.08rem}
+  .buttons button{width:100%}
+  header{gap:.3rem .8rem}
+  header a{margin-left:0}
+}
+@media print{.sample,.buttons,header a{display:none}.step{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <strong>Autograde</strong>
+  <span>Ubuntu 24.04 <b>/</b> R10.49.31</span>
+  <a href="README.md">준비 도구와 문제 해결</a>
+</header>
+<div class="intro">
+  <div>
+    <h1>Python 실습실 준비 점검</h1>
+    <p>시험용 PC 한 대에서 모의 학생 20명의 제출과 재제출을 확인합니다.</p>
+  </div>
+  <a class="sample" href="RESULTS.html">
+    <small>교수자용 · Ubuntu ARM64 가상 머신 기록</small>
+    <strong>20명 모의 수업 결과 보기 →</strong>
+  </a>
+</div>
+<p class="before">통합 ZIP을 새 폴더에 모두 풀고 <b><code>check-lab.py</code>가 보이는 최상위 폴더</b>에서 터미널을 여세요.<br>
+버튼은 명령만 복사합니다. 이 화면에서 설치나 시험이 시작되지는 않습니다.</p>
+<noscript>명령을 만들려면 브라우저에서 JavaScript를 허용하거나 상단의 준비 안내서를 이용하세요.</noscript>
+<div class="steps">
+  <section class="step" aria-labelledby="check-title">
+    <div>
+      <h2 id="check-title"><span class="number">1</span>파일 확인</h2>
+      <label class="option-label" for="edition">수업 서버</label>
+      <select id="edition">
+        <option value="standard" selected>표준판</option>
+        <option value="google">Google 선택판</option>
+      </select>
+    </div>
+    <div class="run">
+      <p>일반 계정으로 실행하세요. 장비의 CPU를 자동으로 구분합니다.<br>
+      <b>파일 확인 완료</b>가 표시되면 다음 단계로 이동하세요.</p>
+      <pre id="verify" aria-label="파일 확인 명령" tabindex="0"></pre>
+      <div class="buttons">
+        <button type="button" id="copy-verify" aria-describedby="copied-verify" disabled>확인 명령 복사</button>
+        <span id="copied-verify" role="status"></span>
+      </div>
+    </div>
+  </section>
+  <section class="step" aria-labelledby="run-title">
+    <div>
+      <h2 id="run-title"><span class="number">2</span>모의 수업 실행</h2>
+      <label class="option-label" for="workers">동시 채점 작업자</label>
+      <select id="workers">
+        <option value="4" selected>4개 · 기본</option>
+        <option value="8">8개 · 성능 비교용</option>
+      </select>
+      <label class="option"><input type="checkbox" id="install">
+        <span>채점 이미지 등록<small>처음 쓰는 PC에서 선택하세요.<br>시험 후에도 로컬 Docker에 남습니다.</small></span>
+      </label>
+    </div>
+    <div class="run">
+      <p>같은 터미널에서 실행하세요. <b>장비 점검 통과</b> 후에도 시험이 이어집니다. 마지막에 <b>모의 수업 통과</b>가 표시될 때까지 기다리세요.</p>
+      <pre id="command" aria-label="모의 수업 실행 명령" tabindex="0"></pre>
+      <div class="buttons">
+        <button type="button" id="copy" aria-describedby="copied" disabled>실행 명령 복사</button>
+        <span id="copied" role="status"></span>
+      </div>
+    </div>
+  </section>
+  <section class="step" aria-labelledby="results-title">
+    <h2 id="results-title"><span class="number">3</span>이 PC의 결과 확인</h2>
+    <p class="readout">터미널에 표시된 결과 폴더에서 <code>RESULT.html</code>을 여세요.
+    제출 40건의 점수 조회와 대기 시간을 확인할 수 있습니다. 시험마다 홈 폴더에 새 결과가 저장됩니다.</p>
+  </section>
+</div>
+<footer>기관 검토용 미서명 자료입니다. 실제 학생 계정은 필요 없습니다. 교내망 접속, 좌석 교대와 Google 계정 연동은 별도로 확인하세요.</footer>
+</main>
+<script>
+'use strict';
+const element = id => document.getElementById(id);
+const edition = element('edition');
+const workers = element('workers');
+const install = element('install');
+const verify = element('verify');
+const command = element('command');
+const verified = element('copied-verify');
+const copied = element('copied');
+let request = 0;
+function showCommand(target, value) {
+  const parts = value.split(' ').map(word => {
+    const token = document.createElement('span');
+    token.textContent = word;
+    return token;
+  });
+  target.replaceChildren(...parts.flatMap((part,i) => i ? [' ', part] : [part]));
+}
+
+function update() {
+  request++;
+  const server = edition.value === 'google' ? 'google' : 'standard';
+  const count = workers.value === '8' ? '8' : '4';
+  const base = 'python3.12 -ISB check-lab.py --edition ' + server;
+  showCommand(verify, 'sha256sum -c SHA256SUMS && ' + base);
+  showCommand(command, base + ' --rehearse --workers ' + count + (install.checked ? ' --install-grader' : ''));
+  verified.textContent = copied.textContent = '';
+}
+
+function connect(button, source, status) {
+  button.addEventListener('click', async () => {
+    const number = ++request;
+    const value = source.textContent;
+    verified.textContent = copied.textContent = '';
+    status.classList.remove('manual');
+    try {
+      await navigator.clipboard.writeText(value);
+      if (number === request) status.textContent = '복사했습니다. 터미널에 붙여넣고 실행하세요.';
+    } catch {
+      if (number !== request) return;
+      status.classList.add('manual');
+      status.textContent = '위 명령 전체를 선택한 뒤 Ctrl+C로 복사하세요.';
+      const selection = window.getSelection();
+      if (!selection) return;
+      source.focus();
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = '명령을 선택했습니다. Ctrl+C로 복사하세요.';
+    }
+  });
+  button.disabled = false;
+}
+edition.addEventListener('change', () => {
+  install.checked = false;
+  update();
+});
+workers.addEventListener('change', update);
+install.addEventListener('change', update);
+window.addEventListener('pageshow', () => {
+  install.checked = false;
+  update();
+});
+update();
+connect(element('copy-verify'), verify, verified);
+connect(element('copy'), command, copied);
+</script>
+</body>
+</html>

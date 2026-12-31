@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수업 전환 · Python 퀴즈 · Autograde</title>
+<style nonce="DESK_NONCE">
+:root {
+  color-scheme:light dark;
+  --page:#f4f6fa; --paper:#fff; --ink:#152641; --muted:#4a607b; --line:#d8e0ec; --edge:#8da0ba;
+  --brand:#1954bb; --light:#edf3ff; --on:#fff; --green:#086452; --mint:#def6ef; --red:#b23326;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --page:#0e1623; --paper:#172334; --ink:#f0f4fb; --muted:#b5c6db; --line:#344660; --edge:#7187a4;
+    --brand:#a4c8ff; --light:#243d60; --on:#092247; --green:#91e7c7; --mint:#123f39; --red:#ffa799;
+  }
+}
+* {box-sizing:border-box}
+body,h1,h2,p,ol {margin:0}
+body {font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink); background:var(--page); word-break:keep-all; overflow-wrap:anywhere}
+main,.bar {width:min(100%,1096px); padding-inline:32px; margin:auto}
+header {background:var(--paper); border-bottom:1px solid var(--line)}
+.bar,.row,.split,.controls,.timer,.identity {display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.bar,.split {justify-content:space-between}
+.bar {padding-block:10px; min-height:70px}
+.wordmark {font-size:19px; letter-spacing:-.6px}
+.logo,.avatar,.step {display:grid; place-items:center; flex:none; background:var(--light); color:var(--brand);
+  font-weight:720; width:34px; height:34px; border-radius:8px}
+.logo {background:var(--brand); color:var(--on); font-size:21px}
+.label {font-size:14px; color:var(--muted); border-left:1px solid var(--line); padding-left:12px}
+.timer {color:var(--muted); font-size:14px; gap:8px; margin-right:8px}
+#clock {font-variant-numeric:tabular-nums; font-size:17px; font-weight:650; color:var(--ink)}
+#end,#clock.soon,.error,#connection.error {color:var(--red)}
+button,select {font:inherit; font-size:15px; font-weight:640; padding:9px 16px; cursor:pointer;
+  border:1px solid var(--edge); border-radius:7px; min-height:44px; color:var(--ink); background:var(--paper)}
+button {display:inline-flex; gap:9px; align-items:center; justify-content:center}
+button:enabled:hover,select:enabled:hover {color:var(--brand); border-color:var(--brand); background:var(--light)}
+.primary,.primary:enabled:hover {background:var(--brand); color:var(--on); border-color:var(--brand)}
+.primary:hover {filter:brightness(1.1)}
+.open {color:var(--brand); border-color:var(--brand)}
+:disabled {cursor:default; background:var(--page); color:var(--muted); border-color:var(--line); opacity:1}
+:focus-visible {outline:3px solid var(--brand); outline-offset:3px}
+main {padding-block:32px}
+.kicker {color:var(--brand); font-size:14px; font-weight:700}
+h1 {font-size:clamp(26px,3.5vw,34px); letter-spacing:-.04em; line-height:1.3; margin-top:5px}
+h2 {font-size:21px; letter-spacing:-.035em}
+#connection {display:inline-flex; align-items:center; gap:7px; font-size:14px; color:var(--muted)}
+#connection::before {content:""; width:8px; height:8px; background:currentColor; border-radius:50%}
+#connection.online {color:var(--green)}
+section,dialog {background:var(--paper); border:1px solid var(--line); padding:24px 26px;
+  border-radius:12px; color:var(--ink); min-width:0}
+section {margin-top:20px}
+.count {font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums}
+.count b {color:var(--ink)}
+.steps,.seats {display:grid; gap:22px; grid-template-columns:repeat(3,minmax(0,1fr))}
+.steps {list-style:none; padding:20px 0 0; margin-top:20px; border-top:1px solid var(--line)}
+.steps li {display:flex; gap:12px}
+.step {height:26px; width:26px; border-radius:50%; font-size:14px}
+.steps p,.help,footer {font-size:14px; color:var(--muted)}
+.steps p {margin-top:4px}
+.picker {display:flex; gap:12px; align-items:center; flex:1; max-width:530px; min-width:0}
+label {color:var(--muted); font-size:14px; font-weight:600}
+select {flex:1; min-width:0; padding-inline:12px}
+.seats {grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:18px; gap:0}
+.seat {display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:22px 0 4px; border-top:1px solid var(--line)}
+.seat:first-child {padding-right:24px}
+.seat+.seat {padding-left:24px; position:relative}
+.seat+.seat::before {content:""; position:absolute; left:0; width:1px; top:22px; bottom:4px; background:var(--line)}
+.avatar {color:var(--green); background:var(--mint); width:40px; height:40px; border-radius:50%; font-size:18px}
+.score {flex:1; min-width:128px}
+.score b {font-size:17px}
+.score p {font-size:15px; font-variant-numeric:tabular-nums; color:var(--muted)}
+.help {margin-top:12px}
+#status {font-size:15px; margin-top:14px; font-weight:600}
+#status:empty {display:none}
+footer {margin:18px 2px}
+dialog {max-width:min(420px,90%)}
+dialog::backdrop {background:#07152e99}
+dialog p {margin:10px 0 20px}
+dialog .controls {justify-content:flex-end}
+#confirm-end {background:var(--red); border-color:var(--red); color:var(--on)}
+@media(max-width:840px) {
+  main,.bar {padding-inline:20px}
+  section {padding:20px}
+  .steps {gap:16px}
+  .steps li {gap:8px}
+  .seat:first-child {padding-right:16px}
+  .seat+.seat {padding-left:16px}
+  .seat button {width:100%}
+  .picker {max-width:65%}
+}
+@media(max-width:660px) {
+  .steps,.seats {grid-template-columns:minmax(0,1fr)}
+  .steps {gap:12px; padding-top:14px; margin-top:16px}
+  .steps p {margin-top:0}
+  .steps li {gap:12px}
+  .controls {width:100%; gap:8px}
+  .controls button {flex:auto; padding-inline:10px}
+  .picker {flex-basis:100%; max-width:none}
+  .seat:first-child,.seat+.seat {padding:16px 0 0}
+  .seat+.seat {margin-top:16px}
+  .seat+.seat::before {display:none}
+  .seat button {width:auto}
+  .bar {gap:10px}
+  main {padding-top:20px}
+  .identity {gap:8px}
+  .label {padding-left:8px}
+  .timer {margin-right:0}
+}
+@media(max-width:510px) {
+  main,.bar {padding-inline:14px}
+  .bar>.row {width:100%; justify-content:space-between}
+  .seat button {width:100%}
+  section {padding:16px; margin-top:14px}
+  h2 {font-size:19px}
+  .picker {align-items:stretch; flex-direction:column; gap:4px}
+}
+@media(max-height:720px) and (min-width:840px) {
+  .bar {min-height:60px; padding-block:7px}
+  main {padding-block:18px}
+  section {margin-top:14px; padding-block:16px}
+  .steps,.seat {padding-top:15px}
+  .steps,.seats,footer {margin-top:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="identity"><span class="logo" aria-hidden="true">A</span><strong class="wordmark">Autograde</strong><span class="label">로컬 모의 수업</span></div>
+    <div class="row">
+      <span class="timer">남은 시간 <span id="clock" role="timer">--:--</span></span>
+      <button id="end">수업 종료</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="split">
+    <div><p class="kicker">Python 실습 · 수업 전환</p><h1>퀴즈 점수 분석</h1></div>
+    <span id="connection" role="status">연결 중</span>
+  </div>
+  <section aria-labelledby="faculty">
+    <div class="split">
+      <div class="row">
+        <h2 id="faculty">교수자</h2>
+        <span class="count">비공개 초안 <b id="drafts">—</b>개</span>
+        <span class="count">공개 <b id="published">—</b>개</span>
+      </div>
+      <div class="controls">
+        <button class="primary" id="teacher">교수자 화면 열기 <span aria-hidden="true">↗</span></button>
+        <button id="results">학기 정산</button>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><span class="step" aria-hidden="true">1</span><div><strong>문제 선택</strong><p>‘예제에서 만들기’에서 조건을 고르고 ‘과제 목록 확인’을 누르세요.</p></div></li>
+      <li><span class="step" aria-hidden="true">2</span><div><strong>비공개 저장</strong><p>문제와 분반을 확인하고 ‘비공개 초안 만들기’를 누르세요.</p></div></li>
+      <li><span class="step" aria-hidden="true">3</span><div><strong>검증 후 공개</strong><p>초안을 열어 검증한 뒤 ‘브라우저 + IDE’를 선택해 직접 공개하세요.</p></div></li>
+    </ol>
+  </section>
+  <section aria-labelledby="learners">
+    <div class="split">
+      <h2 id="learners">학생 실습</h2>
+      <div class="picker"><label for="lesson">공개 과제</label><select id="lesson" aria-describedby="hint" disabled></select></div>
+    </div>
+    <p id="hint" class="help" aria-live="polite"></p>
+    <div class="seats">
+      <div class="seat">
+        <span aria-hidden="true" class="avatar">A</span>
+        <div class="score"><b>학생 A</b><p id="a-score" aria-live="polite">확인 중</p></div>
+        <button class="open" id="a" aria-describedby="a-score" disabled>학생 A로 열기 <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="seat">
+        <span aria-hidden="true" class="avatar">B</span>
+        <div class="score"><b>학생 B</b><p id="b-score" aria-live="polite">확인 중</p></div>
+        <button class="open" id="b" aria-describedby="b-score" disabled>학생 B로 열기 <span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
+  </section>
+  <p id="status" role="status"></p>
+  <footer>
+    <p>다른 역할로 바꾸려면 Chrome의 창 메뉴에서 ‘수업 전환’을 선택하세요.</p>
+    <p>이 창을 닫거나 시간이 끝나면 임시 수업과 제출 기록이 삭제됩니다.</p>
+  </footer>
+</main>
+<dialog id="ending" aria-labelledby="question" aria-describedby="warning">
+  <h2 id="question">모의 수업을 종료할까요?</h2>
+  <p id="warning">교수자와 학생 창이 닫히고 임시 과제, 제출 코드, 점수가 삭제됩니다. 임시 폴더 밖에 직접 저장한 파일은 남습니다.</p>
+  <div class="controls"><button id="cancel-end" autofocus>계속하기</button><button id="confirm-end">종료하고 삭제</button></div>
+</dialog>
+<script nonce="DESK_NONCE">
+(() => {
+  "use strict";
+  const el = id => document.getElementById(id);
+  const lesson = el("lesson"), status = el("status"), ending = el("ending");
+  const students = ["a", "b"];
+  const setText = (id, text) => {
+    if (el(id).textContent !== String(text)) el(id).textContent = text;
+  };
+  let lessons = [], connected = false, expired = false, busy = false, polling = false;
+  let expiresAt, expiresWall;
+  const selected = () => lessons.find(item => item.key === lesson.value);
+  function controls() {
+    const blocked = busy || expired;
+    el("teacher").disabled = el("results").disabled = blocked;
+    el("end").disabled = busy;
+    lesson.disabled = blocked || !connected || !lessons.length;
+    const enabled = !lesson.disabled && selected()?.web === true;
+    for (const seat of students) el(seat).disabled = !enabled;
+  }
+  function explain() {
+    const item = selected();
+    let hint;
+    if (expired) hint = "시연 시간이 끝났습니다.";
+    else if (!connected) hint = "수업 정보를 다시 확인하고 있습니다. 잠시 후에도 연결되지 않으면 교수자 창을 확인하세요.";
+    else if (!lessons.length) hint = "교수자가 과제를 공개하면 학생 화면을 열 수 있습니다.";
+    else if (!item) hint = "선택했던 과제를 열 수 없습니다. 다른 공개 과제를 선택하세요.";
+    else if (!item.web) hint = "교수자 화면에서 이 과제의 웹 제출을 허용해야 학생 화면을 열 수 있습니다.";
+    else if (!item.practice) hint = "공식 제출만 허용된 과제입니다. 연습하려면 교수자 화면에서 연습 ZIP 배포도 허용하세요.";
+    else hint = "예제 실행은 점수에 반영되지 않습니다. 채점 결과를 보려면 학생 화면에서 공식 제출하세요.";
+    setText("hint", hint);
+    for (const seat of students) {
+      const score = expired ? "수업 종료" : !connected ? "확인 중" : item ? item[seat] : lessons.length ? "선택 대기" : "공개 대기";
+      setText(seat + "-score", score);
+    }
+    controls();
+  }
+  function connection(ready) {
+    connected = ready;
+    el("connection").classList.toggle("online", ready);
+    el("connection").classList.toggle("error", !ready);
+    setText("connection", expired ? "시간 종료" : ready ? "연결됨" : "재연결 중");
+  }
+  function clock() {
+    if (expired || expiresAt === undefined) return;
+    const remaining = Math.min(expiresAt - performance.now(), expiresWall - Date.now());
+    const seconds = Math.max(0, Math.ceil(remaining / 1000));
+    const pad = value => String(value).padStart(2, "0");
+    setText("clock", pad(Math.floor(seconds / 60)) + ":" + pad(seconds % 60));
+    el("clock").classList.toggle("soon", seconds <= 300);
+    if (!seconds) {
+      expired = true;
+      connection(false);
+      explain();
+    }
+  }
+  function fill(items) {
+    const changed = !lesson.options.length ||
+      items.length !== lessons.length || items.some((item, i) =>
+        item.key !== lessons[i].key || item.title !== lessons[i].title);
+    if (changed) {
+      const key = lesson.value;
+      const lost = lessons.length > 0 && !items.some(item => item.key === key);
+      const options = items.map(item => new Option(item.title, item.key));
+      if (!items.length || lost) {
+        const prompt = new Option(items.length ? "과제를 선택하세요" : "공개된 과제 없음", "");
+        prompt.disabled = true;
+        options.unshift(prompt);
+      }
+      lesson.replaceChildren(...options);
+      lesson.value = !items.length || lost ? "" : lessons.length ? key : items[0].key;
+    }
+    lessons = items;
+  }
+  async function refresh() {
+    clock();
+    if (expired || document.hidden || polling || busy) return;
+    polling = true;
+    try {
+      const data = await window.facultyAction("progress");
+      if (busy || expired) return;
+      if (!data?.ok || !Array.isArray(data.lessons) || !Number.isFinite(data.remaining) ||
+          !Number.isInteger(data.drafts) || data.lessons.some(item =>
+            !item || !item.key || typeof item.key !== "string" || typeof item.title !== "string" ||
+            students.some(seat => typeof item[seat] !== "string"))) throw new Error();
+      expiresAt = performance.now() + data.remaining * 1000;
+      expiresWall = Date.now() + data.remaining * 1000;
+      fill(data.lessons);
+      setText("drafts", data.drafts);
+      setText("published", lessons.length);
+      connection(true);
+      clock();
+    } catch {
+      connection(false);
+      setText("drafts", "—");
+      setText("published", "—");
+    } finally {
+      polling = false;
+      explain();
+    }
+  }
+  async function run(command, label) {
+    clock();
+    if (busy || expired && command !== "end") return;
+    busy = true;
+    controls();
+    status.classList.remove("error");
+    status.textContent = label ? label + " 화면을 열고 있습니다." : "임시 수업을 정리하고 있습니다.";
+    try {
+      const result = await window.facultyAction(command);
+      if (result?.ok && !label) return;
+      if (result?.ok) status.textContent = label + " 화면을 열었습니다.";
+      else {
+        status.classList.add("error");
+        status.textContent = result?.message || "요청을 처리하지 못했습니다. 다시 시도하세요.";
+      }
+    } catch {
+      status.classList.add("error");
+      status.textContent = "시연 창의 연결을 확인하고 다시 시도하세요.";
+    }
+    busy = false;
+    controls();
+    refresh();
+  }
+  lesson.addEventListener("change", () => {
+    status.textContent = "";
+    explain();
+  });
+  el("teacher").addEventListener("click", () => run("teacher", "교수자"));
+  el("results").addEventListener("click", () => run("results", "학기 정산"));
+  for (const seat of students) {
+    el(seat).addEventListener("click", () => {
+      const item = selected();
+      if (connected && item?.web) run(seat + ":" + item.key, "학생 " + seat.toUpperCase());
+    });
+  }
+  el("end").addEventListener("click", () => ending.showModal());
+  el("cancel-end").addEventListener("click", () => ending.close());
+  el("confirm-end").addEventListener("click", () => { ending.close(); run("end", ""); });
+  window.addEventListener("focus", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  setInterval(clock, 1000);
+  setInterval(refresh, 3000);
+  refresh();
+})();
+</script>
+</body>
+</html>

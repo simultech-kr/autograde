@@ -1,0 +1,23 @@
+{
+  "after_idle_recheck": true,
+  "modules": [
+    "portal_boot",
+    "build_ubuntu_boot",
+    "deployment_config",
+    "deployment_launchers",
+    "deployment_preparation",
+    "deployment_runner",
+    "deployment_web_environment",
+    "deployment_backup",
+    "offline_install",
+    "qa_run",
+    "portal_candidate",
+    "ubuntu_retry_transport",
+    "ubuntu_handoff"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 135967013,
+  "tests": 655
+}

@@ -1,0 +1,27 @@
+{
+  "browser": "159.0.8154.113",
+  "synthetic": true,
+  "loopback_https": true,
+  "local_nginx": true,
+  "asgi": true,
+  "readiness": {
+    "api": true,
+    "web": true,
+    "api_route": true,
+    "next": true,
+    "instructor_portal": true,
+    "student_portal": true,
+    "student_bootstrap": true,
+    "instructor_login": true
+  },
+  "teacher_forbidden": true,
+  "reauth_error": 401,
+  "password_redisplayed": false,
+  "share_browser_tabs": true,
+  "grant_events": [
+    "course_revoked",
+    "course_granted"
+  ],
+  "session_revoked": true,
+  "persisted_after_restart": true
+}

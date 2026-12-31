@@ -1,0 +1,33 @@
+{
+  "chrome": "159.0.8154.113",
+  "page": "portal-accounts.html",
+  "sha256": "45c06a43295cf4a618ad83196587f420faa87982810af3ce5c3acdf5c393382b",
+  "widths": [
+    320,
+    390,
+    391,
+    640,
+    720,
+    721,
+    768,
+    1000,
+    1001,
+    1101,
+    1366,
+    1920
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "layouts": 192,
+  "screenshots": 8,
+  "offline": true,
+  "external_requests": 0,
+  "overflow": 0,
+  "moved_navigation": 0,
+  "keyboard": true,
+  "deep_link": true,
+  "back_forward": true,
+  "linked_examples": 2
+}

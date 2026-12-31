@@ -1,0 +1,21 @@
+{
+  "browser_tested": false,
+  "external_google_account_tested": false,
+  "grader_sha256": "4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+  "guest_log_sha256": "311d8beee03deb0fb86b0bb3f8a567d69944f198f3ecef566f6d2fc6f26892fb",
+  "inputs_sha256": "1264ec51936ccac5005ca3e55a43f3d259d3d06acce932379db90ed21cf444c2",
+  "interruption_recovery_tested": false,
+  "mode": "install",
+  "native_hardware": false,
+  "ok": true,
+  "production_approved": false,
+  "receipts": {
+    "google.json": "4260b43c6c212547c6325738af54e0841f7461c9f3127a654fc99f27126c7ece",
+    "standard.json": "ce1ccba2eeb7c2101a46c40103403d60bdc8a0e30ad7f564ca4f1ed7857c9417"
+  },
+  "release": "R10.49.59",
+  "synthetic": true,
+  "target": "ubuntu-amd64",
+  "tcg": true,
+  "virtual_machine": true
+}

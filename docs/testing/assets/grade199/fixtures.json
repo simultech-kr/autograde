@@ -1,0 +1,67 @@
+{
+  "installed_on_ubuntu": false,
+  "observed_macos": 2,
+  "pip": {
+    "google": {
+      "bom-ref": "component-13",
+      "name": "pip",
+      "properties": [
+        {
+          "name": "autograde:manifest-sha256",
+          "value": "3e1cc2c50c4886c9d9f3bd5c3d47b71dec3d3e186981f94b6dfa94dd68b366a3"
+        },
+        {
+          "name": "autograde:installation-path",
+          "value": "lib/python3.12/site-packages/pip-24.2.dist-info"
+        },
+        {
+          "name": "autograde:role",
+          "value": "installer"
+        },
+        {
+          "name": "autograde:declared-license",
+          "value": "MIT"
+        }
+      ],
+      "purl": "pkg:pypi/pip@24.2",
+      "type": "application",
+      "version": "24.2"
+    },
+    "standard": {
+      "bom-ref": "component-9",
+      "name": "pip",
+      "properties": [
+        {
+          "name": "autograde:manifest-sha256",
+          "value": "3e1cc2c50c4886c9d9f3bd5c3d47b71dec3d3e186981f94b6dfa94dd68b366a3"
+        },
+        {
+          "name": "autograde:installation-path",
+          "value": "lib/python3.12/site-packages/pip-24.2.dist-info"
+        },
+        {
+          "name": "autograde:role",
+          "value": "installer"
+        },
+        {
+          "name": "autograde:declared-license",
+          "value": "MIT"
+        }
+      ],
+      "purl": "pkg:pypi/pip@24.2",
+      "type": "application",
+      "version": "24.2"
+    }
+  },
+  "production_approved": false,
+  "sha256": {
+    "google-macos-arm64": "e65b6efb9f56555b4ef732aa49228629c994860aa2da68c9904d8b40b205992b",
+    "google-ubuntu-amd64": "374946d7f228fc90ad4748764aeed915a428b07d029a22353b1631e2b0aba853",
+    "google-ubuntu-arm64": "6059b240aff9908cbf4939da125a8a8f70fce6f832cad86778b323c088261286",
+    "standard-macos-arm64": "1f1e1ef73700de2b22bba2c43c0351e4de28a714450c03f7992728152cb3a992",
+    "standard-ubuntu-amd64": "9d75328620cb94636b4d2f25553abcb2a319bcb3e559419fca399e62c93e4226",
+    "standard-ubuntu-arm64": "d13162df27367a47bc36387d45b464cda43cd43288de4eb73b1ebb25adbf15d7"
+  },
+  "synthetic_ubuntu": 4,
+  "temporary_removed": true
+}

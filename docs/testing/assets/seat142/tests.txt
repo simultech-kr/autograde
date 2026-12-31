@@ -1,0 +1,10 @@
+644 passed in 186.07s (0:03:06)
+13 passed in 0.94s
+ℹ tests 612
+ℹ suites 0
+ℹ pass 612
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57907.454833

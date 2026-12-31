@@ -1,0 +1,22 @@
+#technical-section{margin:16px 0 0;border:1px solid var(--line);border-radius:8px;padding:18px}
+#body #technical-section h3{margin:0 0 6px}
+#technical-section .finding{font-weight:650;margin:0}
+#technical-section .checks{margin:8px 0 18px;color:var(--muted)}
+#technical-section .pending{background:var(--sand);color:var(--warn);padding:10px 12px;border-radius:5px;margin:0}
+#technical-section .actions{margin:16px 0 0;gap:8px;flex-wrap:wrap}
+#technical-section a{min-height:44px}
+#technical-section a[download]{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+@media(max-width:560px){#technical-section{padding:12px}#technical-section .actions a{width:100%;justify-content:center}}
+#save-memos{min-height:44px}
+#save-memos[hidden]{display:none}
+#save-memos:disabled{color:var(--muted);background:var(--dim);cursor:default}
+@media(max-width:960px){
+ .export-bar:has(#save-memos:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ .export-bar:has(#save-memos:not([hidden])) #batch{grid-column:1;margin:0}
+ #save-memos{grid-column:2;grid-row:1}
+ .export-bar:has(#save-memos:not([hidden])) #save-list{grid-column:2;grid-row:2}
+}
+@media(max-width:460px){
+ .export-bar:has(#save-memos:not([hidden])){grid-template-columns:1fr}
+ .export-bar:has(#save-memos:not([hidden])) #save-list,#save-memos{grid-column:1;grid-row:auto;margin-top:0}
+}

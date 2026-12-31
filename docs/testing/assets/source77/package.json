@@ -1,0 +1,72 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "replay": {
+    "editions": {
+      "google": {
+        "clean": true,
+        "differing_files": [
+          "RELEASE.json",
+          "SHA256SUMS"
+        ],
+        "edition": "google",
+        "manifest_sha256": "89434943b6dcad62e8351c874b6b34c29e8c74985f5e52bae187c777373600b2",
+        "original_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+        "original_sha256": "11e4937313d23b19ada9677b3142452a08a036ad5427dd6cd59df413f9e53dcb",
+        "production_approved": false,
+        "rebuilt_sha256": "e3951b0d88d91dedd27d3557b66413a765a6e1c42bd756bfdc77a8ab6759ac04",
+        "requirements_sha256": "5db644b26eca1e20d7c85158b5b92027014a8973365c640d75e1ab662eb06f27",
+        "source_commit": "298bee63dbabb56274c655640ac24627b0513f96",
+        "source_files": 447,
+        "trial": true,
+        "unchanged_files": 459,
+        "wheel_sha256": "b99b16f6a2a654a9558ce48d38f207f240cd3bc34be35e7147d0aabe3c06ee53"
+      },
+      "standard": {
+        "clean": true,
+        "differing_files": [
+          "RELEASE.json",
+          "SHA256SUMS"
+        ],
+        "edition": "standard",
+        "manifest_sha256": "0b3e469576b7b0ef7417958ea6c5a5271eb0e95bafb5183714eb74f04f928cc4",
+        "original_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+        "original_sha256": "99161842715997c323541643481bd20b2c91b84de30e67858b662f74ef2ca11c",
+        "production_approved": false,
+        "rebuilt_sha256": "8b6509b2cd46ab540ca5b075ff3cdb132121d352ae7454e9dc9bded19da99733",
+        "requirements_sha256": "3f9e5e63df35cf0a22732bf6e1c943e58ca073f444f2ef11efded90bd5f257e4",
+        "source_commit": "298bee63dbabb56274c655640ac24627b0513f96",
+        "source_files": 447,
+        "trial": true,
+        "unchanged_files": 458,
+        "wheel_sha256": "b99b16f6a2a654a9558ce48d38f207f240cd3bc34be35e7147d0aabe3c06ee53"
+      }
+    },
+    "passed": true,
+    "production_approved": false,
+    "release": "R10.49.62",
+    "scratch_removed": true,
+    "signed": false,
+    "source": {
+      "commit": "298bee63dbabb56274c655640ac24627b0513f96",
+      "sha256": "7076222e6684016054e6ebf99447db977fcbe76f2b871df2cc5a5a25079e5508",
+      "tree": "01d2faa189d29847181983059b521f1a142121b3"
+    },
+    "source_files": 457,
+    "source_listing_sha256": "aa959e782d7eb86b542f5657909c6b01b9169711940be6bf377f7b31a76440c7",
+    "temporary_file_bytes": 41384372,
+    "update_sha256": "fb00ce12fae5086ccba31ccf1ebded7be6bb28facdcba2aa04fa37f4e675668a"
+  },
+  "scratch_removed": true,
+  "sha256": {
+    "Autograde-Internal-Source-R10.49.62.zip": "4b00d2fa26143d30d11759a1533e426f66b3521dc5770f0a0576e03414a3f585",
+    "Autograde-Replay.pyz": "2eee3c1e0670bf11f91824aa75d41127e93023e5b2cd9adb431ff7676426adb0",
+    "Autograde-Server-Source-R10.49.62.bundle": "7076222e6684016054e6ebf99447db977fcbe76f2b871df2cc5a5a25079e5508",
+    "README.md": "01114b5170bca2248fd62376bf80814267d8ef6622f68d595a64bb73ddcb3a06",
+    "SHA256SUMS": "1235ff590fe51d7dd82283d8825e184a62bef5dada89893ee574836708110c91",
+    "inputs.sha256": "aa959e782d7eb86b542f5657909c6b01b9169711940be6bf377f7b31a76440c7"
+  },
+  "signed": false,
+  "temporary_file_bytes": 48674219
+}

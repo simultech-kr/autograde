@@ -1,0 +1,73 @@
+{
+  "build": "14",
+  "bundled_code_review_complete": false,
+  "diff": {
+    "added": [
+      "Contents/Resources/ClassroomRuntime.json",
+      "Contents/Resources/Notices.html",
+      "Contents/Resources/QuizBrief.html"
+    ],
+    "excluded": 4975,
+    "unchanged": 2869,
+    "updated": [
+      "Contents/Info.plist",
+      "Contents/MacOS/AutogradePython",
+      "Contents/_CodeSignature/CodeResources"
+    ]
+  },
+  "license_review_complete": false,
+  "mac": "1.13.0",
+  "notarized": false,
+  "notice_inventory_rows": 374,
+  "original_missing_notice_rows": [
+    {
+      "files": 3,
+      "id": "part-0259",
+      "name": "client-only",
+      "version": "0.0.1"
+    },
+    {
+      "files": 0,
+      "id": "part-0278",
+      "name": "@next/font",
+      "version": "16.4.6"
+    },
+    {
+      "files": 0,
+      "id": "part-0299",
+      "name": "client-only",
+      "version": "0.0.1"
+    },
+    {
+      "files": 0,
+      "id": "part-0386",
+      "name": "server-only",
+      "version": "0.0.1"
+    },
+    {
+      "files": 0,
+      "id": "part-0404",
+      "name": "unistore",
+      "version": "3.4.1"
+    }
+  ],
+  "packages": [
+    "@next/env",
+    "@swc/helpers",
+    "client-only",
+    "next",
+    "react",
+    "react-dom",
+    "styled-jsx"
+  ],
+  "parent_sha256": "b82e84827c6f7998649067bdcc0d15b3f7d2411f47d2b5cb23fad303aa7bab5b",
+  "production_approved": false,
+  "server": "R10.49.44",
+  "sha256": "71d8643950d0f72bdde9f928e255a5dd07abbf9f443426552d434df3f27b7580",
+  "web": {
+    "bytes": 16062071,
+    "files": 846,
+    "tree_sha256": "44900c63f18a56796c03b08e3578851a63d4bc4f0f1202a0d7b35706bb0773d8"
+  },
+  "web_paths_with_files": 54
+}

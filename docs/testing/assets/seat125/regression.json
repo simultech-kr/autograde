@@ -1,0 +1,24 @@
+{
+  "failed": 0,
+  "guide_shell_syntax": true,
+  "modules": [
+    "tests/unit/test_server_move.py",
+    "tests/unit/test_transfer_check.py",
+    "tests/unit/test_transfer_content.py",
+    "tests/unit/test_transfer_package.py",
+    "tests/unit/test_build_ubuntu_boot.py",
+    "tests/unit/test_portal_boot.py",
+    "tests/unit/test_reboot_check.py",
+    "tests/unit/test_reboot_kit.py",
+    "tests/unit/test_relocation_handover.py",
+    "tests/unit/test_relocation_vm.py",
+    "tests/unit/test_relocation_inspection.py",
+    "tests/unit/test_qa_run.py",
+    "tests/unit/test_verified_builds.py",
+    "tests/unit/test_verified_seat_copies.py"
+  ],
+  "passed": 534,
+  "production_approved": false,
+  "python": "Python 3.12.7",
+  "zip_matches_both_guests": true
+}

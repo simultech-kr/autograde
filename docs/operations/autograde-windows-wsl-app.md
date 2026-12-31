@@ -1,11 +1,18 @@
 # Windows WSL2 실습실 앱 설치와 실행
 
+[0.5.41 설치와 서버 지정](windows-seat-0541.md)에서 설치 파일과 점검 순서를 확인하세요. Windows 바로가기 설치기는 Windows PowerShell 5.1에서 실행합니다.
+
 학생은 Windows 바탕 화면의 **Autograde IDE (WSL2)** 아이콘으로 실습을 시작한다.
 Windows 실행기가 지정한 WSL2 배포판과 일반 Linux 사용자로 편집기를 열고, 편집기 종료 후
 임시 실습 파일 정리가 끝날 때까지 기다린다. 학생에게 Node.js 설치나 터미널 명령을 요구하지 않는다.
 Node와 편집기, Python 3.12 연습 환경은 Linux 배포 묶음에 포함된다. 실습실 담당자는
 Linux 시스템 라이브러리를 준비하고 C/C++ 수업에서만 해당 컴파일러도 준비한다.
 채점 서버의 Python·SQLite 구성은 바뀌지 않는다.
+
+**수업 전 점검**은 실습용 배포판의 일반 계정으로 Linux IDE 설치 폴더에서
+`bash ./windows-check/Start-WSL.sh`를 실행한다. 포털과 채점 API 주소를 확인한 뒤 회차 코드 없이
+Enter를 누르면 사전 점검만 수행한다. [모의 학생 A·B 교대와 결과 수합](../testing/windows-classroom-acceptance.md)은
+네이티브와 다른 회차에서 진행한다. Windows 쪽 WSL 바로가기만 설치한 상태에서는 이 검사를 할 수 없다.
 
 이 구성은 WSLg로 Linux 편집기 창을 Windows에 표시한다. Microsoft Remote WSL 확장을
 설치하거나 기존 Windows VS Code에 원격 접속하는 방식이 아니다. WSLg는 Windows 11 또는

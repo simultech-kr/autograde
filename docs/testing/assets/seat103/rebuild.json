@@ -1,0 +1,16 @@
+{
+  "files": {
+    "Autograde-IDE-0.5.41-linux-x64.tar.gz": "663f9fe8586b60b1d89c472fc5cb8f84dd2297e33205396996d7d1ea6578acd2",
+    "Autograde-IDE-0.5.41-linux-x64.tar.gz.sha256": "20300dd9bf03068c7771f57f5632c09d208144b3bbac7459bf5e86a90ecaec46",
+    "SHA256SUMS": "d413498af5c363aa5b70e1101fbf5216d567034a0f6c729e0111562e9eba7f82",
+    "START-HERE.md": "60b6da65ff22df2f8bcb05eb4efd4db8609dbdc2846b1ce0122597c2dd6283d5",
+    "check-linux-workbench.mjs": "3004fb5e6719318e96683823e7c1adad3a2112e9b0f6d7f843cc1a64ff946f83",
+    "check-ubuntu-classroom.mjs": "18e59bbe458f42ed1432db794d43d75bb1e24e622c72c5abebe04518588d7846",
+    "install-python-demo.sh": "ad0742f549c7f32fdf38b17dc3841cbd13f01ed6986c5b0588f8e7352480bf7e",
+    "trial.json": "901237b5c26016cdb53a5f2fe55a4ff840008819cdf9efe0fb2c959c316a0a1f"
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 550868763
+}

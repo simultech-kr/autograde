@@ -1,0 +1,34 @@
+{
+  "pending_open_copy_bytes_at_review": {
+    "assembled_kit": 550867395,
+    "extracted_kit": 550867395
+  },
+  "preserved": [
+    "delivery",
+    "diagnostics",
+    "source",
+    "verified inputs",
+    "test evidence",
+    "synthetic recovery state"
+  ],
+  "retired_copy_bytes": {
+    "repeated_next_build": 129895031,
+    "repeated_npm": 100104029,
+    "repeated_server_zip": 10523553,
+    "repeated_venv": 40927899,
+    "repeated_web_dependencies": 364068981,
+    "superseded_vsix": 5371554,
+    "test_tmp": 1108174
+  },
+  "successful_scratch_bytes": {
+    "compile": 127906425,
+    "compile2": 127906563,
+    "guide1": 0,
+    "installed_1": 1263046375,
+    "installed_2": 1263046723,
+    "installed_from_delivery": 1263044843,
+    "repack": 550867395,
+    "tests2": 151425916
+  },
+  "total_logical_bytes": 5399243461
+}

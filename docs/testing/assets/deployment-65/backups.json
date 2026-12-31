@@ -1,0 +1,16 @@
+{
+  "modules": [
+    "restore_learning_checkpoints",
+    "backup_ide_health",
+    "backup_health",
+    "deployment_backup",
+    "restore_extensions",
+    "learning_checkpoints",
+    "upgrade_backup"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 212572514,
+  "tests": 176
+}

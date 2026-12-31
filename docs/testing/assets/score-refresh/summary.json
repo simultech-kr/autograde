@@ -1,0 +1,875 @@
+{
+  "scope": "checkout; synthetic loopback HTTPS; no installed release or real browser; nearest rank p95/max seconds",
+  "waves": [
+    {
+      "file": "baseline20-w4.json",
+      "students": 20,
+      "workers": 4,
+      "policy": "baseline",
+      "wave": "first",
+      "post_to_ack": {
+        "max": 0.221,
+        "p95": 0.178
+      },
+      "receipt_to_running": {
+        "max": 7.202,
+        "p95": 7.197
+      },
+      "running_to_grade": {
+        "max": 1.816,
+        "p95": 1.793
+      },
+      "grade_to_publication": {
+        "max": 0.016,
+        "p95": 0.01
+      },
+      "receipt_to_publication": {
+        "max": 8.985,
+        "p95": 8.964
+      },
+      "publish_to_visible": {
+        "max": 0.898,
+        "p95": 0.867
+      },
+      "post_to_visible": {
+        "max": 9.573,
+        "p95": 9.543
+      },
+      "requests": 68,
+      "waits": {
+        "1": 16,
+        "3": 32
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.245,
+        "p95": 0.234
+      }
+    },
+    {
+      "file": "baseline20-w4.json",
+      "students": 20,
+      "workers": 4,
+      "policy": "baseline",
+      "wave": "final",
+      "post_to_ack": {
+        "max": 0.179,
+        "p95": 0.155
+      },
+      "receipt_to_running": {
+        "max": 7.191,
+        "p95": 7.169
+      },
+      "running_to_grade": {
+        "max": 1.8,
+        "p95": 1.78
+      },
+      "grade_to_publication": {
+        "max": 0.027,
+        "p95": 0.015
+      },
+      "receipt_to_publication": {
+        "max": 8.946,
+        "p95": 8.944
+      },
+      "publish_to_visible": {
+        "max": 0.899,
+        "p95": 0.898
+      },
+      "post_to_visible": {
+        "max": 9.601,
+        "p95": 9.549
+      },
+      "requests": 68,
+      "waits": {
+        "1": 16,
+        "3": 32
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.299,
+        "p95": 0.286
+      }
+    },
+    {
+      "file": "baseline40-w1.json",
+      "students": 40,
+      "workers": 1,
+      "policy": "baseline",
+      "wave": "first",
+      "post_to_ack": {
+        "max": 0.765,
+        "p95": 0.551
+      },
+      "receipt_to_running": {
+        "max": 57.389,
+        "p95": 54.625
+      },
+      "running_to_grade": {
+        "max": 1.584,
+        "p95": 1.536
+      },
+      "grade_to_publication": {
+        "max": 0.005,
+        "p95": 0.004
+      },
+      "receipt_to_publication": {
+        "max": 58.828,
+        "p95": 56.162
+      },
+      "publish_to_visible": {
+        "max": 3.033,
+        "p95": 1.341
+      },
+      "post_to_visible": {
+        "max": 60.231,
+        "p95": 57.221
+      },
+      "requests": 470,
+      "waits": {
+        "1": 31,
+        "3": 399
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.332,
+        "p95": 0.283
+      }
+    },
+    {
+      "file": "baseline40-w1.json",
+      "students": 40,
+      "workers": 1,
+      "policy": "baseline",
+      "wave": "final",
+      "post_to_ack": {
+        "max": 0.376,
+        "p95": 0.353
+      },
+      "receipt_to_running": {
+        "max": 54.498,
+        "p95": 51.817
+      },
+      "running_to_grade": {
+        "max": 1.477,
+        "p95": 1.418
+      },
+      "grade_to_publication": {
+        "max": 0.024,
+        "p95": 0.004
+      },
+      "receipt_to_publication": {
+        "max": 55.885,
+        "p95": 53.159
+      },
+      "publish_to_visible": {
+        "max": 1.619,
+        "p95": 1.565
+      },
+      "post_to_visible": {
+        "max": 57.178,
+        "p95": 55.068
+      },
+      "requests": 441,
+      "waits": {
+        "1": 21,
+        "3": 380
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.44,
+        "p95": 0.315
+      }
+    },
+    {
+      "file": "baseline40-w2.json",
+      "students": 40,
+      "workers": 2,
+      "policy": "baseline",
+      "wave": "first",
+      "post_to_ack": {
+        "max": 0.405,
+        "p95": 0.389
+      },
+      "receipt_to_running": {
+        "max": 29.67,
+        "p95": 28.133
+      },
+      "running_to_grade": {
+        "max": 1.605,
+        "p95": 1.599
+      },
+      "grade_to_publication": {
+        "max": 0.007,
+        "p95": 0.005
+      },
+      "receipt_to_publication": {
+        "max": 31.223,
+        "p95": 29.677
+      },
+      "publish_to_visible": {
+        "max": 1.3,
+        "p95": 1.211
+      },
+      "post_to_visible": {
+        "max": 32.059,
+        "p95": 30.971
+      },
+      "requests": 282,
+      "waits": {
+        "1": 28,
+        "3": 214
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.341,
+        "p95": 0.298
+      }
+    },
+    {
+      "file": "baseline40-w2.json",
+      "students": 40,
+      "workers": 2,
+      "policy": "baseline",
+      "wave": "final",
+      "post_to_ack": {
+        "max": 0.339,
+        "p95": 0.322
+      },
+      "receipt_to_running": {
+        "max": 30.352,
+        "p95": 28.782
+      },
+      "running_to_grade": {
+        "max": 1.623,
+        "p95": 1.611
+      },
+      "grade_to_publication": {
+        "max": 0.008,
+        "p95": 0.006
+      },
+      "receipt_to_publication": {
+        "max": 31.926,
+        "p95": 30.354
+      },
+      "publish_to_visible": {
+        "max": 1.306,
+        "p95": 1.156
+      },
+      "post_to_visible": {
+        "max": 33.13,
+        "p95": 31.052
+      },
+      "requests": 283,
+      "waits": {
+        "1": 25,
+        "3": 218
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.444,
+        "p95": 0.369
+      }
+    },
+    {
+      "file": "baseline40.json",
+      "students": 40,
+      "workers": 4,
+      "policy": "baseline",
+      "wave": "first",
+      "post_to_ack": {
+        "max": 0.482,
+        "p95": 0.449
+      },
+      "receipt_to_running": {
+        "max": 16.808,
+        "p95": 16.683
+      },
+      "running_to_grade": {
+        "max": 1.93,
+        "p95": 1.901
+      },
+      "grade_to_publication": {
+        "max": 0.049,
+        "p95": 0.027
+      },
+      "receipt_to_publication": {
+        "max": 18.619,
+        "p95": 18.498
+      },
+      "publish_to_visible": {
+        "max": 1.167,
+        "p95": 1.004
+      },
+      "post_to_visible": {
+        "max": 19.213,
+        "p95": 19.133
+      },
+      "requests": 202,
+      "waits": {
+        "1": 36,
+        "3": 126
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.375,
+        "p95": 0.361
+      }
+    },
+    {
+      "file": "baseline40.json",
+      "students": 40,
+      "workers": 4,
+      "policy": "baseline",
+      "wave": "final",
+      "post_to_ack": {
+        "max": 0.473,
+        "p95": 0.429
+      },
+      "receipt_to_running": {
+        "max": 16.705,
+        "p95": 16.686
+      },
+      "running_to_grade": {
+        "max": 1.965,
+        "p95": 1.898
+      },
+      "grade_to_publication": {
+        "max": 0.034,
+        "p95": 0.025
+      },
+      "receipt_to_publication": {
+        "max": 18.533,
+        "p95": 18.515
+      },
+      "publish_to_visible": {
+        "max": 1.126,
+        "p95": 1.034
+      },
+      "post_to_visible": {
+        "max": 19.321,
+        "p95": 19.215
+      },
+      "requests": 200,
+      "waits": {
+        "1": 37,
+        "3": 123
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.54,
+        "p95": 0.468
+      }
+    },
+    {
+      "file": "baseline48-w1.json",
+      "students": 48,
+      "workers": 1,
+      "policy": "baseline",
+      "wave": "first",
+      "post_to_ack": {
+        "max": 0.715,
+        "p95": 0.606
+      },
+      "receipt_to_running": {
+        "max": 72.602,
+        "p95": 69.692
+      },
+      "running_to_grade": {
+        "max": 1.79,
+        "p95": 1.725
+      },
+      "grade_to_publication": {
+        "max": 0.011,
+        "p95": 0.006
+      },
+      "receipt_to_publication": {
+        "max": 73.938,
+        "p95": 71.228
+      },
+      "publish_to_visible": {
+        "max": 14.816,
+        "p95": 11.999
+      },
+      "post_to_visible": {
+        "max": 76.589,
+        "p95": 76.548
+      },
+      "requests": 675,
+      "waits": {
+        "1": 26,
+        "3": 591,
+        "15": 10
+      },
+      "waits_60_plus": {
+        "15": 10
+      },
+      "published_60_plus": 10,
+      "publish_to_visible_60_plus": {
+        "max": 14.816,
+        "p95": 14.816
+      },
+      "get_latency": {
+        "max": 0.396,
+        "p95": 0.354
+      }
+    },
+    {
+      "file": "baseline48-w1.json",
+      "students": 48,
+      "workers": 1,
+      "policy": "baseline",
+      "wave": "final",
+      "post_to_ack": {
+        "max": 0.437,
+        "p95": 0.417
+      },
+      "receipt_to_running": {
+        "max": 65.489,
+        "p95": 62.751
+      },
+      "running_to_grade": {
+        "max": 1.485,
+        "p95": 1.422
+      },
+      "grade_to_publication": {
+        "max": 0.005,
+        "p95": 0.004
+      },
+      "receipt_to_publication": {
+        "max": 66.875,
+        "p95": 64.112
+      },
+      "publish_to_visible": {
+        "max": 14.401,
+        "p95": 11.666
+      },
+      "post_to_visible": {
+        "max": 76.295,
+        "p95": 76.19
+      },
+      "requests": 610,
+      "waits": {
+        "1": 23,
+        "3": 534,
+        "15": 5
+      },
+      "waits_60_plus": {
+        "15": 5
+      },
+      "published_60_plus": 6,
+      "publish_to_visible_60_plus": {
+        "max": 14.401,
+        "p95": 14.401
+      },
+      "get_latency": {
+        "max": 0.422,
+        "p95": 0.315
+      }
+    },
+    {
+      "file": "candidate20-w4.json",
+      "students": 20,
+      "workers": 4,
+      "policy": "candidate",
+      "wave": "first",
+      "post_to_ack": {
+        "max": 0.211,
+        "p95": 0.196
+      },
+      "receipt_to_running": {
+        "max": 7.194,
+        "p95": 7.188
+      },
+      "running_to_grade": {
+        "max": 1.921,
+        "p95": 1.884
+      },
+      "grade_to_publication": {
+        "max": 0.01,
+        "p95": 0.009
+      },
+      "receipt_to_publication": {
+        "max": 9.102,
+        "p95": 9.083
+      },
+      "publish_to_visible": {
+        "max": 0.994,
+        "p95": 0.846
+      },
+      "post_to_visible": {
+        "max": 9.553,
+        "p95": 9.529
+      },
+      "requests": 68,
+      "waits": {
+        "1": 16,
+        "3": 32
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.207,
+        "p95": 0.196
+      }
+    },
+    {
+      "file": "candidate20-w4.json",
+      "students": 20,
+      "workers": 4,
+      "policy": "candidate",
+      "wave": "final",
+      "post_to_ack": {
+        "max": 0.184,
+        "p95": 0.169
+      },
+      "receipt_to_running": {
+        "max": 7.275,
+        "p95": 7.273
+      },
+      "running_to_grade": {
+        "max": 1.838,
+        "p95": 1.824
+      },
+      "grade_to_publication": {
+        "max": 0.015,
+        "p95": 0.009
+      },
+      "receipt_to_publication": {
+        "max": 9.013,
+        "p95": 9.005
+      },
+      "publish_to_visible": {
+        "max": 0.862,
+        "p95": 0.855
+      },
+      "post_to_visible": {
+        "max": 9.597,
+        "p95": 9.565
+      },
+      "requests": 68,
+      "waits": {
+        "1": 16,
+        "3": 32
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.293,
+        "p95": 0.282
+      }
+    },
+    {
+      "file": "candidate40-w1.json",
+      "students": 40,
+      "workers": 1,
+      "policy": "candidate",
+      "wave": "first",
+      "post_to_ack": {
+        "max": 0.444,
+        "p95": 0.421
+      },
+      "receipt_to_running": {
+        "max": 56.704,
+        "p95": 53.877
+      },
+      "running_to_grade": {
+        "max": 1.532,
+        "p95": 1.518
+      },
+      "grade_to_publication": {
+        "max": 0.007,
+        "p95": 0.006
+      },
+      "receipt_to_publication": {
+        "max": 58.171,
+        "p95": 55.302
+      },
+      "publish_to_visible": {
+        "max": 1.458,
+        "p95": 1.309
+      },
+      "post_to_visible": {
+        "max": 59.184,
+        "p95": 56.069
+      },
+      "requests": 456,
+      "waits": {
+        "1": 27,
+        "3": 389
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.334,
+        "p95": 0.286
+      }
+    },
+    {
+      "file": "candidate40-w1.json",
+      "students": 40,
+      "workers": 1,
+      "policy": "candidate",
+      "wave": "final",
+      "post_to_ack": {
+        "max": 0.364,
+        "p95": 0.345
+      },
+      "receipt_to_running": {
+        "max": 57.615,
+        "p95": 54.541
+      },
+      "running_to_grade": {
+        "max": 1.555,
+        "p95": 1.546
+      },
+      "grade_to_publication": {
+        "max": 0.004,
+        "p95": 0.004
+      },
+      "receipt_to_publication": {
+        "max": 59.165,
+        "p95": 56.095
+      },
+      "publish_to_visible": {
+        "max": 1.517,
+        "p95": 1.406
+      },
+      "post_to_visible": {
+        "max": 60.188,
+        "p95": 57.123
+      },
+      "requests": 462,
+      "waits": {
+        "1": 29,
+        "3": 393
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.405,
+        "p95": 0.3
+      }
+    },
+    {
+      "file": "candidate40-w4.json",
+      "students": 40,
+      "workers": 4,
+      "policy": "candidate",
+      "wave": "first",
+      "post_to_ack": {
+        "max": 0.583,
+        "p95": 0.429
+      },
+      "receipt_to_running": {
+        "max": 17.02,
+        "p95": 16.98
+      },
+      "running_to_grade": {
+        "max": 1.94,
+        "p95": 1.932
+      },
+      "grade_to_publication": {
+        "max": 0.018,
+        "p95": 0.017
+      },
+      "receipt_to_publication": {
+        "max": 18.868,
+        "p95": 18.763
+      },
+      "publish_to_visible": {
+        "max": 1.04,
+        "p95": 1.023
+      },
+      "post_to_visible": {
+        "max": 20.21,
+        "p95": 20.159
+      },
+      "requests": 206,
+      "waits": {
+        "1": 38,
+        "3": 128
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.381,
+        "p95": 0.367
+      }
+    },
+    {
+      "file": "candidate40-w4.json",
+      "students": 40,
+      "workers": 4,
+      "policy": "candidate",
+      "wave": "final",
+      "post_to_ack": {
+        "max": 0.334,
+        "p95": 0.322
+      },
+      "receipt_to_running": {
+        "max": 16.789,
+        "p95": 16.674
+      },
+      "running_to_grade": {
+        "max": 1.935,
+        "p95": 1.91
+      },
+      "grade_to_publication": {
+        "max": 0.026,
+        "p95": 0.019
+      },
+      "receipt_to_publication": {
+        "max": 18.595,
+        "p95": 18.51
+      },
+      "publish_to_visible": {
+        "max": 1.007,
+        "p95": 0.964
+      },
+      "post_to_visible": {
+        "max": 19.247,
+        "p95": 19.127
+      },
+      "requests": 198,
+      "waits": {
+        "1": 35,
+        "3": 123
+      },
+      "waits_60_plus": {},
+      "published_60_plus": 0,
+      "publish_to_visible_60_plus": null,
+      "get_latency": {
+        "max": 0.556,
+        "p95": 0.484
+      }
+    },
+    {
+      "file": "candidate48-w1.json",
+      "students": 48,
+      "workers": 1,
+      "policy": "candidate",
+      "wave": "first",
+      "post_to_ack": {
+        "max": 0.586,
+        "p95": 0.483
+      },
+      "receipt_to_running": {
+        "max": 65.246,
+        "p95": 62.541
+      },
+      "running_to_grade": {
+        "max": 1.581,
+        "p95": 1.415
+      },
+      "grade_to_publication": {
+        "max": 0.006,
+        "p95": 0.005
+      },
+      "receipt_to_publication": {
+        "max": 66.651,
+        "p95": 63.95
+      },
+      "publish_to_visible": {
+        "max": 1.598,
+        "p95": 1.416
+      },
+      "post_to_visible": {
+        "max": 68.181,
+        "p95": 65.117
+      },
+      "requests": 612,
+      "waits": {
+        "1": 26,
+        "3": 538
+      },
+      "waits_60_plus": {
+        "1": 3,
+        "3": 6
+      },
+      "published_60_plus": 5,
+      "publish_to_visible_60_plus": {
+        "max": 1.298,
+        "p95": 1.298
+      },
+      "get_latency": {
+        "max": 0.312,
+        "p95": 0.274
+      }
+    },
+    {
+      "file": "candidate48-w1.json",
+      "students": 48,
+      "workers": 1,
+      "policy": "candidate",
+      "wave": "final",
+      "post_to_ack": {
+        "max": 0.574,
+        "p95": 0.515
+      },
+      "receipt_to_running": {
+        "max": 65.73,
+        "p95": 63.037
+      },
+      "running_to_grade": {
+        "max": 1.46,
+        "p95": 1.435
+      },
+      "grade_to_publication": {
+        "max": 0.005,
+        "p95": 0.005
+      },
+      "receipt_to_publication": {
+        "max": 67.084,
+        "p95": 64.399
+      },
+      "publish_to_visible": {
+        "max": 3.006,
+        "p95": 1.53
+      },
+      "post_to_visible": {
+        "max": 68.436,
+        "p95": 65.295
+      },
+      "requests": 621,
+      "waits": {
+        "1": 27,
+        "3": 546
+      },
+      "waits_60_plus": {
+        "1": 3,
+        "3": 6
+      },
+      "published_60_plus": 6,
+      "publish_to_visible_60_plus": {
+        "max": 1.0,
+        "p95": 1.0
+      },
+      "get_latency": {
+        "max": 0.417,
+        "p95": 0.314
+      }
+    }
+  ]
+}

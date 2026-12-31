@@ -32,6 +32,125 @@ def overview(courses, course=COURSE):
     return next(item for item in courses.management_overview() if item["course_key"] == course)
 
 
+def test_interruption_counts_and_snapshot_distinguish_superseded_attempts(dashboard):
+    student, _, _ = dashboard
+    store = student.store
+    assignment = student.assignment().assignment_id
+    other = student.assignment(assignment_id="other", assignment_key="other")
+    reader = CourseResultsQuery(store)
+    watch = {"progress_only": "1", "assignment_id": assignment}
+    base = NOW + timedelta(minutes=1)
+
+    def interrupt(sid, reason):
+        store.transition_bundle_submission(sid, "queued", at=base)
+        store.transition_bundle_submission(sid, "running", at=base)
+        store.transition_bundle_submission(sid, "infra_failed", failure_code=reason,
+                                           failure_message="private-diagnostic", at=base)
+
+    older = student.submit(at=base).request.submission_id
+    interrupt(older, "worker_interrupted")
+    first = reader.read(COURSE, {"assignment_id": assignment})
+    assert first["rows"][0]["interrupted"] is True
+    assert first["grading_progress"]["interrupted"] == {"latest": 1, "earlier": 0}
+    assert "private-diagnostic" not in str(first) and "worker_interrupted" not in str(first)
+    latest = student.submit(submission_id="latest", receipt_id="latest-r", key="second",
+                            source_digest="c"*64, at=base).request.submission_id
+    interrupt(latest, "sandbox_execution_failed")
+    progress = reader.read(COURSE, watch)["grading_progress"]
+    assert progress["interrupted"] == {"latest": 1, "earlier": 1}
+    assert progress["submitted"] == 1 and progress["waiting"] == progress["running"] == 0
+    empty = reader.read(COURSE, {"student": "no-match", "activity": "1"})
+    assert not empty["rows"] and empty["grading_progress"]["interrupted"] == progress["interrupted"]
+    assert "interrupted" not in reader.read(COURSE, {**watch, "assignment_id": other.assignment_id})["grading_progress"]
+    assert "interrupted" not in reader.read("empty", {"progress_only": "1"})["grading_progress"]
+    # The generic failure state is unchanged. Its recovery classification changed.
+    with store._write() as db:
+        db.execute("UPDATE bundle_submission_requests SET failure_code='other' WHERE submission_id=?", (latest,))
+    changed = reader.read(COURSE, {})
+    assert changed["version"] != empty["version"] and "interrupted" not in changed["rows"][0]
+    assert changed["grading_progress"]["interrupted"] == {"latest": 0, "earlier": 1}
+    assert not set(changed["summary"]).intersection({"latest_interrupted", "earlier_interrupted"})
+
+
+def test_progress_activity_ages_retries_and_counts_prior_jobs_once(dashboard, monkeypatch):
+    from autograde import grading_recovery, instructor_results_query
+    from autograde.operations import active_grading_times
+
+    student, _, _ = dashboard
+    store = student.store
+    assignment = student.assignment().assignment_id
+    other = student.assignment(assignment_id="other", assignment_key="other")
+    base = NOW + timedelta(minutes=1)
+    now = base + timedelta(hours=1)
+    monkeypatch.setattr(instructor_results_query, "utc_iso", lambda value=None: utc_iso(value or now))
+    reader = CourseResultsQuery(store)
+    watch = {"progress_only": "1", "assignment_id": assignment, "activity": "1"}
+    older = student.submit(at=base).request.submission_id
+    store.transition_bundle_submission(older, "queued", at=base)
+    store.transition_bundle_submission(older, "running", at=base)
+    latest = student.submit(submission_id="latest", receipt_id="latest-r", key="second", source_digest="c"*64,
+                            at=base + timedelta(seconds=1)).request.submission_id
+    store.transition_bundle_submission(latest, "queued", at=base + timedelta(seconds=2))
+    receipt = store.get_bundle_receipt(older)
+    for delay in (301, 3):
+        retry = now - timedelta(seconds=delay)
+        failure = store.transition_bundle_submission(older, "infra_failed", failure_code="worker_interrupted",
+            failure_message="interrupted", at=retry - timedelta(seconds=1))
+        monkeypatch.setattr(grading_recovery, "utc_iso", lambda: utc_iso(retry))
+        grading_recovery.retry_interrupted(store, course_key=COURSE, submission_id=older,
+                                           failure_at=failure.updated_at, actor_id="private-actor")
+        if delay == 301:
+            store.transition_bundle_submission(older, "running", at=retry + timedelta(seconds=1))
+    store.transition_bundle_submission(latest, "running", at=now-timedelta(seconds=1))
+    first = reader.read(COURSE, watch)
+    snapshot = first["grading_progress"]
+    assert snapshot["waiting"] == 0 and snapshot["running"] == 1
+    assert snapshot["oldest_pending_at"] == utc_iso(base + timedelta(seconds=1))
+    assert snapshot["activity"] == {
+        "waiting": {"count": 1, "oldest_seconds": 3, "delayed": 0, "unknown": 0},
+        "running": {"count": 1, "oldest_seconds": 1, "delayed": 0, "unknown": 0},
+        "unconfirmed": 0, "finished_last_120s": 0}
+    assert store.get_bundle_receipt(older) == receipt
+    with store._connection() as db:
+        operations = active_grading_times(db, now)
+    assert (operations["oldest_wait_seconds"], operations["oldest_running_seconds"]) == (3, 1)
+    assert "activity" not in reader.read(COURSE, {"assignment_id": assignment})["grading_progress"]
+    assert "activity" not in reader.read(COURSE, {**watch, "assignment_id": other.assignment_id})["grading_progress"]
+    assert reader.read(COURSE, {"activity": "1", "student": "no-match"})["grading_progress"]["activity"] == snapshot["activity"]
+    now += timedelta(seconds=117)
+    second = reader.read(COURSE, watch)
+    assert second["version"] == first["version"]
+    assert second["grading_progress"]["activity"]["waiting"]["delayed"] == 1
+    assert second["grading_progress"]["activity"]["running"]["delayed"] == 0
+    store.record_bundle_graded_result(latest, result_id="done", score=9, max_score=10, at=now)
+    active = reader.read(COURSE, watch)["grading_progress"]
+    assert active["awaiting_publication"] == 1 and active["waiting"] == active["running"] == 0
+    assert active["activity"]["waiting"]["count"] == active["activity"]["finished_last_120s"] == 1
+    now += timedelta(seconds=120)
+    store.publish_bundle_result(latest, at=now)
+    assert reader.read(COURSE, watch)["grading_progress"]["activity"]["finished_last_120s"] == 0
+    with store._write() as db:
+        db.execute("UPDATE platform_enrollments SET active=0 WHERE course_key=?", (COURSE,))
+    assert "activity" not in reader.read(COURSE, watch)["grading_progress"]
+
+
+def test_progress_activity_reports_unknown_clocks_without_fabricating_duration(dashboard, monkeypatch):
+    student, _, _ = dashboard
+    student.assignment()
+    store = student.store
+    sid = student.submit().request.submission_id
+    store.transition_bundle_submission(sid, "queued", at=NOW+timedelta(minutes=1))
+    store.transition_bundle_submission(sid, "running", at=NOW+timedelta(minutes=5))
+    monkeypatch.setattr("autograde.instructor_results_query.utc_iso",
+                        lambda value=None: utc_iso(value or NOW+timedelta(minutes=3)))
+    reader = CourseResultsQuery(store)
+    for clock in [utc_iso(NOW+timedelta(minutes=5)), "invalid-time"]:
+        with store._write() as db:
+            db.execute("UPDATE bundle_submission_requests SET updated_at=? WHERE submission_id=?", (clock, sid))
+        p = reader.read(COURSE, {"progress_only": "1", "activity": "1"})["grading_progress"]
+        assert p["activity"]["running"] == {"count": 1, "oldest_seconds": None, "delayed": 0, "unknown": 1}
+
+
 def test_open_boundary_refreshes_results_without_a_write_and_keeps_closed_work(dashboard, monkeypatch):
     student, courses, _ = dashboard
     state = student.store

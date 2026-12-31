@@ -1,0 +1,18 @@
+{
+  "modules": [
+    "receipt_source",
+    "source_web",
+    "receipt_scope",
+    "qa_run",
+    "receipt_institution",
+    "institution_release_check",
+    "receipt_replacement",
+    "ubuntu_receipt_release",
+    "receipt_update_guide"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 41857310,
+  "tests": 144
+}

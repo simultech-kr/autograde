@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{{css_pin}}'; script-src 'sha256-{{js_pin}}'; base-uri 'none'; form-action 'none'">
+<title>기관별 발급 대장 · Autograde</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <b class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#2061cd"/><path d="M7 26 17 8h2l10 18M13 20l4 4 8-9" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Autograde</b>
+    <span>공급사 내부용 · 읽기 전용</span>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>발급 기록을 보려면 이 파일에서 JavaScript를 허용하세요. 인터넷 연결은 필요하지 않습니다.</noscript>
+  <div class="intro">
+    <h1>기관별 발급 대장</h1>
+    <p class="stamp"><time id="generated"></time> 기준 · 한국 시간</p>
+  </div>
+  <p>기관과 발급 번호를 대조하세요. 각 항목을 선택하면 처리 이력과 교체 관계를 확인할 수 있습니다.</p>
+  <section aria-label="발급 기록" hidden id="registry">
+    <div id="filters" role="group" aria-label="발급 상태별 전체 건수"></div>
+    <div class="tools">
+      <label><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        <input type="search" placeholder="기관 코드 또는 발급 번호" aria-label="기관 코드 또는 발급 번호 검색" autocomplete="off" spellcheck="false" autocorrect="off" id="query">
+      </label>
+      <button id="reset" type="button">초기화</button>
+      <p id="count" role="status"></p>
+    </div>
+    <div class="orders">
+      <div class="columns" aria-hidden="true">
+        <span>상태</span><span>기관 코드 · 발급 번호</span><span>설치판 · 서버 기종</span><span>최근 처리</span>
+      </div>
+      <ul id="results"></ul>
+      <div id="empty" hidden>
+        <b>일치하는 기록이 없습니다</b>
+        <p>검색어나 상태를 바꾸거나 초기화를 눌러 전체 기록을 확인하세요.</p>
+      </div>
+    </div>
+    <nav id="pager" aria-label="목록 이동" hidden>
+      <button type="button" id="prev">이전</button><span id="page"></span><button type="button" id="next">다음</button>
+    </nav>
+  </section>
+  <footer>내보낸 시점의 기록입니다. 전달 전에는 최신 대장에서 다시 대조하세요. 발급 상태는 판매·운영 승인이나 기관 수령을 증명하지 않습니다.</footer>
+</main>
+<dialog id="detail" aria-labelledby="heading">
+  <div class="bar">
+    <h2 id="heading">발급 상세</h2><button type="button" id="close" autofocus>닫기</button>
+  </div>
+  <div class="info">
+    <div id="identity" role="status"></div>
+    <p id="advice"></p>
+    <dl id="facts"></dl>
+    <section id="links"><h3>교체 관계</h3><div id="chain"></div></section>
+    <h3>처리 이력</h3>
+    <p class="hint">한국 시간 · 최근 처리순</p>
+    <ol id="history"></ol>
+  </div>
+</dialog>
+<template id="data">{{data}}</template>
+<script>{{js}}</script>
+</body>
+</html>

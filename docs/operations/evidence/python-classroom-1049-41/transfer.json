@@ -1,0 +1,33 @@
+{
+  "candidate": "R10.49.41",
+  "editions": {
+    "google": {
+      "archive": "2305542b007fe8364c4b3e7f84928964204ac44833d0916096bd7c5b32f11e68",
+      "independent_submissions": [
+        1,
+        2
+      ],
+      "previous_best": 60,
+      "scores": [
+        60,
+        100
+      ],
+      "wheel": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa"
+    },
+    "standard": {
+      "archive": "a0891d7c70b3b85a37158f2669fb0ec3394767e60473f670b08ffc9e6f8dc741",
+      "independent_submissions": [
+        1,
+        2
+      ],
+      "previous_best": 60,
+      "scores": [
+        60,
+        100
+      ],
+      "wheel": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa"
+    }
+  },
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "production_approved": false
+}

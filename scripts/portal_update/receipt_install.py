@@ -1,0 +1,12 @@
+"""Independent replacement kit for .62. The update ZIP does not contain a stand-alone installer."""
+from .receipt_release import (
+    VERSION, MANIFESTS, ARCHIVES, WHEEL, UPDATE, DELIVERIES, previous, RELEASES,
+    TRANSITION, REVERSE, ARCHIVE_MANIFESTS, PAYLOADS, EXAMPLES,
+)
+
+
+SUMS_PIN = "f2d0b93a35e43e03283537fe071ca17fa4a30b0fac364d251128bcaf2fefecf6"
+SETUP_PIN = "b114e7969aab5ca15b3d828b5ffe2616dbfd752827db86fd755bd382e2f1afa4"
+OPERATIONS_PIN = "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c"
+REPLACEMENT_PIN = "82015de45b9b232d42393a305dcafdebf8dcf75fec830132bf21b2011af22536"
+REPLACEMENT_ZIP_PIN = "252461ff26c90ff6420b1281e828dbe6beca2818bdd8c4367d90e88a8e68e69c"

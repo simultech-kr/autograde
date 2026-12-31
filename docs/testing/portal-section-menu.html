@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>분반 전환 전후의 수업 메뉴 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fff;--bg:#f4f6fa;--ink:#16213a;--muted:#47576f;--line:#d4ddea;--blue:#1854c9;--light:#eaf2ff}
+@media(prefers-color-scheme:dark){:root{--paper:#192537;--bg:#101b2d;--ink:#eff4ff;--muted:#b7c5da;--line:#394960;--blue:#a7caff;--light:#20375a}}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;margin:0}
+main{margin:auto;width:min(1220px,92%);padding:24px 0}
+fieldset{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+a{color:var(--blue);text-underline-offset:.25em}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;margin:16px 0 6px;line-height:1.35}
+p{margin:0 0 12px;color:var(--muted)}
+fieldset{border:none;padding:0;margin:20px 0 22px;min-width:0}
+legend{font-size:14px;font-weight:650;margin-bottom:8px;padding:0}
+label{min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+label:has(:checked){border-color:var(--blue);color:var(--blue);background:var(--light)}
+input{margin:0;accent-color:var(--blue);width:17px;height:17px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,264px),1fr));gap:16px}
+figure{margin:0;min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:8px;overflow:hidden}
+figcaption{padding:15px;border-bottom:1px solid var(--line);text-align:center;font-weight:700}
+figcaption span{display:block;font-size:14px;font-weight:500;color:var(--muted)}
+figure:last-child figcaption{background:var(--light);color:var(--blue)}
+.capture{background:#fff;overflow:hidden;aspect-ratio:248/780;max-width:248px;margin:0 auto}
+img{display:block;max-width:100%;height:auto}
+.note{margin-top:22px;font-size:14px}
+#access{margin:36px 0 10px;scroll-margin-top:16px;letter-spacing:-.035em}
+.options{display:flex;flex-wrap:wrap;gap:8px 24px}
+.options fieldset{margin:8px 0 14px;gap:8px}
+#shell{display:block;width:fit-content;max-width:100%;margin:auto;border:1px solid var(--line)}
+footer{padding:16px 0;border-top:1px solid var(--line);font-size:15px}
+</style>
+<link rel="stylesheet" href="portal-review.css">
+</head>
+<body>
+<nav class="review-tabs" aria-label="화면 비교 자료">
+  <strong>Autograde · 화면 검토</strong>
+  <a href="portal-navigation.html">역할별 화면</a>
+  <a href="portal-section-menu.html" aria-current="page">분반 전환</a>
+  <a href="portal-task-return.html">정렬과 복귀</a>
+</nav>
+<main>
+<h1>분반을 바꿔도 메뉴가 움직이지 않습니다</h1>
+<p>보관 분반에서 ‘다른 수업’이 표시되면 ‘성적표 관리’부터 아래 메뉴가 16px 밀렸습니다. 안내 문구를 오른쪽에 따로 배치해 행 높이를 맞췄습니다.</p>
+<p><a href="#access">권한 확인 전후의 전체 화면 비교</a></p>
+<fieldset><legend>비교할 화면</legend>
+<label><input name="mode" type="radio" value="course" checked>수업 개요</label>
+<label><input name="mode" type="radio" value="next">제출·채점 현황</label>
+</fieldset>
+<section aria-label="실제 메뉴 캡처 비교">
+<figure><figcaption>변경 전 · 보관 분반<span>학기 정산 행 60px</span></figcaption><div class="capture"><img src="assets/portal-section-menu/course-before.png" alt="보관 분반에서 학기 정산이 두 줄이 되어 다음 항목이 밀린 상태"></div></figure>
+<figure><figcaption>변경 후 · 운영 분반<span>학기 정산 행 44px</span></figcaption><div class="capture"><img src="assets/portal-section-menu/course-active-1366.png" alt="운영 분반에서 과제 관리와 성적표 관리가 정렬된 상태"></div></figure>
+<figure><figcaption>변경 후 · 보관 분반<span>학기 정산 행 44px</span></figcaption><div class="capture"><img src="assets/portal-section-menu/course-archived-1366.png" alt="오른쪽 끝에 다른 수업 표시가 있어도 운영 분반과 같은 위치를 유지한 상태"></div></figure>
+</section>
+<p class="note">시험 분반에서 가로 1366px로 캡처한 메뉴입니다. 320~1920px 범위의 8개 너비에서 운영·보관 분반의 메뉴 12개와 글자 위치를 비교했습니다. 1100px 이하에서는 상단 ‘수업 메뉴’를 열고 비교했습니다.</p>
+<footer>어두운 화면에서도 비교해 보세요. <a id="active" href="assets/portal-section-menu/course-active-1101.png">운영 분반</a> · <a id="archived" href="assets/portal-section-menu/course-archived-1101.png">보관 분반</a></footer>
+<h2 id="access">교수자 권한 확인 전후</h2>
+<p>같은 화면에서 상태를 바꿔 보세요. 권한을 확인하는 동안에는 빈 자리를 유지하고, 확인이 끝나면 담당 수업과 업무를 표시합니다. 휴대폰에서는 같은 업무를 상단의 ‘수업 메뉴’에서 엽니다.</p>
+<div class="options">
+  <fieldset><legend>화면 크기</legend>
+    <label><input name="device" type="radio" value="1366" checked>데스크톱</label>
+    <label><input name="device" type="radio" value="375">휴대폰</label>
+  </fieldset>
+  <fieldset><legend>권한 상태</legend>
+    <label><input name="phase" type="radio" value="checking">확인 중</label>
+    <label><input name="phase" type="radio" value="ready" checked>확인 완료</label>
+  </fieldset>
+</div>
+<a id="shell" href="assets/portal-menu-loading/ready-1366.png">
+  <img src="assets/portal-menu-loading/ready-1366.png" alt="교수자 메뉴와 제출·채점 현황 원본 열기">
+</a>
+<p class="note">개발 중인 화면을 합성 수업으로 확인했습니다. 캡처를 누르면 원본이 열립니다. <a href="assets/portal-menu-loading/geometry.json">32가지 전환의 좌표 기록</a></p>
+</main>
+<script>
+const select = () => {
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const prefix = 'assets/portal-section-menu/' + mode + '-';
+  const captures = ['before', 'active-1366', 'archived-1366'];
+  document.querySelectorAll('figure img').forEach((img,i)=>{img.src = prefix + captures[i] + '.png'});
+  for (const section of ['active', 'archived']) document.getElementById(section).href = prefix + section + '-1101.png';
+};
+document.querySelector('fieldset').addEventListener('change', select);
+window.addEventListener('pageshow', select);
+function showShell() {
+  const size = document.querySelector('[name=device]:checked').value;
+  const phase = document.querySelector('[name=phase]:checked').value;
+  const link = document.getElementById('shell');
+  link.href = 'assets/portal-menu-loading/'+phase+'-'+size+'.png';
+  const image = link.querySelector('img');
+  image.src = link.href;
+  image.alt = (size==='375' ? '휴대폰' : '데스크톱') + ' · 권한 확인 ' +
+    (phase==='ready' ? '완료' : '중') + ' · 제출·채점 현황 원본 열기';
+}
+document.querySelector('.options').addEventListener('change',showShell);
+window.addEventListener('pageshow',showShell);
+</script>
+</body>
+</html>

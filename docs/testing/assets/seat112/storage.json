@@ -1,0 +1,67 @@
+{
+  "base_count": 1,
+  "case_notes": "Per-cleanup free space changes include concurrent activity and copy-on-write effects. Not a storage saving estimate.",
+  "discarded_incomplete_attempt_after_identical_retry": 1,
+  "large_files_removed": true,
+  "successful_boot_pairs": 4,
+  "sum_of_free_space_changes_during_vm_cleanup_bytes": 21332361216,
+  "temporary_vm_logical_bytes": 174363910918,
+  "test_scratch_logical_bytes": 994021797,
+  "vm_cleanup_observations": {
+    "addon-a": {
+      "free_bytes_after": 407995797504,
+      "free_bytes_before": 404687802368,
+      "passed": true,
+      "production_approved": false,
+      "receipt_sha256": "8035fdce48f393607bb8ce1aed0ea47b9b2736f403f5e6150e00c0fdde6c564a",
+      "scratch_removed": true,
+      "temporary_file_bytes": 34912267214
+    },
+    "base": {
+      "disks_removed": true,
+      "free_bytes_after": 414633594880,
+      "free_bytes_before": 407990239232,
+      "preparation_bytes": 10651,
+      "scratch_removed": false,
+      "temporary_file_bytes": 17259056615
+    },
+    "core-a": {
+      "free_bytes_after": 404495650816,
+      "free_bytes_before": 401214115840,
+      "passed": true,
+      "production_approved": false,
+      "receipt_sha256": "c5fa4d69a45893c6dd7e7da00d137a6200628cc1463a8fa3d31af8fb26a1fc32",
+      "scratch_removed": true,
+      "temporary_file_bytes": 34912246734
+    },
+    "google-a": {
+      "free_bytes_after": 404687949824,
+      "free_bytes_before": 403062870016,
+      "passed": false,
+      "production_approved": false,
+      "retained": "diagnostics",
+      "retested_with_identical_inputs": true,
+      "scratch_removed": true,
+      "stage": "student_portal_login",
+      "temporary_file_bytes": 17455846887
+    },
+    "one": {
+      "free_bytes_after": 407043473408,
+      "free_bytes_before": 403859316736,
+      "passed": true,
+      "production_approved": false,
+      "receipt_sha256": "4531bcb8381b3f4205461282c3d5e4e6355ae0ccd4cd03745cb9738ce9810535",
+      "scratch_removed": true,
+      "temporary_file_bytes": 34912246734
+    },
+    "std-a": {
+      "free_bytes_after": 404718907392,
+      "free_bytes_before": 401428668416,
+      "passed": true,
+      "production_approved": false,
+      "receipt_sha256": "5029c24fbc44ca1f2e69ab20a5454c025f572497ce1f7d55699b97b9209b41fb",
+      "scratch_removed": true,
+      "temporary_file_bytes": 34912246734
+    }
+  }
+}

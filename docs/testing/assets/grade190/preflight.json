@@ -1,0 +1,9 @@
+{
+  "passed": 26,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_history_ubuntu.py": "d927fbfbc0232856fbfb19c992b0e46990cc9f2180c35b8523445ef296aec747"
+  }
+}

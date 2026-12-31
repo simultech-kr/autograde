@@ -1,0 +1,63 @@
+{
+  "checks": 36,
+  "chrome": "159.0.8154.113",
+  "downloads": [
+    {
+      "kit": "Autograde-Compact-standard-ubuntu-amd64.zip",
+      "sha256": "6774d46df3a00590c3cc8c7881df772573782772e30f43537b68d2e677972814"
+    },
+    {
+      "kit": "Autograde-Compact-google-ubuntu-amd64.zip",
+      "sha256": "252df7f5eb6f567aa0f0097789c3a3f2898e2cabab74d63719fb2266d7c60229"
+    },
+    {
+      "kit": "Autograde-Compact-standard-ubuntu-arm64.zip",
+      "sha256": "6774d46df3a00590c3cc8c7881df772573782772e30f43537b68d2e677972814"
+    },
+    {
+      "kit": "Autograde-Compact-google-ubuntu-arm64.zip",
+      "sha256": "252df7f5eb6f567aa0f0097789c3a3f2898e2cabab74d63719fb2266d7c60229"
+    },
+    {
+      "kit": "Autograde-Compact-standard-macos-arm64.zip",
+      "sha256": "0d49807da308903f5d4f5550bb57aac13dbf49dfcb918ec8fa83ac0df1b71723"
+    },
+    {
+      "kit": "Autograde-Compact-google-macos-arm64.zip",
+      "sha256": "598dc87df727e04a97ee3120677fe560ffdf912f196d55047a90ac6dfc3cf6b0"
+    }
+  ],
+  "external_requests": 0,
+  "first_error_focus": true,
+  "installed": false,
+  "invalid_cases": 28,
+  "javascript": [
+    true,
+    false
+  ],
+  "keyboard": true,
+  "production_approved": false,
+  "profile_validators": [
+    "validate_profile",
+    "profile_from"
+  ],
+  "retained_input": true,
+  "start_sha256": "d5d7bb1eca39e6bcd7052b3fb0a190803656c78cf21a2d9ae613c8d5f64ad22c",
+  "synchronized_navigation": true,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    670,
+    671,
+    780,
+    781,
+    940,
+    941,
+    1280
+  ]
+}

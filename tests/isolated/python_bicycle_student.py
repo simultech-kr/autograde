@@ -16,6 +16,8 @@ LESSON = Path(__file__).resolve().parents[2] / "src/autograde/workshops/python_b
 PAGE = "Autograde-Python-Lab.html"
 HTML_SHA256 = "2912379ce3bba6a04cd9d5a811639d3aea78a45630e1fc1adc80ba11c59b506f"
 ZIP_SHA256 = "b6a5767fc743a2de0afdf4012c780e472197bf9d246d57718300b5520b5c979f"
+PORTAL_ZIP = "4614e32c2702bf38966547076e7cb3868ea5f72842f974c4762d1bbfbb2a8693"
+PORTAL_PAGE = "f781f2a26b0c8a48dbad190289ee06e03ab9d4ed60843c77917cbc4d9107a8b0"
 
 
 def _checked(lab: Path) -> tuple[bytes, dict]:
@@ -23,11 +25,13 @@ def _checked(lab: Path) -> tuple[bytes, dict]:
     if lab.is_symlink() or not lab.is_file() or lab.stat().st_size > 24 << 20:
         raise ValueError("Expected a regular student handout")
     content = lab.read_bytes()
-    if sha256(content).hexdigest() == ZIP_SHA256:
+    digest = sha256(content).hexdigest()
+    if digest in (ZIP_SHA256, PORTAL_ZIP):
         with ZipFile(BytesIO(content)) as z:
             assert z.namelist() == [PAGE]
             content = z.read(PAGE)
-    if sha256(content).hexdigest() != HTML_SHA256:
+    expected = PORTAL_PAGE if digest in (PORTAL_ZIP, PORTAL_PAGE) else HTML_SHA256
+    if sha256(content).hexdigest() != expected:
         raise ValueError("Expected the reviewed bicycle student lab")
     data = json.loads(content.split(b'<script type="application/json" id="data">', 1)[1].split(b"</script>", 1)[0])
     assert set(data) == {"lessons", "worker", "bridge", "assets", "notices", "version", "pyodide"}
@@ -50,7 +54,7 @@ def _checked(lab: Path) -> tuple[bytes, dict]:
     return content, lesson
 
 
-def _exercise(page, lesson: dict, output: Path):
+def _exercise(page, lesson: dict, output: Path, *, portal=False):
     get = page.locator
     expect(get("#title")).to_have_text(lesson["title"])
     expect(get("#source")).to_have_value(lesson["starter"])
@@ -80,7 +84,11 @@ def _exercise(page, lesson: dict, output: Path):
             assert get("#actual").text_content() == results[index]
         if stage != "starter":
             page.screenshot(path=output / f"{stage}.png", full_page=True)
-    expect(get("#feedback")).to_contain_text("공식 제출")
+    if portal:
+        expect(get("#feedback")).to_have_text(
+            "공개 예제를 모두 통과했습니다. 아직 제출되지 않았습니다. main.py를 저장하고 수업의 제출 안내를 확인하세요.")
+    else:
+        expect(get("#feedback")).to_contain_text("공식 제출")
     expect(get("#status")).to_contain_text("이전 최고 2 / 3")
     get("#export").click()
     expect(get("#body")).to_contain_text("공용 PC")
@@ -118,10 +126,10 @@ def run(lab: Path, output: Path) -> dict:
                 page.on("websocket", lambda _: errors.append("WebSocket"))
                 page.goto(path.as_uri())
                 assert not page.evaluate("navigator.onLine")
-                _exercise(page, lesson, output)
+                _exercise(page, lesson, output, portal=sha256(content).hexdigest() == PORTAL_PAGE)
                 assert page.url == path.as_uri() and len(context.pages) == 1
             assert not errors, errors
-            return dict(ok=True, chrome=browser.version, lab_sha256=HTML_SHA256, practice=[0, 2, 3],
+            return dict(ok=True, chrome=browser.version, lab_sha256=sha256(content).hexdigest(), practice=[0, 2, 3],
                         solution_sha256=sha256((output / "main.py").read_bytes()).hexdigest(),
                         reset=True, unexpected_requests=0)
         finally:

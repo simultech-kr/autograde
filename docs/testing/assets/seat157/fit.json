@@ -1,0 +1,10 @@
+{
+  "check": "check_portal_menu_fit",
+  "passed": true,
+  "production_approved": false,
+  "scratch_bytes": 348480,
+  "scratch_removed": true,
+  "screenshots": 4,
+  "status": "student 0 faculty 0",
+  "synthetic": true
+}

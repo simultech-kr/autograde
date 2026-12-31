@@ -1,0 +1,13 @@
+{
+  "passed": 153,
+  "production_approved": false,
+  "remote_services": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_retired_bicycle.py": "5b970244631e8df2f8e8a63f2a682be7128ac2915ff4348bdc410153c42d26c8",
+    "tests/unit/test_retired_trial_copies.py": "1587289bfec92070fcdb98755eab932e0b2f353d30219344cfcd1eef0bd7926e",
+    "tests/unit/test_verified_builds.py": "39d04e6986a8256bae5b439b86742777e52376871179048403664618dd095c7d",
+    "tests/unit/test_verified_portal_copies.py": "2902b9584baaed869bb67768da8711fdabbf8e0d7033a30cd14a153567d44a35"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "guest_runs": {
+    "google": {
+      "elapsed_seconds": 3329.9,
+      "retired_local_images": 2,
+      "temporary_tar_bytes": 319528960,
+      "verified_again": true
+    },
+    "standard": {
+      "elapsed_seconds": 2971.5,
+      "retired_local_images": 2,
+      "temporary_tar_bytes": 318464000,
+      "verified_again": true
+    }
+  },
+  "image_stored_size_counted": false,
+  "native_hardware": false,
+  "production_approved": false,
+  "removed_logical_bytes": 960641024,
+  "replaced_failure": {
+    "empty_report_disk_bytes": 4194304,
+    "input_tar_bytes": 318453760,
+    "prior_reproduced": true,
+    "replacement_verified": true
+  },
+  "retained_result_disks": 2,
+  "retired_local_images": 4,
+  "virtual_machine": true
+}

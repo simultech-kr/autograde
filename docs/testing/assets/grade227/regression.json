@@ -1,0 +1,23 @@
+{
+  "archived_policy": "b3393acc4cc7ae02bc0fc074c7ba1782b53abf8c080245c4b9c4d446ef39d824",
+  "archived_tests": 10,
+  "current_tests": 274,
+  "modules": [
+    "service_lab",
+    "service_lab_tools",
+    "classroom_accept_package",
+    "classroom_accept_server",
+    "classroom_accept_seat",
+    "deadlines_lab",
+    "inspection_cli",
+    "inspection_routes",
+    "school_service_kit",
+    "readiness_diagnostics"
+  ],
+  "passed": true,
+  "prior_module": "tests/unit/test_deadlines_inspect.py",
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 284
+}

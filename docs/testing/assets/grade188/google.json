@@ -1,0 +1,91 @@
+{
+  "archive_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+  "backup_receipts": 2,
+  "bytes": 692511682,
+  "certificate_reason": true,
+  "external_certificate_warning": true,
+  "google_available": true,
+  "google_connection": {
+    "both_callback_orders": true,
+    "disconnect": true,
+    "installed_wheel": true,
+    "scoped_cookies": true,
+    "scratch_removed": true,
+    "session_bound_courses": true,
+    "stale_callback_rejected": true,
+    "stale_disconnect_rejected": true,
+    "student_remains_active": true,
+    "synthetic_provider": true
+  },
+  "history_count": 2,
+  "history_download": true,
+  "history_read_only": true,
+  "history_scope_change": true,
+  "history_teacher_denied": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "latest": 60,
+  "local_https": true,
+  "mfa": true,
+  "modified": false,
+  "operator_zip": "google",
+  "passed": true,
+  "platform": "macos",
+  "previous_best": 100,
+  "privileged_status_denied": true,
+  "production_approved": false,
+  "python_validation": [
+    100,
+    0
+  ],
+  "release_id": "classroom-4f838f86eedd63ef",
+  "release_name_registered": false,
+  "report_progress": {
+    "enrolled": 2,
+    "filters_checked": true,
+    "linked_scores": [
+      100,
+      60
+    ],
+    "peer_isolated": true,
+    "saved": 1,
+    "submitted": 1,
+    "teacher_history": true,
+    "versions": 3
+  },
+  "retained_empty_directories": 4,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+  "source_files": 487,
+  "stopped": true,
+  "support_fingerprint": "4f838f86eedd63ef",
+  "synthetic": true,
+  "teacher_scoped": true,
+  "ttl_present": true,
+  "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+  "worker_card": "ok",
+  "worker_count": 2
+}

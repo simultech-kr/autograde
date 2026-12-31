@@ -1,0 +1,460 @@
+{
+  "archive_sha256": "bcd7cbd01de593489d4cc554acd591a633d96006f40b4c7417b075df1431ea10",
+  "chrome": "159.0.8154.113",
+  "display_seconds": {
+    "max": 0.117,
+    "p95": 0.084
+  },
+  "distinct_versions": 80,
+  "edition": "google",
+  "first": {
+    "catalog_retries": 0,
+    "receipt_seconds": {
+      "max": 0.628,
+      "p95": 0.535
+    },
+    "receipt_to_publication_seconds": {
+      "max": 8.029,
+      "p95": 7.961
+    },
+    "replayed": 8,
+    "request_to_score_seconds": {
+      "max": 10.949,
+      "p95": 10.423
+    },
+    "result_retries": 0,
+    "retries_429": 0,
+    "retries_busy": 0,
+    "score_counts": {
+      "100": 20,
+      "60": 20
+    },
+    "students": 40,
+    "submissions": 40
+  },
+  "google_signin": false,
+  "harness": {
+    "scripts/demo_python_class.py": "18835ef7853cf4b1586bd123bbcd6bc6f5eeede53be9c0ce0eaf5bffcf072609",
+    "scripts/faculty_live.py": "c39cc432f9e977801869507d173f370f01f0701ddd782f85eaf57b5150c74a96",
+    "tests/isolated/board_load_clients.py": "762d6802841f3ebd0a2196f246b1f6ee703e6ec0e77430bbf999103bb1722297",
+    "tests/isolated/board_load_lesson.py": "fd3a05309dcb79094494a8c32f6137c2dae366ac02a61b68e56697aec60aad3f",
+    "tests/isolated/check_first_course.py": "95d8eb9d8c3c81491a1fa294289a8a1d7abf91960d71b9e2c2645794797cf8a4",
+    "tests/isolated/classroom_https.py": "635687f912fd1006bebcd7ab9769767848f5918f692cd2995878b22ce7553454",
+    "tests/isolated/first_course_server.py": "cbfef4949b2482d844266d112791e18522b301db3132376aaa836294abc43f2e",
+    "tests/isolated/institution_capacity.py": "38bde6b3208eb2cfff32b9974ac68c5fdd7d17576adf7f72969f4dad0a8ab206",
+    "tests/isolated/institution_capacity_export.py": "17efb7ba5840ee56488f6fbe15b561dd0209b5d8717f76dcfb10a23aec2c9ac3",
+    "tests/isolated/python_class_load.py": "d04f9ddd6a2ced7e20fe0d29c192e45db2371be765f8c087602c3b64821abea2"
+  },
+  "images": {
+    "first.png": "82fab129662b70f24c5d017f9ec0f2628a174f3475442a84f17d83a18ec446d4",
+    "published.png": "b97f968dcd10574e56ce15ddb2a5b0a4c05935d2f327af6ffc260dd07447f829",
+    "second.png": "dd37fb3d4b9ce0306f8f681e94eaaab67fd22926ef6676805b4dbda16f1f09dc"
+  },
+  "independent_ledger": true,
+  "local_https": true,
+  "logged_out": 40,
+  "login": {
+    "catalog_retries": 0,
+    "login_to_starter_seconds": {
+      "max": 4.507,
+      "p95": 4.25
+    },
+    "result_retries": 0,
+    "retries_429": 0,
+    "retries_busy": 0,
+    "students": 40
+  },
+  "loopback_browser": true,
+  "next_build": true,
+  "official_receipts": 80,
+  "passed": true,
+  "production_approved": false,
+  "retained_empty_directories": 2,
+  "samples": [
+    {
+      "accepted": 0,
+      "at": 0.063,
+      "display_seconds": 0.059,
+      "errors": 0,
+      "phase": "initial",
+      "published": 0,
+      "resubmitted": 0,
+      "submitted": 0,
+      "waiting": 0
+    },
+    {
+      "accepted": 0,
+      "at": 0.193,
+      "display_seconds": 0.117,
+      "errors": 0,
+      "phase": "connect",
+      "published": 0,
+      "resubmitted": 0,
+      "submitted": 0,
+      "waiting": 0
+    },
+    {
+      "accepted": 13,
+      "at": 1.244,
+      "display_seconds": 0.044,
+      "errors": 0,
+      "phase": "connect",
+      "published": 0,
+      "resubmitted": 0,
+      "submitted": 0,
+      "waiting": 0
+    },
+    {
+      "accepted": 21,
+      "at": 2.302,
+      "display_seconds": 0.051,
+      "errors": 0,
+      "phase": "connect",
+      "published": 0,
+      "resubmitted": 0,
+      "submitted": 0,
+      "waiting": 0
+    },
+    {
+      "accepted": 30,
+      "at": 3.362,
+      "display_seconds": 0.053,
+      "errors": 0,
+      "phase": "connect",
+      "published": 0,
+      "resubmitted": 0,
+      "submitted": 0,
+      "waiting": 0
+    },
+    {
+      "accepted": 38,
+      "at": 4.416,
+      "display_seconds": 0.048,
+      "errors": 0,
+      "phase": "connect",
+      "published": 0,
+      "resubmitted": 0,
+      "submitted": 0,
+      "waiting": 0
+    },
+    {
+      "accepted": 40,
+      "at": 5.458,
+      "display_seconds": 0.036,
+      "errors": 0,
+      "phase": "connect",
+      "published": 0,
+      "resubmitted": 0,
+      "submitted": 0,
+      "waiting": 0
+    },
+    {
+      "accepted": 40,
+      "at": 5.53,
+      "display_seconds": 0.062,
+      "errors": 0,
+      "phase": "first",
+      "published": 0,
+      "resubmitted": 0,
+      "submitted": 0,
+      "waiting": 0
+    },
+    {
+      "accepted": 40,
+      "at": 6.589,
+      "display_seconds": 0.054,
+      "errors": 0,
+      "phase": "first",
+      "published": 0,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 40
+    },
+    {
+      "accepted": 40,
+      "at": 7.751,
+      "display_seconds": 0.072,
+      "errors": 0,
+      "phase": "first",
+      "published": 8,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 32
+    },
+    {
+      "accepted": 40,
+      "at": 8.824,
+      "display_seconds": 0.067,
+      "errors": 0,
+      "phase": "first",
+      "published": 12,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 28
+    },
+    {
+      "accepted": 40,
+      "at": 9.884,
+      "display_seconds": 0.055,
+      "errors": 0,
+      "phase": "first",
+      "published": 16,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 24
+    },
+    {
+      "accepted": 40,
+      "at": 10.948,
+      "display_seconds": 0.057,
+      "errors": 0,
+      "phase": "first",
+      "published": 24,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 16
+    },
+    {
+      "accepted": 40,
+      "at": 12.0,
+      "display_seconds": 0.047,
+      "errors": 0,
+      "phase": "first",
+      "published": 28,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 12
+    },
+    {
+      "accepted": 40,
+      "at": 13.074,
+      "display_seconds": 0.068,
+      "errors": 0,
+      "phase": "first",
+      "published": 32,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 8
+    },
+    {
+      "accepted": 40,
+      "at": 14.135,
+      "display_seconds": 0.054,
+      "errors": 0,
+      "phase": "first",
+      "published": 37,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 3
+    },
+    {
+      "accepted": 40,
+      "at": 15.201,
+      "display_seconds": 0.058,
+      "errors": 0,
+      "phase": "first",
+      "published": 40,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 0
+    },
+    {
+      "accepted": 40,
+      "at": 16.266,
+      "display_seconds": 0.057,
+      "errors": 0,
+      "phase": "first",
+      "published": 40,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 0
+    },
+    {
+      "accepted": 40,
+      "at": 17.328,
+      "display_seconds": 0.055,
+      "errors": 0,
+      "phase": "first",
+      "published": 40,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 0
+    },
+    {
+      "accepted": 40,
+      "at": 17.397,
+      "display_seconds": 0.059,
+      "errors": 0,
+      "phase": "second",
+      "published": 40,
+      "resubmitted": 0,
+      "submitted": 40,
+      "waiting": 0
+    },
+    {
+      "accepted": 40,
+      "at": 18.45,
+      "display_seconds": 0.048,
+      "errors": 0,
+      "phase": "second",
+      "published": 0,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 40
+    },
+    {
+      "accepted": 40,
+      "at": 19.61,
+      "display_seconds": 0.084,
+      "errors": 0,
+      "phase": "second",
+      "published": 5,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 35
+    },
+    {
+      "accepted": 40,
+      "at": 20.669,
+      "display_seconds": 0.053,
+      "errors": 0,
+      "phase": "second",
+      "published": 12,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 28
+    },
+    {
+      "accepted": 40,
+      "at": 21.756,
+      "display_seconds": 0.08,
+      "errors": 0,
+      "phase": "second",
+      "published": 16,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 24
+    },
+    {
+      "accepted": 40,
+      "at": 22.821,
+      "display_seconds": 0.058,
+      "errors": 0,
+      "phase": "second",
+      "published": 20,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 20
+    },
+    {
+      "accepted": 40,
+      "at": 23.898,
+      "display_seconds": 0.072,
+      "errors": 0,
+      "phase": "second",
+      "published": 27,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 13
+    },
+    {
+      "accepted": 40,
+      "at": 24.966,
+      "display_seconds": 0.063,
+      "errors": 0,
+      "phase": "second",
+      "published": 32,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 8
+    },
+    {
+      "accepted": 40,
+      "at": 26.048,
+      "display_seconds": 0.076,
+      "errors": 0,
+      "phase": "second",
+      "published": 36,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 4
+    },
+    {
+      "accepted": 40,
+      "at": 27.117,
+      "display_seconds": 0.061,
+      "errors": 0,
+      "phase": "second",
+      "published": 40,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 0
+    },
+    {
+      "accepted": 40,
+      "at": 28.182,
+      "display_seconds": 0.054,
+      "errors": 0,
+      "phase": "second",
+      "published": 40,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 0
+    },
+    {
+      "accepted": 40,
+      "at": 29.226,
+      "display_seconds": 0.038,
+      "errors": 0,
+      "phase": "second",
+      "published": 40,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 0
+    },
+    {
+      "accepted": 40,
+      "at": 30.279,
+      "display_seconds": 0.047,
+      "errors": 0,
+      "phase": "second",
+      "published": 40,
+      "resubmitted": 40,
+      "submitted": 40,
+      "waiting": 0
+    }
+  ],
+  "scratch_removed": false,
+  "second": {
+    "catalog_retries": 0,
+    "receipt_seconds": {
+      "max": 0.519,
+      "p95": 0.477
+    },
+    "receipt_to_publication_seconds": {
+      "max": 8.486,
+      "p95": 8.426
+    },
+    "replayed": 8,
+    "request_to_score_seconds": {
+      "max": 11.775,
+      "p95": 11.383
+    },
+    "result_retries": 0,
+    "retries_429": 0,
+    "retries_busy": 0,
+    "score_counts": {
+      "0": 20,
+      "100": 20
+    },
+    "students": 40,
+    "submissions": 40
+  },
+  "server_sha256": "d8882f61a4dcd6baf933d284c79f3472043ee291638e743f84a41275a2f6f0e4",
+  "source_commit": "f199b2ad85c338aaf65f8ed2c83f99de96b45ca4",
+  "students": 40,
+  "synthetic": true,
+  "temporary_bytes": 487713179,
+  "wheel_entries": 302,
+  "wheel_sha256": "3863c3eafa8b53713c76e57f44d248f37695e155f1e3c6e0044c5e1667d44607"
+}

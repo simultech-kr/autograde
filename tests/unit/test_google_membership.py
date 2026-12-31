@@ -194,6 +194,47 @@ def test_replaced_google_list_cannot_leak_enrollment_via_local_roster(google):
     assert enrolled(google, login(google)) == {OTHER}
 
 
+def test_local_review_matches_reservation_and_hides_global_account_facts(google):
+    m = google.members
+    roster = f'student_key\n{KEY}\n'.encode()
+    m.upload_eligibility(OTHER, roster)
+    assert m.roster_overview(OTHER)[0]['admission'] is None
+    upload(google)
+    with pytest.raises(RegistrationError) as denied:
+        m.register(KEY, PASSWORD)
+    assert denied.value.status == 409
+    before, = m.roster_overview(OTHER)
+    assert before['admission'] == 'account_method'
+    account = login(google)
+    with google.state._write() as db:
+        db.execute('INSERT INTO admin_student_profiles VALUES (?, ?, ?)',
+                   (account['student_id'], 'Private name', 'now'))
+    after, = m.roster_overview(OTHER)
+    assert before == after and not after['name']
+    assert after['account_active'] is None and after['student_id'] is None and after['verified'] is None
+    with pytest.raises(RegistrationError) as denied:
+        m.request_course(account, OTHER)
+    assert denied.value.status == 403
+    assert enrolled(google, account) == {COURSE}
+    assert m.preview_eligibility(OTHER, roster, 'add', actor=ACTOR)['account_checks'] == 1
+    # A matching instructor Google roster can now connect the same student.
+    assert upload(google, OTHER)['matched'] == 1
+    assert enrolled(google, account) == {COURSE, OTHER}
+
+
+def test_external_collision_does_not_disable_an_existing_local_member(google):
+    m = google.members
+    roster = f'student_key\n{KEY}\n'.encode()
+    m.upload_eligibility(OTHER, roster)
+    account = m.register(KEY, PASSWORD, course=OTHER)
+    assert upload(google)['rows'][0]['status'] == 'conflict'
+    assert m.roster_overview(OTHER)[0]['admission'] is None
+    token = m.issue_token(OTHER, KEY, 'activate', actor=ACTOR, reason='local identity checked')
+    active = m.activate_token(account, token['token'])
+    assert m.preview_eligibility(OTHER, roster, 'replace', actor=ACTOR)['account_checks'] == 0
+    assert m.roster_overview(OTHER)[0]['has_password'] and enrolled(google, active) == {OTHER}
+
+
 def test_never_adopts_local_unverified_login_or_preexisting_platform_identity(google):
     local = google.members.register(KEY, PASSWORD, course=COURSE)
     assert upload(google)['rows'][0]['status'] == 'conflict'
@@ -408,6 +449,24 @@ def test_classroom_only_checks_email_intersection_then_needs_real_local_member_p
     EnrollmentAdminService(google.state, b's' * 32).set_active(COURSE, KEY, False)
     assert sync(google)['blocked'] == 1
     assert not enrolled(google, activated)
+
+
+def test_classroom_only_allows_id_signup_only_with_eligible_intersection(google):
+    policy_for(google, False, True)
+    m = google.members
+    roster = f'student_key\n{KEY}\n'.encode()
+    m.upload_eligibility(OTHER, roster)
+    sync(google, [])
+    upload(google)
+    assert m.roster_overview(OTHER)[0]['admission'] == 'account_method'
+    with pytest.raises(RegistrationError):
+        m.register(KEY, PASSWORD)
+    sync(google)
+    assert m.preview_eligibility(OTHER, roster, 'replace', actor=ACTOR)['account_checks'] == 0
+    assert m.roster_overview(OTHER)[0]['admission'] is None
+    local = m.register(KEY, PASSWORD, course=OTHER)
+    code = m.issue_token(OTHER, KEY, 'activate', actor=ACTOR, reason='local identity checked')
+    assert enrolled(google, m.activate_token(local, code['token'])) == {OTHER}
 
 
 def test_google_disabled_cannot_bypass_classroom_gate_with_local_list(google):

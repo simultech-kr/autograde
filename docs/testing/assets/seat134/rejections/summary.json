@@ -1,0 +1,19 @@
+{
+  "fields": [
+    "delivery/google-arm64/rejected",
+    "delivery/standard-amd64/scratch_removed",
+    "delivery/google-amd64/signature_verified",
+    "delivery/standard-arm64/production_approved",
+    "linux/google-amd64/network",
+    "linux/standard-amd64/installed",
+    "tests/modules",
+    "tests/tests",
+    "tests/errors",
+    "pages/unexpected_requests",
+    "pages/starts"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "rejected": 11,
+  "scratch_removed": true
+}

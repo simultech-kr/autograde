@@ -1,19 +1,32 @@
 "use client";
 
 import type {BrowserRun} from "./report.ts";
-import {memo, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode} from "react";
+import {memo, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode} from "react";
+import {comparePublicOutput, outputKind} from "./publicOutput.ts";
 import type {PracticePackage} from "./practicePackage.ts";
 import {runPublicExamples, type PythonRow} from "./pythonRunner.ts";
 import {SubmissionDeadline, type Deadline} from "./SubmissionDeadline.tsx";
+import {PracticeDraftPanel, usePracticeAutosave, type DraftControls} from "./PracticeDraftPanel.tsx";
 import s from "./practiceEditor.module.css";
+import { MaintenanceNotice } from "../../components/MaintenanceNotice.tsx";
 
+export type GoogleRenewal = {
+  id?: string; proof?: {request_id: string; expires_at: string}; now: number; begin: (id:string) => void;
+};
 type Props = {
+  remote?:DraftControls;
+  googleRenewal?: GoogleRenewal;
+  guidance?: ReactNode;
   lab: PracticePackage; title: string; initialCode: string; disabled: boolean;
+  restoredSource?: {version:number; code:string};
+  onRestoreDraft?: () => void;
   remainingSeconds: number; deadline: Deadline; onRenew?: (password: string, code: string) => Promise<string | null>;
   onReportRun?: (run: BrowserRun) => void;
   onDraft: (code: string) => void; onUse: (code: string) => void; onClose: () => void;
 };
 type Example = PracticePackage["lesson"]["cases"][number];
+type Mode = "examples" | "custom" | "compare";
+type ComparisonInput = {text: string; preset: number | null};
 const normalize = (value: string) => value.replace(/\r\n/g, "\n");
 const passed = (example: Example, row: PythonRow) => !row.error && normalize(row.stdout) === normalize(example.output);
 
@@ -74,22 +87,56 @@ function errorHint(error: string) {
   return "오류가 발생한 위치와 입력값을 확인하세요.";
 }
 
-function hint(example: Example, row: PythonRow) {
-  if (row.error) return errorHint(row.error);
-  const actual = normalize(row.stdout), expected = normalize(example.output);
-  if (!actual) return "출력이 없습니다. 계산한 값을 print()로 출력했는지 확인하세요.";
-  if (!expected) return "출력이 없어야 합니다. 디버깅용 print()를 확인하세요.";
-  if (actual.replace(/\n+$/, "") === expected.replace(/\n+$/, "")) {
-    const breaks = (value: string) => value.length - value.replace(/\n+$/, "").length;
-    return "마지막 줄바꿈은 " + breaks(expected) + "회가 필요합니다. 내 출력은 " + breaks(actual) + "회입니다. print()의 end 값을 확인하세요.";
+type Difference = ReturnType<typeof comparePublicOutput>;
+
+// Never inject markup or invisible-character labels into copied stdout. Use
+// the normalized code point offset, not a UTF-16 index or a visual column.
+const PublicValue = memo(function PublicValue({text, difference, label, testId}: {
+  text:string; difference:Difference; label:string; testId?:string;
+}) {
+  const pane = useRef<HTMLPreElement>(null);
+  const offset = difference?.offset;
+  useLayoutEffect(() => {
+    const box = pane.current;
+    if (!box) return;
+    const mark = box.querySelector("mark");
+    if (!mark) {
+      box.scrollTop = box.scrollLeft = 0;
+      return;
+    }
+    // Move only this output. Keep the student's keyboard focus and page
+    // position unchanged, including when the result wraps after a resize.
+    function reveal() {
+      if (!box || !mark) return;
+      const bounds = box.getBoundingClientRect(), rect = mark.getClientRects()[0];
+      if (!rect) return;
+      box.scrollTop += rect.top - bounds.top - (box.clientHeight - rect.height) / 2;
+      box.scrollLeft += rect.left - bounds.left - (box.clientWidth - rect.width) / 2;
+    }
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [offset, text]);
+
+  let content:ReactNode = text || "출력 없음";
+  if (difference) {
+    const chars = Array.from(normalize(text));
+    const ch = chars[difference.offset];
+    const kind = outputKind(ch, difference.column);
+    const hidden = !ch || /[\p{White_Space}\p{C}\p{Z}]/u.test(ch);
+    content = <>{chars.slice(0,difference.offset).join("")}<mark
+      title={"첫 차이 · " + kind} data-note={hidden ? ch === "\r" ? "CR" : kind : undefined}
+    >{ch}</mark>{chars.slice(difference.offset + 1).join("")}</>;
   }
-  if (actual.replace(/\s/g, "") === expected.replace(/\s/g, "")) return "공백이나 줄바꿈 위치가 다릅니다. 불필요한 공백이 있는지 확인하세요.";
-  const left = [...actual], right = [...expected];
-  let index = 0;
-  while (index < left.length && left[index] === right[index]) index++;
-  const before = left.slice(0,index).join("").split("\n");
-  return "처음 다른 위치는 " + before.length + "행 " + ([...before[before.length - 1]].length + 1) +
-    "열입니다. 이 입력의 계산 과정과 출력 형식을 확인하세요.";
+  return <pre ref={pane} data-testid={testId} aria-label={label} tabIndex={0}>{content}</pre>;
+});
+
+function OutputAdvice({difference}: {difference:NonNullable<Difference>}) {
+  return <div className={s.advice} data-testid="practice-difference">
+    <strong>{difference.label}</strong>{" "}{difference.advice}
+  </div>;
 }
 
 function display(value: string, empty: string) {
@@ -100,42 +147,120 @@ function ExampleResult({example, row, index, onLine, action}: {
   action?: ReactNode;
   example: Example; row?: PythonRow; index: number; onLine: (line: number) => void;
 }) {
-  const ok = row && passed(example,row);
-  return <li className={s.example} data-testid="practice-editor-case" data-state={!row ? "ready" : ok ? "pass" : "fail"}>
+  const difference = useMemo(() => row && !row.error ? comparePublicOutput(example.output, row.stdout) : null, [example, row]);
+  const ok = row && !row.error && !difference;
+  return <li className={s.example} data-testid="practice-editor-case" tabIndex={-1} data-state={!row ? "ready" : ok ? "pass" : "fail"}>
     <div className={s.exampleTitle}>
       <strong>{index + 1}. {example.name || "공개 예제"}</strong>
       {row && <span>{ok ? "통과" : row.error ? "실행 오류" : "출력 다름"}</span>}
     </div>
+    {difference && <OutputAdvice difference={difference}/>}
     <div className={s.values}>
-      <div>입력<pre>{display(example.input, "입력 없음")}</pre></div>
-      <div>예상 출력<pre>{display(example.output, "출력 없음")}</pre></div>
-      {row && <div>내 출력<pre>{display(row.stdout, "출력 없음")}</pre></div>}
+      <div>입력<pre tabIndex={0} aria-label="입력">{display(example.input, "입력 없음")}</pre></div>
+      <div>예상 출력<PublicValue text={example.output} difference={difference} label="예상 출력"/></div>
+      {row && <div>내 출력<PublicValue text={row.stdout} difference={difference} label="내 출력"/></div>}
     </div>
-    {row && !ok && <div className={s.explanation}>
-      {row.error && <pre>{row.error}</pre>}
-      {hint(example, row)}
-      {row.error && row.line && <button type="button" className={s.link} onClick={() => onLine(row.line!)}>main.py {row.line}행 보기</button>}
+    {row?.error && <div className={s.explanation}>
+      <pre>{row.error}</pre>
+      {errorHint(row.error)}
+      {row.line && <button type="button" className={s.link} onClick={() => onLine(row.line!)}>main.py {row.line}행 보기</button>}
     </div>}
     {action}
   </li>;
 }
 
-export function PracticeEditor({lab, title, initialCode, disabled: blocked, remainingSeconds, deadline, onRenew,
+// An arbitrary input has no known answer. A public answer is applicable only
+// to that exact stdin, including its final newline, or to its selected preset.
+function publicReference(examples: Example[], field: ComparisonInput) {
+  if (field.preset !== null) return examples[field.preset];
+  const exact = examples.filter(item => item.input === field.text);
+  if (exact.length && exact.every(item => normalize(item.output) === normalize(exact[0].output))) return exact[0];
+}
+
+function comparisonStatus(rows: PythonRow[] | null) {
+  if (!rows) return "두 입력을 한 번에 실행하세요. 채점하지 않습니다.";
+  if (rows.some(row => row.error)) return "실행 오류 · 채점 안 함";
+  return normalize(rows[0].stdout) === normalize(rows[1].stdout)
+    ? "출력 같음 · 채점 안 함" : "출력 다름 · 채점 안 함";
+}
+
+function ComparisonField({side, examples, field, bytes, row, disabled, locked, onChange, shortcut, showLine, action}: {
+  side:"a" | "b"; examples:Example[]; field:ComparisonInput; bytes:number; row?:PythonRow;
+  disabled:boolean; locked:boolean; onChange:(field:ComparisonInput) => void;
+  shortcut:(event:KeyboardEvent<HTMLTextAreaElement>) => void; showLine:(line:number) => void; action?:ReactNode;
+}) {
+  const textId = useId(), limitId = useId();
+  const title = "입력 " + side.toUpperCase();
+  const reference = publicReference(examples,field);
+  const difference = useMemo(() => reference && row && !row.error ? comparePublicOutput(reference.output, row.stdout) : null, [reference, row]);
+  const tooLarge = bytes > 4096;
+  return <div role="group" aria-label={title}>
+    <div className={s.pairHeading}>
+      <label htmlFor={textId}>{title}</label>
+      <select value={field.preset ?? ""} aria-label={title + " 예제 선택"} disabled={locked}
+        data-testid={"practice-compare-preset-" + side} onChange={event => {
+          const value = event.target.value;
+          onChange({...field, preset:value === "" ? null : Number(value)});
+        }}>
+        <option value="">직접 입력</option>
+        {examples.map((example,i) => <option key={i} value={i}>{i + 1}. {example.name || "공개 예제"}</option>)}
+      </select>
+    </div>
+    <textarea id={textId} data-testid={"practice-compare-input-" + side} rows={2}
+      value={field.preset === null ? field.text : examples[field.preset].input}
+      aria-invalid={tooLarge} aria-describedby={tooLarge ? limitId : undefined} aria-keyshortcuts="Control+Enter Meta+Enter"
+      disabled={disabled} readOnly={locked} spellCheck={false} autoComplete="off" autoCorrect="off" autoCapitalize="off"
+      onKeyDown={shortcut} onChange={event => onChange({text:event.target.value,preset:null})}/>
+    {tooLarge && <p id={limitId} role="alert">{title}을 UTF-8 기준 4 KiB 이하로 줄이세요.</p>}
+    {row && <>
+      <div className={s.pairHeading}>
+        <strong>내 출력</strong>
+        {row.error ? <span data-tone="fail">실행 오류</span> : reference &&
+          <span data-tone={difference ? "fail" : "pass"}>{difference ? "예제와 다름" : "예제와 일치"}</span>}
+      </div>
+      <PublicValue text={row.stdout} difference={difference} label={title + " 내 출력"} testId={"practice-compare-output-" + side}/>
+      {row.error && <div className={s.explanation} role="alert">
+        <pre data-testid={"practice-compare-error-" + side}>{row.error}</pre>{errorHint(row.error)}
+        {row.line && <button type="button" className={s.link} onClick={() => showLine(row.line!)}>main.py {row.line}행 보기</button>}
+      </div>}
+    </>}
+    {reference && <><strong>예상 출력 · 공개 예제</strong>
+      <PublicValue text={reference.output} difference={difference} label={title + " 예상 출력"} testId={"practice-compare-expected-" + side}/></>}
+    {difference && <OutputAdvice difference={difference}/>}
+    {action}
+  </div>;
+}
+
+export function PracticeEditor({lab, title, initialCode, restoredSource, remote, onRestoreDraft, disabled: blocked, remainingSeconds, deadline, onRenew, googleRenewal, guidance,
   onDraft, onUse, onClose, onReportRun}: Props) {
   const [code, setCode] = useState(initialCode);
   // Only an explicitly selected report run may outlive this dialog. Never
   // include stdin in a code draft, renewal or official submission.
-  const [custom, setCustom] = useState(false);
+  const [mode, setMode] = useState<Mode>("examples");
+  const custom = mode === "custom", comparing = mode === "compare";
+  const [pair, setPair] = useState<ComparisonInput[]>(() =>
+    [0,1].map(i => ({text:"", preset:lab.lesson.cases[i] ? i : null})));
   const [stdin, setStdin] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
   const inputId = useId(), inputHelp = useId();
   const [rows, setRows] = useState<PythonRow[] | null>(null);
   const [running, setRunning] = useState(false);
   const [message, setMessage] = useState("");
+  const [downloadRequested, setDownloadRequested] = useState(false);
   const [issue, setIssue] = useState("");
-  const [confirm, setConfirm] = useState<"save" | "reset" | null>(null);
+  const [confirm, setConfirm] = useState<"save" | "reset" | "close" | "preview" | null>(null);
   const [renewOpen, setRenewOpen] = useState(false), [renewBusy, setRenewBusy] = useState(false);
   const [renewError, setRenewError] = useState("");
+  // A second tab can open in the background without blur/focus. In that
+  // case let the student check explicitly, without polling or auto-login.
+  const [googleStarted, setGoogleStarted] = useState(false);
+  // This public correlation ID never authenticates a user. The server binds
+  // the proof to the existing session, verified subject, CSRF and plugin.
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2,"0")).join("");
+  const [renewId, setRenewId] = useState(() => googleRenewal?.id ?? (googleRenewal ? newId() : ""));
+  const approvedFor = googleRenewal?.proof?.request_id === renewId
+    ? Math.max(0, Math.ceil((Date.parse(googleRenewal.proof.expires_at) - googleRenewal.now) / 1000)) : null;
+  const canCheckGoogle = googleRenewal && (googleRenewal.id === renewId || googleStarted) && approvedFor !== 0;
   const password = useRef<HTMLInputElement>(null), renewButton = useRef<HTMLButtonElement>(null);
   const renewal = useRef<symbol | null>(null);
   const modal = useRef<HTMLDialogElement>(null), source = useRef<HTMLTextAreaElement>(null);
@@ -145,17 +270,22 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
   const downloads = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const heading = useId(), field = useId(), help = useId(), renewPanel = useId(), renewHint = useId();
   const count = code.split("\n").length, examples = lab.lesson.cases;
-  const total = custom ? undefined : rows?.filter((row,i) => passed(examples[i],row)).length;
+  const total = mode === "examples" ? rows?.filter((row,i) => passed(examples[i],row)).length : undefined;
   const output = custom ? rows?.[0] : undefined;
   const inputBytes = new TextEncoder().encode(stdin).length;
-  const tooLarge = custom && inputBytes > 4096;
+  const pairInputs = pair.map(field => field.preset === null ? field.text : examples[field.preset].input);
+  const pairBytes = comparing ? pairInputs.map(value => new TextEncoder().encode(value).length) : [];
+  const tooLarge = custom && inputBytes > 4096 || pairBytes.some(n => n > 4096);
   const bytes = new TextEncoder().encode(code).length;
   const invalid = !code.trim() ? "코드를 입력하세요." : bytes > 32768 ? "코드를 UTF-8 기준 32 KiB 이하로 줄이세요." : "";
   const seconds = Number.isFinite(remainingSeconds) ? Math.max(0, Math.ceil(remainingSeconds)) : 0;
   const disabled = blocked || seconds === 0;
-  const canRenew = !disabled && seconds <= 180 && Boolean(onRenew);
+  // Allow time for a full grading wave and the receipt check. Google proof
+  // still has its own three-minute window enforced on the server.
+  const canRenew = !disabled && seconds <= (googleRenewal ? 180 : 390) && Boolean(onRenew);
   const warning = !disabled && seconds <= 120;
   const locked = disabled || running || renewBusy;
+  const auto = usePracticeAutosave(remote, code, invalid, disabled, !!confirm || renewOpen || renewBusy);
   function reportButton(input: string, row?: PythonRow) {
     const select = onReportRun;
     if (!select || !row || row.error) return null;
@@ -164,6 +294,7 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
       : <button type="button" className={s.link} data-testid="practice-editor-report" disabled={locked}
           onClick={() => {
             select({kind:"browser",source:code,stdin:input,stdout:row.stdout});
+            setDownloadRequested(false);
             setMessage("이 탭에 코드와 입출력을 임시 보관했습니다. 실습을 닫고 ‘실습 보고서’에서 근거로 연결하세요.");
           }}>보고서용 결과 선택</button>;
   }
@@ -180,9 +311,9 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
     };
     const suspend = () => {
       if (request.current) setMessage("화면을 벗어나 실행을 중지했습니다. 다시 실행하세요.");
-      hide(); setRunning(false); setConfirm(null); setRenewOpen(false); setRenewError("");
+      hide(); setRunning(false); setRows(null); setIssue(""); setConfirm(null); setRenewOpen(false); setRenewError("");
     };
-    if (disabled) {setRunning(false); setConfirm(null);}
+    if (disabled) {setRunning(false); setRows(null); setIssue(""); setConfirm(null);}
     else {
       dialog.showModal();
       window.addEventListener("blur", suspend);
@@ -205,9 +336,15 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
   useLayoutEffect(() => {if (confirm) cancel.current?.focus();}, [confirm]);
   useLayoutEffect(() => {if (custom) input.current?.focus();}, [custom]);
   useLayoutEffect(() => {
-    if (problem.current) problem.current.open = !window.matchMedia?.("(max-width: 800px)").matches;
+    // Keep the reader's choice within a layout. When the two-column layout
+    // returns, show the problem alongside the code instead of an empty column.
+    const compact = window.matchMedia?.("(max-width: 800px), (max-height: 600px)");
+    const syncLayout = () => {if (problem.current) problem.current.open = !compact?.matches;};
+    syncLayout();
+    compact?.addEventListener?.("change", syncLayout);
     const urls = downloads.current;
     return () => {
+      compact?.removeEventListener?.("change", syncLayout);
       for (const [url,timer] of urls) {clearTimeout(timer); URL.revokeObjectURL(url);}
       urls.clear();
     };
@@ -215,10 +352,14 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
   useLayoutEffect(() => {
     if (!rows || !results.current) return;
     const first = results.current.querySelector<HTMLElement>('[data-state="fail"]');
-    if (first && results.current.scrollHeight <= results.current.clientHeight) {
-      first.scrollIntoView?.({block:"nearest"});
-    } else results.current.scrollTop = first?.offsetTop || 0;
+    results.current.scrollTop = first?.offsetTop || 0;
   }, [rows]);
+
+  function showFailure() {
+    const first = results.current?.querySelector<HTMLElement>('[data-state="fail"]');
+    first?.focus({preventScroll:true});
+    first?.scrollIntoView?.({block:"center"});
+  }
 
   function invalidate(message: string) {
     request.current?.abort();
@@ -226,14 +367,15 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
     setRunning(false); setRows(null); setMessage(message); setIssue(""); setConfirm(null);
   }
   function edit(next: string) {
-    invalidate(custom ? "코드를 수정했습니다. 다시 실행하세요." : "코드를 수정했습니다. 예제를 다시 실행하세요.");
+    invalidate(mode === "examples" ? "코드를 수정했습니다. 예제를 다시 실행하세요." : "코드를 수정했습니다. 다시 실행하세요.");
+    setDownloadRequested(false);
     setCode(next); onDraft(next);
   }
-  function chooseMode(next: boolean) {
-    if (disabled || renewal.current || custom === next) return;
+  function chooseMode(next: Mode) {
+    if (disabled || renewal.current || mode === next) return;
     cancelRenew();
     invalidate("");
-    setCustom(next);
+    setMode(next);
   }
   function shortcut(event: KeyboardEvent<HTMLTextAreaElement>) {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !event.nativeEvent.isComposing) {
@@ -247,15 +389,15 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
   }
   async function renew() {
     const input = password.current;
-    if (!canRenew || !onRenew || !input || !modal.current?.open || renewal.current || request.current) return;
-    if (!input.value) {setRenewError("현재 비밀번호를 입력하세요."); input.focus(); return;}
+    if (!canRenew || !onRenew || (!input && !canCheckGoogle) || !modal.current?.open || renewal.current || request.current) return;
+    if (input && !input.value) {setRenewError("현재 비밀번호를 입력하세요."); input.focus(); return;}
     const attempt = Symbol();
     renewal.current = attempt;
     setRenewBusy(true); setRenewError("");
     // The parent retains the draft in this tab only. No password in React
     // state, form serialization, worker messages or persistent storage.
-    const secret = input.value;
-    input.value = "";
+    const secret = input?.value ?? "";
+    if (input) input.value = "";
     let result: string | null;
     try { result = await onRenew(secret, code); }
     catch { result = "로그인 연장을 확인하지 못했습니다. 연결을 확인해 다시 시도하세요."; }
@@ -276,7 +418,7 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
     request.current = job;
     setRows(null); setIssue(""); setConfirm(null); setMessage(""); setRunning(true);
     try {
-      const inputs = custom ? [stdin] : examples.map(item => item.input);
+      const inputs = comparing ? pairInputs : custom ? [stdin] : examples.map(item => item.input);
       const response = await runPublicExamples(lab.runtime, code, inputs, job.signal);
       if (request.current === job) setRows(response);
     } catch (error) {
@@ -293,9 +435,19 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
     editor.setSelectionRange(offset,offset + lines[line-1].length);
     editor.scrollTop = Math.max(0,line - 3) * parseFloat(getComputedStyle(editor).lineHeight);
   }
+  function requestSave() {
+    if (locked || !code || confirm || !modal.current?.open) return;
+    cancelRenew();
+    setDownloadRequested(false);
+    setConfirm("save");
+  }
+  function dismissConfirmation() {
+    setConfirm(null);
+    source.current?.focus();
+  }
   function save() {
     if (locked || !modal.current?.open || confirm !== "save") return;
-    setConfirm(null);
+    dismissConfirmation();
     try {
       const url = URL.createObjectURL(new Blob([code],{type:"text/x-python;charset=utf-8"}));
       const urls = downloads.current;
@@ -304,11 +456,12 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
       link.download = "main.py"; link.href = url; link.hidden = true;
       modal.current.append(link);
       try {link.click();} finally {link.remove();}
-      setMessage("브라우저 다운로드 목록에서 main.py를 확인하세요.");
+      setDownloadRequested(true);
     } catch {setIssue("파일을 저장하지 못했습니다. 브라우저의 다운로드 설정을 확인하세요.");}
   }
-  function close() {
+  function close(discard = false) {
     if (renewal.current) return;
+    if (!discard && (auto.dirty || auto.issue)) {setConfirm("close"); return;}
     if (password.current) password.current.value = "";
     request.current?.abort(); request.current = null;
     onClose();
@@ -316,6 +469,14 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
 
   return <dialog ref={modal} className={s.dialog} aria-labelledby={heading} data-testid="practice-editor"
     onKeyDown={event => {
+      // A browser page archive is not a Python answer. Keep the shortcut
+      // scoped to this dialog and require exactly the same export consent.
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey &&
+          (event.key.toLowerCase() === "s" || event.code === "KeyS")) {
+        event.preventDefault();
+        if (event.target === source.current && !event.repeat && !event.nativeEvent.isComposing) requestSave();
+        return;
+      }
       // A repeated native cancel may be noncancelable. Keep Escape inside
       // the inline password prompt without closing the practice dialog.
       if (renewOpen && event.key === "Escape" && !event.nativeEvent.isComposing) {
@@ -325,30 +486,53 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
     onCancel={event => {
       event.preventDefault();
       if (renewOpen) cancelRenew();
-      else if (confirm) setConfirm(null);
+      else if (confirm) dismissConfirmation();
       else close();
     }}>
     <div className={s.heading}>
       <div><span>Python {lab.runtime.version} · 브라우저 연습</span><h2 id={heading}>{title}</h2></div>
-      <button type="button" className={s.secondary} data-testid="practice-editor-close" disabled={renewBusy} onClick={close}>닫기</button>
+      <button type="button" className={s.secondary} data-testid="practice-editor-close" disabled={renewBusy} onClick={() => close()}>닫기</button>
     </div>
+    <MaintenanceNotice audience="student" />
     <div className={s.session} data-urgent={warning || undefined}>
+      {restoredSource && <strong data-testid="practice-source-version">{code === restoredSource.code ?
+        `서버 제출본 · 버전 ${restoredSource.version}` : `버전 ${restoredSource.version}에서 수정 중 · 미제출`}</strong>}
       <SubmissionDeadline deadline={deadline} />
       <span role="timer" aria-live="off" data-testid="practice-editor-time">
         로그인 <strong>{Math.floor(seconds/60)}분 {String(seconds%60).padStart(2,"0")}초</strong> 남음
       </span>
-      {warning && <span role="alert" className={s.sessionWarning}>
-        {onRenew ? "로그인 종료 시 코드가 사라집니다. 필요하면 main.py를 저장하세요." :
-          "Google 계정은 다시 로그인해야 합니다. 종료 전에 main.py를 본인 저장소에 저장하세요."}
+      {canRenew && !googleRenewal && !warning && !renewOpen && <span className={s.sessionAdvice}>
+        채점에 시간이 걸리면 제출 전에 로그인을 연장하세요.
       </span>}
-      {canRenew && <button type="button" ref={renewButton} className={s.secondary}
+      {warning && <span role="alert" className={s.sessionWarning}>
+        {remote ? "로그인 종료 전 서버에 임시 저장하거나 main.py를 저장하세요." :
+          onRenew ? "로그인 종료 시 미제출 코드는 사라집니다. main.py를 저장하거나 로그인을 연장하세요." :
+          "로그인 연장을 사용할 수 없습니다. 종료 전에 main.py를 본인 저장소에 저장하세요."}
+      </span>}
+      {canRenew && googleRenewal && !running && !renewBusy && <div className={s.googleRenew}>
+        <span>{approvedFor === 0 ? "확인 시간이 지났습니다. 다시 확인하세요." :
+          approvedFor ? "같은 계정을 확인했습니다. " : "새 탭에서 같은 계정을 선택한 뒤 돌아오세요. "}
+          {approvedFor ? <span role="timer" aria-live="off">{approvedFor}초 남음</span> : null}</span>
+        {canCheckGoogle && <button type="button" data-testid="practice-google-finish"
+          onClick={() => void renew()}>{approvedFor ? "로그인 연장 완료" : "확인 후 연장"}</button>}
+        <a href={"/student/google/login?renew=" + renewId} target="_blank" rel="noopener noreferrer"
+          data-testid="practice-google-start" onClick={event => {
+            const id = googleStarted || googleRenewal.id ? newId() : renewId;
+            event.currentTarget.href = "/student/google/login?renew=" + id;
+            setRenewId(id); setConfirm(null); setRenewError(""); setGoogleStarted(true); onDraft(code); googleRenewal.begin(id);
+          }}>{canCheckGoogle || approvedFor === 0 ? "Google 계정 다시 확인" : "Google로 로그인 연장"} ↗</a>
+        <span>다른 탭의 코드는 연장 전에 따로 저장하세요.</span>
+        {renewError && <span role="alert">{renewError}</span>}
+      </div>}
+      {canRenew && googleRenewal && renewBusy && <span role="status">로그인을 연장하고 있습니다…</span>}
+      {canRenew && !googleRenewal && <button type="button" ref={renewButton} className={s.secondary}
         aria-expanded={renewOpen} aria-controls={renewOpen ? renewPanel : undefined} data-testid="practice-editor-renew"
         disabled={renewBusy || running} onClick={() => {
           if (renewOpen) cancelRenew();
           else {setRenewError(""); setConfirm(null); setRenewOpen(true);}
         }}>로그인 연장</button>}
     </div>
-    {canRenew && renewOpen && <form className={s.renew} id={renewPanel} autoComplete="off"
+    {canRenew && !googleRenewal && renewOpen && <form className={s.renew} id={renewPanel} autoComplete="off"
       aria-label="로그인 연장" aria-busy={renewBusy} onSubmit={event => {event.preventDefault(); void renew();}}
       onBlur={event => {
         if (password.current && (!(event.relatedTarget instanceof HTMLElement)
@@ -375,11 +559,15 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
       </p>
     </form>}
     <div className={s.workspace}>
-      <details ref={problem} className={s.problem}>
-        <summary>문제 설명</summary>
-        <Lesson lab={lab}/>
-      </details>
-      <div className={s.work}>
+      <div className={s.reading}>
+        {!disabled && !renewBusy && guidance && <div className={s.guidance} data-testid="practice-editor-guidance">{guidance}</div>}
+        <details ref={problem} className={s.problem}>
+          <summary>문제 설명</summary>
+          <Lesson lab={lab}/>
+        </details>
+      </div>
+      <div className={s.work} data-comparing={comparing || undefined}
+        data-review={total !== undefined && total < examples.length || undefined}>
         <div className={s.toolbar}>
           <label htmlFor={field}>main.py</label>
           <button type="button" className={s.link} disabled={locked || code === lab.lesson.starter}
@@ -387,7 +575,7 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
           <span className={s.shortcut}>Ctrl / ⌘ + Enter</span>
           {running ? <button type="button" className={s.secondary} data-testid="practice-editor-stop" onClick={stop}>실행 중지</button>
             : <button type="button" data-testid="practice-editor-run" disabled={locked || !!invalid || tooLarge}
-              aria-keyshortcuts="Control+Enter Meta+Enter" onClick={run}>{custom ? "입력 실행" : "예제 실행"}</button>}
+              aria-keyshortcuts="Control+Enter Meta+Enter" onClick={run}>{comparing ? "비교 실행" : custom ? "입력 실행" : "예제 실행"}</button>}
         </div>
         <div className={s.editor}>
           <pre aria-hidden="true" ref={gutter}>{Array.from({length:count},(_,i) => i+1).join("\n")}</pre>
@@ -400,18 +588,30 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
         </div>
         <div className={s.resultsHeading}>
           <div className={s.modes} role="group" aria-label="연습 방식">
-            <button type="button" data-testid="practice-editor-examples" aria-pressed={!custom} disabled={disabled || renewBusy}
-              onClick={() => chooseMode(false)}>공개 예제 {examples.length}개</button>
+            <button type="button" data-testid="practice-editor-examples" aria-pressed={mode === "examples"} disabled={disabled || renewBusy}
+              onClick={() => chooseMode("examples")}>공개 예제 {examples.length}개</button>
             <button type="button" data-testid="practice-editor-custom" aria-pressed={custom} disabled={disabled || renewBusy}
-              onClick={() => chooseMode(true)}>직접 입력</button>
+              onClick={() => chooseMode("custom")}>직접 입력</button>
+            <button type="button" data-testid="practice-editor-compare" aria-pressed={comparing} disabled={disabled || renewBusy}
+              onClick={() => chooseMode("compare")}>입력 비교</button>
           </div>
+          {total !== undefined && total < examples.length && <button type="button" className={s.jump}
+            onClick={showFailure} data-testid="practice-editor-first-failure">첫 오류 보기</button>}
           <span role="status" data-testid="practice-editor-results" data-tone={total === undefined ? undefined : total === examples.length ? "pass" : "fail"}>
-            {running ? "이 브라우저에서 실행 중…" : output ? output.error ? "실행 오류" : "실행 완료 · 채점 안 함"
+            {running ? "이 브라우저에서 실행 중…" : comparing ? (!rows && message || comparisonStatus(rows))
+              : output ? output.error ? "실행 오류" : "실행 완료 · 채점 안 함"
               : total !== undefined ? total + " / " + examples.length + " 통과"
               : message || (custom ? "입력값을 바꿔 보세요. 채점하지 않습니다." : "예제를 실행해 내 출력을 비교하세요.")}
           </span>
         </div>
-        {custom ? <div className={s.custom}>
+        {comparing ? <div className={s.custom} data-testid="practice-compare">
+          {(["a","b"] as const).map((side,i) => <ComparisonField key={side} side={side} examples={examples}
+            field={pair[i]} bytes={pairBytes[i]} row={rows?.[i]} locked={locked} disabled={disabled}
+            action={reportButton(pairInputs[i],rows?.[i])} shortcut={shortcut} showLine={showLine} onChange={value => {
+              invalidate("입력을 바꿨습니다. 다시 실행하세요.");
+              setPair(previous => previous.map((field, index) => i === index ? value : field));
+            }}/>)}
+        </div> : custom ? <div className={s.custom}>
           <div>
             <label htmlFor={inputId}>표준 입력</label>
             <textarea ref={input} id={inputId} data-testid="practice-editor-input" value={stdin} rows={3}
@@ -443,24 +643,38 @@ export function PracticeEditor({lab, title, initialCode, disabled: blocked, rema
     {issue && <div role="alert" className={s.error}>{issue}</div>}
     <div className={s.footer}>
       {confirm ? <>
-        <p role="alert">{confirm === "save" ? "공용 PC에 코드가 남으면 다른 사람이 볼 수 있습니다. 실습 후 다운로드한 파일과 휴지통을 비우세요."
-          : "지금 작성한 코드를 지우고 과제의 시작 코드로 바꿀까요? 이 작업은 되돌릴 수 없습니다."}</p>
+        <p role="alert">{confirm === "save" ? "main.py만 다운로드합니다. 공식 제출은 별도로 진행하세요. 공용 PC에서는 다른 사람이 코드를 볼 수 있으니 실습 후 다운로드한 파일과 휴지통을 비우세요."
+          : confirm === "reset" ? "지금 작성한 코드를 지우고 과제의 시작 코드로 바꿀까요? " +
+            (auto.copy ? "자동 저장도 꺼집니다. " : "") + "이 작업은 되돌릴 수 없습니다."
+          : "마지막 변경이 서버에 저장됐는지 확인되지 않았습니다. 지금 이동하면 코드는 이 탭에만 남을 수 있습니다. 저장하려면 취소하고 서버 임시본을 확인하세요."}</p>
         <div className={s.actions}>
-          <button ref={cancel} type="button" className={s.secondary} onClick={() => setConfirm(null)}>취소</button>
+          <button ref={cancel} type="button" className={s.secondary} onClick={dismissConfirmation}>취소</button>
           <button type="button" disabled={locked} onClick={() => {
             if (confirm === "save") save();
-            else {edit(lab.lesson.starter); source.current?.focus();}
-          }}>{confirm === "save" ? "파일 저장" : "시작 코드로 바꾸기"}</button>
+            else if (confirm === "close") close(true);
+            else if (confirm === "preview") onUse(code);
+            else {auto.stop(); edit(lab.lesson.starter); source.current?.focus();}
+          }}>{confirm === "save" ? "파일 저장" : confirm === "close" ? "그대로 닫기" :
+             confirm === "preview" ? "제출 전 확인으로 이동" : "시작 코드로 바꾸기"}</button>
         </div>
       </> : <>
         <div id={help}>{invalid && <strong className={s.error}>{invalid}</strong>}
-          {rows && message ? <p role="status">{message}</p> : <p>연습은 성적에 반영되지 않습니다. 다음 화면에서 확인 후 제출하세요.</p>}
-          <span>새로고침하거나 로그아웃하면 작성한 코드가 사라집니다. 공용 PC에서는 실습을 닫은 뒤 포털에서 로그아웃하세요.</span>
+          {downloadRequested ? <p role="status" data-testid="practice-save-status">다운로드 목록에서 main.py를 확인하세요. 공식 제출은 별도입니다.
+            {" "}이어서 하려면 과제에서 파일을 선택하고 ‘선택한 파일로 실습’을 누르세요.</p>
+            : rows && message ? <p role="status">{message}</p> : <p>연습은 성적에 반영되지 않습니다. 다음 화면에서 확인 후 제출하세요.</p>}
+          {remote ? <span data-testid="practice-autosave-status" role="status" className={s.autoStatus}
+            data-failed={!!auto.issue || undefined}>{auto.status}</span> :
+            <span>새로고침하거나 로그아웃하면 작성한 코드가 사라집니다. 공용 PC에서는 실습을 닫은 뒤 포털에서 로그아웃하세요.</span>}
         </div>
-        <div className={s.actions}>
-          <button type="button" className={s.secondary} onClick={() => {cancelRenew(); setConfirm("save");}} disabled={locked || !code}
+        <div className={s.actions} data-drafts={!!remote || undefined}>
+          {remote && !disabled && <PracticeDraftPanel remote={remote} code={code} invalid={invalid} auto={auto}
+            locked={locked || renewOpen} onRestore={next => {onRestoreDraft?.(); edit(next);}}/>}
+          <button type="button" className={s.secondary} onClick={requestSave} disabled={locked || !code}
+            aria-keyshortcuts="Control+S Meta+S" title="코드 편집 중 Ctrl 또는 ⌘ + S"
             data-testid="practice-editor-save">main.py 저장</button>
-          <button type="button" data-testid="practice-editor-use" onClick={() => onUse(code)} disabled={locked || !!invalid}>제출 전 확인하기</button>
+          <button type="button" data-testid="practice-editor-use"
+            onClick={() => auto.dirty || auto.issue ? setConfirm("preview") : onUse(code)}
+            disabled={locked || !!invalid}>제출 전 확인하기</button>
         </div>
       </>}
     </div>

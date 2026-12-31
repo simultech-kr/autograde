@@ -1,0 +1,207 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "result": {
+    "admin_grant_verified": true,
+    "bad_digest_rejected": true,
+    "browser_widths": [
+      1366,
+      1100,
+      768,
+      375,
+      320
+    ],
+    "clean_stops": 2,
+    "content_commit_preserved": true,
+    "docker": true,
+    "edition": "standard",
+    "elapsed_seconds": 161.0,
+    "external_google_account_tested": false,
+    "faculty_operations_denied": 403,
+    "google_local_check": false,
+    "guided_backup_restored": true,
+    "ide_backup_status": {
+      "checkpoints": "same",
+      "extensions": "same"
+    },
+    "ide_files_verified_after_reopening": true,
+    "ide_history": [
+      {
+        "action": "rehearse",
+        "checkpoint_history_compared": true,
+        "extension_history_compared": true,
+        "ide_extension_releases": 1,
+        "ide_extensions_published": 1,
+        "learning_checkpoints": 2,
+        "official": {
+          "published": 2,
+          "receipts": 2,
+          "results": 2
+        },
+        "roster": {
+          "platform_enrollments": 1,
+          "platform_students": 1,
+          "student_accounts": 1,
+          "student_course_eligibility": 1,
+          "student_course_registrations": 1
+        }
+      },
+      {
+        "action": "restore",
+        "checkpoint_history_compared": true,
+        "extension_history_compared": true,
+        "ide_extension_releases": 1,
+        "ide_extensions_published": 1,
+        "learning_checkpoints": 2,
+        "official": {
+          "published": 2,
+          "receipts": 2,
+          "results": 2
+        },
+        "roster": {
+          "platform_enrollments": 1,
+          "platform_students": 1,
+          "student_accounts": 1,
+          "student_course_eligibility": 1,
+          "student_course_registrations": 1
+        }
+      },
+      {
+        "action": "rehearse",
+        "checkpoint_history_compared": true,
+        "extension_history_compared": true,
+        "ide_extension_releases": 1,
+        "ide_extensions_published": 1,
+        "learning_checkpoints": 2,
+        "official": {
+          "published": 2,
+          "receipts": 2,
+          "results": 2
+        },
+        "roster": {
+          "platform_enrollments": 1,
+          "platform_students": 1,
+          "student_accounts": 1,
+          "student_course_eligibility": 1,
+          "student_course_registrations": 1
+        }
+      }
+    ],
+    "inspected": true,
+    "installed_starts": [
+      {
+        "installed_sources_matched": true,
+        "release": "R10.49.60",
+        "wheel_sha256": "57915cf5efa078cac098c0528c05c4bbea4bc438a245ed57eb8e1a823575fa36"
+      },
+      {
+        "installed_sources_matched": true,
+        "release": "R10.49.61",
+        "wheel_sha256": "f5ad7f4412416b3ecab150daf03904cb6341a9d2501ca5fe4b11bac820b2ac5a"
+      }
+    ],
+    "kit_sha256": "dc1513ed89d5d80667b9e7908d4fe45a45effb1c60c5d2e80925786444fe1fcb",
+    "loopback": true,
+    "mfa_login": true,
+    "navigation": {
+      "catalog_served": true,
+      "grade_filters_retained": true,
+      "next_pages_verified": 2,
+      "readiness_restricted": true,
+      "same_course_menu": true,
+      "source_parent_verified": true,
+      "student_return_served": true,
+      "task_count": 15
+    },
+    "next_student_score_refreshed": true,
+    "ok": true,
+    "operations_sha256": "42b4082df0f019fc5eceb09dcd61aae3788a5475bd48f0da5c8b56644a6634f9",
+    "original_installation_isolated": true,
+    "original_profile_preserved": true,
+    "portal_and_api_history": [
+      60,
+      100,
+      60
+    ],
+    "previous_backup_rejected": true,
+    "previous_ide_session_revoked": true,
+    "previous_kit_sha256": "7b552bcdbf561452407fcc881effa9f7acbd813d11cdd93785e0d754bb329249",
+    "previous_tool_rejected": true,
+    "production_approved": false,
+    "release": "R10.49.61",
+    "replacement_backup_verified": true,
+    "restored": true,
+    "routes": [
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      },
+      {
+        "https": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        },
+        "internal": {
+          "api": true,
+          "api_route": true,
+          "instructor_login": true,
+          "instructor_portal": true,
+          "next": true,
+          "student_bootstrap": true,
+          "student_portal": true,
+          "web": true
+        }
+      }
+    ],
+    "second_restore_rejected": true,
+    "server_sha256": "6b048318c5fd027af79c8b57d2fe70a43770511d5aabd88a85f936ababf5aa61",
+    "status_after_restore": [
+      "stopped",
+      "https",
+      "ready"
+    ],
+    "status_before_update": [
+      "stopped",
+      "https",
+      "ready"
+    ],
+    "student_latest_and_previous_best": [
+      60,
+      100
+    ],
+    "student_pdf_and_download_history": true,
+    "synthetic": true,
+    "target": "macos-arm64",
+    "tool_sha256": "83dd0dfd0b7d40e01fe2709b8a7f5d376f876f7aeacab9289a47290323552d95",
+    "upgrade_sha256": "e39865bde91041cf4c43ba6183154d20b68466dc70fcf21ccdabf5e80f4e0d46",
+    "upgraded_from": "R10.49.60",
+    "wheel_sha256": "f5ad7f4412416b3ecab150daf03904cb6341a9d2501ca5fe4b11bac820b2ac5a",
+    "wrong_confirmation_rejected": true
+  },
+  "scratch_removed": true,
+  "temporary_file_bytes": 2182751343
+}

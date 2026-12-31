@@ -1,0 +1,15 @@
+{
+  "guide_copy_checked": true,
+  "ok": true,
+  "production_approved": false,
+  "refusals": {
+    "changed_python_source_4930.py": "같은 폴더에 원본 python_source_4930.py가 있는지 확인하세요.",
+    "changed_python_source_base_4945.json": "기준 스냅샷의 지문이 다릅니다.",
+    "changed_restored_source": "원본과 다릅니다. source/src/autograde/backup_integrity.py",
+    "changed_server": "standard.tar.gz는 검토한 R10.49.45 설치 파일과 다릅니다.",
+    "earlier_pair": "standard.tar.gz는 검토한 R10.49.45 설치 파일과 다릅니다.",
+    "existing_output": "원본을 덮어쓰지 않습니다. 새 폴더를 지정하세요.",
+    "mixed_editions": "google.tar.gz는 검토한 R10.49.45 설치 파일과 다릅니다.",
+    "older_repository": "Git HEAD의 입력이 설치본과 다릅니다. 복원·빌드를 실행하지 않았습니다."
+  }
+}

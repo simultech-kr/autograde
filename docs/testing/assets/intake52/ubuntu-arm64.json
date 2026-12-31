@@ -1,0 +1,43 @@
+{
+  "apt_network": true,
+  "architecture": "arm64",
+  "cases": {
+    "install": {
+      "archive": "Autograde-Server-R10.49.52-standard-ubuntu-arm64.zip",
+      "copy_reverified": true,
+      "invalid_signature_refused": true,
+      "overwrite_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "86199e35137fefd0ebd14bce1c4b2f6d7fdc4438d8cf3e90ac83699fb5fbc340",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    },
+    "update": {
+      "archive": "Autograde-Portal-Update-R10.49.52.zip",
+      "copy_reverified": true,
+      "invalid_signature_refused": true,
+      "overwrite_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "89c074ac1d3b053b6ea959ee3c7c7c5f537ed50f1c8e88e57b591cb71b964242",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    }
+  },
+  "cli_sha256": "fca2f49c5547f7d4d50979d0c74ab7d9d6bddead9c3080c9ea6537e829dd2c37",
+  "host_mounts": false,
+  "intake_network": false,
+  "machine": "aarch64",
+  "manifest_sha256": "34172d7afbdcfbf1a7a04d01e04542705a413b95b15a026a31a9ce639a5b068d",
+  "ok": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "python": "3.12.3",
+  "redistribution_approved": false,
+  "release": "R10.49.52",
+  "synthetic_signer": true,
+  "ubuntu": "24.04",
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2",
+  "unprivileged": true
+}

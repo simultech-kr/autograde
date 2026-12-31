@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';base-uri 'none';form-action 'none';img-src data:;style-src 'sha256-@style@';script-src 'sha256-@script@'">
+<title>Autograde · Python 수업에서 성적 확인하기</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--paper:white;--ink:#132434;--sub:#4d6172;--blue:#006754;--line:#d3dfe6;--soft:#e9f4ef;--ok:#106a5f}
+@media(prefers-color-scheme:dark){:root{--bg:#101927;--paper:#192538;--ink:#f1f6fd;--sub:#bbccdf;--blue:#84e8c6;--line:#384c69;--soft:#1d3936;--ok:#82e7ce}}
+*{box-sizing:border-box}body{font:16px/1.62 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--ink);margin:0 auto;width:min(1240px,92%);word-break:keep-all;overflow-wrap:anywhere}
+header,footer,nav,section,.option,.stamp{display:flex;align-items:center;gap:12px}header,footer{justify-content:space-between;padding:18px 0;flex-wrap:wrap}header{border-bottom:1px solid var(--line)}header strong{font-size:22px;letter-spacing:-.7px}header span,footer,figcaption,.muted{font-size:14px;color:var(--sub)}
+nav{gap:6px;flex-wrap:wrap;padding:20px 0}button{background:var(--paper);color:var(--blue);border:1px solid var(--line);border-radius:6px;padding:9px 16px;min-height:44px;font:inherit;font-weight:650;cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--paper)}button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button[aria-pressed=false]:hover{background:var(--soft)}
+section{align-items:flex-start;gap:4%;padding:22px 0 28px}section[hidden]{display:none}aside{width:33%}figure{margin:0;flex:1;min-width:0}figure button{display:block;padding:0;border:1px solid var(--line);width:100%;overflow:hidden;cursor:zoom-in}img{display:block;width:100%;height:auto}figcaption{margin:9px 0}
+h1{font-size:clamp(26px,2.75vw,37px);line-height:1.27;letter-spacing:-.045em;margin:9px 0 18px;text-wrap:balance}p{margin:12px 0}.stamp{color:var(--ok);font-weight:700;font-size:14px}
+.box{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}.option{margin:10px 0;gap:6px;flex-wrap:wrap}.option button{padding:7px 12px;font-size:15px}output{display:block;background:var(--soft);border-radius:6px;padding:15px;color:var(--blue);font-size:19px;font-weight:700}
+footer{border-top:1px solid var(--line)}dialog{background:var(--bg);color:var(--ink);padding:8px;border:1px solid var(--line);max-width:98vw;max-height:97vh;overscroll-behavior:contain}dialog::backdrop{background:#0b1528be}dialog button{position:sticky;top:3px;display:block;margin:0 0 8px auto}dialog img{width:auto;max-width:none;max-height:none}.mobile img{max-width:310px;margin:auto}.mobile button{max-width:310px;margin:auto}.mobile figcaption{text-align:center}
+@media(max-width:840px){section{flex-direction:column;padding:12px 0;gap:16px}aside,figure{width:100%}nav{display:grid;grid-template-columns:1fr 1fr;padding:14px 0}nav button{font-size:14px;padding:8px 4px}header{gap:4px}header span{display:block}h1{font-size:28px}.mobile button{max-width:100%}}
+pre{font:15px/1.6 ui-monospace,monospace;background:var(--soft);border-radius:8px;padding:12px;white-space:pre-wrap;margin:0;overflow-wrap:anywhere}
+[hidden]{display:none!important}figure>p{color:var(--sub);margin-top:5px;font-size:15px}figure>strong{display:block;margin:16px 0 6px}
+</style>
+<header><strong>Autograde</strong><span>Python 수업 · 교수자용 화면 안내</span></header>
+<noscript><p>JavaScript가 꺼져 있습니다. 최신 제출은 3차 60점, 공개 최고점은 2차 100점입니다. START.html의 ‘코드와 점수를 글로 비교하기’에서 두 풀이를 확인하세요.</p></noscript>
+<nav aria-label="확인할 장면">
+<button aria-pressed="true">01　점수 산정</button>
+<button aria-pressed="false">02　답안 복원</button>
+<button aria-pressed="false">03　기준 변경</button>
+<button aria-pressed="false">04　학생 확인</button>
+</nav>
+<main>
+<section><aside>
+<div class="stamp">정산 기준　/　자전거 대여료</div>
+<h1>세 번 제출한 답안 중 어떤 점수가 남을까요?</h1>
+<p>한 학생이 60점, 100점, 60점을 받았습니다. 기준을 바꾸면 해당 제출의 결과와 요금 계산 코드가 함께 바뀝니다.</p>
+<div class="box"><strong>정산 기준을 선택해 보세요</strong>
+<div class="option"><button aria-pressed="true">최신 제출</button><button aria-pressed="false">공개 최고점</button></div>
+<output aria-live="polite">60점 · 버전 3 코드</output>
+<p class="muted">같은 기준으로 채점하고 공개한 세 건입니다. CSV의 점수와 ZIP의 답안은 같은 제출에서 가져옵니다.</p></div></aside>
+<figure id="latest">
+<button aria-label="버전 3 채점 결과 확대"><img alt="세 번째 제출 60점, 이전 최고점 100점, 직전 대비 40점 하락" src="@latest-grade@"></button>
+<figcaption>버전 3 · 학생이 마지막으로 제출한 답안</figcaption>
+<strong>31분 대여 → 0원으로 계산</strong>
+<pre><code>blocks = extra_minutes // 10</code></pre>
+<p>초과한 1분을 10으로 나눈 몫은 0입니다. 나머지를 반영하지 않아 500원이 빠졌습니다.</p>
+</figure>
+<figure id="best" hidden>
+<button aria-label="버전 2 채점 결과 확대"><img alt="두 번째 제출 100점, 이전 최고점 60점, 직전 대비 40점 상승" src="@restored-grade@"></button>
+<figcaption>버전 2 · 공개된 점수가 가장 높은 답안</figcaption>
+<strong>31분 대여 → 500원으로 계산</strong>
+<pre><code>blocks = extra_minutes // 10
+if extra_minutes % 10 != 0:
+    blocks += 1</code></pre>
+<p>나머지가 1분이므로 한 구간을 더합니다. 실습에서 9를 더한 뒤 10으로 나눈 방법과 결과가 같습니다.</p>
+</figure>
+</section>
+<section hidden><aside>
+<div class="stamp">학생 화면　/　자전거 대여료</div>
+<h1>다음 시간에는 어느 답안부터 시작할까요?</h1>
+<p>학생 포털에서 다시 로그인하고 <b>서버 제출본으로 이어서 실습</b>을 누르면 마지막에 제출한 60점 코드가 열립니다.</p>
+<p>교수자가 최고점으로 정산해도 학생이 이어 쓸 코드는 최신 제출본입니다. 코드를 열고 예제를 실행해도 제출 횟수는 그대로입니다.</p>
+<p class="box muted">이 예시는 웹 공식 제출이 허용된 Python 과제입니다. 제출 전 수정한 내용은 자리를 옮기기 전에 개인 저장 장치에 저장하세요.</p>
+</aside><figure><button aria-label="제출본 복원 화면 확대"><img alt="버전 3으로 돌아온 학생의 편집기에 31분 입력 결과가 0원으로 표시됨" src="@latest-editor@"></button><figcaption>학생 포털에서 복원한 버전 3입니다. 다시 실행하면 31분 예제가 실패합니다.</figcaption></figure></section>
+<section hidden><aside>
+<div class="stamp">교수자 화면　/　Python 기초 · 합계</div>
+<h1>같은 10점 만점이라도 테스트가 달랐다면?</h1>
+<p>별도 모의 분반에서 두 학생이 서로 다른 시점에 제출했습니다. 그 사이에 교수자가 테스트 데이터를 바꿨습니다.</p>
+<p>이 화면은 학기 정산 예시입니다. 검색에 새 버전의 학생만 보여도 분반 전체에서 달라진 제출을 찾아 표시합니다.</p>
+<p class="box">아래 버튼으로 경고를 확인하기 전과 후의 화면을 비교하세요.</p>
+<button id="difference" aria-expanded="false" aria-controls="after">과제별 채점 기준 차이 확인</button>
+</aside>
+<figure id="before"><button aria-label="정산 경고 확대"><img alt="학생 검색 후 한 명만 보이지만 전체 분반에 채점 기준 차이 한 건 경고" src="@latest-light-1366-before@"></button><figcaption>학생 검색 필터를 적용해도 다른 학생의 경고가 남습니다.</figcaption></figure>
+<figure id="after" hidden><button aria-label="채점 기준 차이 경고 확대"><img alt="교수자 화면에서 분반 전체의 채점 기준 차이 1건과 학생 한 명 표시" src="@latest-light-1366-after@"></button><figcaption>기관 시험 서버 · 경고를 누른 직후 해당 학생과 변경된 항목이 보입니다.</figcaption></figure></section>
+<section hidden><aside>
+<div class="stamp">교수자 화면　/　모바일</div>
+<h1>학생 한 명의 제출까지 확인하세요.</h1>
+<p><b>점검</b> 열에 ‘테스트 데이터’가 표시됩니다. 실제 교수자 포털에서는 <b>제출 정보 → 제출 이력 보기</b>에서 답안과 접수 시각을 확인할 수 있습니다.</p>
+<p>기준 차이가 있다고 점수가 틀렸다는 뜻은 아닙니다. 검토를 마칠 때까지 해당 과제를 정산 범위에서 제외할 수 있습니다.</p>
+<p class="box muted">화면에는 한 명이 보여도 전체 학생 점수 CSV에는 두 명이 포함됩니다. 재채점이나 점수 환산은 자동으로 진행하지 않습니다.</p></aside>
+<figure class="mobile"><button aria-label="모바일 필터 결과 확대"><img alt="채점 기준이 다른 학생 한 명과 전체 두 명 CSV 안내" src="@best-dark-360-after@"></button><figcaption>기관 시험 서버 · 모바일 360px 화면</figcaption></figure></section>
+</main>
+<footer><span>그림을 누르면 모의 수업 화면이 확대됩니다. 실제 성적은 바뀌지 않습니다.</span><button id="next">다음 장면 →</button></footer>
+<dialog aria-label="화면 확대"><button>닫기</button><img alt=""></dialog>
+<script>
+const steps=[...document.querySelectorAll("nav button")], scenes=[...document.querySelectorAll("main section")], next=document.querySelector("#next");
+let index=0;
+function choose(n){index=n;steps.forEach((s,i)=>{s.setAttribute("aria-pressed",String(i===n));scenes[i].hidden=i!==n});next.textContent=n===3?"처음으로":"다음 장면 →";steps[n].focus({preventScroll:true});window.scrollTo(0,0)}
+steps.forEach((s,n)=>s.onclick=()=>choose(n));next.onclick=()=>choose((index+1)%4);
+const options = [...document.querySelectorAll(".option button")];
+options.forEach((option, index) => option.onclick = () => {
+  options.forEach((other, i) => other.setAttribute("aria-pressed", String(i === index)));
+  document.querySelector("#latest").hidden = index !== 0;
+  document.querySelector("#best").hidden = index !== 1;
+  document.querySelector("output").textContent = index ? "100점 · 버전 2 코드" : "60점 · 버전 3 코드";
+});
+const difference = document.querySelector("#difference");
+difference.onclick = () => {
+  const show = document.querySelector("#after").hidden;
+  difference.setAttribute("aria-expanded",String(show));
+  difference.textContent = show ? "경고 화면으로 돌아가기" : "과제별 채점 기준 차이 확인";
+  document.querySelector("#before").hidden = show;
+  document.querySelector("#after").hidden = !show;
+};
+const dialog=document.querySelector("dialog"), big=dialog.querySelector("img");
+document.querySelectorAll("figure button").forEach(b=>b.onclick=()=>{big.src=b.firstChild.src;big.alt=b.firstChild.alt;dialog.showModal();dialog.scrollTo(0,0)});
+dialog.querySelector("button").onclick=()=>dialog.close();
+</script>
+</html>

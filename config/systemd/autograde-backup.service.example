@@ -13,6 +13,8 @@ UMask=0077
 WorkingDirectory=/opt/autograde
 ExecStartPre=+/bin/systemctl stop autograde.service
 ExecStart=/opt/autograde/.venv/bin/python -m autograde.operations_cli backup --config /etc/autograde/pilot.csv --destination /var/backups/autograde --release-id institution-release-001
-ExecStartPost=/opt/autograde/.venv/bin/python -m autograde.operations_cli prune-backups --directory /var/backups/autograde --keep 7 --apply
+# Preview only. Review eligible files, retained copies and the independent
+# backup before running prune-backups --expect-plan-sha256 ... --apply.
+ExecStartPost=/opt/autograde/.venv/bin/python -m autograde.operations_cli prune-backups --directory /var/backups/autograde --keep 7
 ExecStopPost=+/bin/systemctl start autograde.service
 TimeoutStartSec=3600

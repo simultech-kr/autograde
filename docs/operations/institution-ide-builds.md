@@ -1,5 +1,7 @@
 # 기관 배포용 IDE 후보 빌드
 
+기관 서버를 지정하려면 [Windows·WSL2와 세 운영체제 공통 설정](windows-seat-0541.md)을 먼저 확인하세요. 바로가기 설치기와 WSL2 편집기의 기관 설정과 확장 버전이 일치해야 합니다.
+
 `.github/workflows/ide-build.yml`은 수동 release-candidate 빌드다. **Mac·Windows 네이티브·Linux
 네이티브와 Windows WSL2 구성요소를 항상 만든다.** GitHub Release·배포·저장소 push는 만들지
 않는다. 산출물은 Actions 실행에 14일간 보관하고 접근 범위는 저장소 공개/비공개 설정을 따른다.
@@ -22,6 +24,12 @@ Windows 실행 성공을 뜻하지 않는다.
 첫 빌드는 [기존 전체 빌드 재개](#실패한-빌드-재개)를 사용한다. 새 편집기 코어를 검증한
 이후의 확장·실행기 변경은 빠른 빌드를 사용할 수 있다.
 [교내 서버 설정](classroom-screen-sharing.md) · [Windows 좌석 인수 시험](../testing/windows-classroom-acceptance.md)
+
+새 Windows 네이티브와 WSL2용 Linux 설치본에는 `windows-check/`가 포함된다. 전체·빠른 Windows 빌드에서
+실습실 점검 도구와 내장 Python 파일의 버전 일치를 확인한다. 빌드 후 실제 Windows 일반 계정에서
+`Autograde Native Checks.exe`를 실행하고 종료 코드 0을 확인한다. 전산 담당자용 모의 검사이며
+기존 학생 세션을 정리하는 용도로 사용하지 않는다. 이후 `windows-check/Start-Windows.cmd`를 열고
+두 계정으로 교대 시험을 수행한다. WSL2 실습은 Linux 설치본의 `windows-check/Start-WSL.sh`를 사용한다.
 
 Windows 전체 빌드와 빠른 빌드는 모두 `wsl/` 폴더에 검사한 실행기·설치 도구를 포함한다.
 Linux 전체 빌드는 Linux 네이티브 패키지와 WSL2용 Linux payload를 함께 만든다. Windows

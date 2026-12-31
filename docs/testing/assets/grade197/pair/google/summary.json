@@ -1,0 +1,130 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "receipt": {
+    "guest_result": {
+      "archive_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+      "backup_receipts": 2,
+      "bytes": 601271244,
+      "certificate_reason": true,
+      "external_certificate_warning": true,
+      "google_available": true,
+      "google_connection": {
+        "both_callback_orders": true,
+        "disconnect": true,
+        "installed_wheel": true,
+        "scoped_cookies": true,
+        "scratch_removed": true,
+        "session_bound_courses": true,
+        "stale_callback_rejected": true,
+        "stale_disconnect_rejected": true,
+        "student_remains_active": true,
+        "synthetic_provider": true
+      },
+      "guest": {
+        "architecture": "aarch64",
+        "boot_id": "669934cf-7e23-413d-ae75-5a3e0d786baf",
+        "checker_sha256": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+        "containers_remaining": 0,
+        "network_interfaces": [
+          "lo"
+        ],
+        "node": "v26.15.1",
+        "python": "3.12.3",
+        "ubuntu": "24.04"
+      },
+      "history_count": 2,
+      "history_download": true,
+      "history_read_only": true,
+      "history_scope_change": true,
+      "history_teacher_denied": true,
+      "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "latest": 60,
+      "local_https": true,
+      "mfa": true,
+      "modified": false,
+      "offline": {
+        "changed_profile": false,
+        "cold_home": true,
+        "default_profile": true,
+        "installed_stopped": true,
+        "npm": 68,
+        "python": 20,
+        "repeated_install_unchanged": true,
+        "sha256": "5446116d7f8d6efd7b1908430aea2f1d799ea73f6668d742a6b9b6441143248d",
+        "statuses": [
+          "verified",
+          "checked",
+          "installed",
+          "already-installed"
+        ],
+        "temporary_removed": true
+      },
+      "operator_zip": "google",
+      "passed": true,
+      "platform": "ubuntu",
+      "previous_best": 100,
+      "privileged_status_denied": true,
+      "production_approved": false,
+      "python_validation": [
+        100,
+        0
+      ],
+      "release_id": "classroom-4f838f86eedd63ef",
+      "release_name_registered": false,
+      "report_progress": {
+        "enrolled": 2,
+        "filters_checked": true,
+        "linked_scores": [
+          100,
+          60
+        ],
+        "peer_isolated": true,
+        "saved": 1,
+        "submitted": 1,
+        "teacher_history": true,
+        "versions": 3
+      },
+      "routes": [
+        {
+          "https": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          },
+          "internal": {
+            "api": true,
+            "api_route": true,
+            "instructor_login": true,
+            "instructor_portal": true,
+            "next": true,
+            "student_bootstrap": true,
+            "student_portal": true,
+            "web": true
+          }
+        }
+      ],
+      "scratch_removed": true,
+      "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+      "source_files": 487,
+      "stopped": true,
+      "support_fingerprint": "4f838f86eedd63ef",
+      "synthetic": true,
+      "teacher_scoped": true,
+      "ttl_present": true,
+      "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+      "worker_card": "ok",
+      "worker_count": 2
+    },
+    "inputs_sha256": "bda9f4444bb232f44a2857cff7899671b75fee330bd276545591770ac9b8e36d",
+    "report_sha256": "b4d310274e49938ac2c0593092a176571c62fcbc709c3ed9ea9d8ced066e223f"
+  },
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 17529976345
+}

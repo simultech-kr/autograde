@@ -1,0 +1,18 @@
+{
+  "discarded_test_tools": [
+    {
+      "bytes": 131896,
+      "sha256": "12eb332dd55109015ba8694c09df5618bc4010efba7276ee9563c4ed648afe6f"
+    },
+    {
+      "bytes": 132134,
+      "sha256": "f324ce55a31d2affcf741bbca41765cf47b1588adf3f0c4ae9b12f6026ef8d7c"
+    }
+  ],
+  "production_approved": false,
+  "retained_empty_directories": 16,
+  "temporary_file_bytes": 9591726182,
+  "temporary_records": 12,
+  "temporary_records_bytes": 34986,
+  "total_file_bytes": 9592025198
+}

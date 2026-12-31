@@ -24,8 +24,9 @@ MANIFEST = "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6"
 IMAGE = f"docker.io/library/autograde-kit-python-312-{MANIFEST[:16]}@sha256:{MANIFEST}"
 APP = "Autograde Python.app"
 SETUP = "Autograde Python Setup.app"
-VERSION = "10.48.1"
-INSTALL = "AutogradeTrial-1048-1"
+VERSION = "10.49.2"
+BUILD = "1049.2"
+INSTALL = "AutogradeTrial-" + BUILD.replace(".", "-")
 MINIMUM = "15.0"
 
 # Use the shipping engine directly. The harness supplies a private destination
@@ -206,6 +207,7 @@ def check(args):
         ui_digest = digest(ENGINE.with_name("Setup.swift"))
         info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
         require(info["CFBundleShortVersionString"] == VERSION
+                and info["CFBundleVersion"] == BUILD
                 and info["LSMinimumSystemVersion"] == MINIMUM
                 and info["AutogradeSetupEngineSHA256"] == engine_digest
                 and info["AutogradeSetupUISHA256"] == ui_digest, "Check the packaged setup version and source pins.")
@@ -245,12 +247,14 @@ def check(args):
         require(applications.is_symlink() and not any(unrelated.iterdir()), "Linked folder was modified.")
         applications.unlink()
         require(local_engine() == image, "Local grader changed before installation.")
+        previous = applications / "AutogradeTrial-1049-0"
+        previous.mkdir(parents=True)
+        (previous / "keep").write_bytes(b"previous installation")
         exercise("install", app, str(installed))
         require(installed.resolve(strict=True) == installed and installed.is_dir()
                 and (target / ".local/venv/bin/python").is_file()
-                and (installed / "Contents/Resources/trial.py").read_bytes() == source
-                and plistlib.loads((installed / "Contents/Info.plist").read_bytes())["CFBundleShortVersionString"]
-                == VERSION, "Installation did not match the trusted trial.")
+                and (installed / "Contents/Resources/trial.py").read_bytes() == source,
+                "Installation did not match the trusted trial.")
         run([*signature, installed], "installed app verification")
         marker = target / "keep"
         with marker.open("xb") as stream:
@@ -258,6 +262,9 @@ def check(args):
         exercise("existing", app, "EXISTING_PRESERVED")
         require(marker.read_bytes() == b"preserve" and local_engine() == image,
                 "Existing content or the pinned image changed.")
+        require(list(previous.iterdir()) == [previous / "keep"]
+                and (previous / "keep").read_bytes() == b"previous installation",
+                "Setup changed the previous release directory.")
         run([*signature, installed], "existing app verification")
         # Use the actual button action offscreen. Only the destination and
         # UI test entry point differ from the shipping AppKit application.
@@ -293,7 +300,8 @@ def check(args):
                  "runpy.run_path(sys.argv[1])['check_private_runtime'](Path(sys.argv[2]))")
         for root in (target, clicked.parent):
             course_info = plistlib.loads((root / APP / "Contents/Info.plist").read_bytes())
-            require(course_info["LSMinimumSystemVersion"] == MINIMUM
+            require(course_info["CFBundleShortVersionString"] == VERSION and course_info["CFBundleVersion"] == BUILD
+                    and course_info["LSMinimumSystemVersion"] == MINIMUM
                     and compat["audit_tree"](root, MINIMUM) == shipped,
                     "Installed native files or deployment versions differ from the reviewed payload.")
             require(all(digest(root / name) == pin for name, pin in hashes.items()),
@@ -327,7 +335,7 @@ def check(args):
                   setup_engine_source_sha256=engine_digest, setup_ui_source_sha256=ui_digest,
                   grader_manifest_sha256=MANIFEST,
                   setup_and_installed_signature_checked=True, damaged_digest_refused=True,
-                  change_after_inspection_refused=True, existing_install_preserved=True,
+                  change_after_inspection_refused=True, existing_install_preserved=True, previous_release_preserved=True,
                   linked_parent_refused=True, progress_through_scoring=True,
                   existing_image_reused=True, temporary_cleanup=True, offscreen_install_button=True,
                   screenshots={k: hashlib.sha256(v).hexdigest() for k,v in screenshots.items()})

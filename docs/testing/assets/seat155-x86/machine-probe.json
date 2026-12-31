@@ -1,0 +1,9 @@
+{
+  "lines": [
+    "[check] initial 0o600 False",
+    "[check] restored 0o444 True"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true
+}

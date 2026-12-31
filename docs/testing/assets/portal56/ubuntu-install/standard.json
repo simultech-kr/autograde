@@ -1,0 +1,158 @@
+{
+  "account_checks": {
+    "admin": {
+      "grant_from_backup": true,
+      "local_time_verified": true
+    },
+    "faculty_history_denied": 403,
+    "starts": [
+      {
+        "cookie": {
+          "http_only": true,
+          "path": "/instructor/login",
+          "secure": true,
+          "split": true,
+          "strict": true
+        },
+        "deploy_sha256": "4f616245aae07e7772bc79092f5ae5cb22b739549f3d73006d3790d40c790225",
+        "installed_sources_matched": true,
+        "release": "R10.49.56",
+        "wheel_sha256": "14144e97d4b49017ab8feaa3fba1da2e4c97fd7e85b1979d04da023531e19e70"
+      },
+      {
+        "cookie": {
+          "http_only": true,
+          "path": "/instructor/login",
+          "secure": true,
+          "split": true,
+          "strict": true
+        },
+        "deploy_sha256": "4f616245aae07e7772bc79092f5ae5cb22b739549f3d73006d3790d40c790225",
+        "installed_sources_matched": true,
+        "release": "R10.49.56",
+        "wheel_sha256": "14144e97d4b49017ab8feaa3fba1da2e4c97fd7e85b1979d04da023531e19e70"
+      }
+    ]
+  },
+  "admin_readiness_checked": true,
+  "backup_rehearsed": true,
+  "bad_digest_rejected": true,
+  "build_change_refused": true,
+  "check_root_absent": true,
+  "checked_components": 81,
+  "checked_files": 13813,
+  "clean_stops": 2,
+  "course_start": {
+    "after_restore_or_upgrade": 1
+  },
+  "csv_zip_verified": true,
+  "docker": true,
+  "edition": "standard",
+  "elapsed_seconds": 339.9,
+  "external_google_account_tested": false,
+  "google_local_check": false,
+  "inspected": true,
+  "installed": true,
+  "kit_sha256": "42ecec8c4feffbbf7f5a2f1e7e196520c36f7a8fc0014ca8f5b3607f8bc26f5c",
+  "loopback": true,
+  "mfa_login": true,
+  "navigation": {
+    "catalog_served": true,
+    "fit_assets": {
+      "compact_css": true,
+      "instructor_js": true,
+      "materials_visit": true,
+      "python_menu": true,
+      "routes": 3,
+      "student_breadcrumb": true
+    },
+    "grade_filters_retained": true,
+    "next_pages_verified": 2,
+    "readiness_restricted": true,
+    "same_course_menu": true,
+    "source_parent_verified": true,
+    "student_return_served": true,
+    "task_count": 15
+  },
+  "ok": true,
+  "operations_sha256": "13b08cc5b1637cb30b0dfc28a2d49468672394250ac6950a25fd2c9977de4c25",
+  "page_sha256": null,
+  "platform": "linux",
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best": 100,
+  "previous_ide_session_revoked": true,
+  "production_approved": false,
+  "reinstall_refused": true,
+  "release": "R10.49.56",
+  "replacement_backup_verified": true,
+  "restore_history_verified": true,
+  "restored": true,
+  "restored_course_count": 1,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "same_path_fresh_install": true,
+  "second_restore_rejected": true,
+  "server_sha256": "f3da22aeb45bf9da12d82fa3f23090167ee85143e09d60c03f6894085ca4f664",
+  "status_sequence": [
+    "stopped",
+    "https",
+    "ready",
+    "stopped",
+    "https",
+    "ready"
+  ],
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "tool_sha256": "9846779cd2905b122c9bc4bc673c2563c22234e7e4c9fc8d527240f64f256771",
+  "web_build_verified": true,
+  "wheel_sha256": "14144e97d4b49017ab8feaa3fba1da2e4c97fd7e85b1979d04da023531e19e70",
+  "wrong_confirmation_rejected": true
+}

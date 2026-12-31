@@ -1,0 +1,19 @@
+{
+  "checks_sha256": "374faddd4ce0d5000e10d9b231daaa1fc448ce79b67453d1926cfcca886c0ba0",
+  "modules": {
+    "tests/integration/test_exam_paper_http.py": 19,
+    "tests/integration/test_google_classroom_web.py": 15,
+    "tests/integration/test_google_login.py": 14,
+    "tests/integration/test_instructor_submission_review.py": 19,
+    "tests/integration/test_student_connection_scope.py": 15,
+    "tests/integration/test_student_material_http.py": 47,
+    "tests/integration/test_student_membership_api.py": 23,
+    "tests/integration/test_submission_timeline.py": 9
+  },
+  "passed": true,
+  "portal_sha256": "5b0a83c422a7af21d6b155432ff8e380314eabfb87e562527425c7aa3ae6b53c",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 202358150,
+  "tests": 161
+}

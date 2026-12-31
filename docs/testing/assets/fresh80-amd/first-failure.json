@@ -1,0 +1,54 @@
+{
+  "all_97_input_hashes_checked": true,
+  "arch": "ubuntu-amd64",
+  "artifacts": {
+    "guest.log": "25405fb96eb8938a0e7d4ecab564982f7539e7034887eb655bb2277b598e912b",
+    "input.tar": "ace2cc3b0d475cf1a5391442c103b9dc99db8f68c79079f6453805efac6f82c6",
+    "report.raw": "bb239834af1b19ab65a4263ce08d07caa418a993e3c551e70cc8675e472c8f28",
+    "staged.sha256": "9cdc9a9a4cb25336e3db89251115874814aeea6140879d05a3f7786775858373"
+  },
+  "attempt": 1,
+  "available_mib": 4186,
+  "browser_tested": false,
+  "changed_qa_inputs_vs_final": [
+    "fast_update_trial",
+    "tests/isolated/check_setup_first_class.py",
+    "tests/isolated/receipt_amd64_probe.py"
+  ],
+  "child_status": 1,
+  "classroom_sha256": "ef1dc5274065126ff646f5c6991dfbea32f0bb3e386115cad5f683ff05912778",
+  "completed": [
+    "first_install",
+    "MFA",
+    "official_60_then_100",
+    "export",
+    "student_pdf"
+  ],
+  "edition": "standard",
+  "emulated": true,
+  "external_google_account_tested": false,
+  "free_mib": 13296,
+  "guest_exit": 1,
+  "guest_network": "loopback-only",
+  "milestones": {
+    "next_build_id": false,
+    "next_directory": true,
+    "next_modules": true,
+    "service": false,
+    "venv": true
+  },
+  "native_hardware": false,
+  "node": "26.15.1",
+  "passed": false,
+  "production_approved": false,
+  "python": "3.12.3",
+  "release": "R10.49.62",
+  "report_written": false,
+  "reused_blank_os_builder": false,
+  "revised_host_verifier_accepted": false,
+  "stage": "same-path replacement install before restore",
+  "synthetic": true,
+  "tcg_thread": "multi",
+  "underlying_error_known": false,
+  "vcpu": 4
+}

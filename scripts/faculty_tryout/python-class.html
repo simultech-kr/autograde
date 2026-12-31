@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src '@@style@@'; script-src '@@script@@'; img-src 'self' file:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Python 첫 수업 · Autograde</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.65 system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#182b45;background:#f3f6fa;--muted:#465d76;--blue:#1450bc;--line:#dce4ee}
+body{margin:0;word-break:keep-all;overflow-wrap:anywhere}header{background:#fff;border-bottom:1px solid var(--line)}
+.top,main{max-width:1190px;padding:0 32px;margin:auto}
+.top,nav,.row,.formula{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top{min-height:68px;justify-content:space-between;padding-block:12px}
+.brand{display:flex;align-items:center;gap:9px;font-size:21px;letter-spacing:-.7px;font-weight:780;color:#102747}
+.brand svg{width:26px;height:25px;fill:#1554d1}p{margin:8px 0}small,.muted,footer{color:var(--muted);font-size:14px}
+nav{gap:6px 20px}a,button{font:inherit;font-weight:650;cursor:pointer;color:var(--blue);text-decoration:none}
+nav a,footer a{text-decoration:underline;text-underline-offset:5px;text-decoration-color:#96aed5;padding:7px 0}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ed811b;outline-offset:4px}
+.button,button{display:inline-flex;justify-content:center;align-items:center;gap:7px;background:#fff;border:1px solid #bfcee2;border-radius:9px;padding:10px 17px;line-height:1.4;min-height:45px}
+.button:hover,button:hover{background:#e9f0fc}.primary,button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+.primary:hover,button[aria-pressed=true]:hover{background:#0b3688}
+.hero{display:grid;grid-template-columns:1fr minmax(380px, .89fr);gap:46px;align-items:center;padding:46px 0 38px}
+h1,h2,h3{line-height:1.3;letter-spacing:-.04em;margin:0}h1{font-size:clamp(33px,3.75vw,51px);margin:12px 0 15px}
+h2{font-size:27px;margin:6px 0 12px}h3{font-size:19px;margin:5px 0 8px}
+.label{color:#1853b6;font-weight:700;font-size:14px;letter-spacing:.015em}
+.hero .row{margin:22px 0 8px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 30px}
+.calc{background:#102949;color:#fff;border-radius:17px;padding:24px 28px}
+.calc h2{font-size:18px;letter-spacing:-.03em;margin:0 0 13px}.calc .row{margin:0;gap:7px}
+.calc button{color:#fff;background:#1d3c60;border-color:#58718c;min-width:60px;padding:8px 14px;flex:1}
+.calc button[aria-pressed=true]{color:#102849;background:#c6ebff;border-color:#c6ebff}
+.formula{display:grid;grid-template-columns:1fr 1fr;margin:22px 0 13px;border-block:1px solid #43607f;padding-block:14px;gap:16px}
+.formula p{color:#bcd0ea;font-size:14px;margin:0}.formula b{font-size:clamp(26px,3vw,37px);letter-spacing:-.04em}.answer{color:#75ebc6}
+.calc small{color:#caddf2}#reason{min-height:3.3em;margin:10px 0 0;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{scroll-margin:20px}ol{padding-left:22px;margin:16px 0 22px}li{margin:9px 0}
+.note{padding:12px 16px;background:#fff3da;color:#71400c;border-radius:10px;margin:18px 0}
+#screens{margin:18px 0 0;padding:30px}#screens .row{gap:8px;margin-top:18px}
+#caption{color:var(--muted);margin-block:14px}
+figure{margin:0;background:#f3f6fa;border-radius:12px;padding:14px}img{display:block;max-width:100%;height:auto;margin:auto;border:1px solid #dae3ef}
+details{margin-top:18px}summary{font-weight:650;cursor:pointer;color:var(--blue)}
+footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:22px 0 36px}
+@media(max-width:910px){.hero,.grid{grid-template-columns:1fr}.hero{gap:22px;padding:28px 0 20px}.grid{gap:15px}#reason{min-height:0}}
+@media(max-width:580px){.top,main{padding-inline:16px}.top{gap:6px}nav{gap:16px;font-size:15px}
+.panel,#screens,.calc{padding:19px 16px}figure{padding:0}.calc .row,.hero .row,#screens .row{display:grid;grid-template-columns:repeat(2,1fr)}
+.hero .row .button{font-size:15px;padding-inline:7px}.button{width:100%}#screens button{font-size:14px;padding-inline:5px}h2{font-size:23px}footer{font-size:13px}.formula{gap:10px}}
+</style>
+</head>
+<body>
+<header id="top"><div class="top"><div class="brand"><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M14 2Q16-1 18 2L32 27H4L0 21 7 10 11 17 9 21H21L16 12 14 16 10 9Z"/></svg>Autograde</div>
+<nav aria-label="수업 도구"><a href="#author">과제 제작</a><a href="#share">학생 배포</a><a href="#screens">채점 화면</a></nav></div></header>
+<main>
+<section class="hero" aria-labelledby="title"><div>
+<div class="label">Python 첫 수업　/　교수자용</div>
+<h1 id="title">자전거를 41분 빌리면<br>왜 요금이 달라질까요?</h1>
+<p>첫 30분은 무료입니다. 이후 10분마다 500원씩, 남은 시간이 1분이어도 한 구간을 더 받습니다. 최대 요금은 3,000원입니다.</p>
+<p>학생이 작성한 첫 코드는 몫만 계산했습니다. 이용 시간을 바꿔 두 답안이 달라지는 지점을 찾아보세요.</p>
+<div class="row"><a class="button primary" href="MAKE-LESSON.html" target="_blank" rel="noopener">과제 만들기 ↗</a><a class="button" href="#screens">채점 과정 보기</a></div>
+<small>Chrome에서 오프라인으로 체험합니다. 설치된 서버가 있어야 공식 제출과 성적 기록이 가능합니다.</small>
+</div>
+<div class="calc"><h2 id="choose">대여 시간 선택</h2><div class="row" role="group" aria-labelledby="choose">
+<button data-m="30" aria-pressed="false">30분</button><button data-m="40" aria-pressed="false">40분</button><button data-m="41" aria-pressed="true">41분</button><button data-m="101" aria-pressed="false">101분</button></div>
+<div aria-live="polite" aria-atomic="true"><div class="formula"><div><p>첫 답안</p><b id="old">500원</b></div><div><p>수정한 답안</p><b id="new" class="answer">1,000원</b></div></div><p id="reason"></p></div>
+<small>예시 코드의 계산 결과입니다. 점수는 제출한 답안 전체로 매깁니다.</small>
+</div></section>
+<div class="grid">
+<section id="author" class="panel"><div class="label">01　교수자</div><h2>실습을 바꿔 보고 검증하기</h2>
+<ol><li><b>과제 만들기</b>를 열고 실습 예제에서 <b>캠퍼스 자전거 대여료 계산하기</b>를 선택하세요.</li>
+<li>문제나 평가 기준을 바꾸고 <b>모의 채점 열기 → 세 코드 실행</b>으로 정답·오답·시작 코드를 비교하세요.</li>
+<li>학생용 문제를 미리 보고 공개할 내용을 확인하세요. 수정 중에는 <b>작업본 저장</b>으로 이어서 작업할 수 있습니다.</li></ol>
+<a class="button" download href="Instructor.zip">교수자용 과제 원본 받기</a>
+<p>원본의 검증용 오답은 0점입니다. 아래 채점 화면의 60점 답안은 학생이 일부만 구현한 별도 예시입니다.</p>
+<details><summary>서버에 과제를 등록하려면</summary><p>교수자 포털에서 수업을 선택하세요. 수업 개요에서 <b>이전 과제 가져오기</b>를 누르고 교수자용 ZIP을 그대로 올리세요. 서버 검증과 학생 미리보기를 거쳐 공개합니다. 학생이 웹에서 제출하려면 브라우저 실습과 웹 제출을 모두 허용하세요.</p></details>
+</section>
+<section id="share" class="panel"><div class="label">02　학생 배포</div><h2>연습 파일만 전달하기</h2>
+<p>수업 예제를 그대로 진행하려면 아래 학생용 ZIP을 사용하세요. 과제를 바꿨다면 제작 화면에서 새로 받은 <b>학생용 연습 ZIP</b>을 전달하세요.</p>
+<div class="note"><strong>교수자 자료에는 정답이 들어 있습니다.</strong><br>이 폴더 전체나 교수자용 ZIP을 학생에게 보내지 마세요.</div>
+<a class="button primary" download href="student/Autograde-Bicycle.zip">학생용 자전거 실습 받기 ↓</a>
+<p class="muted">학생은 ZIP을 풀어 HTML을 열고 연습합니다. Ctrl+S 또는 ⌘S로 main.py를 저장한 뒤 포털에서 파일을 선택해 제출합니다.</p>
+<details><summary>추가 실습 3개 · 캠퍼스 카페</summary>
+<p>함수, 입력 검증, 영수증 정산을 한 파일에서 연습합니다. 서로 다른 문제를 오가며 코드를 유지합니다. 창을 닫기 전에 필요한 답안을 각각 저장하세요.</p>
+<a class="button" download href="student/Autograde-Cafe.zip">학생용 카페 실습 받기 ↓</a></details>
+</section></div>
+<section id="screens" class="panel">
+<div class="label">03　학생 포털</div><h2>첫 제출부터 100점까지</h2>
+<p>모의 수업 서버에서 기록한 화면입니다. 학생이 첫 제출 후 로그아웃하고 새 브라우저 세션에서 다시 로그인해 마지막 답안과 교수자의 힌트를 확인했습니다.</p>
+<div class="row" role="group" aria-label="학생의 실습 순서">
+<button data-shot="offline-save" aria-pressed="true">1. 저장하기</button>
+<button data-shot="guided-comparison" aria-pressed="false">2. 힌트 확인</button>
+<button data-shot="guided-correction" aria-pressed="false">3. 코드 수정</button>
+<button data-shot="guided-grade" aria-pressed="false">4. 재제출 결과</button>
+</div>
+<p id="caption" aria-live="polite"></p>
+<figure><img id="shot" alt="학생이 main.py 파일을 저장하기 전 확인하는 화면" src="screens/offline-save.png"></figure>
+</section>
+<footer><span>Autograde R10.49.20　·　교수자 전용　·　모의 수업 자료</span><a href="#top">처음으로 ↑</a></footer>
+</main>
+<script>
+const choices = [
+  "30분까지는 무료입니다. 초과 시간이 없으므로 두 답안 모두 0원입니다.",
+  "초과한 10분을 나누면 몫은 1이고 나머지는 0입니다. 한 구간의 요금을 받습니다.",
+  "초과한 11분 중 1분이 남습니다. 첫 답안은 이 1분을 버렸습니다. 수정한 답안은 한 구간을 더 받습니다.",
+  "두 계산 모두 최대 요금을 적용합니다. 한 입력에서 출력이 같아도 다른 경계값을 확인해야 합니다."
+];
+const captions = [
+  "공개 예제 3개 중 2개를 통과했습니다. 저장한 main.py를 포털에 처음 제출해 60점을 받았습니다.",
+  "다시 로그인해 공식 제출본을 복원했습니다. 40분과 41분 모두 500원이 나온 이유를 확인합니다.",
+  "나머지를 올림 처리하니 41분의 출력이 1,000원으로 바뀌었습니다. 연습 중에는 공식 점수가 유지됩니다.",
+  "두 번째 제출은 100점입니다. 이전 최고 60점과 직전 제출 대비 40점 상승을 확인합니다."
+];
+function select(selector,initial,draw){
+  const buttons = Array.from(document.querySelectorAll(selector));
+  function activate(i){
+    buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+    draw(buttons[i],i);
+  }
+  buttons.forEach((b,i)=>b.addEventListener("click",()=>activate(i)));
+  activate(initial);
+}
+select("[data-m]",2,(button,i)=>{
+  const extra = Math.max(0, Number(button.dataset.m) - 30);
+  const fee = n=>Math.min(500*n,3000).toLocaleString("ko-KR")+"원";
+  document.getElementById("old").textContent=fee(Math.floor(extra/10));
+  document.getElementById("new").textContent=fee(Math.ceil(extra/10));
+  document.getElementById("reason").textContent=choices[i];
+});
+select("[data-shot]",0,(button,i)=>{
+  const image=document.getElementById("shot");
+  image.src="screens/"+button.dataset.shot+".png";
+  image.alt=captions[i];
+  document.getElementById("caption").textContent=captions[i];
+});
+</script>
+</body></html>

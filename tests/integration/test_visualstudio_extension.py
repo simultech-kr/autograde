@@ -343,6 +343,42 @@ def test_hostile_starter_never_written(dotnet_client, tmp_path, attack):
     assert not (tmp_path / "outside.c").exists()
 
 
+def test_real_portal_csharp_restores_first_of_101_tied_submissions(dotnet_client, portal, tmp_path):
+    from autograde.platform_service import _bundle_request_hash
+    from autograde.platform_state import utc_iso
+    from test_course_portal import connect
+
+    web, api, services, _, store = portal
+    course, assignment = "come3105", "asn_come3105"
+    service = services[course]
+    token = connect(api, claim(web, course))[1]["access_token"]
+    source = tmp_path / "work"
+    source.mkdir()
+    answer = source / "answer.txt"
+    answer.write_text("first revision")
+    first = store.create_from_directory(source, kind="submission")
+    answer.write_text("current revision")
+    current = store.create_from_directory(source, kind="submission")
+    now = utc_iso()
+    for number in range(1, 102):
+        artifact = first if number == 1 else current
+        service.state.create_accepted_bundle_submission(
+            submission_id=f"bsub_restore_{number}", receipt_id=f"brcp_restore_{number}",
+            access_token_hash=service._access_verifier(token), course_key=course, assignment_id=assignment,
+            idempotency_key=f"restore-key-{number}", endpoint=f"/v1/assignments/{assignment}/submissions",
+            request_hash=_bundle_request_hash(assignment, "v1", artifact.archive_sha256, artifact.compressed_bytes),
+            source_path=str(artifact.path), source_digest=artifact.archive_sha256,
+            source_size_bytes=artifact.compressed_bytes, at=now, max_daily_per_student=101,
+            max_outstanding_per_student=101)
+    target = tmp_path.resolve() / "restore"
+    setup = {"url": f"http://127.0.0.1:{api.server_address[1]}", "claim": claim(web, course), "target": str(target)}
+    result = subprocess.run([*dotnet_client, "history-live"], input=json.dumps(setup) + "\n",
+                            capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0 and "HISTORY LIVE PASS" in result.stdout, result.stderr
+    assert (target / "answer.txt").read_text() == "first revision"
+    assert answer.read_text() == "current revision"
+
+
 def test_real_portal_csharp_login_download_submit_grade_logout(dotnet_client, portal, tmp_path):
     web, api, services, _, store = portal
     example = ROOT / "examples/hello-world"

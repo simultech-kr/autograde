@@ -1,0 +1,16 @@
+{
+  "modules": [
+    "faculty_setup_copy",
+    "rehearsal_guide_copies",
+    "retired_setup_inputs",
+    "setup_payloads",
+    "verified_trial_staging",
+    "stale_bytecode",
+    "attachment_update_records"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 213
+}

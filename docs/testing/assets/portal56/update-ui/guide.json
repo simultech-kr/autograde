@@ -1,0 +1,29 @@
+{
+  "chrome": "159.0.8154.113",
+  "clipboard": "simulated success and denial",
+  "copy_actions": 14,
+  "desktop_checklist_reset": true,
+  "external_requests": 0,
+  "handoff_pages": 1,
+  "javascript": [
+    true,
+    false
+  ],
+  "production_approved": false,
+  "start_sha256": "600cbeaafbcd1c22865a5f1251a9ebeb6347f7505b370049f67d8647b5512c8d",
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "update_sha256": "984e550494ba5138b61a5f1457d4b3d5bf555a5aabbb543a3106c992e5b0814e",
+  "widths": [
+    320,
+    375,
+    540,
+    541,
+    900,
+    901,
+    1366
+  ]
+}

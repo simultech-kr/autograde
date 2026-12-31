@@ -16,8 +16,22 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGE = "Autograde-Python-Lab.html"
 PRESET = "python-02-signal"
 NOTE = "교수자 설명 변경 이력 식별 문구"
-COURSE_SHELL = bytes.fromhex("560c076de7dad22c810c649193175e8ae9eee8f521db68dbd55c9094868f8b3c")
+PREVIOUS_COURSE_SHELL = bytes.fromhex("560c076de7dad22c810c649193175e8ae9eee8f521db68dbd55c9094868f8b3c")
+COURSE_SHELL = bytes.fromhex("ef796a6d58bcf6bc40a44512e74ebee8bb02bfd03b798c244560e31794295270")
 LEGACY_SHELL = bytes.fromhex("a580d57ac9ba0d1cec7513d0fe4a0b7b40d2b7494f510e0620ddac09ee5372e7")
+
+
+def _expected_course_shell(provider):
+    """Match exactly one reviewed shell to the source of the installed release, including rollbacks."""
+    if b"_EDITOR_PENDING" in provider:
+        return COURSE_SHELL
+    if b"_LEARNER_SAVE" in provider:
+        return bytes.fromhex("b8ced914b07efc8f7672533703ab2596c6dbc6c4380f0822bf3fd9cb5ae6c2e0")
+    if b"_DRAFT_SAFEGUARDS" in provider:
+        return bytes.fromhex("604cec930bd1f655054854e5257c59e5aa322160353200713f845f1bb7c006ef")
+    if b"_INDEPENDENT_EXAMPLES" in provider:
+        return bytes.fromhex("4f9f70e9b2f552100b1aa7a7216110a61dcbe95cebb84a00f8ccb5f5a6c6fb26")
+    return PREVIOUS_COURSE_SHELL
 
 
 def _stock_lab(tmp_path):

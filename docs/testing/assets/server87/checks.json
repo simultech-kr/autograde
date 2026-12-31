@@ -1,0 +1,19 @@
+{
+  "inputs": 457,
+  "passed": true,
+  "production_approved": false,
+  "python_source_sha256": {
+    "scripts/build_operations_update.py": "f19395d2b28d229f9efe412cb084e87d715bd15e89a0371062867af5bcbfe6c1",
+    "scripts/check_lookup_update.py": "b3a0aaed1528a06303ddbb3a6efccfe23e2ed9b6ee756c990d4ce68d85a84445",
+    "scripts/portal_update/lookup_guide.py": "e1dab0f39a136f7d92af7674f8ce7fa0e456985ea4dbb063efa5c19e1163a1a1",
+    "scripts/portal_update/lookup_release.py": "734465b3aa28551a90df7392099a43bb78451b1dc0b2c9b2975fa845102cfbfc",
+    "tests/isolated/check_mac_ide_release.py": "f8bc0ae9f76b5143ddca496c43b83afa998cbf21d4ffaeb671684d18e3150abc",
+    "tests/isolated/check_mac_lookup_release.py": "dc868bba1d100870ce14a7a4bc8f078df01d4978b5164252c4a0c4e02abfd6c4",
+    "tests/unit/test_account_update.py": "1e6358ede80bb3b3b02d722816daa0c0e4d018d6d0c54d83f17f48e77e6cfd24",
+    "tests/unit/test_lookup_switch.py": "82da95c0b77d6c917b09029c4df282b5c0a7856226e4d44ae34edc7c05942bfa",
+    "tests/unit/test_lookup_update.py": "29541acb1fbdf846eb3242e380334ac2c81ca64cd4d706918cf6bf75e9aad6a1",
+    "tests/unit/test_lookup_update_guide.py": "a8aa6d2d7a0f8ebfa4a5d58b3d28a344caacfe74e75882266f62e49ff0347102"
+  },
+  "release": "R10.49.63",
+  "update_sha256": "bbe3d1ae72665f3075378a4da707b1ef2d6402d4c3630ef173d222e04bfb1513"
+}

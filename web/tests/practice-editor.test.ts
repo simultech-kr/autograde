@@ -20,16 +20,18 @@ const lab: PracticePackage = {
 const compile = (file:string) => ts.transpileModule(readFileSync(new URL("../src/features/student/"+file, import.meta.url), "utf8"),
   {compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
 const component = compile("PracticeEditor.tsx"), deadlineView = compile("SubmissionDeadline.tsx");
+const draftView = compile("PracticeDraftPanel.tsx");
+const maintenanceView = compile("../../components/MaintenanceNotice.tsx");
 const row = (stdout: string): PythonRow => ({stdout,error:"",line:null});
 type Job = {code:string; inputs:string[]; signal:AbortSignal; resolve:(rows:PythonRow[]) => void; reject:(error:Error) => void};
 type Renewal = {code:string; password:string; resolve:(error:string|null) => void; reject:(error:Error) => void};
 
-async function withEditor(check:(app: Awaited<ReturnType<typeof mount>>) => Promise<void>) {
-  const app = await mount();
+async function withEditor(check:(app: Awaited<ReturnType<typeof mount>>) => Promise<void>, google=false) {
+  const app = await mount(google);
   try {await check(app);} finally {await app.dispose();}
 }
 
-async function mount() {
+async function mount(google=false) {
   const dom = new JSDOM("<div id='root'></div>", {url:"https://example.test/app/student",pretendToBeVisual:true});
   const {document} = dom.window;
   const originals = new Map<string,PropertyDescriptor|undefined>();
@@ -55,14 +57,24 @@ async function mount() {
   const require = createRequire(new URL("../src/features/student/PracticeEditor.tsx", import.meta.url));
   const deadline = {exports:{}};
   new Function("require","module","exports",deadlineView)((id:string) => id.endsWith(".css") ? {} : require(id),deadline,deadline.exports);
+  const panel = {exports:{}};
+  const maintenance = {exports:{}} as {exports:typeof import("../src/components/MaintenanceNotice.tsx")};
+  new Function("require","module","exports",maintenanceView)(require,maintenance,maintenance.exports);
+  new Function("require","module","exports",draftView)((id:string) => id.endsWith(".css") ? {} : require(id),panel,panel.exports);
   new Function("require","module","exports",component)((id:string) => id==="./pythonRunner.ts" ? {runPublicExamples:run}
+    : id==="./PracticeDraftPanel.tsx" ? panel.exports
+    : id==="../../components/MaintenanceNotice.tsx" ? maintenance.exports
     : id==="./SubmissionDeadline.tsx" ? deadline.exports : id.endsWith(".css") ? {} : require(id),module,module.exports);
   const {createRoot} = await import("react-dom/client");
   const root = createRoot(document.getElementById("root")!);
-  const render = async (disabled=false, remainingSeconds=600, dueAt:string|null=null, now=0) => act(async () => root.render(createElement(module.exports.PracticeEditor,
-    {lab,title:lab.lesson.title,initialCode:starter,disabled,remainingSeconds,deadline:{dueAt,now},onUse:code=>{used.push(code);},
+  const render = async (disabled=false, remainingSeconds=600, dueAt:string|null=null, now=0,
+                        remote?:Parameters<typeof PracticeEditor>[0]["remote"], maintenanceDue=false) =>
+      act(async () => root.render(createElement(maintenance.exports.MaintenanceContext.Provider,
+    {value:maintenanceDue ? {heading:"오늘 23:00", message:"접수 내역 확인", urgent:true} : null}, createElement(module.exports.PracticeEditor,
+    {lab,title:lab.lesson.title,initialCode:starter,disabled,remainingSeconds,deadline:{dueAt,now},remote,onUse:code=>{used.push(code);},
+      googleRenewal:google ? {now,begin:()=>{}} : undefined,
       onRenew:(password,code)=>new Promise<string|null>((resolve,reject)=>renewals.push({password,code,resolve,reject})),
-      onDraft:code=>{drafts.push(code);},onClose:()=>{closed++;}})));
+      onDraft:code=>{drafts.push(code);},onClose:()=>{closed++;}}))));
   await render();
   const get = (suffix:string) => {
     const node = document.querySelector<HTMLElement>('[data-testid="practice-editor-'+suffix+'"]');
@@ -94,6 +106,73 @@ async function mount() {
       }
     },
   };
+}
+
+for (const scenario of ["latest", "version", "session", "blur", "long", "twice", "timeout", "manual"] as const) {
+  test("Practice draft 429 recovery · " + scenario, async t => withEditor(async app => {
+    t.mock.timers.enable({apis:["setTimeout","Date"],now:Date.UTC(2026,11,22)});
+    t.mock.method(Math,"random",() => .5);
+    t.mock.method(document,"hasFocus",() => true);
+    const tick = (ms:number) => act(async () => {t.mock.timers.tick(ms);});
+    const remote = {student:"s1",course:"py",assignment:"a",csrf:"test",revision:"1".repeat(64),
+      head:null,onDenied:() => assert.fail(),onUpdate:() => {}};
+    const first = {version:"a".repeat(32),saved_at:"2026-12-22T18:45:09.000001Z"};
+    const second = {...first,version:"b".repeat(32)};
+    const requests:URLSearchParams[]=[];
+    t.mock.method(globalThis,"fetch",async (path:string,options:RequestInit) => {
+      assert.equal(path,"/student/api/course/py/assignments/a/practice-draft");
+      requests.push(new URLSearchParams(String(options.body)));
+      if (requests.length === 3 || (scenario === "twice" && requests.length === 4)) {
+        if (scenario === "timeout") throw new Error("lost response");
+        return new Response("busy",{status:429,headers:{"Retry-After":scenario === "long" ? "60" : "4"}});
+      }
+      const head = requests.length===1 ? null : requests.length===2 || scenario==="manual" ? first : second;
+      return Response.json({ok:true,result:{schema_version:1,student_key:"s1",course_key:"py",assignment_id:"a",
+        revision:remote.revision,practice_draft:head}});
+    });
+    const click = (name:string) => act(async () => {
+      const button = document.querySelector<HTMLButtonElement>('[data-testid="practice-'+name+'"]');
+      assert.ok(button,name); button.click();
+    });
+    const status = () => document.querySelector('[data-testid="practice-autosave-status"]')!.textContent!;
+    const edited = "print(42)\n";
+    await app.render(false,600,null,0,remote);
+    await click("draft-open"); await click("autosave-enable");
+    assert.match(status(),/자동 저장 켜짐/);
+    await app.input(edited);
+    if (scenario === "manual") {
+      await click("draft-open"); await click("draft-close"); await click("draft-open");
+      assert.match(document.querySelector('[data-testid="practice-draft-error"]')!.textContent!,/요청이 많아/);
+      await tick(4249); await click("draft-refresh");
+      assert.equal(requests.length,3);
+      await tick(1); await click("draft-refresh");
+      assert.deepEqual(requests.map(post => post.get("action")),["status","save","status","status"]);
+      assert.equal(app.field.value,edited);
+      return;
+    }
+    await tick(2000);
+    assert.equal(requests.length,3);
+    assert.equal(requests[2].get("version"),first.version);
+    if (scenario === "timeout" || scenario === "long") {
+      assert.match(status(),/자동 저장 중지/);
+    } else {
+      assert.match(status(),/다시 시도/);
+      if (scenario === "latest") await app.input("print(99)\n");
+      if (scenario === "blur") await app.blur();
+      if (scenario === "session") await app.render(false,600,null,0,{...remote,csrf:"new"});
+      if (scenario === "version") await app.render(false,600,null,0,{...remote,head:second});
+      await tick(4249); assert.equal(requests.length,3); await tick(1);
+      if (scenario === "latest" || scenario === "twice") {
+        assert.equal(requests[3].get("version"),first.version);
+        assert.equal(Buffer.from(requests[3].get("source")!,"base64url").toString(),app.field.value);
+        assert.match(status(),scenario === "twice" ? /자동 저장 중지/ : /자동 저장 켜짐/);
+      } else if (scenario === "version") assert.match(status(),/다른 창/);
+    }
+    await tick(125000);
+    assert.equal(requests.length,scenario==="latest" || scenario==="twice" ? 4 : 3);
+    assert.equal(app.field.value,scenario==="latest" ? "print(99)\n" : edited);
+    assert.equal(window.sessionStorage.length + window.localStorage.length,0);
+  }));
 }
 
 test("Custom input runs one local case without a verdict, draft, export or submission", () =>
@@ -271,6 +350,59 @@ test("Shared PC download and destructive reset require separate confirmation. La
     assert.equal(app.drafts.at(-1),starter);
   }));
 
+test("Save shortcuts confirm main.py, keep the code and restore focus without starting a submission", () =>
+  withEditor(async app => {
+    const win = app.field.ownerDocument.defaultView!;
+    async function press(options:KeyboardEventInit = {}, el:HTMLElement = app.field) {
+      const event = new win.KeyboardEvent("keydown", {
+        key:"s", ctrlKey:true, bubbles:true, cancelable:true, ...options
+      });
+      await act(async()=>{ el.dispatchEvent(event); });
+      return event.defaultPrevented;
+    }
+    const status = () => app.dialog.querySelector('[data-testid="practice-save-status"]');
+    const focus = () => document.activeElement;
+    const code = "print('내 코드')\n";
+    await app.input(code);
+    app.field.focus();
+    app.field.setSelectionRange(2,5);
+    assert.equal(app.get("save").getAttribute("aria-keyshortcuts"),"Control+S Meta+S");
+    assert.equal(await press({shiftKey:true}),false);
+    assert.equal(await press({altKey:true}),false);
+    assert.equal(await press({repeat:true}),true);
+    assert.equal(await press({isComposing:true}),true);
+    assert.equal(app.dialog.querySelector("[role=alert]"),null);
+    assert.equal(await press(),true);
+    assert.match(app.dialog.querySelector("[role=alert]")!.textContent!,/공식 제출.*공용 PC/);
+    assert.equal(focus()?.textContent,"취소");
+    assert.equal(await press({},focus() as HTMLElement),true);
+    await app.press("취소");
+    assert.equal(focus(),app.field);
+    assert.deepEqual([app.field.selectionStart,app.field.selectionEnd],[2,5]);
+    assert.deepEqual(app.downloads,[]);
+    assert.equal(status(),null);
+    assert.equal(await press({ctrlKey:false,metaKey:true,key:"ㄴ",code:"KeyS"}),true);
+    await app.press("파일 저장");
+    assert.equal(focus(),app.field);
+    assert.equal(app.field.value,code);
+    assert.deepEqual(app.downloads,["main.py"]);
+    assert.match(status()!.textContent!,/다운로드.*공식 제출.*선택한 파일로 실습/);
+    await app.input(code+"# 이후 수정");
+    assert.equal(status(),null);
+    await app.click("custom");
+    assert.equal(await press({},app.get("input")),true);
+    assert.equal(app.dialog.querySelector("[role=alert]"),null);
+    await app.click("run");
+    assert.equal(await press(),true);
+    assert.equal(app.dialog.querySelector("[role=alert]"),null);
+    await app.click("stop");
+    await app.input("");
+    assert.equal(await press(),true);
+    assert.ok((app.get("save") as HTMLButtonElement).disabled);
+    assert.deepEqual(app.downloads,["main.py"]);
+    assert.deepEqual(app.used,[]);
+  }));
+
 test("The submission clock shows exact KST separately, announces urgency once and keeps the editor focused", () =>
   withEditor(async app => {
     const due = "2026-12-17T04:50:03+00:00";
@@ -306,16 +438,19 @@ test("The timer stays visible. Warning and renewal never interrupt typing, run c
     assert.equal(timer.getAttribute("aria-live"),"off");
     assert.match(timer.textContent!,/10분 00초/);
     app.field.focus();
-    await app.render(false,181);
+    await app.render(false,391);
     assert.equal(app.dialog.querySelector('[data-testid="practice-editor-renew"]'),null);
-    await app.render(false,180);
+    await app.render(false,390);
     assert.match(app.get("renew").textContent!,/로그인 연장/);
+    assert.match(app.dialog.textContent!,/제출 전에 로그인을 연장/);
+    assert.equal(document.activeElement,app.field);
     assert.equal(app.dialog.querySelector("form"),null);
     await app.render(false,121);
     assert.equal(app.dialog.querySelector("[role=alert]"),null);
     await app.render(false,120);
     const alert=app.dialog.querySelector("[role=alert]")!;
     assert.match(alert.textContent!,/로그인 종료.*main.py/);
+    assert.doesNotMatch(app.dialog.textContent!,/제출 전에 로그인을 연장/);
     await app.render(false,119);
     assert.equal(app.dialog.querySelector("[role=alert]"),alert);
     assert.match(timer.textContent!,/1분 59초/);
@@ -334,6 +469,20 @@ test("The timer stays visible. Warning and renewal never interrupt typing, run c
     assert.deepEqual(app.downloads,["main.py"]);
     assert.deepEqual(app.used,[]);
   }));
+
+test("Google keeps the server's three-minute window and never asks for the portal password", () =>
+  withEditor(async app => {
+    const link = () => app.dialog.querySelector('[data-testid="practice-google-start"]');
+    for (const left of [390,181]) {
+      await app.render(false,left);
+      assert.equal(link(),null);
+      assert.doesNotMatch(app.dialog.textContent!,/제출 전에 로그인을 연장/);
+    }
+    await app.render(false,180);
+    assert.ok(link());
+    assert.equal(app.dialog.querySelector('[data-testid="practice-editor-renew"]'),null);
+    assert.deepEqual(app.renewals,[]);
+  },true));
 
 test("Explicit renewal keeps the draft on error, wipes each password and prevents concurrent actions", () =>
   withEditor(async app => {
@@ -424,3 +573,19 @@ test("Cancel, leaving the form, blur, disabled, hidden and expiry clear password
     assert.deepEqual(app.used,[]);
     assert.deepEqual(app.downloads,[]);
   }));
+
+test("a live maintenance notice reaches an open editor without moving focus, changing drafts or submitting", async () => {
+  await withEditor(async app => {
+    app.field.focus();
+    await app.input("print(123)");
+    await app.render(false,600,null,0,undefined,true);
+    const banner = app.dialog.querySelector('[data-maintenance="student"]');
+    assert.match(banner?.textContent ?? "", /23:00.*접수 내역/);
+    assert.equal(document.activeElement,app.field);
+    assert.equal(app.field.value,"print(123)");
+    await app.render();
+    assert.equal(app.dialog.querySelector("[data-maintenance]"),null);
+    assert.equal(app.field.value,"print(123)");
+    assert.equal(app.used.length + app.jobs.length,0);
+  });
+});

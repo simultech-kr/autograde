@@ -1,0 +1,18 @@
+{
+  "a4_pages_per_report": 1,
+  "browser": "159.0.8154.113",
+  "guide_layouts": 20,
+  "guide_sha256": "ca9fcebb6ccc13522c4ba33edc91d25e4281e3405f00458adaf3e6f7ee4f344b",
+  "kit_sha256": "b35a27437c020aea67b4b52bfc78b26e93a1664482ea16201f55323ef224849f",
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "report_layouts": 10,
+  "widths": [
+    320,
+    390,
+    768,
+    1120,
+    1440
+  ]
+}

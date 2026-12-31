@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Autograde · R10.49.60 포털 검사 결과</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7fc;--paper:#fff;--ink:#12213c;--soft:#4e617d;--rule:#ccd7e6;--blue:#184dac;--good:#086246;--stop:#a13b00;--tint:#e5edff}
+@media(prefers-color-scheme:dark){:root{--bg:#101a28;--paper:#192638;--ink:#edf4ff;--soft:#bbcadf;--rule:#465974;--blue:#a7c7ff;--good:#79e2bf;--stop:#ffb987;--tint:#263f66}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{width:min(1160px,92%);margin-inline:auto}
+header{background:var(--paper);border-bottom:1px solid var(--rule)}
+header div,nav,.title{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;justify-content:space-between}
+header div{min-height:68px;padding-block:8px}
+header b{font-size:19px;letter-spacing:-.03em}
+nav{gap:0 20px}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+nav a,.source{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+main{padding:28px 0 46px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em}
+h2{font-size:22px;margin:28px 0 10px;letter-spacing:-.025em}
+h3{font-size:18px;margin:16px 0 8px}
+p,small,figcaption{color:var(--soft)}
+.state{font-weight:750;color:var(--good)}
+.stop{color:var(--stop)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);background:var(--paper);margin-top:18px}
+.metrics div{padding:15px 20px}
+.metrics div+div{border-inline-start:1px solid var(--rule)}
+.metrics b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+ol{padding:0;margin:0;border-block:1px solid var(--rule);background:var(--paper)}
+li{display:grid;align-items:center;gap:6px 18px;grid-template-columns:minmax(0,1fr) 6em 5em;padding:10px 16px}
+li+li{border-top:1px solid var(--rule)}
+li p{grid-column:1/-1}
+li small,li strong{text-align:right;font-variant-numeric:tabular-nums}
+.notice{padding:16px;background:var(--tint);margin-top:16px;color:var(--ink)}
+.pair{display:grid;grid-template-columns:3.5fr 1fr;gap:16px;align-items:start}
+figure{margin:0;min-width:0}
+figure a,img{width:100%;display:block}
+img{border:1px solid var(--rule)}
+figcaption{padding-top:5px;font-size:14px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:12px 0;font-weight:650}
+summary:focus-visible{outline:3px solid var(--blue)}
+details[open]{padding-bottom:16px}
+footer{margin-top:28px;border-top:1px solid var(--rule);padding-top:12px;color:var(--soft)}
+@media(max-width:680px){
+.metrics{grid-template-columns:1fr}
+.metrics div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px}
+.metrics div+div{border-inline:0;border-top:1px solid var(--rule)}
+.metrics b{font-size:21px}
+.pair{grid-template-columns:1fr}
+.pair figure+figure{max-width:375px}
+li{gap:4px 8px;grid-template-columns:minmax(0,1fr) 4em 3em;padding:10px}
+header div{gap:0}
+nav{gap:0 12px;font-size:15px}
+}
+.pair{grid-template-columns:minmax(0,460px) minmax(0,341px)}
+.proofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.proofs a{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);padding:13px 15px;text-decoration:none}
+.proofs a:hover{text-decoration:underline}
+.proofs span{font-size:13px;white-space:nowrap}
+.notice{border-inline-start:4px solid var(--blue)}
+.note{margin:14px 0;color:var(--ink)}
+@media(max-width:790px){.pair{grid-template-columns:1fr}.pair figure:first-child{max-width:460px}.pair figure+figure{max-width:341px}}
+</style>
+<header><div class="wrap"><b>Autograde · R10.49.60</b><nav aria-label="결과 메뉴"><a href="#steps">검사 과정</a><a href="#screens">화면 비교</a><a href="summary.json">검사 기록</a></nav></div></header>
+<main class="wrap">
+<div class="title"><h1>수업 포털 검사 결과</h1><strong class="state ">검사 사본 통과</strong></div>
+<p>2026년 12월 28일 · macOS · 합성 수업 · 로컬 Chrome</p>
+<div class="metrics">
+<div>Python 핵심 시험<b>1,337건</b></div>
+<div>웹 단위 시험<b>555건</b></div>
+<div>화면 검사<b>9개 묶음</b></div>
+</div>
+
+<p class="notice"><b>판정 범위</b> · 검사 전후 포털 코드와 지정 시험 파일이 일치했습니다. 그 밖의 저장소 파일이 변경되어 판정은 검사 시작 시 복사한 사본에 적용됩니다. 전체 Python 시험 23,860건을 수집하고 63개 모듈의 1,337건을 실행했습니다.</p>
+<h2 id="steps">검사 과정</h2>
+<ol><li>소스 복사<small>4.2초</small><strong class="state">통과</strong></li><li>설치와 Chrome 준비<small>8.8초</small><strong class="state">통과</strong></li><li>Python 시험 수집<small>27.8초</small><strong class="state">통과</strong></li><li>서버와 채점<small>360.9초</small><strong class="state">통과</strong></li><li>웹 시험과 빌드<small>69.4초</small><strong class="state">통과</strong></li><li>포털 화면<small>65.8초</small><strong class="state">통과</strong></li><li>검사 후 소스 대조<small>1.8초</small><strong class="state">통과</strong></li></ol>
+<h2 id="screens">학생이 교대할 때</h2><p class="note">다른 탭에서 로그아웃을 취소하고 보고서를 저장한 뒤 같은 내용을 다시 열었습니다. 다음 학생이 로그인한 뒤 이전 탭에서 두 번 다시 확인해도 새 학생의 수업 요청은 0건이었습니다.</p><p>각 너비에서 확인한 대화상자입니다. 선택하면 원본이 열립니다.</p><details open><summary>학생 · 다른 탭의 작성 중인 보고서 확인</summary><div class="pair"><figure><a href="screens/student_handoff/confirm-1366.png"><img src="screens/student_handoff/confirm-1366.png" alt="학생 · 다른 탭의 작성 중인 보고서 확인 / 1366px"></a><figcaption>1366px · 원본 열기</figcaption></figure><figure><a href="screens/student_handoff/confirm-375.png"><img src="screens/student_handoff/confirm-375.png" alt="학생 · 다른 탭의 작성 중인 보고서 확인 / 375px"></a><figcaption>375px · 원본 열기</figcaption></figure></div></details><h2>화면별 검사 근거</h2><p class="note">과제를 세 번 제출한 결과에서 최신 6점과 이전 최고 10점을 구분했습니다. 15개 화면 너비에서 학생 메뉴가 밀리거나 교수자 선택 항목이 잘린 경우는 없었습니다.</p>
+<div class="proofs"><a href="screens/portal_navigation/geometry.json">교수자·학생 메뉴와 분반 전환<span>JSON ↗</span></a><a href="screens/portal_menu_fit/report.json">메뉴 정렬과 화면 너비<span>JSON ↗</span></a><a href="screens/portal_menu_loading/geometry.json">권한 응답을 기다리는 화면<span>JSON ↗</span></a><a href="screens/catalog_controls/geometry.json">과제 선택과 필터<span>JSON ↗</span></a><a href="screens/portal_navigation_archived/geometry.json">보관 분반의 메뉴 접근<span>JSON ↗</span></a><a href="screens/student_handoff/results.json">학생 교대와 보고서 보존<span>JSON ↗</span></a><a href="screens/portal_admin_navigation/check.json">관리·운영 화면 이동<span>JSON ↗</span></a><a href="screens/student_navigation_return/check.json">학생 수업·자료·점수로 복귀<span>JSON ↗</span></a><a href="screens/student_attempts_next/check.json">최신 점수와 이전 최고점<span>JSON ↗</span></a></div><a class="source" href="screens/summary.json">화면별 검사 기록</a>
+<footer><p>Python 3.12.7 · Node.js v26.13.0 · Next.js 16.4.6 · Chrome 159.0.8154.113</p>이 검사는 실제 학교 계정이나 운영 서버를 사용하지 않습니다. 기관의 실제 서버와 최종 커밋은 별도 확인이 필요합니다. <a href="SHA256SUMS">보관 파일 지문</a></footer>
+</main>
+</html>

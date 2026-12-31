@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="referrer" content="no-referrer">
+<title>수업 서버 설치 · Autograde R10.49.61</title>
+<style>__STYLE__</style>
+</head>
+<body data-target="__TARGET_KEY__" data-edition="__EDITION_KEY__">
+<header><div class="wrap bar">
+  <div class="brand"><b aria-hidden="true">A</b>Autograde</div>
+  <span>R10.49.61</span><strong>미서명 시험본</strong>
+</div></header>
+<main class="wrap">
+<h1>수업 서버 설치</h1>
+<p class="lead">기관 내부 시험용 · 별도 장비에서 모의 계정과 Python 연습 과제만 사용하세요.</p>
+<noscript>단계별 안내와 명령을 보려면 JavaScript가 허용된 브라우저에서 이 파일을 여세요.</noscript>
+<nav aria-label="설치와 수업 단계">
+  <a href="#prepare" aria-current="step"><span>1</span>장비 준비</a>
+  <a href="#install"><span>2</span>서버 설치</a>
+  <a href="#launch"><span>3</span>서비스 시작</a>
+  <a href="#classroom"><span>4</span>첫 수업</a>
+  <a href="#operate"><span>5</span>운영·복원</a>
+</nav>
+<div class="layout">
+<aside aria-labelledby="target-title">
+  <h2 id="target-title">설치 대상</h2>
+  <dl>
+    <dt>서버</dt><dd id="target">__TARGET__</dd>
+    <dt>설치판</dt><dd id="edition">__EDITION__</dd>
+    <dt>채점</dt><dd>Python 3.12 · Linux</dd>
+  </dl>
+  <details><summary>채점 이미지 주소</summary><code id="image">__IMAGE__</code></details>
+  <div class="gate">
+    <h3>명령을 보기 전에</h3>
+    <p id="guard">별도 신뢰 경로에서 받은 SHA-256 지문과 바깥 ZIP의 지문을 대조하세요. 값이 없거나 다르면 실행하지 마세요.</p>
+    <label><input type="checkbox" autocomplete="off" id="confirmed" aria-describedby="guard"><span>두 지문이 일치합니다</span></label>
+    <p class="hint" id="pin-info" role="status">확인하면 명령이 표시됩니다.</p>
+  </div>
+</aside>
+<div class="content">
+<section id="prepare" aria-labelledby="prepare-title">
+  <h2 id="prepare-title" tabindex="-1">장비와 채점기를 확인하세요</h2>
+  <p>처음 설치하는 장비에서 전용 일반 계정으로 진행합니다. R10.49.60을 사용 중이라면 기존 장비용 갱신 ZIP을 별도로 요청하세요.</p>
+  <details class="requirements" open><summary>필요한 프로그램과 접속 정보</summary>
+    <ul>
+      <li>Python 3.12와 venv, Node.js 24.15 이상 24.x 또는 26.x 정식판, npm, Git, Nginx</li>
+      <li>__REQUIREMENTS__ 첫 등록에는 containerd 이미지 저장소가 필요합니다.</li>
+      <li>학생용 HTTPS 주소 두 개와 인증서, 소유자만 읽는 개인키 파일을 준비하세요. 내부 포트 18080~18082는 비워 두세요.</li>
+    </ul>
+  </details>
+  <p class="location">터미널 위치 <strong>압축을 푼 최상위 폴더</strong> · 이 화면과 <code>check.py</code>가 있는 곳입니다.</p>
+  __VERIFY__
+  <p><code>verified</code>가 표시되면 다음 명령으로 로컬 Docker에서 실행을 확인하세요.</p>
+  __CHECK__
+  <p>이 설치본에는 해당 장비용 Python 채점 이미지가 들어 있습니다. <code>ready</code>이면 출력된 주소와 <strong>채점 이미지 주소</strong>를 대조하고 서버 설치로 넘어가세요.</p>
+  <div class="option">
+    <label><input type="checkbox" id="missing" disabled autocomplete="off"><span>점검 결과에 <code>missing</code>이 표시됐습니다</span></label>
+    <div id="grader-step" hidden>
+      <p>이미지가 없는 경우에만 담당자 승인 후 로컬 Docker에 등록합니다. 재검사 뒤 <code>installed</code> 또는 <code>ready</code>와 이미지 주소를 확인하세요. 등록한 이미지는 계속 남습니다.</p>
+      __GRADER__
+    </div>
+  </div>
+  <details><summary>이미지 등록이나 실행에 실패했나요?</summary>
+    <dl class="trouble">
+      <dt>remote · docker · engine</dt><dd>설치 계정에서 로컬 Linux Docker 엔진과 Unix 소켓 접근 권한을 확인하세요. 원격 엔진이나 관리자 권한을 사용하지 마세요.</dd>
+      <dt>platform · target · identity</dt><dd>장비와 Docker의 CPU, 설치판과 이미지 지문을 비교합니다. 기존 이미지는 그대로 두고 담당자에게 문의하세요.</dd>
+      <dt>store · load · probe</dt><dd>containerd 이미지 저장소와 디스크 여유, 컨테이너 실행 권한과 자원 한도를 확인한 뒤 격리 실행을 다시 점검하세요.</dd>
+    </dl>
+  </details>
+  <div class="pager"><a class="primary" href="#install">서버 설치 →</a></div>
+</section>
+<section id="install" aria-labelledby="install-title" hidden>
+  <h2 id="install-title" tabindex="-1">설정을 저장하고 새 서버를 설치하세요</h2>
+  <p>포털과 채점 API의 호스트나 포트를 다르게 지정하세요. 같은 호스트에서는 20010과 20000을 나누고, 서로 다른 호스트에서는 각각 443을 사용할 수 있습니다.</p>
+  <a class="primary" href="server/START.html" target="_blank" rel="noopener noreferrer">서버 설정 열기 ↗</a>
+  <p>내려받은 <code>classroom.json</code>을 <code>server/</code>에 넣으세요. 채점 이미지 주소는 동봉된 이미지로 고정되어 있습니다. 안쪽 ZIP은 이름과 압축 상태를 유지합니다.</p>
+  <p class="location">터미널 위치 <strong>최상위 폴더</strong> · 아래 명령을 같은 창에서 차례대로 실행하세요.</p>
+  __DIRECTORY__
+  <div class="option">
+    <label><input type="checkbox" autocomplete="off" id="proxy" aria-describedby="proxy-info"><span>기관의 기존 프록시 사용</span></label>
+    <p id="proxy-info">새 장비의 독립 프록시를 사용합니다. 포트와 인증서 접근 권한을 확인하세요.</p>
+  </div>
+  __PREFLIGHT__
+  <p><strong>조치</strong> 항목은 해결 후 재검사하세요. <strong>별도 확인</strong>은 담당자 점검이 필요합니다. 기존 서비스를 종료하거나 사용 중인 폴더에 설치하지 마세요.</p>
+  __SETUP__
+  __INSPECT__
+  <p>대조를 마쳐도 서버는 꺼져 있습니다. 실패한 경우 설치 폴더와 <code>installation.json</code>을 보존하고 <a href="server/README.md" target="_blank" rel="noopener noreferrer">설치 안내 2~3절 ↗</a>을 확인하세요. 이 안내는 서버 단독판과 공통입니다. 여기서는 동봉된 채점 이미지의 사용 승인을 담당자에게 확인하세요.</p>
+  <p class="warning"><strong>백업 복원용 설치라면 여기서 멈추세요.</strong> 계정을 만들거나 서버를 시작하기 전에 <a href="#operate">복원 절차</a>를 확인하세요.</p>
+  <div class="pager"><a href="#prepare">← 장비 준비</a><a class="primary" href="#launch">서비스 시작 →</a></div>
+</section>
+<section id="launch" aria-labelledby="launch-title" hidden>
+  <h2 id="launch-title" tabindex="-1">관리자를 만들고 서비스를 시작하세요</h2>
+  <p>새 서버를 처음 시작할 때만 진행합니다. 복원 대상은 계정을 만들거나 시작하지 마세요.</p>
+  <div class="option">
+    <label><input id="fresh" type="checkbox" disabled autocomplete="off"><span>새 설치본의 대조를 마쳤고 복원할 자료가 없습니다</span></label>
+    <p id="launch-hint">먼저 ZIP 지문을 확인하세요.</p>
+  </div>
+  <div id="launch-steps" hidden>
+    <p class="location">터미널 위치 <strong>server/</strong> · 같은 창에서 한 단계씩 실행합니다. 오류가 있으면 중단하세요.</p>
+    __LOCATION__
+    <p>출력된 경로가 방금 설치한 위치인지 대조하세요. 계정은 한 번만 만듭니다. 아이디, 표시 이름과 비밀번호는 터미널에서 직접 입력하세요.</p>
+    __ADMIN__
+    __GOOGLE__
+    __START__
+    __RUNNING__
+    <p><code>running</code>이 참인지 확인하세요. 담당자와 함께 설치 폴더의 <code>config/nginx.conf</code>, <code>nginx-next.locations.conf</code>와 <code>DNS-records.txt</code>를 검토합니다.</p>
+    <div class="option" id="independent">
+      <label><input type="checkbox" autocomplete="off" id="proxy-start-confirm"><span>독립 프록시의 포트와 인증서 사용을 승인받았습니다</span></label>
+      <p>기존 프록시를 사용한다면 <a href="#install">서버 설치</a>의 프록시 선택을 확인하세요.</p>
+      <div id="proxy-step" hidden>__NEWPROXY__</div>
+    </div>
+    <p id="existing" class="location" hidden>기존 프록시를 사용합니다. 담당자에게 웹·API 경로, 업로드 한도와 접근 대역 설정을 요청하세요. 독립 프록시를 추가로 시작하지 마세요.</p>
+    __PROBE__
+    <p><code>internal</code>과 <code>https</code>가 각각 8개 항목을 통과하면 다음 단계로 이동하세요.</p>
+  </div>
+  <p><a href="server/README.md" target="_blank" rel="noopener noreferrer">설치 안내 4절 · 관리자 생성과 기동 ↗</a></p>
+  <div class="pager"><a href="#install">← 서버 설치</a><a class="primary" href="#classroom">첫 수업 →</a></div>
+</section>
+<section id="classroom" aria-labelledby="classroom-title" hidden>
+  <h2 id="classroom-title" tabindex="-1">모의 학생과 첫 수업을 진행하세요</h2>
+  <h3>1. 교수자 포털과 학생 PC 확인</h3>
+  <p>포털 주소 뒤에 <code>/instructor/login</code>을 붙여 로그인하고 다중 인증(MFA)을 등록하세요. <strong>서버·실습실 운영 → 수업 시작 준비 점검</strong>에서 채점 작업자와 백업 상태, Python 진단 예제의 정답 100점과 오답 0점을 확인합니다.</p>
+  <p>전산 담당자는 학생용 PC에 좌석 점검용 <code>.pyz</code>만 복사합니다. 좌석별 결과에서 오류와 누락을 확인하세요.</p>
+  <div class="links">
+    <a href="seats/START.html" target="_blank" rel="noopener noreferrer">실습실 2~60석 점검 ↗</a>
+    <a href="seats/PAIR.html" target="_blank" rel="noopener noreferrer">두 좌석 A/B 비교 ↗</a>
+  </div>
+  <h3>2. 분반과 학생 안내 준비</h3>
+  <p>모의 학생을 분반에 등록하고 연습 과제를 검증·공개합니다. 안내 화면에서 포털 주소와 선택 항목인 IDE용 API 주소를 입력한 뒤 <strong>주소 적용</strong>을 누르세요.</p>
+  <div class="links">
+    <a href="classroom/START.html#teacher" target="_blank" rel="noopener noreferrer">교수자 안내 ↗</a>
+    <a href="classroom/START.html#student" target="_blank" rel="noopener noreferrer">학생 안내 만들기 ↗</a>
+  </div>
+  <p class="warning">학생에게는 <strong>학생 안내 저장</strong>으로 만든 단독 파일만 전달하세요. 설치 ZIP에는 정답과 비공개 채점 자료가 있습니다.</p>
+  <h3>3. 수령부터 좌석 교대까지 확인</h3>
+  <p>학생 페이지는 포털 주소의 <code>/app/student</code>입니다. __LOGIN__ 덧셈 실습에서 60점, 100점, 60점 답안을 차례로 제출하고 <strong>내 점수</strong>에서 최신 60점과 이전 최고 100점을 확인하세요.</p>
+  <p>작성한 보고서를 저장하고 다시 열어 보세요. 두 탭 중 하나에서 로그아웃하고 IDE를 종료한 뒤 다음 모의 계정으로 로그인합니다. 이전 탭에서 두 학생의 수업이나 점수가 보이지 않아야 합니다.</p>
+  <div class="pager"><a href="#launch">← 서비스 시작</a><a class="primary" href="#operate">운영·복원 →</a></div>
+</section>
+<section id="operate" aria-labelledby="operate-title" hidden>
+  <h2 id="operate-title" tabindex="-1">접속 상태와 복원 준비를 확인하세요</h2>
+  <p class="location">터미널 위치 <strong>server/</strong> · 설치에 사용한 <code>classroom.json</code>과 서버 ZIP을 보관하세요.</p>
+  __HEALTH__
+  <p><code>ready</code>는 서버에서 16개 경로가 응답한 상태입니다. 실습실 연결은 <a href="#classroom">첫 수업</a>에서 별도로 확인합니다. <code>stopped</code>는 종료 코드 1과 함께 표시됩니다.</p>
+  <a class="primary" href="server/OPERATE.html" target="_blank" rel="noopener noreferrer">운영 점검표 열기 ↗</a>
+  <details open><summary>답안이 늦게 채점되거나 점수가 안 보일 때</summary>
+    <p>접수번호가 있다면 재제출 전에 <strong>채점 현황</strong>에서 대기와 처리 시간을 확인하세요. 채점이 끝났다면 마감 후 공개와 수동 공개 설정을 점검합니다.</p>
+  </details>
+  <h3>수업 종료와 백업</h3>
+  <p>신규 제출을 마감하고 모든 채점과 저장을 마칩니다. 서비스를 중지하고 쓰기가 멈췄는지 확인하세요. 설치 폴더 밖의 비공개 폴더에 백업하고 지문은 별도로 보관합니다.</p>
+  <p class="warning"><strong>수업 보관은 학생 정보를 파기합니다.</strong> 일시 중단이나 서비스 종료에 사용하지 마세요.</p>
+  <h3>복원 연습과 교체 장비</h3>
+  <p>백업과 최신 자료를 대조해 복원 연습을 마칩니다. 최신 사본이 없거나 파기 이력이 다르면 중단하세요. 같은 판·기관 ID·설치 경로를 사용하는 별도 빈 설치본에 복원하고 계정 권한과 제출 기록을 확인합니다.</p>
+  <a href="server/OPERATE.md" target="_blank" rel="noopener noreferrer">중지·백업·복원 절차와 명령 ↗</a>
+  <div class="pager"><a href="#classroom">← 첫 수업</a><a href="#prepare">장비 준비로 ↑</a></div>
+</section>
+</div>
+</div>
+</main>
+<footer class="wrap">관련 문서는 새 탭에서 열립니다. 이 화면은 서버 접속과 명령 실행을 하지 않습니다. 발행자 서명과 기관 운영 승인은 별도입니다.</footer>
+<div role="status" id="status"></div>
+<script>__SCRIPT__</script>
+</body>
+</html>

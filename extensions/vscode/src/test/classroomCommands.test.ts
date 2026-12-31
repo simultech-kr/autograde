@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ApiError } from "../api";
-import { ClassroomActionError, ClassroomCommands, parseClassroomCommands, type ClassroomCommand,
+import { ClassroomActionError, ClassroomCommands, parseClassroomBatch, parseClassroomCommands, type ClassroomCommand,
   type ClassroomCommandContext, type ClassroomCommandResponse } from "../classroomCommands";
 
 const flush = async () => {for (let i = 0; i < 30; i++) await Promise.resolve();};
@@ -36,7 +36,7 @@ function fixture() {
     signals: [] as AbortSignal[], duringPoll: async () => {}};
   const runner = new ClassroomCommands({
     pollClassroomCommands: async (_scope, signal) => {state.polls++; state.signals.push(signal); await state.duringPoll(); if (state.failPoll) throw new ApiError("offline", 503);
-      return state.commands.filter(row => ["received", "accepted"].includes(row.status));},
+      return {commands:state.commands.filter(row => ["received", "accepted"].includes(row.status)),screenShare:"disabled"};},
     respondClassroomCommand: async (id, response) => {
       state.responses.push(response);
       if (response.status === "accepted") {
@@ -53,6 +53,30 @@ function fixture() {
   return {runner, clock, state, setContext(value: ClassroomCommandContext | undefined) {context = value; runner.reconcile();}, getContext: () => context};
 }
 
+test("only the optional boolean enables sharing and unrelated commands are retained", () => {
+  const value={commands:[command()],server_time:new Date(start).toISOString()};
+  assert.equal(parseClassroomBatch(value,start).screenShare,"legacy");
+  for(const enabled of [true,false,1,"true",null,{}]) {
+    const result=parseClassroomBatch({...value,screen_share_enabled:enabled},start);
+    assert.equal(result.commands.length,1);
+    assert.equal(result.screenShare,enabled===true?"enabled":enabled===false?"disabled":"invalid");
+  }
+});
+test("empty command polls propagate policy only to the registered seat and refresh does not reset backoff",async()=>{
+  const f=fixture(),seen:string[]=[];
+  f.state.commands=[];
+  f.runner.onScreenSharePolicy=(ctx,p)=>{assert.deepEqual(ctx,f.getContext());seen.push(p);};
+  f.runner.reconcile(); await f.clock.advance(0);
+  assert.deepEqual(seen,["disabled"]);
+  f.state.failPoll=true;
+  for(let i=0;i<14;i++){f.runner.reconcile();await f.clock.advance(1000);}
+  assert.equal(f.state.polls,2);
+  f.state.failPoll=false;
+  f.state.duringPoll=async()=>{f.setContext(undefined);};
+  await f.clock.advance(1000);
+  assert.equal(f.state.polls,3);assert.deepEqual(seen,["disabled"]);
+  f.runner.dispose();
+});
 test("polling requires a registered current workspace and never sends requests while logged out", async () => {
   const f = fixture(); f.setContext(undefined); await f.clock.advance(30000);
   assert.equal(f.state.polls, 0); assert.equal(f.state.prompts, 0); f.runner.dispose();
@@ -154,7 +178,7 @@ test("remaining request lifetime uses server time, caps TTL, and shrinks on subs
 test("expiry aborts an open student confirmation and cannot perform a late action", async () => {
   const f = fixture(); let aborted = false;
   const runner = new ClassroomCommands({
-    pollClassroomCommands: async () => [command()], respondClassroomCommand: async () => {throw new Error("must not respond");},
+    pollClassroomCommands: async () => ({commands:[command()], screenShare:"legacy"}), respondClassroomCommand: async () => {throw new Error("must not respond");},
   }, f.getContext, async (_command, signal) => new Promise<boolean>(resolve => {
     signal.addEventListener("abort", () => {aborted = true; resolve(true);}, {once: true});
   }), async () => {throw new Error("must not execute");}, message => f.state.statuses.push(message), f.clock);
@@ -165,7 +189,7 @@ test("expiry aborts an open student confirmation and cannot perform a late actio
 test("a receipt rejected as older than the request becomes submission-unconfirmed, without resubmitting", async () => {
   const f = fixture(); const replies: ClassroomCommandResponse[] = []; let actions = 0;
   const runner = new ClassroomCommands({
-    pollClassroomCommands: async () => [command({kind: "save_submit"})],
+    pollClassroomCommands: async () => ({commands:[command({kind: "save_submit"})], screenShare:"legacy"}),
     respondClassroomCommand: async (_id, response) => {replies.push(response); if (response.status === "completed") throw new ApiError("old receipt", 409);},
   }, f.getContext, async () => true, async () => {actions++; return {status: "completed", result_code: "submission_received", result: {submission_id: "old-receipt"}};}, () => {}, f.clock);
   runner.reconcile(); await f.clock.advance(30000);

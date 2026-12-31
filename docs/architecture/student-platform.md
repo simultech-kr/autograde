@@ -237,6 +237,8 @@ activation: issued -> consumed
                   └─> expired
 
 device:     pending -> approved -> consumed
+               │          ├──────> denied
+               │          └──────> expired
                ├────> denied
                └────> expired
 ```
@@ -247,6 +249,41 @@ Extension은 승인 전까지 server가 지정한 interval로 polling합니다. 
 device pairing은 outbound 요청만 사용하며 WSL 또는 Windows host에 inbound callback
 port를 열지 않습니다. token endpoint는 `authorization_pending`, `slow_down`,
 `access_denied`, `expired_token`을 구분하며 RFC 8628 polling 동작을 구현합니다.
+
+### Google 인증과 Classroom 조회 수명
+
+[기관 설정](../operations/google-classroom.md)에서 두 플러그인을 독립적으로 선택합니다. 콜백 URI는 하나입니다. 서버는 이미 저장한 요청의 용도에 따라 검증할 쿠키와 취소 범위를 선택합니다. 잘못된 요청 또는 다른 목적의 응답으로 현재 탭의 콜백 쿠키를 지우지 않습니다.
+
+| 작업 | 콜백에만 전달되는 쿠키 | 새 요청과 종료 기준 |
+| --- | --- | --- |
+| 학생 로그인 | `autograde_google_flow` | 브라우저의 교대 표식을 대조합니다. 같은 브라우저의 다른 학생 로그인과 로그아웃은 진행 중인 요청을 취소합니다. |
+| 실습 중 로그인 연장 | `autograde_google_renewal_flow` | 원래 학생 로그인과 연장 요청을 대조합니다. 확인 창에서 구글 인증을 마친 뒤 기존 실습 탭의 명시적인 POST로만 연장합니다. |
+| 교수자 Classroom | `autograde_google_classroom_flow` | 조회를 시작한 교수자 로그인에 귀속합니다. 다시 연결하면 같은 로그인에서 앞서 시작한 요청과 기존 조회 권한을 취소합니다. |
+
+각각의 콜백 쿠키는 최대 5분간 유지합니다. 인증 제공자에게 요청을 보내는 동안 서버의 잠금이나 DB 트랜잭션을 유지하지 않습니다. 응답 처리 시 원래 요청이 유효한지, 기관에서 해당 플러그인을 계속 사용 중인지 재확인합니다. 개인 교수자 로그인 상태는 마지막 활동 시각을 연장하지 않고 대조합니다.
+
+교수자 조회 권한은 서버 메모리에서 최대 10분간 사용합니다. 시스템의 단조 시계로 만료를 확인하고 화면에는 남은 시간을 한국 시각으로 환산해 표시합니다. `POST /instructor/google/disconnect`는 현재 교수자 로그인과 CSRF, 화면에서 확인한 해당 연결의 임시 식별자를 검증합니다. 식별자는 Google 토큰과 구분하며 권한이 없습니다. 이전 화면에서 종료하려 하면 409로 안내하고 이후의 연결을 유지합니다. 종료해도 분반 매핑과 명단은 변경하지 않습니다. [시험과 기관 확인 범위](../testing/google-classroom-session.md)를 참고하세요.
+
+### 학생의 좌석 교대와 연결 해제
+
+[웹 좌석 교대](../operations/student-seat-turnover.md)와 IDE 권한은 독립적으로 관리합니다. 같은 계정으로 다른 브라우저에서 로그인하면 이전 웹 로그인은 만료됩니다. 화면이 보이는 동안 학생 포털은 `GET /student/api/session`으로 보통 15~20초마다 로그인 범위를 대조합니다. 기존 수업 웹은 수강 범위도 대조합니다. 이 조회는 세션을 연장하지 않습니다.
+
+- 기존 로그인 또는 수강이 끝났음을 서버의 해당 오류 코드나 범위 변경으로 확인하면 이전 화면과 입력을 제거합니다. 이 탭에서 새 학생을 자동으로 불러오거나 로그아웃을 재전송하지 않습니다.
+- 10초 내에 확인하지 못하거나 프록시 응답이 모호하면 화면을 가리고 재확인을 요청합니다. 비밀번호와 활성화 코드를 지우고 작성 중인 보고서는 현재 탭에 유지합니다. 새로 로그인해 기존 세션이 끝나면 저장하지 않은 작업도 사라집니다.
+- Google 일반 로그인은 시작 시점의 로그인과 취소 표식을 검사합니다. 같은 브라우저의 로그인 전환과 로그아웃은 대기 중인 인증을 취소합니다. 외부 응답 후와 세션 발급 시에도 취소·만료 여부를 검사합니다. [시험 범위](../testing/student-seat-turnover.md)를 참고하세요.
+
+같은 학생·분반에 승인된 IDE가 여럿이면 먼저 토큰 발급에 성공한 한 곳만 로그인됩니다. 발급과 같은 트랜잭션에서 기존 세션 및 갱신 권한을 폐기하고 다른 승인 완료 건을 거절합니다. 발급에 실패하면 모두 원래 상태로 돌아갑니다. 아직 사용하지 않은 수령 코드와 승인 전 요청은 이 교대만으로 사라지지 않습니다. 학생이 별도로 새로 승인하면 정상적으로 자리를 옮길 수 있습니다.
+
+[IDE 연결 관리](../operations/student-ide-connection.md)는 `POST /student/api/course/{course_key}/ide-connection`을 사용합니다. 학생 포털이 사용 중인 로그인, 분반 권한, Origin, CSRF를 검사합니다. 본인 확인은 로그인 세션에서 얻으며 학번이나 기기 ID를 요청 인자로 받지 않습니다.
+
+| 단계 | 요청 필드 | 서버 처리 |
+| --- | --- | --- |
+| 상태 확인 | `action=review`, `csrf` | 유효한 IDE 로그인, 승인 후 대기, 미사용 수령 코드의 수와 최근 시각을 반환합니다. 해제할 대상이 있으면 확인값도 제공합니다. |
+| 해제 | `action=disconnect`, `csrf`, `confirm=disconnect`, `review` | 같은 로그인과 분반의 권한, 확인 후 120초 미만인지, 대상 식별자 집합이 같은지 다시 확인합니다. 하나라도 바뀌었으면 해제하지 않습니다. |
+
+대상이나 확인 시간이 달라지면 `409 ide_connection_changed`로 응답합니다. 일반적인 IDE 사용과 같은 세션 안의 갱신은 대상 변경으로 보지 않습니다. 조회는 학생이 창을 열 때만 수행합니다. 확인값은 URL이나 영구 저장소에 남기지 않습니다. 같은 포털 로그인·분반의 다른 탭에는 성공 후 수령 코드 표시를 지우라는 신호만 보냅니다. 다른 브라우저에 남은 표시를 신뢰하지 않으며 실제 권한 검사는 서버가 담당합니다.
+
+이 작업은 웹 제출용 기록, 과제 수락 기록, 계정 활성화, 수강 관계와 공식 제출을 그대로 유지합니다. 이미 처리 중인 요청을 취소하거나 원격 PC에서 파일을 지우지 않습니다. [시험 범위](../testing/student-ide-connection.md)를 참고하세요.
 
 ### token 경계
 
@@ -294,7 +331,7 @@ LAN에서 합성·사전 검토 코드의 호환 로그인 기능만 잠깐 시�
 
 ## submission protocol
 
-Direct bundle contract는 다음과 같습니다.
+파일 과제는 매번 제출할 때 고유한 요청 키를 발급합니다. 전송이 끊기면 로그인한 IDE 창에서 해당 키로 서버에 접수 여부를 확인합니다.
 
 ```http
 POST /v1/assignments/{assignment_id}/submissions
@@ -306,12 +343,28 @@ Content-Length: <bounded-size>
 <AUTOGRADE-BUNDLE manifest를 포함한 submission tar.gz>
 ```
 
-server는 인증/수강/과제 window를 확인하고 upload를 compressed·expanded byte 수와 entry 수로
-제한합니다. 검증된 archive digest와 크기, assessment/data digest, grading runtime,
-rubric/version, result policy를 receipt에 고정한 뒤 `202 accepted`를 반환합니다. Production
-runtime에서는 runner image digest도 고정합니다. 같은 학생·과제·source digest의
-semantic retry는 기존 제출로 합쳐지고, 같은 idempotency key에 다른 valid bundle을 보내면
-`409 Conflict`다.
+서버는 인증·수강 상태와 제출 기간을 확인하고 압축 전후 크기와 파일 수를 제한합니다. 검증한 파일의 지문과 크기, 채점 기준·자료의 지문, 실행 환경과 점수 공개 방식을 접수 당시 값으로 고정하고 `202 Accepted`를 반환합니다. 같은 학생·과제·요청 키에 같은 요청이면 기존 접수번호를 반환하고 내용이 바뀌면 `409 Conflict`로 거부합니다. **같은 파일도 새 키로 제출하면 별도 시도**입니다.
+
+개발 서버와 VS Code 0.5.39에서는 응답을 받지 못했을 때 다음 경로로 조회합니다. 키는 헤더에만 담습니다.
+
+```http
+GET /v1/assignments/{assignment_id}/submission-receipt
+Authorization: Bearer <access-token>
+Idempotency-Key: <original-key>
+Cache-Control: no-store
+```
+
+서버는 세션·수강과 해당 과제 접근을 검사한 뒤 SQLite 읽기 트랜잭션에서 요청 키 매핑, 접수 원본, 답안 지문과 크기, 시각을 대조합니다. 요청 지문은 접수 당시의 과제 버전으로 다시 계산합니다. 같은 시각의 최신 제출은 기존 이력 목록과 동일하게 행 순서로 판별합니다. 마감 후에도 과제가 공개 상태이고 본인의 접근 권한이 유효하면 조회할 수 있습니다.
+
+| 결과 | 처리 |
+| --- | --- |
+| 200, `lookup=bundle-receipt-v1` | `key_sha256`은 원래 요청 키의 SHA-256 소문자 16진수입니다. `submission`은 조회한 접수, `latest_submission_id`는 같은 시점의 최신 접수번호입니다. 점수와 공개 여부는 기존 결과 API의 정책을 따릅니다. |
+| 200, 두 접수 필드가 `null` | 조회 시점에 본인의 요청이 아직 확인되지 않았습니다. 자동 업로드를 시작하지 않습니다. |
+| 400, 401, 403 | 키 누락·중복, 본문·쿼리 사용, 로그인 만료, 접근 권한을 확인합니다. |
+| 503 `receipt_unavailable` | 키 매핑과 접수 기록 사이에 불일치가 있습니다. 교수자가 제출 이력을 확인합니다. |
+| 404 `not_found` | 이전 서버와 호환하기 위해 기존 제출 이력을 조회하고 일치한 파일은 후보로만 표시합니다. |
+
+서버는 응답에 원문 키, 파일 경로, 이전 최고점이나 학번을 포함하지 않습니다. 인증 헤더와 요청 키를 로그에 넣지 않습니다. [IDE 사용 절차](../operations/ide-receipt-85.md)와 [동시 조회 시험](../testing/ide-receipt-86.md)을 참고하세요.
 
 Git exact-SHA 호환 contract는 다음과 같습니다.
 
@@ -426,6 +479,7 @@ GET    /v1/me
 GET    /v1/assignments
 GET    /v1/assignments/{id}/starter
 POST   /v1/assignments/{id}/submissions
+GET    /v1/assignments/{id}/submission-receipt
 GET    /v1/assignments/{id}/repository
 POST   /v1/submissions
 GET    /v1/submissions/{id}

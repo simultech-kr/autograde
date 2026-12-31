@@ -1,0 +1,11 @@
+{
+  "modules": [
+    "tests/unit/test_python_institution_kit.py",
+    "tests/unit/test_pack_portal_trial.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "query": "report_backup or paired_portal or pack_portal_trial",
+  "skipped": 0,
+  "tests": 35
+}

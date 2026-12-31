@@ -1,0 +1,12 @@
+{
+  "loopback": true,
+  "passed": 105,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_retired_handouts.py": "fc95dadec0a19cbbf7c4d1a89e732121eaf679b88ece785e705593953284bb64",
+    "tests/unit/test_retired_mac_previews.py": "b53b21bd1408fc087649ead4a690f9085f250e3a3bde8685aa2443fd97cbc415",
+    "tests/unit/test_retired_trial_copies.py": "1587289bfec92070fcdb98755eab932e0b2f353d30219344cfcd1eef0bd7926e"
+  }
+}

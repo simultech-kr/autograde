@@ -11,6 +11,7 @@ import hashlib
 import json
 import csv
 import io
+import math
 import re
 import secrets
 import threading
@@ -61,16 +62,31 @@ CREATE TABLE IF NOT EXISTS student_roster_changes (
 );
 '''
 _SLOTS = threading.BoundedSemaphore(4)
+# A full classroom can enter together. Keep the memory bound on password
+# hashing and allow one short queue; no write transaction spans this wait.
+_LOGIN_WAIT_SECONDS = 5
 _DUMMY = hash_member_password('dummy-member-password', salt=b'\0' * 16)
 
 
 class RegistrationError(ValueError):
-    def __init__(self, message, status=400):
+    def __init__(self, message, status=400, *, retry_after=None):
         super().__init__(message)
         self.status = status
+        self.retry_after = retry_after
+
+
+class StudentAuthBusy(RegistrationError):
+    def __init__(self):
+        super().__init__('인증 요청이 많아 비밀번호 확인을 시작하지 못했습니다. 2초 후 다시 시도하세요.',
+                         503, retry_after=2)
 
 
 class InvalidMembershipCode(RegistrationError):
+    def __init__(self):
+        super().__init__('코드와 학번을 확인하거나 새 코드를 요청하세요.', 403)
+
+
+class MembershipEligibilityChanged(RegistrationError):
     def __init__(self):
         super().__init__('코드와 학번을 확인하거나 새 코드를 요청하세요.', 403)
 
@@ -127,6 +143,44 @@ def _token_eligible(db, course, key):
                       (course, key)).fetchone()
 
 
+# A local instructor needs to know whether the ID-only invitation can work,
+# never which other course, email or account caused the conflict. Use the
+# same rule for signup, preview and live roster reads (r = candidate IDs).
+_RESERVED_SIGNUP = """
+    EXISTS (SELECT 1 FROM google_roster_students g WHERE g.student_key=r.student_key)
+    AND NOT (:classroom_only AND EXISTS (
+        SELECT 1 FROM student_classroom_eligibility x WHERE x.student_key=r.student_key))
+"""
+_LOCAL_METHOD_UNAVAILABLE = """
+    (EXISTS (SELECT 1 FROM google_student_links l WHERE l.student_key=r.student_key)
+     OR (NOT EXISTS (SELECT 1 FROM student_accounts a WHERE a.student_key=r.student_key)
+         AND """ + _RESERVED_SIGNUP + """))
+"""
+# Existing grants have their own readiness, lock and suspension diagnostics.
+_LOCAL_METHOD_CONFLICT = _LOCAL_METHOD_UNAVAILABLE + """
+    AND NOT EXISTS (
+        SELECT 1 FROM platform_students s JOIN platform_enrollments e ON e.student_id=s.id
+        WHERE e.course_key=:course AND s.student_key=r.student_key)
+"""
+
+
+def course_roster_query(*, managed, classroom_only, include_external):
+    """Return only roster keys and admission state, scoped by the caller's :course.
+
+    The external list is an instructor-only surface. Never fall back to a
+    superseded local CSV when its replacement is unavailable or restricted.
+    """
+    if not managed:
+        return ("SELECT r.student_key, CASE WHEN " + _LOCAL_METHOD_CONFLICT +
+                " THEN 'account_method' END AS admission FROM student_course_eligibility r "
+                "WHERE r.course_key=:course")
+    if not include_external:
+        return 'SELECT NULL AS student_key, NULL AS admission WHERE 0'
+    from .google_membership import _LOCAL_STATUS, _STATUS
+    query = _LOCAL_STATUS if classroom_only else _STATUS
+    return 'SELECT student_key, status AS admission FROM (' + query + ' WHERE r.course_key=:course)'
+
+
 class StudentRegistration:
     def __init__(self, state):
         self.state = state
@@ -136,32 +190,35 @@ class StudentRegistration:
         now = time.time()
         with self.state._write() as db:
             db.execute('DELETE FROM student_account_attempts WHERE expires_at<=?', (now,))
-            row = db.execute('SELECT count FROM student_account_attempts WHERE scope=? AND identity=?', (scope, identity)).fetchone()
+            row = db.execute('SELECT count, expires_at FROM student_account_attempts WHERE scope=? AND identity=?',
+                             (scope, identity)).fetchone()
             if row and row['count'] >= limit:
-                raise RegistrationError('요청이 반복되었습니다. 잠시 후 다시 시도하세요.', 429)
+                retry = max(1, min(seconds, math.ceil(row['expires_at'] - now)))
+                raise RegistrationError(f'요청이 반복되었습니다. {retry}초 후 다시 시도하세요.',
+                                        429, retry_after=retry)
             db.execute('INSERT INTO student_account_attempts VALUES(?,?,1,?) '
                        'ON CONFLICT(scope,identity) DO UPDATE SET count=count+1', (scope, identity, now + seconds))
 
-    @staticmethod
-    def _new_verifier(password):
+    def _new_verifier(self, password, *, attempt=None):
         if not _SLOTS.acquire(timeout=2):
-            raise RegistrationError('서버가 잠시 바쁩니다. 다시 시도하세요.', 503)
+            raise StudentAuthBusy()
         try:
-            return hash_member_password(password)
-        except (ValueError, TypeError) as exc:
-            raise RegistrationError(str(exc)) from exc
+            if attempt:
+                self._attempt(*attempt)
+            try:
+                return hash_member_password(password)
+            except (ValueError, TypeError) as exc:
+                raise RegistrationError(str(exc)) from exc
         finally:
             _SLOTS.release()
 
     def register(self, key, password, *, course=None):
         key = student_key(key)
         self._attempt('signup-global', '*', limit=60, seconds=60)
-        self._attempt('signup', key)
-        verifier = self._new_verifier(password)
+        verifier = self._new_verifier(password, attempt=('signup', key))
         with self.state._write() as db:
-            reserved = db.execute('SELECT 1 FROM google_roster_students WHERE student_key=?', (key,)).fetchone()
-            if reserved and _classroom_only(db):
-                reserved = not db.execute('SELECT 1 FROM student_classroom_eligibility WHERE student_key=?', (key,)).fetchone()
+            reserved = db.execute('SELECT 1 FROM (SELECT :key AS student_key) r WHERE ' + _RESERVED_SIGNUP,
+                                  dict(key=key, classroom_only=_classroom_only(db))).fetchone()
             if (reserved or db.execute('SELECT 1 FROM student_accounts WHERE student_key=?', (key,)).fetchone()
                     or db.execute('SELECT 1 FROM platform_students WHERE student_key=?', (key,)).fetchone()):
                 raise RegistrationError('이미 등록되었거나 등록을 진행할 수 없는 학번입니다. 로그인하거나 담당 교수자에게 문의하세요.', 409)
@@ -207,14 +264,17 @@ class StudentRegistration:
     def authenticate(self, key, password):
         key = student_key(key)
         self._attempt('login-global', '*', limit=180, seconds=60)
-        self._attempt('login', key)
+        if not _SLOTS.acquire(timeout=_LOGIN_WAIT_SECONDS):
+            raise StudentAuthBusy()
         try:
-            account = self.account(key)
-        except PlatformAccessDenied:
-            account = None
-        if not _SLOTS.acquire(timeout=2):
-            raise RegistrationError('서버가 잠시 바쁩니다. 다시 시도하세요.', 503)
-        try:
+            # Only charge the student when the server has capacity to verify.
+            # Reserve atomically before doing any password work, even if the
+            # account does not exist. Keep the global admission limit above.
+            self._attempt('login', key)
+            try:
+                account = self.account(key)
+            except PlatformAccessDenied:
+                account = None
             matched = verify_student_password(password, account['password_hash'] if account else _DUMMY)
         finally:
             _SLOTS.release()
@@ -309,6 +369,10 @@ class StudentRegistration:
             # registered by the wrong person. Recovery never activates it.
             if not (eligible or enrolled) or (purpose == 'reset' and not account):
                 raise RegistrationError('수강 명단과 회원 상태를 확인하세요.', 409)
+            if not self._google_section(db, course) and db.execute(
+                    'SELECT 1 FROM (SELECT :key AS student_key) r WHERE ' + _LOCAL_METHOD_UNAVAILABLE,
+                    dict(key=key, classroom_only=_classroom_only(db))).fetchone():
+                raise RegistrationError('계정 방식 확인이 필요합니다. 학번과 수업의 로그인 방식을 기관 관리자와 확인하세요.', 409)
             if db.execute('SELECT 1 FROM google_student_links WHERE student_key=?', (key,)).fetchone():
                 raise RegistrationError('Google 계정으로 가입한 학생은 Google에서 계정을 복구하세요.', 409)
             db.execute('DELETE FROM student_membership_tokens WHERE expires_at<=? OR (student_key=? AND purpose=? AND used_at IS NULL)', (time.time(), key, purpose))
@@ -327,7 +391,9 @@ class StudentRegistration:
         eligible = _token_eligible(db, row['course_key'], key)
         enrolled = db.execute('SELECT 1 FROM platform_enrollments e JOIN platform_students s ON s.id=e.student_id WHERE e.course_key=? AND s.student_key=? AND e.active=1 AND s.active=1', (row['course_key'],key)).fetchone()
         if not (eligible or enrolled):
-            raise RegistrationError('코드와 학번을 확인하거나 새 코드를 요청하세요.', 403)
+            # The code matched the account but no longer authorizes the action.
+            # Another attempt must recheck eligibility before confirming it.
+            raise MembershipEligibilityChanged()
         return row
 
     def activate_token(self, account, token):
@@ -355,11 +421,10 @@ class StudentRegistration:
     def reset_password(self, key, token, new_password):
         key = student_key(key)
         self._attempt('reset-global', '*', limit=60, seconds=60)
-        self._attempt('reset', key)
         return self._replace_password(key, new_password, token=token)
 
     def _replace_password(self, key, password, *, account=None, token=None):
-        verifier = self._new_verifier(password)
+        verifier = self._new_verifier(password, attempt=('reset', key) if account is None else None)
         with self.state._write() as db:
             current = db.execute('SELECT * FROM student_accounts WHERE student_key=? AND active=1', (key,)).fetchone()
             if not current:
@@ -389,7 +454,7 @@ class StudentRegistration:
             return [dict(row) for row in db.execute('SELECT r.request_id,r.student_key,r.status,r.created_at,r.updated_at,a.verified,a.active AS account_active '
                 'FROM student_course_registrations r JOIN student_accounts a ON a.student_key=r.student_key WHERE r.course_key=? ORDER BY CASE r.status WHEN \'pending\' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 1000', (course,))]
 
-    def roster_overview(self, course):
+    def roster_overview(self, course, *, include_external=False, google_login=True):
         """Read membership and enrollment facts for this course's students only.
 
         Callers must authorize the course before and after this read. A global
@@ -400,17 +465,33 @@ class StudentRegistration:
             db.execute('BEGIN')
             if not db.execute('SELECT 1 FROM admin_courses WHERE course_key=?', (course,)).fetchone():
                 raise PlatformNotFound()
+            policy = persisted_flags(db)
+            if policy is not None:
+                google_login = policy.google_login
+            managed = self._google_section(db, course)
+            linked = managed and bool(db.execute(
+                'SELECT 1 FROM google_classrooms WHERE course_key=?', (course,)).fetchone())
+            classroom_only = bool(policy and policy.classroom and not google_login and (linked or not managed))
+            paused = managed and not (policy.classroom if linked and policy else google_login)
+            roster = course_roster_query(managed=managed, classroom_only=classroom_only,
+                                         include_external=include_external and not paused)
+            # An external CSV can introduce keys that have never participated
+            # in this course. Show admission state only for those rows.
             return [dict(row) for row in db.execute('''
-                WITH allowed AS (
+                WITH roster AS (''' + roster + '''), allowed AS (
                     SELECT student_key FROM student_effective_eligibility WHERE course_key=:course
                     UNION SELECT student_key FROM student_classroom_eligibility
                     WHERE course_key=:course AND :classroom_only
-                ), scoped(student_key) AS (
-                    SELECT student_key FROM student_course_eligibility WHERE course_key=:course
-                    UNION SELECT student_key FROM allowed
+                ), associated(student_key) AS (
+                    SELECT student_key FROM allowed
                     UNION SELECT student_key FROM student_course_registrations WHERE course_key=:course
                     UNION SELECT s.student_key FROM platform_enrollments e
                         JOIN platform_students s ON s.id=e.student_id WHERE e.course_key=:course
+                ), outstanding(student_key) AS (
+                    SELECT DISTINCT student_key FROM student_membership_tokens
+                    WHERE course_key=:course AND purpose='activate' AND used_at IS NULL AND expires_at>:now
+                ), scoped(student_key) AS (
+                    SELECT student_key FROM roster UNION SELECT student_key FROM associated
                 )
                 SELECT scoped.student_key,COALESCE(p.name,'') AS name,
                     a.active AS account_active,a.verified,a.student_id AS account_student_id,
@@ -418,17 +499,29 @@ class StudentRegistration:
                     e.id AS enrollment_id,e.active AS enrollment_active,
                     CASE WHEN pw.password_hash=a.password_hash THEN 1 ELSE 0 END AS has_password,
                     pw.locked_until,r.status AS request_status,r.created_at AS requested_at,
-                    CASE WHEN allowed.student_key IS NULL THEN 0 ELSE 1 END AS eligible
+                    outstanding.student_key IS NOT NULL AS activation_pending,
+                    CASE WHEN allowed.student_key IS NULL OR roster.admission='account_method' THEN 0 ELSE 1 END AS eligible,
+                    roster.student_key IS NOT NULL AS roster_listed, roster.admission,
+                    NOT :login AND EXISTS (SELECT 1 FROM google_student_links l
+                        WHERE l.student_key=a.student_key) AS login_disabled, :paused AS roster_paused
                 FROM scoped
+                LEFT JOIN associated ON associated.student_key=scoped.student_key
+                LEFT JOIN roster ON roster.student_key=scoped.student_key
                 LEFT JOIN student_accounts a ON a.student_key=scoped.student_key
+                    AND roster.admission IS NOT 'account_method'
+                    AND (NOT :managed OR associated.student_key IS NOT NULL)
                 LEFT JOIN platform_students s ON s.student_key=scoped.student_key
-                LEFT JOIN admin_student_profiles p ON p.student_id=s.id
+                    AND roster.admission IS NOT 'account_method'
+                    AND (NOT :managed OR associated.student_key IS NOT NULL)
                 LEFT JOIN platform_enrollments e ON e.student_id=s.id AND e.course_key=:course
+                LEFT JOIN admin_student_profiles p ON p.student_id=s.id AND (NOT :managed OR e.id IS NOT NULL)
                 LEFT JOIN platform_student_passwords pw ON pw.enrollment_id=e.id
                 LEFT JOIN student_course_registrations r ON r.student_key=scoped.student_key AND r.course_key=:course
+                LEFT JOIN outstanding ON outstanding.student_key=a.student_key AND a.active=1 AND a.verified=0
                 LEFT JOIN allowed ON allowed.student_key=scoped.student_key
                 ORDER BY scoped.student_key
-                ''', {'course': course, 'classroom_only': _classroom_only(db)})]
+                ''', {'course': course, 'classroom_only': classroom_only, 'login': google_login,
+                      'managed': managed, 'paused': paused, 'now': time.time()})]
 
     @staticmethod
     def parse_roster(content):
@@ -455,12 +548,19 @@ class StudentRegistration:
             raise ValueError('UTF-8 CSV 형식을 확인하세요.') from exc
         return keys, duplicates
 
+    @staticmethod
+    def _roster_course(db, course):
+        # A roster can be staged before opening a section. It is not an
+        # enrollment and never suffices for identity verification.
+        return db.execute("SELECT status,revision FROM admin_courses WHERE course_key=? "
+                          "AND status IN ('preparation','active')", (course,)).fetchone()
+
     def upload_eligibility(self, course, content, *, reauthorize=lambda: None):
         keys, _ = self.parse_roster(content)
         with self.state._write() as db:
             reauthorize()
-            if not db.execute("SELECT 1 FROM admin_courses WHERE course_key=? AND status='active'", (course,)).fetchone():
-                raise PlatformNotFound('운영 중인 수업이 아닙니다.')
+            if not self._roster_course(db, course):
+                raise PlatformNotFound('준비 또는 운영 중인 수업이 아닙니다.')
             now = utc_iso()
             db.executemany('INSERT OR IGNORE INTO student_course_eligibility VALUES(?,?,?)', [(course,key,now) for key in sorted(keys)])
             matched = self._match_course(db, course)
@@ -472,31 +572,46 @@ class StudentRegistration:
         keys, duplicates = self.parse_roster(content)
         with self.state._write() as db:
             reauthorize()
-            if not db.execute("SELECT 1 FROM admin_courses WHERE course_key=? AND status='active'", (course,)).fetchone():
-                raise PlatformNotFound()
+            offering = self._roster_course(db, course)
+            if not offering:
+                raise PlatformNotFound('준비 또는 운영 중인 수업이 아닙니다.')
+            if self._google_section(db, course):
+                raise RegistrationError('Google 수강 명단에서 학번과 이메일을 등록하세요.', 409)
             old = {r['student_key'] for r in db.execute('SELECT student_key FROM student_course_eligibility WHERE course_key=?', (course,))}
+            encoded_keys = json.dumps(sorted(keys))
+            account_checks = db.execute(
+                'SELECT COUNT(*) FROM (SELECT value AS student_key FROM json_each(:keys)) r WHERE ' +
+                _LOCAL_METHOD_CONFLICT, dict(keys=encoded_keys, course=course, classroom_only=_classroom_only(db))
+            ).fetchone()[0]
             pending = {r['student_key'] for r in db.execute("SELECT r.student_key FROM student_course_registrations r JOIN student_accounts a ON a.student_key=r.student_key WHERE r.course_key=? AND r.status='pending' AND a.verified=1 AND a.active=1", (course,))}
             change_id = 'rc_' + secrets.token_hex(16)
             db.execute('DELETE FROM student_roster_changes WHERE expires_at<=?', (time.time(),))
             db.execute('INSERT INTO student_roster_changes VALUES(?,?,?,?,?,?,?,NULL)',
-                       (change_id, course, str(actor), mode, json.dumps(sorted(keys)), self._roster_digest(old), time.time()+900))
+                       (change_id, course, str(actor), mode, encoded_keys, self._roster_digest(old, offering), time.time()+900))
         return {'change_id': change_id, 'mode': mode, 'total': len(keys), 'added': len(keys-old),
                 'existing': len(keys&old), 'removed': len(old-keys) if mode == 'replace' else 0,
-                'duplicates': duplicates, 'pending_verified': len(keys&pending), 'sample': sorted(keys)[:20]}
+                'duplicates': duplicates, 'pending_verified': len(keys&pending), 'sample': sorted(keys)[:20],
+                'account_checks': account_checks}
 
     @staticmethod
-    def _roster_digest(keys):
-        return hashlib.sha256(json.dumps(sorted(keys)).encode()).hexdigest()
+    def _roster_digest(keys, offering):
+        # A preparation preview must never acquire the power to enroll
+        # students if another instructor opens the course before confirmation.
+        snapshot = (offering['status'], offering['revision'], sorted(keys))
+        return hashlib.sha256(json.dumps(snapshot).encode()).hexdigest()
 
     def apply_eligibility(self, course, change_id, *, actor, reauthorize=lambda: None):
         with self.state._write() as db:
             reauthorize()
             row = db.execute('SELECT * FROM student_roster_changes WHERE change_id=? AND course_key=? AND actor=? AND expires_at>? AND applied_at IS NULL', (change_id, course, str(actor), time.time())).fetchone()
-            if not row or not db.execute("SELECT 1 FROM admin_courses WHERE course_key=? AND status='active'", (course,)).fetchone():
+            offering = self._roster_course(db, course)
+            if not row or not offering:
                 raise RegistrationError('검토 화면이 만료되었거나 이미 처리되었습니다. 파일을 다시 확인하세요.', 409)
+            if self._google_section(db, course):
+                raise RegistrationError('Google 수강 명단에서 학번과 이메일을 등록하세요.', 409)
             old = {r['student_key'] for r in db.execute('SELECT student_key FROM student_course_eligibility WHERE course_key=?', (course,))}
-            if not hmac.compare_digest(self._roster_digest(old), row['before_digest']):
-                raise RegistrationError('다른 작업에서 명단이 변경되었습니다. 파일을 다시 검토하세요.', 409)
+            if not hmac.compare_digest(self._roster_digest(old, offering), row['before_digest']):
+                raise RegistrationError('수업 정보나 명단이 변경되었습니다. 파일을 다시 검토하세요.', 409)
             keys = set(json.loads(row['keys_json']))
             if row['mode'] == 'replace':
                 db.execute('DELETE FROM student_course_eligibility WHERE course_key=?', (course,))
@@ -518,6 +633,10 @@ class StudentRegistration:
                     or db.execute('SELECT 1 FROM google_roster_students WHERE course_key=?', (course,)).fetchone())
 
     def _match_course(self, db, course):
+        # Also covers a pending request revisited when an account is
+        # activated in a different course.
+        if not db.execute("SELECT 1 FROM admin_courses WHERE course_key=? AND status='active'", (course,)).fetchone():
+            return 0
         # Old ID-only lists are never sufficient in an imported section.
         # A teacher's Classroom grant alone cannot authenticate any student.
         if self._google_section(db, course):
@@ -525,8 +644,7 @@ class StudentRegistration:
                 return 0
             rows = db.execute("""SELECT r.* FROM student_course_registrations r
                 JOIN student_classroom_eligibility x USING(course_key, student_key)
-                JOIN admin_courses c USING(course_key)
-                WHERE r.course_key=? AND r.status='pending' AND c.status='active'""", (course,)).fetchall()
+                WHERE r.course_key=? AND r.status='pending'""", (course,)).fetchall()
             return self._match_rows(db, course, rows, reviewer='classroom-roster')
         rows = db.execute("SELECT r.* FROM student_course_registrations r JOIN student_course_eligibility e ON e.course_key=r.course_key AND e.student_key=r.student_key WHERE r.course_key=? AND r.status='pending' "
                           "AND NOT EXISTS (SELECT 1 FROM google_student_links l WHERE l.student_key=r.student_key)",

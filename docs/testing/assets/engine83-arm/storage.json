@@ -1,0 +1,26 @@
+{
+  "clone_and_input_bytes": 17432911346,
+  "host_work_base_bytes": 17259056626,
+  "physical_total_measured": false,
+  "removed": true,
+  "retained_preparation_helper_bytes": 35347,
+  "temporary_file_bytes": 69929634615,
+  "test_scratch_bytes": [
+    270747955,
+    274950748
+  ],
+  "unaccepted_attempt": {
+    "clone_and_input_bytes": 17432911330,
+    "failed_log_sha256": "4c1154c3004abe98cabbd5186b36677ddc4d3ff49e744c777de4aa1e5149f63b",
+    "host_work_base_bytes": 17259056610,
+    "observed_volume_free_delta_bytes": 8625410048,
+    "reason": "Guest stopped after disk trial before release check. Excluded from comparison.",
+    "removed": true,
+    "retained_preparation_helper_bytes": 32559,
+    "retained_raw_sha256": "8b992497b4ed4c628239909efe6393769ba16a0adf38b4d1fe801bd4044e8630",
+    "verified_trial": false
+  },
+  "virtual_machine": true,
+  "vm_only_observed_volume_free_delta_bytes": 21233229824,
+  "vm_temporary_file_bytes": 69383935912
+}

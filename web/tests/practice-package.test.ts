@@ -20,6 +20,18 @@ const portalSuffix = Buffer.concat([suffix, Buffer.alloc(499, 32)]);
 const fullNotices = Array.from({length:14}, (_, i) => ({...notices[0],title:"고지 " + (i + 1)}));
 const fullSuffix = Buffer.alloc(18265524, 32);
 fullSuffix.write("," + JSON.stringify({...runtime,bridge:"not returned",notices:fullNotices}).slice(1) + "</script>");
+const independentPrefix = Buffer.from(prefix);
+independentPrefix.write("per-case CSP");
+const independentSuffix = Buffer.concat([fullSuffix, Buffer.alloc(405, 32)]);
+const guardedPrefix = Buffer.from(prefix);
+guardedPrefix.write("draft guard CSP");
+const guardedSuffix = Buffer.concat([fullSuffix, Buffer.alloc(2142, 32)]);
+const savePrefix = Buffer.from(prefix);
+savePrefix.write("verified save CSP");
+const saveSuffix = Buffer.concat([fullSuffix, Buffer.alloc(5825, 32)]);
+const pendingPrefix = Buffer.concat([savePrefix, Buffer.alloc(78, 32)]);
+pendingPrefix.write("pending editor CSP");
+const pendingSuffix = Buffer.concat([saveSuffix, Buffer.alloc(91, 32)]);
 const serialized = (lessons: unknown[]) => JSON.stringify(lessons).replaceAll("<","\\u003c");
 
 // Stand-ins for the two reviewed ranges. Accept a fixture pin only if its
@@ -28,6 +40,14 @@ const serialized = (lessons: unknown[]) => JSON.stringify(lessons).replaceAll("<
 function fixturePins(t: TestContext) {
   const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
   const pins = new Map([
+    [hash(pendingPrefix),"2120c5841c059b99b9f44842255cd754aa10b21fe6b8c79849ffe6e32fdfde31"],
+    [hash(pendingSuffix),"a6df4515bec72f5d068e53e563c3a3285bd41d35f125a13eadcf5281f6ca07c9"],
+    [hash(savePrefix),"c83eb1926e7887af59d4055353d372b5a3539aa384717a91b9e4daa81973aa4e"],
+    [hash(saveSuffix),"8cc400b43b165507be52561e21efa7111d710fc5acc864e6cfc9372cf8b37fe9"],
+    [hash(guardedPrefix),"fdb39624845f031eba88a0998a3dadcd132d19704151e1b46a2d6c8c502c1493"],
+    [hash(guardedSuffix),"4502384b2ade9cdf75317cd46ed3a3db347817d35a700f2c4903c7b0fbd16904"],
+    [hash(independentPrefix),"1a645c8e1526bce11742081a5545f126398414b398e34fb6d8443e3e9e283b0a"],
+    [hash(independentSuffix),"93287fc44a804565f4baee0bcff683a9a98a23669105ce14a22664677d3e8ba3"],
     [hash(prefix),"84dec42a46c2c165690a2e508a4a5cc4c765df44351d558051bef30cb4f733cb"],
     [hash(suffix),"a99a3451c4d35ae150e8483688583d31bdffbfe3767c37489aa7c4f3eb78e141"],
     [hash(portalPrefix),"8b0b13669c76887202c3dd82a0b37cef5f5d1427b781839b44ab62133a91cb78"],
@@ -96,6 +116,15 @@ test("full course notices use the same CSP, but a different pinned body, without
   assert.deepEqual(legacy,{lesson:long,runtime,notices});
 });
 
+test("the startup guard accepts the longer header only with its own boot code", async t => {
+  fixturePins(t);
+  const fresh = await decode(zip(undefined, undefined, pendingPrefix, pendingSuffix));
+  assert.deepEqual(fresh, {lesson, runtime, notices:fullNotices});
+  await assert.rejects(decode(zip(undefined, undefined, pendingPrefix, saveSuffix)), invalid);
+  await assert.rejects(decode(zip(undefined, undefined, savePrefix, pendingSuffix)), invalid);
+  await assert.rejects(decode(zip(undefined, p => { p[pendingPrefix.length-1] ^= 1; }, pendingPrefix, pendingSuffix)), invalid);
+});
+
 test("only the assigned exercise, notices and verified runtime reach the editor", async t => {
   const data = zip();
   await assert.rejects(decode(data), invalid); // Fixture content is never accepted in production.
@@ -146,4 +175,20 @@ test("cancellation survives a corrupt input and an in-flight decode", async () =
   const pending = decode(zip(),during.signal);
   during.abort();
   await assert.rejects(pending,{name:"AbortError"});
+});
+
+test("independent examples accept only the matched course shell, notices and runtime", async t => {
+  fixturePins(t);
+  assert.deepEqual(await decode(zip(undefined, undefined, savePrefix, saveSuffix)), {lesson, runtime, notices:fullNotices});
+  await assert.rejects(decode(zip(undefined, undefined, guardedPrefix, saveSuffix)), invalid);
+  await assert.rejects(decode(zip(undefined, undefined, savePrefix, guardedSuffix)), invalid);
+  assert.deepEqual(await decode(zip(undefined, undefined, guardedPrefix, guardedSuffix)), {lesson, runtime, notices:fullNotices});
+  await assert.rejects(decode(zip(undefined, undefined, guardedPrefix, independentSuffix)), invalid);
+  await assert.rejects(decode(zip(undefined, undefined, independentPrefix, guardedSuffix)), invalid);
+  const current = zip(undefined, undefined, independentPrefix, independentSuffix);
+  assert.deepEqual(await decode(current), {lesson, runtime, notices:fullNotices});
+  await assert.rejects(decode(zip(undefined, undefined, portalPrefix, independentSuffix)), invalid);
+  await assert.rejects(decode(zip(undefined, undefined, independentPrefix, fullSuffix)), invalid);
+  await assert.rejects(decode(zip(undefined, page => {page[page.length-1] ^= 1;},
+    independentPrefix, independentSuffix)), invalid);
 });

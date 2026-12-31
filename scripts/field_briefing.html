@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-@@styleHash@@'; script-src 'sha256-@@scriptHash@@'; base-uri 'none'; form-action 'none'">
+<title>Python 수업 20명 모의 시험 · Autograde</title>
+<style>@@style@@</style>
+</head>
+<body>
+<main>
+<header><strong>Autograde</strong><span>Python 수업 <b> / </b> R10.49.@@target@@</span><button id="print" hidden>인쇄 · PDF 저장</button></header>
+<div class="intro"><span class="tag" id="mode">실습실 준비</span>
+<h1 id="title">20명이 동시에 과제를 제출하면?</h1><p id="summary">수업 시작 전에 시험용 PC에서 모의 수업을 진행하고 결과를 확인하세요. 실제 학생 계정은 필요 없습니다.</p></div>
+<noscript>브라우저에서 JavaScript를 허용해야 수업 기록을 확인할 수 있습니다.</noscript>
+<section id="settings" aria-label="시험 조건">
+<label>수업 서버<select id="edition"><option value="standard">표준판</option><option value="google">Google 선택판</option></select></label>
+<label id="hardware" hidden>측정 환경<select id="machine"></select></label>
+<label>채점 작업자<select id="workers"><option value="4">4개</option><option value="8">8개</option></select></label>
+<label id="goal">목표 대기시간<select id="limit"><option value="0">목표 없이 보기</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option></select></label>
+</section>
+<section id="intake" hidden>
+<details id="instructions"><summary>1. Ubuntu 24.04 x86-64에서 시험하기</summary>
+<p>전용 시험 PC에서 전달받은 두 ZIP의 지문을 확인하고 시험 ZIP만 <code>field-@@target@@</code> 폴더에 푸세요. 선택한 판의 <code>ubuntu-amd64.zip</code>은 폴더 옆에 둡니다. 터미널에서 <code>field-@@target@@</code>로 이동한 다음 아래 명령을 사용하세요.</p>
+<p>Python 3.12와 venv, Node.js 24.15 이상 24.x 또는 26.x와 npm, Nginx, Docker, Git, OpenSSL이 필요합니다. <a href="README.md">장비 준비 안내서</a></p>
+<label class="option"><input type="checkbox" id="install"> 이 시험 PC에 채점 이미지를 처음 등록합니다. 시험 후에도 이미지가 남습니다.</label>
+<pre id="command"></pre><button id="copy">명령 복사</button><span role="status" id="copied"></span>
+<p>통과하면 결과 폴더의 <strong>RESULT.html</strong>을 여세요. 설치 준비나 파일 검사만 통과한 경우에는 모의 수업 결과가 없습니다. 다시 시험하면 새 폴더를 사용합니다.</p></details>
+<div class="load"><h2>2. 모의 수업 결과 불러오기</h2>
+<p>시험이 끝난 폴더의 <strong>report.json</strong>을 고르세요. 설치 파일 대조 보고서는 이 화면에서 열리지 않습니다.</p>
+<label class="action">시험 기록 선택<input type="file" id="load" accept=".json,application/json"></label>
+<button id="clear" type="button">기록 닫기</button></div>
+</section>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="results" hidden aria-label="측정 결과">
+<p class="meta" id="meta"></p>
+<div class="kpis"><div><h2>첫 제출</h2><strong id="first95"></strong><span>19번째 학생</span><p>최장 <b id="firstMax"></b></p></div>
+<div><h2>재제출</h2><strong id="final95"></strong><span>19번째 학생</span><p>최장 <b id="finalMax"></b></p></div>
+<div class="metric"><h2>점수 조회</h2><strong>40 / 40</strong><span>제출 2회 × 20명</span><p>중복 제출 0건</p></div></div>
+<p id="verdict" role="status"></p>
+<section class="data"><h2>어느 단계에서 기다렸나요?</h2>
+<p>각 회차의 대기시간을 짧은 순으로 정렬한 19번째 기록입니다. 접수와 조회는 같은 시점부터 재므로 합산하지 않습니다.</p>
+<table><thead><tr><th scope="col">측정 구간</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead><tbody id="times"></tbody></table>
+<p id="tip"></p>
+<details id="timing"><summary>대기·채점·공개 시간과 재시도 내역</summary>
+<table><thead><tr><th scope="col">서버 내부 구간</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead><tbody id="stages"></tbody></table>
+<p id="retry"></p><p>단계별로 19번째에 해당하는 학생이 다를 수 있습니다. 개별 수치는 합산하지 마세요.</p></details></section>
+<section id="compare" hidden><h2>같은 환경에서 작업자 수를 바꾸면?</h2>
+<p>회차별 19번째 점수 조회 시간입니다. 설정마다 한 번씩만 측정했습니다. 실제 장비에서 반복 시험한 뒤 정하세요.</p>
+<table><thead><tr><th scope="col">채점 작업자</th><th scope="col">첫 제출</th><th scope="col">재제출</th></tr></thead><tbody id="alternatives"></tbody></table></section>
+<section class="check"><h2>제출 뒤에도 확인한 항목</h2>
+<ul><li><b>점수 변화</b> 향상 10명, 하락 10명 모두 이전 점수를 대조했습니다. 최신·최고 기준으로 성적과 코드를 각각 내보냈습니다.</li>
+<li><b>다시 보내기</b> 같은 요청을 8회 다시 보내도 접수는 40건으로 유지됐습니다. 20명 모두 피드백을 확인하고 최신 코드를 다시 열었습니다.</li>
+<li><b>학생 구분</b> 다른 학생의 점수·피드백·코드 접근이 차단됐습니다. 20명이 로그아웃했습니다.</li></ul></section>
+<section id="observations"><h2>실습실에서 직접 확인할 일</h2>
+<p>모의 수업과 별도로 두 자리에서 시험 계정을 사용하세요. 해당 항목만 직접 표시합니다.</p>
+<label><input type="checkbox">두 좌석에서 교내망으로 접속해 과제를 받았습니다.</label>
+<label><input type="checkbox">각 자리에서 제출하고 다시 제출해 두 결과를 확인했습니다.</label>
+<label><input type="checkbox">로그아웃 후 자리를 바꿨을 때 이전 계정과 실습 파일이 남지 않았습니다.</label>
+<p id="observed" role="status"></p></section></section>
+<footer>합성 학생 · 시험 장비 한 대에서 웹 포털로 측정했습니다. 실제 교내망, IDE, 외부 Google 계정은 별도 확인이 필요합니다. 발행자 서명과 운영 승인은 포함되지 않습니다.<br>선택한 기록은 이 탭에서만 처리합니다. 화면을 닫거나 조건을 바꾸기 전에 필요한 결과를 인쇄하세요.</footer>
+</main>
+<script type="application/json" id="config">@@config@@</script>
+<script type="application/json" id="examples">@@examples@@</script>
+<script>@@script@@</script>
+</body></html>

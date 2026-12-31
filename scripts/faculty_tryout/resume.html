@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@POLICY@@">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autograde · 제출한 코드로 이어서 실습하기</title>
+<style>@@STYLE@@</style>
+<header><div><b>autograde</b><span>Python 수업 시연</span></div><small>교수자용　/　오프라인</small></header>
+<main>
+<nav aria-label="시연 단계">
+<button><span>01</span>첫 제출</button><button><span>02</span>답안 복원</button><button><span>03</span>코드 실습</button><button><span>04</span>재제출</button><button><span>05</span>점수 비교</button>
+</nav>
+<div class="layout">
+<section id="commentary" aria-labelledby="title">
+<div><div class="tag" id="context"></div><h1 id="title" tabindex="-1"></h1><p id="copy"></p></div>
+<div class="focus"><b id="focus-label"></b><p id="focus"></p></div>
+<div id="lesson" hidden>
+<details><summary>힌트 보기</summary><p>무료 시간을 뺀 나머지가 1~9분이어도 한 구간을 추가합니다. 10으로 나눈 몫에 나머지 구간을 어떻게 반영할지 생각해 보세요.</p></details>
+</div>
+<div class="switch" id="views" hidden>
+<button id="version1">버전 1</button><button id="version2">버전 2</button><button id="version3">버전 3</button>
+</div>
+<div class="actions"><button id="prev">이전</button><button id="next" class="primary">다음 단계</button></div>
+</section>
+<section id="screen" aria-label="학생 포털 기록">
+<div class="bar"><b id="capture-title"></b><button class="link" id="zoom">크게 보기 ↗</button></div>
+<button id="enlarge" aria-label="학생 화면 확대"><img id="capture" alt=""></button>
+<div class="bar"><small>모의 학생의 실제 시험 화면</small><button id="toggle" class="link" hidden></button></div>
+</section>
+<section id="editor" aria-label="브라우저 Python 실습" hidden>
+<div class="bar"><b>main.py</b><button class="link" id="reset">예시 코드 복원</button></div>
+<textarea id="source" aria-label="자전거 대여료 Python 코드" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="24000"></textarea>
+<div class="bar"><strong id="status" role="status">실행 전</strong><button id="run" class="primary" aria-keyshortcuts="Control+Enter Meta+Enter">예제 실행</button></div>
+<table><caption>공개 예제 3개</caption><thead><tr><th>입력(분)</th><th>기대 요금</th><th>실제 출력</th><th>결과</th></tr></thead><tbody id="results"></tbody></table>
+<p id="reason"></p>
+</section>
+</div>
+<footer><p>코드 실습은 이 창에서 실행되며 공식 성적에 반영되지 않습니다. 새로고침하면 작성한 코드가 사라집니다.</p>
+<button class="link" id="credits">실행 환경과 오픈소스 고지</button></footer>
+</main>
+<dialog id="image-view"><div class="bar"><b>학생 화면</b><button>닫기</button></div><div class="scroll"><img alt="" id="large"></div></dialog>
+<dialog id="about"><div class="bar"><b>Python 실행 환경</b><button>닫기</button></div><div id="notices"></div></dialog>
+<script type="application/json" id="runtime">@@RUNTIME@@</script>
+<script>@@CODE@@</script>
+</html>

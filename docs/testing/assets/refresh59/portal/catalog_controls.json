@@ -1,0 +1,94 @@
+{
+  "widths": {
+    "1366": {
+      "rows": 7,
+      "alignments": [
+        "48,4,0,0,44,44"
+      ],
+      "overflow": 0,
+      "bad": [],
+      "firstTitle": 455,
+      "selectAllShift": 0.0,
+      "toolbarHeight": 44
+    },
+    "1920": {
+      "rows": 7,
+      "alignments": [
+        "48,4,0,0,44,44"
+      ],
+      "overflow": 0,
+      "bad": [],
+      "firstTitle": 455,
+      "selectAllShift": 0.0,
+      "toolbarHeight": 44
+    },
+    "1101": {
+      "rows": 7,
+      "alignments": [
+        "48,4,0,0,44,44"
+      ],
+      "overflow": 0,
+      "bad": [],
+      "firstTitle": 455,
+      "selectAllShift": 0.0,
+      "toolbarHeight": 44
+    },
+    "1100": {
+      "rows": 7,
+      "alignments": [
+        "51,7,0,0,44,44"
+      ],
+      "overflow": 0,
+      "bad": [],
+      "firstTitle": 491,
+      "selectAllShift": 0.0,
+      "toolbarHeight": 44
+    },
+    "768": {
+      "rows": 7,
+      "alignments": [
+        "51,7,0,0,44,44"
+      ],
+      "overflow": 0,
+      "bad": [],
+      "firstTitle": 491,
+      "selectAllShift": 0.0,
+      "toolbarHeight": 44
+    },
+    "640": {
+      "rows": 7,
+      "alignments": [
+        "51,7,0,0,44,44"
+      ],
+      "overflow": 0,
+      "bad": [],
+      "firstTitle": 603,
+      "selectAllShift": 0.0,
+      "toolbarHeight": 94
+    },
+    "375": {
+      "rows": 7,
+      "alignments": [
+        "51,7,0,0,44,44"
+      ],
+      "overflow": 0,
+      "bad": [],
+      "firstTitle": 603,
+      "selectAllShift": 0.0,
+      "toolbarHeight": 94
+    },
+    "320": {
+      "rows": 7,
+      "alignments": [
+        "51,7,0,0,44,44"
+      ],
+      "overflow": 0,
+      "bad": [],
+      "firstTitle": 622,
+      "selectAllShift": 0.0,
+      "toolbarHeight": 94
+    }
+  },
+  "interactive": "search, select, preview, cancel, detail, return",
+  "script_disabled": "search, select, preview, cancel, detail, return"
+}

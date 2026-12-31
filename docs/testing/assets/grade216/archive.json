@@ -1,0 +1,30 @@
+{
+  "widths": [
+    1366,
+    1101,
+    1100,
+    901,
+    900,
+    768,
+    375,
+    320
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "pages": [
+    "catalog",
+    "archive",
+    "bulk"
+  ],
+  "stale_single": 409,
+  "stale_bulk": 409,
+  "unchanged": 2,
+  "fresh_bulk": 200,
+  "checked_browser_fields": true,
+  "synthetic": true,
+  "offline": true,
+  "private_folder_removed": true,
+  "production_approved": false
+}

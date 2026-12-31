@@ -1,0 +1,31 @@
+{
+  "bytes_per_file": 6856049,
+  "cause": "empty_final_asgi_event_after_sending_content_length",
+  "counts": {
+    "bundle_submission_receipts": 0,
+    "bundle_submission_results": 0,
+    "platform_enrollments": 40,
+    "platform_students": 40,
+    "submission_receipts": 0
+  },
+  "early_close_after_full_size": 7,
+  "observed": {
+    "filtered": false,
+    "groups": [
+      {
+        "count": 7,
+        "reason": "disconnect",
+        "stage": "finish"
+      }
+    ],
+    "matches": 7
+  },
+  "operator_zip": "standard",
+  "original_incomplete_read_cause_known": false,
+  "passed": false,
+  "phase": "panel_refresh_after_first_40",
+  "production_approved": false,
+  "synthetic": true,
+  "verified_zip_responses": 40,
+  "version": "9a549d05e727befb1888c6d068a7750d61efe7d8"
+}

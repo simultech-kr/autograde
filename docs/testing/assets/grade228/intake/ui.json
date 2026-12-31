@@ -1,0 +1,30 @@
+{
+  "bash_syntax": true,
+  "chrome": "159.0.8154.113",
+  "editions_and_viewports": [
+    {
+      "edition": "standard",
+      "mode": "dark",
+      "width": 360
+    },
+    {
+      "edition": "google",
+      "mode": "dark",
+      "width": 360
+    },
+    {
+      "edition": "standard",
+      "mode": "light",
+      "width": 1280
+    },
+    {
+      "edition": "google",
+      "mode": "light",
+      "width": 1280
+    }
+  ],
+  "network": false,
+  "passed": true,
+  "print_matches": true,
+  "sha256": "e11801dba8ee7696eb49b94b31d09288dab3f9b25cfc66fa35fb3d7306e3277c"
+}

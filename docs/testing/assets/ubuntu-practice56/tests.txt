@@ -1,0 +1,16 @@
+R10.49.56 · Apple Silicon Mac · Python 3.12.7 · 2026년 12월 27일
+저장소 루트에서 Python 3.12 검사용 환경과 원본 배포 자료를 준비한 뒤 실행.
+
+export AUTOGRADE_SOURCE_TEST_KITS="$(cd ../output && pwd -P)"
+build/sources53/verifyenv/bin/python -B -m pytest -q -rs --tb=short tests/unit/test_account_x86.py tests/unit/test_amd64_grading56.py tests/unit/test_x86_host.py tests/unit/test_x86_inputs.py tests/unit/test_x86_room.py
+230 passed in 10.88s
+
+별도 모의 수업은 문서의 전용 가상환경 재현 명령으로 실행했다. 기존 시험 환경과 새로 설치한 환경에서 trial.json의 바이트가 일치했다. 1건의 기록만 보관한다.
+pytest 실행 횟수에는 수업 실행을 포함하지 않는다. 아래는 서버의 합성 수업 점검 메시지다. 복원 후 추가로 발행한 다섯 번째 제출 결과는 trial.json의 after_restore[1]에서 확인한다.
+교수자 검증 통과 · 정답 100점, 오답 0점 · 임시 수업에 공개
+강의자료 공개 확인 · 답안과 분리된 division.py
+학생 수령·다운로드·채점 통과 · 60점 → 100점, 다른 학생 60점, 한 명 미제출
+학기 정산 통과 · 전체 학생 CSV, ZIP 원본, 미제출 상태 확인
+백업 복원 통과 · 과제 1개, 제출 3건, 강의자료 1개, 교수자 2단계 인증 확인
+수업 재개 통과 · 이전 IDE 세션 거절, 새 수령 코드, 재제출 100점, 이전 최고 60점
+파기 이력 대조 통과 · 수업 보관 이전의 백업 복원 차단

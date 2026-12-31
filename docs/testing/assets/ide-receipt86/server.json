@@ -1,0 +1,17 @@
+{
+  "modules": [
+    "tests/unit/test_platform_asgi.py",
+    "tests/unit/test_platform_http.py",
+    "tests/unit/test_platform_http_bundle.py",
+    "tests/unit/test_platform_service_bundle.py",
+    "tests/unit/test_platform_service.py",
+    "tests/unit/test_platform_state.py",
+    "tests/unit/test_bundle_platform_state.py",
+    "tests/integration/test_course_portal.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 62987705,
+  "tests": 186
+}

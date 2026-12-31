@@ -1,0 +1,36 @@
+{
+  "checked_refusals": [
+    {
+      "code": "UPD-BACKUP-STALE",
+      "cpu": "arm64",
+      "elapsed_seconds": 0,
+      "message": "백업 이후 수업 내용이 바뀌었거나 최신 백업이 아닙니다.",
+      "next_action": "작업 종료 후 upgrade-plan으로 현재 상태를 먼저 확인하세요. 모든 쓰기를 멈추고 현재 판의 새 백업을 만들어 복원 연습을 반복하세요. 이전 백업은 보존하세요.",
+      "ok": false,
+      "operation": "upgrade",
+      "platform": "darwin",
+      "release": "6927bcf50145",
+      "signal": null,
+      "stage": "backup",
+      "state": "unknown"
+    },
+    {
+      "code": "UPD-BACKUP-STALE",
+      "cpu": "arm64",
+      "elapsed_seconds": 2,
+      "message": "백업 이후 수업 내용이 바뀌었거나 최신 백업이 아닙니다.",
+      "next_action": "작업 종료 후 upgrade-plan으로 현재 상태를 먼저 확인하세요. 모든 쓰기를 멈추고 현재 판의 새 백업을 만들어 복원 연습을 반복하세요. 이전 백업은 보존하세요.",
+      "ok": false,
+      "operation": "rollback",
+      "platform": "darwin",
+      "release": "6927bcf50145",
+      "signal": null,
+      "stage": "backup",
+      "state": "unknown"
+    }
+  ],
+  "edition": "standard",
+  "production_approved": false,
+  "summary_sha256": "2337b4602847de713f931969fcf8fb312cae69b59cfdc37367d60609dba65bc6",
+  "synthetic": true
+}

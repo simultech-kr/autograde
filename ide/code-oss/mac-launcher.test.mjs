@@ -74,13 +74,15 @@ test('launcher clears inherited runtime switches and uses a private shared sessi
   const f = fixture(t), layout = sharedSessionLayout(f.base, 'seat'), bundle = f.load();
   const inherited = { PATH: '/usr/bin:/bin', HOME: f.root, NODE_OPTIONS: '--require evil', NODE_PATH: '/evil',
     NODE_ENV: 'development', VSCODE_DEV: '1', VSCODE_APPDATA: '/old', VSCODE_DEV_SERVER_URL: 'http://localhost',
-    ELECTRON_RUN_AS_NODE: '1', VSCODE_PORTABLE: '/old', AUTOGRADE_SESSION_ROOT: '/old', DYLD_INSERT_LIBRARIES: '/evil' };
+    ELECTRON_RUN_AS_NODE: '1', VSCODE_PORTABLE: '/old', AUTOGRADE_SESSION_ROOT: '/old', DYLD_INSERT_LIBRARIES: '/evil',
+    GITHUB_TOKEN: 'synthetic', LC_API_TOKEN: 'synthetic', PYTHONSTARTUP: '/old/start.py', GIT_CONFIG_GLOBAL: '/old/gitconfig',
+    BASH_ENV: '/old/bash', SSH_AUTH_SOCK: '/old/agent', XDG_CONFIG_HOME: '/old/config', HISTFILE: '/old/commands' };
   assert.deepEqual(cleanLaunchEnvironment(inherited), { PATH: '/usr/bin:/bin', HOME: f.root });
   const spec = macLaunchSpec(bundle, layout, inherited);
   assert.equal(spec.options.env.NODE_ENV, 'production');
   assert.equal(spec.options.env.VSCODE_PORTABLE, layout.runtime);
   assert.equal(Object.keys(spec.options.env).some(key => /^VSCODE_(DEV|APPDATA)/i.test(key)), false);
-  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter']) {
+  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter', '--use-inmemory-secretstorage']) {
     assert.ok(spec.args.includes(flag), flag);
   }
   for (const folder of ['user-data', 'extensions', 'shared-data']) {
@@ -92,7 +94,15 @@ test('launcher clears inherited runtime switches and uses a private shared sessi
   assert.equal(spec.options.env.ELECTRON_RUN_AS_NODE, undefined);
   assert.equal(spec.options.env.AUTOGRADE_LEARNING_LIFETIME, 'shared');
   assert.equal(spec.options.env.AUTOGRADE_SESSION_ROOT, layout.root);
-  assert.equal(spec.options.env.TMPDIR, path.join(layout.root, 'tmp'));
+  assert.equal(spec.options.env.TMPDIR, path.join(layout.root, 'tmp', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
+  assert.equal(spec.options.env.HOME, path.join(layout.root, 'home', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
+  assert.equal(spec.options.env.ZDOTDIR, spec.options.env.HOME);
+  assert.equal(spec.options.env.HISTFILE, path.join(spec.options.env.HOME, '.shell_history'));
+  assert.equal(spec.options.env.PYTHON_HISTORY, path.join(spec.options.env.HOME, '.python_history'));
+  assert.equal(spec.options.env.XDG_CONFIG_HOME, path.join(layout.root, 'config', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
+  const system = { LANG: 'ko_KR.UTF-8', LC_CTYPE: 'UTF-8', SHELL: '/bin/zsh',
+    SSL_CERT_FILE: '/etc/ssl/cert.pem', SSL_CERT_DIR: '/etc/ssl/certs', __CF_USER_TEXT_ENCODING: '0x1F5:0x0:0x0' };
+  assert.deepEqual(cleanLaunchEnvironment(system), system);
   assert.equal(spec.options.detached, true);
   assert.equal(spec.options.shell, false);
   assert.equal(spec.options.stdio, 'ignore');
@@ -101,6 +111,25 @@ test('launcher clears inherited runtime switches and uses a private shared sessi
   assert.equal(macRuntimeBase(501), '/private/tmp/ag-lab-501');
   assert.throws(() => macRuntimeBase(-1));
   assert.throws(() => macLaunchSpec(bundle, sharedSessionLayout(`${f.base}/${'x'.repeat(100)}`, 'seat')));
+});
+
+test('two Mac seats do not share shell history or touch the host home directory', async t => {
+  const f = fixture(t), bundle = f.load(), home = path.join(f.root, 'host-home');
+  write(path.join(home, '.keep'), 'host');
+  const run = command => runMacSession(bundle, {
+    runtimeBase: f.base, discoveryProfilePath: null, inherited: { HOME: home, PATH: '/usr/bin:/bin' },
+    start: (_executable, _args, options) => spawn(process.execPath, ['-e', `
+      const fs = require('node:fs');
+      const homedir = require('node:os').homedir();
+      if (require('node:path').dirname(homedir) !== ${JSON.stringify(path.join(f.base, 'current', 'home'))}) process.exit(74);
+      const history = require('node:path').join(homedir, '.zsh_history');
+      ${command}
+    `], options),
+  });
+  assert.equal((await run("fs.writeFileSync(history, 'synthetic command')")).code, 0);
+  assert.equal((await run('if (fs.existsSync(history)) process.exit(73)')).code, 0);
+  assert.deepEqual(fs.readdirSync(home), ['.keep']);
+  assert.deepEqual(sessionRoots(f.base), []);
 });
 
 test('icon runtime removes code, materials, profiles and temp files after real child exit; exported files survive', async t => {
@@ -114,7 +143,9 @@ test('icon runtime removes code, materials, profiles and temp files after real c
     for (const file of ['workspace/main.cpp', 'materials/slides.pdf', 'r/user-data/User/History/code', 'tmp/temporary-code']) {
       write(path.join(oldRoot, file), 'student private data');
     }
-    assert.equal(fs.statSync(path.join(oldRoot, 'tmp')).mode & 0o777, 0o700);
+    for (const name of ['tmp', 'home', 'cache', 'config', 'data', 'state']) {
+      assert.equal(fs.statSync(path.join(oldRoot, name)).mode & 0o777, 0o700, name);
+    }
   } });
   assert.equal(first.code, 0);
   assert.deepEqual(events, ['ide-started', 'session-cleaned']);

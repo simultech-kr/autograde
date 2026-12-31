@@ -1,0 +1,15 @@
+{
+  "modes": {
+    "update": {
+      "inputs": "be450b76117ae9f7de46eff75d1378545bcec2b71a5907024e55cba5cf3d3494",
+      "negative": "2aa66c351822454ea1d3642a3cacb273032c8dcf7e404e67000d02717320e3e7",
+      "rejected": 140,
+      "verified": "eb16fab0c12c6628468111170a9eef0578512b5f961a873aaecf18705e23fb56"
+    }
+  },
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.63",
+  "scratch_removed": true,
+  "temporary_file_bytes": 17259067280
+}

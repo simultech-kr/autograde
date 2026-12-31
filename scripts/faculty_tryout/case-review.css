@@ -1,0 +1,20 @@
+header a,footer a{color:var(--tag);font-weight:650;padding:9px 0}
+header a:hover,footer a:hover{text-decoration:underline}
+table{border-collapse:collapse;width:100%;margin:12px 0;text-align:right;font-size:15px}
+tr+tr{border-top:1px solid var(--rule)}
+th,td{padding:10px 0 10px 5px;vertical-align:middle}
+th:first-child{text-align:left;padding-left:0}
+code{font:600 .97em ui-monospace,monospace;white-space:nowrap}
+details{border-top:1px solid var(--rule)}
+summary{cursor:pointer;background:var(--tint);color:var(--tag);padding:16px 18px;font-weight:bold;border-radius:6px}
+main>details>summary{background:#00644f;color:white;text-align:center}
+summary:hover{text-decoration:underline;text-underline-offset:4px}
+summary:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+details section{padding:28px 0;border-bottom:1px solid var(--rule)}
+details section:last-child{border:0}
+details h2{margin:8px 0}
+details p{max-width:49em}
+img{display:block;max-width:100%;height:auto;margin:18px 0}
+.note{margin:22px 0 32px;font-size:14px}
+@media(max-width:440px){table{font-size:13px}figure{padding:14px}h1{font-size:29px}}
+@media print{header,footer,summary{display:none}section{break-inside:avoid}}

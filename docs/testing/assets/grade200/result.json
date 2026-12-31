@@ -1,0 +1,83 @@
+{
+  "builds_amd64": 2,
+  "classroom_installs_amd64": 0,
+  "classroom_installs_arm64": 2,
+  "matched_summaries": 6,
+  "passed": true,
+  "physical_servers": 0,
+  "previous_browser_receipt": true,
+  "production_approved": false,
+  "profiles": {
+    "google-ubuntu-amd64": {
+      "cdx_sha256": "00b77bbd06459d33b663d8133771ce2ea8dd7702b36b0493b7abef73d45c2dfb",
+      "missing_direct_notice": [
+        "@img/sharp-libvips-linux-x64",
+        "@next/env",
+        "@next/swc-linux-x64-gnu",
+        "client-only",
+        "saxes"
+      ],
+      "optional_absent": 32,
+      "pip": "24.0",
+      "present": 87,
+      "stages": {
+        "built": "40e7801d4260fe961cf05b067f6eefd9a708e70b4e2ea81ca0addf220271b330"
+      },
+      "tool": 1
+    },
+    "google-ubuntu-arm64": {
+      "cdx_sha256": "dadae71f64afc514073a165a22dbba26cc9b21c169c8e6194283b9f72830ce3d",
+      "missing_direct_notice": [
+        "@img/sharp-libvips-linux-arm64",
+        "@next/env",
+        "@next/swc-linux-arm64-gnu",
+        "client-only",
+        "saxes"
+      ],
+      "optional_absent": 32,
+      "pip": "24.0",
+      "present": 87,
+      "stages": {
+        "installed": "9f6ea72f1874662d51e732a6454c679b61f5fe800116ba621cb652bcd61b714d",
+        "stopped": "b340ae7c1876b46eeaa0ae478733bdff4bfa0334e92bf5a6163522c7bc844880"
+      },
+      "tool": 1
+    },
+    "standard-ubuntu-amd64": {
+      "cdx_sha256": "318b6fece24345f82cb3790ab28920536ee610e3d3ea1b5cf436f7c553f62853",
+      "missing_direct_notice": [
+        "@img/sharp-libvips-linux-x64",
+        "@next/env",
+        "@next/swc-linux-x64-gnu",
+        "client-only",
+        "saxes"
+      ],
+      "optional_absent": 32,
+      "pip": "24.0",
+      "present": 79,
+      "stages": {
+        "built": "a564b7397891ba8afd87847055834bd302a5304042a58f2af6bb469069672f63"
+      },
+      "tool": 1
+    },
+    "standard-ubuntu-arm64": {
+      "cdx_sha256": "d3274c4fb34494432fd86ef5d5150cc01d4604e6b0deca1b3e453575b98d1022",
+      "missing_direct_notice": [
+        "@img/sharp-libvips-linux-arm64",
+        "@next/env",
+        "@next/swc-linux-arm64-gnu",
+        "client-only",
+        "saxes"
+      ],
+      "optional_absent": 32,
+      "pip": "24.0",
+      "present": 79,
+      "stages": {
+        "installed": "8311d1e3da2b5a7caae8f383d4f6c305759cc64885de42c1688172a65a4aea87",
+        "stopped": "b37e87fdad0fbe0822c94f591045b664a04aabebaa454de57076673052cf8e54"
+      },
+      "tool": 1
+    }
+  },
+  "real_google_checked": false
+}

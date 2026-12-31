@@ -1,0 +1,17 @@
+{
+  "amd64_build_only": true,
+  "amd64_container_removed": true,
+  "arm64_https_lessons": [
+    "google",
+    "standard"
+  ],
+  "arm64_vm_temporary_logical_bytes": 34841338868,
+  "assist_sha256": "f0f3e553e809f5debf175190a5fd1e1f04546b8414f9eb97f7ef54d775bffb39",
+  "original_signal_explained": false,
+  "physical_space_recovered_measured": false,
+  "production_approved": false,
+  "rejected_config_edit": true,
+  "release": "ac34029ae9c2",
+  "scratch_removed": true,
+  "unit_tests": 1043
+}

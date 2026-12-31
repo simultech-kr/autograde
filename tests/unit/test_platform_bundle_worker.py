@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -23,6 +24,7 @@ from autograde.platform_grader import (
 )
 from autograde.platform_state import (
     BundleSubmissionState,
+    PlatformInvalidTransition,
     PlatformNotFound,
     PlatformStateStore,
     ResultPolicy,
@@ -243,6 +245,153 @@ def test_processor_grades_preserved_bundle_and_publishes_immediately(tmp_path) -
     assert harness.grader.calls == 1
 
 
+sqlite_result_codes = pytest.mark.skipif(
+    not hasattr(sqlite3, "SQLITE_BUSY"), reason="SQLite exception result codes require Python 3.11+"
+)
+
+
+@sqlite_result_codes
+@pytest.mark.parametrize("persistent", [False, True])
+def test_wal_writer_contention_after_grading_retries_only_the_result_write(
+    tmp_path, monkeypatch, persistent
+) -> None:
+    harness = make_harness(tmp_path)
+    state, sid = harness.state, harness.submission_id
+    state.busy_timeout_ms = 10
+    save = state.record_bundle_graded_result
+    attempts = []
+    with closing(sqlite3.connect(state.database, isolation_level=None)) as other:
+        assert other.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+
+        def contend(submission_id, **values):
+            # Take the actual WAL writer lock only after the grader has returned.
+            assert harness.grader.calls == 1
+            if not attempts:
+                other.execute("BEGIN IMMEDIATE")
+            attempts.append(values)
+            try:
+                return save(submission_id, **values)
+            except sqlite3.OperationalError as exc:
+                assert exc.sqlite_errorcode == sqlite3.SQLITE_BUSY
+                if not persistent:
+                    other.rollback()
+                raise
+
+        monkeypatch.setattr(state, "record_bundle_graded_result", contend)
+        # Exercise the worker's reused request connection, including rollback.
+        with state.request_connections():
+            if persistent:
+                with pytest.raises(sqlite3.OperationalError):
+                    harness.processor.process(sid)
+                assert state.get_bundle_submission(sid).state == BundleSubmissionState.RUNNING
+            else:
+                assert harness.processor.process(sid).state == BundleSubmissionState.PUBLISHED
+        assert len(attempts) == (3 if persistent else 2)
+        assert len({(a["result_id"], a["at"]) for a in attempts}) == 1
+        assert [a["confirm_retry"] for a in attempts] == [False] + [True] * (len(attempts) - 1)
+        results = other.execute("SELECT score FROM bundle_submission_results").fetchall()
+        assert results == ([] if persistent else [(8.5,)])
+    if persistent:
+        # The ordinary scanner must preserve the receipt and require explicit
+        # recovery. It cannot assume the sandbox was safe to run a second time.
+        assert harness.processor.process(sid).state == BundleSubmissionState.INFRA_FAILED
+        assert state.get_bundle_submission(sid).failure_code == "worker_interrupted"
+    assert harness.grader.calls == harness.builder.calls == 1
+
+
+@sqlite_result_codes
+def test_result_insert_and_state_transition_roll_back_together_before_retry(tmp_path, monkeypatch):
+    harness = make_harness(tmp_path)
+    state = harness.state
+    write = state._write
+    interrupted = []
+
+    @contextmanager
+    def interrupt_before_commit():
+        with write() as db:
+            yield db
+            if not interrupted:
+                row = db.execute("SELECT result_id FROM bundle_submission_results").fetchone()
+                if row:
+                    assert db.in_transaction
+                    interrupted.append(row[0])
+                    error = sqlite3.OperationalError("commit busy")
+                    error.sqlite_errorcode = sqlite3.SQLITE_BUSY
+                    raise error
+
+    monkeypatch.setattr(state, "_write", interrupt_before_commit)
+    with state.request_connections():
+        assert harness.processor.process(harness.submission_id).state == BundleSubmissionState.PUBLISHED
+    with state._connection() as db:
+        row, = db.execute("SELECT result_id FROM bundle_submission_results").fetchall()
+    assert interrupted == [row[0]]
+    assert harness.grader.calls == harness.builder.calls == 1
+
+
+@sqlite_result_codes
+@pytest.mark.parametrize("policy,already_published", [
+    (ResultPolicy.IMMEDIATE, False),
+    (ResultPolicy.IMMEDIATE, True),
+    (ResultPolicy.MANUAL, False),
+])
+def test_lost_acknowledgement_confirms_the_same_commit_and_respects_publication(
+    tmp_path, monkeypatch, policy, already_published
+) -> None:
+    harness = make_harness(tmp_path, result_policy=policy)
+    state, sid = harness.state, harness.submission_id
+    save = state.record_bundle_graded_result
+    first = {}
+
+    def lose_ack(submission_id, **values):
+        result = save(submission_id, **values)
+        if not first:
+            first.update(values)
+            if already_published:
+                state.publish_bundle_result(sid, at=NOW + timedelta(minutes=3))
+            error = sqlite3.OperationalError("lost acknowledgement")
+            error.sqlite_errorcode = sqlite3.SQLITE_LOCKED_SHAREDCACHE
+            raise error
+        return result
+
+    monkeypatch.setattr(state, "record_bundle_graded_result", lose_ack)
+    outcome = harness.processor.process(sid)
+    manual = policy == ResultPolicy.MANUAL
+    assert outcome.state == (BundleSubmissionState.GRADED if manual else BundleSubmissionState.PUBLISHED)
+    assert harness.grader.calls == harness.builder.calls == 1
+    with state._connection() as db:
+        row, = db.execute("SELECT * FROM bundle_submission_results").fetchall()
+        assert row["result_id"] == first["result_id"] and row["score"] == 8.5
+        assert (row["published_at"] is None) == manual
+    # Ordinary callers do not gain an upsert or an idempotent transition.
+    with pytest.raises(PlatformInvalidTransition):
+        save(sid, **first)
+    for changed in ({"score": 5}, {"result_id": "other"}, {"diagnostics": []},
+                    {"rubric": {}}, {"at": NOW}):
+        with pytest.raises(PlatformInvalidTransition):
+            save(sid, **{**first, "confirm_retry": True, **changed})
+
+
+@pytest.mark.parametrize("code_name", ["SQLITE_FULL", "SQLITE_IOERR", None])
+def test_non_contention_errors_are_not_retried_even_if_the_message_mentions_locks(
+    tmp_path, monkeypatch, code_name
+) -> None:
+    harness = make_harness(tmp_path)
+    attempts = []
+    error = sqlite3.OperationalError("database is locked")
+    if code_name is not None and hasattr(sqlite3, code_name):
+        error.sqlite_errorcode = getattr(sqlite3, code_name)
+
+    def fail(*args, **kwargs):
+        attempts.append(kwargs)
+        raise error
+
+    monkeypatch.setattr(harness.state, "record_bundle_graded_result", fail)
+    with pytest.raises(sqlite3.OperationalError) as caught:
+        harness.processor.process(harness.submission_id)
+    assert caught.value is error
+    assert len(attempts) == harness.grader.calls == harness.builder.calls == 1
+
+
 def test_manual_policy_keeps_result_private(tmp_path) -> None:
     harness = make_harness(tmp_path, result_policy=ResultPolicy.MANUAL)
 
@@ -361,6 +510,42 @@ def test_grading_failures_are_terminal_without_zero_score(
             submission_id=harness.submission_id,
             at=NOW + timedelta(minutes=3),
         )
+
+
+@pytest.mark.parametrize("code,detail,expected", [
+    *(("fixed_stdio_execution_failed", phase, phase) for phase in (
+        "fixed_stdio_execution_timeout", "fixed_stdio_execution_nonzero", "fixed_stdio_execution_output_limit",
+    )),
+    *((code, None, code) for code in (
+        "container_runtime_unavailable", "container_runtime_protocol_error", "fixed_stdio_protocol_error",
+        "runner_image_runtime_unavailable", "runner_image_inspect_timeout", "runner_image_inspect_failed",
+        "runner_image_inspect_malformed", "runner_image_inspect_output_limit", "runner_image_missing",
+        "runner_image_platform_mismatch", "runner_image_digest_mismatch", "runner_image_invalid_reference",
+    )),
+    ("fixed_stdio_execution_failed", None, "fixed_stdio_execution_failed"),
+    ("fixed_stdio_execution_failed", "private detail", "fixed_stdio_execution_failed"),
+    ("fixed_stdio_execution_failed", ["fixed_stdio_execution_timeout"], "fixed_stdio_execution_failed"),
+    ("fixed_stdio_execution_failed", "fixed_stdio_budget_exhausted", "fixed_stdio_execution_failed"),
+    ("sandbox_cleanup_failed", "fixed_stdio_execution_timeout", "sandbox_cleanup_failed"),
+    ("runner_image_inspect_unknown", "fixed_stdio_execution_timeout", "sandbox_execution_failed"),
+    ("private detail", None, "sandbox_execution_failed"),
+])
+def test_infrastructure_details_are_operator_only(tmp_path, monkeypatch, code, detail, expected):
+    error = InfrastructureGradingError(code, "private runtime stderr")
+    error.operator_phase = detail
+    harness = make_harness(tmp_path, grader_error=error)
+    events = []
+    monkeypatch.setattr(platform_bundle_worker, "emit_operator_event",
+                        lambda event, **fields: events.append((event, fields)))
+    sid = harness.submission_id
+    assert harness.processor.process(sid).state == BundleSubmissionState.INFRA_FAILED
+    assert events == [("bundle_" + expected, {"component": "worker", "submission_id": sid})]
+    request = harness.state.get_bundle_submission(sid)
+    assert request.failure_code == "sandbox_execution_failed"
+    assert request.failure_message == (
+        "Grading could not finish in the sandbox. Your receipt was preserved. Contact the instructor."
+    )
+    assert request.source_digest == "sha256:" + SOURCE_DIGEST and harness.grader.calls == 1
 
 
 def test_budget_exhaustion_keeps_the_same_receipt_for_explicit_retry(tmp_path, monkeypatch):
@@ -623,3 +808,119 @@ def test_worker_rejects_ambiguous_or_non_finite_configuration(
 
     with pytest.raises(ValueError, match=message):
         BundleSubmissionWorker(processor, course_key=COURSE, **kwargs)
+
+
+def test_shared_pool_stops_with_durable_waiting_receipt_then_grades_once(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from autograde.course_runtime import SharedCourseWorker
+    from autograde.grading_slots import GradingSlots
+
+    harness = make_harness(tmp_path)
+    slots = GradingSlots(1)
+
+    class Registry:
+        def __iter__(self):
+            yield COURSE
+
+        def processor(self, key):
+            assert key == COURSE
+            return harness.processor
+
+    def receipt():
+        return harness.state.get_bundle_submission(harness.submission_id)
+
+    def wait_until(predicate):
+        end = time.monotonic() + 3
+        while not predicate():
+            assert time.monotonic() < end, (receipt().state, slots.snapshot())
+            time.sleep(.01)
+
+    # Simulate a validation that is already using the one available CPU.
+    with slots.acquire() as held:
+        assert held
+        pool = SharedCourseWorker(harness.state, Registry(), worker_count=8, grading_slots=slots)
+        pool.start()
+        try:
+            wait_until(lambda: slots.snapshot()["waiting"] == 1)
+            assert pool.pool_status() == (True, 8, 8)
+            assert receipt().state == BundleSubmissionState.QUEUED
+            # A second connection can take the write lock while this job waits.
+            db = sqlite3.connect(tmp_path / "state.sqlite3", timeout=.2)
+            try:
+                db.execute("BEGIN IMMEDIATE")
+                db.rollback()
+            finally:
+                db.close()
+            assert pool.submission_available(harness.submission_id)
+        finally:
+            assert pool.stop(timeout=2)
+        assert slots.snapshot() == dict(limit=1, in_use=1, waiting=0)
+        assert receipt().state == BundleSubmissionState.QUEUED
+        assert harness.builder.calls == harness.grader.calls == 0
+    restarted = SharedCourseWorker(harness.state, Registry(), worker_count=8, grading_slots=slots)
+    restarted.start()
+    try:
+        wait_until(lambda: receipt().state == BundleSubmissionState.PUBLISHED)
+    finally:
+        assert restarted.stop(timeout=2)
+    assert harness.builder.calls == harness.grader.calls == 1
+    assert slots.snapshot() == dict(limit=1, in_use=0, waiting=0)
+    # A published result is already final, even while another job is running.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with slots.acquire() as held:
+            assert held
+            check = pool.submit(harness.processor.process, harness.submission_id, grading_slots=slots)
+            assert not check.result(timeout=1).changed
+
+
+@pytest.mark.parametrize("policy", (ResultPolicy.IMMEDIATE, ResultPolicy.MANUAL))
+@pytest.mark.parametrize("cleanup", ("ok", "refused", "fault", "deletion"))
+def test_cleanup_after_commit_cannot_change_grade_or_disclosure(tmp_path, policy, cleanup, monkeypatch, capsys):
+    from contextlib import nullcontext
+    from autograde.course_file_guard import course_file_guard
+
+    h = make_harness(tmp_path, result_policy=policy)
+    receipts = []
+
+    def remove(workspace):
+        receipts.append((workspace.workspace_key, h.state.get_bundle_submission(h.submission_id).state))
+        if cleanup == "fault":
+            raise OSError("PRIVATE_FILES/home/student/source.py")
+        return cleanup == "ok"
+
+    monkeypatch.setattr(h.builder, "discard_prepared", remove, raising=False)
+    processor = BundleSubmissionProcessor(
+        state=h.state, course_key=COURSE, workspace_builder=h.builder, grader=h.grader,
+        now=lambda: NOW + timedelta(minutes=2), discard_completed_workspaces=True,
+    )
+    guard = course_file_guard(tmp_path, COURSE, exclusive=True) if cleanup == "deletion" else nullcontext()
+    with guard:
+        outcome = processor.process(h.submission_id)
+    expected = BundleSubmissionState.PUBLISHED if policy == ResultPolicy.IMMEDIATE else BundleSubmissionState.GRADED
+    assert outcome.state == expected
+    assert processor.process(h.submission_id).state == expected
+    assert h.grader.calls == 1
+    assert receipts == ([] if cleanup == "deletion" else [(h.submission_id, BundleSubmissionState.GRADED)])
+    log = capsys.readouterr().err
+    assert "PRIVATE_FILES" not in log
+    assert log.count("bundle_copy_cleanup_deferred") == int(cleanup != "ok")
+
+
+@pytest.mark.parametrize("failure", ["grading", "storage"])
+def test_no_copy_disposal_on_incomplete_or_unrecorded_attempts(tmp_path, failure, monkeypatch):
+    h = make_harness(tmp_path, grader_error=RuntimeError() if failure == "grading" else None)
+    attempts = []
+    monkeypatch.setattr(h.builder, "discard_prepared", lambda workspace: attempts.append(workspace), raising=False)
+    processor = BundleSubmissionProcessor(
+        state=h.state, course_key=COURSE, workspace_builder=h.builder, grader=h.grader,
+        now=lambda: NOW + timedelta(minutes=2), discard_completed_workspaces=True,
+    )
+    if failure == "storage":
+        def fail(*args, **kwargs):
+            raise sqlite3.OperationalError("disk full")
+        monkeypatch.setattr(h.state, "record_bundle_graded_result", fail)
+        with pytest.raises(sqlite3.OperationalError):
+            processor.process(h.submission_id)
+    else:
+        assert processor.process(h.submission_id).state == BundleSubmissionState.INFRA_FAILED
+    assert not attempts and h.grader.calls == 1

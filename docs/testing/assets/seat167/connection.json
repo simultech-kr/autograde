@@ -1,0 +1,31 @@
+{
+  "browser": "159.0.8154.113",
+  "cancelled": true,
+  "grade": 100,
+  "inputs_sha256": "e6aee3ed1c3702ae543e7f8382c43655efaa322b403d1f89177732155241f792",
+  "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+  "new_login": true,
+  "old_seat_denials": 5,
+  "passed": true,
+  "peer_still_connected": true,
+  "posts": 7,
+  "preview_sha256": "3f309a01a1ce6d83102a46a8134af538ec81076582168cd611b209995e04b1fe",
+  "production_approved": false,
+  "replacement_denials": 2,
+  "scratch_bytes": 118665534,
+  "scratch_removed": true,
+  "stale_blocked": true,
+  "students": 2,
+  "submissions": [
+    1,
+    0
+  ],
+  "synthetic": true,
+  "tools_sha256": "dec9599550f1381700bc317a2e8f5cf56cf99ebc7dfaf712be009b8a93223e5a",
+  "turnover": true,
+  "widths": [
+    320,
+    390,
+    1280
+  ]
+}

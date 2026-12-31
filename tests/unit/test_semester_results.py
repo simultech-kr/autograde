@@ -8,7 +8,7 @@ import pytest
 
 from autograde.platform_state import PlatformConflict, PlatformNotFound, PlatformStateStore, utc_iso
 from autograde.semester_results import (select_assignments, select_students, semester_csv, semester_report,
-                                       semester_score_titles)
+                                       semester_score_titles, student_snapshot)
 from test_bundle_platform_state import BundleFixture, COURSE, NOW, SOURCE_DIGEST
 
 
@@ -31,18 +31,21 @@ def release(state, original, **changes):
     return state.register_bundle_assignment_release(**fields, at=NOW + timedelta(seconds=5))
 
 
-def submit(state, student, tag, assignment_id='bundle_asn_01', *, score=None, max_score=10, publish=True):
+def submit(state, student, tag, assignment_id='bundle_asn_01', *, score=None, max_score=10, publish=True,
+           at=NOW + timedelta(minutes=1)):
     item = state.create_accepted_bundle_submission(
         submission_id='sub-' + tag, receipt_id='receipt-' + tag, access_token_hash=student.token,
         course_key=COURSE, assignment_id=assignment_id, idempotency_key='key-' + tag, request_hash='a' * 64,
         source_path='samples/' + tag, source_digest=SOURCE_DIGEST, source_size_bytes=10,
-        at=NOW + timedelta(minutes=1))
+        at=at)
     if score is not None:
-        state.transition_bundle_submission(item.request.submission_id, 'queued')
-        state.transition_bundle_submission(item.request.submission_id, 'running')
-        state.record_bundle_graded_result(item.request.submission_id, result_id='grade-' + tag, score=score, max_score=max_score)
+        graded_at = at + timedelta(seconds=1)
+        state.transition_bundle_submission(item.request.submission_id, 'queued', at=graded_at)
+        state.transition_bundle_submission(item.request.submission_id, 'running', at=graded_at)
+        state.record_bundle_graded_result(item.request.submission_id, result_id='grade-' + tag,
+                                          score=score, max_score=max_score, at=graded_at)
         if publish:
-            state.publish_bundle_result(item.request.submission_id)
+            state.publish_bundle_result(item.request.submission_id, at=graded_at)
     return item.request.submission_id
 
 
@@ -156,6 +159,39 @@ def test_best_incompatible_grading_basis_requires_review(offering, changes):
     assert all(name not in encoded for name in ('assessment_digest', 'dataset_digest', 'runner_image'))
     assert 'f' * 64 not in encoded
     assert semester_report(state, COURSE)['students'][0]['cells'][0]['score'] == 7
+
+
+@pytest.mark.parametrize('policy', ['latest', 'best'])
+def test_chosen_grade_compares_with_open_release_only_and_keeps_private_values_local(offering, monkeypatch, policy):
+    state, first, second, original = offering
+    old = submit(state, first, 'old', score=9, at=NOW + timedelta(seconds=10))
+    opens = NOW + timedelta(seconds=30)
+    clock = opens - timedelta(microseconds=1)
+    monkeypatch.setattr('autograde.semester_results.utc_iso', lambda: utc_iso(clock))
+    revised = release(state, original, assignment_id='new', release_id='v2', opens_at=opens,
+                      assessment_digest='e' * 64, dataset_digest='f' * 64, rubric_version='v2',
+                      runner_image='school.local/changed@sha256:' + 'd' * 64)
+    before = semester_report(state, COURSE, policy=policy)
+    assert 'basis_changes' not in json.dumps(before)
+    clock = opens
+    opened = semester_report(state, COURSE, policy=policy)
+    cell = opened['students'][0]['cells'][0]
+    assert cell['submission_id'] == old and cell['score'] == 9 and not cell['needs_review']
+    assert cell['basis_changes'] == ('rubric', 'assessment', 'data', 'runtime')
+    assert 'basis_changes' not in opened['students'][1]['cells'][0]
+    assert opened['snapshot_id'] != before['snapshot_id']
+    submit(state, second, 'current', revised.assignment_id, score=10)
+    submit(state, first, 'pending', revised.assignment_id)
+    mixed = semester_report(state, COURSE, policy=policy)
+    selected = mixed['students'][0]['cells'][0]
+    assert selected['needs_review']
+    if policy == 'best':
+        assert selected['basis_changes'] == cell['basis_changes'] and selected['submission_id'] == old
+    else:
+        assert 'basis_changes' not in selected and selected['score'] is None
+    assert 'basis_changes' not in mixed['students'][1]['cells'][0]
+    for private in ('assessment_digest', 'dataset_digest', 'runner_image', 'school.local', 'e' * 64, 'f' * 64):
+        assert private not in json.dumps(mixed)
 
 
 def test_former_students_archived_releases_and_course_separation(offering):
@@ -274,7 +310,11 @@ def test_future_revision_does_not_displace_archived_receipt(offering, monkeypatc
     assert missing['total_max'] == 20 and missing['cells'][0]['state'] == 'unsubmitted'
     # An accepted receipt is still official history if the report clock moves backward.
     clock = NOW - timedelta(microseconds=1)
-    assert semester_report(state, COURSE, policy=policy)['snapshot_id'] == before['snapshot_id']
+    earlier = semester_report(state, COURSE, policy=policy)
+    assert earlier['assignments'] == before['assignments']
+    assert earlier['students'][0]['cells'][0]['latest']['submission_id'] == sid
+    assert earlier['students'][0]['total'] is None and earlier['review_count'] == 1
+    assert earlier['snapshot_id'] != before['snapshot_id']
 
 
 def test_no_available_assignments_until_start_or_when_no_schedule(offering, monkeypatch):
@@ -336,3 +376,239 @@ def test_compact_gradebook_uses_only_display_titles_and_selected_scores(offering
         assert scored[:2] == ['0001', '']
         assert list(map(float, scored[2:])) == [9, selected, 9 + selected]
         assert missing == ['0002', '', '', '', '']
+
+
+@pytest.mark.parametrize('policy', ['latest', 'best'])
+def test_deleting_unused_release_removes_only_its_empty_column_and_restoring_returns_it(offering, tmp_path, policy):
+    from autograde.assignment_admin import AssignmentAdminService
+    from autograde.settings import AppPaths
+
+    state, first, _, original = offering
+    admin = AssignmentAdminService(state, AppPaths.from_value(tmp_path / 'admin').ensure())
+    proof = submit(state, first, 'real', score=8)
+    extra = release(state, original, assignment_id='discarded', assignment_key='unused', title='폐기한 연습')
+    with state._write() as db:
+        db.executemany('''INSERT INTO instructor_assignment_events(course_key,action,created_at,assignment_id)
+                          VALUES(?,'published',?,?)''',
+                       [(COURSE, utc_iso(NOW), item.assignment_id) for item in (original, extra)])
+    for item in (original, extra):
+        admin.archive_release(COURSE, item.assignment_id)
+    archived = semester_report(state, COURSE, policy=policy)
+    assert len(archived['assignments']) == 2 and archived['students'][0]['total'] is None
+
+    for item in (original, extra):
+        admin.delete_release(COURSE, item.assignment_id)
+    report = semester_report(state, COURSE, policy=policy)
+    assert [col['assignment_id'] for col in report['assignments']] == [original.assignment_id]
+    assert report['snapshot_id'] != archived['snapshot_id']
+    assert report['students'][0]['total'] == 8
+    assert report['students'][0]['cells'][0]['submission_id'] == proof
+    assert report['students'][1]['total'] is None
+    assert '폐기한 연습' not in semester_csv(report).decode('utf-8-sig')
+
+    admin.restore_release(COURSE, extra.assignment_id)
+    restored = semester_report(state, COURSE, policy=policy)
+    assert restored['assignments'] == archived['assignments']
+    assert restored['students'][0]['total'] is None
+    assert '폐기한 연습' in semester_csv(restored).decode('utf-8-sig')
+
+
+@pytest.mark.parametrize('policy', ['latest', 'best'])
+def test_publication_cutoff_updates_total_and_snapshot_without_a_new_submission(offering, monkeypatch, policy):
+    state, first, _, _ = offering
+    old = submit(state, first, 'ordinary', score=6)
+    pending = submit(state, first, 'review', score=9, publish=False)
+    boundary = NOW + timedelta(hours=1)
+    state.publish_bundle_result(pending, at=boundary)
+    clock = boundary - timedelta(microseconds=1)
+    monkeypatch.setattr('autograde.semester_results.utc_iso', lambda: utc_iso(clock))
+    before = semester_report(state, COURSE, policy=policy)
+    cell = before['students'][0]['cells'][0]
+    assert cell['latest']['status'] == '공개 상태 확인 필요' and cell['latest']['submission_id'] == pending
+    assert cell['needs_review'] and cell['latest_score'] is None
+    assert cell['submission_id'] == (old if policy == 'best' else pending)
+    assert before['students'][0]['total'] == (6 if policy == 'best' else None)
+    clock = boundary
+    visible = semester_report(state, COURSE, policy=policy)
+    assert visible['snapshot_id'] != before['snapshot_id']
+    assert visible['review_count'] == 0 and visible['students'][0]['total'] == 9
+    assert visible['students'][0]['cells'][0]['submission_id'] == pending
+
+
+@pytest.mark.parametrize('failure', ['worker_interrupted', 'sandbox_execution_failed'])
+def test_best_flags_earlier_interruption_until_recovery_is_published(offering, failure):
+    from autograde.grading_recovery import retry_interrupted
+
+    state, first, _, _ = offering
+    earlier = submit(state, first, 'interrupted')
+    for step in ('queued', 'running'):
+        state.transition_bundle_submission(earlier, step)
+    failed = state.transition_bundle_submission(earlier, 'infra_failed', failure_code=failure,
+                                                failure_message='private reason')
+    later = submit(state, first, 'complete', score=4)
+    latest = semester_report(state, COURSE)
+    best = semester_report(state, COURSE, policy='best')
+    assert latest['prior_pending_count'] == latest['prior_pending_students'] == 0
+    assert latest['students'][0]['cells'][0]['prior_pending'] is None
+    assert semester_csv(best) == semester_csv(latest)
+    assert best['review_count'] == 0 and best['prior_pending_count'] == best['prior_pending_students'] == 1
+    row = best['students'][0]
+    assert row['total'] == 4 and row['prior_pending_count'] == 1
+    cell, = row['cells']
+    assert not cell['needs_review'] and cell['submission_id'] == cell['latest']['submission_id'] == later
+    assert cell['prior_pending_count'] == 1
+    assert cell['prior_pending'] == dict(
+        submission_id=earlier, received_at=utc_iso(NOW + timedelta(minutes=1)),
+        state='infra_failed', status='서버 처리 오류', has_receipt=True, selected_attempt=1)
+    assert failure not in json.dumps(best) and 'private reason' not in json.dumps(best)
+
+    retry_interrupted(state, course_key=COURSE, submission_id=earlier, failure_at=failed.updated_at,
+                      actor_id='ins_test')
+    snapshots = [best['snapshot_id']]
+    for phase in ('queued', 'running', 'graded'):
+        if phase == 'running':
+            state.transition_bundle_submission(earlier, 'running')
+        if phase == 'graded':
+            state.record_bundle_graded_result(earlier, result_id='recover', score=9.125, max_score=10)
+        during = semester_report(state, COURSE, policy='best')
+        snapshots.append(during['snapshot_id'])
+        assert during['prior_pending_count'] == 1 and during['students'][0]['total'] == 4
+        assert during['students'][0]['cells'][0]['prior_pending']['state'] == phase
+        assert '9.125' not in json.dumps(during)
+        assert semester_report(state, COURSE)['snapshot_id'] == latest['snapshot_id']
+    state.publish_bundle_result(earlier)
+    published = semester_report(state, COURSE, policy='best')
+    assert published['prior_pending_count'] == published['prior_pending_students'] == 0
+    assert published['students'][0]['total'] == 9.125
+    assert published['students'][0]['cells'][0]['submission_id'] == earlier
+    assert published['students'][0]['cells'][0]['latest']['submission_id'] == later
+    assert len(set([*snapshots, published['snapshot_id']])) == 5
+
+
+def test_prior_work_is_bounded_scoped_and_revalidated_even_when_representative_is_unchanged(offering):
+    state, first, second, original = offering
+    first.assignment(assignment_id='optional', assignment_key='lab02')
+    one = submit(state, first, 'one')
+    two = submit(state, first, 'two', score=8, publish=False)
+    submit(state, first, 'three', score=6)
+    submit(state, first, 'first-lab02', 'optional')
+    submit(state, first, 'second-lab02', 'optional', score=4)
+    submit(state, second, 'alone', 'optional')
+    before = semester_report(state, COURSE, policy='best')
+    a, b = before['students']
+    assert before['prior_pending_count'] == a['prior_pending_count'] == 3
+    assert before['prior_pending_students'] == 1 and b['prior_pending_count'] == 0
+    assert before['review_count'] == b['review_count'] == 1
+    assert b['cells'][0]['prior_pending'] is None and b['cells'][1]['prior_pending'] is None
+    assert a['cells'][0]['prior_pending_count'] == 2
+    assert a['cells'][0]['prior_pending']['submission_id'] == two
+    assert a['cells'][0]['prior_pending']['selected_attempt'] == 2
+    assert select_students(before, ['0002'])['prior_pending_count'] == 0
+    assert select_students(before, ['0001'])['prior_pending_students'] == 1
+    assert student_snapshot(before, b)['prior_pending_students'] == 0
+    assert select_assignments(before, [original.assignment_key])['prior_pending_count'] == 2
+    assert select_assignments(before, ['lab02'])['prior_pending_count'] == 1
+    assert student_snapshot(before, a) == {**semester_report(state, COURSE, policy='best',
+                                                           student_id=first.student.id),
+                                          'as_of': before['as_of']}
+
+    state.transition_bundle_submission(one, 'queued')
+    after = semester_report(state, COURSE, policy='best')
+    assert after['students'][0]['cells'][0]['prior_pending'] == a['cells'][0]['prior_pending']
+    assert after['prior_pending_count'] == 3
+    assert before['snapshot_id'] != after['snapshot_id']
+    assert student_snapshot(before, a)['snapshot_id'] != student_snapshot(after, a)['snapshot_id']
+    assert student_snapshot(before, b)['snapshot_id'] == student_snapshot(after, b)['snapshot_id']
+    for key, changed in [('lab01', True), ('lab02', False)]:
+        assert (select_assignments(before, [key])['snapshot_id'] !=
+                select_assignments(after, [key])['snapshot_id']) is changed
+
+
+def test_best_excludes_unrecoverable_requests_but_flags_invalid_earlier_publication(offering):
+    state, first, _, _ = offering
+    rejected = submit(state, first, 'rejected')
+    with state._write() as db:
+        db.execute('DELETE FROM bundle_submission_receipts WHERE submission_id=?', (rejected,))
+        db.execute("UPDATE bundle_submission_requests SET state='rejected' WHERE submission_id=?", (rejected,))
+    for terminal, code in [('assessment_failed', 'assessment_execution_failed'),
+                           ('infra_failed', 'workspace_preparation_failed')]:
+        sid = submit(state, first, code)
+        for step in ('queued', 'running'):
+            state.transition_bundle_submission(sid, step)
+        state.transition_bundle_submission(sid, terminal, failure_code=code, failure_message='private')
+    broken = submit(state, first, 'broken', score=9)
+    submit(state, first, 'published', score=6)
+    assert semester_report(state, COURSE, policy='best')['prior_pending_count'] == 0
+    with state._write() as db:
+        db.execute('DELETE FROM bundle_submission_results WHERE submission_id=?', (broken,))
+    best = semester_report(state, COURSE, policy='best')
+    assert best['prior_pending_count'] == 1
+    assert best['students'][0]['total'] == 6
+    pending = best['students'][0]['cells'][0]['prior_pending']
+    assert pending['status'] == '채점 결과 확인 필요' and pending['submission_id'] == broken
+
+
+def test_prior_publication_boundary_across_releases_keeps_latest_review_separate(offering, monkeypatch):
+    state, first, _, original = offering
+    submit(state, first, 'ordinary', score=5)
+    hidden = submit(state, first, 'old', score=9, publish=False)
+    boundary = NOW + timedelta(hours=1)
+    state.publish_bundle_result(hidden, at=boundary)
+    revised = release(state, original, assignment_id='next', release_id='v2')
+    submit(state, first, 'lower', revised.assignment_id, score=4)
+    pending = submit(state, first, 'last', revised.assignment_id)
+    clock = boundary - timedelta(microseconds=1)
+    monkeypatch.setattr('autograde.semester_results.utc_iso', lambda: utc_iso(clock))
+
+    before = semester_report(state, COURSE, policy='best')
+    cell = before['students'][0]['cells'][0]
+    assert cell['score'] == 5 and cell['latest']['submission_id'] == pending
+    assert cell['needs_review'] and cell['prior_pending_count'] == 1
+    assert cell['prior_pending']['selected_attempt'] == 2
+    assert cell['prior_pending']['submission_id'] == hidden
+    assert cell['prior_pending']['status'] == '공개 상태 확인 필요'
+    clock = boundary
+    after = semester_report(state, COURSE, policy='best')
+    assert after['snapshot_id'] != before['snapshot_id']
+    assert after['prior_pending_count'] == 0 and after['review_count'] == 1
+    assert after['students'][0]['total'] == 9
+
+
+@pytest.mark.parametrize('damage', ['published_before_grading', 'request_stamp', 'before_acceptance', 'source_size'])
+def test_inconsistent_publication_cannot_outrank_the_score_visible_to_the_student(offering, damage):
+    from autograde.student_portal_data import _receipt_query
+
+    state, first, _, assignment = offering
+    valid = submit(state, first, 'ordinary', score=6)
+    broken = submit(state, first, 'broken', score=9)
+    before = semester_report(state, COURSE, policy='best')
+    assert before['students'][0]['total'] == 9
+    with state._write() as db:
+        if damage == 'published_before_grading':
+            db.execute('UPDATE bundle_submission_results SET created_at=? WHERE submission_id=?',
+                       (utc_iso(NOW + timedelta(minutes=2)), broken))
+        elif damage == 'before_acceptance':
+            db.execute('UPDATE bundle_submission_results SET created_at=? WHERE submission_id=?',
+                       (utc_iso(NOW), broken))
+        elif damage == 'request_stamp':
+            db.execute('UPDATE bundle_submission_requests SET updated_at=? WHERE submission_id=?',
+                       (utc_iso(NOW), broken))
+        else:
+            db.execute('UPDATE bundle_submission_requests SET source_size_bytes=11 WHERE submission_id=?', (broken,))
+        query, args, _ = _receipt_query(db, first.student.id, COURSE, utc_iso(), assignment.assignment_id)
+        scores = dict(db.execute(query + 'SELECT submission_id,score FROM owned', args))
+    assert scores == {valid: 6, broken: None}
+    best = semester_report(state, COURSE, policy='best')
+    latest = semester_report(state, COURSE)
+    assert best['snapshot_id'] != before['snapshot_id']
+    assert best['students'][0]['total'] == 6
+    assert best['students'][0]['cells'][0]['submission_id'] == valid
+    assert latest['students'][0]['total'] is None
+    for report in (best, latest):
+        cell = report['students'][0]['cells'][0]
+        assert cell['latest']['submission_id'] == broken and cell['latest_score'] is None
+        assert cell['latest']['status'] == '공개 상태 확인 필요' and cell['needs_review']
+    submit(state, first, 'later', score=3)
+    updated = semester_report(state, COURSE, policy='best')
+    assert updated['students'][0]['total'] == 6 and updated['prior_pending_count'] == 1
+    assert updated['students'][0]['cells'][0]['prior_pending']['submission_id'] == broken

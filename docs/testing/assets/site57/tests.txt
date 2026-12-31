@@ -1,0 +1,44 @@
+R10.49.57 · 실습실 좌석과 교수자 PC
+
+합성 계정 전용 Apple Silicon Mac 한 대에서 로컬 HTTPS를 사용한다. 물리 좌석 두 대, 학교 네트워크나 외부 Google 계정을 시험하지 않는다. 첫 기동과 복원 후에 각각 다른 좌석 번호를 주고 접속 상태를 시험한다. 실제 학교에서는 두 장비에서 별도 시험을 실시한다.
+
+저장소 루트에서 Bash로 실행한다. Python 3.12, Playwright, Chrome, pytest, 로컬 Docker와 Nginx, Node.js 26이 필요하다. 채점 이미지가 기존에 로컬 Docker에 있어야 한다.
+
+set -eu
+umask 077
+media="$(cd ../output && pwd -P)"
+seats="$media/Autograde-Seats-R10.49.57"
+kits="$media/Autograde-Classroom-R10.49.57"
+tool="$seats/Autograde-Seats-R10.49.57.pyz"
+pin="722267878c5b0cf22c34323fa5b1898f8807e2c92efbb2e5201c55afa38ed8f5"
+run="$(mktemp -d)"
+run="$(cd "$run" && pwd -P)"
+
+안내 화면과 통신 시험
+python3.12 -ISB scripts/build_site55.py --release 57 --check --output "$seats"
+python3.12 -IB tests/isolated/check_site55_client.py --release 57 --tool "$tool" --sha256 "$pin"
+python3.12 -IB tests/isolated/check_site55_client.py --release 57 --tool "$tool" --sha256 "$pin" \
+  --image sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6
+python3.12 -IB tests/isolated/check_site55_journey.py --release 57 --kit "$seats"
+python3.12 -IB tests/isolated/check_site55_guide.py --release 57 --guide "$seats/START.html" --output "$run/browser"
+
+장비 한 대의 임시 시험 서버와 별도 Linux 컨테이너에서 도메인 두 개와 포트 두 개를 사용하는 구성을 각각 시험했다. Linux 컨테이너 내부에서만 443과 20010·20000을 사용했다. 쿠키가 없는 응답을 감지했고 정상 응답으로 재시험했다. 자동 점검만으로 학생 교대나 계정 권한을 확인할 수 없다.
+
+Mac용 통합 설치 시험
+다른 설치·복구 시험이 끝난 뒤 전용 Mac에서 실행한다. 아래 시험은 같은 장비의 로컬 채점 이미지와 임시 설치 위치를 사용한다. 새 채점 이미지의 최초 등록은 이 범위에 포함하지 않는다. 시험이 끝나면 바로 결과를 대조한다. 두 시간 이상 지난 좌석 기록은 거절된다. 원시 seat-A.json, seat-B.json은 공유하지 않는다.
+
+for edition in standard google; do
+  name="Autograde-Classroom-R10.49.57-$edition-macos-arm64.zip"
+  archive="$(awk -v file="$name" '$2==file {print $1}' docs/testing/assets/classroom57/media.sha256)"
+  python3.12 -IB tests/isolated/check_classroom55_install.py --release 57 --edition "$edition" \
+    --kit "$kits/$name" --sha256 "$archive" --output "$run/mac-$edition" > "$run/cleanup-$edition.json"
+done
+python3.12 -IB tests/isolated/site55_summary.py --release 57 --classroom --kit "$seats" --media "$media" --results "$run"
+
+종료를 확인하는 기준
+각 설치 시험에서 서버 종료를 두 차례 확인한 다음 127.0.0.1의 내부 포트 3개와 임시 HTTPS 포트 2개를 다시 사용할 수 있는지 확인한다. 시험 설치 폴더와 임시 인증서가 사라져야 명령이 성공한다. 이 결과는 cleanup-standard.json과 cleanup-google.json에 별도로 남는다. 이는 서버 설치 시험의 정리 결과이며 학생 IDE의 물리 좌석 교대나 로컬 작업 폴더 삭제를 보증하지 않는다.
+
+2026년 12월 27일 실행 기록
+표준판과 Google 연동판에서 각각 수업을 열고 60점과 100점을 받았다. 모의 백업을 같은 경로의 빈 설치본으로 복원한 뒤 다시 60점을 받아 최신 60점과 이전 최고 100점이 구분되는지 확인했다. 두 판 모두 설치 안내 화면과 소요 시간을 제외한 결과가 서버 전용판과 일치했다.
+
+각 설치판에서 첫 기동과 복원 후에 10개씩 총 40개 항목을 대조했다. 화면 연결 중단 후 재개, 기존 HTML과 Next.js의 로그아웃, 같은 계정이라도 이전 로그인 화면을 다시 열지 못하는 동작을 확인했다. 두 시험 모두 서버를 두 번 정상 종료했고 임시 설치 위치가 사라졌다. 회차마다 로컬 포트 5개의 사용 종료를 확인했다.

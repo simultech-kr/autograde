@@ -1,0 +1,39 @@
+{
+  "captures": {
+    "slow.png": "46da771fe35b60366138eae403fec47898445b1bcdc188777f610ed38a0da294",
+    "waiting.png": "069573feab795fadfd6a42beefdd02fca3ae1eb11918b960e5a9225b7e286fe0"
+  },
+  "check_intervals_ms": [
+    3020,
+    3017,
+    3017,
+    3016,
+    3011,
+    3009,
+    3011,
+    3023,
+    3022,
+    3017,
+    3021,
+    3019,
+    3018,
+    3016,
+    3010,
+    3012,
+    3021,
+    3021,
+    3017,
+    3012,
+    15018,
+    15019
+  ],
+  "current": 100,
+  "hidden_while_pending": true,
+  "installed_next": true,
+  "installed_wheel": true,
+  "previous_best": 60,
+  "recovered_empty_seat": true,
+  "same_receipt": true,
+  "submissions": 2,
+  "synthetic": true
+}

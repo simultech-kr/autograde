@@ -1,5 +1,7 @@
 """Private Python editor is a download action, never a public portal asset."""
 from hashlib import sha256
+import os
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -27,7 +29,12 @@ def _form(server, session, route="new"):
     status, _, raw = request(server, BASE + "/assignments/" + route, cookie=session)
     assert status == 200
     page = raw.decode()
-    assert "정답이 포함된 파일" in page and "Autograde-Instructor-Python.zip" not in page
+    assert "정답이 포함된 파일" in page
+    # Only the import form names the locally exported ZIP. It must not
+    # expose an attachment or make any private answer downloadable.
+    assert ("Autograde-Instructor-Python.zip" in page) == (route == "import")
+    assert 'href="Autograde-Instructor-Python.zip"' not in page
+    assert "data:application/zip" not in page
     assert "print(abs(x + y))" not in page and "부호 확인" not in page
     form, = [item for item in Forms(page).forms if item["action"] == PATH]
     assert form["method"] == "post"
@@ -52,8 +59,9 @@ def test_private_teacher_only_download_is_identical_to_offline_editor(isolated, 
         assert headers["Content-Type"] == "application/octet-stream"
         assert headers["Content-Disposition"] == 'attachment; filename="Autograde-Python-Editor.html"'
         assert "no-store" in headers["Cache-Control"] and headers["X-Content-Type-Options"] == "nosniff"
-        assert body == python_faculty.render()
-        assert sha256(body).hexdigest() == "deebe52c70f1e1051540db5b8ac311227f2fbb7bed77d31a7efacf43c8e710d3"
+        assert body == python_faculty.render(review_points=True)
+        assert sha256(body).hexdigest() == "a10cb907ff8b36bab814df9f92e2fca3da1eeab1d23001041a037aebcaf0eb73"
+        assert b'id="score-fix"' in body
         for control in (b'draft-save', b'draft-open', b'draft-verify', b'feedback-review'):
             assert b'id="' + control + b'"' in body
         assert fields["csrf"].encode() not in body and session.encode() not in body
@@ -71,6 +79,7 @@ def test_studio_shares_a_single_confirmation_and_preserves_lightweight_editor(is
         panel = raw.decode().split("data-faculty-editor>", 1)[1].split("</details>", 1)[0]
         assert panel.count('name="private_copy"') == panel.count("<form ") == 1
         assert 'name="studio" value="yes">모의 채점 편집기 받기' in panel
+        assert "3 채점 기준 → 여러 테스트 추가" in panel
         assert panel.index("모의 채점 편집기 받기") < panel.index("Python 과제 편집기 받기")
         assert "학생용 연습 ZIP" in panel and "정답과 비공개 테스트" in panel
         fields = _form(server, session, route)
@@ -82,7 +91,7 @@ def test_studio_shares_a_single_confirmation_and_preserves_lightweight_editor(is
             assert status == 400 and "Content-Disposition" not in headers and STUDIO not in body
         fields["private_copy"] = "yes"
         status, headers, body = _submit(server, session, fields)
-        assert status == 200 and body == python_faculty.render()
+        assert status == 200 and body == python_faculty.render(review_points=True)
         assert headers["Content-Disposition"] == 'attachment; filename="Autograde-Python-Editor.html"'
         studio.assert_not_called()
         status, headers, body = _submit(server, session, dict(fields, studio="yes"))
@@ -90,8 +99,45 @@ def test_studio_shares_a_single_confirmation_and_preserves_lightweight_editor(is
         assert headers["Content-Disposition"] == 'attachment; filename="MAKE-LESSON.html"'
         assert headers["Content-Type"] == "application/octet-stream"
         assert "no-store" in headers["Cache-Control"] and headers["X-Content-Type-Options"] == "nosniff"
-        studio.assert_called_once_with(service)
+        studio.assert_called_once_with(service, bulk=True)
         studio.reset_mock()
+    assert not service.list_drafts("come2201")
+
+
+def test_authenticated_bulk_editor_from_verified_lab(isolated, browser_http, monkeypatch):
+    """Set AUTOGRADE_PYTHON_LAB_HTML to the approved public HTML or ZIP for this HTTP exercise."""
+    lab = python_lab_browser
+    source = os.getenv("AUTOGRADE_PYTHON_LAB_HTML")
+    package = Path(source).absolute() if source else Path(__file__).resolve().parents[2] / "release" / lab.PACKAGE
+    if not source and not package.exists():
+        pytest.skip("Provide the verified public lab in AUTOGRADE_PYTHON_LAB_HTML")
+    verified = lab.read_template(package, packaged=package.suffix.lower() == ".zip")
+    _, _, service = isolated
+    server, _, identities = browser_http
+    local = service.paths.root / "python-lab" / lab.PAGE
+    local.parent.mkdir(exist_ok=True)
+    local.write_bytes(verified)
+    monkeypatch.setattr(python_faculty_studio, "_bulk_ready", None)
+    _, headers, _ = login(server, "teacher")
+    session = cookie(headers)
+    fields = dict(_form(server, session), private_copy="yes", studio="yes")
+    assert _submit(server, None, fields)[0] in (401, 403)
+    assert _submit(server, session, dict(fields, private_copy="no"))[0] == 400
+    assert python_faculty_studio._bulk_ready is None
+    status, headers, body = _submit(server, session, fields)
+    assert status == 200
+    assert headers["Content-Disposition"] == 'attachment; filename="MAKE-LESSON.html"'
+    assert "no-store" in headers["Cache-Control"] and headers["X-Content-Type-Options"] == "nosniff"
+    assert sha256(body).hexdigest() == python_faculty_studio.BULK_STUDIO_SHA256
+    assert b'id="bulk-open"' in body and b'id="bulk-note"' in body
+    assert fields["csrf"].encode() not in body and session.encode() not in body
+    # A warm cache must not continue delivering a private file after a rollback
+    # or after withdrawal of the teacher's course grant.
+    local.unlink()
+    assert _submit(server, session, fields)[0] == 503
+    local.write_bytes(verified)
+    identities.set_grant("teacher", "come2201", allowed=False)
+    assert _submit(server, session, fields)[0] in (401, 403, 404)
     assert not service.list_drafts("come2201")
 
 
@@ -149,9 +195,10 @@ def test_changed_studio_availability_keeps_only_the_lightweight_editor(isolated,
             status, _, raw = request(server, BASE + "/assignments/" + route, cookie=session)
             assert status == 200 and "Python 과제 편집기 받기" in raw.decode()
             assert b'name="studio"' not in raw and "모의 채점 편집기 받기" not in raw.decode()
+            assert "여러 테스트 추가" not in raw.decode()
         status, headers, body = _submit(server, session, dict(fields, studio="yes"))
         assert status == 503 and "Content-Disposition" not in headers and STUDIO not in body
-        assert _submit(server, session, fields)[2] == python_faculty.render()
+        assert _submit(server, session, fields)[2] == python_faculty.render(review_points=True)
     studio.assert_not_called()
 
 
@@ -173,7 +220,8 @@ def test_missing_editor_data_never_returns_partial_attachment(isolated, browser_
     session = cookie(headers)
     fields = dict(_form(server, session), private_copy="yes")
 
-    def broken():
+    def broken(*, review_points):
+        assert review_points
         raise FileNotFoundError("/private/operator/path")
 
     monkeypatch.setattr(python_faculty, "render", broken)

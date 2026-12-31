@@ -1,0 +1,14 @@
+[
+  {
+    "reason": "missing_checkpoint_before_periodic_save",
+    "bytes": 682604860,
+    "empty_directories": 4,
+    "files_left": 0
+  },
+  {
+    "reason": "retained_two_empty_mounts",
+    "bytes": 1237902171,
+    "empty_directories": 4,
+    "files_left": 0
+  }
+]

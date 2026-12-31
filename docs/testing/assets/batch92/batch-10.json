@@ -1,0 +1,14 @@
+{
+  "checks_sha256": "fb2f4dc3dfd91845b8c2c56ec6bafccb4981d7776d63d350d884a142bdd126a3",
+  "modules": {
+    "tests/integration/test_assignment_claim_25_load.py": 1,
+    "tests/integration/test_student_assignment_link.py": 5,
+    "tests/integration/test_student_claim_navigation.py": 2
+  },
+  "passed": true,
+  "portal_sha256": "6f6c4f5634f4c5217d15737232600b450322cda3d3df60f667acf643ef0b2e44",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 10169309,
+  "tests": 8
+}

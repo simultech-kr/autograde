@@ -58,7 +58,7 @@ function finishNotice(text,ok){
   }
 }
 function showIO(group,name,value){
-  content(group,"small",name+(value===""?" · 빈 문자열":value.endsWith("\n")?" · 마지막 줄바꿈 있음":" · 마지막 줄바꿈 없음"));
+  content(group,"small",name+" · "+endingLabel(value));
   const pre=content(group,"pre",value);
   pre.tabIndex=0;
 }
@@ -226,3 +226,204 @@ studentButton.onclick=async()=>{
   }
 };
 addEventListener("pagehide",()=>{if(studio.open)studio.close();resetPractice();});
+// Student delivery check
+// Rebuild the trusted examples locally. Never unzip or execute a selected file,
+// trust its name, or send it to a server. Invalidate evidence on every edit.
+const verifyButton=el("student-verify"), proofPicker=el("student-proof-file");
+let proofRequest=null;
+function proofMessage(status="",text=""){
+  const node=el("student-proof");
+  node.dataset.status=status;
+  node.dataset.outcome=status==="verified"?"ok":status && status!=="checking"?"issue":"";
+  node.textContent=text;
+}
+function syncDelivery(){
+  const ready=snapshotMatches(checked) && reviewed===checked && el("approve").checked;
+  if(!ready){
+    proofRequest=null;
+    proofPicker.value="";
+    proofMessage();
+  }
+  verifyButton.disabled=!ready || !!generating || proofRequest?.checking===true;
+}
+verifyButton.onclick=()=>{
+  if(verifyButton.disabled)return;
+  proofRequest={source:checked,checking:false};
+  proofMessage();
+  proofPicker.value="";
+  proofPicker.click();
+};
+proofPicker.onchange=async()=>{
+  const op=proofRequest, file=proofPicker.files[0];
+  proofPicker.value="";
+  const valid=()=>op && proofRequest===op && snapshotMatches(op.source) &&
+    reviewed===op.source && el("approve").checked;
+  if(!file || !valid() || op.checking)return;
+  op.checking=true;
+  syncDelivery();
+  proofMessage("checking","파일을 열거나 실행하지 않고 내용을 대조하고 있습니다.");
+  try{
+    if(!file.size || file.size>25*1024*1024){
+      proofMessage("mismatch","학생용 ZIP을 확인할 수 없습니다. 빈 파일이나 25 MiB를 넘는 파일은 전달하지 마세요.");
+      return;
+    }
+    const chosen=new Uint8Array(await file.arrayBuffer());
+    if(!valid())return;
+    function same(bytes){
+      if(bytes.length!==chosen.length)return false;
+      for(let i=0;i<bytes.length;i++)if(bytes[i]!==chosen[i])return false;
+      return true;
+    }
+    const d=op.source.draft;
+    if(same(assignmentArchive(d,d.negative_score))){
+      proofMessage("private","교수자용 ZIP입니다. 정답과 비공개 테스트가 있으니 학생에게 보내지 마세요. 위의 ‘학생용 연습 ZIP 받기’를 사용하세요.");
+      return;
+    }
+    const expected=await studentPracticeZip(d);
+    if(!valid())return;
+    if(same(expected)){
+      proofMessage("verified","학생용 파일 일치 · "+d.title+" · 공개 연습 예제 "+d.tests.filter(practice).length+
+        "개. 확인한 파일은 "+file.name+"입니다. 이 파일 한 개만 전달하세요.");
+    }else{
+      proofMessage("mismatch","현재 과제의 학생용 ZIP과 다릅니다. 다른 과제이거나 압축 방식이 다를 수 있습니다. 위에서 새로 받은 학생용 ZIP을 선택하세요.");
+    }
+  }catch{
+    if(valid())proofMessage("mismatch","파일을 확인하지 못했습니다. 학생용 연습 ZIP을 다시 받고 대조하세요.");
+  }finally{
+    if(proofRequest===op){
+      proofRequest=null;
+      syncDelivery();
+    }
+  }
+};
+
+// Recheck two saved handouts, independently of the open draft or a prior check.
+// Only parse the instructor archive. The second file is opaque, even if mislabelled.
+(()=>{
+  const open=content(el("open").parentNode,"button","저장한 ZIP 두 개 대조");
+  open.id="pair-open";
+  const dialog=content(document.body,"dialog");
+  dialog.id="pair";
+  dialog.setAttribute("aria-labelledby","pair-title");
+  const panel=content(dialog,"div");
+  panel.className="stack";
+  const head=content(panel,"div");
+  head.className="strip";
+  content(head,"h2","학생에게 보낼 ZIP 확인").id="pair-title";
+  const close=content(head,"button","닫기");
+  close.id="pair-close";
+  close.onclick=()=>dialog.close();
+  content(panel,"p","직접 만든 과제의 두 파일을 선택하세요. 이 PC에서만 대조하며 코드를 실행하거나 현재 작업을 바꾸지 않습니다.").className="small";
+  function picker(id,label){
+    const input=content(content(panel,"label",label),"input");
+    input.type="file";
+    input.id="pair-"+id;
+    input.accept=".zip";
+    input.autocomplete="off";
+    return input;
+  }
+  const teacher=picker("teacher","1. 교수자용 ZIP · 정답 포함, 학생 공유 금지");
+  teacher.autofocus=true;
+  const info=content(panel,"div");
+  info.setAttribute("aria-live","polite");
+  const student=picker("student","2. 학생용 연습 ZIP · 전달하려는 파일");
+  const status=content(panel,"p");
+  status.id="pair-status";
+  status.setAttribute("role","status");
+  const save=content(panel,"button","확인한 학생용 ZIP 저장");
+  save.id="pair-save";
+  save.className="primary";
+  content(panel,"p","대조 범위는 문제, 시작 코드, 공개 연습 예제와 실행 환경입니다. 비공개 채점 기준만 바꾸면 학생용 파일은 같을 수 있습니다. 공개 내용은 직접 읽어 보고 공식 채점은 포털에서 검증하세요.").className="small";
+  let generation=0, original=null, expected=null, verified=null;
+  function report(state,text){
+    status.dataset.state=state;
+    status.className=["error","private","mismatch"].includes(state)?"note":"";
+    status.textContent=text;
+    if(state && state!=="reading")status.scrollIntoView({block:"nearest"});
+  }
+  function clearCandidate(){
+    ++generation;
+    verified=null;
+    save.hidden=true;
+    report("","");
+  }
+  function reset(){
+    clearCandidate();
+    original=expected=null;
+    info.replaceChildren();
+    student.value="";
+    student.disabled=true;
+  }
+  const same=(a,b)=>a.length===b.length && a.every((value,i)=>value===b[i]);
+  const fits=file=>file && file.size>0 && file.size<=25*1024*1024;
+  teacher.onchange=async()=>{
+    reset();
+    const file=teacher.files[0], op=generation;
+    if(!fits(file))return report("error","이 편집기에서 받은 25 MiB 이하의 교수자용 ZIP을 선택하세요.");
+    report("reading","교수자용 ZIP에서 공개할 부분을 확인하고 있습니다.");
+    let bytes,d;
+    try{
+      bytes=new Uint8Array(await file.arrayBuffer());
+      if(op!==generation)return;
+      d=await readAssignmentArchive(bytes);
+      if(!same(bytes,assignmentArchive(d,d.negative_score)))throw new Error();
+    }catch{
+      if(op===generation)report("error","과제 편집기의 ‘교수자용 ZIP 받기’로 저장한 원본을 선택하세요. 학생용 파일과 포털에서 재출력한 파일은 사용할 수 없습니다.");
+      return;
+    }
+    if(op!==generation)return;
+    try{
+      validate(d);
+      const rebuilt=await studentPracticeZip(d);
+      if(op!==generation)return;
+      original=bytes;
+      expected=rebuilt;
+      const lesson=publicMaterial(d);
+      content(info,"h3",lesson.title);
+      content(info,"p","총 "+pointsText(total(d))+"점 · 공개 연습 "+lesson.cases.length+"개 · 비공개 평가 "+
+        d.tests.filter(t=>!t.public).length+"개");
+      const preview=content(info,"details");
+      content(preview,"summary","학생에게 보이는 문제와 코드 읽기");
+      content(preview,"pre",lesson.task);
+      content(preview,"h3","시작 코드");
+      content(preview,"pre",lesson.starter);
+      for(const c of lesson.cases){
+        content(preview,"h3",c.name);
+        content(preview,"pre","입력\n"+c.input+"\n예상 출력\n"+c.output);
+      }
+      student.disabled=false;
+      report("ready","과제명을 확인하고 학생용 ZIP을 선택하세요.");
+    }catch(err){
+      if(op===generation)report("error",err.message || "공개할 내용을 과제 편집기에서 확인하세요.");
+    }
+  };
+  student.onchange=async()=>{
+    clearCandidate();
+    const op=generation, file=student.files[0];
+    if(!expected || !fits(file))return report("error","25 MiB 이하의 학생용 연습 ZIP을 선택하세요.");
+    report("reading","학생용 파일을 대조하고 있습니다.");
+    try{
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      if(op!==generation)return;
+      if(same(bytes,original))return report("private","교수자용 파일입니다. 정답이 포함되어 있으니 학생에게 보내지 마세요.");
+      if(!same(bytes,expected))return report("mismatch","학생용 원본과 다릅니다. 전달을 중지하세요. 과제나 압축 방식이 다를 수 있습니다. 편집기에서 교수자용 ZIP을 열어 두 파일을 다시 받으세요.");
+      const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",expected));
+      if(op!==generation)return;
+      const name="Autograde-Student-"+Array.from(hash.slice(0,5),n=>n.toString(16).padStart(2,"0")).join("")+".zip";
+      verified={bytes:expected,name};
+      report("verified","학생용 파일 일치 · 아래 버튼으로 "+name+" 한 개만 저장해 전달하세요.");
+      save.hidden=false;
+      save.scrollIntoView({block:"nearest"});
+    }catch{
+      if(op===generation)report("error","학생용 ZIP을 읽지 못했습니다. 원본을 다시 선택하세요.");
+    }
+  };
+  save.onclick=()=>{
+    if(verified && dialog.open)saveFile(new Blob([verified.bytes],{type:"application/zip"}),verified.name);
+  };
+  const clear=()=>{reset();teacher.value="";};
+  dialog.onclose=clear;
+  addEventListener("pagehide",()=>{dialog.close();clear();});
+  open.onclick=()=>{clear();dialog.showModal();};
+  if(location.hash==="#delivery")open.click();
+})();

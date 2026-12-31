@@ -1,0 +1,19 @@
+{
+  "checks_sha256": "fb2f4dc3dfd91845b8c2c56ec6bafccb4981d7776d63d350d884a142bdd126a3",
+  "modules": {
+    "tests/integration/test_gradebook_lifecycle.py": 8,
+    "tests/integration/test_instructor_gradebook.py": 22,
+    "tests/integration/test_student_gradebook_http.py": 7,
+    "tests/integration/test_student_records.py": 17,
+    "tests/integration/test_student_records_html.py": 9,
+    "tests/integration/test_student_records_http.py": 7,
+    "tests/integration/test_student_source.py": 7,
+    "tests/integration/test_student_workbench_api.py": 21
+  },
+  "passed": true,
+  "portal_sha256": "6f6c4f5634f4c5217d15737232600b450322cda3d3df60f667acf643ef0b2e44",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 115309652,
+  "tests": 98
+}

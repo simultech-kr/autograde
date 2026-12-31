@@ -189,7 +189,8 @@ def test_real_cli_build_is_reproducible_and_runs_with_isolated_python(tmp_path):
     assert result == builder.build(root / "second.pyz")
     assert (root / "second.pyz").read_bytes() == data
     assert result["sha256"] == sha256(data).hexdigest() and result["bytes"] == len(data)
-    assert result["runner_sha256"] == sha256(builder.source(ROOT / builder.RUNNER)).hexdigest()
+    assert result["runner_sha256"] == builder.LEGACY_RUNNER
+    assert sha256(builder.source(ROOT / builder.RUNNER)).hexdigest() == builder.DECIMAL_RUNNER
     with ZipFile(output) as z:
         assert len(z.namelist()) == result["files"] == 8
         assert set(z.namelist()) == {"__main__.py", "station_runner.py", "public_check_entry.py",

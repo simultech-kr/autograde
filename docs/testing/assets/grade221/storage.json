@@ -1,0 +1,13 @@
+{
+  "bytecode": 4,
+  "development_files": 18,
+  "estimated_reclaimed_disk_bytes": null,
+  "local_preview_bytes_excluded_from_total": 486712,
+  "local_preview_files_excluded_from_total": 6,
+  "logical_bytes": 651866664,
+  "originals_rechecked": true,
+  "portal_qa_scratch_removed": true,
+  "restorable_pyz": 3,
+  "retained_originals": true,
+  "zip_copies": 11
+}

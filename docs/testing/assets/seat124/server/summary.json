@@ -1,0 +1,95 @@
+{
+  "actual_google_signin": false,
+  "allocated_bytes": 7919177728,
+  "anonymous_checks_per_boot": 10,
+  "boots": [
+    {
+      "boot": "77ba559b-c860-4eed-97b4-547f7402fc11",
+      "clock_lag_seconds": 0,
+      "docker": "29.1.3",
+      "online_users": null,
+      "phase": 1,
+      "pid1": "systemd",
+      "score": 60,
+      "systemd": 255
+    },
+    {
+      "boot": "3bfe3ab4-ae48-4bdc-97f0-5e06ff527487",
+      "clock_lag_seconds": 56,
+      "docker": "29.1.3",
+      "online_users": 0,
+      "phase": 2,
+      "pid1": "systemd",
+      "score": 100,
+      "systemd": 255
+    }
+  ],
+  "disk_count": 1,
+  "edition": "standard",
+  "expiry_warning": true,
+  "field_reports": [
+    "6875b3bbf38cb0bbe0ca96a8b0b7f02ddec28eabb7e0bf3534464265ee343120",
+    "c09e71c2afa67b7cd354fafbc32e055cc4290215b1628b8f2cc4ff54f2925ab9"
+  ],
+  "inputs": {
+    "Autograde-Portal-Check.pyz": "d92cfafd657783c088611129335d28085ee3776b1a8b662d867762e1f46e50c1",
+    "Autograde-Portal-standard.zip": "e6067c238f056b41557281ce98d9522ec616fe530d36e9e420c36c5f4bdafcf4",
+    "arm_cache.py": "7f97682ceb27e27ca5369989b4536eb16cfd3ba28ebf22f79e409d3082428b3a",
+    "autograde-portal@.service": "4cceb4b8da927eac39ccb9303edf553f7b67ad6eef75d2fd8d48bdd37aa9be8f",
+    "boot_candidate.py": "be50812d4d15da0524a14163c448660c2d65d6ff80d33352b6d9877994e50280",
+    "boot_lesson.py": "89051852b0418641279b6f15b2ec176bf5877f0372f497a3754a94f10f7d38f1",
+    "controller.py": "b3971e123436cb878ef874653875ffd2c5aefc0344fa8d7ea0af080794d9d5c7",
+    "grader.pyz": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+    "offline_install_guest.py": "b11a6c3887192911338c65ec4c7159b4be482441d7901f3d7ca81c954c9841fc",
+    "portal_boot.py": "27f97f46953f404a95abfe6b16febcb40e827d7b0a03d14d8b2ab9d5227b7957",
+    "reboot_check.py": "3a6a8ff68349b3af112f42d6ed2bafa77a414416ffb7212de1cb002ba4ecd4b1",
+    "wheels-cache.zip": "bdbdfab3656a9b8dc73d8d2a754bc0ef4bccbf9dda30a9f73d851c030e6de415"
+  },
+  "interfaces": [
+    "lo"
+  ],
+  "logs": [
+    "9b13905bcf3bf845878db18dcbbc453d8d6e21f75aafff692e85c90b788a36fc",
+    "cda82986ac3c83f0fe5df5a3e7e34ce46884a1af069afe7af6c6b181b26b4fe6"
+  ],
+  "observed": [
+    [
+      "cold-1",
+      "installing",
+      "installed",
+      "guarded",
+      "first-ready",
+      "graded-60"
+    ],
+    [
+      "cold-2",
+      "clock-wait",
+      "ready-before-login",
+      "graded-100",
+      "recovered",
+      "drained",
+      "proxy-preserved",
+      "manual"
+    ]
+  ],
+  "os_builder": {
+    "ag-init": "44424ec1b267fadf2bbdbcee6bdb2435370a04fdaea9319aaf593d38bd04b9f3",
+    "ag-trial": "0a5fb2d3a9e42d8cd0cd06a68ffdbc8cdd3e26ad2ec801c47867e457e7433e1a",
+    "assemble": "4480a3da9df954c135558c9ddac65639f5aba9a4398dde0e062b1a2624aa843b",
+    "boot.swift": "a2d0569b814ea59db115b7fd3da31e7eaf3244e9538458cf35a9afadf97f439a",
+    "classroom-test.service": "78a20ae44798cc67f00e9f175a18d286800c96ecba7fee26c9a704ef6c0431f2",
+    "prepare.sh": "ac2cbfff8ea33fd9c894d89241804ab40e3275aa2e97b95a3486bd08089cf532",
+    "verify-guest.py": "1d37e193ada6aabed664a4a33c9eaba7b367e02e7ac69d552007f560da90a76d"
+  },
+  "passed": true,
+  "physical_server_verified": false,
+  "production_approved": false,
+  "release": "6e6e9655ee88",
+  "report_sha256": "bd1b98603f03b0567d488aca6b3fd233a8db9d18cdf6f138e9efe845c1d61091",
+  "same_boot_blocked": true,
+  "scratch_removed": true,
+  "synthetic": true,
+  "system": "Ubuntu 24.04 ARM64 VM",
+  "system_bus": true,
+  "temporary_file_bytes": 15274823139
+}

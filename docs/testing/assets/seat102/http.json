@@ -1,0 +1,14 @@
+{
+  "cases": [
+    "tests/integration/test_classroom_screen_share.py",
+    "tests/integration/test_classroom_commands_http.py",
+    "tests/integration/test_classroom_live_flow.py",
+    "tests/integration/test_classroom_stream.py",
+    "tests/integration/test_classroom_web_api.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 35097443,
+  "tests": 37
+}

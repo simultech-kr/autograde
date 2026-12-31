@@ -1,0 +1,179 @@
+{
+  "delivery_signature_checked": false,
+  "document_signed": false,
+  "full_sbom": false,
+  "installed_environment_checked": false,
+  "license_review_complete": false,
+  "name": "Autograde-School-Evidence-3d1ca87cd4ba.html",
+  "orders_created": 0,
+  "production_approved": false,
+  "profiles": {
+    "google-macos-arm64": {
+      "cpu": "arm64",
+      "grader": 125,
+      "inputs": {
+        "Autograde-Python-Grader-linux-arm64.pyz": {
+          "sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+          "size": 46992314
+        },
+        "components.html": {
+          "sha256": "b79157b9559b7b23e8b76806d3e889d2bc1eb0de6f607d657078b95f9d4b3dbf",
+          "size": 1850892
+        },
+        "grader-notices.txt": {
+          "sha256": "daf00073b259b261409a315c6ac4709b28bb7e553ddf090abc72dfb78e451758",
+          "size": 1922068
+        }
+      },
+      "kit": "Portal-Offline-google-macos-arm64.pyz",
+      "npm": 68,
+      "package": "Autograde-Evidence-3d1ca87cd4ba-google-macos-arm64.zip",
+      "python": 20,
+      "runtime": "3.12.14",
+      "sha256": "59a070abc31cc428a50bffda3f0b92961a6d1cb45e3d5d93d4f1e2dd70c7d985",
+      "size": 907698,
+      "title": "Google 연동판 · Mac · Apple Silicon"
+    },
+    "google-ubuntu-amd64": {
+      "cpu": "amd64",
+      "grader": 125,
+      "inputs": {
+        "Autograde-Python-Grader-linux-amd64.pyz": {
+          "sha256": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+          "size": 47340474
+        },
+        "components.html": {
+          "sha256": "5538c5c078b6a094c16a858a322cecc55ae233e646ae560b5b6374af67868a34",
+          "size": 1850944
+        },
+        "grader-notices.txt": {
+          "sha256": "dd35746b49fb0c98db29974472337e93802753ac514d7067aa0bbefc5dc9e7ec",
+          "size": 1922068
+        }
+      },
+      "kit": "Portal-Offline-google-ubuntu-amd64.pyz",
+      "npm": 68,
+      "package": "Autograde-Evidence-3d1ca87cd4ba-google-ubuntu-amd64.zip",
+      "python": 20,
+      "runtime": "3.12.14",
+      "sha256": "5d2cad4850f0bb08cc3521d3ae57b36bb1053cefe49df347b85135e097c569dd",
+      "size": 907924,
+      "title": "Google 연동판 · Ubuntu 24.04 · AMD64"
+    },
+    "google-ubuntu-arm64": {
+      "cpu": "arm64",
+      "grader": 125,
+      "inputs": {
+        "Autograde-Python-Grader-linux-arm64.pyz": {
+          "sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+          "size": 46992314
+        },
+        "components.html": {
+          "sha256": "189ac2a076365788f627543af5a1e6fc4d78243a1f5eaac7e9d33f748275ec05",
+          "size": 1722076
+        },
+        "grader-notices.txt": {
+          "sha256": "daf00073b259b261409a315c6ac4709b28bb7e553ddf090abc72dfb78e451758",
+          "size": 1922068
+        }
+      },
+      "kit": "Portal-Offline-google-ubuntu-arm64.pyz",
+      "npm": 68,
+      "package": "Autograde-Evidence-3d1ca87cd4ba-google-ubuntu-arm64.zip",
+      "python": 20,
+      "runtime": "3.12.14",
+      "sha256": "4018f23e8aa1e974b6ec67a776ef58f6ed992739de4d00ce607c3a56ea60a899",
+      "size": 868170,
+      "title": "Google 연동판 · Ubuntu 24.04 · ARM64"
+    },
+    "standard-macos-arm64": {
+      "cpu": "arm64",
+      "grader": 125,
+      "inputs": {
+        "Autograde-Python-Grader-linux-arm64.pyz": {
+          "sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+          "size": 46992314
+        },
+        "components.html": {
+          "sha256": "9a61939d1facc52b02d7947efe4e913af3324468a546793ebcf7d58208f3c3a9",
+          "size": 1778400
+        },
+        "grader-notices.txt": {
+          "sha256": "daf00073b259b261409a315c6ac4709b28bb7e553ddf090abc72dfb78e451758",
+          "size": 1922068
+        }
+      },
+      "kit": "Portal-Offline-standard-macos-arm64.pyz",
+      "npm": 68,
+      "package": "Autograde-Evidence-3d1ca87cd4ba-standard-macos-arm64.zip",
+      "python": 12,
+      "runtime": "3.12.14",
+      "sha256": "367028399161a5f8a4117fb7c3f85e8f556b9e4eeb33508862b4a82c4a692e11",
+      "size": 902559,
+      "title": "표준판 · Mac · Apple Silicon"
+    },
+    "standard-ubuntu-amd64": {
+      "cpu": "amd64",
+      "grader": 125,
+      "inputs": {
+        "Autograde-Python-Grader-linux-amd64.pyz": {
+          "sha256": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+          "size": 47340474
+        },
+        "components.html": {
+          "sha256": "4893ba5376bda97401c157b6fa75f0de5b3f8a5b4ca872cdffd61429d0afb6ef",
+          "size": 1778448
+        },
+        "grader-notices.txt": {
+          "sha256": "dd35746b49fb0c98db29974472337e93802753ac514d7067aa0bbefc5dc9e7ec",
+          "size": 1922068
+        }
+      },
+      "kit": "Portal-Offline-standard-ubuntu-amd64.pyz",
+      "npm": 68,
+      "package": "Autograde-Evidence-3d1ca87cd4ba-standard-ubuntu-amd64.zip",
+      "python": 12,
+      "runtime": "3.12.14",
+      "sha256": "5f78c87ba4b2fc9a29d2be707568e1476a5544073e29e91365293cd359865372",
+      "size": 903390,
+      "title": "표준판 · Ubuntu 24.04 · AMD64"
+    },
+    "standard-ubuntu-arm64": {
+      "cpu": "arm64",
+      "grader": 125,
+      "inputs": {
+        "Autograde-Python-Grader-linux-arm64.pyz": {
+          "sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+          "size": 46992314
+        },
+        "components.html": {
+          "sha256": "ddc0b946833717f76cbd7859fb5dbd006d5b5b9d9ab71fbb56ddb633d3269d66",
+          "size": 1649580
+        },
+        "grader-notices.txt": {
+          "sha256": "daf00073b259b261409a315c6ac4709b28bb7e553ddf090abc72dfb78e451758",
+          "size": 1922068
+        }
+      },
+      "kit": "Portal-Offline-standard-ubuntu-arm64.pyz",
+      "npm": 68,
+      "package": "Autograde-Evidence-3d1ca87cd4ba-standard-ubuntu-arm64.zip",
+      "python": 12,
+      "runtime": "3.12.14",
+      "sha256": "fea3571d70d21aa11406b58f4e11f2394f41e0e93148eca32a5d3522f5afdf4a",
+      "size": 864134,
+      "title": "표준판 · Ubuntu 24.04 · ARM64"
+    }
+  },
+  "records": 131,
+  "redistribution_approved": false,
+  "release": "3d1ca87cd4ba",
+  "sha256": "e22313625968c067f162354a281465838928956eb31f26d768e97c98d089b94b",
+  "size": 4381043,
+  "totals": {
+    "references": 96,
+    "sources": 31,
+    "texts": 86
+  },
+  "verified": true
+}

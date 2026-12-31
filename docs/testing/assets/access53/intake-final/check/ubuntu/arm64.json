@@ -1,0 +1,53 @@
+{
+  "apt_network": true,
+  "architecture": "arm64",
+  "cases": {
+    "install": {
+      "archive": "Autograde-Server-R10.49.53-standard-ubuntu-arm64.zip",
+      "copy_reverified": true,
+      "invalid_signature_refused": true,
+      "overwrite_refused": true,
+      "previous_release_signature_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "16ea8b6cb6f3f8dce6e22e11b68e3d1b4b293c2961f699dee2dde383f79d4bde",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    },
+    "update": {
+      "archive": "Autograde-Portal-Update-R10.49.53.zip",
+      "copy_reverified": true,
+      "invalid_signature_refused": true,
+      "overwrite_refused": true,
+      "previous_release_signature_refused": true,
+      "private_permissions": true,
+      "same_size_change_refused": true,
+      "sha256": "6bbfbab22bc9372856997e8a7dfb5d37ab9ed4912fad5d236b3fd3c4be1526e7",
+      "wrong_fingerprint_refused": true,
+      "wrong_task_refused": true
+    }
+  },
+  "cli_sha256": "7a58c7aae6012de791219e181b9e6a5e1748292e64ae59b60f05a7e399b340ce",
+  "host_mounts": false,
+  "intake_network": false,
+  "machine": "aarch64",
+  "manifest_sha256": "2e0bb89a5cb0c592405d2bdfcadc3fce9f32ec0fcae6220bd7ac266a22a33cf2",
+  "ok": true,
+  "production_approved": false,
+  "publisher_verified": false,
+  "python": "3.12.3",
+  "reconstruction": {
+    "input_sha256": "1e69e3e953e12016b7de4b85bd690d86f2ec091c27f1b53b6e8f27dc51da88e2",
+    "install_zip_matched": true,
+    "original_inputs_unchanged": true,
+    "output_sha256": "462fa1be4bfb0b9736e2bb64fbc0b16e001b1f310b0240620b9f3cbbb2df7336",
+    "overwrite_refused": true,
+    "tool_sha256": "292f657ac2423ad061af68c81d124c150ffd30ff0192e2a94b61bb12da563a7c"
+  },
+  "redistribution_approved": false,
+  "release": "R10.49.53",
+  "synthetic_signer": true,
+  "ubuntu": "24.04",
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2",
+  "unprivileged": true
+}

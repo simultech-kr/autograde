@@ -1,0 +1,14 @@
+[
+  {
+    "stage": "superseded_timing_check",
+    "bytes": 726645073,
+    "scratch_removed": false,
+    "retained_empty_directories": 4
+  },
+  {
+    "stage": "superseded_server",
+    "bytes": 23901433,
+    "scratch_removed": true,
+    "retained_empty_directories": 0
+  }
+]

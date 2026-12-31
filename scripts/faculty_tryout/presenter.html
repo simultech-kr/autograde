@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '@@js_pin@@'; style-src '@@css_pin@@'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<title>Python 수업 시연 · Autograde</title>
+<style>@@css@@</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true" width="29" height="29"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M8 17l5 5 11-12" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Autograde</div>
+  <span class="top">교수자 시연</span><span class="tag">오프라인 체험</span>
+</div></header>
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <p class="eyebrow">PYTHON &nbsp; / &nbsp; 조건문과 정수 나눗셈</p>
+      <h1>한 줄의 코드가 바꾼 점수</h1>
+      <p class="lead">세 학생이 같은 테스트에서 막혔습니다. 두 명에게만 힌트를 보내고, 누가 어떤 코드를 고쳤는지 살펴보세요.</p>
+      <div class="actions">
+        <a class="primary" id="practice" target="_blank" rel="noopener" href="@@KIT@@/faculty/workshop.html">3분 수업 체험 열기 <span aria-hidden="true">↗</span></a>
+        <a class="secondary" id="gallery" target="_blank" rel="noopener" href="@@KIT@@/faculty/feedback.html">수업 화면 9장 보기 <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="sub">새 탭에서 실행합니다. 모의 학생만 사용하며 공식 성적에 반영되지 않습니다.</p>
+    </div>
+    <figure>
+      <figcaption>캠퍼스 자전거 대여료</figcaption>
+      <p>처음 30분은 무료입니다. 이후 10분당 500원이며, 10분이 안 되어도 한 구간으로 계산합니다.</p>
+      <svg viewBox="0 0 350 121" role="img" aria-label="30분까지 0원, 31분에서 40분까지 500원, 41분에서 50분까지 1,000원">
+        <path fill="currentColor" opacity=".075" d="M9 87H108V56H230V25H341V87Z"/>
+        <path d="M9 87H108V56H230V25H341" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M108 87H341M230 87V56" stroke="currentColor" stroke-dasharray="3 4" opacity=".45"/>
+        <g text-anchor="middle" fill="currentColor" font-weight="700" font-size="15">
+          <text x="55" y="76">0원</text><text x="169" y="45">500원</text><text x="286" y="15">1,000원</text>
+        </g>
+        <g text-anchor="middle" fill="var(--ink)" font-size="14">
+          <text x="55" y="110">~30분</text><text x="169" y="110">31~40분</text><text x="286" y="110">41~50분</text>
+        </g>
+      </svg>
+    </figure>
+  </section>
+  <h2>시연 진행</h2>
+  <details id="guide">
+    <summary>발표 순서와 예상 결과 <small>3단계</small></summary>
+    <ol class="steps">
+      <li><strong>첫 30초 · 실패한 조건 찾기</strong><p>오답 지도에서 3번을 확인합니다. 31분이면 500원인데 세 명 모두 0원을 냈습니다. A와 B만 선택해 힌트를 미리 본 뒤 두 명에게 공개하세요. C의 화면에는 힌트가 없어야 합니다.</p></li>
+      <li><strong>다음 90초 · 학생 A로 코드 수정</strong><p>학생 A → 확인했어요 → 예제로 실행 → 두 예제 실행을 누릅니다. 40분과 41분 모두 500원이 나옵니다. 창을 닫고 한 줄 수정 적용 후 다시 실행하면 41분은 1,000원입니다. 연습만으로는 60점이 바뀌지 않습니다.</p></li>
+      <li><strong>마지막 1분 · 재제출 결과 설명</strong><p>모의 재제출 → 피드백 이후 변화 보기에서 A의 60점과 100점을 비교합니다. 코드 비교로 달라진 줄을 확인하고, 재제출 대기만 보기를 누르면 B만 남습니다.</p></li>
+    </ol>
+  </details>
+  <details id="observe">
+    <summary>교수자 직접 실습 기록 <small id="summary" role="status">0 / 4</small></summary>
+    <noscript>기록하려면 이 페이지에서 JavaScript를 허용하세요.</noscript>
+    <p>교수님이 직접 시도한 항목만 표시하세요. 지켜본 사람이 대신 조작했다면 ‘도움 필요’를 선택합니다. 이 기록은 자동으로 수집하거나 전송하지 않습니다.</p>
+    <form id="notes" autocomplete="off">
+      @@FORM@@
+      <div class="actions"><button class="primary" type="button" id="save" disabled>기록 CSV 저장</button>
+        <button id="reset" class="secondary" type="button" disabled>선택 지우기</button></div>
+      <p class="sub" id="notice" role="status">한 항목부터 저장할 수 있습니다. 탭을 닫거나 새로고침하면 선택이 사라집니다.</p>
+    </form>
+  </details>
+@@OPERATIONS@@
+</main>
+<footer class="wrap bar"><span>교수자 전용 · 학생 배포 금지</span><span id="version">@@RELEASE@@</span></footer>
+<script>@@js@@</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "linux_extra": [
+    {
+      "image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+      "passed_linux_only": 15,
+      "target": "install"
+    },
+    {
+      "image": "sha256:e9cc0b8eea0641196ba565067450ff83e4cf6ae2de6fb099220efd40f048b712",
+      "passed_linux_only": 2,
+      "target": "compiler"
+    }
+  ],
+  "mac_node": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 103,
+    "skipped": 17,
+    "tests": 120,
+    "todo": 0
+  },
+  "modules": [
+    "tests/unit/test_package_linux_seat.py",
+    "tests/unit/test_collect_linux_seat.py",
+    "tests/unit/test_linux_python_demo.py",
+    "tests/unit/test_python_linux_trial.py",
+    "tests/unit/test_linux_workbench_rotation.py",
+    "tests/unit/test_package_macos_seat.py",
+    "ide/code-oss/linux-endpoints.test.mjs",
+    "ide/code-oss/linux-launcher.test.mjs",
+    "ide/code-oss/linux-node-preflight.test.mjs",
+    "ide/code-oss/package-linux.test.mjs",
+    "scripts/ide/check-ubuntu-classroom-cli.test.mjs",
+    "scripts/ide/check-ubuntu-classroom-compiler.test.mjs",
+    "scripts/ide/check-ubuntu-classroom-network.test.mjs",
+    "scripts/ide/check-ubuntu-classroom-python.test.mjs",
+    "scripts/ide/install-ubuntu-ide.test.mjs"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "python": 123,
+  "scratch_removed": true,
+  "temporary_file_bytes": 151425916
+}

@@ -1,0 +1,58 @@
+{
+  "synthetic": true,
+  "production_approved": false,
+  "platform": "macOS arm64",
+  "portal": "HTTPS loopback",
+  "language": "Python",
+  "grading": "Docker local",
+  "google_auth_tested": false,
+  "visit_sha256": "c544ca87d2abbc710ae798dbe74ac42f39e8b8d04c97ebfa70e8c0dce9681956",
+  "runs": [
+    {
+      "edition": "standard",
+      "kit_sha256": "b5e593c91d5c6841294f98f8623cdc800d91b03b9deb4845ee97246ed63e124a",
+      "seconds": 186.25,
+      "log_sha256": "f4aa57af597e51c47b94d450bd2fa6ac3a6de532bae0f55bd320328fe90ba66a",
+      "checks": [
+        "PASS · pinned c544ca87d2abbc710ae798dbe74ac42f39e8b8d04c97ebfa70e8c0dce9681956",
+        "PASS · workshop 100/70/0, exact private/public pair, no prior browser session",
+        "verified live browser practice announcement",
+        "PASS · installed studio, same teacher ZIP and student lesson, private example blocked",
+        "PASS · Visit teacher ZIP identical to portal, enhanced student UI with same public lesson",
+        "PASS · browser 1/1 → official 70/100 · previous None",
+        "PASS · browser 1/1 → official 100/100 · previous 70",
+        "PASS · dashboard latest 100, previous 70, semester CSV and submitted code ZIP",
+        "PASS · HTTPS rejected short private example pair and preserved the published description",
+        "PASS · browser 0/1 → official 0/100 · previous None",
+        "PASS · public input/output 421 characters, first mismatch 1:410, no private position",
+        "PASS · browser 1/1 → official 100/100 · previous 0",
+        "PASS · dashboard latest 100, previous 0, semester CSV and submitted code ZIP",
+        "Restore blocked withdrawn grade in rehearsal and activation",
+        "Restore rejected missing and wrong manual attestation and preserved hidden grade"
+      ]
+    },
+    {
+      "edition": "google",
+      "kit_sha256": "fc0d82aa61c91c53bd19684c5607975667d5ba76c040ef118b2a7dc105d911ae",
+      "seconds": 187.28,
+      "log_sha256": "b1cd5539ee6d5c4d6f1ec6cef8a1dcce0f5097c8daf08afc42d94b0ed5531432",
+      "checks": [
+        "PASS · pinned c544ca87d2abbc710ae798dbe74ac42f39e8b8d04c97ebfa70e8c0dce9681956",
+        "PASS · workshop 100/70/0, exact private/public pair, no prior browser session",
+        "verified live browser practice announcement",
+        "PASS · installed studio, same teacher ZIP and student lesson, private example blocked",
+        "PASS · Visit teacher ZIP identical to portal, enhanced student UI with same public lesson",
+        "PASS · browser 1/1 → official 70/100 · previous None",
+        "PASS · browser 1/1 → official 100/100 · previous 70",
+        "PASS · dashboard latest 100, previous 70, semester CSV and submitted code ZIP",
+        "PASS · HTTPS rejected short private example pair and preserved the published description",
+        "PASS · browser 0/1 → official 0/100 · previous None",
+        "PASS · public input/output 421 characters, first mismatch 1:410, no private position",
+        "PASS · browser 1/1 → official 100/100 · previous 0",
+        "PASS · dashboard latest 100, previous 0, semester CSV and submitted code ZIP",
+        "Restore blocked withdrawn grade in rehearsal and activation",
+        "Restore rejected missing and wrong manual attestation and preserved hidden grade"
+      ]
+    }
+  ]
+}

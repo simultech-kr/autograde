@@ -1,0 +1,71 @@
+{
+  "archive_sha256": "fa9a29a4d92930e669e4575512c71324fa478eded845fc9a4ab471ae5c5b10a2",
+  "assignment": "python-addition",
+  "bytes": 689765907,
+  "candidate_sha256": "4747ec622bb756fcd5391c8da16613780ce51394ad47582c83a13c3fb13a619b",
+  "current": 60,
+  "distinct_marks": 2,
+  "distinct_pdfs": 2,
+  "drafts_hidden": true,
+  "duplicate_prevented": true,
+  "first_admin": [
+    "create",
+    "create",
+    "resume",
+    "ready",
+    "service-active",
+    "ready"
+  ],
+  "google_available": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "installer_sha256": "fa9a29a4d92930e669e4575512c71324fa478eded845fc9a4ab471ae5c5b10a2",
+  "launchd_log_simulated": true,
+  "local_https": true,
+  "mfa_verified": true,
+  "modified": false,
+  "no_spurious_lock": true,
+  "operator_zip": "google",
+  "passed": true,
+  "platform": "macos",
+  "premature_start_blocked": true,
+  "prior_best": 100,
+  "private_column_hidden": true,
+  "production_approved": false,
+  "release_id": "classroom-919b502269c48285",
+  "retained_empty_directories": 4,
+  "roster_activated": 2,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "second_student_no_submission": true,
+  "source_commit": "7b9bba1fb0d4bc338b3d550fa9dc98d0f45dd409",
+  "source_files": 480,
+  "submissions": 2,
+  "synthetic": true,
+  "trial_downloads": 4,
+  "trial_kit_sha256": "521cc4190955c90338ecc23884ee378d66ea96664aeb6b36e9012cea718c39ec",
+  "wheel_sha256": "037926b519c46b6cd9727846f4e40d32ea02bcc653310a904cab9fc0012f7583",
+  "worker_count": 2
+}

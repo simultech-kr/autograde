@@ -1,0 +1,16 @@
+<aside id="handoff">
+  <div>
+    <h2>학생에게 배포하기</h2>
+    <p>학생용 ZIP에는 브라우저 실습과 IDE 시작 파일이 들어 있습니다.</p>
+    <p><strong>교수자용 ZIP과 instructor.zip에는 정답이 포함됩니다.</strong></p>
+  </div>
+  <div class="share-actions">
+    <a class="primary" href="@@PUBLIC@@" download>학생용 ZIP 받기 ↓</a>
+    <button id="pick" type="button" hidden>공유 전 ZIP 확인</button>
+    <input id="candidate" type="file" accept=".zip,application/zip" aria-label="배포할 ZIP 선택" hidden>
+  </div>
+</aside>
+<section id="verdict" role="status" aria-live="polite" aria-atomic="true" hidden>
+  <div><h2 id="decision"></h2><p id="reason"></p><small>이 기기에서만 확인합니다. 파일을 서버로 보내지 않습니다.</small></div>
+  <button id="dismiss" type="button">닫기</button>
+</section>

@@ -1,0 +1,23 @@
+{
+  "checks_sha256": "8b635733a78a08467342324bc330644d8400d0c522e3a58032b62840fa9f5aad",
+  "inputs_sha256": "3faec2c738e2d27619d1dc29bb6f63403845d7bd9125c61824e045a50305fca4",
+  "passed": true,
+  "production_approved": false,
+  "scratch_bytes": 123917504,
+  "scratch_removed": true,
+  "screen_groups": [
+    "assignment_navigation",
+    "catalog_controls",
+    "portal_admin_navigation",
+    "portal_menu_fit",
+    "portal_menu_loading",
+    "portal_navigation",
+    "portal_navigation_archived",
+    "student_attempts_next",
+    "student_handoff",
+    "student_navigation_return",
+    "student_records"
+  ],
+  "screenshots": 74,
+  "synthetic": true
+}

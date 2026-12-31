@@ -1,0 +1,75 @@
+{
+  "external_requests": 0,
+  "html_sha256": "1b61e55d270bc1c4b499abe969519e6586a68012c784f72b4cd07913e7ac2ac7",
+  "links": 64,
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 0,
+  "views": [
+    [
+      320,
+      "light"
+    ],
+    [
+      375,
+      "light"
+    ],
+    [
+      540,
+      "light"
+    ],
+    [
+      640,
+      "light"
+    ],
+    [
+      768,
+      "light"
+    ],
+    [
+      960,
+      "light"
+    ],
+    [
+      1280,
+      "light"
+    ],
+    [
+      1440,
+      "light"
+    ],
+    [
+      320,
+      "dark"
+    ],
+    [
+      375,
+      "dark"
+    ],
+    [
+      540,
+      "dark"
+    ],
+    [
+      640,
+      "dark"
+    ],
+    [
+      768,
+      "dark"
+    ],
+    [
+      960,
+      "dark"
+    ],
+    [
+      1280,
+      "dark"
+    ],
+    [
+      1440,
+      "dark"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "widths": [
+    320,
+    375,
+    390,
+    544,
+    545,
+    768,
+    1100,
+    1101,
+    1366,
+    1920
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "screens": 7,
+  "checks": 140,
+  "retry_fields_blank": true,
+  "mfa_retry": 401,
+  "mfa_confirmed": true,
+  "brand_aligned": true,
+  "password_mismatch": 400,
+  "nav_changed": false,
+  "overflow": false,
+  "chrome": "159.0.8154.113"
+}

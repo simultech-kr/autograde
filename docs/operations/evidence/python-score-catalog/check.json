@@ -1,0 +1,54 @@
+{
+  "candidate": "R10.49.44",
+  "reviewed_patch_sha256": "e6a5db4fd0933c5add1915e4666e94cb6b979be57d867ff8785b324bbd53c673",
+  "new_install_only": true,
+  "institutional_archives": {
+    "standard": "fa8caf461f6e9825f7f892be54f45ba8a20133f64879cc6477ffb9c2c612bc2b",
+    "google": "5758131f49be93449d7b4d9e6a30be730931720ecca5a3df13503c45ba04625c"
+  },
+  "installation_manifest_equal_across_builds": true,
+  "previous_release_rebuilt_byte_identical": "R10.49.43",
+  "older_edition_file_sets_matched": 16,
+  "live_rollback_tested": false,
+  "tests": {
+    "catalog_http_ui_kits": 339,
+    "deployment_regression_separate_run": 544
+  },
+  "identical_offline_workbooks": 499,
+  "presenter_sessions": [
+    {
+      "entry": "demo-python-quiz.command",
+      "rejected": [
+        "remote_docker",
+        "second_instance",
+        "missing_kit"
+      ],
+      "saved_private_drafts": 2,
+      "last_tab_closed": true,
+      "temporary_class_removed": true,
+      "next_start_empty": true
+    },
+    {
+      "entry": "demo-workbook.command",
+      "rejected": [
+        "remote_docker",
+        "second_instance",
+        "missing_kit"
+      ],
+      "saved_private_drafts": 2,
+      "last_tab_closed": true,
+      "temporary_class_removed": true,
+      "next_start_empty": true
+    }
+  ],
+  "local_installed_classrooms": [
+    "standard.json",
+    "google.json"
+  ],
+  "real_class_roster": false,
+  "student_transport": "IDE submission API",
+  "teacher_ui": "Chrome",
+  "actual_google_login_tested": false,
+  "actual_lab_pcs_tested": false,
+  "production_approved": false
+}

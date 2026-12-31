@@ -1,0 +1,22 @@
+{
+  "answer_preserved": true,
+  "attempts": 5,
+  "distinct_history_context": true,
+  "hidden": 3,
+  "history_reads": 1,
+  "isolated_profile": true,
+  "latest": 60,
+  "notifications": 2,
+  "passed": true,
+  "previous_best": 100,
+  "production_approved": false,
+  "read_only_lookup": true,
+  "real_grader": false,
+  "scratch_removed": true,
+  "submissions": 2,
+  "synthetic": true,
+  "temporary_file_bytes": 45770329,
+  "uncertain_hid_old_score": true,
+  "vscode": "1.143.1",
+  "vsix_sha256": "45eca5c34e191e8b06d68736c544b087ae3a0eac8523e23f628c3fa6763eb817"
+}

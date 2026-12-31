@@ -1,0 +1,54 @@
+{
+  "bad_origins_rejected": 16,
+  "chrome": "159.0.8154.113",
+  "dark_and_light": true,
+  "external_requests": 0,
+  "handouts": {
+    "operator-google": {
+      "example_sha256": "066facebfe554fd6e2f13be7a9d553c492f395f96d6b829a7a1d0ad62cdf13e7",
+      "pages": 1,
+      "path": "/instructor"
+    },
+    "operator-portal": {
+      "example_sha256": "e5815cf89cd01b5a7393d3c6c246a97ac7c5cba66e821c26844ebbb6dd40cbbe",
+      "pages": 1,
+      "path": "/instructor"
+    },
+    "student-google": {
+      "example_sha256": "8825ec720a65fb09add21c45c449d5c2bec3f92a5072ee34666f7a014bb87902",
+      "pages": 1,
+      "path": "/app/student"
+    },
+    "student-portal": {
+      "example_sha256": "f2be840cc28977348b036e07e1810418f24037b0b61571992397bf185601c661",
+      "pages": 1,
+      "path": "/app/student"
+    },
+    "teacher-google": {
+      "example_sha256": "ae5438bea2729bcb13d597b0dfa0ef5d1fe15698c6ef6ab300588b1b8e920eee",
+      "pages": 1,
+      "path": "/instructor"
+    },
+    "teacher-portal": {
+      "example_sha256": "9e214d550b4ba8c1eb05dd1890ea48894e3b8bddd9e370b285efa59ce8383abb",
+      "pages": 1,
+      "path": "/instructor"
+    }
+  },
+  "no_script_fallback": true,
+  "ok": true,
+  "saved_addresses": 0,
+  "sha256": "32a2ff5f5c49fbcf3c6a1cf6f72bad5cc7fe97e9359214025154363c121e25ae",
+  "stable_role_title_controls_first_task": true,
+  "views": 96,
+  "widths": [
+    320,
+    375,
+    640,
+    760,
+    761,
+    768,
+    1101,
+    1366
+  ]
+}

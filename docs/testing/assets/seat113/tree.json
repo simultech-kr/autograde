@@ -1,0 +1,45 @@
+{
+  "baseline": false,
+  "measurements": {
+    "failures_charged": 0,
+    "first_after_release": 200,
+    "login_counts": {
+      "auth_busy": 5,
+      "failed": 0,
+      "limited": 0,
+      "rejected": 0,
+      "service_busy": 0,
+      "succeeded": 81
+    },
+    "minimum_350ms_per_password": {
+      "max_seconds": 3.681,
+      "outcomes": {
+        "200 ok": 40
+      },
+      "p95_seconds": 3.676,
+      "retry_after_sent": 0
+    },
+    "normal": {
+      "max_seconds": 0.362,
+      "outcomes": {
+        "200 ok": 40
+      },
+      "p95_seconds": 0.358,
+      "retry_after_sent": 0
+    },
+    "slots_full": {
+      "max_seconds": 5.04,
+      "outcomes": {
+        "503 student_auth_busy": 5
+      },
+      "p95_seconds": 5.04,
+      "retry_after_sent": 5
+    }
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "seats": 40,
+  "synthetic": true,
+  "temporary_file_bytes": 1302528
+}

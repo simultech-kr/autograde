@@ -1,0 +1,14 @@
+{
+  "modules": [
+    "python_institution_kit",
+    "python_acceptance_builder",
+    "python_institution_acceptance",
+    "score_catalog_deployment",
+    "build_bicycle_institution"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 95917910,
+  "tests": 797
+}

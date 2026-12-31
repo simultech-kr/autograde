@@ -21,6 +21,27 @@ internal static class Program
     {
         if (args.Length > 0 && args[0] == "exam-self")
         { Console.WriteLine(await ExamControlChecks.Run() + " exam mode checks passed"); return; }
+        if (args.Length > 0 && args[0] == "history-self")
+        { Console.WriteLine(await SubmissionHistoryChecks.Run() + " history checks passed"); return; }
+        if (args.Length > 0 && args[0] == "history-live")
+        {
+            var setup = JObject.Parse(Console.ReadLine());
+            using var client = new ServiceClient((string)setup["url"]);
+            var id = await client.LoginAsync((string)setup["claim"], None);
+            var first = await client.HistoryAsync(id, None);
+            Check(first.Page == 1 && first.Pages == 2 && first.Total == 101 &&
+                first.Submissions.Count == 100 && first.Submissions[0].Number == 101, "live first page");
+            var last = await client.HistoryAsync(id, None, first.Pages, first);
+            var oldest = last.Submissions.Single();
+            Check(oldest.Number == 1 && oldest.Id == "bsub_restore_1", "oldest receipt, same timestamp");
+            var target = (string)setup["target"];
+            Bundle.ExtractSubmission(await client.SourceAsync(oldest, None), target, client.BaseUrl, id);
+            Bundle.VerifyWorkspace(target, client.BaseUrl, id);
+            var back = await client.HistoryAsync(id, None, 1, last);
+            Check(back.Submissions[0].Id == first.Submissions[0].Id, "restoration does not submit");
+            await client.LogoutAsync(None);
+            Console.WriteLine("HISTORY LIVE PASS"); return;
+        }
         if (args.Length > 0 && args[0] == "exam-live")
         {
             // Synthetic test code only, passed on stdin, never command line/logs.
@@ -58,8 +79,8 @@ internal static class Program
             var result = await client.ResultAsync((string)receipt["submission_id"], None);
             Check((double?)result["score"] == 10, "live score");
             var history = await client.HistoryAsync(id, None);
-            var version = (JObject)((JArray)history["submissions"]).Single();
-            Check((string)version["submission_id"] == (string)receipt["submission_id"], "live receipt in history");
+            var version = history.Submissions.Single();
+            Check(version.Id == (string)receipt["submission_id"], "live receipt in history");
             var restored = root + "-restored";
             Bundle.ExtractSubmission(await client.SourceAsync(version, None), restored, client.BaseUrl, id);
             Bundle.VerifyWorkspace(restored, client.BaseUrl, id);
@@ -74,6 +95,7 @@ internal static class Program
         checks += ResultPresentationChecks.Run();
         checks += AssignmentSelectionChecks.Run();
         checks += await AssignmentDocumentChecks.Run();
+        checks += await SubmissionHistoryChecks.Run();
         checks += await WorkspaceBindingChecks.Run();
         checks += await ExamControlChecks.Run();
         Console.WriteLine(checks + " checks passed");

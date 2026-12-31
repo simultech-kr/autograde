@@ -1,0 +1,37 @@
+{
+  "additional_probes_on_view": 0,
+  "board_after_refresh": 3,
+  "board_presentation_links": 0,
+  "browser": "159.0.8154.113",
+  "classic_snapshots": 2,
+  "external_requests": 0,
+  "images": {
+    "overview-1366.png": "90c22dbd747aac78f4449890fae7b8ff7dbb3b7101a99cddb90f17dc8c8ed229",
+    "overview-390.png": "2f35b51bac762ac27cf72b68a8cb5748c548add0c563a74f347944419e9962bf"
+  },
+  "next_redirects": 2,
+  "next_rendered": false,
+  "overview_links": 2,
+  "passed": true,
+  "production_approved": false,
+  "readiness_probe": "simulated_failure",
+  "role": "instructor",
+  "service_text_contrast_minimum": 4.5,
+  "streaming_checked": false,
+  "synthetic": true,
+  "temporary_removed": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    640,
+    768,
+    1024,
+    1121,
+    1280,
+    1366
+  ]
+}

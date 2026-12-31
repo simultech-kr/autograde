@@ -1,0 +1,49 @@
+{
+  "all_97_input_hashes_checked": true,
+  "arch": "ubuntu-amd64",
+  "artifacts": {
+    "guest.log": "6113836be726300dba83d1e00a34ea97bdf9a4900076109b2b7cd3ccd6b0ef5f",
+    "input.tar": "48485ab2f6458b52750c3953df66f897fa21c8e66786612cc2d02e7b3a65fd41",
+    "report.raw": "f2e3d8e13ddd5331de925bb529c6d1b1b8573aa1ad346bd9db861811349a4671",
+    "staged.sha256": "10082ebabadd8d63961a63afde071f45d04e65281f69e06de36fc8d8d8aeedc3"
+  },
+  "attempt": 3,
+  "browser_tested": false,
+  "changed_qa_inputs_vs_final": [
+    "tests/isolated/check_setup_first_class.py",
+    "tests/isolated/receipt_amd64_probe.py"
+  ],
+  "classroom_sha256": "ef1dc5274065126ff646f5c6991dfbea32f0bb3e386115cad5f683ff05912778",
+  "cleanup_missing": "portal_shutdown",
+  "completed": [
+    "first_install",
+    "MFA",
+    "official_60_then_100",
+    "export",
+    "student_pdf",
+    "replacement_install",
+    "detached_restore",
+    "fresh_backup_after_restore"
+  ],
+  "edition": "standard",
+  "emulated": true,
+  "exception_type": "KeyError",
+  "external_google_account_tested": false,
+  "guest_exit": 1,
+  "guest_network": "loopback-only",
+  "native_hardware": false,
+  "node": "26.15.1",
+  "original_exception_masked": true,
+  "passed": false,
+  "production_approved": false,
+  "python": "3.12.3",
+  "release": "R10.49.62",
+  "report_written": false,
+  "reused_blank_os_builder": false,
+  "revised_host_verifier_accepted": false,
+  "stage": "after replacement and detached restore, entering restored classroom",
+  "synthetic": true,
+  "tcg_thread": "single",
+  "underlying_error_known": false,
+  "vcpu": 1
+}

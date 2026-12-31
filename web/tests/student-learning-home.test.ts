@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {parseLearningHome, StudentContractError, type Assignment, type Course, type LearningHome, type Receipt} from "../src/features/student/model.ts";
+import {EnrollmentRecheck, parseLearningHome, StudentContractError, verifyEnrollmentRefresh, type Assignment, type Bootstrap, type Course, type LearningHome, type Receipt} from "../src/features/student/model.ts";
 import {learningTasks} from "../src/features/student/learningTasks.ts";
 import {allowedStudentPath} from "../src/features/student/client.ts";
-import {scoreRowState} from "../src/features/student/scoreboard.ts";
+import {scoreRows, scoreRowState} from "../src/features/student/scoreboard.ts";
 
 const now = Date.parse("2026-11-15T01:00:00Z"), stamp = (offset:number) => new Date(now+offset).toISOString();
 const course:Course = {course_key:"come2201",code:"COME2201",name:"설계",section:"01",status:"matched",request_status:"matched",enrolled:true,eligible:true,can_withdraw:false};
@@ -11,6 +11,27 @@ const assignment = (id:string, extra:Partial<Assignment> = {}):Assignment => ({a
 const receipt = (id:string, extra:Partial<Receipt> = {}):Receipt => ({submission_id:`sub_${id}`,assignment_id:id,title:id,assignment_key:id,received_at:stamp(-1000),state:"queued",code_version:"a".repeat(64),score:null,max_score:null,published_at:null,version:2,previous_best_id:"sub_old",previous_best_score:95,previous_best_max_score:100,...extra});
 const home = (assignments:Assignment[]=[assignment("first")], latest:Receipt[]=[]):LearningHome => ({student_key:"20260001",server_time:stamp(0),courses_truncated:false,courses:[{course_key:course.course_key,overview:{assignments,latest,assignments_truncated:false,latest_truncated:false,limit:20}}]});
 const envelope = (value:LearningHome) => ({ok:true,result:{schema_version:1,...value}});
+
+test("only a structurally valid home can ask to verify a known new enrollment", () => {
+  const value = home(), key = course.course_key;
+  const read = (feed:LearningHome) => parseLearningHome(envelope(feed),value.student_key,[],[key]);
+  assert.throws(() => read(value), (e:unknown) => e instanceof EnrollmentRecheck && e.keys[0] === key);
+  for (const invalid of [
+    {...value,student_key:"20260002"},
+    {...value,courses:[...value.courses,...value.courses]},
+    {...value,courses:[...value.courses,{...value.courses[0],course_key:"unknown"}]},
+    home([assignment("repeat"),assignment("repeat")]),
+  ]) assert.throws(() => read(invalid), (e:unknown) => e instanceof StudentContractError && !(e instanceof EnrollmentRecheck));
+  const account:Bootstrap = {authenticated:true,csrf:"same",student:{student_key:value.student_key,verified:true},
+    courses:[course],api_base_url:"https://example.test",server_time:stamp(0),expires_at:stamp(60000)};
+  verifyEnrollmentRefresh(account,account,[key]);
+  for (const invalid of [
+    {...account,csrf:"changed"}, {...account,navigation_scope:"a".repeat(64)},
+    {...account,student:{student_key:"20260002",verified:true}}, {...account,expires_at:stamp(0)},
+    {...account,courses:[]}, {...account,courses:[{...course,enrolled:false}]},
+    {...account,student:{student_key:value.student_key,verified:false}},
+  ]) assert.throws(() => verifyEnrollmentRefresh(account,invalid,[key]),StudentContractError);
+});
 
 test("home snapshot rejects other students, unproved courses, duplicate courses and malformed bounds",()=>{
   const value=home();
@@ -20,6 +41,24 @@ test("home snapshot rejects other students, unproved courses, duplicate courses 
   assert.throws(()=>parseLearningHome(envelope({...value,courses:[...value.courses,...value.courses]}),"20260001",[course.course_key]),StudentContractError);
   assert.throws(()=>parseLearningHome(envelope(home([assignment("same"),assignment("same")])),"20260001",[course.course_key]),StudentContractError);
   assert.throws(()=>parseLearningHome(envelope({...value,server_time:"not-a-date"}),"20260001",[course.course_key]),StudentContractError);
+});
+
+test("receipt-only tasks and score rows retain their own public label beyond the assignment limit",()=>{
+  const first = assignment("first",{title:"출력 실습", title_context:"마감 2035-04-03 13:50 KST"});
+  const second = receipt("second",{title:first.title, title_context:"마감 2035-04-04 13:50 KST"});
+  const value = home([first],[second]);
+  value.courses[0].overview.assignments_truncated = true;
+  const parsed = parseLearningHome(envelope(value),value.student_key,[course.course_key]);
+  const task = learningTasks(parsed,[course],now).find(entry => entry.receiptOnly)!;
+  assert.equal(task.assignment.title_context,second.title_context);
+  const rows = scoreRows({...parsed.courses[0].overview, history:[], history_truncated:false});
+  // Submitted rows use server receipt order, even outside the bounded task page.
+  assert.deepEqual(rows.map(row => [row.assignment_id, row.title_context]), [
+    [second.assignment_id, second.title_context], [first.assignment_id, first.title_context],
+  ]);
+  assert.equal(rows[0].assignment,undefined);
+  assert.equal(rows[0].receipt?.submission_id,second.submission_id);
+  assert.equal(rows[1].assignment?.assignment_id,first.assignment_id);
 });
 
 test("task queue prioritizes a near deadline and separates pending, expired and published results",()=>{

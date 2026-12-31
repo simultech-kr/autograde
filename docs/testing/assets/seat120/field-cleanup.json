@@ -1,0 +1,11 @@
+{
+  "cleanup_retried": true,
+  "guest_log_sha256": "1c2ca1600d9c747c96c6195053e6e5fff86c51ab26e5b449bd8a102e45ab4a1f",
+  "host_sha256": "b7bc87d975e8c53d7fa9d50238aaeae8649cf874252c9267c3fdb1aa4bb3a6c0",
+  "passed": true,
+  "production_approved": false,
+  "report_raw_sha256": "e1f3fe2b8bf4cb84ae0866f1817dd21e05a287b164ef21925d07371854699244",
+  "scratch_removed": true,
+  "stamps_sha256": "a454adf261eb4c7cb0965d2961699b86ae08d1f13f92f76bd65b8736f7d1e40e",
+  "temporary_file_bytes": 17433157093
+}

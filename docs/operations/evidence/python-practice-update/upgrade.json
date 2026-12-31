@@ -1,0 +1,58 @@
+{
+  "kit": "Autograde-Python-Update-R10.49.41.zip",
+  "sha256": "50fc12179f7b2eb7ce0a53c88f9abcfb3184dcb12a8f3e80ed6617135bd7d9e2",
+  "source": "R10.49.40",
+  "target": "R10.49.41",
+  "environment": {
+    "platform": "Darwin",
+    "architecture": "arm64",
+    "python": "3.12.7",
+    "transport": "local HTTPS",
+    "accounts": "synthetic",
+    "external_google_login": false
+  },
+  "editions": {
+    "standard": {
+      "source_sha256": "8efc0e02fbcc7f8d2e6ec9d1af6ab379ec689264e88e726f82e41d36be6ff8a8",
+      "target_sha256": "a0891d7c70b3b85a37158f2669fb0ec3394767e60473f670b08ffc9e6f8dc741",
+      "test_seconds": 166.35,
+      "drafts_verified": 3,
+      "checks": [
+        "Upgrade kit · extracted maintenance programs matched the reviewed release",
+        "HTTPS · student private draft revision and exact source verified",
+        "HTTPS · three submitted sources, receipt IDs, versions, digests and grade exports matched",
+        "Checked restore · pre-switch rehearsal matched the stopped course",
+        "Practice upgrade · process exited between renames · external recovery verified twice",
+        "Practice upgrade · missing CSS at live Next.js probe · previous runtime and record restored",
+        "Checked restore · post-switch rehearsal matched the stopped course",
+        "Transfer · HTTPS instructor import and course picker available",
+        "Offline restore · pre-switch snapshot rejected after grading and publication changed",
+        "Restored HTTPS · all three grade rows, original zero vs blank, private notes and merged scores",
+        "Restored HTTPS · four original submissions, individual note and two batch acknowledgements intact",
+        "autosave-r10.49.40-r10.49.41 · standard · unchanged DB · repeat no-op · MFA · 60 → 100 · confirmed feedback · backup"
+      ]
+    },
+    "google": {
+      "source_sha256": "4ad6b8227f8d76885852866edc0f2bdce85e190f781d2b0e92c8ce8c0b1e636b",
+      "target_sha256": "2305542b007fe8364c4b3e7f84928964204ac44833d0916096bd7c5b32f11e68",
+      "test_seconds": 180.66,
+      "drafts_verified": 3,
+      "checks": [
+        "Upgrade kit · extracted maintenance programs matched the reviewed release",
+        "HTTPS · student private draft revision and exact source verified",
+        "HTTPS · three submitted sources, receipt IDs, versions, digests and grade exports matched",
+        "Checked restore · pre-switch rehearsal matched the stopped course",
+        "Practice upgrade · process exited between renames · external recovery verified twice",
+        "Practice upgrade · missing CSS at live Next.js probe · previous runtime and record restored",
+        "Checked restore · post-switch rehearsal matched the stopped course",
+        "Transfer · HTTPS instructor import and course picker available",
+        "Offline restore · pre-switch snapshot rejected after grading and publication changed",
+        "Restored HTTPS · all three grade rows, original zero vs blank, private notes and merged scores",
+        "Restored HTTPS · four original submissions, individual note and two batch acknowledgements intact",
+        "autosave-r10.49.40-r10.49.41 · google · unchanged DB · repeat no-op · MFA · 60 → 100 · confirmed feedback · backup",
+        "Local OAuth configuration · missing file blocked · synthetic client verified offline",
+        "Local OAuth configuration preserved · no external Google calls"
+      ]
+    }
+  }
+}

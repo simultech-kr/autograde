@@ -1,0 +1,120 @@
+{
+  "confirmed_logical_bytes": 73093889498,
+  "measured_during": [
+    "baseline2",
+    "checker2",
+    "guest4",
+    "guest5",
+    "guide-qa",
+    "old-checker1",
+    "old-checker3",
+    "template-Image",
+    "template-boot",
+    "template-initrd",
+    "template-root.img",
+    "test-copy",
+    "test-copy-previous"
+  ],
+  "observed_free_delta_bytes": 10222899200,
+  "pending_at_review": {
+    "base": 10651,
+    "google": 8571,
+    "guest1": 17436955851,
+    "guest3": 17436954818,
+    "standard": 8571
+  },
+  "physical_reclaimed_bytes": null,
+  "production_approved": false,
+  "retired": {
+    "assemble": {
+      "delta": null,
+      "logical": 84500349
+    },
+    "baseline2": {
+      "delta": 3091341312,
+      "logical": 17436957221
+    },
+    "checker2": {
+      "delta": 152625152,
+      "logical": 152617449
+    },
+    "guest4": {
+      "delta": 3230613504,
+      "logical": 17436957221
+    },
+    "guest5": {
+      "delta": 3082010624,
+      "logical": 17436957221
+    },
+    "guide-qa": {
+      "delta": 585728,
+      "logical": 589858
+    },
+    "mac-google": {
+      "delta": null,
+      "logical": 1251772228
+    },
+    "mac-standard": {
+      "delta": null,
+      "logical": 1237091503
+    },
+    "negative": {
+      "delta": null,
+      "logical": 10530357
+    },
+    "old-checker1": {
+      "delta": 152616960,
+      "logical": 152617145
+    },
+    "old-checker3": {
+      "delta": 152616960,
+      "logical": 152617603
+    },
+    "older-google": {
+      "delta": null,
+      "logical": 14152
+    },
+    "older-standard": {
+      "delta": null,
+      "logical": 14095
+    },
+    "regression": {
+      "delta": null,
+      "logical": 164392368
+    },
+    "tamper": {
+      "delta": null,
+      "logical": 29354
+    },
+    "template-Image": {
+      "delta": -4096,
+      "logical": 59271560
+    },
+    "template-boot": {
+      "delta": -12288,
+      "logical": 61920
+    },
+    "template-initrd": {
+      "delta": 4096,
+      "logical": 19853955
+    },
+    "template-root.img": {
+      "delta": 55259136,
+      "logical": 17179869184
+    },
+    "test-copy": {
+      "delta": 152612864,
+      "logical": 152617659
+    },
+    "test-copy-previous": {
+      "delta": 152629248,
+      "logical": 152627146
+    },
+    "worker": {
+      "delta": null,
+      "logical": 11929950
+    }
+  },
+  "synthetic": true,
+  "unrelated_jobs_included": false
+}

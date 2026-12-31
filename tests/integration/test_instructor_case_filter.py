@@ -6,12 +6,14 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from autograde.assignment_admin import AssignmentAdminService
 from autograde.python_workshop import build_workshop
 from autograde.settings import AppPaths
+from autograde.submission_guidance import save_guidance
 from test_course_portal import WEB, connect, cookie, csrf, login, portal, request
 from test_instructor_submission_review import AUTH, BASE
 from test_instructor_web_api import ROOT, api, read
 
 
-def test_case_filter_reaches_only_published_latest_receipts_through_http(api, tmp_path):
+def graded_case_submission(api, tmp_path):
+    """Create an unpublished Python submission through the web and IDE endpoints."""
     (web, ide, services, _, bundles), instructor = api
     state = services['come3105'].state
     instructor.assignments = AssignmentAdminService(state, AppPaths(tmp_path))
@@ -45,6 +47,12 @@ def test_case_filter_reaches_only_published_latest_receipts_through_http(api, tm
     state.record_bundle_graded_result(sid, result_id='case-result', score=80, max_score=100,
         rubric={f'case_{n}': {'status': 'failed' if n == 3 else 'passed', 'feedback': 'private feedback'}
                 for n in range(1, 6)})
+    return state, assignment, sid, work, session
+
+
+def test_case_filter_reaches_only_published_latest_receipts_through_http(api, tmp_path):
+    (web, ide, services, _, bundles), instructor = api
+    state, assignment, sid, work, session = graded_case_submission(api, tmp_path)
     args = dict(assignment_id=assignment, case_filter='failed:3')
     assert read(api, authorization=None, **args)[0] == 401
     assert read(api, case_filter='failed:3')[0] == 400
@@ -108,6 +116,22 @@ def test_case_filter_reaches_only_published_latest_receipts_through_http(api, tm
         assert b'private feedback' not in html and b'private wording' not in html
     status, _, html = request(web, BASE + '?' + urlencode(dict(args, case_filter='resolved:50')), authorization=AUTH)
     assert status == 200 and b'case-teach' not in html and b'case-review' in html
+
+    # A Next.js fallback keeps both the selected test and pending feedback.
+    instructor.dashboard_service = lambda key: services[key]
+    instructor.submission_review = lambda key, auth, sid, index, **kw: services[key].instructor_submission_page(
+        auth, sid, index, fragment=True, **kw)
+    fallback = dict(args, case_filter='failed:4', legacy='1', status='guidance_pending')
+    path = BASE + '?' + urlencode(fallback)
+    status, _, html = request(web, path, authorization=AUTH)
+    assert status == 200 and last.encode() not in html
+    save_guidance(state, 'come3105', last, revision=0, message='private instructor note', actor='teacher')
+    status, _, html = request(web, path, authorization=AUTH)
+    assert status == 200 and b'private instructor note' not in html
+    assert f'data-guidance="pending" href="{BASE}/{last}#submission-guidance"'.encode() in html
+    assert f'href="{BASE}/{last}#review-case-4"'.encode() in html
+    status, _, html = request(web, BASE + '?' + urlencode(dict(fallback, case_filter='failed:3')), authorization=AUTH)
+    assert status == 200 and last.encode() not in html
 
     # A syntax error only enters the precheck cohort after publication.
     instructor.next_ui_policy = lambda: frozenset({'come3105'})

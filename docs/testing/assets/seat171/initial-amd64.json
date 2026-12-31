@@ -1,0 +1,33 @@
+{
+  "architecture": "amd64",
+  "diagnosis": "unclassified",
+  "emulated": true,
+  "error": "RuntimeError",
+  "failed_command": "upgrade",
+  "host_trial_result": 1,
+  "input_sha256": "408108ac12d1eb0b118bdbe878c0f8f1f72eec066ff29cb33151e18cacd73529",
+  "inputs": {
+    "check_progress_upgrade.py": "1ec4e6ad95cf7c56a792b079f729b2b3bdfd72ba31478903a7c05b98e6b25116",
+    "checker.pyz": "136a60cd5c5bde4b1d9d2a100276ca62b9d6d3070709e4791d94718627dae409",
+    "connection_release.py": "fb3154b93db3bbb13d04afe40a9ce7c0ea4850124a9f0243e0c0f54413885cf9",
+    "connection_update_ide.py": "6eea8d57b334f093a6680d51f25dc970d95d3234184bdf9a08f038c2291e0757",
+    "installed_google_connection.py": "9c8c4ac0362c5f735fce180dce69b1aebee4f41a4f95fc1fe0c9ef4bb202ea95",
+    "new.zip": "9560786e6dedd3cb54ee69d531b44bcbe7fda1194a294f9681a7687bd05e9d74",
+    "old.zip": "965d7ed935bb3b5a9f96301b6cf826d966ff7a23088bdc4f767cc4c22f95ee0b",
+    "progress_release.py": "912888a5e3b779c59210d60689a0944ff22a951e13277282dda212d71f7ae412",
+    "seat_lesson.py": "8bb0f9fe598356b7b05c7933599a2e9bea861473824ed3b3ae06f528a02f993e",
+    "seat_publications.py": "1ad6380aa12daef8307792eb473de1ab9c8a5a23ced3250b47398a7f06a30f7a",
+    "seat_transfer_records.py": "50e6615fce068b0f2d60ebbb85c06236ca9f641511a6b49423898e2209ec3b99",
+    "seat_update_guest.py": "a5655d690a3aab49778f49d5c0be5d62fda45ac3efc34be0cdd71a383e98bbcb",
+    "update.pyz": "ca828a4e6874ac09332fc53489b86949fc3b80070572671dc43339b7b5e10294"
+  },
+  "last_success": "upgrade stale backup rejected",
+  "operator_zip": "standard",
+  "passed": false,
+  "platform": "ubuntu",
+  "production_approved": false,
+  "release": "6927bcf50145",
+  "report_committed": false,
+  "transcript_sha256": "009d7f8904a1234e755575c30247e2d32ca0167f4c16162fdc970662d6920178",
+  "uptime_seconds": 1705
+}

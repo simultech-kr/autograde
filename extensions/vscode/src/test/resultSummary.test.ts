@@ -13,7 +13,7 @@ test("current result and prior public best are separate, including pending curre
   assert.equal(summarizeResult(current).score, "3 / 10점");
   const html = resultHtml({id:"a", title:"Lab"}, current, "bsub_new", "이번 제출");
   assert.match(html, /3 \/ 10점/); assert.match(html, /8 \/ 10점/); assert.match(html, /이번 제출 이전 최고점/);
-  assert.equal(summarizeResult({...current, state:"queued"}).score, "점수 미공개");
+  assert.equal(summarizeResult({...current, state:"queued"}).score, "점수 미확정");
 });
 test("current corrections precede the collapsed previous-best score with separate receipt details", () => {
   const html = resultHtml({id: "a", title: "Lab"}, { ...full, score: 3,
@@ -26,6 +26,20 @@ test("current corrections precede the collapsed previous-best score with separat
   assert.match(html, /body\{box-sizing:border-box;width:100%/);
   assert.match(html, /@media\(max-width:600px\)\{body\{padding:16px\}\}/);
 });
+test("failed and partial criteria put the first difference before long output without promoting empty guidance", () => {
+  const feedback = "공개 예시 일부 생략\n" + "예".repeat(2000);
+  const hint = "첫 차이 2행 4열 · 예상 숫자 / 실제 공백.\n공백을 확인하세요.";
+  for (const [status, score] of [["failed", 0], ["partial", 5], ["passed", 10]] as const) {
+    const html = resultHtml({id: "a", title: "Lab"}, {...full, score,
+      rubric: [{name:"case_1", score, maxScore:10, status, feedback, hint}]}, "receipt", "이번 제출");
+    assert.ok(html.includes(feedback) && html.includes(hint));
+    assert.equal(html.indexOf(hint) < html.indexOf(feedback), status !== "passed");
+  }
+  const noHint = resultHtml({id: "a", title: "Lab"}, {...full, score: 0,
+    rubric: [{name:"case_1", status:"failed", feedback}]}, "receipt", "이번 제출");
+  assert.ok(noHint.indexOf(feedback) < noHint.indexOf("공개된 개별 수정 가이드가 없습니다."));
+});
+
 test("new bundle receipt replaces result panel and latest lookup refreshes server identity", () => {
   const source = readFileSync(resolve(__dirname, "../../src/extension.ts"), "utf8");
   const submit = source.split("async function submitCurrentBundle")[1]?.split("async function viewSubmissionHistory")[0];
@@ -34,7 +48,9 @@ test("new bundle receipt replaces result panel and latest lookup refreshes serve
   assert.match(submit, /watchSubmissionResult\(resultUi, resultScope, studentState, client, assignment, submission, "이번 제출"\)/);
   const latest = source.split("async function viewLatestResult")[1];
   assert.ok(latest);
-  assert.match(latest, /await client.getAssignments\(\)/);
+  assert.match(latest, /await resultUi.refreshAccepted\(\)/);
+  assert.match(source, /refreshAccepted: \(\) => refreshAssignments\(false\)/);
+  assert.match(source, /const refreshAssignments = async[\s\S]*?await client.getAssignments\(\);[\s\S]*?revision !== listRevision/);
   assert.match(latest, /fresh\?\.latestSubmission\?\.id/);
 });
 test("result panel is read-only and clears at authentication and address boundaries", () => {
@@ -81,10 +97,10 @@ test("failed criteria sort first and retain feedback", () => {
   assert.match(view.summary, /1개 충족 · 1개 수정 필요/);
 });
 test("pending, unpublished and infra failures never show supplied provisional scores or feedback", () => {
-  for (const state of ["queued", "running", "graded", "infra_failed", "assessment_failed", "rejected", "unknown"]) {
+  for (const state of ["queued", "running", "graded", "result_pending", "infra_failed", "assessment_failed", "rejected", "unknown"]) {
     const grade = { ...full, state, rubric: [{ name: "secret-test", score: 10, maxScore: 10 }], diagnostics: [{ path: "secret.cpp", message: "secret-feedback" }] };
     const view = summarizeResult(grade);
-    assert.equal(view.score, "점수 미공개");
+    assert.equal(view.score, state === "graded" ? "공개 대기" : state === "result_pending" ? "결과 준비 중" : "점수 미확정");
     assert.equal(view.percent, undefined);
     const html = resultHtml({ id: "a", title: "Lab" }, grade, "sub_1", "최신 제출");
     assert.doesNotMatch(html, /secret-test|secret-feedback|secret.cpp|10 \/ 10/);

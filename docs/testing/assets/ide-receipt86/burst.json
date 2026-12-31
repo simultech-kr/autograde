@@ -1,0 +1,32 @@
+{
+  "concurrent": 32,
+  "data_unchanged": true,
+  "first": {
+    "maximum_ms": 159.2,
+    "p95_ms": 153.4,
+    "reads": 40
+  },
+  "latest": {
+    "maximum_ms": 154.2,
+    "p95_ms": 148.6,
+    "reads": 40
+  },
+  "loopback_only": true,
+  "notifications": 80,
+  "passed": true,
+  "pending": 32,
+  "production_approved": false,
+  "read_attempts": 120,
+  "real_grader": false,
+  "scratch_removed": true,
+  "students": 40,
+  "submissions": 80,
+  "synthetic": true,
+  "temporary_file_bytes": 1607394,
+  "unknown": {
+    "maximum_ms": 152.4,
+    "p95_ms": 148.6,
+    "reads": 40
+  },
+  "writer_reserved": true
+}

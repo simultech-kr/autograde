@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>교수자 확인서 · Autograde Python</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--page:#f4f6fa;--ink:#132944;--dim:#495e73;--line:#d7e1ea;--good:#006653;--tint:#e3f6f0;--mark:#153884}
+@media(prefers-color-scheme:dark){:root{--paper:#172334;--page:#101a28;--ink:#e8f2ff;--dim:#b3c8dc;--line:#394b61;--good:#8fe8d2;--tint:#103d38;--mark:#9cbcff}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--page);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{margin:22px auto;max-width:875px;padding:0 24px}
+header,footer{display:flex;align-items:baseline;gap:6px 20px;flex-wrap:wrap;justify-content:space-between;color:var(--dim);font-size:14px}
+header{padding:0 0 14px;border-bottom:1px solid var(--line)}
+strong{font-size:19px;color:var(--ink);letter-spacing:-.4px}
+h1{font-size:clamp(24px,4vw,33px);letter-spacing:-.8px;line-height:1.32;margin:12px 0}
+p{margin:6px 0;color:var(--dim)}
+.tag{margin:24px 0 0;color:var(--good);background:var(--tint);font-size:14px;display:inline-block;font-weight:700;padding:4px 12px;border-radius:4px}
+dl{margin:19px 0 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--line)}
+dl div{background:var(--paper);padding:14px 21px}
+dt,small{font-size:14px;color:var(--dim)}
+dd{font-size:29px;font-weight:700;line-height:1.45;margin:2px 0 0;color:var(--mark);font-variant-numeric:tabular-nums}
+section{margin:26px 0 10px}
+h2{margin:0;font-size:21px}
+ol{list-style:none;padding:0;margin:12px 0 0;counter-reset:order}
+li{border-top:1px solid var(--line);padding:10px 0;counter-increment:order}
+label{display:flex;align-items:flex-start;gap:11px;cursor:pointer;padding:3px 0}
+label b{display:block}
+label b::before{content:counter(order) ". "}
+label small{display:block;margin-top:2px}
+input{width:19px;height:19px;flex:none;accent-color:var(--good)}
+label:has(:focus-visible){outline:2px solid var(--mark)}
+footer{margin:19px 0;padding-top:12px;border-top:1px solid var(--line)}
+@media(max-width:540px){main{padding:0 16px}dl{display:block}dl div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px}dd{font-size:22px}dl div+div{border-top:1px solid var(--line)}}
+@media print{body{background:white;color:#111;font-size:11pt;--ink:#111;--mark:#111;--dim:#333;--line:#aaa;--paper:white;--good:#111;--tint:white;color-scheme:light}main{margin:0 auto;padding:0}li{break-inside:avoid}dl{display:grid}h1{font-size:22pt}small,footer{font-size:10pt}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Autograde Python</strong><span>교수자 확인서 · __EDITION__ · R10.49.45 → R10.49.46</span></header>
+<div class="tag">백업 대조 완료 · 수업 재개 전</div>
+<h1>기존 수업 기록을 확인했습니다</h1>
+<p>갱신 전후에 같은 백업으로 과제, 제출, 계정, 실습 좌석, 파기 이력을 대조했습니다. 서버는 자동으로 시작되지 않았습니다.</p>
+<dl>
+<div><dt>과제</dt><dd>__ASSIGNMENTS__</dd></div>
+<div><dt>제출 접수</dt><dd>__SUBMISSION_RECEIPTS__</dd></div>
+<div><dt>자료 객체</dt><dd>__MATERIAL_OBJECTS__</dd></div>
+</dl>
+<small>갱신 시점의 서버 전체 집계입니다. 제출 접수에는 재제출도 포함됩니다. 자료는 서버에 저장된 객체 기준으로 셉니다.</small>
+<section>
+<h2>수업을 다시 열기 전 확인할 일</h2>
+<p>전산 담당자가 시험망에서 먼저 서버를 시작한 뒤 교수자와 모의 학생 계정으로 확인하세요.</p>
+<ol>
+<li><label><input type="checkbox"><span><b>담당 분반과 기존 성적 확인</b><small>교수자로 다시 로그인해 담당 분반, 기존 제출 시각과 코드, 채점 결과, 성적 공개 범위를 확인합니다.</small></span></label></li>
+<li><label><input type="checkbox"><span><b>학생이 저장한 풀이 확인</b><small>다른 브라우저에서 모의 학생으로 로그인해 서버 임시본과 이전 제출을 엽니다. 실제 학생 계정은 사용하지 마세요.</small></span></label></li>
+<li><label><input type="checkbox"><span><b>기존 과제에 재제출</b><small>시험 분반에서 한 번 제출합니다. 접수 한 건만 늘고, 최신 점수와 이전 최고점이 구분되는지 확인합니다.</small></span></label></li>
+<li><label><input type="checkbox"><span><b>새 버전의 백업과 복원 점검</b><small>전산 담당자가 새 백업을 만들고 복원 연습까지 마쳤는지 확인합니다. 불일치하면 접수를 열지 마세요.</small></span></label></li>
+</ol>
+</section>
+<footer><span>확인 표시는 새로 열면 초기화됩니다. 필요하면 인쇄해 보관하세요.</span><span>기관 시험용 · 서명된 증명서가 아닙니다.</span></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; script-src 'sha256-@@js@@'; style-src 'sha256-@@css@@'">
+<title>Python 수업 시연 · Autograde</title>
+<style>
+@@base-css@@
+:root{--bg:#f3f6f8;--ink:#172d40;--muted:#526779;--line:#d6e0e5;--accent:#006b60;--solid:#006d62;--wash:#e5f6f1;--warm:#91400d;--shadow:none}
+@media(prefers-color-scheme:dark){:root{--bg:#101b28;--ink:#eef5fc;--muted:#b9cadd;--line:#40546b;--accent:#78edd3;--solid:#006d62;--wash:#143c3a;--warm:#ffcd99}}
+header{padding-block:15px;border:none;max-width:100%;background:#11273b;color:#c3d7e1}
+header b{color:white;font-size:21px}
+header strong{color:#ffdcab}
+header .brand::before{content:"";width:5px;margin-right:6px;height:22px;background:#4ce1bd;border-radius:2px;box-shadow:-8px 5px #4ce1bd,-16px 10px #4ce1bd;clip-path:inset(0 0 0 -16px);margin-left:16px}
+h1{font-size:clamp(26px,3vw,36px);margin:26px 0 8px}
+nav{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px}
+nav button{padding:13px 6px}
+section{align-items:start;gap:clamp(16px,3vw,38px);padding:clamp(16px,2.5vw,30px)}
+article{align-self:center}
+aside{border:0;padding:clamp(14px,2vw,24px)}
+aside h3{font-size:18px}
+small{font-size:14px;display:block}
+.actions{margin-top:18px}
+.actions a{gap:8px}
+a.primary:hover{background:#005349}
+code{font:600 1em/1.4 ui-monospace,Menlo,Consolas,monospace}
+.rule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.rule button{font-size:15px;padding-inline:5px}
+.rule button[aria-pressed=true]{border-color:var(--accent);background:var(--wash);box-shadow:inset 0 0 0 1px var(--accent)}
+#sample{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.tiles{display:flex;gap:7px}
+.tiles>span{display:grid;min-width:54px;justify-items:center;border:1px solid var(--line);border-radius:9px;color:var(--muted);background:var(--paper);padding:7px 5px;font-size:13px}
+.tiles>span[data-hit=true]{background:var(--wash);color:var(--accent);border-color:var(--accent)}
+.tiles b{font:600 20px ui-monospace,Menlo,monospace}
+#example-result{margin-top:12px;min-height:3.28em}
+#count{font-size:20px;color:var(--ink)}
+#panel-workshop aside small{margin-top:12px}
+#panel-workshop article p{max-width:45ch}
+#panel-workshop article p+p{margin-top:10px}
+#panel-results .bar{grid-template-columns:55px minmax(0,1fr) max-content}
+#panel-results .bar b{min-width:59px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:650px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{flex-direction:row;gap:7px}nav button span{font-size:13px}.rule button{font-size:14px}#example-result{min-height:0}}
+@media(max-width:360px){.rule{grid-template-columns:1fr}header .brand{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><b>Autograde</b><span>Python 수업 시연</span></div><strong>교수자 전용 · 정답 포함</strong></header>
+<main>
+<h1 id="heading">첫 Python 실습 만들기</h1>
+<p>장면을 골라 직접 실행해 보세요. 시연 파일은 인터넷에 연결하지 않고 사용할 수 있습니다.</p>
+<nav aria-label="시연할 장면">
+  <button type="button" id="step-workshop" aria-controls="panel-workshop" aria-pressed="true"><span>01</span>과제 만들기</button>
+  <button type="button" id="step-practice" aria-controls="panel-practice" aria-pressed="false"><span>02</span>학생 실습</button>
+  <button type="button" id="step-scores" aria-controls="panel-scores" aria-pressed="false"><span>03</span>성적 공개</button>
+  <button type="button" id="step-results" aria-controls="panel-results" aria-pressed="false"><span>04</span>동시 제출</button>
+</nav>
+<section id="panel-workshop" aria-labelledby="workshop-title">
+  <article>
+    <div class="kicker">교수자 · 조건문과 반복문</div>
+    <h2 id="workshop-title">기준이 70점이면<br>70점도 통과할까요?</h2>
+    <p>비교 연산자를 바꿔 결과를 예측해 보세요. 이어서 실습을 열면 예시 오답을 Python으로 실행하고, 한 줄을 고쳐 60점에서 100점으로 올릴 수 있습니다.</p>
+    <div class="actions"><a id="workshop" class="primary" href="workshop.html" target="_blank" rel="noopener">Python 과제 만들기 <span aria-hidden="true">↗</span></a></div>
+    <small>새 탭에서 기준 점수나 반영 개수를 바꾸면 문제와 테스트가 함께 바뀝니다. ‘수업용 파일 받기’에서 교수자용 ZIP과 학생용 자료를 따로 받으세요.</small>
+  </article>
+  <aside>
+    <h3>예상해 보기 · 70점 이상 받은 횟수</h3>
+    <p>두 조건 중 하나를 선택해 보세요.</p>
+    <div class="rule" role="group" aria-label="점수 비교 연산자">
+      <button id="strict" type="button" aria-pressed="true" aria-label="70점 초과"><code>score &gt; 70</code></button>
+      <button id="inclusive" type="button" aria-pressed="false" aria-label="70점 이상"><code>score &gt;= 70</code></button>
+    </div>
+    <div id="sample">
+      <div class="tiles"><span><b>70</b><span></span></span><span><b>69</b><span></span></span><span><b>71</b><span></span></span></div>
+      <b id="count"></b>
+    </div>
+    <p id="example-result" role="status"></p>
+    <small>여기서 선택한 조건은 새 탭의 시작 코드에 영향을 주지 않습니다.</small>
+  </aside>
+</section>
+<section id="panel-practice" aria-labelledby="practice-title" hidden>
+  <article>
+    <div class="kicker">학생 관점 · 자전거 대여료 실습</div>
+    <h2 id="practice-title">25분까지 무료라면<br>26분 대여료는 얼마일까요?</h2>
+    <p>무료 시간을 넘기면 15분마다 700원이 붙습니다. 1분만 넘겨도 요금이 발생하는데 첫 풀이에서는 0원이 나옵니다.</p>
+    <div class="actions"><a class="primary" id="practice" href="practice.html" target="_blank" rel="noopener">직접 실행하고 고치기 <span aria-hidden="true">↗</span></a></div>
+    <small>새 탭에서 예상 요금을 고르고 ‘실행하고 채점’을 누르세요. ‘고칠 줄 찾기’로 한 줄을 수정하고 재채점하세요. 모의 점수는 학교 서버에 기록되지 않습니다.</small>
+  </article>
+  <aside>
+    <h3>다른 자리에서 코드를 이어 쓸 수 있나요?</h3>
+    <p>수업 포털에서 학생이 ‘서버 임시본 → 자동 저장 켜기’를 선택하면 작성 중인 코드를 저장합니다. 새 창에서는 ‘임시본 불러오기’를 사용합니다. 채점을 받으려면 공식 제출이 필요합니다.</p>
+    <div class="actions"><a id="classroom" href="classroom.html" target="_blank" rel="noopener">수강 확인부터 재제출까지 <span aria-hidden="true">↗</span></a></div>
+    <small>수업 포털의 화면 기록 6개를 새 탭에서 봅니다. 별도 Mac 시연 수업의 요금 조건은 30분 무료, 이후 10분 단위입니다.</small>
+  </aside>
+</section>
+<section id="panel-scores" aria-labelledby="scores-title" hidden>
+  <article>
+    <div class="kicker">교수자 · 성적표 검토</div>
+    <h2 id="scores-title">학생이 볼 점수를<br>공개 전에 확인하세요.</h2>
+    <p>학생 A는 다시 제출해 100점을 받았습니다. 학생 B는 중간고사에서 0점을 받았고 실습을 제출하지 않았습니다. 두 값이 어떻게 구분되는지 확인하세요.</p>
+    <div class="actions">
+      <a class="primary" id="scores" href="scores.html" target="_blank" rel="noopener">공개 절차 보기 <span aria-hidden="true">↗</span></a>
+      <a href="score-input.xlsx" download="Autograde-Python-990001-990002.xlsx" id="excel">예제 엑셀 받기</a>
+    </div>
+    <small>Mac 앱 1.10의 ‘분반 수업 시작’에서 직접 제출할 수 있습니다. 이 예제는 별도 모의 수업 기록이며 앞선 탭의 점수와 연결되지 않습니다.</small>
+  </article>
+  <aside>
+    <h3>학생 A · 재제출 완료</h3>
+    <div class="stats"><div><span>중간고사</span><b>87점</b></div><div><span>출석</span><b>8점</b></div><div><span>실습</span><b id="student-score" role="status">미공개</b></div></div>
+    <hr>
+    <h3>학생 B · 미제출</h3>
+    <div class="stats"><div><span>중간고사</span><b>0점</b></div><div><span>출석</span><b>10점</b></div><div><span>실습</span><b id="absent">미공개</b></div></div>
+    <button type="button" id="publish" aria-pressed="false">공개 후 비교하기</button>
+    <p>시연용 비교입니다. 학생에게 전송되지 않습니다.</p>
+  </aside>
+</section>
+<section id="panel-results" aria-labelledby="results-title" hidden>
+  <article>
+    <div class="kicker">모의 학생 20명 · 표준판 @@count@@회 측정</div>
+    <h2 id="results-title">접수번호를 받은 뒤<br>다시 제출해야 할까요?</h2>
+    <p>접수번호를 받았다면 서버에 답안이 저장된 상태입니다. 학생은 채점이 끝난 뒤 ‘내 점수’에서 이번 결과와 이전 최고점을 확인하면 됩니다.</p>
+    <div class="actions"><a id="results" class="primary" href="results.html" target="_blank" rel="noopener">@@link@@ <span aria-hidden="true">↗</span></a></div>
+    <small>R10.49.41 표준판 · Ubuntu 24.04 ARM64 가상 머신 · 8 vCPU · 8 GiB · 채점 작업자 4개. 교내망과 브라우저 표시 시간은 제외했습니다.</small>
+  </article>
+  <aside>
+    <div class="row"><h3>최장 대기시간</h3><label>시점 <select id="wave"><option value="first">첫 제출</option><option value="final">재제출</option></select></label></div>
+    <b class="big" id="worst" role="status"></b>
+    <p>제출 요청부터 점수 조회까지 · 예시 목표 30초</p>
+    <hr>
+    <div class="bar">접수 확인<meter id="receipt" min="0" high="30" optimum="0" max="60" aria-label="요청부터 접수 확인까지 최장 시간"></meter><b id="receipt-time"></b></div>
+    <div class="bar">점수 조회<meter id="visible" min="0" high="30" optimum="0" max="60" aria-label="요청부터 점수 조회까지 최장 시간"></meter><b id="visible-time"></b></div>
+    <p id="target"></p>
+    <small>전체 회차에서 각 단계까지 가장 오래 걸린 시간입니다. 두 시간 모두 제출 요청부터 재므로 더하지 마세요.</small>
+  </aside>
+</section>
+<noscript>장면을 선택하려면 Chrome에서 JavaScript를 허용하세요.</noscript>
+</main>
+<footer><span>학생에게는 학생용 HTML 또는 시작 ZIP만 전달하세요. 이 폴더에는 정답과 비공개 테스트가 있습니다.</span><span>데스크톱 Chrome 권장</span></footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const steps = [...document.querySelectorAll('nav button')];
+const titles = {workshop:'첫 Python 실습 만들기', practice:'피드백을 읽고 다시 제출하기',
+  scores:'학생별 성적 공개하기', results:'20명이 동시에 제출한 결과'};
+function selectStep(){
+  const key = location.hash.slice(1);
+  const current = steps.find(button => 'class-' + button.id.slice(5) === key) || steps[0];
+  for (const button of steps) {
+    button.setAttribute('aria-pressed', String(current === button));
+    byId(button.getAttribute('aria-controls')).hidden = current !== button;
+  }
+  byId('heading').textContent = titles[current.id.slice(5)];
+}
+for (const button of steps) button.onclick = () => {location.hash = 'class-' + button.id.slice(5);};
+window.addEventListener('hashchange', selectStep);
+selectStep();
+function compare(inclusive){
+  byId('strict').setAttribute('aria-pressed', String(!inclusive));
+  byId('inclusive').setAttribute('aria-pressed', String(inclusive));
+  let count = 0;
+  for (const tile of document.querySelectorAll('.tiles > span')) {
+    const score = Number(tile.querySelector('b').textContent);
+    const pass = inclusive ? score >= 70 : score > 70;
+    tile.dataset.hit = String(pass);
+    tile.querySelector('span').textContent = pass ? '통과' : '제외';
+    count += Number(pass);
+  }
+  byId('count').textContent = count + '회 통과';
+  byId('example-result').textContent = inclusive ? '2회 통과합니다. 70점도 세어야 하므로 기준값과 같을 때를 포함합니다.' :
+    '1회 통과합니다. 70점을 빼고 71점만 세었습니다. 기준값과 같은 점수도 세려면 어떤 조건이 필요할까요?';
+}
+byId('strict').onclick = () => compare(false);
+byId('inclusive').onclick = () => compare(true);
+compare(false);
+byId('publish').onclick = () => {
+  const show = byId('publish').getAttribute('aria-pressed') !== 'true';
+  byId('publish').setAttribute('aria-pressed', String(show));
+  byId('publish').textContent = show ? '공개 전으로 돌아가기' : '공개 후 비교하기';
+  byId('student-score').textContent = show ? '100점' : '미공개';
+  byId('absent').textContent = show ? '미입력' : '미공개';
+};
+const trials = @@runs@@;
+function showTrial(){
+  const first = byId('wave').value === 'first';
+  const row = first ? trials.first : trials.final;
+  const other = first ? trials.final : trials.first;
+  const over = row.visible > 30;
+  for (const key of ['receipt','visible']) {
+    byId(key).max = Math.max(60, ...Object.values(trials).flatMap(Object.values));
+    byId(key).value = row[key];
+    byId(key+'-time').textContent = row[key].toFixed(3) + '초';
+  }
+  byId('worst').textContent = row.visible.toFixed(3) + '초';
+  byId('worst').dataset.over = String(over);
+  byId('target').dataset.over = String(over || other.visible > 30);
+  const label = first ? '첫 제출' : '재제출';
+  const message = over ? '30초를 넘긴 학생이 있었습니다.' : '모든 회차에서 20명이 30초 안에 점수를 확인했습니다.';
+  const warning = !over && other.visible > 30 ? (first ? ' 재제출' : ' 첫 제출') + '에서는 목표를 넘겼습니다.' : '';
+  byId('target').textContent = label + ' · ' + message + warning;
+}
+byId('wave').onchange = showTrial;
+showTrial();
+</script>
+</body>
+</html>

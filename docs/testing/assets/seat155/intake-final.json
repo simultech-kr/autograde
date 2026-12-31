@@ -1,0 +1,14 @@
+{
+  "browser": "159.0.8154.113",
+  "checked_zip_members": 24,
+  "cpu_editions": 4,
+  "intake_sha256": "6b022196a22e474c8e68726a2ccd209ff46c75ba8054bd319bddefbb0dcf2f23",
+  "layouts": 16,
+  "passed": true,
+  "production_approved": false,
+  "rejected_records": 14,
+  "release": "7b9bba1fb0d4",
+  "scratch_removed": true,
+  "signed_delivery": false,
+  "synthetic_browser_records": true
+}

@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { sha256 } from './build-runtime.mjs';
 import { legacyOutputPrefix } from './build-resume.mjs';
+import { readBuildInstitution } from './build-institution.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -45,6 +46,24 @@ function walk(directory) {
   });
 }
 
+function checkInstitution(report, expected) {
+  const pin = report.institutionProfileSha256;
+  const names = report.checks?.filter(item => item.name === 'institution-profile' || item.name.endsWith('-institution-profile')) ?? [];
+  if (pin === undefined && !names.length && expected === undefined) return;
+  const required = {
+    'macos-arm64': ['macos-institution-profile'],
+    'linux-x64': ['linux-institution-profile', 'wsl-institution-profile'],
+    'windows-x64': ['windows-institution-profile'],
+  }[report.buildTarget];
+  // A separate standalone launcher lacks an institution binding. An
+  // institutional delivery must include the checked, paired Windows launcher.
+  if (!required || typeof pin !== 'string' || !/^[a-f0-9]{64}$/.test(pin) || pin !== expected ||
+      names.length !== 1 + required.length ||
+      !['institution-profile', ...required].every(name => names.some(record => record.name === name && record.result === 'passed'))) {
+    throw new Error('Institution defaults do not match. Supply the same --institution-profile for all platforms and use the bundled WSL2 launcher.');
+  }
+}
+
 export function verifyReports(input, expected) {
   input = currentInputDirectory(input);
   const reports = walk(input).filter(file => /^build-(macos-arm64|linux-x64|windows-x64|windows-launcher)\.json$/.test(path.basename(file)));
@@ -56,6 +75,7 @@ export function verifyReports(input, expected) {
     if (report.schema !== 1 || report.status !== 'release-candidate' || !definition || seen.has(report.buildTarget)) throw new Error('Invalid or duplicate build report');
     if (report.buildTarget === 'linux-x64' && report.includeWsl !== true) throw new Error('Linux builds must include the WSL2 runtime payload');
     if (report.sourceDirty !== false) throw new Error('Candidate provenance requires a clean committed source checkout');
+    checkInstitution(report, expected.institutionProfileSha256);
     seen.add(report.buildTarget);
     if (report.sourceRevision !== expected.sourceRevision || report.extensionVersion !== expected.extensionVersion) throw new Error('Builds must use the same Autograde revision and extension version');
     for (const key of ['repository', 'tag', 'commit', 'node', 'sourceNode']) if (report.upstream?.[key] !== expected.upstream[key]) throw new Error(`Upstream ${key} mismatch`);
@@ -90,10 +110,12 @@ export function verifyReports(input, expected) {
   return result;
 }
 
-export function finalize(input, output) {
+export function finalize(input, output, profileFile) {
   input = currentInputDirectory(input); output = path.resolve(output);
   if (fs.existsSync(output)) throw new Error('Choose a new candidate output directory');
-  const expected = { upstream: read(path.join(root, 'ide/code-oss/upstream.json')),
+  const institution = readBuildInstitution(profileFile);
+  const expected = { ...(institution ? {institutionProfileSha256: institution.sha256} : {}),
+    upstream: read(path.join(root, 'ide/code-oss/upstream.json')),
     extensionVersion: read(path.join(root, 'extensions/vscode/package.json')).version,
     sourceRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim() };
   const builds = verifyReports(input, expected);
@@ -128,8 +150,10 @@ export function finalize(input, output) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    if (process.argv.length !== 4) throw new Error('Usage: finalize-artifacts.mjs INPUT_DIRECTORY NEW_OUTPUT_DIRECTORY');
-    console.log(JSON.stringify(finalize(process.argv[2], process.argv[3]), null, 2));
+    if (process.argv.length !== 4 && !(process.argv.length === 6 && process.argv[4] === '--institution-profile')) {
+      throw new Error('Usage: finalize-artifacts.mjs INPUT_DIRECTORY NEW_OUTPUT_DIRECTORY [--institution-profile FILE]');
+    }
+    console.log(JSON.stringify(finalize(process.argv[2], process.argv[3], process.argv[5]), null, 2));
   } catch (error) { console.error(error.stack || error); process.exitCode = 1; }
 }
 

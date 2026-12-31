@@ -1,0 +1,24 @@
+{
+  "modules": [
+    "school_evidence",
+    "school_evidence_env",
+    "school_evidence_vips",
+    "school_evidence_grader",
+    "school_grader",
+    "classroom_debian_graph",
+    "classroom_debian_evidence",
+    "pip_vendor_notices",
+    "deadlines_components",
+    "deadlines_school",
+    "deadlines_offline",
+    "deadlines_opening",
+    "deadlines_lab",
+    "school_intake_package",
+    "school_receiver_archive",
+    "offline_disclosure"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "skipped": 0,
+  "tests": 269
+}

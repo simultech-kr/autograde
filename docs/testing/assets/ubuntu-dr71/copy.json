@@ -1,0 +1,24 @@
+{
+  "guest_log_sha256": "885cd26559cabf0519cc1e667cb93bbcfbb16afefda1a49f3456ba991be823e2",
+  "observed": [
+    "standard matched",
+    "standard record",
+    "standard mismatch",
+    "standard mismatch",
+    "standard archive",
+    "standard record",
+    "google matched",
+    "google record",
+    "google mismatch",
+    "google mismatch",
+    "google archive",
+    "google record"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 17265940422,
+  "tool_sha256": "d07f623f3f4e36d9e33a684e56c40078dabb1e71121a43d8345f9974f70d601a",
+  "ubuntu_arm64_vm": true
+}

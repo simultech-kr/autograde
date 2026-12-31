@@ -1,0 +1,12 @@
+{
+  "archive": "Autograde-Ubuntu-Field-R10.49.30.zip",
+  "archive_sha256": "cd8ca37ca062e638f3f2081ba4a42babd547e0067a2eea2dfce09a64100304d9",
+  "bytes": 47340474,
+  "kept": "build/python-professor-check/teach63/field/field-30/grader.pyz",
+  "member": "grader.pyz",
+  "path": "build/python-professor-check/teach63/field/grader.pyz",
+  "removed": true,
+  "restored_and_verified": true,
+  "sha256": "f0ff008088daa3d853843b00949f448d7bab78904a957aa0c3603d344d9bef60",
+  "tests": 99
+}

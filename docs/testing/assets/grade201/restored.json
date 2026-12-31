@@ -1,0 +1,12 @@
+{
+  "copies_remaining": 0,
+  "manifest_entries": 49,
+  "production_approved": false,
+  "rechecked": true,
+  "verified": [
+    "rehearsal-r8.1",
+    "seat-r8.3",
+    "teaching-r90",
+    "teaching-r95"
+  ]
+}

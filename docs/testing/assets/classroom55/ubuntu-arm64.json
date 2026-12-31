@@ -1,0 +1,25 @@
+{
+  "browser_tested": false,
+  "checksums_sha256": "12f7d09464f604541be1798c880be759a579e402c018f32855d5bc06921e4da8",
+  "clean_vm_stop": true,
+  "external_google_account_tested": false,
+  "grader_sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+  "guest_log_sha256": "2bf2b74f107527177dddee2590b672a5c161efd3c716ce139755ea7ee3903ce2",
+  "inputs_sha256": "7ec9081e7390785284cdcad8a0c5c4b9f2024781f434830391be8e531dcc8257",
+  "kits": {
+    "google": "57a8460cb002e9965a8189e9ffa2f3f950065ccbdc5de849fdf805f9ad8fc392",
+    "standard": "d4743f0b93a3e3da295b9e980c670eceb47710f8ab1475e1d87bedcb1457acb2"
+  },
+  "mode": "classroom-install",
+  "ok": true,
+  "production_approved": false,
+  "receipts": {
+    "google.json": "d7cbcf8e44d0a3f8b45df97d758c2f5c659eb334a5db8ab10b357ce96f31df45",
+    "grader.json": "1a4555c5a1c73020ed9ca9d733ac7f20612ecf07504f7f80a5ca18e0a9ce4ac5",
+    "standard.json": "4fa61bd360c853f9772ff96f9b91728a000d1c797cec4a67dd517493f4b1fc0c"
+  },
+  "release": "R10.49.55",
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "virtual_machine": true
+}

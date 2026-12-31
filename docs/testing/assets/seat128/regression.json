@@ -1,0 +1,29 @@
+{
+  "errors": 0,
+  "failed": 0,
+  "modules": [
+    "publication_handoff",
+    "publication_handout",
+    "publication_install",
+    "publication_move",
+    "publication_operations",
+    "publication_records",
+    "publication_release",
+    "offline_install",
+    "offline_amd64",
+    "offline_inputs",
+    "offline_handout",
+    "ubuntu_handoff",
+    "institution_receiving",
+    "delivery_signature_cli",
+    "build_delivery_signature",
+    "qa_run",
+    "verified_builds",
+    "publication_regression"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "unit_tests": 462
+}

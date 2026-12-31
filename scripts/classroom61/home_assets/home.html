@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__POLICY__">
+<meta name="referrer" content="no-referrer">
+<title>기관 평가 시작 · Autograde R10.49.61</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header><div class="wrap bar"><div class="brand"><b aria-hidden="true">A</b>Autograde</div>
+<span>R10.49.61</span><strong>미서명 시험본</strong></div></header>
+<main id="main" class="wrap" tabindex="-1">
+<h1>기관 평가 시작</h1>
+<p class="lead">내부 시험 전용 · 별도 장비와 모의 계정을 사용하세요. 설치 파일에 정답과 비공개 채점 자료가 있습니다.</p>
+<nav aria-label="기관 평가 메뉴">
+  <a href="#install">서버 설치</a>
+  <a href="#classroom">수업 준비</a>
+  <a href="#operate">운영·검토</a>
+</nav>
+<noscript>세 메뉴의 내용을 한 화면에 표시합니다. 위 메뉴에서 원하는 위치로 이동하세요.</noscript>
+<section id="install" aria-labelledby="install-title">
+  <div class="focus">
+    <div>
+      <h2 id="install-title" tabindex="-1">새 서버에 Python 채점기까지 설치</h2>
+      <p>Ubuntu 24.04 x86-64 · 표준판 · 포털 계정</p>
+    </div>
+    <a class="primary" href="Autograde-Classroom-R10.49.61/Autograde-Classroom-R10.49.61-standard-ubuntu-amd64.zip" download>설치 ZIP 저장 · 165 MB</a>
+    <div class="wide">
+      <p>별도 경로로 받은 SHA-256 지문과 일치할 때만 새 폴더에 풀고 최상위 <code>START.html</code>을 여세요. 다른 기종이나 Google 연동판에 채점기까지 필요하면 공급사에 해당 조합을 요청하세요.</p>
+      <details><summary>이 파일의 SHA-256 확인</summary>
+        <code>e2d367a3ac569504a44e30c89c4b4a672d37f49f91b7a5bcb817a586a3deeb8c</code>
+        <p>이 값은 복사 오류 대조용입니다. 발행자 서명은 별도로 확인합니다.</p>
+      </details>
+    </div>
+  </div>
+  <article>
+    <div><h3>승인된 채점 이미지가 있는 경우</h3><p>Ubuntu 24.04 두 기종과 Apple Silicon Mac에서 표준판 또는 Google 연동판을 선택합니다. 서버 전용 6종입니다.</p></div>
+    <a href="Autograde-Server-R10.49.61/START.html">서버 전용 설치 →</a>
+  </article>
+  <article>
+    <div><h3>기존 R10.49.60 시험 서버 갱신</h3><p>같은 장비·계정 방식에서 백업과 복원 연습을 먼저 마치세요. Git 파일럿과 운영 서버에는 적용하지 마세요.</p></div>
+    <a href="Autograde-Portal-Update-R10.49.61/Autograde-Portal-Update-R10.49.61.zip" download>갱신 ZIP 저장</a>
+  </article>
+</section>
+<section id="classroom" aria-labelledby="classroom-title">
+  <div class="focus">
+    <div><h2 id="classroom-title" tabindex="-1">교수자와 학생의 첫 수업</h2>
+    <p>서버와 같은 판을 열어 주소를 적용하세요. 학생에게는 <strong>학생 안내 저장</strong>으로 만든 파일만 전달하세요.</p></div>
+    <div class="choices">
+      <a class="primary" href="Autograde-Guide-R10.49.61/standard.html">표준판 안내 →</a>
+      <a href="Autograde-Guide-R10.49.61/google.html">Google 연동판 안내 →</a>
+    </div>
+  </div>
+  <article>
+    <div><h3>수업 규모와 대기 시간 확인</h3><p>전용 Ubuntu 24.04 시험 장비에서 설치와 복원, 20명·40명의 동시 제출을 연습합니다.</p></div>
+    <a href="Autograde-Station-R10.49.61/START.html">모의 수업 점검 →</a>
+  </article>
+  <article>
+    <div><h3>실습실에서 접속이 어려운 자리 찾기</h3><p>2~60석의 포털과 채점 API를 확인합니다. 로그인, 재제출과 좌석 교대는 모의 계정으로 직접 진행하세요.</p></div>
+    <a href="Autograde-Seats-R10.49.61/START.html">좌석별 연결 점검 →</a>
+  </article>
+</section>
+<section id="operate" aria-labelledby="operate-title">
+  <div class="focus">
+    <div><h2 id="operate-title" tabindex="-1">시험 장비를 반납하기 전에</h2>
+    <p>먼저 서비스와 쓰기를 중지하고 최종 백업과 별도 기록을 준비하세요. 복사본 대조와 실제 복원이 끝날 때까지 원본은 보존합니다.</p></div>
+    <div class="choices">
+      <a class="primary" href="Autograde-Continuity-R10.49.61/CHECKLIST.html">반납 점검표 →</a>
+      <a href="Autograde-CheckCopy-R10.49.61/Autograde-CheckCopy-R10.49.61.zip" download>복사본 대조 도구 ZIP</a>
+    </div>
+  </div>
+  <article>
+    <div><h3>서명된 설치·갱신 파일을 받은 경우</h3><p>발행자 서명과 별도 경로로 확인한 공개키 지문이 필요합니다. 현재 시험본에는 정식 서명이 없습니다.</p></div>
+    <a href="Autograde-Receipt-R10.49.61/VERIFY.html">수령 파일 확인 →</a>
+  </article>
+  <article>
+    <div><h3>서버 구성품과 공급 자료 대조</h3><p>구성품별 검토 사항과 원문을 확인하세요. 채점기와 IDE의 재배포 승인도 별도로 받아야 합니다.</p></div>
+    <div class="choices">
+      <a href="Autograde-Review-R10.49.61/START.html">검토 항목 →</a>
+      <a href="Autograde-Sources-R10.49.61/START.html">공급 자료 →</a>
+    </div>
+  </article>
+</section>
+</main>
+<footer class="wrap">이 화면은 로컬 파일을 엽니다. 브라우저의 뒤로 가기로 돌아올 수 있습니다. 실수업과 외부 배포는 승인 전입니다.</footer>
+<script>__SCRIPT__</script>
+</body>
+</html>

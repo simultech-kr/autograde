@@ -3,6 +3,20 @@
 Read only authenticated archives. Never install a wheel, import its code, run the
 container, or resolve a package online. Previous source notices are applicable
 only to the exact dependency, image and browser bytes for which they were reviewed.
+
+Use the checkout by default. For an independent historical review after checkout
+changes, pass the original R10.27 instructor ZIP as reference_kit. For example,
+from the checkout root with the retained local media in build/python-class-demo:
+
+PYTHONPATH=scripts python3.12 -B - <<'PY'
+from pathlib import Path as P
+from semester_release_classroom import classroom
+d = P("build/python-class-demo")
+report, _, _ = classroom(d/"python-handoff-038/final-trial/Autograde-Class-Mac-arm64.zip",
+                         d/"teaching-r1012/delivery/R10.12/institution/Autograde-Python-Class-Review-R10.12.zip",
+                         release="R10.20", reference_kit=d/"python-student-r1027/instructor/Autograde-Python-Class.zip")
+print(report["release"], len(report["teacher_files"]))
+PY
 """
 from __future__ import annotations
 
@@ -136,6 +150,9 @@ SCHEDULED_MODULES = "7ce7cf5fafb6d9e2b1c6589178ada8c177780ac9477d42c0efbd6e26f86
 # never the wheel accepted from an archive (still SERVER_WHEEL above).
 FEEDBACK_MODULES = "df5b6ec35f4e8632d8089c05849565cf9a9148cfb5955a396425173ecffad041"
 FEEDBACK_ADDITIONS = frozenset({"autograde/published_grade.py", "autograde/student_attempt_view.py"})
+FEEDBACK_KIT_BYTES = 51_473_818
+FEEDBACK_KIT = "976802b4d0a62bc9c0879ac768bc430ba383ab2a168aea87d5d0e8892d585d5a"
+FEEDBACK_WHEEL = "9988046e797c31fcebd4d416706e48d82ae9440d880b049b188e5a45c085cd89"
 
 
 def _module_digest(modules):
@@ -155,9 +172,27 @@ def _checkout_modules(src):
     return modules
 
 
-def _check_server_sources(archive, src, release):
+def _feedback_reference(path):
+    """Read the reviewed source map without extracting or importing the supplied kit."""
+    with _verified_source(path, FEEDBACK_KIT_BYTES, FEEDBACK_KIT, "R10.27 reference ZIP") as stream, ZipFile(stream) as kit:
+        payload = kit.read("server/school_autograde-0.1.0-py3-none-any.whl")
+        require(sha256(payload).hexdigest() == FEEDBACK_WHEEL, "R10.27 참조 wheel이 검토본과 다릅니다.")
+        with ZipFile(io.BytesIO(payload)) as wheel:
+            names = [name for name in wheel.namelist() if name.startswith("autograde/")]
+            require(len(names) == len(set(names)) == 205, "R10.27 참조 파일 목록이 다릅니다.")
+            modules = {name: sha256(wheel.read(name)).hexdigest() for name in names}
+            require(_module_digest(modules) == FEEDBACK_MODULES, "R10.27 참조 소스가 검토본과 다릅니다.")
+        launchers = {name.removeprefix("server/"): sha256(kit.read(name)).hexdigest()
+                     for name in kit.namelist() if name.startswith(("server/scripts/", "server/runtime/"))}
+    return modules, launchers
+
+
+def _check_server_sources(archive, src, release, *, reference_kit=None):
     files = [name for name in archive.namelist() if name.startswith("autograde/")]
-    checkout = _checkout_modules(src)
+    if reference_kit is None:
+        checkout, launchers = _checkout_modules(src), None
+    else:
+        checkout, launchers = _feedback_reference(reference_kit)
     additions = checkout.keys() - set(files)
     require(files and len(files) == len(set(files)) and FEEDBACK_ADDITIONS.isdisjoint(files)
             and set(files) <= checkout.keys()
@@ -175,24 +210,26 @@ def _check_server_sources(archive, src, release):
                        and _module_digest(checkout) == SCHEDULED_MODULES))
     require(release in (RELEASE, mac.R1019.release, mac.R1020.release) and matches,
             "교수자 서버 wheel과 현재 소스 또는 실습 자료가 다릅니다.")
+    return launchers
 
 
-def _check_inputs(teacher, wheel, release):
+def _check_inputs(teacher, wheel, release, *, reference_kit=None):
     """Compare the private wheel and prepared offline installer with this release's sources."""
     payload = teacher.read(wheel["path"])
     require(sha256(payload).hexdigest() == wheel["sha256"] == SERVER_WHEEL and wheel["name"] == "school-autograde",
             "학기용 서버 wheel의 해시가 다릅니다.")
     with ZipFile(io.BytesIO(payload)) as archive:
-        _check_server_sources(archive, course.ROOT / "src", release)
+        launchers = _check_server_sources(archive, course.ROOT / "src", release, reference_kit=reference_kit)
 
     # inspect_dependencies has already checked every manifest member, including
     # the image and each dependency wheel. Reconstruct the generated script.
     manifest = json.loads(teacher.read(KIT))
     offline = {key: value for key, value in manifest.items() if key.startswith("offline/")}
-    builder = runpy.run_path(str(course.WORKSHOP / "offline_kit.py"))
-    config = builder["_json"](dict(wheels=sorted(k for k in offline if k.endswith(".whl")),
-                                   image=builder["IMAGE"], tag=builder["TAG"], pin=builder["PIN"],
-                                   hashes=offline))
+    if launchers is None:
+        builder = runpy.run_path(str(course.WORKSHOP / "offline_kit.py"))
+        config = builder["_json"](dict(wheels=sorted(k for k in offline if k.endswith(".whl")),
+                                       image=builder["IMAGE"], tag=builder["TAG"], pin=builder["PIN"],
+                                       hashes=offline))
     _check_console(teacher, manifest, release)
     _check_runner(teacher, manifest, release)
     _check_seat(teacher, manifest, release)
@@ -200,10 +237,16 @@ def _check_inputs(teacher, wheel, release):
         if name in offline or SERVER + name == wheel["path"] or name in (
                 "scripts/python_demo_console.html", "scripts/python_demo_console.py", "scripts/ide/demo-macos-seat.mjs"):
             continue
-        raw = (course.ROOT / name).read_bytes()
-        if name == "scripts/prepare-python-demo.command":
-            raw = raw.replace(b"\nOFFLINE = None\n", b"\nOFFLINE = " + config + b"\n")
-        require(sha256(raw).hexdigest() == digest, "교수자 서버 실행 파일이 현행 원본과 다릅니다.")
+        if launchers is None:
+            raw = (course.ROOT / name).read_bytes()
+            if name == "scripts/prepare-python-demo.command":
+                raw = raw.replace(b"\nOFFLINE = None\n", b"\nOFFLINE = " + config + b"\n")
+            expected = sha256(raw).hexdigest()
+        else:
+            # The pinned reference already contains the generated offline installer.
+            expected = launchers.get(name)
+        require(sha256(teacher.read(SERVER + name)).hexdigest() == digest == expected,
+                "교수자 서버 실행 파일이 검토 원본과 다릅니다.")
 
     # The embedded kit retains its four-topic guide, distinct from the ten
     # student handouts. Validate this template against the classroom builder.
@@ -260,7 +303,8 @@ def _students(archive, stock):
     return artifacts
 
 
-def classroom(app: Path, review: Path, *, release: str = RELEASE) -> tuple[dict, dict, dict[str, bytes]]:
+def classroom(app: Path, review: Path, *, release: str = RELEASE,
+              reference_kit: Path | None = None) -> tuple[dict, dict, dict[str, bytes]]:
     """Build a new teacher report, classroom BOM, and verified notice files."""
     media = {RELEASE: mac, mac.R1019.release: mac.R1019, mac.R1020.release: mac.R1020}.get(release)
     require(media is not None, "검토되지 않은 학기용 앱 버전입니다.")
@@ -272,7 +316,7 @@ def classroom(app: Path, review: Path, *, release: str = RELEASE) -> tuple[dict,
         with ZipFile(io.BytesIO(raw)) as teacher:
             current, originals = inspect_dependencies(teacher)
             wheel = _check_dependencies(current, originals, old, evidence)
-            _check_inputs(teacher, wheel, release)
+            _check_inputs(teacher, wheel, release, reference_kit=reference_kit)
             stock = teacher.read(course.LAB)
             require(browser._check_stock(stock) == old["browser"]["page_sha256"],
                     "학생 실습 환경이 원문 검토 대상과 다릅니다.")

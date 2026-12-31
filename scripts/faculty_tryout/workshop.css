@@ -1,0 +1,20 @@
+:root {--blue:#006e63;--tint:#e3f4ef;--bg:#f3f7f6;--line:#c4d7d3}
+@media(prefers-color-scheme:dark){:root{--blue:#86e0ca;--tint:#153531;--bg:#0d1b1d;--line:#36534f}}
+#own-room[open]{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;max-width:none;height:100dvh;max-height:none;padding:0;margin:0;border:0;border-radius:0}
+#own-room iframe{display:block;width:100%;height:100%;border:0}
+#room-host{min-height:0;min-width:0}
+.room-bar{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;padding:8px 3vw;background:var(--tint);border-bottom:1px solid var(--line)}
+.room-bar span{flex:1;font-size:.93rem;color:var(--soft)}
+#room-back{flex:none}
+#own-exit{max-width:min(92vw,480px)}
+.in-room{overflow:hidden}
+#title-issue{color:var(--warn)}
+#publish-step{background:var(--tint);border-radius:7px;padding:10px 12px}
+#try-lesson,#studio-try{color:var(--blue);border:1px solid var(--blue)}
+#student-area{border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:740px){
+ .room-bar{flex-wrap:wrap}
+ .room-bar span{order:3;flex-basis:100%;font-size:.85rem}
+ .room-bar strong{font-size:.94rem}
+ #room-back{font-size:.87rem;padding-inline:8px}
+}

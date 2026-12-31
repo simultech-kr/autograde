@@ -1,0 +1,18 @@
+{
+  "excludes": [
+    "empty outer directories",
+    "physical free space change",
+    "original media and evidence"
+  ],
+  "logical_regular_files_removed": 2569353096,
+  "removed_by_run": {
+    "google": 1253814601,
+    "package": 523785,
+    "proof": 344774,
+    "staged_tool": 164076,
+    "standard": 1239583165,
+    "switch": 74922695
+  },
+  "retained_update_kit_bytes": 179060,
+  "unit": "bytes"
+}

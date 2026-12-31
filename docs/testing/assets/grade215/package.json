@@ -1,0 +1,21 @@
+{
+  "document_signed": false,
+  "entries": {
+    "Installed-Pack.pyz": "2cd5835b4cfccc45f288e5324df19cfd31f94ea889d855c366bcda2e997c7818",
+    "SHA256SUMS": "c7b38be4089b2dbd6b2f840c4bebfb457799270b7f7a6efb0c5bdefc89dfb100",
+    "START.html": "e4d64432aa0eb275e058aef7a3eed5a8fe66027d651b5269a640c45d26d2cc5c"
+  },
+  "full_sbom": false,
+  "installed_environment_checked": false,
+  "inventory_sha256": "cad6cc74c0e26b636e1518a59d40ff2b471a9086613d8d86e4c85afc663c7834",
+  "license_review_complete": false,
+  "name": "Autograde-Installed-Pack-3d1ca87cd4ba.zip",
+  "payloads_recomputed": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "3d1ca87cd4ba",
+  "source_inspector_sha256": "b0a4dffe3b1e69bb19b3f3e33f052e22009cb09ad7f285b369480086df702bf1",
+  "verified": true,
+  "zip_bytes": 614574,
+  "zip_sha256": "897e97ccb3c5d4be6b11011ffcbe9881a3e6cbef79e910ec9c3312cbf9178e86"
+}

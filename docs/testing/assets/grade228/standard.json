@@ -1,0 +1,77 @@
+{
+  "build": {
+    "network_allowed": false,
+    "observed": {
+      "npm": {
+        "optional_absent": 32,
+        "present": 66
+      },
+      "python": {
+        "present": 13,
+        "tool": 1
+      }
+    },
+    "prepared_unchanged": true,
+    "web_sha256": "0dde85bfd480bea4e8ddcf893eeb60ff902d03864bc31624ef20a8fe027ebe74"
+  },
+  "edition": "standard",
+  "grader_executed": false,
+  "installation": {
+    "convert_to_restore_refused": true,
+    "inspection": "installed",
+    "install_cache_removed": true,
+    "installed_entries": 17228,
+    "invalid_profile_refused": true,
+    "preflight_created_root": false,
+    "prepared_unchanged": true,
+    "repeat_unchanged": true,
+    "status": "installed"
+  },
+  "installed": true,
+  "passed": true,
+  "production_approved": false,
+  "real_google_checked": false,
+  "receipt": {
+    "artifacts": {
+      "Autograde-Portal-Maintenance-81c570880dc0.zip": "5927684b7dde509e65de8ad0691d4963cde5df69cfaf09ce3512d311725b24a2",
+      "Autograde-Portal-standard.zip": "ed7474103015fe5553f1baff4b873ef4a903e53c8b063110a3353aaa7c2b1d66",
+      "Guide-standard-macos-arm64.html": "d2da8c509c327a40677375d0a0b1725f993452682cb7ddbe545f45969a1c5b2e",
+      "Portal-Offline-standard-macos-arm64.pyz": "15cc8bd223832bd845cf5d20f40087d5576e45318471c6d409452bc2e1000a3e"
+    },
+    "cpu": "arm64",
+    "edition": "standard",
+    "existing_result_preserved": true,
+    "installed": false,
+    "kit_verified": true,
+    "manifest_sha256": "0d46e1a9778b0f4ffad02fcc4efcc5d5dff8251f282f154f0eaf22d6ba1f5b8a",
+    "offline_manifest_sha256": "ca321d507b46a88cc40a3260e6faf6dc96ff4cba5e7631d4c3b7f1ee6693318f",
+    "ok": true,
+    "order_unchanged": true,
+    "prepared_files": 507,
+    "private_permissions": true,
+    "production_approved": false,
+    "python": "3.12.7",
+    "redistribution_approved": false,
+    "refused": [
+      "target",
+      "delivery",
+      "publisher",
+      "offline_signature",
+      "kit",
+      "guide",
+      "location"
+    ],
+    "service_started": false,
+    "sums_sha256": "230379be8120e520110dd5f08156c9f9e8ad950ec6ed855ec2b6168fe9ea3a18",
+    "target": "macos-arm64",
+    "tool_sha256": "97ee20c875076308a5444a001829745c3dc54be82fb9bcb20f94d1407c545656",
+    "verified_signatures": 2
+  },
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "scratch_bytes": 795422073,
+  "scratch_removed": true,
+  "service_started": false,
+  "synthetic_signer": true,
+  "target": "macos-arm64"
+}

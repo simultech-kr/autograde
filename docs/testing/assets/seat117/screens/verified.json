@@ -1,0 +1,31 @@
+{
+  "chrome": "159.0.8154.113",
+  "external_requests": 0,
+  "files": {
+    "google-390.png": "d71d8aeb26e24c0fd3e87d5492ac9c89454b20d874d604abaa6f09866e41aba7",
+    "google.html": "9d1dc634fb48d53e0750d022ccaf335f9085bacbaa778bfc036916c39f72dee1",
+    "standard-1366.png": "b3098644abd87c3bfa8786f2ca50ab63d5589a61935140e0a795f0aecf9ff5cc",
+    "standard.html": "02c6b76c697c3603b7ecb30296eea25cda53e4daa6f2f8607a50caf97e92d6e7"
+  },
+  "javascript_enabled": false,
+  "offline": true,
+  "passed": true,
+  "print_pages": {
+    "google_comparison": 1,
+    "google_report": 1,
+    "standard_comparison": 1,
+    "standard_report": 1
+  },
+  "production_approved": false,
+  "temporary_file_bytes": 11296,
+  "tool_sha256": "542adedb8837a9ff794d3117c43e24770c1d5f5e106a17478639211c8fe8d6d2",
+  "views": 48,
+  "widths": [
+    320,
+    390,
+    640,
+    768,
+    1024,
+    1366
+  ]
+}

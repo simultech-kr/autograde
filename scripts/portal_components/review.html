@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_SHA256__'; style-src 'sha256-__STYLE_SHA256__'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>재배포 검토 · Autograde</title>
+<style>
+:root {
+  font: 100%/1.55 system-ui, -apple-system, 'Malgun Gothic', sans-serif;
+  --bg:#f6f8fa; --surface:#fff; --ink:#182735; --muted:#536275; --line:#dbe1e7; --strong:#9ba8b5;
+  --brand:#05645e; --soft:#e2f4ef; --action:#066760; --hover:#f0f5f7; --accent:#2364b9;
+  --warm:#925011; --cream:#fff2d8; --error:#ac3035;
+  background:var(--bg); color:var(--ink); word-break:keep-all; overflow-wrap:anywhere;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --bg:#10171e; --surface:#18222b; --ink:#f1f6fa; --muted:#b5c3d0; --line:#34404e; --strong:#788a9c;
+    --brand:#81e1d1; --soft:#193f3b; --action:#11746b; --hover:#22313d; --accent:#91c2ff;
+    --warm:#ffd58c; --cream:#49341e; --error:#ffabae;
+  }
+}
+* { box-sizing:border-box; min-width:0 }
+[hidden] { display:none !important }
+html { scrollbar-gutter:stable; scroll-padding-block-start:5.4rem }
+html:has(dialog[open]) { overflow:hidden }
+body,h1,h2,h3,p,ul,dl,dd { margin:0 }
+body { font-size:.9375rem }
+button,input,select { font:inherit; color:inherit; border:1px solid var(--strong); border-radius:.45rem; background:var(--surface); min-height:2.75rem; padding:.55rem .8rem }
+button,summary,select,input[type=file],input[type=radio] { cursor:pointer }
+button,summary { font-weight:620 }
+button:hover, button:focus-visible { background:var(--hover) }
+input::placeholder { color:var(--muted); opacity:1 }
+a { color:var(--brand); text-underline-offset:.22rem }
+a:hover { text-decoration-thickness:2px }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+small,.muted { color:var(--muted); font-size:.875rem; font-weight:450 }
+code { display:block; font-size:.8125rem; line-height:1.6; word-break:break-all; color:var(--muted) }
+.primary { background:var(--action); color:#fff; border-color:var(--action) }
+.primary:hover, .primary:focus-visible { background:#07524d }
+.row { display:flex; gap:.7rem; align-items:center; flex-wrap:wrap }
+.split { justify-content:space-between }
+.frame { width:min(72rem, 93%); margin-inline:auto }
+.skip { position:fixed; z-index:2; padding:1rem; background:var(--surface); left:1rem; top:-8rem }
+.skip:focus { top:.5rem }
+header { position:sticky; top:0; z-index:1; background:var(--surface); border-bottom:1px solid var(--line) }
+header .frame { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:2.5rem }
+.brand { font-size:1.125rem; font-weight:750; letter-spacing:-.04em }
+.brand::before { content:""; display:inline-block; vertical-align:-.14em; width:.95em; height:1em; margin-right:.45em;
+  background:var(--brand); clip-path:polygon(40% 0,60% 0,100% 100%,73% 100%,50% 39%,27% 100%,0 100%) }
+.brand small { font-size:.8rem; margin-left:.55rem; letter-spacing:0 }
+nav { display:flex; gap:1.8rem }
+nav a { display:grid; place-items:center; min-height:4.25rem; font-weight:660; text-decoration:none; border-block:3px solid transparent; color:var(--muted) }
+nav a:hover { color:var(--ink) }
+nav a[aria-current] { color:var(--brand); border-bottom-color:currentColor }
+#progress[data-dirty=true] { color:var(--warm); font-weight:620 }
+main { padding-block:2rem 4rem }
+h1 { font-size:clamp(1.5rem, 3vw, 1.85rem); letter-spacing:-.04em; line-height:1.35 }
+h2 { font-size:1.125rem; letter-spacing:-.025em }
+h1 + p { color:var(--muted); margin-top:.45rem }
+h1:focus { outline:none }
+#status:not(:empty),#proposal { background:var(--soft); color:var(--brand); padding:.9rem 1rem; border-radius:.45rem; margin-bottom:1.2rem }
+#status.error:not(:empty) { color:var(--error); background:var(--surface); border:1px solid currentColor }
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:.7rem; padding:1.25rem; margin-top:1.2rem }
+#topics { display:flex; gap:.4rem; flex-wrap:wrap; margin:1.5rem 0 .8rem }
+#topics button { color:var(--muted); background:transparent; border-color:transparent; display:flex; align-items:center; gap:.6rem; justify-content:space-between }
+#topics button:hover { color:var(--ink); background:var(--hover) }
+#topics button[aria-pressed=true] { background:var(--soft); color:var(--brand); border-color:var(--brand) }
+#topics b { font-size:.825rem; font-variant-numeric:tabular-nums }
+.filters { display:grid; grid-template-columns:1.8fr 1fr 1.18fr 1fr auto; gap:.9rem; align-items:end }
+.filters label,#load-label,#source-find { font-size:.875rem; font-weight:620 }
+input:not([type=radio]),select { display:block; width:100%; font-weight:450; font-size:.9375rem; margin-top:.28rem }
+#count { font-size:.9rem; font-weight:620; margin-block:1.4rem .6rem }
+.table { padding:0; margin-top:0 }
+.columns { display:grid; gap:1rem; grid-template-columns:minmax(0,1.7fr) minmax(0,.82fr) minmax(0,1.2fr) minmax(0,.68fr) 1rem; align-items:center; width:100%; padding:.9rem 1.3rem; text-align:left }
+.head { font-size:.825rem; font-weight:620; color:var(--muted); padding-block:.68rem }
+#list button { border:none; border-radius:0; border-top:1px solid var(--line); font-weight:480; font-size:.9rem }
+#list button:focus-visible { outline-offset:-3px }
+#list button:last-child { border-radius:0 0 .7rem .7rem }
+#list button::after { content:""; width:.55rem; height:.55rem; border:solid var(--muted); border-width:2px 2px 0 0; transform:rotate(45deg) }
+#list b { display:block; font-size:.985rem; font-weight:650 }
+#list small { display:block; font-size:.8125rem; margin-top:.16rem }
+.tag { display:inline-flex; width:fit-content; align-items:center; gap:.45rem; border-radius:.36rem; padding:.26rem .55rem; font-size:.825rem; font-weight:650; color:var(--muted); background:var(--hover) }
+.tag::before { content:""; width:.4rem; height:.4rem; border-radius:50%; background:currentColor }
+[data-state=followup] { background:var(--cream); color:var(--warm) }
+[data-state=compared] { background:var(--soft); color:var(--brand) }
+#empty { text-align:center; padding:3rem 1rem; color:var(--muted); border-top:1px solid var(--line) }
+#empty p { margin-bottom:.7rem }
+dialog { color:inherit; background:var(--surface); width:min(40rem, 95vw); padding:0; border:1px solid var(--line); border-radius:.875rem; max-height:92vh; max-height:92dvh }
+dialog[open] { display:flex; flex-direction:column }
+dialog::backdrop { background:#0a192a83 }
+dialog>div { padding:1.15rem 1.45rem }
+.dialog-top { flex-wrap:nowrap; border-bottom:1px solid var(--line); flex-shrink:0 }
+.dialog-top h2 { font-size:1.25rem }
+#close { flex-shrink:0 }
+#hash { max-width:32ch }
+#detail-body { overflow:auto; overscroll-behavior:contain }
+#detail-body:focus-visible { outline-offset:-3px }
+#remaining { padding:.95rem 1rem; border-radius:.45rem; background:var(--cream); color:var(--warm); margin-bottom:1rem }
+#remaining b { display:block; margin-bottom:.2rem }
+dl { display:grid; grid-template-columns:6rem 1fr; row-gap:.55rem; margin:1rem 0 }
+dt { color:var(--muted) }
+details { border-top:1px solid var(--line); margin-top:.6rem; padding-top:.6rem }
+summary { padding:.42rem 0; color:var(--brand) }
+#sources a,#notices a { display:block; padding:.6rem .1rem; font-size:.875rem }
+#case-file { display:inline-block; padding-block:.6rem }
+fieldset { border:0; border-top:1px solid var(--line); padding:.9rem 1.45rem; margin:0 }
+legend { float:left; padding:0; font-size:.9rem; font-weight:630 }
+.choices { clear:both; display:grid; grid-template-columns:repeat(3, 1fr); gap:.45rem; padding:.45rem 0 }
+.choices label { display:flex; align-items:center; justify-content:center; padding:.55rem .25rem; gap:.35rem; border:1px solid var(--line); border-radius:.4rem; cursor:pointer; min-height:2.75rem }
+.choices label:has(:checked) { border-color:var(--brand); color:var(--brand); background:var(--soft); font-weight:650 }
+input[type=radio] { padding:0; margin:0; min-height:1rem; width:1rem; flex-shrink:0; accent-color:var(--brand) }
+#archive-list { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:1rem; margin-block:1.4rem }
+#archive-list .panel { margin:0 }
+#archive-list .panel:last-child { grid-column:1/-1 }
+#archive-list p { margin-top:.35rem }
+#archive-list a { padding:.55rem 0; font-weight:590; display:inline-block }
+#archive-list .row { margin-top:.65rem }
+#archive-list button { margin-left:auto }
+#totals { display:grid; grid-template-columns:repeat(3, 1fr); gap:.9rem; margin:1rem 0 }
+#totals b { display:block; font-size:1.45rem; margin-top:.4rem; font-variant-numeric:tabular-nums }
+#load { max-width:32rem }
+#proposal,#records .panel p { margin-block:.5rem 1rem }
+@media(max-width:62rem) {
+  header .frame { gap:1rem }
+  nav { gap:.9rem }
+  .filters { grid-template-columns:1fr 1.2fr 1fr auto }
+  .filters label:first-child { grid-column:1/-1 }
+  #archive-list button { margin:0 }
+}
+@media(max-width:51rem) {
+  html { scroll-padding-block-start:8rem }
+  header .frame { grid-template-columns:1fr auto; gap:.25rem; padding-top:.5rem }
+  nav { grid-column:1/-1; grid-row:2; gap:.5rem; justify-content:space-evenly }
+  nav a { flex:1; min-height:2.95rem; text-align:center }
+  .head { display:none }
+  .columns { grid-template-columns:1fr auto 1rem; gap:.55rem; padding:1rem }
+  #list button:first-child { border-top:0; border-radius:.7rem .7rem 0 0 }
+  .columns .name { grid-column:1/3 }
+  .columns .topic { grid-row:2; grid-column:1 }
+  .columns .platform { grid-row:3; grid-column:1/3; color:var(--muted); font-size:.835rem }
+  .columns .tag { grid-row:2; grid-column:2 }
+  #list button::after { grid-column:3; grid-row:1/4 }
+  #archive-list { grid-template-columns:1fr }
+}
+@media(max-width:40rem) {
+  main { padding-top:1.25rem }
+  .panel { padding:.95rem }
+  .table { padding:0 }
+  .filters { grid-template-columns:repeat(2, minmax(0,1fr)); gap:.65rem }
+  #topics { display:grid; grid-template-columns:repeat(2,1fr); gap:.25rem; margin-top:.85rem }
+  #topics button { font-size:.875rem; padding-inline:.48rem }
+  #topics button:first-child { grid-column:1/-1 }
+  input:not([type=radio]),select { font-size:1rem; padding-inline:.36rem }
+  .brand small { display:block; margin-left:0 }
+  dialog>div,fieldset { padding:.85rem }
+  dl { grid-template-columns:4.8rem 1fr; font-size:.885rem }
+  .choices { gap:.25rem; font-size:.82rem }
+  .choices label { gap:.25rem }
+  #totals { gap:.15rem }
+  .tag { font-size:.78rem; padding-inline:.4rem }
+}
+@media(max-width:25rem) {
+  .brand { font-size:1rem }
+  #save { padding-inline:.55rem }
+  #progress { font-size:.76rem }
+  header .row { gap:.38rem }
+  nav { font-size:.83rem }
+  #totals .tag::before { display:none }
+  .filters { gap:.5rem }
+  #count { margin-top:.8rem }
+}
+@media(max-width:19rem) { .filters { grid-template-columns:1fr } }
+@media(max-height:32rem) {
+  header { position:static }
+  dialog[open] { display:block; overflow:auto }
+}
+@media(forced-colors:active) {
+  nav a[aria-current],#topics [aria-pressed=true],.choices label:has(:checked) { text-decoration:underline }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 이동</a>
+<header><div class="frame">
+  <div class="brand">Autograde<small id="version"></small></div>
+  <nav aria-label="재배포 검토"><a href="#review">검토 항목</a><a href="#files">설치본별 명세</a><a href="#records">작업 기록</a></nav>
+  <div class="row"><small id="progress"></small><button id="save" class="primary">기록 저장</button></div>
+</div></header>
+<main id="main" class="frame" tabindex="-1">
+  <noscript>압축을 모두 풀고 JavaScript가 실행되는 브라우저에서 이 파일을 열어 주세요.</noscript>
+  <div id="status" role="status"></div>
+  <section id="review" aria-labelledby="review-title">
+    <h1 id="review-title" tabindex="-1">재배포 검토 항목</h1>
+    <p>설치본에 포함된 항목을 열어 근거를 대조하세요. 기록은 자동 저장되지 않습니다.</p>
+    <div id="topics" role="group" aria-label="검토 주제"></div>
+    <div class="filters">
+      <label>검색<input id="find" type="search" maxlength="160" autocomplete="off" placeholder="이름, 버전, 라이선스"></label>
+      <label>계정 방식<select id="edition"><option value="">전체 방식</option><option value="standard">표준판</option><option value="google">Google 연동판</option></select></label>
+      <label>배포 대상<select id="target"><option value="">전체 대상</option><option value="macos-arm64">macOS ARM64</option><option value="ubuntu-amd64">Ubuntu x86-64</option><option value="ubuntu-arm64">Ubuntu ARM64</option><option value="update">갱신본</option></select></label>
+      <label>검토 상태<select id="filter"><option value="">전체 상태</option><option value="open">미검토</option><option value="followup">추가 확인</option><option value="compared">근거 대조</option></select></label>
+      <button id="reset">조건 초기화</button>
+    </div>
+    <p id="count" role="status"></p>
+    <div class="table panel">
+      <div class="head columns" aria-hidden="true"><span>구성요소</span><span>검토 주제</span><span>해당 설치본</span><span>검토 상태</span></div>
+      <div id="list"></div>
+      <div id="empty" hidden><p>조건에 맞는 검토 항목이 없습니다.</p><button id="clear">모든 항목 보기</button></div>
+    </div>
+  </section>
+  <section id="files" hidden aria-labelledby="files-title">
+    <h1 id="files-title" tabindex="-1">설치본별 구성 명세</h1>
+    <p>설치할 파일과 SHA-256을 대조하고 해당 소프트웨어 구성 명세서(SBOM)를 받으세요. 새 탭에서 열리면 ⌘S 또는 Ctrl+S로 저장하세요.</p>
+    <div id="archive-list"></div>
+    <p class="muted">CycloneDX 1.6 JSON 형식으로 작성한 부분 명세입니다. 실제 설치 환경의 모든 의존성을 포함하지 않습니다. 여러 설치본에 공통으로 들어간 항목은 검토 목록에 한 번만 표시합니다.</p>
+  </section>
+  <section id="records" hidden aria-labelledby="records-title">
+    <h1 id="records-title" tabindex="-1">작업 기록</h1>
+    <p>이 기기에서 JSON 파일로 기록을 보관하고 같은 검토 목록에서 이어가세요.</p>
+    <div class="panel">
+      <h2>전체 진행 상황</h2>
+      <div id="totals"></div>
+      <button id="download" class="primary">작업 기록 저장</button>
+      <p class="muted">파일에는 자료 버전, 목록 지문, 항목별 검토 상태만 담깁니다. 검토 기록은 배포를 승인하지 않습니다.</p>
+    </div>
+    <div class="panel">
+      <h2>작업 이어가기</h2>
+      <p>이 화면에서 저장한 JSON을 선택하고 바뀌는 항목 수를 확인한 뒤 적용하세요.</p>
+      <label id="load-label">작업 기록 파일<input type="file" id="load" accept=".json,application/json"></label>
+      <div id="proposal" hidden>
+        <p id="changes" role="status"></p>
+        <div class="row"><button id="apply" class="primary">기록 적용</button><button id="cancel">취소</button></div>
+      </div>
+      <details><summary>검토 목록 SHA-256</summary><code id="fingerprint"></code></details>
+    </div>
+  </section>
+</main>
+<dialog id="detail" aria-labelledby="item-title">
+  <div class="row split dialog-top">
+    <div><h2 id="item-title"></h2><p class="muted" id="item-meta"></p></div>
+    <button id="close" autofocus>닫기</button>
+  </div>
+  <div id="detail-body" tabindex="0" role="region" aria-label="항목 근거">
+    <p id="remaining"><b>확인할 내용</b><span id="todo"></span></p>
+    <p id="summary"></p>
+    <dl>
+      <dt>대상</dt><dd id="platforms"></dd>
+      <dt>선언</dt><dd id="declared"></dd>
+      <dt>근거 지문</dt><dd><code id="hash"></code></dd>
+    </dl>
+    <div id="case"></div>
+    <p class="muted">이전 자료(R10.49.50)는 대조용입니다. 현재 설치본에 적용할 수 있는지 별도로 확인하세요. 파일은 새 탭에서 열립니다.</p>
+    <details id="notice-group"><summary id="notice-title"></summary><div id="notices"></div></details>
+    <details id="source-group"><summary id="source-title"></summary>
+      <label id="source-find">자료 검색<input type="search" id="source-search" maxlength="160" autocomplete="off" placeholder="경로 또는 파일 이름"></label>
+      <p class="muted" id="source-count" role="status"></p>
+      <div id="sources"></div>
+    </details>
+  </div>
+  <fieldset>
+    <legend>검토 상태</legend>
+    <div class="choices">
+      <label><input name="check" type="radio" value="open">미검토</label>
+      <label><input name="check" type="radio" value="followup">추가 확인</label>
+      <label><input name="check" type="radio" value="compared">근거 대조</label>
+    </div>
+    <small>목록에 바로 반영됩니다. 배포 승인 여부는 별도로 결정하세요.</small>
+  </fieldset>
+</dialog>
+<script>
+'use strict';
+const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('__PAYLOAD__'), c => c.charCodeAt(0))));
+const indexHash = '__INDEX_SHA256__';
+const schema = 'autograde-component-review-v1';
+const {release, profiles, rows} = data;
+const by = id => document.getElementById(id);
+const all = selector => Array.from(document.querySelectorAll(selector));
+function node(tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+}
+function link(text, path) {
+  const a = node('a', text);
+  a.href = path;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  return a;
+}
+const topics = {all:'전체', missing:'고지·권리 확인', version:'버전 확인', source:'출처·적용 범위', extra:'추가 패키지'};
+const labels = {open:'미검토', followup:'추가 확인', compared:'근거 대조'};
+const devices = {'macos-arm64':'macOS ARM64', 'ubuntu-amd64':'Ubuntu x86-64', 'ubuntu-arm64':'Ubuntu ARM64'};
+const editions = {standard:'표준판', google:'Google 연동판'};
+const profileName = key => key.split('/').map((v,i) => i ? devices[v] : editions[v]).join(' · ');
+const version = row => row.version || '버전 미확인';
+const inputs = ['find','edition','target','filter'];
+const stateKeys = rows.map(row => row.id);
+const initial = Object.fromEntries(stateKeys.map(id => [id, 'open']));
+let states = initial, saved = initial, selected, topic = 'all', pending = null, generation = 0;
+const changes = other => stateKeys.filter(id => other[id] !== states[id]).length;
+function announce(text, error = false) {
+  by('status').textContent = text;
+  by('status').classList.toggle('error',error);
+  if (text) by('status').scrollIntoView({block:'nearest'});
+}
+function platformLabel(row) {
+  if (row.targets.length === profiles.length) return '모든 설치본';
+  const modes = new Set(row.targets.map(key => key.split('/')[0]));
+  const targets = new Set(row.targets.map(key => key.split('/')[1]));
+  if (modes.size * targets.size !== row.targets.length) return row.targets.map(profileName).join(', ');
+  const mode = modes.size === 2 ? '두 방식' : editions[[...modes][0]];
+  const os = targets.size === 3 ? '모든 장비' : [...targets].map(key => devices[key]).join(', ');
+  return mode+' · '+os;
+}
+function statusTag(key) {
+  const tag = node('span', labels[key], 'tag');
+  tag.dataset.state = key;
+  return tag;
+}
+function updateProgress() {
+  const dirty = changes(saved) > 0;
+  const open = rows.filter(row => states[row.id] === 'open').length;
+  by('progress').dataset.dirty = String(dirty);
+  by('progress').textContent = dirty ? '저장 필요' : (rows.length-open)+' / '+rows.length+' 기록';
+  by('totals').replaceChildren(...Object.keys(labels).map(key => {
+    const item = node('div');
+    item.append(statusTag(key), node('b', rows.filter(row => states[row.id] === key).length+'건'));
+    return item;
+  }));
+}
+function filtered(row) {
+  const [query, mode, os, state] = inputs.map(id => by(id).value.trim().toLowerCase());
+  return (!state || states[row.id] === state) && row.targets.some(key => {
+    const [edition, target] = key.split('/');
+    return (!mode || mode === edition) && (!os || (os === 'update' ? row.update : os === target));
+  }) && (!query || [row.id, row.title, version(row), row.declared, row.group, row.summary, row.remaining,
+    row.sha256, ...row.targets, ...row.targets.map(profileName)].join(' ').toLowerCase().includes(query));
+}
+function render() {
+  const matches = rows.filter(filtered);
+  for (const btn of all('#topics button')) {
+    const key = btn.dataset.topic;
+    btn.setAttribute('aria-pressed',String(topic === key));
+    btn.lastElementChild.textContent = matches.filter(row => key === 'all' || row.topic === key).length;
+  }
+  const visible = matches.filter(row => topic === 'all' || topic === row.topic);
+  by('count').textContent = visible.length+'건 표시 · 전체 '+rows.length+'건';
+  by('empty').hidden = visible.length > 0;
+  by('list').replaceChildren(...visible.map(row => {
+    const button = node('button', undefined, 'columns');
+    button.dataset.id = row.id;
+    button.setAttribute('aria-haspopup','dialog');
+    const name = node('span', undefined, 'name');
+    name.append(node('b',row.title), node('small',row.group+' · '+version(row)));
+    button.append(name, node('span',topics[row.topic],'topic'), node('span',platformLabel(row),'platform'), statusTag(states[row.id]));
+    button.onclick = () => detail(row);
+    return button;
+  }));
+  updateProgress();
+}
+function reset() {
+  topic = 'all';
+  for (const id of inputs) by(id).value = '';
+  render();
+}
+for (const [key, text] of Object.entries(topics)) {
+  const button = node('button');
+  button.dataset.topic = key;
+  button.append(node('span',text),node('b'));
+  button.onclick = () => { topic = key; render(); };
+  by('topics').append(button);
+}
+for (const id of inputs) by(id).oninput = render;
+by('reset').onclick = reset;
+by('clear').onclick = () => { reset(); by('find').focus(); };
+function reference(path) {
+  const current = path.startsWith('current/');
+  return link((current ? '현재 원본 · ' : '이전 자료 · ')+path.slice(path.indexOf('/')+1),path);
+}
+function sources() {
+  const query = by('source-search').value.trim().toLowerCase();
+  const matching = selected.sources.filter(path => path.toLowerCase().includes(query));
+  by('source-count').textContent = selected.sources.length ? matching.length+'건 표시' : '연결된 자료가 없습니다.';
+  by('sources').replaceChildren(...matching.map(reference));
+}
+by('source-search').oninput = sources;
+function detail(row) {
+  selected = row;
+  by('item-title').textContent = row.title;
+  by('item-meta').textContent = [row.group,version(row),topics[row.topic]].join(' · ');
+  by('todo').textContent = row.remaining;
+  by('summary').textContent = row.summary;
+  by('platforms').textContent = platformLabel(row)+(row.update ? ' · 갱신본 포함' : '');
+  by('declared').textContent = row.declared || '미확인';
+  by('hash').textContent = row.sha256;
+  const file = link('대조 기록과 출처 열기 (JSON)', row.path);
+  file.id = 'case-file';
+  by('case').replaceChildren(file);
+  by('notice-title').textContent = '고지 원문 '+row.notices.length+'건';
+  by('notice-group').open = false;
+  by('notices').replaceChildren(...row.notices.map(reference));
+  if (!row.notices.length) by('notices').append(node('p','별도 고지 원문이 연결되지 않았습니다.','muted'));
+  by('source-title').textContent = '대조 자료 '+row.sources.length+'건';
+  by('source-group').open = false;
+  by('source-find').hidden = row.sources.length < 5;
+  by('source-search').value = '';
+  sources();
+  for (const input of all('input[name=check]')) input.checked = input.value === states[row.id];
+  by('detail').showModal();
+  by('detail-body').scrollTop = 0;
+}
+for (const input of all('input[name=check]')) input.onchange = () => {
+  states = {...states, [selected.id]:input.value};
+  announce('');
+  cancelImport();
+  render();
+};
+by('close').onclick = () => by('detail').close();
+by('detail').onclose = () => {
+  const buttons = all('#list button');
+  const current = buttons.find(b => b.dataset.id === selected.id);
+  (current || buttons.find(b => rows.indexOf(selected) < stateKeys.indexOf(b.dataset.id)) || buttons.at(-1) || by('clear')).focus();
+};
+function archive(item) {
+  const section = node('article',undefined,'panel');
+  const name = item.key ? profileName(item.key) : '갱신본 · 두 계정 방식 공통';
+  const cases = item.key ? item.cases : item.cases.length;
+  section.append(node('h2',name), node('p','구성요소 '+item.components+'개 · 검토 '+cases+'건'),
+    node('p',item.file,'muted'), node('code','SHA-256 · '+item.sha256));
+  const actions = node('div',undefined,'row');
+  const bom = link('명세서 받기 (JSON)',item.bom);
+  bom.download = item.bom.split('/').pop();
+  bom.setAttribute('aria-label',name+' 명세서 받기 (JSON)');
+  const button = node('button','검토 항목 보기');
+  button.setAttribute('aria-label',name+' 검토 항목 보기');
+  button.onclick = () => {
+    reset();
+    [by('edition').value,by('target').value] = item.key ? item.key.split('/') : ['', 'update'];
+    render();
+    location.hash = 'review';
+  };
+  actions.append(bom,button);
+  section.append(actions);
+  if (item.key) {
+    section.dataset.key = item.key;
+    const original = node('details');
+    const links = node('div',undefined,'row');
+    const prefix = 'current/'+item.key+'/';
+    links.append(link('고지 원문 (TXT)',prefix+'NOTICES.txt'),link('검토 목록 (JSON)',prefix+'review.json'));
+    original.append(node('summary','설치본 원본 열기'),links);
+    section.append(original);
+  }
+  return section;
+}
+by('archive-list').replaceChildren(...profiles.map(archive),archive(data.update));
+function save() {
+  const record = {schema, release, index_sha256:indexHash, states};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(record,null,2)+'\n'],{type:'application/json'}));
+  const a = node('a');
+  a.href = url;
+  a.download = 'Autograde-review-'+release+'.json';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  saved = states;
+  updateProgress();
+  announce('작업 기록 다운로드를 요청했습니다. 브라우저를 닫기 전에 파일을 확인하세요.');
+}
+by('save').onclick = save;
+by('download').onclick = save;
+function exact(value, keys) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value,k));
+}
+function parse(text) {
+  const record = JSON.parse(text);
+  // A valid record has one separator per key and no colons in its string values.
+  // Count before applying so JSON.parse cannot silently drop duplicate keys.
+  const separators = text.split(':').length-1;
+  if (separators !== stateKeys.length+4 || !exact(record,['schema','release','index_sha256','states']) ||
+      record.schema !== schema || record.release !== release || record.index_sha256 !== indexHash ||
+      !exact(record.states,stateKeys) || stateKeys.some(id => typeof record.states[id] !== 'string' ||
+        !Object.hasOwn(labels, record.states[id]))) throw new Error('record');
+  return record.states;
+}
+function cancelImport() {
+  generation++;
+  pending = null;
+  by('proposal').hidden = true;
+  by('load').value = '';
+}
+by('load').onchange = async event => {
+  const [file] = event.target.files;
+  cancelImport();
+  announce('');
+  const token = generation;
+  if (!file) return;
+  try {
+    if (!file.size || file.size > 131072) throw new Error('size');
+    const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if (generation !== token) return;
+    pending = parse(text);
+    by('changes').textContent = changes(pending)+'건이 바뀝니다. 적용하면 현재 작업 기록 전체를 선택한 파일로 교체합니다.';
+    by('proposal').hidden = false;
+    by('apply').focus();
+  } catch {
+    if (generation === token) announce('기록을 읽을 수 없습니다. 이 목록에서 저장한 JSON 파일을 선택하세요. 현재 기록은 그대로 유지했습니다.',true);
+  }
+};
+by('cancel').onclick = () => { cancelImport(); by('load').focus(); };
+by('apply').onclick = () => {
+  if (!pending) return;
+  states = pending;
+  saved = states;
+  cancelImport();
+  render();
+  by('load').focus();
+  announce('선택한 파일의 작업 기록을 적용했습니다.');
+};
+function navigate(first) {
+  const requested = location.hash.slice(1);
+  if (requested === 'main') {
+    by('main').focus();
+    return;
+  }
+  const page = ['review','files','records'].includes(requested) ? requested : 'review';
+  if (by('detail').open) by('detail').close();
+  if (page !== 'records') cancelImport();
+  for (const link of all('nav a')) {
+    if (link.hash === '#'+page) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  for (const section of all('main > section')) section.hidden = section.id !== page;
+  announce('');
+  const title = by(page+'-title');
+  document.title = title.textContent+' · Autograde '+release;
+  if (!first) title.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+by('version').textContent = release;
+by('fingerprint').textContent = indexHash;
+document.querySelector('.skip').onclick = event => {
+  event.preventDefault();
+  by('main').focus();
+  window.scrollTo(0,0);
+};
+window.onhashchange = () => navigate(false);
+window.addEventListener('beforeunload', event => {
+  if (!changes(saved)) return;
+  event.preventDefault();
+  event.returnValue = true;
+});
+reset();
+navigate(true);
+</script>
+</body>
+</html>

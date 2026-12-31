@@ -1,0 +1,23 @@
+{
+  "active_vm_excluded": true,
+  "logical_bytes": 1804962550,
+  "platform_container_payloads_excluded": true,
+  "prior_failed_vm_preserved": true,
+  "scratch": {
+    "cases01": 28218400,
+    "cases02": 28221370,
+    "cases03": 28231400,
+    "cli01": 113934301,
+    "full01": 802662419,
+    "full02": 802662419,
+    "trace-tests": 8028
+  },
+  "staging": {
+    "candidate": 276846,
+    "final": 279446,
+    "review": 277440,
+    "view-1280.png": 123680,
+    "view-375.png": 66801
+  },
+  "staging_free_delta": 1048576
+}

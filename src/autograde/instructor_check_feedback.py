@@ -1,10 +1,64 @@
-"""Instructor-only explanation of a completed fixed Python score mismatch."""
+"""Instructor-only evidence from completed Python example checks."""
 from html import escape
 import math
 
 
 def _points(value):
     return type(value) in (int, float) and 0 <= value <= 500000 and math.isfinite(value)
+
+
+def validated_examples(draft, job):
+    """Confirm which tests distinguish the examples, even when total points agree."""
+    from .assignment_admin import valid_python_feedback
+    from .assignment_admin_operations import python_scores_match
+
+    tests = draft.get('tests') or []
+    if (draft.get('language') != 'python' or draft.get('mode') != 'direct'
+            or draft.get('result_policy') not in ('immediate', 'after_deadline')
+            or draft.get('published_assignment_id') or draft.get('validation_outdated')
+            or job.get('status') != 'succeeded' or job.get('revision') != draft.get('revision')
+            or not job.get('job_id') or job['job_id'] != (draft.get('latest_check') or {}).get('job_id')
+            or not 1 <= len(tests) <= 50 or not _points(draft.get('negative_score'))
+            or any(not _points(t.get('weight')) or not t['weight'] or type(t.get('public')) is not bool
+                   for t in tests)):
+        return ''
+    cases = (job.get('details') or {}).get('cases') or []
+    if ([c.get('case') for c in cases] != ['solution', 'negative']
+            or any(c.get('passed') is not True or c.get('reason') for c in cases)):
+        return ''
+    rubric = cases[1].get('preview')
+    if not valid_python_feedback(rubric, draft):
+        return ''
+    points = [rubric[f'case_{i}']['score'] for i in range(1, len(tests) + 1)]
+    total = math.fsum(t['weight'] for t in tests)
+    if any(not _points(case.get(field)) or not python_scores_match(case[field], score, total)
+           for case, score in zip(cases, (total, math.fsum(points)))
+           for field in ('score', 'expected_score')):
+        return ''
+    groups, rows, different = [], [], []
+    for public, name in ((True, '공개'), (False, '비공개')):
+        indices = [i for i, test in enumerate(tests) if test['public'] == public]
+        if indices:
+            earned = math.fsum(points[i] for i in indices)
+            maximum = math.fsum(tests[i]['weight'] for i in indices)
+            groups.append(f'{name} {earned:.12g} / {maximum:.12g}점')
+    for i, (test, score) in enumerate(zip(tests, points)):
+        visibility = '공개' if test['public'] else '비공개'
+        title = escape(str(test.get('title') or '제목 없음'))
+        if not score:
+            different.append(str(i + 1))
+        rows.append(f'<li><a href="#test_{i}_output" data-check-edit>{i+1}번 · {visibility} · {title}</a>'
+                    f'<span class="verdict {"match" if score else "mismatch"}">'
+                    f'{"출력 일치" if score else "출력 불일치"}</span>'
+                    f'<span>{score:.12g} / {test["weight"]:.12g}점</span></li>')
+    return ('<section class="check-breakdown" data-check-passed aria-label="정답과 오답 비교">'
+            '<h4>어떤 테스트에서 오답을 가려냈나요?</h4>'
+            f'<p>정답은 {len(tests)}개 모두 통과했습니다. 오답은 <strong>{", ".join(different)}번</strong>에서 '
+            '출력이 달랐습니다.</p>'
+            f'<p>오답 점수 · {" · ".join(groups)}</p>'
+            '<details><summary>오답의 테스트별 결과 보기</summary>'
+            '<p class="hint">의도한 테스트에서 오답을 가려냈는지 확인하세요. 항목을 선택하면 예상 출력으로 이동합니다.</p>'
+            f'<ol>{"".join(rows)}</ol></details></section>')
 
 
 def score_breakdown(draft, job):

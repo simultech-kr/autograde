@@ -1,0 +1,11 @@
+{
+  "guide_sha256": "72e20a1bc0d01c3d445cf13355f017bc8f54cebee649bcee85d683ad05e7e249",
+  "intake_sha256": "43c5a7455c48c473e5bb7592ad10eebf3e833e30b58d8135b789dd139d823bae",
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.56",
+  "review_pending": 43,
+  "review_sha256": "e6428f0004a388e6a753c6abe8a240537193d30cdd17851ace27f13438b8467e",
+  "signed": false,
+  "verified_artifacts": 7
+}

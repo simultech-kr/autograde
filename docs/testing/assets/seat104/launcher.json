@@ -1,0 +1,186 @@
+{
+  "archives": {
+    "default": {
+      "files": {
+        "Autograde-WSL2-0.5.41-x64.tar.gz": "7eb5a8e77f0d2c17007ab22ea079535f69f34edaccafad345ea5f56e5708165c",
+        "Autograde-WSL2-Launcher-0.5.41.zip": "46e3efa9be6728a6d379b1ae35e9a9e537eb3b817019a216723bb4460ff51a7b"
+      },
+      "institution_sha256": null,
+      "marker_sha256": "cc956232d6ff9b12d3cc5f872ce306e7d287c187c449c46d1c17211603fb6deb",
+      "runtime_files": {
+        "autograde/institution-endpoint.mjs": "7ac8fa665c9122992e61f3394eb61c27aad8949da17b5f73897a08bc88ed23b3",
+        "autograde/learning-profile.mjs": "b65f042c9e05919d0a8bd45693b0f8d5c004e857b79ede39de47ad26ee904155",
+        "autograde/runtime-settings.json": "b38c85c97a9c2841bdb031bc08575ce7646ccfb539c0fecf47281f5667b8e92a",
+        "autograde/seat-reporter.mjs": "317f759a41bc62f20d608478324455d5f9b45b92a3e65cd2144904c41c0f65b5",
+        "autograde/shared-session.mjs": "dcbf2257b68dde362ed51c3f2eb3bd7d89f0a27f3cb85a9380ef22042c890b0a",
+        "autograde/wsl-launcher.mjs": "c4386e612524557841925c28a25955cc6d02623c5812c352ab08bbe374ef5c4e",
+        "editor/app/extensions/autograde/package.json": "5e5c6f70a32f44ba1fe23fbfbfbfab17630d579c9b7513945691ee073c9c9337",
+        "wsl-package.json": "2d229f1b2ba70ff63d68bcc82f45d00562fe7df7480b5e22a74f802b710919f8"
+      }
+    },
+    "school": {
+      "files": {
+        "Autograde-WSL2-0.5.41-x64.tar.gz": "f1b7d8053737b052df53a69d75959a2b4d5520cff6962aba7b2f2b29a5858d90",
+        "Autograde-WSL2-Launcher-0.5.41.zip": "8bb24cf3c9210a47396ec887a22b125b74745f6f8e684a25a1aad7ac7069d7d0"
+      },
+      "institution_sha256": "8a0f612166417a40b592987ace1b77d0ac109fbcc53a83c9731cefcafc6219fa",
+      "marker_sha256": "479c7938352da5a782e4becc17839b5d9318610ff90f2a058c9aff5181c1e80f",
+      "runtime_files": {
+        "autograde/institution-endpoint.mjs": "7ac8fa665c9122992e61f3394eb61c27aad8949da17b5f73897a08bc88ed23b3",
+        "autograde/institution-profile.json": "557ad49f84e7ebaae27e2240e5c7dcc2aca3edacd0fa5ba2222c5ab759db8333",
+        "autograde/learning-profile.mjs": "b65f042c9e05919d0a8bd45693b0f8d5c004e857b79ede39de47ad26ee904155",
+        "autograde/runtime-settings.json": "1c9de5881f859177649d5b09a9bbf613f9f61a64540f6b4f2602844ad9e35402",
+        "autograde/seat-reporter.mjs": "317f759a41bc62f20d608478324455d5f9b45b92a3e65cd2144904c41c0f65b5",
+        "autograde/shared-session.mjs": "dcbf2257b68dde362ed51c3f2eb3bd7d89f0a27f3cb85a9380ef22042c890b0a",
+        "autograde/wsl-launcher.mjs": "c4386e612524557841925c28a25955cc6d02623c5812c352ab08bbe374ef5c4e",
+        "editor/app/extensions/autograde/package.json": "5e5c6f70a32f44ba1fe23fbfbfbfab17630d579c9b7513945691ee073c9c9337",
+        "wsl-package.json": "f9d5787510d7f3f2de2ee6eafaeeeb48e9cfbeec4d40f8c5badd3ddb4e4deb73"
+      }
+    }
+  },
+  "compiled_sha256": {
+    "Bridge.exe": "6818406df3e47e000670fe53825ebe212ea6d059df6e469425824e1ca5b39ac3",
+    "default-checks.exe": "07a3d300c13a7ac0cdef1f8874d740545b0c959ac17d6e3355d8bcf2da12cecd",
+    "default.exe": "ff94cdb40474100d9acd3395e0224fe28fe997d9188a8d0a14eccd9897a19708",
+    "school-checks.exe": "977743dc3dd5768fc1bc3ca4031d7aa09a6cf7926c568fee36c94e019d2c52e3",
+    "school.exe": "430bf8e5ce0e92895c61600a209bdd2c7ca0ec9fb1cc3d58966d49534d0e1dfc"
+  },
+  "compiler_inputs": {
+    "powershell_sha256": "1a1f48c010fb43717c90600749f86451a1bb9fac4f5ce74fa463a37ff0351498",
+    "roslyn_sha256": "e0d7b158577bdfa0339374c8c8436cd5bba2bf4a44c9a14c4fb7f9846ed7b563",
+    "runtime_sha256": "962a33b1298005cda0918c55d6d119de2d0ee949b9c82e99a026e43bec7af30e"
+  },
+  "extension": "0.5.41",
+  "interop": {
+    "install": "Packaged C# preflight evaluated the ready events from the packaged JavaScript.",
+    "invalid_payloads_rejected": [
+      "wrong extension for default",
+      "wrong extension for school",
+      "pin without profile",
+      "profile without pin",
+      "different pin",
+      "default settings with school profile"
+    ],
+    "launch": "Packaged JavaScript parsed and checked the launch argument arrays from the compiled C# launchers.",
+    "matrix": [
+      {
+        "install_accepted": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "launch_accepted": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "launcher": "default"
+      },
+      {
+        "install_accepted": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "launch_accepted": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "launcher": "school"
+      }
+    ],
+    "node": "26.13.0",
+    "packages": [
+      "default",
+      "school",
+      "other-school",
+      "default-0.5.40",
+      "school-0.5.40"
+    ],
+    "wsldata": "Packaged default and synthetic school manifests. Simulated WSLg, sandbox, other school and previous versions."
+  },
+  "not_exercised": [
+    "Windows PowerShell 5.1 and .NET Framework compiler",
+    "Windows process argument round-trip",
+    "Windows GUI and shortcut installation",
+    "Windows filesystem permissions",
+    "WSL2 and WSLg on Windows"
+  ],
+  "originals_reverified": true,
+  "passed": true,
+  "portable_wsl": {
+    "default": 18,
+    "school": 18,
+    "tests": [
+      "exact WSL distro/user/exec argv; no shell",
+      "paired installer requires the matching profile at launch and preflight",
+      "root account rejected",
+      "trailing newline never bypasses distro or root-user validation",
+      "distribution flags cannot become options",
+      "Windows mount, relative and traversal paths rejected",
+      "unknown config keys are rejected",
+      "updates and copied launchers share the same seat mutex",
+      "empty success cannot claim cleanup",
+      "start without cleanup is failure",
+      "cleanup without recorded start is failure",
+      "complete session succeeds only after cleanup",
+      "failure message survives cleanup event",
+      "valid WSL2 sandboxed preflight accepted",
+      "missing or mismatched extension rejected before shortcut installation",
+      "bare ready or wrong distribution cannot create shortcut",
+      "root, WSL1, unsafe sandbox and persistent ready are rejected",
+      "invalid JSON, oversized lines and unrecognized events fail closed"
+    ]
+  },
+  "powershell": {
+    "default": {
+      "institution_assertions": 12,
+      "packaged_marker_retained": true,
+      "parsed_scripts": 4,
+      "version_assertions": 19
+    },
+    "school": {
+      "institution_assertions": 12,
+      "packaged_marker_retained": true,
+      "parsed_scripts": 4,
+      "version_assertions": 19
+    }
+  },
+  "production_approved": false,
+  "scratch_removed": true,
+  "source_sha256": {
+    "extensions/vscode/package.json": "425d91a7bd18d526d95ddf53b2d1a14b8e458df3030b856a3d842c40922e0c71",
+    "ide/code-oss/institution-endpoint.mjs": "7ac8fa665c9122992e61f3394eb61c27aad8949da17b5f73897a08bc88ed23b3",
+    "ide/code-oss/learning-profile.mjs": "b65f042c9e05919d0a8bd45693b0f8d5c004e857b79ede39de47ad26ee904155",
+    "ide/code-oss/seat-reporter.mjs": "317f759a41bc62f20d608478324455d5f9b45b92a3e65cd2144904c41c0f65b5",
+    "ide/code-oss/shared-session.mjs": "dcbf2257b68dde362ed51c3f2eb3bd7d89f0a27f3cb85a9380ef22042c890b0a",
+    "ide/code-oss/windows/AutogradeWslLauncher.cs": "a843918e0841de5022a93d241a9f3409f5ef6fdbf26fb8c0d7edd0ed86716c2a",
+    "ide/code-oss/windows/Build-Launcher.ps1": "1b1e1c1e0e1089948eb143bdb22559178114a70b907d705619eff448472d84d9",
+    "ide/code-oss/windows/Install-Shortcut.ps1": "080e04c0f56c34675419cbea683780091c92ac7483aaad14cd4ed9c8d59adb6f",
+    "ide/code-oss/windows/LauncherChecks.cs": "e8319dab70454366510fcf79782d14b5c492a951d5c28ad96a60f9f5982c956a",
+    "ide/code-oss/windows/LauncherCore.cs": "184f10989b2093955b47175cbb7dc402a86424185bc8cf3de88cdd2bda29803d",
+    "ide/code-oss/windows/LauncherVersionChecks.ps1": "1a9550dabc92ef20e5a3c104304ccf48f03ad146a89804eb500af6e3ebf815e5",
+    "ide/code-oss/windows/Resolve-LauncherVersion.ps1": "3e36fe57915440e968204c971ad9c9682198101d6ba4e1deb3c91f3353a9a0f5",
+    "ide/code-oss/windows/launcher.example.json": "3bd7e9e4d5305ba234c94466807b63b5ab380abd38da62c757992942b151dde6",
+    "ide/code-oss/wsl-launcher.mjs": "c4386e612524557841925c28a25955cc6d02623c5812c352ab08bbe374ef5c4e"
+  },
+  "temporary_file_bytes": 456134,
+  "tools": {
+    "docker_image": "sha256:43f424fbfe55ceccb30f0ddc2322554bc6d7608620ec3c183b46ede62a7b2a04",
+    "dotnet_runtime": "8.0.33",
+    "host": "macOS",
+    "mono": "6.8.0.105",
+    "mono_reference": "4.8-api",
+    "powershell": "7.7.1",
+    "roslyn": "4.11.0-3.25569.22 (3fb752d4)"
+  }
+}

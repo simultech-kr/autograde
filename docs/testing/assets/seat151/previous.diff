@@ -1,0 +1,773 @@
+--- a/scripts/build_course_install_assist.py
++++ b/scripts/build_course_install_assist.py
+@@ -16,13 +16,13 @@
+ from scripts.build_publication_handoff import _new
+ from scripts.institution_receiving.receive import _write
+ from scripts.qa_files import _cli_path, _read, _require
+-from scripts.ubuntu_release import BOARD, COURSE, resolve
++from scripts.ubuntu_release import BOARD, COURSE, SEAT, resolve
+ 
+ NAME = "Autograde-Install-Assist.pyz"
+ ERROR = "설치 보조 도구와 원본 지문을 확인하세요."
+ 
+ 
+-RELEASES = (COURSE, BOARD)
++RELEASES = (COURSE, BOARD, SEAT)
+ 
+ 
+ def _protected(media):
+--- a/scripts/build_guided_delivery.py
++++ b/scripts/build_guided_delivery.py
+@@ -18,7 +18,7 @@
+ from scripts.institution_receiving import receive as io
+ from scripts.portal_installer import guided_handout, guided_receive as client
+ from scripts.qa_files import _cli_path, _read, _require
+-from scripts.ubuntu_release import BOARD, COURSE, resolve
++from scripts.ubuntu_release import BOARD, COURSE, SEAT, resolve
+ 
+ PROFILE = resolve(COURSE)
+ CATALOG = f"Autograde-Ubuntu-Intake-{COURSE}"
+@@ -38,6 +38,13 @@
+     "Autograde-Installation-Info.py": "521d7fc597b8e5e885878ebf866042202c6606d70804d00d2509c3052c19677a",
+ }
+ BOARD_CATALOG_PIN = "aa30ab58ee68ec66d0a4535b736be2b4ea4f8b02f203f8ade2990be6b041d3d8"
++
++SEAT_PINS = {
++    "Autograde-Install-Assist.pyz": "6838277f0f5a740edf1772c09bb341e0a1572ad358ea0cb2f26b796626579209",
++    "ubuntu_course_preflight.py": "53d95b22ed195e3e8a66f908b93912c092dac7c41e9bb7f6fd25d735154730a8",
++    "Autograde-Installation-Info.py": "4298b7acf732823a436f472e9685419df5bb8dea4ec4facc052b75a896c305d6",
++}
++SEAT_CATALOG_PIN = "78585269390fead1eedfb9d0991b1ee2598e33fc7554917f06216d794445d39a"
+ 
+ 
+ def _profile(release):
+@@ -116,7 +123,7 @@
+ 
+ def _tools(media, *, release=COURSE):
+     profile = _profile(release)
+-    pins = PINS if release == COURSE else BOARD_PINS
++    pins = {COURSE: PINS, BOARD: BOARD_PINS, SEAT: SEAT_PINS}[release]
+     kit = {
+         assistant.NAME: assistant.build(media, release=release),
+         "ubuntu_course_preflight.py": preflight(media, release=release),
+@@ -206,7 +213,7 @@
+ 
+ def _reviewed(media, *, release=COURSE):
+     files, tools = _files(media, release=release)
+-    pin = CATALOG_PIN if release == COURSE else BOARD_CATALOG_PIN
++    pin = {COURSE: CATALOG_PIN, BOARD: BOARD_CATALOG_PIN, SEAT: SEAT_CATALOG_PIN}[release]
+     _require(sha256(files["SHA256SUMS"]).hexdigest() == pin, ERROR)
+     return files, tools
+ 
+--- a/scripts/portal_installer/guided_handout.py
++++ b/scripts/portal_installer/guided_handout.py
+@@ -2,7 +2,7 @@
+ import re
+ 
+ from scripts.portal_installer import publication_handout as original
+-from scripts.ubuntu_release import BOARD, COURSE, resolve
++from scripts.ubuntu_release import BOARD, COURSE, SEAT, resolve
+ 
+ 
+ _ASSIST = "Autograde-Install-Assist.pyz"
+@@ -32,7 +32,7 @@
+ 
+ def render(edition: str, arch: str, pins: dict[str, str], *, release=COURSE) -> bytes:
+     """Seven payloads plus this guide are listed in the recipient's SHA256SUMS."""
+-    if release not in (COURSE, BOARD):
++    if release not in (COURSE, BOARD, SEAT):
+         raise ValueError(_CHANGED)
+     if (type(pins) is not dict or not set(_EXTRA) <= pins.keys()
+             or any(type(key) is not str or type(value) is not str or not re.fullmatch("[a-f0-9]{64}", value)
+@@ -111,7 +111,7 @@
+ <p>신규 설치에 성공한 경우에만 한 번 실행하세요. 먼저 관리 명령을 실행할 폴더로 이동하세요.</p>
+ {command("source", "cd classroom-setup/Autograde-Institution-Python/source")}
+ """)
+-    if release == BOARD:
++    if release in (BOARD, SEAT):
+         page = _once(page, "이 도구는 설치 기록만 대조합니다.",
+                      "이 판에서는 위 명령으로 설치 기록을 대조하세요. 서버 운영 화면에 판 이름이 표시되지 않을 수 있습니다.")
+     if (page.count('data-step="install"') != 1 or page.count('data-step="build-check"') != 1
+--- a/scripts/portal_installer/publication_handout.py
++++ b/scripts/portal_installer/publication_handout.py
+@@ -7,6 +7,7 @@
+ _RELEASE = "43753621c90a"
+ _COURSE_RELEASE = "ac34029ae9c2"
+ _BOARD_RELEASE = "f199b2ad85c3"
++_SEAT_RELEASE = "2dd0e0b5835f"
+ _INSTALLER = "Autograde-Install.pyz"
+ _EDITIONS = {"standard": "표준판", "google": "Google 연동판"}
+ _CPUS = {"amd64": "Intel·AMD 64비트", "arm64": "ARM 64비트"}
+@@ -132,6 +133,17 @@
+ 이전 집계라는 표시가 있으면 연결 상태와 마지막 확인 시각을 먼저 확인하세요.</p>
+ """
+ _BOARD_LESSON = _BOARD_INTRO + _COURSE_LESSON[_COURSE_LESSON.index("<ol>"):]
++_SEAT_LESSON = _BOARD_LESSON.replace('<div class="check">', """<h3>공용 좌석 교대</h3>
++<p>같은 브라우저에서 두 시험 계정을 차례로 사용하세요. 실제 학생 정보는 입력하지 마세요.</p>
++<ol>
++<li><strong>첫 학생</strong> · 최신 점수와 이전 최고점을 확인합니다. 과제에서 답안을 수정한 뒤
++로그아웃을 눌렀다가 취소하고 작성 내용이 그대로인지 확인하세요.</li>
++<li><strong>자리 비우기</strong> · 필요한 답안을 저장한 뒤 로그아웃을 완료합니다.
++뒤로 가기와 새로고침으로 첫 학생의 코드·점수가 다시 보이지 않는지 확인하세요.</li>
++<li><strong>다음 학생</strong> · 두 번째 계정으로 로그인합니다. 본인의 자료와 점수만 보여야 합니다.
++첫 학생의 제출 기록이 보이면 좌석 사용을 중단하고 담당자에게 알리세요.</li>
++</ol>
++<div class="check">""")
+ 
+ 
+ def render(edition: str, arch: str, pins: dict[str, str], *, release: str = _RELEASE) -> bytes:
+@@ -139,10 +151,12 @@
+     if (type(edition) is not str or edition not in _EDITIONS
+             or type(arch) is not str or arch not in _CPUS):
+         raise ValueError("기관 설치판과 장비 종류를 확인하세요.")
+-    if type(release) is not str or release not in (_RELEASE, _COURSE_RELEASE, _BOARD_RELEASE):
++    lessons = {_RELEASE: _LESSON, _COURSE_RELEASE: _COURSE_LESSON,
++               _BOARD_RELEASE: _BOARD_LESSON, _SEAT_RELEASE: _SEAT_LESSON}
++    if type(release) is not str or release not in lessons:
+         raise ValueError("지원하는 기관 설치판의 서버 버전을 확인하세요.")
+-    lesson = {_RELEASE: _LESSON, _COURSE_RELEASE: _COURSE_LESSON, _BOARD_RELEASE: _BOARD_LESSON}[release]
+-    new_only = "" if release != _BOARD_RELEASE else (
++    lesson = lessons[release]
++    new_only = "" if release not in (_BOARD_RELEASE, _SEAT_RELEASE) else (
+         '<p class="notice"><strong>새 시험 서버 전용</strong> · 기존 수업 폴더를 덮어쓰지 마세요. '
+         '구판의 자동 시작 설정과 설치 재시도 기록을 재사용하면 기동이 차단될 수 있습니다.</p>')
+     portal = f"Autograde-Portal-{edition}.zip"
+--- a/scripts/ubuntu_course_review.py
++++ b/scripts/ubuntu_course_review.py
+@@ -13,33 +13,35 @@
+ from scripts import build_publication_handoff as delivery, ubuntu_course_preflight as tool
+ from scripts.institution_receiving.receive import _write
+ from scripts.qa_files import _cli_path, _read, _require
+-from scripts.ubuntu_release import BOARD, COURSE, resolve
++from scripts.ubuntu_release import BOARD, COURSE, SEAT, resolve
+ 
+ 
+ HERE = Path(__file__).resolve().parent
++RELEASES = (COURSE, BOARD, SEAT)
+ TEMPLATE = HERE / "portal_installer/ubuntu_course_review.html"
+ PROGRAM = HERE / "ubuntu_course_preflight.py"
+ ERROR = "점검기와 기관 배포 목록의 버전·파일 지문을 확인하세요."
+ 
+ 
+ def probe_bytes(catalog, *, release=COURSE):
+-    """Read the independent board probe only after checking its full review and release pins."""
+-    _require(release in (COURSE, BOARD), ERROR)
++    """Check the independent probe against both the release pin and the verified ZIP catalog."""
++    _require(release in RELEASES, ERROR)
+     if release == COURSE:
+         return _read(PROGRAM, 32768)
+     from scripts import build_guided_delivery as guided
+-    probe = _read(catalog.parent / f"Autograde-Ubuntu-Preflight-{BOARD}.py", 32768)
+-    _require(sha256(probe).hexdigest() == guided.BOARD_PINS[PROGRAM.name]
+-             and probe == guided.preflight(catalog.parent, release=BOARD), ERROR)
++    pins = {BOARD: guided.BOARD_PINS, SEAT: guided.SEAT_PINS}[release]
++    probe = _read(catalog.parent / f"Autograde-Ubuntu-Preflight-{release}.py", 32768)
++    _require(sha256(probe).hexdigest() == pins[PROGRAM.name]
++             and probe == guided.preflight(catalog.parent, release=release), ERROR)
+     return probe
+ 
+ 
+-def _board_page(page):
++def _board_page(page, release=BOARD):
+     # Keep the earlier portable page byte-for-byte intact. A board handoff has
+     # two ZIPs, authenticated together, and installation begins only after prepare.
+     replacements = (
+         ("<title>설치 전 점검 · Autograde</title>",
+-         f"<title>서버 설치 전 점검 · {BOARD} · Autograde</title>"),
++         f"<title>서버 설치 전 점검 · {release} · Autograde</title>"),
+         ('<p id="folder" hidden>설치 ZIP 원본을 점검기 옆의 <code>delivery</code> 폴더에 놓으세요. 압축을 풀 필요가 없습니다.</p>',
+          '''<p id="selection" class="tip" role="status"></p>
+ <p id="folder" hidden>설치 ZIP을 점검기 옆의 <code>delivery</code> 폴더에 원래 이름으로 넣으세요.
+@@ -47,7 +49,7 @@
+         ("별도로 받은 발행자 지문과 검증 도구로 ZIP 서명을 확인한 후 <code>START.html</code>의 설치 절차를 진행하세요.",
+          f'''별도 경로에서 받은 <code>RECEIVE.html</code>을 열고 같은 버전과 서버 CPU, 로그인 방식을 선택하세요.</p>
+ <ol id="handover">
+-<li><code>delivery</code> 폴더에 설치 ZIP, <code>Autograde-Tools-{BOARD}.zip</code>, <code>delivery.json.sig</code>, <code>publisher.pub</code>를 준비하세요.</li>
++<li><code>delivery</code> 폴더에 설치 ZIP, <code>Autograde-Tools-{release}.zip</code>, <code>delivery.json.sig</code>, <code>publisher.pub</code>를 준비하세요.</li>
+ <li>별도 경로에서 발행자 공개키 지문과 독립 수령 도구를 확인하세요. 수령 안내서의 <strong>02 서명 확인</strong>에서 <code>Receive.pyz prepare</code> 명령을 복사해 실행하세요.</li>
+ <li>전달 목록 서명과 두 ZIP의 내용 확인이 끝나면 새로 만들어진 <code>autograde-new/START.html</code>을 여세요.</li>
+ </ol>
+@@ -66,11 +68,25 @@
+     for old, new in replacements:
+         _require(page.count(old) == 1, ERROR)
+         page = page.replace(old, new)
++    if release == SEAT:
++        from scripts.build_guided_delivery import SEAT_CATALOG_PIN
++        anchor = '<ol id="handover">'
++        _require(page.count(anchor) == 1, ERROR)
++        page = page.replace(anchor, f"""<details id="intake">
++<summary>독립 수령 도구 확인 · {release}</summary>
++<p><code>Autograde-Ubuntu-Intake-{release}</code> 폴더의 <code>SHA256SUMS</code> 파일 지문을
++별도로 확인한 값과 대조하세요. 값이 다르면 중단하고 같은 판의 수령 도구를 다시 받으세요.</p>
++<p>SHA-256 · <code>{SEAT_CATALOG_PIN}</code></p></details>
++{anchor}""")
++        next_step = "점검 기록에 나오는 설치 안내는 위 수령 절차를 마친 뒤에 따르세요."
++        _require(page.count(next_step) == 1, ERROR)
++        page = page.replace(next_step, f"설치 후 <code>Autograde-Ubuntu-Handover-{release}.html</code>에서 "
++                            "설치 기록을 대조하고 시험 계정 두 개로 공용 좌석 교대를 확인하세요.")
+     return page
+ 
+ 
+ def render(catalog, *, release=COURSE):
+-    _require(release in (COURSE, BOARD), ERROR)
++    _require(release in RELEASES, ERROR)
+     profile = resolve(release)
+     raw = _read(catalog / "delivery.json", 65536)
+     delivery.shared._verify_catalog(catalog, delivery._approved_files(raw, profile))
+@@ -85,8 +101,8 @@
+             packages.append(name)
+     probe = probe_bytes(catalog, release=release)
+     page = _read(TEMPLATE, 32768).decode()
+-    if release == BOARD:
+-        page = _board_page(page)
++    if release in (BOARD, SEAT):
++        page = _board_page(page, release)
+     for token, value in (("@@VERSION@@", release), ("@@PACKAGES@@", json.dumps(packages)),
+                          ("@@TOOL@@", b64encode(probe).decode()), ("@@PIN@@", sha256(probe).hexdigest())):
+         _require(page.count(token) == 1, ERROR)
+@@ -99,7 +115,7 @@
+ def main():
+     cli = ArgumentParser(description=__doc__, allow_abbrev=False)
+     cli.add_argument("--catalog", type=_cli_path, required=True)
+-    cli.add_argument("--release", action="append", choices=(COURSE, BOARD))
++    cli.add_argument("--release", action="append", choices=RELEASES)
+     mode = cli.add_mutually_exclusive_group(required=True)
+     mode.add_argument("--output", type=_cli_path)
+     mode.add_argument("--verify", type=_cli_path)
+--- a/scripts/ubuntu_handover.py
++++ b/scripts/ubuntu_handover.py
+@@ -16,9 +16,10 @@
+ from scripts import build_publication_operations as server
+ from scripts.institution_receiving.receive import _write
+ from scripts.qa_files import _cli_path, _read, _require
+-from scripts.ubuntu_release import BOARD, resolve
++from scripts.ubuntu_release import BOARD, SEAT, resolve
+ 
+ TEMPLATE = ROOT / "scripts/portal_installer/ubuntu_handover.html"
++RELEASES = (BOARD, SEAT)
+ ERROR = "배포 목록과 설치판, 점검표 파일을 확인하세요."
+ 
+ 
+@@ -42,9 +43,23 @@
+     return dict(release=release, manifest=manifest, editions=editions)
+ 
+ 
++def _seat_tasks(page):
++    """Keep the reviewed board checklist unchanged and split the shared-seat trial into three checks."""
++    old = ' ["개인 자료와 좌석 교대","다른 학생의 성적과 개인 자료가 보이지 않습니다. IDE를 종료하고 다음 학생이 로그인했을 때 이전 코드와 로그인 정보가 남지 않았습니다."],'
++    _require(page.count(old) == page.count('<ol id="tasks">') == 1, ERROR)
++    page = page.replace(old, """ ["첫 학생의 개인 자료","두 시험 계정에 서로 다른 자료와 점수를 배정했습니다. 첫 계정에서 본인 자료와 점수만 보이고 비공개 항목은 보이지 않습니다."],
++ ["로그아웃 취소와 완료","작성 중에 로그아웃을 취소해 답안이 남아 있는지 확인했습니다. 답안을 저장하고 로그아웃한 뒤 뒤로 가기와 새로고침으로 개인 기록이 다시 열리지 않습니다."],
++ ["공용 좌석 교대 · 다음 학생","IDE를 종료하고 같은 PC와 브라우저에서 다음 학생으로 로그인했습니다. 이전 학생의 로그인 정보, 코드, 제출 이력, 점수와 개인 자료가 보이지 않습니다."],""")
++    return page.replace('<ol id="tasks">', """<p id="seat-warning"><strong>공용 좌석 확인</strong> · 다른 학생의 기록이 보이면
++즉시 좌석 사용을 중단하고 담당자에게 알리세요. 점검표에 실제 학생 정보는 남기지 마세요.</p>
++<ol id="tasks">""")
++
++
+ def render(media, catalog, release=BOARD):
+     pinned = binding(media, catalog, release)
+     page = _read(TEMPLATE, 65536).decode()
++    if release == SEAT:
++        page = _seat_tasks(page)
+     data = json.dumps(pinned, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+     _require("<" not in data and ">" not in data, ERROR)
+     for key, value in (("@@RELEASE@@", release), ("@@DATA@@", data)):
+@@ -63,7 +78,7 @@
+     cli = ArgumentParser(description=__doc__, allow_abbrev=False)
+     cli.add_argument("--media", type=_cli_path, required=True)
+     cli.add_argument("--catalog", type=_cli_path, required=True)
+-    cli.add_argument("--release", choices=(BOARD,), required=True, action="append")
++    cli.add_argument("--release", choices=RELEASES, required=True, action="append")
+     mode = cli.add_mutually_exclusive_group(required=True)
+     mode.add_argument("--output", type=_cli_path)
+     mode.add_argument("--verify", type=_cli_path)
+--- a/scripts/ubuntu_release.py
++++ b/scripts/ubuntu_release.py
+@@ -7,12 +7,18 @@
+ from typing import Mapping
+ 
+ from scripts.qa_files import _read, _require
++from scripts.portal_update import seat_release
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ DEFAULT = "43753621c90a"
+ COURSE = "ac34029ae9c2"
+ BOARD = "f199b2ad85c3"
++SEAT = seat_release.COMMITS[2][:12]
++_SEAT_MANIFESTS = MappingProxyType({
++    "standard": "bd38d06145d2b9b1000b41ee507e9bfbe7c347226ccb9bc44dceb13e77effcd6",
++    "google": "e8c8de028724bb27ad8f05d23d6fd929afc56628768dfadae0e22dee646971a6",
++})
+ ERROR = "검토한 Ubuntu 설치판과 서버 시험 기록을 확인하세요."
+ 
+ 
+@@ -54,6 +60,9 @@
+         first, *lessons = records.values()
+         _require(first["candidate_sha256"] == self.candidate and first["passed"] is True
+                  and first["production_approved"] is False, ERROR)
++        if self.release == SEAT:
++            self._check_seats(first, lessons)
++            return
+         if self.release == DEFAULT:
+             editions = first["editions"]
+             _require(all(row["publication_states_verified"] for row in editions.values()), ERROR)
+@@ -88,8 +97,45 @@
+             _require(row["source_commit"] == self.revision and row["archive_sha256"] == self.archives[ed]
+                      and row["server_sha256"] == self.servers[ed], ERROR)
+ 
++    def _check_seats(self, candidate, lessons):
++        # The two installed browser trials identify the outer archive, not its nested server.
++        # Bind both layers to the input list already verified for the same-host updater.
++        _require(candidate["source_commit"] == self.revision == seat_release.COMMITS[2]
++                 and candidate["installers"] == self.archives and candidate["scratch_removed"] is True
++                 and self.servers == seat_release.ARCHIVES and self.manifests == _SEAT_MANIFESTS
++                 and len(lessons) == 2
++                 and {row["operator_zip"] for row in lessons} == self.manifests.keys()
++                 == self.archives.keys() == self.servers.keys(), ERROR)
++        for row in lessons:
++            edition = row["operator_zip"]
++            _require(row["passed"] is True and row["production_approved"] is False
++                     and row["synthetic"] is True and row["local_https"] is True
++                     and row["modified"] is False and row["source_commit"] == self.revision
++                     and row["candidate_sha256"] == self.candidate
++                     and row["archive_sha256"] == self.archives[edition] == seat_release.INSTALLERS[edition, 2]
++                     and row["release_id"] == "classroom-" + self.manifests[edition][:16]
++                     and row["receipt_restored"] is True and row["private_column_hidden"] is True
++                     and row["google_available"] is (edition == "google") and row["next_logout_cleared"] == 5
++                     and row["submissions"] == row["distinct_marks"] == row["distinct_pdfs"] == 2
++                     and row["current"] == 60 and row["prior_best"] == 100
++                     and row["next_student_submissions"] == row["web_errors"] == 0
++                     and "python-logout-clears-next" in row["additional_checks"], ERROR)
++
+ 
+ PROFILES = MappingProxyType({
++    SEAT: Release(
++        revision=seat_release.COMMITS[2],
++        candidate="d39013b8ce3e8c3516ec9763e58627b0dd543c3d89723f9350e3c6f4cd1abbb4",
++        archives={edition: seat_release.INSTALLERS[edition, 2] for edition in ("standard", "google")},
++        manifests=_SEAT_MANIFESTS,
++        servers=seat_release.ARCHIVES,
++        installer="fc34d7636f41fc3275deaf6a9a9fefb49595a7bbaddc08b32c8312e041ca4714",
++        operations="06f7b32cce789a95bbd1651b842c15c6b9de1149031097407afcff8b6c10468f",
++        verification="2d5484b6e70f79694d8451b6087abd1e2ed80560d2e4ff5b6b15f38afe8e5bab",
++        evidence={
++            "seat148/candidate.json": "e41743713e0b2d268d7a1bc810fa4a571181044b6585597b5f2a03043fe80341",
++            "seat148/standard.json": "e3725a5c1b78c8ad181abec5c134c4e4cd0aedbb3ff56e4235044143824aa3cc",
++            "seat148/google.json": "43826f66d04cdf98386f1c3dd789b96884b3634ffed0a6a083435c7727e3da2f"}),
+     DEFAULT: Release(
+         revision="43753621c90ab935b443ec8664f1a3a6ebcd842f",
+         candidate="794f567b283574f739cd89879e6c82321bed5cb0c79db9d85a3941c9f8be2c0b",
+--- a/tests/isolated/check_board_handover.py
++++ b/tests/isolated/check_board_handover.py
+@@ -37,6 +37,8 @@
+ 
+ 
+ def invalid(doc):
++    if doc["release"] == guide.SEAT:
++        yield dict(doc, release=guide.BOARD)
+     for key, value in (
+         ("arch", "amd64"), ("edition", "google"), ("release", "ac34029ae9c2"),
+         ("action", "prepare"), ("action", "check"), ("ok", False), ("receipt_signed", True),
+@@ -63,9 +65,18 @@
+ 
+ def inspect(tab, raw, bindings, width, theme, pages):
+     doc = json.loads(raw)
++    seat = bindings["release"] == guide.SEAT
++    standard_count = 8 if seat else 6
+     tab.locator("#arch").select_option("arm64")
+     assert tab.locator("#print").is_disabled()
+-    assert tab.locator("#tasks input:disabled").count() == 6
++    assert tab.locator("#tasks input:disabled").count() == standard_count
++    if seat:
++        assert "좌석 사용을 중단" in tab.locator("#seat-warning").text_content()
++        steps = tab.locator("#tasks label").all_inner_texts()
++        assert "최신 점수와 이전 최고점" in steps[2]
++        assert all(term in steps[3] for term in ("첫 학생", "개인 자료", "비공개"))
++        assert all(term in steps[4] for term in ("로그아웃 취소와 완료", "뒤로 가기", "새로고침"))
++        assert all(term in steps[5] for term in ("공용 좌석 교대", "다음 학생", "로그인 정보", "코드", "제출 이력"))
+     tab.locator("summary").click()
+     assert "--expect standard-arm64" in tab.locator("#command").text_content()
+     fits(tab)
+@@ -81,7 +92,7 @@
+             tab.locator("#arch").select_option(arch)
+             assert tab.locator("#print").is_disabled()
+             load(tab, dict(doc, **row, edition=edition, arch=arch))
+-            assert tab.locator("#tasks input:enabled").count() == (7 if edition == "google" else 6)
++            assert tab.locator("#tasks input:enabled").count() == standard_count + (edition == "google")
+             tab.locator("#tasks input").first.check()
+         tab.locator("#edition").select_option("standard")
+         tab.locator("#arch").select_option("arm64")
+@@ -97,10 +108,18 @@
+     for box in tab.locator("#tasks input").all():
+         box.check()
+     assert tab.locator("#count").get_attribute("data-done") == "yes"
++    if seat:
++        switch = tab.locator("#tasks input").nth(5)
++        switch.uncheck()
++        assert tab.locator("#count").get_attribute("data-done") == "no"
++        switch.check()
++        assert tab.locator("#count").get_attribute("data-done") == "yes"
+     tab.locator("#print").click()
+     assert tab.evaluate("window.printed") == 1
+     tab.emulate_media(media="print")
+     assert tab.locator("footer").is_visible() and tab.locator("#print").is_hidden()
++    if seat:
++        assert tab.locator("#seat-warning").is_visible() and tab.locator("#tasks label").nth(5).is_visible()
+     tab.emulate_media(media="screen")
+     tab.locator("#clear").click()
+     assert tab.locator("#open").evaluate("(el) => el===document.activeElement")
+@@ -136,22 +155,24 @@
+             browser.close()
+ 
+ 
+-def run(media, catalog, page, output, pages=None):
+-    data = guide.render(media, catalog)
++def run(media, catalog, page, output, pages=None, *, release=guide.BOARD):
++    data = guide.render(media, catalog, release)
+     _require(_read(page, 65536) == data and __debug__, guide.ERROR)
+-    bindings = guide.binding(media, catalog, guide.BOARD)
++    bindings = guide.binding(media, catalog, release)
+     if pages:
+         _require(pages.parent == output.parent and not pages.is_relative_to(media.resolve()), guide.ERROR)
+         pages.mkdir(mode=0o700)
+     with stable_run.attempt(output, media) as (work, record):
+-        with sample(media, catalog, work) as raw:
++        with sample(media, catalog, work, release=release) as raw:
+             browser_checks(page, raw, bindings, pages)
+             _require(_read(page, 65536) == data, guide.ERROR)
+-            record.update(passed=True, production_approved=False, synthetic=True, release=guide.BOARD,
++            record.update(passed=True, production_approved=False, synthetic=True, release=release,
+                           page_sha256=sha256(data).hexdigest(), manifest_sha256=bindings["manifest"],
+                           cli_sample="standard-arm64", file_changes_rejected=2, simulated_variants=3,
+                           widths=WIDTHS, themes=THEMES, print_mocked=True, external_requests=0,
+                           invalid_inputs=len(list(invalid(json.loads(raw)))))
++            if release == guide.SEAT:
++                record.update(seat_checklist=True, standard_tasks=8, google_tasks=9)
+     _require(json.loads(_read(output / "summary.json", 8192))["scratch_removed"], guide.ERROR)
+ 
+ 
+@@ -159,5 +180,6 @@
+     cli = ArgumentParser(description=__doc__, allow_abbrev=False)
+     for key in ("media", "catalog", "page", "output", "pages"):
+         cli.add_argument("--" + key, type=_cli_path, required=key != "pages")
++    cli.add_argument("--release", choices=guide.RELEASES, default=guide.BOARD)
+     os.umask(0o077)
+     run(**vars(cli.parse_args()))
+--- a/tests/isolated/check_board_receipt_sample.py
++++ b/tests/isolated/check_board_receipt_sample.py
+@@ -25,8 +25,9 @@
+ EDITION, ARCH = "standard", "arm64"
+ 
+ 
+-def _receipt(media, catalog, work):
+-    _require(sys.version_info[:2] == (3, 12) and platform.machine() in ("arm64", "aarch64")
++def _receipt(media, catalog, work, *, release=RELEASE):
++    _require(release in (guided.BOARD, guided.SEAT)
++             and sys.version_info[:2] == (3, 12) and platform.machine() in ("arm64", "aarch64")
+              and os.getuid() == os.geteuid() != 0 and work.resolve(strict=True) == work
+              and work.is_dir() and work.stat().st_uid == os.getuid() and not work.stat().st_mode & 0o077
+              and not work.is_relative_to(media.resolve(strict=True))
+@@ -34,17 +35,17 @@
+     raw = _read(catalog / "delivery.json", 65536)
+     receiver = _read(catalog / "Receive.pyz", 4 << 20)
+     manifest = sha256(raw).hexdigest()
+-    _require(guided.catalog(media, catalog, check=True, release=RELEASE) == manifest
++    _require(guided.catalog(media, catalog, check=True, release=release) == manifest
+              and _read(catalog / "Receive.pyz", 4 << 20) == receiver, ERROR)
+     base = Path(mkdtemp(prefix="receipt-", dir=work))
+     tool, delivery, prepared = base / "Receive.pyz", base / "delivery", base / "prepared"
+     _write(tool, receiver)
+-    names = (guided.classroom.filename(EDITION, ARCH, release=RELEASE), guided._tool_name(RELEASE))
++    names = (guided.classroom.filename(EDITION, ARCH, release=release), guided._tool_name(release))
+     artifacts = {key: guided.classroom.trust._select(raw, key, "institution")["sha256"] for key in names}
+     result = None
+     rejected = []
+ 
+-    with _signer(raw, release=RELEASE) as (credentials, _):
++    with _signer(raw, release=release) as (credentials, _):
+         fingerprint = credentials["fingerprint"]
+ 
+         def run(action, *options, reject=None, expected=None):
+@@ -63,7 +64,7 @@
+                 result = None  # Only the final successful comparison can become a sample.
+                 rejected.append(reject)
+                 return
+-            _require(doc == dict(schema="autograde.guided-receipt.v1", ok=True, action=action, release=RELEASE,
++            _require(doc == dict(schema="autograde.guided-receipt.v1", ok=True, action=action, release=release,
+                                  edition=EDITION, arch=ARCH, signature_verified=True, receipt_signed=False,
+                                  publisher_fingerprint=fingerprint, artifacts=artifacts, installed=expected,
+                                  manifest_sha256=manifest, verified_at_utc=doc["verified_at_utc"],
+@@ -72,11 +73,11 @@
+                 result = proc.stdout
+ 
+         try:
+-            issued = guided.issue(media, catalog, delivery, EDITION, ARCH, release=RELEASE, **credentials)
++            issued = guided.issue(media, catalog, delivery, EDITION, ARCH, release=release, **credentials)
+             _require(issued == guided.classroom.trust._select(raw, names[0], "institution"), ERROR)
+             run("prepare", "--output", prepared)
+-            prepared_files(prepared, EDITION, ARCH, release=RELEASE)
+-            checked = installed_fixture(base, prepared, EDITION, ARCH, run, release=RELEASE)
++            prepared_files(prepared, EDITION, ARCH, release=release)
++            checked = installed_fixture(base, prepared, EDITION, ARCH, run, release=release)
+             _require(rejected == ["changed_source", "changed_installed_python"]
+                      and result is not None and json.loads(result)["installed"] == checked, ERROR)
+         finally:
+@@ -86,10 +87,10 @@
+ 
+ 
+ @contextmanager
+-def sample(media, catalog, work):
++def sample(media, catalog, work, *, release=RELEASE):
+     """Yield the original installed --json stdout bytes. Never log command lines or account paths."""
+     try:
+-        raw = _receipt(Path(media), Path(catalog), Path(work))
++        raw = _receipt(Path(media), Path(catalog), Path(work), release=release)
+     except Exception:
+         raise ValueError(ERROR) from None
+     yield raw
+--- a/tests/isolated/check_course_review.py
++++ b/tests/isolated/check_course_review.py
+@@ -12,6 +12,7 @@
+ ROOT = Path(__file__).resolve().parents[2]
+ sys.path.insert(0, str(ROOT))
+ from scripts import ubuntu_course_review as review, ubuntu_course_preflight as probe
++from scripts.build_guided_delivery import SEAT_CATALOG_PIN
+ from scripts.maintenance import qa_run, verified_builds
+ from scripts.qa_files import _read, _cli_path
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+@@ -47,14 +48,22 @@
+ def inspect(page, width, theme, output, scratch, tool, *, probe=probe):
+     assert page.locator("#pin").text_content() == sha256(tool).hexdigest()
+     assert page.locator("#release").inner_text() == probe.RELEASE
+-    board = probe.RELEASE == review.BOARD
+-    if board:
++    guided = probe.RELEASE in (review.BOARD, review.SEAT)
++    if guided:
+         assert "설치 ZIP 미선택" in page.locator("#selection").inner_text()
+         assert page.locator("#handover li").count() == 3
+         text = page.locator("#review").inner_text()
+         for token in ("RECEIVE.html", f"Autograde-Tools-{probe.RELEASE}.zip", "delivery.json.sig",
+                       "publisher.pub", "Receive.pyz prepare", "autograde-new/START.html"):
+             assert token in text
++        if probe.RELEASE == review.SEAT:
++            assert review.BOARD not in text
++            assert f"Autograde-Ubuntu-Handover-{probe.RELEASE}.html" in text and "공용 좌석 교대" in text
++            toggle = page.locator("#intake summary")
++            toggle.click()
++            assert SEAT_CATALOG_PIN in page.locator("#intake").inner_text()
++            fits(page)
++            toggle.click()
+     assert page.locator("#kit").input_value() == "" and page.locator("#report").is_hidden()
+     fits(page)
+     if width == 1280 and theme == "light":
+@@ -72,7 +81,7 @@
+     page.locator('a[href="#prepare"][aria-current]').wait_for()
+     load(page, fixture(probe=probe))
+     assert "ZIP 미점검" in page.locator("#context").inner_text()
+-    if board:
++    if guided:
+         assert "RECEIVE.html" in page.locator("#next").inner_text()
+     for edition, arch in probe.KITS:
+         name = f"Autograde-Classroom-{probe.RELEASE}-{edition}-{arch}.zip"
+@@ -85,7 +94,7 @@
+         page.locator("#copy").click()
+         assert page.evaluate("probe.copied.at(-1)") == command
+         load(page, fixture(arch, edition, probe=probe))
+-        if board:
++        if guided:
+             label = "Google 연동판" if edition == "google" else "표준판"
+             for field in ("#selection", "#context"):
+                 assert all(value in page.locator(field).inner_text() for value in (arch, label, probe.RELEASE))
+@@ -114,7 +123,8 @@
+     page.locator("#clear").click()
+     assert page.locator("#report").is_hidden() and not page.locator("#passed").inner_text()
+     good = fixture(probe=probe)
+-    for bad in (b"not JSON", b" " * 32769, dict(good, release=review.COURSE if board else review.BOARD), dict(good, ok=False),
++    other = review.BOARD if probe.RELEASE != review.BOARD else review.COURSE
++    for bad in (b"not JSON", b" " * 32769, dict(good, release=other), dict(good, ok=False),
+                 dict(good, production_approved=True), dict(good, checks=[]), dict(good, arch=["amd64"]),
+                 dict(good, archive_matched=True), dict(good, checks=good["checks"][:-1]+good["checks"][:1])):
+         load(page, good)
+@@ -161,13 +171,15 @@
+                       widths=WIDTHS, options=5, invalid_cases_per_screen=9, download_checked=True, copy_mocked=True,
+                       print_mocked=True, selection_fallback=True, release=probe.RELEASE,
+                       page_sha256=sha256(html).hexdigest(), tool_sha256=sha256(tool).hexdigest())
++        if release == review.SEAT:
++            result.update(intake_sha256sums=SEAT_CATALOG_PIN, handover_named=True)
+ 
+ 
+ if __name__ == "__main__":
+     cli = ArgumentParser(allow_abbrev=False)
+     for key in ("page", "catalog", "output"):
+         cli.add_argument("--" + key, type=_cli_path, required=True)
+-    cli.add_argument("--release", action="append", choices=(review.COURSE, review.BOARD))
++    cli.add_argument("--release", action="append", choices=review.RELEASES)
+     if not __debug__:
+         cli.error("Keep assertions on")
+     args = vars(cli.parse_args())
+--- a/tests/isolated/check_guided_delivery.py
++++ b/tests/isolated/check_guided_delivery.py
+@@ -77,6 +77,8 @@
+     }
+     if release == guided.BOARD:
+         pins.update(guided.BOARD_PINS)
++    elif release == guided.SEAT:
++        pins.update(guided.SEAT_PINS)
+     pins["START.html"] = sha256(guided_handout.render(edition, arch, dict(pins), release=release)).hexdigest()
+     _require(folder.resolve(strict=True) == folder and not folder.stat().st_mode & 0o077
+              and {p.name for p in folder.iterdir()} == {*pins, "SHA256SUMS"}, ERROR)
+@@ -253,7 +255,7 @@
+     args = cli.parse_args()
+     release = args.release
+     sizes = KITS
+-    if release == guided.BOARD:
++    if release in (guided.BOARD, guided.SEAT):
+         rows = guided._base_catalog(args.media, release)["artifacts"]
+         sizes = {k: next((r["size"], r["sha256"]) for r in rows
+                          if r["name"] == original.filename(*k, release=release)) for k in KITS}
+--- a/tests/isolated/check_guided_linux.py
++++ b/tests/isolated/check_guided_linux.py
+@@ -176,7 +176,8 @@
+                  and result["rejected"] == ["source", "installed_package"]
+                  and result["installed"]["manifest_sha256"] == cfg["source"]
+                  and (result["installed"]["source_files"], result["installed"]["python_files"])
+-                 == ((469, 302) if cfg["release"] == signed.guided.BOARD else (464, 297)),
++                 == {signed.guided.BOARD: (469, 302), signed.guided.SEAT: (477, 306),
++                     signed.guided.COURSE: (464, 297)}[cfg["release"]],
+                  ERROR)
+     return result
+ 
+--- a/tests/isolated/check_guided_pages.py
++++ b/tests/isolated/check_guided_pages.py
+@@ -102,10 +102,14 @@
+                 page.goto(path.as_uri())
+                 for summary in page.locator("details").all():
+                     summary.evaluate("d => d.open = true")
+-                if release == kit.BOARD:
++                if release in (kit.BOARD, kit.SEAT):
+                     assert "수업 현황판 열기" in page.locator("#lesson").inner_text()
+                     assert "새 시험 서버 전용" in page.locator("main").inner_text()
+                     assert kit.COURSE not in data.decode()
++                if release == kit.SEAT:
++                    lesson = page.locator("#lesson").inner_text()
++                    assert all(label in lesson for label in ("공용 좌석 교대", "다음 학생", "이전 최고점"))
++                    assert kit.BOARD not in data.decode()
+                 layouts(page, shots, choice)
+                 page.locator('a[href="#resume"]').first.click()
+                 expect(page.locator("#resume")).to_be_in_viewport()
+--- a/tests/isolated/check_guided_records.py
++++ b/tests/isolated/check_guided_records.py
+@@ -69,8 +69,10 @@
+     row = finished(folder)
+     modules, count = row.get("modules"), row.get("tests")
+     required = literal_value("check_guided_units.py", "MODULES")
+-    if release == kit.BOARD:
++    if release in (kit.BOARD, kit.SEAT):
+         required += literal_value("check_guided_units.py", "BOARD_EXTRA")
++    if release == kit.SEAT:
++        required += literal_value("check_guided_units.py", "SEAT_EXTRA")
+     match(modules, required, "tests/modules")
+     _require(type(count) is int and count >= 407 and type(modules) is list
+              and all(isinstance(name, str) and re.fullmatch(r"[a-z0-9_]+", name) for name in modules)
+@@ -84,10 +86,12 @@
+ def verify(media, catalog, records, *, release=kit.COURSE):
+     manifest = kit.catalog(media, catalog, release=release, check=True)
+     profile = kit.resolve(release)
+-    pins_extra = kit.PINS if release == kit.COURSE else kit.BOARD_PINS
++    pins_extra = {kit.COURSE: kit.PINS, kit.BOARD: kit.BOARD_PINS, kit.SEAT: kit.SEAT_PINS}[release]
+     wheel, source_count, python_count = WHEEL, 464, 297
+     if release == kit.BOARD:
+         wheel, source_count, python_count = "3863c3eafa8b53713c76e57f44d248f37695e155f1e3c6e0044c5e1667d44607", 469, 302
++    elif release == kit.SEAT:
++        wheel, source_count, python_count = "2f6cafd27311a3b2ae331ec415fddb802c41b60ae82fbe12e5fb7f20ac350284", 477, 306
+     base = {item["name"]: item for item in kit._base_catalog(media, release)["artifacts"]}
+     raw = _read(catalog / "delivery.json", 65536)
+     receiver = sha256(_read(catalog / "Receive.pyz", 4 << 20)).hexdigest()
+--- a/tests/isolated/check_guided_units.py
++++ b/tests/isolated/check_guided_units.py
+@@ -1,5 +1,6 @@
+ """Run the recipient regression suite in one private scratch directory."""
+ from argparse import ArgumentParser
++from hashlib import sha256
+ import json
+ import os
+ from pathlib import Path
+@@ -10,7 +11,7 @@
+     sys.path.insert(0, str(ROOT))
+ 
+ from scripts.maintenance import qa_run, stable_run
+-from scripts.ubuntu_release import BOARD, COURSE
++from scripts.ubuntu_release import BOARD, COURSE, SEAT, resolve
+ from scripts.qa_files import _cli_path, _read, _require
+ 
+ MODULES = ["guided_delivery", "guided_handout", "installed_check", "operations_identity",
+@@ -22,14 +23,25 @@
+                "publication_lesson", "publication_amd64", "install_assist", "install_assist_storage"]
+ 
+ 
++SEAT_EXTRA = ["seat_guided_delivery", "seat_x86_update", "guided_units_retry", "seat_intake"]
++
++
+ def run(media, output, release=COURSE):
+-    modules = MODULES + BOARD_EXTRA if release == BOARD else MODULES
++    modules = MODULES + BOARD_EXTRA if release in (BOARD, SEAT) else MODULES
++    if release == SEAT:
++        modules += SEAT_EXTRA
+     os.umask(0o077)
+-    with stable_run.attempt(output, media) as (scratch, proof):
++    # A correction may change the test implementation. Never adopt another release,
++    # different medium, suite, path or a modified failed tree as this suite's scratch.
++    profile = resolve(release)
++    basis = ["guided-units-v1", profile.revision, profile.verification, modules]
++    retry_key = sha256(json.dumps(basis, separators=(",", ":")).encode()).hexdigest()
++    with stable_run.attempt(output, media, retry_key=retry_key) as (scratch, proof):
+         total = qa_run.run_tests(ROOT, media, scratch, modules)
+         proof.update(passed=True, production_approved=False, modules=modules,
+                      tests=total, skipped=0, failed=0, errors=0)
+-    _require(json.loads(_read(output / "summary.json", 8192)) == dict(proof, scratch_removed=True),
++    _require(set(os.listdir(output)) == {"verified.json", "summary.json"}
++             and json.loads(_read(output / "summary.json", 8192)) == dict(proof, scratch_removed=True),
+              "임시 자료가 사용 중입니다. 정리 기록을 확인하세요.")
+     print(f"{total} tests passed. Temporary files removed.")
+ 
+@@ -38,5 +50,5 @@
+     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
+     for flag in ("media", "output"):
+         parser.add_argument("--" + flag, type=_cli_path, required=True)
+-    parser.add_argument("--release", choices=(BOARD, COURSE), default=COURSE)
++    parser.add_argument("--release", choices=(BOARD, COURSE, SEAT), default=COURSE)
+     run(**vars(parser.parse_args()))
+--- a/tests/unit/test_operations_identity.py
++++ b/tests/unit/test_operations_identity.py
+@@ -14,7 +14,7 @@
+ if os.name != "posix":
+     pytest.skip("Institution installer metadata requires POSIX", allow_module_level=True)
+ 
+-from scripts.ubuntu_release import BOARD, PROFILES
++from scripts.ubuntu_release import BOARD, PROFILES, SEAT
+ from scripts.build_guided_delivery import identity as kit_identity
+ 
+ 
+@@ -53,12 +53,15 @@
+     assert len(expected) == len(dict(expected))
+     # A frozen release cannot include a digest of its own source inventory.
+     # Its independently delivered checker is bound to those exact two manifests.
+-    namespace = {"__name__": "installed_board_identity"}
+-    exec(compile(kit_identity(release=BOARD), "<board-identity>", "exec"), namespace)
+-    external = namespace["_REVIEWED"]
+-    assert external == {digest: (BOARD, ed) for ed, digest in PROFILES[BOARD].manifests.items()}
+-    assert not identity._REVIEWED.keys() & external.keys()
+-    assert identity._REVIEWED | external == dict(expected)
++    recognized = dict(identity._REVIEWED)
++    for version in (BOARD, SEAT):
++        namespace = {"__name__": "installed_" + version}
++        exec(compile(kit_identity(release=version), "<installation-identity>", "exec"), namespace)
++        external = namespace["_REVIEWED"]
++        assert external == {digest: (version, ed) for ed, digest in PROFILES[version].manifests.items()}
++        assert not recognized.keys() & external.keys()
++        recognized.update(external)
++    assert recognized == dict(expected)
+ 
+ 
+ def test_no_personal_details_or_source_paths_and_no_guessing_from_suffix(root, monkeypatch):

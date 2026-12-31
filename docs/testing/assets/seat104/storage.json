@@ -1,0 +1,39 @@
+{
+  "breakdown": {
+    "current1": 1262265490,
+    "current2": 1262265657,
+    "default_runtime": 550544814,
+    "default_shortcut": 55288,
+    "field": 156724,
+    "first": 251192,
+    "first_handoff": 550867514,
+    "guide1": 0,
+    "interop": 456134,
+    "interop_package_checks": 1983,
+    "legacy1_resolved_setup": 636754664,
+    "legacy2": 1262260246,
+    "node1": 163899,
+    "pack1": 562556,
+    "replayed_handoff": 550867514,
+    "school1": 563642,
+    "synthetic_profile_runtime": 550545006,
+    "synthetic_profile_shortcut": 55386,
+    "ubuntu2": 1263055314,
+    "units1": 3711641,
+    "units2": 3781746,
+    "units3": 3812090,
+    "workflow": 550612069,
+    "workflow/delivery": 251192,
+    "workflow/package": 562556
+  },
+  "excluded": [
+    "open files tracked by idle checks",
+    "Docker storage",
+    "prior Ubuntu trials",
+    "unmeasured files"
+  ],
+  "pending_at_review_bytes": 73129857,
+  "physical_savings_measured": false,
+  "retained_delivery_bytes": 551133636,
+  "retired_logical_bytes": 8454424317
+}

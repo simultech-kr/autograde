@@ -1,8 +1,11 @@
 """Watch one real Python resubmission cross the deadline on two Next.js portals."""
+import base64
 from datetime import datetime, timedelta, timezone
+import json
 import os
 from pathlib import Path
 import re
+import subprocess
 from threading import Event
 from urllib.parse import urlencode, urlsplit
 
@@ -13,13 +16,35 @@ from python_class_load import _answers, _timestamp
 from test_python_https_classroom import classroom_tls, faculty  # noqa: F401
 
 
+def _extension(out, proxy, api, client, assignment, archive, digest, key, earlier):
+    assert urlsplit(api.public_base_url).hostname == "127.0.0.1"
+    assert client.authorization.startswith("Bearer ")
+    # Only the temporary classroom's synthetic access token crosses this pipe.
+    # Do not put credentials into command arguments, environment or output.
+    env = {"PATH": os.environ["PATH"], "NODE_EXTRA_CA_CERTS": str(proxy.ca_path),
+           "NODE_PATH": str(ROOT / "extensions/vscode/node_modules")}
+    options = dict(origin=api.public_base_url, assignment=assignment, digest=digest, prior=earlier,
+                   access=client.authorization.removeprefix("Bearer "), key=key,
+                   archive=base64.b64encode(archive).decode("ascii"))
+    child = subprocess.Popen(["node", Path(__file__).with_name("watch_classroom_receipt.cjs"), Path(out).resolve()],
+                             env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    try:
+        with child.stdin:
+            json.dump(options, child.stdin)
+        return child
+    except BaseException:
+        child.kill()
+        child.wait()
+        raise
+
+
 def test_live_submission_receipt_and_progress(classroom_tls, request, monkeypatch):
     channel = request.config.getoption("--python-editor-browser")
     if not channel:
         pytest.skip("Requires Chrome or Chromium and a disposable HTTPS classroom")
     from playwright.sync_api import expect, sync_playwright
 
-    demo, _, session, teacher, base = classroom_tls
+    demo, proxy, session, teacher, base = classroom_tls
     web, api, course, _, pins, admin, bundles = session
     origin = web.public_base_url
     assert urlsplit(origin).hostname == "127.0.0.1"
@@ -31,6 +56,10 @@ def test_live_submission_receipt_and_progress(classroom_tls, request, monkeypatc
     assert first["score"] == 60
     archive, digest, token = _answers(1)[1][0]
     capture = os.environ.get("AUTOGRADE_CASE_REVIEW_PREVIEW")
+    long_wait = request.config.getoption("--classroom-long-wait")
+    extension = request.config.getoption("--classroom-extension-out")
+    assert not extension or long_wait, "The IDE polling check requires --classroom-long-wait"
+    watcher = None
     errors = []
 
     # Only delay the real worker at the two phase boundaries. The service owns
@@ -40,7 +69,7 @@ def test_live_submission_receipt_and_progress(classroom_tls, request, monkeypatc
     original_start, original_run = processor._grade, processor.grader.grade
 
     def start_after_observation(submission):
-        assert start.wait(90), "Timed out observing the queued receipt"
+        assert start.wait(220 if long_wait else 90), "Timed out observing the queued receipt"
         return original_start(submission)
 
     def run_after_observation(**kwargs):
@@ -76,7 +105,7 @@ def test_live_submission_receipt_and_progress(classroom_tls, request, monkeypatc
             dashboard = faculty_context.new_page()
             assert dashboard.goto(origin + "/app?" + urlencode(dict(course_key=course, assignment_id=assignment))).ok
             rows = dashboard.get_by_test_id("result-row")
-            old_row = rows.filter(has=dashboard.locator(f'a[href="{base}/submissions/{earlier}"]'))
+            old_row = rows.filter(has=dashboard.locator(f'a[href="{base}/submissions/{earlier}?assignment_id={assignment}"]'))
             expect(old_row.get_by_test_id("current-score")).to_contain_text("60 / 100점")
             progress = dashboard.get_by_test_id("grading-progress")
             notice = dashboard.get_by_test_id("update-notice")
@@ -101,11 +130,17 @@ def test_live_submission_receipt_and_progress(classroom_tls, request, monkeypatc
                 admin.extend_deadline(course, assignment, due, "합성 실습의 마감 중 채점 확인")
             mutations = []
             student.on("request", lambda r: mutations.append(r.method) if r.method != "GET" else None)
-            accepted = client.request(f"/v1/assignments/{assignment}/submissions", archive=archive,
-                                      idempotency_key=token, expected=(202,))
-            sid = accepted["submission"]["submission_id"]
-            assert not accepted["replayed"] and sid != earlier
-            assert accepted["submission"]["source_sha256"] == digest
+            if extension:
+                watcher = _extension(extension, proxy, api, client, assignment, archive, digest, token, earlier)
+                line = watcher.stdout.readline()
+                assert line, "The extension failed to submit the synthetic archive"
+                sid = json.loads(line)["submission_id"]
+            else:
+                accepted = client.request(f"/v1/assignments/{assignment}/submissions", archive=archive,
+                                          idempotency_key=token, expected=(202,))
+                sid = accepted["submission"]["submission_id"]
+                assert not accepted["replayed"] and sid != earlier
+                assert accepted["submission"]["source_sha256"] == digest
             receipt = admin.state.get_bundle_receipt(sid)
             assert _timestamp(receipt.accepted_at) < _timestamp(receipt.due_at) == due
 
@@ -118,7 +153,7 @@ def test_live_submission_receipt_and_progress(classroom_tls, request, monkeypatc
             check_width(dashboard, progress, "faculty-queued")
             progress.get_by_test_id("show-pending").click()
             expect(rows).to_have_count(1)
-            expect(rows.locator(f'a[href="{base}/submissions/{sid}"]')).to_be_visible()
+            expect(rows.locator(f'a[href="{base}/submissions/{sid}?assignment_id={assignment}&status=pending"]')).to_be_visible()
             expect(rows.get_by_test_id("current-score")).to_contain_text("점수 미확정")
             expect(rows.get_by_test_id("previous-best")).to_contain_text("60 / 100점")
             expect(card.get_by_role("status")).to_have_text("채점 대기", timeout=25000)
@@ -129,8 +164,28 @@ def test_live_submission_receipt_and_progress(classroom_tls, request, monkeypatc
             expect(scores).to_have_text(["점수 미확정", "60 / 100점"])
             check_width(student, card, "student-queued")
 
+            if long_wait:
+                # No fake browser or server clock. Observe the real HTTP poll
+                # without clicking refresh, resubmitting or replacing the grade.
+                expect(progress.get_by_test_id("grading-activity")).to_contain_text("2분 이상 1건", timeout=155000)
+                expect(progress.get_by_test_id("grading-advice")).to_contain_text("작업자 상태", timeout=18000)
+                expect(progress.get_by_test_id("grading-advice").locator("a")).to_have_count(0)
+                expect(card).to_contain_text("이 화면을 떠나도 접수는 유지됩니다", timeout=30000)
+                expect(card).to_contain_text("접수번호 " + sid)
+                expect(card).to_contain_text("마감 전 공식 제출 접수 완료")
+                expect(scores).to_have_text(["점수 미확정", "60 / 100점"])
+                assert (datetime.now(timezone.utc) - _timestamp(receipt.accepted_at)).total_seconds() >= 120
+                assert not mutations and not errors
+                check_width(dashboard, progress, "faculty-delayed")
+                check_width(student, card, "student-delayed")
+                print("HTTPS: receipt still queued at 120s, no repeat POST, teacher sees worker advice", flush=True)
+
             start.set()
             expect(progress).to_contain_text("채점 중 1건", timeout=18000)
+            if long_wait:
+                expect(progress.get_by_test_id("grading-activity")).to_contain_text("채점 실행 1건")
+                expect(progress.get_by_test_id("grading-advice")).not_to_contain_text("작업자")
+                check_width(dashboard, progress, "faculty-running")
             expect(notice).to_be_visible()
             expect(card.get_by_role("status")).to_have_text("채점 중", timeout=25000)
             expect(card).to_contain_text("마감 전 공식 제출 접수 완료", timeout=55000)
@@ -142,6 +197,7 @@ def test_live_submission_receipt_and_progress(classroom_tls, request, monkeypatc
             expect(progress).to_contain_text("채점 완료 1건", timeout=65000)
             expect(progress).to_contain_text("채점 대기 0건")
             expect(progress).to_contain_text("채점 중 0건")
+            expect(progress.get_by_test_id("grading-activity")).to_have_count(0)
             expect(rows.get_by_test_id("current-score")).to_contain_text("점수 미확정")
             notice.get_by_role("button", name="최신 결과 반영").click()
             expect(rows).to_have_count(0)
@@ -160,9 +216,20 @@ def test_live_submission_receipt_and_progress(classroom_tls, request, monkeypatc
             assert final["submission_id"] == sid and final["source_sha256"] == digest
             assert final["score"] == 100 and _timestamp(final["published_at"]) >= due
             assert final["previous_best"]["submission_id"] == earlier
+            if watcher:
+                assert watcher.wait(timeout=45) == 0
+                monitored = json.loads(watcher.stdout.readline())
+                assert monitored["posts"] == monitored["result_reads"] == 1 and monitored["slow_intervals"] >= 3
+                assert monitored["current"] == final["score"] and monitored["previous"] == first["score"]
+                print("IDE over HTTPS", json.dumps(monitored, sort_keys=True), flush=True)
             assert not mutations and not errors, (mutations, errors)
             print("HTTPS: queued, running across deadline, published; both portals and the two scores matched")
         finally:
             start.set()
             run.set()
+            if watcher is not None:
+                if watcher.poll() is None:
+                    watcher.kill()
+                    watcher.wait()
+                watcher.stdout.close()
             browser.close()

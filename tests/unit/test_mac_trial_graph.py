@@ -22,7 +22,8 @@ def receipt():
     return json.loads(review.original.pinned(review.GRAPH, review.GRAPH_PIN, "추가 대조 기록"))
 
 
-def test_installed_evidence_uses_both_pinned_receipts_and_the_original_filenames():
+@pytest.mark.parametrize("release", ["10.49.0", "10.49.2"])
+def test_installed_evidence_uses_both_pinned_receipts_and_the_original_filenames(release):
     versions = review.versions
     graph_data = versions.read_graph()
     first = versions.read_reproduction()
@@ -30,9 +31,10 @@ def test_installed_evidence_uses_both_pinned_receipts_and_the_original_filenames
     docs = review.notices.publication(
         [dict(group="next", name="test", source="package", version="", license="", notices=["notice"],
               version_proof=dict(kind="unresolved", directory="source", files=1, tree_sha256="a"*64))],
-        {"notice": b"text"}, rebuilt=first, graph=graph_data)
+        {"notice": b"text"}, rebuilt=first, graph=graph_data, release=release)
     catalog = json.loads(docs[review.notices.CATALOG])
-    assert catalog["release"] == review.notices.VERSION == "10.48.1" and "supplement" not in catalog
+    assert catalog["release"] == release and "supplement" not in catalog
+    assert review.notices.VERSION == "10.49.2"
     assert catalog["web_evidence"]["reproduction"] == first
     assert catalog["web_evidence"]["graph"] == dict(receipt_sha256=review.GRAPH_PIN, reproduction=graph_data)
     page = docs[review.notices.PAGE].decode()

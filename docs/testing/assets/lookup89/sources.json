@@ -1,0 +1,21 @@
+{
+  "docs/operations/admin-receiving-63.md": "d5138c9abe491192f4128979cc484318b171351eabaa8338276cbd79c2380e6e",
+  "scripts/build_admin_verifier.py": "bf05d4cf22156a6351b980f9bcd571ce0bffcdfd51786424446ca812aa0f53c9",
+  "scripts/build_lookup_verifier.py": "62cc64f760a9e1079c79d5053f558d08c25c8050931ecdc72ad486b23b51a5ce",
+  "scripts/delivery_signature/sshsig.js": "56d962f6aac2213784a22023ecfb5baf51edd592815c68961f6b417653272640",
+  "scripts/delivery_signature/verify.py": "ba77e11c893e4a2fbd9409a6688e538fb782360a09aed5eacb2a1804291bcfd4",
+  "scripts/institution_receiving/receive.py": "5b766cb6f41f2f429ecc99cc56ff167293316568736bf74f15f1dd58fee0680e",
+  "scripts/receipt_source/lookup-delivery.json": "26aac2472ea613cf5c3791489fc99de73b089c7d78a604398458ddb02f6e5a9f",
+  "scripts/receipt_source/lookup-verify.css": "92f0e5e009f301dbc58da17717bd13b1b66dbec29ffedf49ada7ce8fef7274a0",
+  "scripts/receipt_source/lookup-verify.html": "ae70a99f4268125108bd44f26713d82f7fd592399f535348d37de64a1a78558c",
+  "scripts/receipt_source/lookup-verify.js": "7e46bd430cd4f91c7fb3099cf388a315ffd0831cab8b2cf87ecf5f9eef4084e7",
+  "scripts/receipt_source/lookup_recipient.py": "0d550db8d89cec910a5966d530b8a046e4d9a6c1e0958769bd15895e46505bf5",
+  "tests/isolated/check_admin_verifier.py": "bffb18e629ce43ae1784e61cab85e473621da05768894592826c2ed361ed1313",
+  "tests/isolated/check_lookup_cli.py": "86de8d97b1a98c7dc8a708d39936c8ce4171d1483a70aa2dcd1746fe9750a68c",
+  "tests/isolated/check_lookup_platforms.py": "1e89d30b3b127ec14ea4e4d991251320b6102e94949539178e2cbde7a7dde83f",
+  "tests/isolated/check_lookup_verifier.py": "bde3d8b9011298b7f9808a599c5e283f42624d5801aab8dc6cb0d23f760c23ab",
+  "tests/isolated/classroom_vm/lookup_amd64_trace.py": "564efa7ab4dc4bdc1b24346050ba0030b033211aa69bd1a55ccc5f4f7dda7e7e",
+  "tests/isolated/classroom_vm/lookup_apply_probe.py": "bb6975c8f9d998c7645a4d3e896ca4662f045b2334858cb5da7813a27397f7bb",
+  "tests/unit/test_lookup_trace.py": "98835ced8a647cad3ac89f542893386cd55ce8af0514c4629b752fc17e7c7b8d",
+  "tests/unit/test_lookup_verifier.py": "4962d16006c9a2dc8d9e10858b49ef5191e6af1ebd29325837d5196f05f4e016"
+}

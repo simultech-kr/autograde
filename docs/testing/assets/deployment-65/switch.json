@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "start_update",
+    "operations_recipe_rollback",
+    "ide_update"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 1266674834,
+  "tests": 83
+}

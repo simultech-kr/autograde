@@ -1,0 +1,25 @@
+#!/bin/bash
+# Read an exported Ubuntu root prepared by the local lab builder, write a sparse disk image.
+set -euo pipefail
+cd "$(mktemp -d)"
+mkdir root
+tar -xf - -C root
+mkdir -p root/opt/node root/etc/docker
+tar --strip-components=1 -xf /inputs/node.tgz -C root/opt/node
+chown -R root:root root/opt
+chmod -R u+rwX,go+rX,go-w root/opt
+echo '{"features":{"containerd-snapshotter":true}}' >root/etc/docker/daemon.json
+install -m 755 /helpers/ag-init root/usr/sbin/ag-init
+install -m 755 /helpers/ag-trial root/opt/ag-trial
+test -x root/usr/bin/python3.12
+sed -i 's/^docker:x:\([[:digit:]]*\):$/docker:x:\1:ubuntu/' root/etc/group
+printf '127.0.0.1 localhost autograde-qa\n::1 localhost ip6-localhost\n' > root/etc/hosts
+: >root/etc/resolv.conf
+printf 'autograde-qa\n' >root/etc/hostname
+rm -f root/.dockerenv
+chown -R 1000:1000 root/home/ubuntu
+cp root/boot/initrd.img-*-generic initrd
+gzip -dc root/boot/vmlinuz-*-generic >Image
+truncate -s 10G root.img
+mke2fs -t ext4 -m 1 -L nobleqa -F -q -d root root.img >&2
+tar -cSf - Image initrd root.img

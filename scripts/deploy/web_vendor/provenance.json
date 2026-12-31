@@ -1,0 +1,35 @@
+{
+  "compiler": "@vercel/ncc@0.38.4",
+  "driver_sha256": "b2f72001bd46493f5561d06320b4fd51b1753d04acbc1013d90624bb79909ca7",
+  "license": "ISC",
+  "original": {
+    "component": "semver@7.3.2",
+    "files_sha256": {
+      "LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+      "index.js": "06aae39c6ddd702bd80a5e1e6bdaf954f515fe00e29293fd4484970a5c839423",
+      "package.json": "3b7c2da335e6f7d178a13d32917fc6ad85d62e6ca2cda2513e52815aa7ca95e9"
+    }
+  },
+  "production_approved": false,
+  "replacement": {
+    "component": "semver@7.8.6",
+    "files_sha256": {
+      "LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b",
+      "index.js": "4543a279af825d1726631a9a771b5dd01f7cfe082d834cecb2bc647fb347d4da",
+      "package.json": "3718b73180a4d594d8f40aee5595a1156da3b070fce30b70c5aa3a5116d769bf"
+    }
+  },
+  "replacement_integrity": "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==",
+  "schema": "autograde.next-semver-derivative.v1",
+  "scope": "node_modules/next/dist/compiled/semver",
+  "sources_sha256": {
+    "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/packages/next/taskfile.js": "07a09b731c54c8fb34bbf2fd8a6b461a84f1360043692d98bb4cdbf50daf86dd",
+    "https://raw.githubusercontent.com/vercel/next.js/54b876b6b161b0ecda19562eb264bec637e60d6d/pnpm-lock.yaml": "0088a7882b8dbf35ecc9b828ead837bba4ac1d1f23f31adfed119515840f4924",
+    "https://registry.npmjs.org/@vercel/ncc/-/ncc-0.38.4.tgz": "288fd3538e04a96df50fea256e849ada51c9dfcf4541a6f637c4b6eb5facb845",
+    "https://registry.npmjs.org/semver/-/semver-7.3.2.tgz": "a16a584af6fd9984d2d9e9c2adcd6adaf1ebfadf6a94a46ceee540e84ee91989",
+    "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz": "c6584c324e8b1e5d0403c6c16ee2b25dd61567c13f0449a58820350c21cd71bf"
+  },
+  "upstream": "next@16.4.6",
+  "upstream_integrity": "sha512-QZJiYhaZLJMo2KpkQGQIwvmd79WVsAWeYIU554a8d7zArS3si/IRy3lBNV/rtYhE70oLwdLYhPAXLPx8HwcwtA==",
+  "upstream_manifest_sha256": "ed29e68845a44d4cd30518dd0df0554fcf6f6ada99b81f4e8798d26dc6964f82"
+}

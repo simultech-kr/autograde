@@ -1,0 +1,12 @@
+{
+  "archive": "node-v24.18.0-linux-x64.tar.gz",
+  "bundled_npm": "11.16.0",
+  "original_files": 97,
+  "previous_tar_same": true,
+  "production_approved": false,
+  "sha256": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+  "source": "https://nodejs.org/en/blog/release/v24.18.0",
+  "staged_sha256": "d252a7b514a566c70c4b805a0395aff3ac04493ee3903eac83793635ac24673c",
+  "tar_bytes": 174489600,
+  "tar_sha256": "07ed7471256c1250e511f3cc730edcd81f408ded605b4940e483fe866aa60a46"
+}

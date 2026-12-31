@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-oruokEs90GNfvAYdJur18QUIJtcQ3S75SyvD3sxjCZI='; script-src 'sha256-le530LbiMU1NEUsSGP/AX5MDWV35GlNFYLTFUofjiOM='">
+<title>수업 서버 현장 점검 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--ink:#14263d;--soft:#485f78;--paper:#fff;--bg:#f4f7fb;--edge:#cdd9e6;
+--blue:#124dbb;--tint:#eaf1ff;--bad:#b02215;--good:#076040}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.63 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+word-break:keep-all;overflow-wrap:anywhere}
+header{border-bottom:1px solid var(--edge);background:var(--paper)}
+header>div,main{margin:auto;width:min(100% - 40px,1000px)}
+header>div,nav,.row{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
+header>div{min-height:64px}nav{gap:21px}a{color:var(--blue);font-weight:650;text-underline-offset:4px;padding-block:10px}
+header b{font-size:1.2rem;letter-spacing:-.04em}h1,h2,h3,p,ol{margin:0}
+h1{line-height:1.32;font-size:clamp(1.8rem,4vw,2.4rem);letter-spacing:-.045em}h2{font-size:1.26rem;line-height:1.4}h2 span{color:var(--blue);margin-right:10px}
+h3{font-size:1rem}p,small{color:var(--soft)}small{font-size:.92rem}p{margin-top:7px}
+main{padding-block:35px}section{background:var(--paper);padding:clamp(16px,3vw,28px);border-radius:9px;
+border:1px solid var(--edge);margin-top:20px;scroll-margin-top:8px}
+strong,summary{color:var(--blue)}button,select{font:inherit;font-weight:600;min-height:46px;max-width:100%;padding:8px 15px;cursor:pointer;
+border-radius:6px;background:var(--paper);color:var(--ink);border:1px solid var(--edge)}
+button.primary{color:var(--paper);background:var(--blue);border-color:var(--blue)}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.inputs{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:20px}
+.inputs label{font-weight:650;flex:1 1 200px}.inputs select{display:block;width:100%;margin-top:5px}
+summary{font-weight:600;cursor:pointer;padding-block:10px}
+details{margin-top:12px}pre{background:var(--bg);border-radius:6px;padding:12px;margin-bottom:0;
+font: .92rem/1.65 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;user-select:all}
+#alert{color:var(--bad);font-weight:650}#alert:empty{margin:0}
+#summary{border-inline-start:4px solid var(--blue);background:var(--tint);margin-top:20px;padding:14px}
+#summary p{color:var(--ink)}
+ol{list-style:none;padding:0;margin-top:18px}li{border-top:1px solid var(--edge);break-inside:avoid}
+li label{display:flex;gap:14px;align-items:flex-start;padding:14px 0;cursor:pointer}
+input[type=checkbox]{flex:none;width:21px;height:21px;accent-color:var(--blue);margin:3px 0 0}
+li small{display:block;margin-top:3px}#tasks:has(:disabled) label{cursor:default}
+#count{font-variant-numeric:tabular-nums;color:var(--blue);font-weight:700}
+#count[data-done=yes]{color:var(--good)}.last{padding-top:16px;border-top:1px solid var(--edge)}
+footer{font-size:.92rem;color:var(--soft);margin-top:20px}
+@media(max-width:600px){header>div,main{width:calc(100% - 26px)}header>div{padding-top:10px;gap:0}main{padding-top:22px}
+nav{width:100%}.inputs{display:grid;grid-template-columns:1fr 1fr}.inputs label{grid-column:1/-1}.inputs button{padding-inline:4px}}
+@media(prefers-color-scheme:dark){
+:root{--ink:#f0f5fc;--soft:#c1cee1;--paper:#172438;--bg:#0f1826;--edge:#475977;--blue:#a9c6ff;--tint:#243b5b;--bad:#ffb1a7;--good:#88e3ba}}
+@media print{
+:root{color-scheme:light;--ink:#111;--soft:#222;--blue:#111;--paper:white;--edge:#aaa;--bg:white}
+header,details,button,.inputs,#alert,.extra{display:none}
+footer{font-size:9pt}
+body{font-size:11pt}main{width:100%;padding:0}h1{font-size:17pt}h2{font-size:13pt}
+section{margin-top:12px;padding:10px}li label{padding:6px 0}li small{font-size:10pt}
+li label:has(:checked) b::after{content:"  [확인함]"}li label:not(:has(:checked)) b::after{content:"  [미확인]"}
+}
+</style>
+</head>
+<body>
+<header><div><b>Autograde</b><nav aria-label="서버 인수"><a href="#record">01 설치 기록</a><a href="#field">02 현장 확인</a></nav></div></header>
+<main><h1>수업 서버 현장 점검</h1>
+<p>Ubuntu 24.04 · 검토판 2dd0e0b5835f · 전산 담당자와 교수자가 함께 확인합니다.</p>
+<noscript>브라우저에서 JavaScript를 허용한 후 점검표를 여세요.</noscript>
+<section id="record" tabindex="-1">
+<h2><span>01</span>설치 기록 대조</h2>
+<p class="extra">구매 요청에 적힌 로그인 방식과 서버 CPU를 선택하세요. 설치한 서버에서 만든 <code>installed.json</code>을 열면 선택한 배포 목록과 비교합니다.</p>
+<div class="inputs">
+<label>로그인 방식<select id="edition" autocomplete="off"><option value="standard">표준판</option><option value="google">Google 연동판</option></select></label>
+<label>서버 CPU<select id="arch" autocomplete="off"><option value="amd64">Intel·AMD 64비트</option><option value="arm64">ARM 64비트</option></select></label>
+<button class="primary" id="open" type="button">기록 열기</button>
+<input type="file" hidden id="file" accept=".json,application/json" aria-label="설치 대조 결과">
+<button type="button" id="clear">기록 닫기</button>
+</div>
+<p id="alert" role="alert"></p>
+<details><summary>서버에서 설치 기록 만드는 방법</summary>
+<p>먼저 별도 경로로 받은 수령 도구와 공개키 지문을 확인하세요. 설치를 완료한 계정으로 <code>Receive.pyz</code>가 있는 폴더에서 아래 Bash 명령을 실행하세요. 기존 파일이 있으면 덮어쓰지 않습니다.</p>
+<pre id="command" tabindex="0"></pre>
+<p>성공한 경우에만 결과 파일을 옮기세요. 다시 점검하려면 이전 installed.json을 다른 이름으로 보관하세요. 비밀번호와 개인키는 필요 없습니다.</p></details>
+<div id="summary" role="status"><h3 id="state">설치 기록을 기다리고 있습니다</h3><p id="identity"></p></div>
+</section>
+<section id="field" tabindex="-1">
+<div class="row"><h2><span>02</span>현장 확인</h2><span id="count" role="status"></span></div>
+<p id="help">설치 기록이 일치하면 체크할 수 있습니다. 합성 계정과 모의 과제를 사용하세요.</p>
+<p id="seat-warning"><strong>공용 좌석 확인</strong> · 다른 학생의 기록이 보이면
+즉시 좌석 사용을 중단하고 담당자에게 알리세요. 점검표에 실제 학생 정보는 남기지 마세요.</p>
+<ol id="tasks"></ol>
+<div class="row last"><small id="next"></small><button id="print" type="button" disabled>점검표 인쇄</button></div>
+</section>
+<footer>파일은 브라우저 안에서만 읽습니다. 기록을 닫거나 판을 바꾸면 확인 표시가 지워집니다. 설치 기록은 서명되지 않은 보고서입니다. 이 화면은 원본 서명을 검증하거나 운영을 승인하지 않습니다.</footer>
+</main>
+<script>
+'use strict';
+const spec={"editions":{"google-amd64":{"artifacts":{"Autograde-Classroom-2dd0e0b5835f-google-amd64.zip":"ee98bd0a57e7dd32d6604ce0786caac3d4e350afaef9a578399335bb521ea62f","Autograde-Tools-2dd0e0b5835f.zip":"c802403ec4433e063d6dfe5c2ffd1abc63e28d01286bd76eeafe94efe1fbec23"},"installed":{"manifest_sha256":"e8c8de028724bb27ad8f05d23d6fd929afc56628768dfadae0e22dee646971a6","python_files":306,"source_files":477,"wheel_sha256":"2f6cafd27311a3b2ae331ec415fddb802c41b60ae82fbe12e5fb7f20ac350284"}},"google-arm64":{"artifacts":{"Autograde-Classroom-2dd0e0b5835f-google-arm64.zip":"78b5669838c7edb67ad7336fc0ddab9192c0c87df04afe591acb97b9eb43c960","Autograde-Tools-2dd0e0b5835f.zip":"c802403ec4433e063d6dfe5c2ffd1abc63e28d01286bd76eeafe94efe1fbec23"},"installed":{"manifest_sha256":"e8c8de028724bb27ad8f05d23d6fd929afc56628768dfadae0e22dee646971a6","python_files":306,"source_files":477,"wheel_sha256":"2f6cafd27311a3b2ae331ec415fddb802c41b60ae82fbe12e5fb7f20ac350284"}},"standard-amd64":{"artifacts":{"Autograde-Classroom-2dd0e0b5835f-standard-amd64.zip":"141ff0b288080b393e1a4cae4dc1b887bb9df2974c8506078e3bd4d6cf62af89","Autograde-Tools-2dd0e0b5835f.zip":"c802403ec4433e063d6dfe5c2ffd1abc63e28d01286bd76eeafe94efe1fbec23"},"installed":{"manifest_sha256":"bd38d06145d2b9b1000b41ee507e9bfbe7c347226ccb9bc44dceb13e77effcd6","python_files":306,"source_files":477,"wheel_sha256":"2f6cafd27311a3b2ae331ec415fddb802c41b60ae82fbe12e5fb7f20ac350284"}},"standard-arm64":{"artifacts":{"Autograde-Classroom-2dd0e0b5835f-standard-arm64.zip":"2d093a99219db885cc603333b1d2cfd72b9ffa36a88afdc0b43d96ed568a5b1d","Autograde-Tools-2dd0e0b5835f.zip":"c802403ec4433e063d6dfe5c2ffd1abc63e28d01286bd76eeafe94efe1fbec23"},"installed":{"manifest_sha256":"bd38d06145d2b9b1000b41ee507e9bfbe7c347226ccb9bc44dceb13e77effcd6","python_files":306,"source_files":477,"wheel_sha256":"2f6cafd27311a3b2ae331ec415fddb802c41b60ae82fbe12e5fb7f20ac350284"}}},"manifest":"782cde951d0ea55686c7ea7c6ed38358cde2ca61652edbe4007bdd4982416ab1","release":"2dd0e0b5835f"};
+const $=id=>document.getElementById(id);
+const button=$("print"),list=$("tasks");
+const checks=[
+ ["설치 파일과 운영 계정","기관이 별도 확인한 공개키 지문으로 수령 도구를 실행했습니다. 개인 교수자 계정과 다중 인증으로 로그인했습니다."],
+ ["교내 접속","학생 PC에서 학습 포털과 IDE를 열고 같은 분반에서 과제를 수령했습니다. 관리자 점검에서 서버와 채점 작업자가 정상입니다."],
+ ["제출과 재제출","두 학생 중 한 명만 제출하고 점수 공개 후 다시 제출했습니다. 전체 제출 1명, 미제출 1명, 재제출 1명이고 최신 점수와 이전 최고점이 맞습니다."],
+ ["첫 학생의 개인 자료","두 시험 계정에 서로 다른 자료와 점수를 배정했습니다. 첫 계정에서 본인 자료와 점수만 보이고 비공개 항목은 보이지 않습니다."],
+ ["로그아웃 취소와 완료","작성 중에 로그아웃을 취소해 답안이 남아 있는지 확인했습니다. 답안을 저장하고 로그아웃한 뒤 뒤로 가기와 새로고침으로 개인 기록이 다시 열리지 않습니다."],
+ ["공용 좌석 교대 · 다음 학생","IDE를 종료하고 같은 PC와 브라우저에서 다음 학생으로 로그인했습니다. 이전 학생의 로그인 정보, 코드, 제출 이력, 점수와 개인 자료가 보이지 않습니다."],
+ ["백업과 복원","별도 시험 장비에 같은 판의 모의 수업을 복원했습니다. 점수와 자료 공개 상태를 대조하고 재제출까지 확인했습니다."],
+ ["재부팅 후 수업 재개","시험 서버를 재부팅하고 설치 계정에 로그인하기 전에도 학생 PC에서 과제를 조회하고 채점 결과를 받았습니다."]
+];
+let ready=false,serial=0;
+const choice=()=>$("edition").value+"-"+$("arch").value;
+function progress(){
+  const n=list.querySelectorAll("input:checked").length,total=list.children.length;
+  const complete=ready&&n===total;
+  $("count").textContent=n+" / "+total+" 확인";
+  $("count").dataset.done=complete?"yes":"no";
+  $("next").textContent=!ready?"기록 대조 전 · 운영 승인과 별개입니다.":
+    complete?"체크 완료 · 기관 담당자의 별도 운영 승인이 필요합니다.":
+    "미확인 "+(total-n)+"건 · 시험 결과를 인쇄할 수 있습니다.";
+}
+function reset(){
+  $("help").textContent="설치 기록이 일치하면 체크할 수 있습니다. 합성 계정과 모의 과제를 사용하세요.";
+  serial++; ready=false;button.disabled=true;$("file").value="";
+  $("alert").textContent="";$("state").textContent="설치 기록을 기다리고 있습니다";$("identity").textContent="";
+  $("command").textContent='read -r -p "발행자 공개키 지문 " fingerprint\nread -r -p "설치 폴더 절대 경로 " root\n'+
+    '(umask 077 && set -C && python3.12 -ISB Receive.pyz installed --delivery delivery --expect '+choice()+
+    ' --fingerprint "$fingerprint" --directory "$root" --json > installed.json)';
+  list.replaceChildren();
+  const items=checks.slice();
+  if($("edition").value==="google")items.splice(1,0,["Google 연동",
+    "기관용 테스트 계정으로 허용한 기능과 동의 범위를 점검했습니다. 로그인을 사용하는 경우 수강 명단 대조를, Classroom을 사용하는 경우 선택 수업과 권한을 확인했습니다."]);
+  for(const [title,description] of items){
+    const li=document.createElement("li"),label=document.createElement("label"),box=document.createElement("input");
+    const text=document.createElement("span"),name=document.createElement("b"),detail=document.createElement("small");
+    box.type="checkbox";box.disabled=true;box.autocomplete="off";name.textContent=title;detail.textContent=description;
+    text.append(name,detail);label.append(box,text);li.append(label);list.append(li);
+  }
+  progress();
+}
+function keys(data,names){
+  return data!==null && typeof data==="object" && !Array.isArray(data)
+    && Object.keys(data).length===names.length && names.every(k=>Object.hasOwn(data,k));
+}
+function matches(data,want){
+  return keys(data,Object.keys(want)) && Object.keys(want).every(k=>data[k]===want[k]);
+}
+function accept(text){
+  const msg=JSON.parse(text);
+  // The CLI emits a single record with ASCII fields and no whitespace inside any value.
+  if(!msg||Object.getPrototypeOf(msg)!==Object.prototype||JSON.stringify(msg)!==text.replace(/[ \t\n\r]/g,""))throw Error();
+  if(msg.ok===false)throw Error("failed");
+  if(msg.action==="check"||msg.action==="prepare")throw Error("early");
+  if(!keys(msg,["schema","action","ok","edition","arch","release","manifest_sha256","signature_verified",
+              "publisher_fingerprint","artifacts","installed","verified_at_utc","receipt_signed","production_approved"]) ||
+     msg.schema!=="autograde.guided-receipt.v1" || msg.action!=="installed" || msg.ok!==true ||
+     msg.receipt_signed!==false || msg.production_approved!==false || msg.signature_verified!==true ||
+     typeof msg.publisher_fingerprint!=="string"||!/^SHA256:[A-Za-z0-9+/]{43}$/.test(msg.publisher_fingerprint))throw Error();
+  if(msg.edition!==$("edition").value || msg.arch!==$("arch").value)throw Error("choice");
+  const row=spec.editions[choice()];
+  if(msg.release!==spec.release || msg.manifest_sha256!==spec.manifest || !matches(msg.installed,row.installed)
+      || !matches(msg.artifacts,row.artifacts))throw Error("version");
+  const stamp=msg.verified_at_utc;
+  if(typeof stamp!=="string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/.test(stamp) ||
+     new Date(stamp).toISOString()!==stamp.slice(0,19)+".000Z")throw Error();
+  const when=new Date(stamp).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",hour12:false});
+  ready=true;
+  $("state").textContent="기록과 배포 목록 일치 · "+$("edition").selectedOptions[0].textContent+" · "+msg.arch;
+  $("identity").textContent="검사 시각 "+when+" (한국 시간) · 지원용 지문 "+row.installed.manifest_sha256.slice(0,16)+
+    " · 원본 "+row.installed.source_files+"개 중 Python 패키지 파일 "+row.installed.python_files+"개";
+  $("help").textContent="전산 담당자와 교수자가 해당 장비에서 직접 확인한 항목만 표시하세요.";
+  for(const box of list.querySelectorAll("input"))box.disabled=false;
+  button.disabled=false;progress();
+}
+const messages={failed:"설치 대조가 실패했습니다. 서버에서 오류를 해결한 후 다시 대조하세요.",
+  early:"설치 전 기록입니다. 설치 완료 후 Receive.pyz installed 명령으로 기록을 만드세요.",
+  choice:"요청한 로그인 방식 또는 CPU와 다릅니다. 선택과 설치 장비를 확인하세요.",
+  version:"이 판의 배포 목록 또는 설치 파일과 맞지 않습니다. 같은 판의 원본으로 설치 대조를 다시 실행하세요."};
+$("file").addEventListener("change",async()=>{
+  const file=$("file").files[0];reset();const at=serial;
+  if(!file)return;
+  try{
+    if(file.size<2||file.size>16384)throw Error();
+    const text=await file.text();
+    if(at===serial)accept(text);
+  }catch(e){
+    if(at!==serial)return;
+    reset();$("alert").textContent=messages[e.message]||"설치 대조 결과를 읽을 수 없습니다. 원본 installed.json 파일을 선택하세요.";
+  }
+});
+$("open").onclick=()=>{reset();$("file").click()};
+$("clear").onclick=()=>{reset();$("open").focus()};
+$("edition").onchange=$("arch").onchange=reset;
+list.onchange=progress;
+button.onclick=()=>{if(ready)window.print()};
+window.addEventListener("pagehide",reset);
+window.addEventListener("pageshow",reset);
+reset();
+</script>
+</body></html>

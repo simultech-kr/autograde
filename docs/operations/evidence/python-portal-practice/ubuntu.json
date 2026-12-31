@@ -1,0 +1,266 @@
+{
+  "release": "R10.49.31",
+  "scope": "local synthetic QA only",
+  "signed": false,
+  "production_approved": false,
+  "physical_classroom_verified": false,
+  "external_google_verified": false,
+  "independent_teacher_verified": false,
+  "media_sha256": "11e0d91eb7b3262b5ceafba4ebf3411ed7bdde9939eaa3dbe11d5ee5dbd7a359",
+  "platform_kits": {
+    "amd64": "9b53e1c1ccdc1385d3c29974cc3a27f9f551083b7eda97529392e3867cae6cf9",
+    "arm64": "cf4a9dcebd162bffba35880c46c03f8d5d132ecda01151756393e2474a76aadf"
+  },
+  "dependencies": {
+    "amd64": {
+      "standard": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d",
+      "google": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5"
+    },
+    "arm64": {
+      "standard": "051c5b48d37edc87b8baa68b67bbf137c53efbf9a39075808a5eb3bdb43d202e",
+      "google": "d3926703de45ab0e382860670c1a458552e03525db3c9f5a1e9e0dad6faf1114"
+    }
+  },
+  "ubuntu_vm": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "arch": "aarch64",
+    "vcpus": 8,
+    "memory_gib": 8,
+    "virtualization": "Apple Virtualization",
+    "network_interfaces": 0,
+    "python": "3.12.3",
+    "node": "26.15.1",
+    "docker": "29.1.3",
+    "grader": "linux/arm64",
+    "ordinary_user": true
+  },
+  "ubuntu_x64": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "arch": "x86_64",
+    "emulated": true,
+    "full_rehearsal": false,
+    "verified": [
+      "cpu selection",
+      "released files",
+      "dependencies offline install and load",
+      "refuse container rehearsal",
+      "process guard"
+    ]
+  },
+  "macos_upgrade": {
+    "versions": [
+      "R10.49.30",
+      "R10.49.31"
+    ],
+    "arch": "arm64",
+    "comparison_sha256": "55fb792ee2dbb2cbf4d905923201ce6d2b6c1094e0432831baa50c3c843c2ffc",
+    "review_targets_sha256": "3a52600a6c1e34356812d14edac2b29f642b2884cf27a55f9a55cb863995a480",
+    "editions": {
+      "standard": {
+        "after_upgrade": true,
+        "after_restore": true,
+        "matched_files": {
+          ".venv/lib/python3.12/site-packages": 831,
+          "source": 417,
+          "source/web/node_modules": 12533
+        },
+        "review_items_pending": 32,
+        "report_sha256": "a66dc60ba10d39bdb1947ccd44de196ba0e060020d9a16f49cd7f3318571b99f"
+      },
+      "google": {
+        "after_upgrade": true,
+        "after_restore": true,
+        "matched_files": {
+          ".venv/lib/python3.12/site-packages": 1199,
+          "source": 417,
+          "source/web/node_modules": 12533
+        },
+        "review_items_pending": 32,
+        "report_sha256": "57e3a8e5048df4e4a9dd36fcbb5986acf509a7d7160482c6d289aa54a5c33384"
+      }
+    }
+  },
+  "rehearsals": [
+    {
+      "edition": "standard",
+      "system": "Ubuntu 24.04.5 LTS",
+      "arch": "aarch64",
+      "started_utc": "2026-12-25T23:56:10.042153+00:00",
+      "report_sha256": "c0059b1f8e0d33d4e6ab7e84d6e9dd3531c62a0a447be0fbaa5275f013e3c746",
+      "kit_sha256": "fc5d40a22b95918383ccdfe94641c8d80806c3f77d9f9146ac29210149a12766",
+      "metrics": {
+        "workers": 4,
+        "students": 20,
+        "web_submissions": 40,
+        "replays": 8,
+        "portal_results": 40,
+        "verified_exports": 2,
+        "improved": 10,
+        "regressed": 10,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "ide_claims": 0,
+        "first_visible_seconds": {
+          "p95": 29.212,
+          "max": 29.431
+        },
+        "final_visible_seconds": {
+          "p95": 29.462,
+          "max": 29.66
+        }
+      },
+      "result_html_sha256": "dd15c26fe5e30dd79b572d7be081ed423e433719a1bff5f39a61f05d708b5b97"
+    },
+    {
+      "edition": "standard",
+      "system": "Ubuntu 24.04.5 LTS",
+      "arch": "aarch64",
+      "started_utc": "2026-12-25T23:48:15.078691+00:00",
+      "report_sha256": "512d87801100a61f02e912465953b05d948bbd8798feafa33f2aa75d889a96b7",
+      "kit_sha256": "fc5d40a22b95918383ccdfe94641c8d80806c3f77d9f9146ac29210149a12766",
+      "metrics": {
+        "workers": 8,
+        "students": 20,
+        "web_submissions": 40,
+        "replays": 8,
+        "portal_results": 40,
+        "verified_exports": 2,
+        "improved": 10,
+        "regressed": 10,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "ide_claims": 0,
+        "first_visible_seconds": {
+          "p95": 29.858,
+          "max": 30.063
+        },
+        "final_visible_seconds": {
+          "p95": 29.847,
+          "max": 30.035
+        }
+      },
+      "result_html_sha256": "17f5cc5ca0cb0a5885f456ce936dfb09434b15bd7a79abc0b11df3ff81b95ded"
+    },
+    {
+      "edition": "standard",
+      "system": "Darwin",
+      "arch": "arm64",
+      "started_utc": "2026-12-25T23:39:03.252781+00:00",
+      "report_sha256": "fd93f369dd1626286b3c20f3bce7d0429b42ecb1bc52675c3b27ea45ea49e8fb",
+      "kit_sha256": "fc5d40a22b95918383ccdfe94641c8d80806c3f77d9f9146ac29210149a12766",
+      "metrics": {
+        "workers": 4,
+        "students": 20,
+        "web_submissions": 40,
+        "replays": 8,
+        "portal_results": 40,
+        "verified_exports": 2,
+        "improved": 10,
+        "regressed": 10,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "ide_claims": 0,
+        "first_visible_seconds": {
+          "p95": 12.334,
+          "max": 12.397
+        },
+        "final_visible_seconds": {
+          "p95": 12.312,
+          "max": 12.498
+        }
+      }
+    },
+    {
+      "edition": "google",
+      "system": "Ubuntu 24.04.5 LTS",
+      "arch": "aarch64",
+      "started_utc": "2026-12-25T23:59:10.502027+00:00",
+      "report_sha256": "a6978dec1c6550f553ac69288c004719cbe5f2e9f42e4e0bcc8bf1c57628d1fa",
+      "kit_sha256": "942daa70257600d288cc742d84aa04450efe8d15f2ea71cc0d9ebfe483db238f",
+      "metrics": {
+        "workers": 4,
+        "students": 20,
+        "web_submissions": 40,
+        "replays": 8,
+        "portal_results": 40,
+        "verified_exports": 2,
+        "improved": 10,
+        "regressed": 10,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "ide_claims": 0,
+        "first_visible_seconds": {
+          "p95": 29.023,
+          "max": 29.236
+        },
+        "final_visible_seconds": {
+          "p95": 29.061,
+          "max": 29.248
+        }
+      },
+      "result_html_sha256": "99cf080b43432bf7cbaa76176f7a69ef5ca6bab674a109aecac9e89c13e7c127"
+    },
+    {
+      "edition": "google",
+      "system": "Ubuntu 24.04.5 LTS",
+      "arch": "aarch64",
+      "started_utc": "2026-12-25T23:51:31.234995+00:00",
+      "report_sha256": "bab1dafd125c5e2e72cbe89a2668db749658c1bf9148fbf82e9ad42094f7499a",
+      "kit_sha256": "942daa70257600d288cc742d84aa04450efe8d15f2ea71cc0d9ebfe483db238f",
+      "metrics": {
+        "workers": 8,
+        "students": 20,
+        "web_submissions": 40,
+        "replays": 8,
+        "portal_results": 40,
+        "verified_exports": 2,
+        "improved": 10,
+        "regressed": 10,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "ide_claims": 0,
+        "first_visible_seconds": {
+          "p95": 29.55,
+          "max": 29.727
+        },
+        "final_visible_seconds": {
+          "p95": 29.741,
+          "max": 29.899
+        }
+      },
+      "result_html_sha256": "43d735d29b6b6e38ed97a5b029c908c9b99dd1861d2a9f8aa8a741b5bd5676e9"
+    },
+    {
+      "edition": "google",
+      "system": "Darwin",
+      "arch": "arm64",
+      "started_utc": "2026-12-25T23:40:47.562499+00:00",
+      "report_sha256": "9c3f7d16c342b2c9460c4b3e124be908b8dada8c34d251f553471bd901282e0b",
+      "kit_sha256": "942daa70257600d288cc742d84aa04450efe8d15f2ea71cc0d9ebfe483db238f",
+      "metrics": {
+        "workers": 4,
+        "students": 20,
+        "web_submissions": 40,
+        "replays": 8,
+        "portal_results": 40,
+        "verified_exports": 2,
+        "improved": 10,
+        "regressed": 10,
+        "previous_verified": 20,
+        "verified_logouts": 20,
+        "ide_claims": 0,
+        "first_visible_seconds": {
+          "p95": 15.532,
+          "max": 15.552
+        },
+        "final_visible_seconds": {
+          "p95": 18.423,
+          "max": 18.527
+        }
+      }
+    }
+  ],
+  "license_review_complete": false,
+  "example_result_sha256": "ca554b84bce3eab228dab47fa160833eda687b3bc297a28d7d432be39093fff0",
+  "launcher_sha256": "be501a7bbb86735407a17a6d86371146f38c56266a069d3b87d5e2e1f4c3245e"
+}

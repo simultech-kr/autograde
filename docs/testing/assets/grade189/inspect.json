@@ -1,0 +1,42 @@
+{
+  "cli_sha256": "4e1eed9533abec39ec58f4e36fa9d71b73680868724b575ad7131d187ac09187",
+  "inspectors": {
+    "3405e7cc80d5": {
+      "google": "4f838f86eedd63efb554342c10622f05155b38f3a60a127992736cbf862dc1b4",
+      "standard": "0ad88b327a9f92300c2816a68307742d5fe1501b504b447fb3d685238929563d"
+    },
+    "e0d6c0c18db4": {
+      "google": "d79256cd843abe43ae078d045b744e1ef1bfa99a7f89bff6d74821850ead67e0",
+      "standard": "f3c3c096ccf0c347ac0c1afc2baedbcd761e915442d56b77b42cced4d8f714fc"
+    }
+  },
+  "installed": false,
+  "interrupted_checks_per_release_edition": 8,
+  "passed": 120,
+  "production_approved": false,
+  "release": "3405e7cc80d5",
+  "skipped": 0,
+  "source_sha256": {
+    "scripts/build_history_inspect.py": "913059d430cf5610008f827f987c59284365c7f547a313a06925cc426d46ece8",
+    "tests/unit/test_history_inspect.py": "7afd93550d1751c74b7924262cc10c8b19b010093a71bec5ba8ee8739b0187f5",
+    "tests/unit/test_install_diagnosis.py": "e9c85df63bc43990de4278bd09f63fe63c8ac01a78b2d34766be1acf9db011d4",
+    "tests/unit/test_portal_failure.py": "3e247fdfe76191af563fccc77f8d631336e2281e7ad1a9beeed9d0ca73d6e410",
+    "tests/unit/test_portal_inspect.py": "8076ba21e4d7f29cb10d5ff082b45239c9ecee44b9f74e44989bf7d1795bb345",
+    "tests/unit/test_portal_inspect_media.py": "4799d7f9d5560a91a7d899c1c92dc7c88054426f58580a36f77bb2a73a5158f4"
+  },
+  "sums_sha256": "bc0a8d71149ca72f44055c0ef2eae6cf3202b1210f5519aee298d4b49bcffc90",
+  "synthetic": true,
+  "temporary_removed": true,
+  "tested": [
+    "test_frozen_tool_and_help_do_not_share_policy",
+    "test_changed_input_never_creates_output",
+    "test_existing_and_changed_bundle_never_overwritten",
+    "test_readonly_interrupted_source_pairs[standard-readiness]",
+    "test_readonly_interrupted_source_pairs[standard-history]",
+    "test_readonly_interrupted_source_pairs[google-readiness]",
+    "test_readonly_interrupted_source_pairs[google-history]",
+    "test_npm_diagnostic_keeps_local_data_private"
+  ],
+  "verified": true,
+  "zip_sha256": "1f453b3df0e41e119031275e12ac09f802f367535757f8bc0616d0ec742d1d6c"
+}

@@ -1,0 +1,60 @@
+{
+  "changed_test_ids": [
+    [
+      "tests.unit.test_content_store",
+      "test_invalid_text_or_oversize_rejected[data-bytes-26214401-1b55f713d105]"
+    ],
+    [
+      "tests.unit.test_exam_papers",
+      "test_pdf_upload_rejects_invalid_or_oversized_without_modifying_draft[data-bytes-10485761-e2be3b83c289]"
+    ]
+  ],
+  "core": 1003,
+  "core_before_and_after": true,
+  "errors": 0,
+  "failed": 0,
+  "features": 29,
+  "modules": [
+    "tests/unit/test_backup_health.py",
+    "tests/unit/test_backup_publication_health.py",
+    "tests/unit/test_backup_ide_health.py",
+    "tests/unit/test_backup_rubric_health.py",
+    "tests/unit/test_publication_backup_panel.py",
+    "tests/unit/test_field_exam.py",
+    "tests/unit/test_field_content.py",
+    "tests/unit/test_field_backup.py",
+    "tests/unit/test_qa_run.py",
+    "tests/unit/test_verified_builds.py",
+    "tests/unit/test_transfer_check.py",
+    "tests/unit/test_transfer_content.py",
+    "tests/unit/test_transfer_review.py",
+    "tests/unit/test_transfer_review_vm.py",
+    "tests/unit/test_transfer_package.py",
+    "tests/unit/test_transfer_publications.py",
+    "tests/unit/test_portal_boot.py",
+    "tests/unit/test_build_ubuntu_boot.py",
+    "tests/unit/test_server_move.py",
+    "tests/unit/test_operations_readiness.py",
+    "tests/unit/test_operations_cli.py",
+    "tests/unit/test_content_store.py",
+    "tests/unit/test_exam_papers.py",
+    "tests/unit/test_restore_students_publications.py",
+    "tests/integration/test_content_api.py",
+    "tests/integration/test_instructor_content.py",
+    "tests/integration/test_instructor_content_http.py",
+    "tests/integration/test_instructor_exam_papers.py",
+    "tests/integration/test_exam_paper_browser.py",
+    "tests/integration/test_exam_paper_http.py",
+    "tests/integration/test_student_material_http.py",
+    "tests/integration/test_student_material_api.py",
+    "tests/integration/test_instructor_gradebook.py",
+    "tests/integration/test_student_gradebook_http.py",
+    "tests/integration/test_instructor_semester_web.py",
+    "tests/unit/test_publication_operations.py",
+    "tests/unit/test_publication_move.py",
+    "tests/unit/test_compact_test_ids.py"
+  ],
+  "production_approved": false,
+  "skipped": 0,
+  "unique_tests": 1032
+}

@@ -1,0 +1,44 @@
+{
+  "archive_sha256": "dbc3c664d693c87f0a4fe5b2e1d6f8e3f18b3b006823ec99a05117298e6945d6",
+  "checks": [
+    "fresh installation, first administrator MFA and new section",
+    "separate instructor with access to the assigned section",
+    "roster before activation, course opening and invitation",
+    "membership changed after issuance, session rechecked and fresh code issued",
+    "invited student registration, opt-in, verification and roster match",
+    "enrollment count and scoped list, Python assignment setup and recheck",
+    "Python practice, official submission and grade"
+  ],
+  "edition": "standard",
+  "google_signin": false,
+  "harness_sha256": {
+    "scripts/faculty_live.py": "c39cc432f9e977801869507d173f370f01f0701ddd782f85eaf57b5150c74a96",
+    "tests/isolated/check_first_course.py": "95d8eb9d8c3c81491a1fa294289a8a1d7abf91960d71b9e2c2645794797cf8a4",
+    "tests/isolated/classroom_https.py": "635687f912fd1006bebcd7ab9769767848f5918f692cd2995878b22ce7553454",
+    "tests/isolated/first_course_server.py": "cbfef4949b2482d844266d112791e18522b301db3132376aaa836294abc43f2e"
+  },
+  "images": {
+    "assigned-1366.png": "0be7d8232c2fdcc9fd27d7de654d3eecd2fa442a1dc388e070b9e10295e5e6b0",
+    "grant-1366.png": "b3c1e9b230db231ff4596c20a19d06aecacf4c6f765c563821301151e41d6f4e",
+    "hint-375.png": "a79fde3abf1b1e9894e3fd1948e800cd57a3eeff5dab2b22371be579cb7b425f",
+    "pending-375.png": "61401871e3983bffa91ca9efc8bbf262dc06e636dfb22ce84021e4995a3fcdf1",
+    "result-1366.png": "a80aadf7daeeecad5777b35aca740b84d02c80c2415bd60e2034a2d4f63fcf5b"
+  },
+  "local_https": true,
+  "next_build": true,
+  "passed": true,
+  "previous_best": 60,
+  "production_approved": false,
+  "retained_empty_directories": 2,
+  "scores": [
+    60,
+    100
+  ],
+  "scratch_removed": false,
+  "server_sha256": "d9011905898d57ff093d5645fc61d382763c824dd16ccbac3d39785fd82cb1c2",
+  "source_commit": "ac34029ae9c2ef9cd8c85df8144e26a9a24e0ecf",
+  "start_flow": true,
+  "synthetic": true,
+  "wheel_entries": 297,
+  "wheel_sha256": "ae958379ebfe594d87ae6194d82b80459ba960e81b1d1357ea1856a6675a530f"
+}

@@ -1,0 +1,27 @@
+{
+  "candidate_sha256": "9e990b0465057b64e0c6d73631716c7673591234ac34185c2ad2cca483dcafb7",
+  "chrome_sources": 5,
+  "counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 668,
+    "skipped": 0,
+    "tests": 668,
+    "todo": 0
+  },
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "files": 161,
+  "next_build": true,
+  "node": "v26.13.0",
+  "npm": "11.20.0",
+  "offline": true,
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "test_files": 33,
+  "transfer_sha256": "f13bc2c2fe8b1a17350e3612d2a1a1d45f12ace070efb934190fd75ad67d61ed",
+  "typecheck": true
+}

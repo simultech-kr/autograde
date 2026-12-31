@@ -22,7 +22,9 @@ finally:
 
 sys.path.insert(0, str(HERE.parent / "src"))
 try:
-    from autograde.python_faculty_studio import DRAFT_EDITOR, EDITOR, SEPARATOR, STUDIO_SHA256, _edit, _hash, compose
+    from autograde.python_faculty_studio import (
+        DRAFT_EDITOR, EDITOR, SEPARATOR, LEGACY_STUDIO_SHA256 as STUDIO_SHA256, _edit, _hash, compose,
+    )
 finally:
     sys.path.pop(0)
 
@@ -55,7 +57,7 @@ def _runtime(raw: bytes):
 def render(editor: bytes, student: bytes) -> bytes:
     if sha256(editor).hexdigest() not in {EDITOR, DRAFT_EDITOR}:
         raise ValueError("검토한 원본 편집기를 선택하세요.")
-    return compose(editor, _runtime(student))
+    return compose(editor, _runtime(student), legacy=True)
 
 
 def from_teacher(teacher: Path):

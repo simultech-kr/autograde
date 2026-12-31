@@ -1,0 +1,19 @@
+{
+  "checks_sha256": "fb2f4dc3dfd91845b8c2c56ec6bafccb4981d7776d63d350d884a142bdd126a3",
+  "modules": {
+    "tests/integration/test_instructor_account_history.py": 7,
+    "tests/integration/test_instructor_browser_auth.py": 7,
+    "tests/integration/test_instructor_grant_picker.py": 4,
+    "tests/integration/test_instructor_login_tabs.py": 6,
+    "tests/integration/test_instructor_personal_auth.py": 8,
+    "tests/integration/test_instructor_portal.py": 17,
+    "tests/integration/test_instructor_session_activity.py": 12,
+    "tests/integration/test_preparation_roster_web.py": 9
+  },
+  "passed": true,
+  "portal_sha256": "6f6c4f5634f4c5217d15737232600b450322cda3d3df60f667acf643ef0b2e44",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 84079465,
+  "tests": 70
+}

@@ -7,8 +7,15 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+try:
+    from scripts import check_mac_trial_sbom as checker
+finally:
+    sys.path.pop(0)
 
 
 def digest(data):
@@ -18,13 +25,15 @@ def digest(data):
 def check(root: Path, evidence: Path):
     app = root / "Autograde Python.app"
     subprocess.run(["/usr/bin/codesign", "--verify", "--strict", app], check=True)
+    summary = checker.verify_installed(root)
     folder = root / "notices"
     source = folder / "START.html"
     page_pin = (app / "Contents/Resources/Notices.sha256").read_bytes()
     assert source.resolve() == source and digest(source.read_bytes()).encode() == page_pin
     actual = (folder / "components.json").read_bytes()
     index = json.loads(actual)
-    integrated = index["release"] in ("10.45.0", "10.46.0", "10.46.1", "10.47.0", "10.48.0", "10.48.1")
+    assert summary["catalog_sha256"] == digest(actual) and summary["release"] == index["release"]
+    integrated = index["release"] in checker.integrated_pins()
     assert integrated or index["release"] in ("10.41.13", "10.41.14")
     current = index["release"] != "10.41.13"
     rows = index["components"]
@@ -32,6 +41,7 @@ def check(root: Path, evidence: Path):
     sbom_path = folder / "Autograde-Python.cdx.json"
     assert sbom_path.resolve() == sbom_path
     inventory = sbom_path.read_bytes()
+    assert summary["sbom_sha256"] == digest(inventory)
     sbom = json.loads(inventory)
     assert sbom["bomFormat"] == "CycloneDX" and sbom["metadata"]["component"]["version"] == index["release"]
     assert any(item["aggregate"] == "incomplete" for item in sbom["compositions"])
@@ -41,7 +51,9 @@ def check(root: Path, evidence: Path):
     evidence.mkdir(mode=0o700)
     traffic, errors = [], []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome", headless=True)
+        browser = pw.chromium.launch(channel="chrome", headless=True, args=[
+            "--disable-background-networking", "--disable-component-update", "--disable-sync",
+            "--password-store=basic", "--use-mock-keychain"])
         context = browser.new_context(offline=True, service_workers="block", accept_downloads=True)
         page = context.new_page()
         page.set_default_timeout(5000)
@@ -233,7 +245,8 @@ def check(root: Path, evidence: Path):
         assert traffic == [source.as_uri()] and not errors
         context.close()
         browser.close()
-    report = dict(passed=True, synthetic=True, production_approved=False, sha256=page_pin.decode(),
+    report = dict(passed=True, synthetic=True, release=summary["release"], production_approved=False,
+                  license_review_complete=False, unknown_versions=summary["unknown_versions"], sha256=page_pin.decode(),
                   catalog_sha256=digest(actual), components=len(rows), notices=len(texts), unlinked=3, declarations=2,
                   sbom_sha256=digest(inventory), sbom_components=len(sbom["components"]),
                   review_sha256=digest(data), review_items=len(review["items"]), versions_verified=True,

@@ -1,0 +1,94 @@
+{
+  "assets_requested": 0,
+  "html_sha256": "fd80ad584dee4cce27f6beae116fdf98e9e7ec928f89af2a15951e2a3513e4dc",
+  "layout": [
+    {
+      "cols": 2,
+      "overflow": false,
+      "start": 1,
+      "theme": "light",
+      "viewport": 320
+    },
+    {
+      "cols": 2,
+      "overflow": false,
+      "start": 1,
+      "theme": "light",
+      "viewport": 375
+    },
+    {
+      "cols": 2,
+      "overflow": false,
+      "start": 1,
+      "theme": "light",
+      "viewport": 710
+    },
+    {
+      "cols": 5,
+      "overflow": false,
+      "start": 1,
+      "theme": "light",
+      "viewport": 711
+    },
+    {
+      "cols": 5,
+      "overflow": false,
+      "start": 1,
+      "theme": "light",
+      "viewport": 1024
+    },
+    {
+      "cols": 5,
+      "overflow": false,
+      "start": 1,
+      "theme": "light",
+      "viewport": 1366
+    },
+    {
+      "cols": 2,
+      "overflow": false,
+      "start": 1,
+      "theme": "dark",
+      "viewport": 320
+    },
+    {
+      "cols": 2,
+      "overflow": false,
+      "start": 1,
+      "theme": "dark",
+      "viewport": 375
+    },
+    {
+      "cols": 2,
+      "overflow": false,
+      "start": 1,
+      "theme": "dark",
+      "viewport": 710
+    },
+    {
+      "cols": 5,
+      "overflow": false,
+      "start": 1,
+      "theme": "dark",
+      "viewport": 711
+    },
+    {
+      "cols": 5,
+      "overflow": false,
+      "start": 1,
+      "theme": "dark",
+      "viewport": 1024
+    },
+    {
+      "cols": 5,
+      "overflow": false,
+      "start": 1,
+      "theme": "dark",
+      "viewport": 1366
+    }
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 0
+}

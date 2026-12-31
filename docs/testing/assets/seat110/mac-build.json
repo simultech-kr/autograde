@@ -1,0 +1,13 @@
+{
+  "archive_sha256": "49a917e77c37e6f472d1b1a026b38f3033ee193527491e3e334fb43e250effdf",
+  "extension": "0.5.42",
+  "extension_inputs": "f15106d6da204c4d568d37a01d0e938be7a822ad5bc7d32e1adb1a2e138aab49",
+  "node": "26.13.0",
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "signing": "ad-hoc",
+  "temporary_file_bytes": 7142659057,
+  "upstream": "2d0b7506a36c1d6db9a466440131a8e01eab2289",
+  "zip_bytes": 615970637
+}

@@ -1,0 +1,10 @@
+{
+  "dylib_compatibility": "1.0",
+  "dylib_current": "40.0",
+  "library": "/usr/lib/libffi.dylib",
+  "platform_version": "27.2.1",
+  "system_load_command": "LC_ID_DYLIB",
+  "target": "macos-arm64",
+  "upstream_version": null,
+  "wheel_executed": false
+}

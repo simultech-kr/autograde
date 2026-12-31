@@ -1,0 +1,22 @@
+{
+  "delivery_signature_checked": false,
+  "includes_server": false,
+  "inputs": {
+    "desk": "3bc4da7be1553831a0ef920849d322ea86767a3716020b1ac2d75465229202f1",
+    "health": "e64bf027738153d67a7b249f14e49c469f4434727a17b1064cf49899cd21fbd1",
+    "pack": "18c6cb2684bdcb311b3834559c2c38cc5f3cea5c7314b524012b3486de14af74",
+    "site": "9cd0f8d920d048825240754ae76a377561a94f154dd8a1184bcd2f676b180958"
+  },
+  "inspector_sha256": "a846f2ade56c6b1b8399fdcf1076506acb7baa56bf98c97b63ac0581118537ea",
+  "installed": false,
+  "orders_created": 0,
+  "previous_desk_changed": false,
+  "production_approved": false,
+  "release": "3405e7cc80d5",
+  "revision": 2,
+  "sums_sha256": "e1f503823eee28948a157928e6a7fea13be51428f4f424c1e4008140e0d6ce9c",
+  "tool_files": 9,
+  "verified": true,
+  "zip_bytes": 374861,
+  "zip_sha256": "9364c04cd21b075ad9fd7a3f0ff37827a79e3b26557049fb6c096c4ec9b9a27e"
+}

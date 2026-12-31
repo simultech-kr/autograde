@@ -1,0 +1,38 @@
+{
+  "arch": "amd64",
+  "artifacts": {
+    "Autograde-Classroom-f199b2ad85c3-standard-amd64.zip": "68fa32f2c9c186fd69e12cd1ed47257d23e3aebb38fe9d6bf721fef52cf06b71",
+    "Autograde-Tools-f199b2ad85c3.zip": "00dc343a68e315ff7ea86c87dad8ccadf92aa80d22b7af5014daced161506324"
+  },
+  "catalog_sha256": "3584bd22836b7dad4c1c70812a15f7baee9bd07f9faa2ab2fdd2ff6d43133252",
+  "edition": "standard",
+  "guest_sha256": "845b8d886aa84ce7a9da5278919f5476b3c4662620464fc2075004710f84e4f7",
+  "host_docker_socket": false,
+  "host_mounts": false,
+  "installed": {
+    "manifest_sha256": "2e02b10c8604d36c045bbaf01398b55c3704b27798a5704328090f185ebd81c8",
+    "python_files": 302,
+    "source_files": 469,
+    "wheel_sha256": "3863c3eafa8b53713c76e57f44d248f37695e155f1e3c6e0044c5e1667d44607"
+  },
+  "isolated_container_removed": true,
+  "network": "none",
+  "openssh": "1:9.6p1-3ubuntu13.20",
+  "passed": true,
+  "production_approved": false,
+  "production_installation": false,
+  "python": "3.12.3",
+  "receiver_sha256": "4f01795be2195a3d549de5b068bdddd20815239d140948dbe499d57f33ac3f9c",
+  "rejected": [
+    "source",
+    "installed_package"
+  ],
+  "release": "f199b2ad85c3",
+  "restored": true,
+  "scratch_removed": true,
+  "service_started": false,
+  "signed_by_test_key": true,
+  "synthetic": true,
+  "ubuntu": "24.04",
+  "wheel_installed_offline": true
+}

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 import sys
 import threading
 from typing import Optional
@@ -57,6 +58,13 @@ def emit_operator_event(
             if _EXCEPTION_NAME.fullmatch(exception_name) is not None
             else "Exception"
         )
+    if isinstance(exception, sqlite3.OperationalError):
+        code = getattr(exception, "sqlite_errorcode", None)
+        if type(code) is int and 0 <= code <= 65535:
+            payload["sqlite_code"] = code
+        stage = getattr(exception, "autograde_stage", None)
+        if type(stage) is str and stage in ("wal", "begin"):
+            payload["sqlite_stage"] = stage
     if (
         isinstance(submission_id, str)
         and _SUBMISSION_ID.fullmatch(submission_id) is not None
@@ -65,6 +73,26 @@ def emit_operator_event(
     if isinstance(request_id, str) and re.fullmatch(r'[a-f0-9]{32}', request_id):
         payload['request_id'] = request_id
 
+    _write_event(payload)
+
+
+def emit_attachment_interrupted(*, request_id, stage, reason, expected_bytes, written_bytes):
+    """Only count completed writes to our transport. They do not prove client delivery."""
+    payload = dict(component="http", level="warning", event="http_attachment_interrupted")
+    if type(request_id) is str and re.fullmatch(r"[a-f0-9]{32}", request_id):
+        payload["request_id"] = request_id
+    if type(stage) is str and stage in ("headers", "body", "finish"):
+        payload["stage"] = stage
+    if type(reason) is str and reason in ("timeout", "disconnect", "short_write", "io_error"):
+        payload["reason"] = reason
+    if (type(expected_bytes) is int and type(written_bytes) is int
+            and 0 <= written_bytes <= expected_bytes <= 25 * 1024 * 1024):
+        payload.update(expected_bytes=expected_bytes, written_bytes=written_bytes)
+    _write_event(payload)
+
+
+def _write_event(payload):
+    """Serialize a closed event built by one of the server's event producers."""
     try:
         line = json.dumps(
             payload,
@@ -86,4 +114,4 @@ def emit_operator_event(
             )
 
 
-__all__ = ["emit_operator_event"]
+__all__ = ["emit_operator_event", "emit_attachment_interrupted"]

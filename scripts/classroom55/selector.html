@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<title>서버 설치 파일 선택 · Autograde</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<header><strong>Autograde</strong><span>__VERSION__</span><b>미서명 시험본</b></header>
+<h1>서버 설치 파일 선택</h1>
+<p class="lead">기관 내부에서 시험할 서버를 기준으로 선택하세요. 실습실 PC의 운영체제는 달라도 됩니다.</p>
+<nav aria-label="설치 자료">
+<a href="#install" aria-current="page">새 설치</a><a href="#update">수업 갱신</a>
+<a href="#test">수업 점검</a><a href="#share">자료 전달</a>
+</nav>
+<noscript>로컬 파일을 고르려면 JavaScript를 켜고 다시 여세요.</noscript>
+<div id="workspace">
+<aside aria-labelledby="choices">
+<h2 id="choices">새 설치 대상</h2>
+<div class="filters">
+<div><label for="host">서버 장비</label><select id="host" autocomplete="off">__HOSTS__</select></div>
+<div><label for="edition">설치판</label><select id="edition" autocomplete="off">__EDITIONS__</select></div>
+</div>
+<details><summary>무엇을 선택할까요?</summary>
+<p>서버 터미널에서 <code>uname -m</code>으로 CPU를 확인하세요. Ubuntu의 x86_64는 x86-64, aarch64는 ARM64입니다. Mac은 Apple Silicon을 지원합니다.</p>
+<p>학번·비밀번호만 쓰면 표준판을 선택하세요. Google 로그인 또는 Classroom이 필요하면 Google 연동판을 선택하세요. 두 기능은 설치 후 따로 설정합니다.</p>
+</details>
+<p class="sub">선택은 이 창에만 적용됩니다. 갱신할 때는 기존 설치판을 유지합니다.</p>
+</aside>
+<main id="action">
+<section id="install" aria-labelledby="new-title">
+<h2 id="new-title" tabindex="-1">새 서버와 Python 채점기</h2>
+<p>새 장비에는 ZIP 한 개만 필요합니다. 채점기, 서버 설정, 역할별 안내와 실습실 점검 도구가 들어 있습니다.</p>
+<div class="selection" aria-live="polite">
+<p id="prompt">서버 장비와 설치판을 선택하세요.</p>
+<div id="chosen" hidden></div>
+</div>
+<h3>압축을 풀기 전</h3>
+<ol>
+<li>승인된 별도 경로로 받은 ZIP 지문과 대조하세요. 기준값이 없거나 불일치하면 중단하세요.</li>
+<li>전산 담당자의 비공개 폴더에 한 번만 풀고 <strong>START.html</strong>에서 시작하세요. 안쪽 서버 ZIP은 그대로 둡니다.</li>
+<li>기존 수업이 있다면 설치를 진행하지 말고 <a href="#update">수업 갱신</a>에서 버전을 확인하세요.</li>
+</ol>
+<details><summary>필요한 환경</summary>
+<p>일반 계정, Python 3.12와 venv, Node.js 24.15 이상 24.x 또는 26.x 정식판, npm, Git, Nginx와 로컬 Linux Docker가 필요합니다. 첫 채점기 등록에는 containerd 이미지 저장소를 사용합니다.</p>
+<p>교내 접속 대역과 인증서를 준비하세요. 443을 함께 쓰면 포털과 API의 호스트가 달라야 합니다. 한 호스트에서는 20010·20000처럼 포트를 구분하세요.</p>
+</details>
+</section>
+<section id="update" hidden aria-labelledby="update-title">
+<h2 id="update-title" tabindex="-1">기존 수업을 유지하며 갱신</h2>
+<p>기관 설치형 R10.49.54에서 같은 설치판으로 갱신할 때 사용합니다. Git 파일럿, 자체 수정본, 클라우드 서버에는 적용하지 마세요.</p>
+<p class="caution">수업 보관을 누르면 개인별 자료가 파기됩니다. 갱신 중에는 새 접수를 닫고, 채점과 자동 저장이 끝난 뒤 백업하세요.</p>
+<div id="update-files" class="selection">이 폴더에는 갱신 파일이 없습니다. 담당자에게 .54 → .55 갱신 ZIP과 .55 수령 도구를 함께 요청하세요.</div>
+<ol>
+<li>.54의 원본 내부 ZIP, 운영 도구, 설치 설정과 인증 자료를 보호된 별도 장소에 보관하세요.</li>
+<li>두 ZIP을 각각 설치 경로 밖에 풀고 수령 도구의 <strong>README.md</strong>에서 .55 내부 ZIP 재구성 절차를 확인하세요.</li>
+<li>갱신 ZIP의 <strong>START.html</strong>에서 점검, 백업, 복원 연습과 적용 절차를 따르세요. 갱신이 끝날 때까지 기존판 자료를 보존하세요.</li>
+</ol>
+</section>
+<section id="test" hidden aria-labelledby="test-title">
+<h2 id="test-title" tabindex="-1">수업을 열기 전</h2>
+<p>새 설치 ZIP의 <strong>START.html</strong>에서 순서대로 확인합니다. 설치와 실제 수업에는 별도의 확인이 필요합니다.</p>
+<ol>
+<li><strong>장비 준비</strong>에서 동봉 파일과 채점기를 확인하세요. 이미지가 없다고 확인한 경우에만 등록합니다.</li>
+<li><strong>서버 설치</strong>에서 설정을 저장하고 점검·설치·대조하세요. 관리자를 만들고 서비스를 따로 시작합니다.</li>
+<li><strong>첫 수업</strong>에서 시험 계정으로 실습실 두 좌석의 연결과 자료 접근 범위를 확인하세요. 세 번 제출해 최신 점수 60점과 이전 최고점 100점을 확인합니다.</li>
+<li><strong>운영·복원</strong>에서 시험 백업을 다른 장비에 복원하고 이전 IDE 연결과 담당 권한이 올바르게 처리되는지 확인하세요.</li>
+</ol>
+</section>
+<section id="share" hidden aria-labelledby="share-title">
+<h2 id="share-title" tabindex="-1">대상별로 전달할 자료</h2>
+<p class="caution">서버 설치 파일에는 정답과 비공개 채점 자료가 있습니다. 설치 폴더 전체를 공유하지 마세요.</p>
+<dl>
+<dt>전산 담당자</dt><dd>시험 장비에 맞는 신규 ZIP 한 개 또는 갱신 ZIP과 수령 도구를 전달합니다. 지문은 별도 경로로 대조하세요.</dd>
+<dt>담당 교수자</dt><dd>첫 수업 화면에서 분반의 로그인 방식과 포털 주소를 확인하고 <strong>교수자 안내 저장</strong>으로 만든 파일을 전달합니다.</dd>
+<dt>시험 학생</dt><dd>학생 탭에서 <strong>학생 안내 저장</strong>으로 만든 파일만 전달하세요. IDE를 쓴다면 저장 전에 API 주소도 넣으세요. 개인 코드는 따로 전달합니다.</dd>
+</dl>
+</section>
+</main>
+</div>
+<footer>기관 내부 시험 전용 · 발행자 서명, 재배포 권리와 현장 인수 확인이 남아 있습니다.</footer>
+<script>__SCRIPT__</script>
+</body></html>

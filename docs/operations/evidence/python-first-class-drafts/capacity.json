@@ -1,0 +1,56 @@
+{
+  "environment": "Mac localhost · HTTPS, nginx, Next.js, Uvicorn, SQLite, Docker · 4 workers",
+  "method": "Synthetic independently authenticated HTTP clients, one run per scenario, not physical classroom PCs.",
+  "draft": {
+    "bytes": 32768,
+    "receipts": 0,
+    "remaining": 0,
+    "retries": 0,
+    "seconds": {
+      "delete": {
+        "max": 0.238,
+        "p95": 0.228
+      },
+      "restore": {
+        "max": 0.256,
+        "p95": 0.249
+      },
+      "save": {
+        "max": 0.354,
+        "p95": 0.327
+      }
+    },
+    "students": 40
+  },
+  "gradebook": {
+    "exported": 40,
+    "missing": 3,
+    "receipts": 80,
+    "remaining": 0,
+    "seconds": [
+      {
+        "accepted": {
+          "max": 0.398,
+          "p95": 0.365
+        },
+        "score": 60,
+        "visible": {
+          "max": 24.815,
+          "p95": 24.756
+        }
+      },
+      {
+        "accepted": {
+          "max": 0.497,
+          "p95": 0.337
+        },
+        "score": 100,
+        "visible": {
+          "max": 24.809,
+          "p95": 24.732
+        }
+      }
+    ],
+    "students": 40
+  }
+}

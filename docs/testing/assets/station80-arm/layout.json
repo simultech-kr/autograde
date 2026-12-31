@@ -1,0 +1,76 @@
+{
+  "browser": "Chromium 149.0.7827.55",
+  "height": 900,
+  "locale": "ko-KR",
+  "offline": true,
+  "passed": true,
+  "platform": "macOS ARM64",
+  "production_approved": false,
+  "reports": {
+    "google": {
+      "a4_pages": 1,
+      "checks": 28,
+      "content_requests": 0,
+      "horizontal_overflows": 0,
+      "minimum_text_contrast_ratio": {
+        "dark": 7.74,
+        "light": 6.24
+      },
+      "page_sha256": "1233b12cd6dec3395c7edbe2fb796c849ecaf0eed94aeb0c47e1461041a8477a"
+    },
+    "google-load": {
+      "a4_pages": 1,
+      "checks": 28,
+      "content_requests": 0,
+      "horizontal_overflows": 0,
+      "minimum_text_contrast_ratio": {
+        "dark": 7.74,
+        "light": 5.87
+      },
+      "page_sha256": "4ebb8f26a2a075feebc4e89e41a2bb386d81b0ca3980cbaaaa0d82e2ebe2f5f2"
+    },
+    "standard": {
+      "a4_pages": 1,
+      "checks": 28,
+      "content_requests": 0,
+      "horizontal_overflows": 0,
+      "minimum_text_contrast_ratio": {
+        "dark": 7.74,
+        "light": 6.24
+      },
+      "page_sha256": "46c8f496a9a47a1f7c9b1d46c69b157849ac19cf9a925356ba441dda64475b3c"
+    },
+    "standard-load": {
+      "a4_pages": 1,
+      "checks": 28,
+      "content_requests": 0,
+      "horizontal_overflows": 0,
+      "minimum_text_contrast_ratio": {
+        "dark": 7.74,
+        "light": 5.87
+      },
+      "page_sha256": "fd463773ec34f37ea568444ccb954032e82aafd5f28f016cf8f9f8a8c37aefb7"
+    }
+  },
+  "scripts": false,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    390,
+    576,
+    577,
+    704,
+    705,
+    768,
+    769,
+    960,
+    961,
+    1024,
+    1280,
+    1440
+  ]
+}

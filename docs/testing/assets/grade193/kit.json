@@ -1,0 +1,21 @@
+{
+  "checked_installer_zips": 4,
+  "cli_sha256": "e64bf027738153d67a7b249f14e49c469f4434727a17b1064cf49899cd21fbd1",
+  "passed": true,
+  "physical_ubuntu": false,
+  "platform": "darwin-arm64",
+  "production_approved": false,
+  "repaired": true,
+  "sample_sha256": "3c76206dc76e6644a10483cb4b81c0f0090d968e6b330b405857058b1dde9977",
+  "stale_css_detected": true,
+  "student_redirect_detected": true,
+  "synthetic_installation": true,
+  "temporary_removed": true,
+  "unchanged_files": {
+    "3405e7cc80d5-google": 855,
+    "3405e7cc80d5-standard": 854,
+    "e0d6c0c18db4-google": 851,
+    "e0d6c0c18db4-standard": 850
+  },
+  "untrusted_ca_rejected": true
+}

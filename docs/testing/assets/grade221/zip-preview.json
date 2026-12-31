@@ -1,0 +1,101 @@
+[
+  {
+    "bytes": 7595685,
+    "copy": "build/python-professor-check/live492.MYHpvP/Autograde-Python-Workshop-10.49.2.zip",
+    "delivery": "python-classroom-mac-1049-2/Autograde-Python-Workshop-10.49.2.zip",
+    "files_verified": 27,
+    "mtime_ns": 1798133408546850986,
+    "sha256": "406efaa76cbc4d94a8366b6ef757ffe4a41147d40b7bceafac4897c1a1c9d5d6",
+    "status": "eligible"
+  },
+  {
+    "bytes": 14878843,
+    "copy": "build/python-professor-check/ready-lesson/Autograde-Python-Instructor-Only.zip",
+    "delivery": "Autograde-Python-R10.49.10/Autograde-Python-Instructor-Only.zip",
+    "files_verified": 37,
+    "mtime_ns": 1798151815928468391,
+    "sha256": "f32295a86678cf7d4a59fdb45e3f779b028fabeb2b42ed6a8eb1090a73968668",
+    "status": "eligible"
+  },
+  {
+    "bytes": 13792654,
+    "copy": "build/python-professor-check/ready-lesson/Autograde-Field-R10.49.10.zip",
+    "delivery": "Autograde-Python-R10.49.10/room/Autograde-Field-R10.49.10.zip",
+    "files_verified": 37,
+    "mtime_ns": 1798152135000902285,
+    "sha256": "be5925f9f215389406fce7845dcf06d91e647ff48e72db1f7f046db824f278ee",
+    "status": "eligible"
+  },
+  {
+    "bytes": 14878462,
+    "copy": "build/python-professor-check/term-field-check/Autograde-Python-Instructor-Only.zip",
+    "delivery": "Autograde-Python-R10.49.9/Autograde-Python-Instructor-Only.zip",
+    "files_verified": 32,
+    "mtime_ns": 1798150671483312995,
+    "sha256": "fcb1e6cd0542893b3360a89cb8dd68e7630483e5b1a72c56f3460b7fc0d2c0f0",
+    "status": "eligible"
+  },
+  {
+    "bytes": 13792662,
+    "copy": "build/python-professor-check/outage/delivery/Autograde-Field-R10.49.11.zip",
+    "delivery": "Autograde-Python-R10.49.11/room/Autograde-Field-R10.49.11.zip",
+    "files_verified": 38,
+    "mtime_ns": 1798153540191050139,
+    "sha256": "99811055d6694dba3eb987bb2f571c0ba48e0700e330e7c62d51714a6040b35d",
+    "status": "eligible"
+  },
+  {
+    "bytes": 533252,
+    "copy": "build/python-professor-check/ready-lesson/Autograde-Cafe-Transfer-Trial-Instructor-Only.zip",
+    "delivery": "Autograde-Python-R10.49.10/instructor-only/Autograde-Cafe-Transfer-Trial-Instructor-Only.zip",
+    "files_verified": 37,
+    "mtime_ns": 1798152663158829334,
+    "sha256": "0f685e7b566e224e018bb97f1d51dd308d0aa635920ca18023e9f5e01b4640f0",
+    "status": "eligible"
+  },
+  {
+    "bytes": 533252,
+    "copy": "build/python-professor-check/term-field-check/Autograde-Cafe-Transfer-Trial-Instructor-Only.zip",
+    "delivery": "Autograde-Python-R10.49.10/instructor-only/Autograde-Cafe-Transfer-Trial-Instructor-Only.zip",
+    "files_verified": 37,
+    "mtime_ns": 1798151253692260172,
+    "sha256": "0f685e7b566e224e018bb97f1d51dd308d0aa635920ca18023e9f5e01b4640f0",
+    "status": "eligible"
+  },
+  {
+    "bytes": 533252,
+    "copy": "build/python-professor-check/lesson-isolation/Autograde-Cafe-Transfer-Trial-Instructor-Only.zip",
+    "delivery": "Autograde-Python-R10.49.10/instructor-only/Autograde-Cafe-Transfer-Trial-Instructor-Only.zip",
+    "files_verified": 37,
+    "mtime_ns": 1798149911986331875,
+    "sha256": "0f685e7b566e224e018bb97f1d51dd308d0aa635920ca18023e9f5e01b4640f0",
+    "status": "eligible"
+  },
+  {
+    "bytes": 6820404,
+    "copy": "build/python-professor-check/ready-lesson/inputs/Autograde-Student-Decimal.zip",
+    "delivery": "Autograde-Python-R10.49.10/student/Autograde-Student-Decimal.zip",
+    "files_verified": 37,
+    "mtime_ns": 1798152203650302757,
+    "sha256": "75ef3a22956715cfe16fb3bd998c21cb52dc078ccd7259d9f31ff234bf031498",
+    "status": "eligible"
+  },
+  {
+    "bytes": 14878843,
+    "copy": "build/python-professor-check/ready-lesson/inputs/Autograde-Python-Instructor-Only.zip",
+    "delivery": "Autograde-Python-R10.49.10/Autograde-Python-Instructor-Only.zip",
+    "files_verified": 37,
+    "mtime_ns": 1798152203538360205,
+    "sha256": "f32295a86678cf7d4a59fdb45e3f779b028fabeb2b42ed6a8eb1090a73968668",
+    "status": "eligible"
+  },
+  {
+    "bytes": 13792654,
+    "copy": "build/python-professor-check/ready-lesson/inputs/Autograde-Field-R10.49.10.zip",
+    "delivery": "Autograde-Python-R10.49.10/room/Autograde-Field-R10.49.10.zip",
+    "files_verified": 37,
+    "mtime_ns": 1798152203609645060,
+    "sha256": "be5925f9f215389406fce7845dcf06d91e647ff48e72db1f7f046db824f278ee",
+    "status": "eligible"
+  }
+]

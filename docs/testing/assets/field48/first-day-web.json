@@ -1,0 +1,108 @@
+{
+  "edition": "standard",
+  "sha256": "38ee9d0f4db1630770e36e826a67dd218b5f21c2fca438e3ae47a115cb82f917",
+  "FIRST_DAY_METRICS": {
+    "students": 40,
+    "shared_ip": true,
+    "signup": 40,
+    "activation": 40,
+    "concurrent_waves": 2,
+    "student_429_retries": 0,
+    "seconds": 2.863
+  },
+  "WEB_RESTORE_METRICS": {
+    "verified_latest": 40,
+    "stale_denied": 1,
+    "other_student_denied": 1,
+    "restore_seconds": {
+      "p95": 0.311,
+      "max": 0.32
+    }
+  },
+  "WEB_GUIDANCE_METRICS": {
+    "messages": 40,
+    "acknowledged": 40,
+    "retained": 40,
+    "other_student_denied": 1,
+    "stale_denied": 1,
+    "replay_verified": 1
+  },
+  "WEB_CLASS_METRICS": {
+    "students": 40,
+    "workers": 4,
+    "submissions": 80,
+    "replays": 16,
+    "improved": 20,
+    "regressed": 20,
+    "verified_exports": 2,
+    "portal_results": 80,
+    "previous_verified": 40,
+    "verified_logouts": 40,
+    "setup_seconds": {
+      "p95": 4.218,
+      "max": 4.468
+    },
+    "practice_downloads": 40,
+    "web_submissions": 80,
+    "ide_claims": 0,
+    "cross_student_denials": 1,
+    "practice_seconds": {
+      "p95": 0.445,
+      "max": 0.446
+    },
+    "first_visible_seconds": {
+      "p95": 21.78,
+      "max": 22.111
+    },
+    "final_visible_seconds": {
+      "p95": 21.423,
+      "max": 21.435
+    },
+    "first_receipt_seconds": {
+      "p95": 0.678,
+      "max": 0.876
+    },
+    "first_result_seconds": {
+      "p95": 19.887,
+      "max": 19.975
+    },
+    "final_receipt_seconds": {
+      "p95": 0.379,
+      "max": 0.394
+    },
+    "final_result_seconds": {
+      "p95": 18.881,
+      "max": 18.894
+    },
+    "retries": {
+      "web_429": 0,
+      "web_busy": 0
+    },
+    "retry_stages": {
+      "login": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "practice": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "first": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "final": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "export": {
+        "web_429": 0,
+        "web_busy": 0
+      },
+      "logout": {
+        "web_429": 0,
+        "web_busy": 0
+      }
+    }
+  }
+}

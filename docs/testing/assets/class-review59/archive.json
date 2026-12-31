@@ -1,0 +1,35 @@
+{
+  "architectures": {
+    "amd64": {
+      "binary_packages": 105,
+      "image_notices": 124,
+      "source_versions": 73
+    },
+    "arm64": {
+      "binary_packages": 105,
+      "image_notices": 124,
+      "source_versions": 73
+    }
+  },
+  "archive": {
+    "bytes": 2065290,
+    "sha256": "45be3f8b965a951a1e5d6ebf152a1cc92560dfc38dc4118500968f249596fcb1"
+  },
+  "bytes": 2029606,
+  "files": 114,
+  "full_sbom": false,
+  "helper_files": 12,
+  "installers": 6,
+  "license_review_complete": false,
+  "matched": true,
+  "mode": "check",
+  "notice_texts": 109,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.59",
+  "schema_checked": true,
+  "server_items": 43,
+  "sha256": "55cebf09535d81be1d647ae541a42158a5ff97b6abf5994c6d33239d54e88738",
+  "signed": false,
+  "vendors": 18
+}

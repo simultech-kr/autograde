@@ -1,9 +1,7 @@
 """Verify VSIX submissions independently via the disposable Python classroom."""
 
 import base64
-import csv
 import io
-import json
 from pathlib import Path
 import re
 import runpy
@@ -14,6 +12,7 @@ import zipfile
 _HERE = Path(__file__).resolve().parent
 _DEMO = runpy.run_path(str(_HERE.parents[1] / "scripts/demo_python_class.py"))
 _EXPORT = runpy.run_path(str(_HERE / "institution_capacity_export.py"))
+_SEMESTER = runpy.run_path(str(_HERE / "mac_term_receipts.py"))
 _STUDENT = "990003"
 _CLASS = {"990001": 100, "990002": 60, _STUDENT: 100}
 _COPY = re.compile(r"main(?: ?\([0-9]+\)|[ -][0-9]+)\.py", re.IGNORECASE)
@@ -97,31 +96,19 @@ class SubmissionEvidence:
             time.sleep(min(0.25, remaining))
 
     def _semester(self, latest, source):
+        from autograde import semester_results
+
         grades, data = _EXPORT["_download"](self.teacher, self.base + "/semester-results", "latest")
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            _check(archive.read("grades.csv") == grades, "embedded and standalone grades")
-            report = json.loads(archive.read("manifest.json"), object_pairs_hook=_EXPORT["_object"])
+            legacy = _SEMESTER["legacy_exporter"](semester_results.__file__)
+            report = _SEMESTER["verify_semester"](archive, grades, self.course, "latest", legacy=legacy)
             column, = report["assignments"]
-            _check(report["schema"] == "autograde.semester-submissions.v1" and report["policy"] == "latest"
-                   and report["course_key"] == self.course and column["assignment_id"] == self.assignment
-                   and column["release_id"] == self.release_id and column["max_score"] == 100,
-                   "semester course and release")
+            _check(column["assignment_id"] == self.assignment and column["release_id"] == self.release_id
+                   and column["max_score"] == 100, "semester course and release")
             students = {row["student_key"]: row for row in report["students"]}
-            _check(len(report["students"]) == len(_CLASS) and students.keys() == _CLASS.keys(), "ZIP roster")
-            csv_rows = list(csv.DictReader(io.StringIO(grades.decode("utf-8-sig"), newline=""), strict=True))
-            records = {row["학번"]: row for row in csv_rows}
-            _check(len(csv_rows) == len(_CLASS) and records.keys() == _CLASS.keys(), "CSV roster")
-            title = column["title"] + " [" + column["assignment_key"] + "] "
             for key, score in _CLASS.items():
                 cell, = students[key]["cells"]
-                row = records[key]
-                _check(cell["assignment_id"] == self.assignment and cell["release_id"] == self.release_id
-                       and cell["state"] == "published" and cell["score"] == students[key]["total"] == score
-                       and cell["latest"]["submission_id"] == cell["submission_id"]
-                       and row["수업 식별자"] == self.course and row["기준 ID"] == report["snapshot_id"]
-                       and row["반영 기준"] == "최신 제출" and float(row[title + "점수"]) == float(row["총점"]) == score
-                       and row[title + "제출 ID"] == row[title + "최신 접수 ID"] == cell["submission_id"],
-                       "semester score or submission")
+                _check(cell["score"] == students[key]["total"] == score, "semester score or submission")
                 if key == _STUDENT:
                     directory = _EXPORT["_directory"]
                     root = "students/" + directory(key)

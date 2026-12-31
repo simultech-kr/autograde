@@ -156,7 +156,7 @@ def test_institution_table_browser(request, isolated_image, monkeypatch, tmp_pat
             csrf=csrf, code="py1" + section, name="Python 과제 이동" if sample else "Python 표 시연",
             year="2026", semester="2", section=section, description="합성 수업"))
         course = base.split("/")[2]
-        teacher.request(base + "/status", expected=(303,), form=dict(csrf=csrf, confirm="yes", status="active"))
+        installation._start_course(teacher, base, csrf)
         pin = installation.enroll_one(demo, teacher, course, "992002" if sample else STUDENT)
         assignment = _publish(teacher, root, web, base, course, admin, sample, screens)
         print("Installed HTTPS Chrome ·", "transfer" if sample else "table", "verified, preview and publication", flush=True)

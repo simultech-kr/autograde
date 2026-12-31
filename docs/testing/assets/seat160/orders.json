@@ -1,0 +1,126 @@
+{
+  "actual_google_signin": false,
+  "apt_network": true,
+  "arch": "amd64",
+  "commands_sha256": "3f90087ce22f97c5210112825f619c9150ba86d9fd901eb9083b534b9e75d6b2",
+  "desk_sha256": "1f0732ef35a63ab907ee3058202863997476be8d4fb1b4b2f7e82926937aeac2",
+  "emulated": true,
+  "grading_verified": false,
+  "host": "darwin",
+  "image": "sha256:9116b511fe5eb74b0ac2a06c8c7086a48dc4833218a013345e3b0a2557e761b0",
+  "intake_network": false,
+  "node_sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+  "passed": true,
+  "physical_server_verified": false,
+  "production_approved": false,
+  "publisher_verified": false,
+  "release": "7b9bba1fb0d4",
+  "results": {
+    "google-amd64": {
+      "portable": {
+        "artifacts": {
+          "Autograde-Classroom-7b9bba1fb0d4-google-amd64.zip": "d95ab6a850a5cd81c1338e6e00b703a48c247332f3977af9e1388a16a6191329",
+          "Autograde-Web-Tools-7b9bba1fb0d4-google-amd64.zip": "ded845c46d4e6b710ad9335f18c2006dd5d83d15dc3a81c6ab0d7d1636c28fad"
+        },
+        "check": true,
+        "prepare": true,
+        "prepared_files": 13,
+        "rejected": [
+          "signature",
+          "server",
+          "web",
+          "overwrite"
+        ]
+      },
+      "ubuntu": {
+        "artifacts": {
+          "Autograde-Classroom-7b9bba1fb0d4-google-amd64.zip": "d95ab6a850a5cd81c1338e6e00b703a48c247332f3977af9e1388a16a6191329",
+          "Autograde-Web-Tools-7b9bba1fb0d4-google-amd64.zip": "ded845c46d4e6b710ad9335f18c2006dd5d83d15dc3a81c6ab0d7d1636c28fad"
+        },
+        "audit_match": true,
+        "changed_asset_refused": true,
+        "check": true,
+        "compiled_here": false,
+        "http": {
+          "assets": true,
+          "classroom": true,
+          "headers": true,
+          "health": true,
+          "instructor": true,
+          "student": true
+        },
+        "npm_ci": 1,
+        "preflight_blocked": [
+          "docker",
+          "system_bus"
+        ],
+        "prepare": true,
+        "prepared_files": 13,
+        "rejected": [
+          "signature",
+          "server",
+          "web",
+          "overwrite"
+        ],
+        "separate_fixture": true,
+        "web": "49878dfa9f7f4224358f02bfce38ec8950b77c427f8ccb9fcc6e1ed16a16b284"
+      }
+    },
+    "standard-amd64": {
+      "portable": {
+        "artifacts": {
+          "Autograde-Classroom-7b9bba1fb0d4-standard-amd64.zip": "9a3049b102dedca6fecbce35c280b30d46d1ee7f2e5dd0384b15aff9047d53ce",
+          "Autograde-Web-Tools-7b9bba1fb0d4-standard-amd64.zip": "3122feeedc62be6764c23c05383912989be2066ab6c764b33e48a295c78287de"
+        },
+        "check": true,
+        "prepare": true,
+        "prepared_files": 13,
+        "rejected": [
+          "signature",
+          "server",
+          "web",
+          "overwrite"
+        ]
+      },
+      "ubuntu": {
+        "artifacts": {
+          "Autograde-Classroom-7b9bba1fb0d4-standard-amd64.zip": "9a3049b102dedca6fecbce35c280b30d46d1ee7f2e5dd0384b15aff9047d53ce",
+          "Autograde-Web-Tools-7b9bba1fb0d4-standard-amd64.zip": "3122feeedc62be6764c23c05383912989be2066ab6c764b33e48a295c78287de"
+        },
+        "audit_match": true,
+        "changed_asset_refused": true,
+        "check": true,
+        "compiled_here": false,
+        "http": {
+          "assets": true,
+          "classroom": true,
+          "headers": true,
+          "health": true,
+          "instructor": true,
+          "student": true
+        },
+        "npm_ci": 1,
+        "preflight_blocked": [
+          "docker",
+          "system_bus"
+        ],
+        "prepare": true,
+        "prepared_files": 13,
+        "rejected": [
+          "signature",
+          "server",
+          "web",
+          "overwrite"
+        ],
+        "separate_fixture": true,
+        "web": "c4f7c03db7b9a3becd055446be4315ab9e4a88c192e758a71ca986f722b91b83"
+      }
+    }
+  },
+  "service_installed": false,
+  "ssh": "1:9.6p1-3ubuntu13.20",
+  "synthetic_signer": true,
+  "temporary_removed": true,
+  "trial_sha256": "582f5c72a7a5b16ae2a72e1a5872ec480741be3b6fd6740737916a21b4d87f1a",
+  "ubuntu": "24.04"
+}

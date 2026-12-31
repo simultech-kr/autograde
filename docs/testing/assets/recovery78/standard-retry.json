@@ -1,0 +1,18 @@
+{
+  "edition": "standard",
+  "first_attempt_discarded": true,
+  "initial_failure": "setup_check_proxy_port_in_use",
+  "open_files_detected": false,
+  "owner_path_checked": true,
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.62",
+  "rerun_passed": true,
+  "rerun_summary_sha256": "69e29590397a1b54476c293142713c2bae034592370606ac5e0a9e4dfb8d876f",
+  "rerun_with_proxy_bind_preflight": true,
+  "scratch_removed": true,
+  "setup_started": false,
+  "synthetic": true,
+  "temporary_file_bytes": 283900764,
+  "temporary_files": 935
+}

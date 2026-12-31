@@ -70,6 +70,7 @@ export function PortalPreview() {
   const studentInput = useRef<HTMLInputElement>(null);
   useEffect(() => { setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }, []);
   const instructor = screen === "instructor";
+  const activeSection = screen === "course" ? "student" : screen;
   const matched = students.filter(row => row.status === "matched").length;
   const pending = students.filter(row => row.status === "pending").length;
   const invited = students.filter(row => row.status === "invited").length;
@@ -135,29 +136,39 @@ export function PortalPreview() {
     <div className={s.reviewBar}>
       <span className={s.reviewLabel}><span className={s.reviewDot}/>디자인 미리보기 <span>· 예시 데이터</span></span>
       <nav className={s.reviewTabs} aria-label="디자인 화면 선택">
-        {([ ["student", "학생 · 내 수업"], ["signup", "회원가입"], ["enroll", "수강 선택"], ["instructor", "교수자 · 수강 명단"] ] as const).map(([id, label]) => <button key={id} aria-pressed={screen === id} onClick={() => navigate(id)}>{label}</button>)}
+        {([ ["student", "학생 · 내 수업"], ["signup", "회원가입"], ["enroll", "수강 선택"], ["instructor", "교수자 · 수강 명단"] ] as const).map(([id, label]) => <button key={id} aria-pressed={activeSection === id} onClick={() => navigate(id)}>{label}</button>)}
       </nav>
       <button className={s.themeButton} onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? "어두운 테마로 보기" : "밝은 테마로 보기"}><Icon name={theme === "light" ? "moon" : "sun"}/></button>
     </div>
     <div className={s.app}>
+      <header className={s.topbar}>
+        <button className={s.brand} onClick={() => navigate(instructor ? "instructor" : "student")} aria-label="Autograde 포털 홈">
+          <span className={s.brandMark} aria-hidden="true">A</span>Autograde
+        </button>
+        <span className={s.location}>{instructor ? "교수자 포털" : "학생 포털"}
+          <span className={s.breadcrumbSlash} aria-hidden="true">/</span>
+          <strong aria-current="page">{screen === "signup" ? "회원가입" : screen === "enroll" ? "수강 선택" : instructor ? "가입·수강 명단" : screen === "course" ? "수업 홈" : "내 수업"}</strong>
+        </span>
+        <nav className={s.globalNav} aria-label="이용 안내와 실제 포털 이동">
+          <button onClick={() => setModal("guide")}><Icon name="help"/>이용 안내</button>
+          <a href="/app/student">실제 학생 포털</a>
+          <a href="/instructor">실제 교수자 포털</a>
+        </nav>
+      </header>
       <aside className={s.sidebar}>
-        <button className={s.brand} onClick={() => navigate(instructor ? "instructor" : "student")} aria-label="Autograde 포털 홈"><span className={s.brandMark}>a<span>·</span></span><span>autograde<small>LEARNING PORTAL</small></span></button>
         <div className={s.workspace}><span className={s.workspaceIcon}><Icon name="book"/></span><span><strong>{instructor ? "소프트웨어 설계" : "나의 학습 공간"}</strong><small>{instructor ? "COME2201 · 01분반" : "2026학년도 · 2학기"}</small></span></div>
         <span className={s.navLabel}>{instructor ? "수업 운영" : "학습"}</span>
         <nav className={s.mainNav} aria-label={instructor ? "교수자 메뉴" : "학생 메뉴"}>
           {instructor ? <button className={s.navActive} aria-current="page" onClick={() => { setFilter("all"); setSearch(""); }}><Icon name="users"/>가입·수강 명단<span className={s.navCount}>{pending}</span></button> : <>
-            <button className={screen === "student" ? s.navActive : undefined} aria-current={screen === "student" ? "page" : undefined} onClick={() => navigate("student")}><Icon name="grid"/>내 수업</button>
+            <button className={activeSection === "student" ? s.navActive : undefined} aria-current={screen === "course" ? "location" : screen === "student" ? "page" : undefined} onClick={() => navigate("student")}><Icon name="grid"/>내 수업</button>
             <button className={screen === "enroll" ? s.navActive : undefined} aria-current={screen === "enroll" ? "page" : undefined} onClick={() => navigate("enroll")}><Icon name="book"/>수강 선택</button>
             <button className={screen === "signup" ? s.navActive : undefined} aria-current={screen === "signup" ? "page" : undefined} onClick={() => navigate("signup")}><Icon name="plus"/>회원가입</button>
           </>}
-          <button onClick={() => setModal("guide")}><Icon name="help"/>이용 안내</button>
         </nav>
         <div className={s.sidebarNote}><span className={s.kicker}>하나의 학습 흐름</span><p>수업을 연결하고,<br/>실습을 이어가세요.</p><span>웹에서 준비 · IDE에서 실습</span></div>
         <div className={s.profile}><span className={s.avatar}>{instructor ? "교" : "학"}</span><span><strong>{instructor ? "교수자 화면" : "예시 학생"}</strong><small>{instructor ? "담당 수업 관리자" : `${studentKey} · 학습자`}</small></span><span className={s.profileDot}/></div>
       </aside>
       <div className={s.workspaceMain}>
-        <header className={s.topbar}><span>{instructor ? "교수자 포털" : "학생 포털"}<span className={s.breadcrumbSlash}>/</span><strong>{screen === "signup" ? "회원가입" : screen === "enroll" ? "수강 선택" : instructor ? "가입·수강 명단" : screen === "course" ? "수업 홈" : "내 수업"}</strong></span><span className={s.term}>2026학년도 2학기 <span>·</span> {instructor ? "01분반" : "학습 포털"}</span></header>
-        <nav className={s.mobileNav} aria-label="모바일 포털 메뉴"><button onClick={() => navigate("student")} aria-current={screen === "student" ? "page" : undefined}>내 수업</button><button onClick={() => navigate("enroll")} aria-current={screen === "enroll" ? "page" : undefined}>수강 선택</button><button onClick={() => setModal("guide")}>이용 안내</button><a href="/app/student">실제 학생 포털</a></nav>
         <main className={s.main} id="main" tabIndex={-1}>
           {notice && <div className={s.notice} role="status"><Icon name="check"/><span>{notice}</span><button className={s.iconButton} aria-label="알림 닫기" onClick={() => setNotice("")}><Icon name="close"/></button></div>}
           {screen === "student" && <>
@@ -209,7 +220,7 @@ export function PortalPreview() {
             </section>
             <div className={s.bottomHelp}><Icon name="help"/><span>명단 업로드는 기존 명단에 추가합니다. 파일에 없는 학생을 삭제하지 않습니다.</span><button className={s.textButton} onClick={() => setModal("guide")}>운영 안내</button></div>
           </>}
-          <footer className={s.footer}><span>Autograde <span>·</span> 수업에서 실습까지</span><span>화면 체험용 · 서버 저장 없음 · <a href="/app/student">실제 학생 포털 열기</a></span></footer>
+          <footer className={s.footer}><span>Autograde <span>·</span> 수업에서 실습까지</span><span>예시 데이터로 체험하는 화면입니다. 입력한 정보는 저장되지 않습니다.</span></footer>
         </main>
       </div>
     </div>

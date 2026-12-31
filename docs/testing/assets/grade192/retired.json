@@ -1,0 +1,88 @@
+{
+  "copies": [
+    {
+      "bytes": 20809569,
+      "copy": "build/portal49/Autograde-Portal-Update-R10.49.49.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/portal49/ubuntu-up.txt",
+      "evidence_sha256": "f7dbe57fcd70658ba048e01fef48357a06d60888b3220b7688e7405559e40e02",
+      "retained": "Autograde-Portal-R10.49.49/Autograde-Portal-Update-R10.49.49.zip",
+      "retained_sha256": "06275a6e5dcb45b7ffaa95963cc9957de3ce91d11c5915230c292b617c7cd79f",
+      "sha256": "06275a6e5dcb45b7ffaa95963cc9957de3ce91d11c5915230c292b617c7cd79f"
+    },
+    {
+      "bytes": 20847230,
+      "copy": "build/start56/Autograde-Portal-Update-R10.49.56.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/portal56/acceptance.json",
+      "evidence_sha256": "848f57e9564d2169cbd62d9afdfd51f4b368dceaa7c275fa7ba91640268e6959",
+      "retained": "Autograde-Portal-Update-R10.49.56/Autograde-Portal-Update-R10.49.56.zip",
+      "retained_sha256": "984e550494ba5138b61a5f1457d4b3d5bf555a5aabbb543a3106c992e5b0814e",
+      "sha256": "984e550494ba5138b61a5f1457d4b3d5bf555a5aabbb543a3106c992e5b0814e"
+    },
+    {
+      "bytes": 20934653,
+      "copy": "build/delivery59/Autograde-Portal-Update-R10.49.59.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/refresh-mac59/acceptance.json",
+      "evidence_sha256": "80007a4567aa6f851eede9f2c11b5671a42e36f760369cf383e907e707c2cc3c",
+      "retained": "Autograde-Portal-Update-R10.49.59/Autograde-Portal-Update-R10.49.59.zip",
+      "retained_sha256": "1906973d9d35bced71dfbf859345d580a54af76e4c291ff7a1efb172745ce928",
+      "sha256": "1906973d9d35bced71dfbf859345d580a54af76e4c291ff7a1efb172745ce928"
+    },
+    {
+      "bytes": 5299559,
+      "copy": "build/access53/Autograde-Rebuild.pyz",
+      "entry": null,
+      "evidence": "docs/testing/assets/access53/intake-final/check/reproduced.json",
+      "evidence_sha256": "168ee13acc71ee4a1f9c8b3aa7aee8b2f8e5fc0e3dde0bd8a24403516116ee46",
+      "retained": "Autograde-Intake-R10.49.53/Autograde-Rebuild.pyz",
+      "retained_sha256": "292f657ac2423ad061af68c81d124c150ffd30ff0192e2a94b61bb12da563a7c",
+      "sha256": "292f657ac2423ad061af68c81d124c150ffd30ff0192e2a94b61bb12da563a7c"
+    },
+    {
+      "bytes": 5299526,
+      "copy": "build/menu54/Autograde-Rebuild.pyz",
+      "entry": null,
+      "evidence": "docs/testing/assets/portal54/intake-recheck.json",
+      "evidence_sha256": "b467b6d34059d95188ada13d99c41685b2521dc19c6742e6700d1a070127bdbb",
+      "retained": "Autograde-Intake-R10.49.54/Autograde-Rebuild.pyz",
+      "retained_sha256": "e4848a416c892ad78f00d512e50bb20b94c90de37bbcdceeaa4b2707d441b4d6",
+      "sha256": "e4848a416c892ad78f00d512e50bb20b94c90de37bbcdceeaa4b2707d441b4d6"
+    },
+    {
+      "bytes": 10294213,
+      "copy": "build/menu52/server/Autograde-Operations-google-trial.tar.gz",
+      "entry": "server.tar.gz",
+      "evidence": "docs/testing/assets/compact52/rebuild.json",
+      "evidence_sha256": "3bc40e9a229138aaf787f6acf0d6f65290dc0aff8313526df4ce984419540fed",
+      "retained": "Autograde-Compact-R10.49.52/Autograde-Compact-google-macos-arm64.zip",
+      "retained_sha256": "008204e85013527b49b5135e59eeea09997d0267d24f1fd54cdda0bd7abf1b4a",
+      "sha256": "d83355e4de896d7e65ad2cdb8d4319d136f671c591e50fc0f6de5b8c25aa40ca"
+    },
+    {
+      "bytes": 10280831,
+      "copy": "build/menu52/server/Autograde-Operations-standard-trial.tar.gz",
+      "entry": "server.tar.gz",
+      "evidence": "docs/testing/assets/compact52/rebuild.json",
+      "evidence_sha256": "3bc40e9a229138aaf787f6acf0d6f65290dc0aff8313526df4ce984419540fed",
+      "retained": "Autograde-Compact-R10.49.52/Autograde-Compact-standard-macos-arm64.zip",
+      "retained_sha256": "c21840bfab111e20e519246d7fcece1be539d5edb2e2f40298d14c4ebc46aedc",
+      "sha256": "4a82399a771496a7a44f22b0a26bc4e01abe3f3cb626de4d587e8cbb1c12cf0c"
+    },
+    {
+      "bytes": 6851871,
+      "copy": "build/menu52/lab.zip",
+      "entry": null,
+      "evidence": "docs/testing/assets/compact52/rebuild.json",
+      "evidence_sha256": "3bc40e9a229138aaf787f6acf0d6f65290dc0aff8313526df4ce984419540fed",
+      "retained": "Autograde-Portal-Source-R10.49.50/lab.zip",
+      "retained_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+      "sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6"
+    }
+  ],
+  "logical_bytes": 100617452,
+  "originals_rechecked": true,
+  "removed": 8,
+  "restorable": true
+}

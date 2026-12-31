@@ -1,0 +1,17 @@
+{
+  "cause_confirmed": false,
+  "observed": {
+    "action": "diagnose",
+    "code": "npm_signal",
+    "modified": false,
+    "ok": true,
+    "production_approved": false,
+    "signal": "SIGSEGV",
+    "stage": "npm",
+    "started": false
+  },
+  "production_approved": false,
+  "synthetic": true,
+  "transcript_sha256": "c3ce466d7fcc25f9cc10b7e8d71183930a76103507245e442f0f4ed96f941438",
+  "worker_confirmed": false
+}

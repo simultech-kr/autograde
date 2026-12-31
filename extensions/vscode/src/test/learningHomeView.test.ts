@@ -208,6 +208,58 @@ test("ordinary empty windows open the folder before accepting any code; managed 
   view.dispose();
 });
 
+const tools = (assignment: boolean, classroom: boolean) => ({type: "learningTools", nonce: nonce(), assignment, classroom});
+
+test("checkpoint and classroom refreshes keep the student's open tools and respect closing each section", async () => {
+  let state = ready;
+  const view = new LearningHomeView(() => state); view.show();
+  const initial = panel.webview.html;
+  await handler(tools(true, false));
+  assert.equal(panel.webview.html, initial);
+  state = {...state, checkpointStatus: "저장 확인"}; view.refresh();
+  assert.match(panel.webview.html, /id="assignment-tools" open>/);
+  assert.match(panel.webview.html, /id="classroom-tools">/);
+  await handler(tools(true, true));
+  state = {...state, classroomCommandStatus: "안내 도착"}; view.refresh();
+  assert.match(panel.webview.html, /안내 도착/);
+  assert.match(panel.webview.html, /id="assignment-tools" open>/);
+  assert.match(panel.webview.html, /id="classroom-tools" open>/);
+  await handler(tools(false, true)); view.refresh();
+  assert.match(panel.webview.html, /id="assignment-tools">/);
+  assert.match(panel.webview.html, /id="classroom-tools" open>/);
+  await handler(tools(false, false)); view.refresh();
+  assert.doesNotMatch(panel.webview.html, /-tools" open>/);
+  view.dispose();
+});
+
+test("tool choices are discarded on hiding the panel or switching sessions", async () => {
+  let state = ready;
+  const view = new LearningHomeView(() => state); view.show();
+  const old = tools(true, true);
+  await handler(old);
+  panel.visible = false; changeView({webviewPanel: panel});
+  panel.visible = true; changeView({webviewPanel: panel});
+  await handler(old); view.refresh();
+  assert.doesNotMatch(panel.webview.html, /-tools" open>/);
+  await handler(tools(true, true));
+  state = {...ready, sessionGeneration: 2}; view.refresh();
+  assert.doesNotMatch(panel.webview.html, /-tools" open>/);
+  view.dispose();
+});
+
+test("only exact booleans from the latest document can update tools", async () => {
+  const view = new LearningHomeView(() => ready); view.show();
+  const stale = tools(true, true); view.refresh();
+  const valid = tools(true, true);
+  for (const message of [stale, {...valid, assignment: 1}, {...valid, classroom: "true"},
+    {...valid, value: "private"}, {...valid, type: "other"}, {type: "learningTools", nonce: nonce(), assignment: true}]) {
+    await handler(message);
+  }
+  view.refresh();
+  assert.doesNotMatch(panel.webview.html, /-tools" open>|private|setState|getState/);
+  view.dispose();
+});
+
 test("input edits defer noncritical refresh and focus switches, and apply it when cleared", async () => {
   let state = ready;
   const view = new LearningHomeView(() => state, noCallbacks); view.show();

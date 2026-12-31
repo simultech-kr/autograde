@@ -76,6 +76,59 @@ test("exit flush saves early editor changes even when initial baseline capture w
   saver.dispose();
 });
 
+test("didSave before creating the archive is included, edits while reading it remain pending", async () => {
+  for (const editedDuringRead of [false, true]) {
+    let uploads = 0;
+    const saver: LearningCheckpointAutosaver = new LearningCheckpointAutosaver({
+      currentScope: () => scope, baselineOnlyUntilChange: true,
+      capture: async (_scope, saveDirty, _current, beforeArchive) => {
+        if (saveDirty) saver.recordEdit(); // didSave for a dirty editor
+        beforeArchive();
+        if (saveDirty && editedDuringRead) saver.recordEdit();
+        return bundle(saveDirty ? "b" : "a");
+      },
+      upload: async (_scope, item) => { uploads++; return receipt(item.sha256); }, onStatus: () => {},
+    }, new FakeClock());
+    saver.recordEdit();
+    assert.equal(await saver.flushPending(), !editedDuringRead);
+    assert.equal(uploads, 1);
+    assert.equal(saver.getStatus().state, editedDuringRead ? "waiting" : "saved");
+    saver.dispose();
+  }
+});
+
+test("exit recognizes an unchanged verified restore without replacing newer work or claiming a new receipt", async () => {
+  const f = setup(true);
+  f.saver.recordRestored(receipt("a".repeat(64)));
+  assert.equal(await f.saver.flushPending(), true);
+  assert.equal(f.uploads.length, 0);
+  assert.equal(f.saver.getStatus().receipt, undefined);
+  assert.equal(f.saver.getSavedSnapshot(), undefined);
+  assert.match(learningCheckpointLabel(f.saver.getStatus()), /복원한 서버 작업본과 일치 · 새 저장 없음/);
+  f.saver.recordEdit(); f.setContent("b");
+  assert.equal(f.saver.getStatus().state, "waiting");
+  assert.equal(await f.saver.flushPending(), true);
+  assert.equal(f.uploads.length, 1);
+  assert.equal(f.uploads[0]?.hash, "b".repeat(64));
+  f.saver.dispose();
+});
+
+test("unverified or stale restore cannot approve exit, and explicit save is still an upload", async () => {
+  const f = setup(true);
+  f.saver.recordRestored(receipt("b".repeat(64)));
+  assert.equal(await f.saver.flushPending(), false);
+  assert.equal(f.uploads.length, 0);
+  f.saver.recordRestored(receipt("a".repeat(64)));
+  f.setScope({...scope, generation: 2});
+  assert.equal(await f.saver.flushPending(), false);
+  assert.equal(f.saver.getStatus().restored, undefined);
+  f.saver.recordRestored(receipt("a".repeat(64)));
+  assert.equal(await f.saver.saveNow(), true);
+  assert.equal(f.uploads.length, 1);
+  assert.equal(f.saver.getStatus().state, "saved");
+  f.saver.dispose();
+});
+
 test("three failed uploads are bounded per snapshot; newer work and deliberate retry recover", async () => {
   const f = setup(); f.setUpload(async () => {throw new Error("offline");});
   f.saver.reconcile(); await settle(); await f.time.advance(1_000_000);

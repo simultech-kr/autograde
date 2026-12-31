@@ -115,3 +115,32 @@ def test_course_scores_page_escapes_cells_and_does_not_expose_other_student(port
     assert '교수자 공개 성적' in text and '중간고사' in text and '미입력' in text
     assert '&lt;img src=x' in text and '<img src=x' not in text
     assert 'ONLY-OTHER-STUDENT' not in text and '20260002' not in text
+
+
+def test_restoring_selected_scores_preserves_percentage_and_requires_republication(portal):
+    prepare(portal, publish=False)
+    book = portal[3].gradebook
+    sheet = Workbook()
+    sheet.active.append(['학번', '출석률', '교수자 전용'])
+    sheet.active.append(['20260001', .95, 'marker private'])
+    sheet.active.append(['20260002', .76, 'marker other'])
+    for cell in ('B2', 'B3'):
+        sheet.active[cell].number_format = '0.00%'
+    out = BytesIO()
+    sheet.save(out)
+    sheet.close()
+    draft = book.import_workbook(COURSE, out.getvalue(), '점수.xlsx')
+    item = draft['columns'][0]['key']
+    published = book.publish(COURSE, draft['draft_id'], draft['revision'], selected_columns=[item])
+    browser = member_browser(portal)
+    visible = own(browser)['gradebook']
+    assert [row['value'] for row in visible['items']] == ['95.00%']
+    hidden = book.hide(COURSE, published['draft_id'], published['revision'])
+    clone = book.restore_draft(COURSE, hidden['draft_id'], hidden['revision'])
+    assert own(browser)['gradebook'] is None
+    book.publish(COURSE, clone['draft_id'], clone['revision'], selected_columns=clone['selected_columns'],
+                 reviewed_id=clone['review_id'])
+    restored = own(browser)['gradebook']
+    assert restored['items'] == visible['items'] and restored['version'] == 2
+    for text in ('marker', '20260002', '76.00%', 'restored_from', 'student_id', 'draft_id'):
+        assert text not in json.dumps(restored)

@@ -1,0 +1,31 @@
+{
+  "trial_sha256": "1d13d6cb825c7aad04d581506b6f8d5841c900f507c289aa6281e83bccb961a4",
+  "final_sha256": "035622861d4b1a0e8fa385a2a79000b626cf557704271efb002800ef5ae9d50c",
+  "changed": [
+    "Autograde-Ubuntu-Field-R10.49.40/README.md",
+    "Autograde-Ubuntu-Field-R10.49.40/RESULTS.html",
+    "Autograde-Ubuntu-Field-R10.49.40/SHA256SUMS",
+    "Autograde-Ubuntu-Field-R10.49.40/START.html"
+  ],
+  "identical": 12,
+  "production_approved": false,
+  "version": "R10.49.40",
+  "members": {
+    "Autograde-Ubuntu-Field-R10.49.40/README.md": "a67dfeba584cb74eacedbaaa9087a60da7399070b52982bbd8439ed999e36116",
+    "Autograde-Ubuntu-Field-R10.49.40/RESULTS.html": "1551300dd7fd3fc5c803b78e3646393134e433cd87c1965daf8307cbd5492746",
+    "Autograde-Ubuntu-Field-R10.49.40/SHA256SUMS": "36600fdf50b72a5ea6cd6b072d23a525a04ee04c70057c7e646049b3f6040d30",
+    "Autograde-Ubuntu-Field-R10.49.40/START.html": "347f05f5b9991fc8e01986bdf3bd7b858c135661802ba56992fa257c0faa139d",
+    "Autograde-Ubuntu-Field-R10.49.40/amd64/Autograde-Ubuntu-Field-R10.49.40-amd64.zip": "a58480627fbc2c876c51edd6bb3598351f41340ba7adc14bdeb776520e37802f",
+    "Autograde-Ubuntu-Field-R10.49.40/amd64/README.md": "5b4ca22b84bea170fd3901d1119c06520e8ad20682040a1634f47ab32e20a3f4",
+    "Autograde-Ubuntu-Field-R10.49.40/amd64/START.html": "e07e4a7ce32298e6dbf92c6914d5fa5e44d2acab198cd9785c7b680b15a70f71",
+    "Autograde-Ubuntu-Field-R10.49.40/arm64/Autograde-Ubuntu-Field-R10.49.40-arm64.zip": "73466782959a31cc285263375bad985d000cd2037e5f988c2bc80f9b87ac773d",
+    "Autograde-Ubuntu-Field-R10.49.40/arm64/README.md": "54bc75f34592f4cfe6b4e4d91d64682a2d19e34875f5edd5fe33dacbf4e1773a",
+    "Autograde-Ubuntu-Field-R10.49.40/arm64/START.html": "cba9a0df2c164eab2d171bb2143f0b07768ee2b512dfdcb7183d3324f12cb96a",
+    "Autograde-Ubuntu-Field-R10.49.40/check-lab.py": "a9a95cfbe1b3a56f5c4d0504e533fedffe5c72472323b07e768f3868b968a2e3",
+    "Autograde-Ubuntu-Field-R10.49.40/offline/google/ubuntu-amd64.zip": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5",
+    "Autograde-Ubuntu-Field-R10.49.40/offline/google/ubuntu-arm64.zip": "d3926703de45ab0e382860670c1a458552e03525db3c9f5a1e9e0dad6faf1114",
+    "Autograde-Ubuntu-Field-R10.49.40/offline/standard/ubuntu-amd64.zip": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d",
+    "Autograde-Ubuntu-Field-R10.49.40/offline/standard/ubuntu-arm64.zip": "051c5b48d37edc87b8baa68b67bbf137c53efbf9a39075808a5eb3bdb43d202e",
+    "__main__.py": "6d2a3a8300403ebe97b7ee7ac8fa6c90b8c43fd2e9724feb3827c511958fde79"
+  }
+}

@@ -7,11 +7,11 @@ import { spawn } from 'node:child_process';
 import { loadMachineDiscoveryProfile, machineDiscoveryPath } from './machine-discovery-settings.mjs';
 import { learnerEnvironment, verifyRestrictedLaunch } from './learning-profile.mjs';
 import { sharedSessionLayout, prepareSharedSession, markSessionLaunching, recordSessionProcess,
+  cleanDesktopEnvironment, desktopSessionPaths, prepareDesktopDirectories,
   cleanupSharedSession, superviseSharedChild } from './shared-session.mjs';
 
 export function cleanLaunchEnvironment(inherited = process.env) {
-  return Object.fromEntries(Object.entries(inherited).filter(([key]) =>
-    !/^(NODE_|ELECTRON_|VSCODE_|AUTOGRADE_|DYLD_)/.test(key)));
+  return cleanDesktopEnvironment(inherited, 'darwin');
 }
 
 function contained(resources, relative, kind) {
@@ -65,17 +65,17 @@ export function macRuntimeBase(uid = process.getuid()) {
 export function macLaunchSpec(bundle, layout, inherited = process.env) {
   const socket = path.join(layout.runtime, 'user-data', `${bundle.manifest.version.slice(0, 4)}-shared.sock`);
   if (Buffer.byteLength(socket) >= 103) throw new Error('실습 임시 폴더 경로가 너무 깁니다. 담당자에게 알려 주세요.');
-  const temp = path.join(layout.root, 'tmp');
   return { executable: bundle.executable,
     args: [bundle.source, '--user-data-dir', path.join(layout.runtime, 'user-data'),
       '--extensions-dir', path.join(layout.runtime, 'extensions'), '--new-window',
       '--shared-data-dir', path.join(layout.runtime, 'shared-data'),
-      '--disable-updates', '--disable-telemetry', '--disable-crash-reporter',
+      // Shared seats must never ask to add Code-OSS secrets to the login keychain.
+      '--disable-updates', '--disable-telemetry', '--disable-crash-reporter', '--use-inmemory-secretstorage',
       '--disable-extension=GitHub.copilot', '--disable-extension=GitHub.copilot-chat',
       '--disable-extension=vscode.vscode-api-tests', layout.workspace],
     options: { cwd: bundle.source, detached: true, shell: false, stdio: 'ignore',
       env: { ...learnerEnvironment(layout, cleanLaunchEnvironment(inherited)),
-        TMPDIR: temp, TMP: temp, TEMP: temp, VSCODE_CLI: '1', NODE_ENV: 'production' } },
+        ...desktopSessionPaths(layout), VSCODE_CLI: '1', NODE_ENV: 'production' } },
   };
 }
 
@@ -97,7 +97,7 @@ export async function runMacSession(bundle, { runtimeBase = macRuntimeBase(), in
     // Do not silently start a student next to retained data from an older mode.
     if (layout.preservedLegacyProfiles) throw new Error('이전 개인 실습 폴더가 남아 있습니다. 담당자가 보관 위치를 정리한 뒤 다시 시작해 주세요.');
     verifyRestrictedLaunch(layout, bundle.source, new Set(bundle.manifest.approvedBuiltins));
-    fs.mkdirSync(path.join(layout.root, 'tmp'), { mode: 0o700 });
+    prepareDesktopDirectories(layout);
   } catch (error) { cleanupSharedSession(layout); throw error; }
   markSessionLaunching(layout);
   let child;

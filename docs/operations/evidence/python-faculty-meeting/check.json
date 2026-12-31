@@ -1,0 +1,33 @@
+{
+  "chrome": "159.0.8154.113",
+  "zip_sha256": "cd150457c2d2cf2e35f86716b391124bc3767fdcee2d9b4af190cdcb5cf795f7",
+  "offline": true,
+  "server_mutations": false,
+  "external_requests": 0,
+  "cookies": 0,
+  "web_errors": 0,
+  "viewports": {
+    "1366": "light",
+    "800": "dark",
+    "375": "dark",
+    "320": "light"
+  },
+  "threshold": [
+    60,
+    100
+  ],
+  "bicycle": [
+    60,
+    100
+  ],
+  "previous_best": 60,
+  "delta": 40,
+  "student_zip": [
+    "README.md",
+    "main.py"
+  ],
+  "instructor_tests": 5,
+  "workbook_matched": true,
+  "workbook_mode": "basic",
+  "scenes": 6
+}

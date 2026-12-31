@@ -1,0 +1,130 @@
+{
+  "archive_checks": 2,
+  "best_before": [
+    null,
+    60,
+    100
+  ],
+  "browser": "159.0.8154.113",
+  "channels": [
+    "web",
+    "web",
+    "ide_api"
+  ],
+  "classroom": {
+    "board_observations": 31,
+    "chrome": "159.0.8154.113",
+    "classroom_reloads": 0,
+    "display_seconds": {
+      "max": 0.106,
+      "p95": 0.074
+    },
+    "distinct_versions": 80,
+    "first": {
+      "catalog_retries": 0,
+      "receipt_seconds": {
+        "max": 0.566,
+        "p95": 0.555
+      },
+      "receipt_to_publication_seconds": {
+        "max": 8.103,
+        "p95": 7.929
+      },
+      "replayed": 8,
+      "request_to_score_seconds": {
+        "max": 11.039,
+        "p95": 10.575
+      },
+      "result_retries": 0,
+      "retries_429": 0,
+      "retries_busy": 0,
+      "score_counts": {
+        "100": 20,
+        "60": 20
+      },
+      "students": 40,
+      "submissions": 40
+    },
+    "independent_ledger": true,
+    "logged_out": 40,
+    "login": {
+      "catalog_retries": 0,
+      "login_to_starter_seconds": {
+        "max": 4.503,
+        "p95": 4.254
+      },
+      "result_retries": 0,
+      "retries_429": 0,
+      "retries_busy": 0,
+      "students": 40
+    },
+    "loopback_browser": true,
+    "official_receipts": 80,
+    "pages_compared": 4,
+    "private_data_removed": true,
+    "rows_compared": 80,
+    "second": {
+      "catalog_retries": 0,
+      "receipt_seconds": {
+        "max": 0.537,
+        "p95": 0.525
+      },
+      "receipt_to_publication_seconds": {
+        "max": 7.888,
+        "p95": 7.839
+      },
+      "replayed": 8,
+      "request_to_score_seconds": {
+        "max": 11.285,
+        "p95": 10.312
+      },
+      "result_retries": 0,
+      "retries_429": 0,
+      "retries_busy": 0,
+      "score_counts": {
+        "0": 20,
+        "100": 20
+      },
+      "students": 40,
+      "submissions": 40
+    },
+    "students": 40
+  },
+  "current": [
+    60,
+    100,
+    60
+  ],
+  "grading_workers": 4,
+  "inputs_sha256": "d64f24d1fd3d35e9db41891b0e19f2c7dda3a61e07b0f9dfa4733d5aa923b1fa",
+  "instructor_reloads": 0,
+  "lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+  "official": 3,
+  "passed": true,
+  "peer_submissions": 0,
+  "private_data_removed": true,
+  "production_approved": false,
+  "recovery": {
+    "archive_compared": true,
+    "dark": true,
+    "expired_session_blocked": true,
+    "narrow_width": 360,
+    "official_after": 4,
+    "original_score": null,
+    "peer_submissions": 0,
+    "previous_best": 100,
+    "recovered_score": 100,
+    "relogin": true,
+    "restart": true,
+    "retry_requests": 1,
+    "same_receipt": true,
+    "student_posts": 1
+  },
+  "same_receipt_retry": true,
+  "scratch_bytes": 117698852,
+  "scratch_removed": true,
+  "send_attempts": 4,
+  "students": 2,
+  "synthetic": true,
+  "tools_sha256": "b1a6b69d98dbf53f3825aaf701eba69563790fd79d366ae60780e30fd268c802"
+}

@@ -1,0 +1,45 @@
+{
+  "added": [
+    "autograde/backup_reports.py",
+    "autograde/recovery_report.py",
+    "autograde/restore_counts.py"
+  ],
+  "changed_modules": 25,
+  "grader_rebuild": {
+    "archives": 6,
+    "bytes": 977482267,
+    "installed": false,
+    "written_to_disk": false
+  },
+  "guide_sha256": "c01285f0ac69ff72f152300670003d37a2e6c60b208007828127c8ba925e5110",
+  "history_passed": 484,
+  "intake_sha256": "9b00cfc4872f4fbbe00d4b856fa3a9ebb9eba9b1a3ecf1bf58786075f76470c9",
+  "passed": true,
+  "previous": "R10.49.59",
+  "production_approved": false,
+  "reconstructed": {
+    "Autograde-Compact-google-macos-arm64.zip": "2d59d85eda967f45a11979f53207f52ab56d13a673c0da8ea6c6f3c7e32d1b12",
+    "Autograde-Compact-google-ubuntu-amd64.zip": "815ee6464d4bbdacbe0efe9d810ea9bfa466d693500fbfa74313c9ca966ed041",
+    "Autograde-Compact-google-ubuntu-arm64.zip": "2a406f2ee9d8d59c5a437f448aa1711cfcff90574deffab72fb3d2f8106c24b4",
+    "Autograde-Compact-standard-macos-arm64.zip": "7b552bcdbf561452407fcc881effa9f7acbd813d11cdd93785e0d754bb329249",
+    "Autograde-Compact-standard-ubuntu-amd64.zip": "51b5f77b3d915bc7354856b4e0bc287ed877172480237730370e02166a4fc7fe",
+    "Autograde-Compact-standard-ubuntu-arm64.zip": "42d4070826e747d71898697ab22221b2ef45fe13cc85b602f2c6208058a22154"
+  },
+  "redistribution_approved": false,
+  "release": "R10.49.60",
+  "reproduced": true,
+  "review_pending": 43,
+  "review_sha256": "8fe1e33d5ad22db74415bee50777d74984fff869cbcfd37412bfba73c5eb79ab",
+  "scratch_removed": true,
+  "signed": false,
+  "source": {
+    "build_base": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+    "build_modified": true,
+    "checkout_compared": false,
+    "python_modules": 248,
+    "server_installers": 6,
+    "wheel_payload": 282,
+    "wheel_sha256": "57915cf5efa078cac098c0528c05c4bbea4bc438a245ed57eb8e1a823575fa36"
+  },
+  "verified_artifacts": 7
+}

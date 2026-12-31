@@ -1,0 +1,52 @@
+{
+  "checked": true,
+  "checksums_sha256": "29b78546ddafab80ad46b57c29cf041111e58d4e46cf6dae9d13e426815801b3",
+  "external_google_account_tested": false,
+  "field_sha256": "63de301b78e5e848bcb7f7572302a3e9486339fed56b929073eba26cb1c2ceb4",
+  "files": [
+    {
+      "cpu": "amd64",
+      "edition": "standard",
+      "file": "Autograde-Practice-R10.49.55-standard-ubuntu-amd64.pyz",
+      "sha256": "c91c1e6493d439c4f62656c680dbfe21952bfd16ee8ac4204d04fcb174586c44",
+      "size": 174130050
+    },
+    {
+      "cpu": "amd64",
+      "edition": "google",
+      "file": "Autograde-Practice-R10.49.55-google-ubuntu-amd64.pyz",
+      "sha256": "eb4bb0ed83f53469212841bb0ad286f25e517227bae97d672eb122aacec6b327",
+      "size": 175195591
+    },
+    {
+      "cpu": "arm64",
+      "edition": "standard",
+      "file": "Autograde-Practice-R10.49.55-standard-ubuntu-arm64.pyz",
+      "sha256": "88c60de768a4729b0922378ce6a2c643f4d39730326b527acb61f83ac90c5ea7",
+      "size": 171483766
+    },
+    {
+      "cpu": "arm64",
+      "edition": "google",
+      "file": "Autograde-Practice-R10.49.55-google-ubuntu-arm64.pyz",
+      "sha256": "7d96b0f9ac462906f3bdc16a2ca6c832e71d64bc61c02f87c58675823ec3cb2a",
+      "size": 172549044
+    }
+  ],
+  "full_sbom": false,
+  "license_review_complete": false,
+  "production_approved": false,
+  "qa_bytes": {
+    "amd64": 55938157,
+    "arm64": 55575847
+  },
+  "qa_sha256": {
+    "amd64": "08c189af046b2c7dee54161b74c266b6ac3332b77d55e1d2ea7881f37bfbce67",
+    "arm64": "abb43de6abe2bde152a598ecdbc720667388c9d5c6730848cea88788c37a4d70"
+  },
+  "redistribution_approved": false,
+  "release": "R10.49.55",
+  "signed": false,
+  "station_sha256": "4e9ad4743bf64524157ebd0b781bd16c44ecff5dbee6c9d0c725b604b2c780f2",
+  "trial": true
+}

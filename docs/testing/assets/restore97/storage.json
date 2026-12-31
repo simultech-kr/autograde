@@ -1,0 +1,30 @@
+{
+  "failed_logs_preserved": true,
+  "passed_cases_in_mixed_runs": {
+    "health1": 230470188,
+    "release1": 130333759
+  },
+  "production_approved": false,
+  "retained_trial_bytes": 2170377,
+  "superseded_preview_bytes": 1125136,
+  "superseded_preview_count": 7,
+  "total_logical_bytes": 1395016302,
+  "verified_scratch": {
+    "drill4": 5494,
+    "evidence1": 21022468,
+    "evidence2": 27031303,
+    "evidence3": 28263740,
+    "guards1": 34940272,
+    "guards2": 34941836,
+    "health2": 231766532,
+    "institution1": 1436225,
+    "institution2": 1435501,
+    "kit1": 68550051,
+    "privacy1": 93704959,
+    "release2": 130396618,
+    "restores1": 359592220,
+    "screens1": 0,
+    "screens2": 0,
+    "screens3": 0
+  }
+}

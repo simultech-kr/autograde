@@ -1,0 +1,33 @@
+{
+  "browser": {
+    "chrome": "159.0.8154.113",
+    "compared_profiles": 6,
+    "layouts": 80,
+    "offline": true,
+    "outbound_requests": 0,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "verified_downloads": 7,
+    "widths": [
+      320,
+      390,
+      620,
+      621,
+      860,
+      861,
+      1024,
+      1366
+    ]
+  },
+  "candidate": "7e38d1d20d87",
+  "entries": 264,
+  "production_approved": false,
+  "references": 553,
+  "release": "3d1ca87cd4ba",
+  "sha256": "282ea51d8545b0a957eecc6791503e701b478a39b80817180d921815061a4b9d",
+  "texts": 256,
+  "verified": true,
+  "zip_sha256": "b1c6244cb3fbebadd18f3123688d6dba45382580f9faf87d321f82f104ebc862"
+}

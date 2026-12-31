@@ -1,0 +1,28 @@
+{
+  "production_approved": false,
+  "sha256": {
+    "scripts/maintenance/ide_receipt_preview.py": "25f044a2a89d2b3e4c5e402c21d520a6e256f5497ba428ad8473fe6c5273bd4d",
+    "scripts/maintenance/receipt_source_delta.py": "e7f5bce25fff0916f2ae9210e3cb0cc7ddffeef326f26b35e2f58f5e586827c7",
+    "tests/integration/test_codeoss_api_failure_scenarios.py": "f026f35010d9f518586c1242da6f6c46baaf8c4cad1e3a27cf3b515c37bff819",
+    "tests/integration/test_codeoss_receipt_asgi.py": "f050d71d4bcdbb4af88571ebdaf7f2030fe7a6582bde0284c1af974fb2fa4608",
+    "tests/integration/test_codeoss_receipt_lookup.py": "bed08b9c3fdb9c2df5879d80160c828e98a9b8f06a75e6a98c4229174ee289bb",
+    "tests/integration/test_codeoss_receipt_recovery.py": "a5e2d039b47fb04b464dde97cd5d610afe7f9c6bc7af7dd290720da29de82f5c",
+    "tests/integration/test_course_portal.py": "1d4494757f95bd5a4257dd05e51122dc214a7d6c6386f75532edc5c3892982d2",
+    "tests/isolated/ide_receipt85/host.py": "cc82542937efaae937de0ffd94ea08d925f7ff5c66f03b728b6d655df1312810",
+    "tests/isolated/ide_receipt85/host_fixture.py": "06f22c67eab62e2d96b3885df83478924695898fc84d1b5bbdcee47ff53a7ac2",
+    "tests/isolated/ide_receipt86/burst.py": "32b8b7a09a10f37361cccc2772703d0e2f7cc5e168395f9cd1b0b940b4d30dd5",
+    "tests/isolated/ide_receipt86/host.py": "e2aa13fd473cf68108129dc53da1215e96b95e3d3e5aa7faeb05bb291fe0fe55",
+    "tests/isolated/ide_receipt86/host_fixture.py": "9befcb0c64b096c83c9d90b3bb7c1c014294412e31ccdb397746f8a305ef155f",
+    "tests/isolated/verify_vscode_python.py": "363a6bd720c2a00b960c1531d3b4bcea9cb4f3e9099cac09c0b01f3e64964ae3",
+    "tests/unit/test_bundle_platform_state.py": "45f0be78f4fc3119e1d784c8b96fee3f2cb359749442b8a1e381f3e43dc54cb1",
+    "tests/unit/test_ide_receipt_preview.py": "4be57dcefdd651e8bbd590177739263ce3dc84c3a11f85ea7108fb5d60fb834c",
+    "tests/unit/test_platform_asgi.py": "6b786b2a15908359a304c7033cc4f6d86a627fcda337f4839b9bc3aeba96dc75",
+    "tests/unit/test_platform_http.py": "7a8c8ccdaba5309604ff7c0a584b547338127c35f6e4b71ab0ee4ccce291957e",
+    "tests/unit/test_platform_http_bundle.py": "918a92150b7ad5c7e22a5ed4f649819426ce13ae48dca6f55f56bd3c0d72229f",
+    "tests/unit/test_platform_service.py": "bb3a05eefee165bc2067c83cc0ae76991451fdb621de51d3bd9fcf5e7b787700",
+    "tests/unit/test_platform_service_bundle.py": "b4be6222f59efb26fb81d1ed04e78655e87764db710f3ff2ec0b8fc3227253a1",
+    "tests/unit/test_platform_state.py": "99d952b34129d1dfceda9976db35c5bcc38985584fa0b26bfeb2b952ad45d1d7",
+    "tests/unit/test_qa_run.py": "63e291dbe950089b0572a47104c41ca5a358c3353e1015db1a1d0a0c64ab318b",
+    "tests/unit/test_receipt_source_delta.py": "c8b0987d966733a7c08d64602c258380b99d9e83c4375da397089a37eb816779"
+  }
+}

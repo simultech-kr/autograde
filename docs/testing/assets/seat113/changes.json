@@ -1,0 +1,22 @@
+{
+  "changed_files": [
+    "README.md",
+    "src/autograde/asgi_server.py",
+    "src/autograde/operations.py",
+    "src/autograde/operations_live_browser.py",
+    "src/autograde/operations_live_view.py",
+    "src/autograde/platform_http.py",
+    "src/autograde/platform_portal.py",
+    "src/autograde/student_exam_portal.py",
+    "src/autograde/student_material_portal.py",
+    "src/autograde/student_membership_api.py",
+    "src/autograde/student_registration.py",
+    "src/autograde/student_registration_web.py",
+    "web/src/features/student/StudentPortal.tsx",
+    "web/src/features/student/client.ts",
+    "web/tests/student-client-retry.test.ts",
+    "web/tests/student-continuity.test.ts"
+  ],
+  "new": "e6e87ef5077043a3737201bc08a43ca5f2237004c07980583fcb8a23deba7ee2",
+  "previous": "ec1d04fafd2ea3c8ed1d0c8fd123ac3d4a17b35e2d7a2140dc216b3fecf87007"
+}

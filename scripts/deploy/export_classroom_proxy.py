@@ -21,14 +21,25 @@ import zipfile
 RENDERER = "scripts/deploy/deployment_config.py"
 MANIFEST = ".autograde-source-manifest.json"
 PORTAL = "config/nginx-autograde-portal.conf.example"
+# Both editions share these exact files. Never mix a renderer from
+# one generation with the templates of another.
 PINS = {
+    RENDERER: "801a0b58fb92c2d85f08e2d42a59c4d3d180d07e0dc45ef8e89237b10e0c15ab",
+    PORTAL: "5129fdc363568ddba33600b94ab1f6c45b7307800f67d800d8e056b329ef2837",
+    "config/nginx-autograde-next.locations.conf.example": "f5571cd9b457499dd9bdd3d73187a194f84739f49a2c20d7e639c20ae6b6975a",
+}
+# Existing sites can render the old pair separately for a before/after diff.
+R48_PINS = {**PINS, PORTAL: "2bd48e1512a6a762312d1e7c332bf4eecd31b69ddf31d9e3120ccfd646831d10"}
+R41_PINS = {**PINS, PORTAL: "0b2036d95e8108be417e206f122a88ce38204f481ff80b477d66ede756ed140c"}
+R28_PINS = {**PINS, PORTAL: "0a20e929d70929ec6510ce1b1c7b3bd4fbfe2f097435bcd1f61b3006776009f3"}
+R89_PINS = {
     RENDERER: "617c27a64309613be37fe280a4a3572be85d4ca8a1ae38df2f86a2a15bf1c397",
     PORTAL: "5a8f8fe012da17a1103425eceb2a1f871be4fa51a4378940bc97a42da3920b4d",
     "config/nginx-autograde-next.locations.conf.example": "3d46168d2e7ef068133c7ea62d774403d09fed35abb61c0231fb143b61ab28d0",
 }
 # R8.5 and R8.6 use the same renderer and Next include. A review of an
 # older kit must still produce exactly its own portal configuration.
-PREVIOUS_PINS = {**PINS, PORTAL: "3e200bfb23bc59a7c7d58e7120bfdb11ef9e0b6b76655eefca387594d0ee963b"}
+PREVIOUS_PINS = {**R89_PINS, PORTAL: "3e200bfb23bc59a7c7d58e7120bfdb11ef9e0b6b76655eefca387594d0ee963b"}
 
 
 def _original(path):
@@ -61,7 +72,7 @@ def _unique(pairs):
 
 def _render(source, profile):
     manifest = json.loads(_read(source / MANIFEST, 1 << 20), object_pairs_hook=_unique)
-    pins = next((pair for pair in (PINS, PREVIOUS_PINS) if type(manifest) is dict
+    pins = next((pair for pair in (PINS, R48_PINS, R41_PINS, R28_PINS, R89_PINS, PREVIOUS_PINS) if type(manifest) is dict
                  and all(manifest.get(k) == v for k, v in pair.items())), None)
     if pins is None:
         raise ValueError("Expected a reviewed set of proxy files")

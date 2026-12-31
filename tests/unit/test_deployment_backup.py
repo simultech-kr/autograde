@@ -1,4 +1,5 @@
 from contextlib import closing
+from datetime import datetime, timezone
 import io
 import json
 import os
@@ -6,9 +7,11 @@ from pathlib import Path
 import shutil
 import sqlite3
 import tarfile
+from types import SimpleNamespace
 
 import pytest
 
+from autograde import deployment_backup as vault, operations_cli
 from autograde.backup_integrity import SnapshotCheckError
 from autograde.deployment_backup import create_snapshot, verify_snapshot, restore_snapshot, prune_snapshots
 from autograde.platform_cli import _exclusive_course_service_lock
@@ -145,6 +148,84 @@ def test_retention_preview_then_apply_keeps_two_known_good_copies(installation):
     assert len(list(destination.glob('*.tar.gz'))) == 2
     with pytest.raises(ValueError):
         prune_snapshots(destination, keep=1, apply=True)
+
+
+def _same_second(installation, monkeypatch, times):
+    """Real archives with the lexically last suffix on the oldest copy."""
+    paths, destination, _ = installation
+    now = datetime(2025, 1, 2, 12, 0, 0, tzinfo=timezone.utc)
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz)
+
+    archives = []
+    with monkeypatch.context() as patch:
+        patch.setattr(vault, 'datetime', Clock)
+        for suffix, instant in zip('fc20', times):
+            patch.setattr(vault, 'uuid', SimpleNamespace(uuid4=lambda: SimpleNamespace(hex=suffix * 32)))
+            patch.setattr(vault, '_now', lambda: instant)
+            (paths.root / 'content/lesson.txt').write_text(suffix)
+            archives.append(Path(create_snapshot(paths, destination)['archive']))
+    return archives
+
+
+def test_retention_uses_verified_instant_and_keeps_all_boundary_ties(installation, monkeypatch):
+    oldest, tie1, tie2, newest = _same_second(installation, monkeypatch, [
+        '2025-01-02T11:59:59.100001Z', '2025-01-02T11:59:59.100002Z',
+        '2025-01-02T20:59:59.100002+09:00', '2025-01-02T11:59:59.100003Z'])
+    output = installation[1]
+    assert newest.name < oldest.name
+    preview = prune_snapshots(output, keep=2)
+    assert preview['eligible'] == [oldest.name]
+    assert preview['extra_retained_at_cutoff'] == 1
+    assert preview['retained'] == 3 and oldest.is_file()
+    applied = prune_snapshots(output, keep=2, apply=True, expect_plan_sha256=preview['plan_sha256'])
+    assert applied == dict(preview, apply=True)
+    assert not oldest.exists() and all(p.is_file() for p in [tie1, tie2, newest])
+
+
+@pytest.mark.parametrize('target', [0, 2])
+def test_retention_rechecks_soon_to_be_deleted_and_retained_files(installation, monkeypatch, target):
+    archives = _same_second(installation, monkeypatch,
+        [f'2025-01-02T11:59:59.00000{n}Z' for n in range(3)])
+    seen = []
+
+    def verify_then_replace(path):
+        result = verify_snapshot(path)
+        seen.append(path)
+        if len(seen) == 3:
+            replacement = path.with_name('replacement')
+            shutil.copyfile(archives[target], replacement)
+            os.replace(replacement, archives[target])
+        return result
+
+    monkeypatch.setattr(vault, 'verify_snapshot', verify_then_replace)
+    with pytest.raises(SnapshotCheckError) as error:
+        prune_snapshots(installation[1], keep=2, apply=True)
+    assert error.value.code == 'retention_plan_changed'
+    assert all(p.exists() for p in archives)
+
+
+def test_retention_cli_rejects_stale_preview_or_changed_keep_count(installation, capsys):
+    paths, output, _ = installation
+    for _ in range(3):
+        create_snapshot(paths, output)
+    command = ['prune-backups', '--directory', str(output)]
+    def invoke(*args):
+        code = operations_cli.main([*command, *args])
+        return code, json.loads(capsys.readouterr().out)
+    code, preview = invoke('--keep', '2')
+    assert code == 0
+    token = preview['result']['plan_sha256']
+    args = ['--apply', '--expect-plan-sha256', token]
+    for keep in ('3', '2'):
+        if keep == '2':
+            create_snapshot(paths, output)
+        code, payload = invoke('--keep', keep, *args)
+        assert code == 1 and payload['error'] == 'retention_plan_changed'
+        assert str(output) not in str(payload)
+    assert len(list(output.glob('*.tar.gz'))) == 4
 
 
 @pytest.mark.parametrize('value', ['relative/grader','../outside',''])

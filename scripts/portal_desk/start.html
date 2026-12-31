@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'sha256-@STYLE_HASH@';script-src 'sha256-@SCRIPT_HASH@';base-uri 'none';form-action 'none'">
+<title>Autograde · 기관 설치 도우미</title>
+<style>@STYLE@</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#129985"/><path d="M7 27 18 8l11 19M12 20h12" fill="none" stroke="#fff" stroke-width="3.6"/></svg>Autograde</div>
+  <div class="version">기관 검토판 <code>@VERSION@</code></div>
+</div></header>
+<main class="wrap">
+  <h1>수업 서버 설치 도우미</h1>
+  <p class="lead">전산 담당자용 · 시험 서버에서 진행할 작업을 선택하세요.</p>
+  <noscript>브라우저에서 이 파일의 JavaScript 실행을 허용해야 작업을 선택할 수 있습니다.</noscript>
+  <div class="tabs" role="group" aria-label="진행할 작업">
+    <button type="button" data-mode="new" aria-pressed="true">처음 설치</button>
+    <button type="button" data-mode="upgrade" aria-pressed="false">서버 갱신</button>
+    <button type="button" data-mode="help" aria-pressed="false">설치 중단 점검</button>
+    <button type="button" data-mode="site" aria-pressed="false">현장 점검</button>
+  </div>
+  <div class="grid">
+    <div class="left">
+      <section class="panel">
+        <h2><span class="index">1</span>서버 환경 선택</h2>
+        <fieldset><legend>설치판</legend>
+          <div class="pair">
+            <label><input type="radio" name="edition" value="standard" autocomplete="off">표준판</label>
+            <label><input type="radio" name="edition" value="google" autocomplete="off">Google 연동판</label>
+          </div>
+          <p class="caption">Google 기능을 껐어도 연동판을 설치했다면 그대로 선택하세요.</p>
+        </fieldset>
+        <fieldset><legend>서버 운영체제</legend>
+          <div class="pair">
+            <label><input type="radio" name="platform" value="ubuntu" autocomplete="off">Ubuntu 24.04</label>
+            <label><input type="radio" name="platform" value="mac" autocomplete="off">Mac <small>Apple Silicon</small></label>
+          </div>
+        </fieldset>
+      </section>
+      <section class="panel" id="prepare">
+        <h2>미리 준비할 자료</h2>
+        <p id="requirement"></p>
+        <ul id="needs"></ul>
+        <details id="manifest" hidden><summary>전달 폴더의 파일 4개</summary>
+          <ul class="files"><li><code id="installer"></code></li><li><code>Autograde-Portal-Maintenance-@VERSION@.zip</code></li><li><code>delivery.json.sig</code></li><li><code>publisher.pub</code></li></ul>
+        </details>
+      </section>
+    </div>
+    <div class="right">
+      <section class="panel">
+        <h2><span class="index">2</span><span id="task">도구 확인과 자료 준비</span></h2>
+        <div id="notice" role="status"></div>
+        <p id="prompt">설치판과 서버 운영체제를 선택하면 명령이 표시됩니다.</p>
+        <div id="terminal" hidden>
+          <p>도구 폴더에서 <b>Bash</b>를 열고 아래 명령을 실행하세요. 지문과 경로는 터미널에만 입력하세요.</p>
+          <div class="console">
+            <div class="bar"><span id="selected"></span>
+              <button type="button" id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="2"/><path d="M13 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/></svg>명령 복사</button>
+            </div>
+            <pre tabindex="0" aria-label="선택한 작업의 Bash 명령"><code id="command"></code></pre>
+          </div>
+          <p id="copied" role="status"></p>
+          <p class="caption" id="hint"></p>
+        </div>
+      </section>
+      <section class="panel" id="after">
+        <h2><span class="index">3</span><span id="nextTitle">실행 후 확인</span></h2>
+        <p id="result"></p>
+        <a id="openSite" class="primary" hidden>현장 점검 열기 <span aria-hidden="true">→</span></a>
+        <button id="continue" class="secondary" type="button" hidden>현장 점검 준비로 이동 <span aria-hidden="true">→</span></button>
+        <a id="manual" hidden href="help/START-HERE.md">오류 코드와 조치 안내 열기</a>
+      </section>
+    </div>
+  </div>
+  <footer>이 도구는 검증과 설치 자료 준비만 수행합니다. 서버 기동과 운영 승인은 별도 절차입니다. 정답을 포함한 교직원 자료를 학생 PC에 두지 마세요.</footer>
+</main>
+<script>@SCRIPT@</script>
+</body>
+</html>

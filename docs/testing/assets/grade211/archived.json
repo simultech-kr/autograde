@@ -1,0 +1,75 @@
+{
+  "archived_inputs": {
+    "scripts/deploy/deploy.py": "544214552d9d3ee8c468730e228215f75a46df3393f9fdcb8440668c0f6d8074",
+    "src/autograde/operations_readiness.py": "99c1069b8095a23742aa31068b7013ba736c59b9ff2c7bbab91f046dc9867b20"
+  },
+  "checksums": {
+    "grade205": {
+      "media": 6,
+      "records": 9,
+      "source": 46
+    },
+    "grade206": {
+      "media": 4,
+      "records": 8,
+      "source": 30
+    },
+    "grade207": {
+      "media": 7,
+      "records": 8,
+      "source": 44
+    }
+  },
+  "components": {
+    "editions": [
+      "google",
+      "standard"
+    ],
+    "live_test": false,
+    "production_approved": false,
+    "records_verified": true,
+    "release": "3405e7cc80d5",
+    "target": "ubuntu-amd64"
+  },
+  "intake": {
+    "layouts": 16,
+    "ok": true,
+    "orders_created": 0,
+    "prior_profiles": 6,
+    "prior_school_runs": 84,
+    "prior_tests": 193,
+    "production_approved": false,
+    "zip_sha256": "402cf530d00659bb23f182ef7393f3dcbf342769ce1a7d6c71aae9d93036e483"
+  },
+  "live_test": false,
+  "network": {
+    "current_zip_sha256": "8226023506e040785c7af00d7a2360fcec4f5a2d15e7e20b81e3412c243d740e",
+    "editions": [
+      "google",
+      "standard"
+    ],
+    "executables_match": true,
+    "live_test": false,
+    "production_approved": false,
+    "records_verified": true,
+    "same_archive": false,
+    "tested_zip_sha256": "21d9c4e289e8a27ba36577212acddd4ceb52bb758d8c393ed6cfdbd1b32f1a56"
+  },
+  "orders_created": 0,
+  "package": {
+    "includes_order": false,
+    "intake_sha256": "1eef370033db3d31d23511a12a7ed92f916964fe015736be52ed9ec387b51760",
+    "lab_sha256": "6d3dcae712cce90a3b8609bf55c91345e16182a85d7914050e84f60138a34bf3",
+    "ok": true,
+    "production_approved": false,
+    "redistribution_approved": false,
+    "release": "3405e7cc80d5",
+    "seat_sha256": "be374511e153839403ecf7fdf03ea199b708742780226578722ae131419177d3",
+    "zip_bytes": 402094,
+    "zip_sha256": "8226023506e040785c7af00d7a2360fcec4f5a2d15e7e20b81e3412c243d740e"
+  },
+  "production_approved": false,
+  "records_verified": true,
+  "release": "3405e7cc80d5",
+  "temporary_removed": true
+}

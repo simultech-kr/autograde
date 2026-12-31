@@ -1,0 +1,223 @@
+{
+  "archive_sha256": "5a3ce111cb99e74ccfa1afbced6cf5b826e083f8a06e999ee7bee057486d4c4c",
+  "backup_receipts": 4,
+  "bytes": 1241234136,
+  "certificate_reason": true,
+  "checked_exports": [
+    "latest",
+    "best"
+  ],
+  "draft_identical_both_switches": true,
+  "external_certificate_warning": true,
+  "google_available": false,
+  "gradebook": {
+    "hidden_columns_excluded": true,
+    "percent_verified": true,
+    "private_draft_preserved": true,
+    "republished": true,
+    "republished_after_rollback": true,
+    "students": 2,
+    "versions": [
+      1,
+      2,
+      3
+    ]
+  },
+  "history_count": 1,
+  "history_download": true,
+  "history_read_only": true,
+  "history_teacher_denied": true,
+  "ide_revocation_preserved": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "latest": [
+    60,
+    100
+  ],
+  "local_https": true,
+  "maintenance_sha256": "fb9df992246e6ea84db2b416ed557971bea65788d6440739a9fdf82b60e9b62a",
+  "mfa": true,
+  "modified": false,
+  "operator_zip": "standard",
+  "other_downloads_denied": true,
+  "passed": true,
+  "platform": "macos",
+  "previous_best": [
+    100,
+    60
+  ],
+  "previous_student_cookies_rejected": true,
+  "privileged_status_denied": true,
+  "production_approved": false,
+  "python_validation": [
+    100,
+    0
+  ],
+  "release_id": "classroom-f3c3c096ccf0c347",
+  "release_name_registered": false,
+  "report_score_after_resubmission": 100,
+  "reports_saved": 1,
+  "retained_empty_directories": 4,
+  "rollback": {
+    "after": "e0d6c0c18db4",
+    "backup_checks": 2,
+    "before": "3405e7cc80d5",
+    "fresh_backup_rehearsed_before_restart": true,
+    "preservation": {
+      "assignment_history_compared": true,
+      "assignments": 1,
+      "checkpoint_history_compared": true,
+      "closure_history_compared": true,
+      "closure_history_source": "installation",
+      "exam_paper_files": 0,
+      "extension_history_compared": true,
+      "external_digest_checked": true,
+      "ide_extension_releases": 0,
+      "ide_extensions_published": 0,
+      "identity_history_compared": true,
+      "individual_material_files": 2,
+      "learning_checkpoints": 0,
+      "legacy_roster_omitted": false,
+      "material_objects": 0,
+      "reference_closures": 0,
+      "report_history_compared": true,
+      "report_revisions": 2,
+      "report_templates": 1,
+      "rubric_history_compared": true,
+      "rubric_offline_assessments": 0,
+      "rubric_versions": 0,
+      "rubric_web_assessments": 0,
+      "seat_history_compared": true,
+      "submission_history_compared": true,
+      "submission_receipts": 4
+    },
+    "proxy_changed": false,
+    "restore_rehearsal": true,
+    "stale_backup_rejected": true,
+    "status": "rolled-back",
+    "stopped": true,
+    "unchanged_files": 47
+  },
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "source_commit": "e0d6c0c18db4c14b065286a0d9cf7e67683846bb",
+  "source_files": 485,
+  "stopped": true,
+  "submitted": 2,
+  "support_fingerprint": "0ad88b327a9f9230",
+  "synthetic": true,
+  "target_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+  "target_sha256": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+  "teacher_scoped": true,
+  "ttl_present": true,
+  "updater_sha256": "fad4b5175ae781c7a8e8dc7520b1464e0454a22f075f9630876d43b35e807c59",
+  "upgrade": {
+    "after": "3405e7cc80d5",
+    "backup_checks": 2,
+    "before": "e0d6c0c18db4",
+    "fresh_backup_rehearsed_before_restart": true,
+    "preservation": {
+      "assignment_history_compared": true,
+      "assignments": 1,
+      "checkpoint_history_compared": true,
+      "closure_history_compared": true,
+      "closure_history_source": "installation",
+      "exam_paper_files": 0,
+      "extension_history_compared": true,
+      "external_digest_checked": true,
+      "ide_extension_releases": 0,
+      "ide_extensions_published": 0,
+      "identity_history_compared": true,
+      "individual_material_files": 2,
+      "learning_checkpoints": 0,
+      "legacy_roster_omitted": false,
+      "material_objects": 0,
+      "reference_closures": 0,
+      "report_history_compared": true,
+      "report_revisions": 2,
+      "report_templates": 1,
+      "rubric_history_compared": true,
+      "rubric_offline_assessments": 0,
+      "rubric_versions": 0,
+      "rubric_web_assessments": 0,
+      "seat_history_compared": true,
+      "submission_history_compared": true,
+      "submission_receipts": 2
+    },
+    "proxy_changed": false,
+    "restore_rehearsal": true,
+    "stale_backup_rejected": true,
+    "status": "upgraded",
+    "stopped": true,
+    "unchanged_files": 44
+  },
+  "wheel_sha256": "95b6bfd21617abebd97a2a819ec44e8ad077a61a878a3f0f67dee51fa3be5f52",
+  "worker_card": "ok",
+  "worker_count": 2
+}

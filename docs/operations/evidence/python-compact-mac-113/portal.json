@@ -1,0 +1,36 @@
+{
+  "practice_passed": [
+    2,
+    3
+  ],
+  "scores": [
+    60,
+    100
+  ],
+  "submissions": 2,
+  "previous_best": 60,
+  "feedback_items": 2,
+  "teacher_comparison": true,
+  "teacher_score_delta": 40,
+  "teacher_next": true,
+  "student_next": true,
+  "browser_submission": true,
+  "active_students": 2,
+  "two_private_drafts": true,
+  "explicit_publications": 2,
+  "seat_isolation": true,
+  "reopened_b_clean_starter": true,
+  "preserved_selection": true,
+  "preserved_teacher_view": true,
+  "csv_student_a": 100,
+  "csv_student_b_blank": true,
+  "incomplete_totals_blank": true,
+  "browser_errors": 0,
+  "chrome": "159.0.8154.113",
+  "local_https": true,
+  "next_js": true,
+  "mode": "macOS-arm64",
+  "grader": "Docker",
+  "temporary_class_removed": true,
+  "production_approved": false
+}

@@ -5,10 +5,11 @@ import re
 from urllib.parse import quote
 
 from .grading_recovery import (MAX_BATCH, interrupted_submissions, recovery_details, retry_interrupted,
-                               retry_interrupted_batch)
+                               retry_interrupted_batch, retry_receipt)
 from .instructor_page import InstructorPageFragment
+from .instructor_recovery_progress import recent
 from .instructor_responsive import result_table
-from .platform_state import PlatformAccessDenied, PlatformConflict
+from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound
 from .submission_review import _time
 
 
@@ -36,9 +37,12 @@ _BUDGET_GUIDE = ('서버의 전체 채점 시간이 부족했습니다. 학생 �
 
 def course_notice(ui, course):
     records = interrupted_submissions(ui.assignments.state, course['course_key'], limit=1)
-    if not records:
-        return ''
     url = ui._base(course) + '/submissions/interrupted'
+    if not records:
+        from .grading_recovery import recent_recoveries
+        if not recent_recoveries(ui.assignments.state, course['course_key'], limit=1):
+            return ''
+        return (f'<p><a class="ui-action" href="{url}">최근 채점 복구 내역</a></p>')
     return (f'<section class="ui-task-launcher"><div><h3>채점 중단 {records[0]["total"]}건</h3>'
             '<p>접수한 답안이 남아 있습니다. 학생에게 재제출을 요청하기 전에 중단된 건을 확인하세요.</p></div>'
             f'<a class="ui-action primary" href="{url}">중단된 채점 확인</a></section>')
@@ -49,10 +53,11 @@ def interrupted_page(ui, course, page, session):
     url = root + '/interrupted'
     offset = (page - 1) * MAX_BATCH
     records = interrupted_submissions(ui.assignments.state, course['course_key'], offset=offset, with_details=True)
+    history = recent(ui.assignments.state, course['course_key'], url) if page == 1 else ''
     if not records:
         if page > 1:
             return ui._redirect(url)
-        return '중단된 채점', (f'<p>현재 중단된 채점이 없습니다. 복구를 요청했다면 제출·채점 현황에서 처리 상태를 확인하세요.</p>'
+        return '중단된 채점', ('<p>현재 중단된 채점이 없습니다.</p>' + history +
                           f'<a class="ui-action" href="{root}">제출·채점 현황</a>')
     count = records[0]['total']
     body = ('<p>채점 작업자나 실행 환경의 문제로 점수를 확정하지 못한 접수입니다. '
@@ -81,13 +86,21 @@ def interrupted_page(ui, course, page, session):
                      f'<a class="ui-action" href="{root}/{sid}">답안·복구 확인</a>'))
     table = result_table(('학번', '과제', '원래 접수 시각', '중단 원인', '복구', '상세'), rows, caption='중단된 채점 목록')
     if selectable:
-        body += ui._form(url, session,
-            f'<p>학생별·과제별 최신 접수만 선택할 수 있습니다. 이 페이지에서 선택 가능 {selectable}건 · 최대 {MAX_BATCH}건</p>'
+        jump = ('<a class="ui-action" href="#recovery-confirm">선택 확인으로 이동</a>'
+                if len(records) > 5 else '')
+        body += '<div class="recovery">' + ui._form(url, session,
+            f'<p>학생별·과제별 최신 접수만 한 번에 최대 {MAX_BATCH}건 복구할 수 있습니다.</p>'
+            '<div class="recovery-bar" data-recovery-tools hidden>'
+            '<strong role="status" data-recovery-count></strong><div class="actions">'
+            '<button type="button" class="secondary" data-recovery-all>이 페이지 모두 선택</button>'
+            f'<button type="button" class="secondary" data-recovery-none>선택 해제</button>{jump}</div></div>'
             + table +
-            '<p>접수 시각과 제출 횟수는 유지됩니다. 한 건이라도 상태가 바뀌면 선택한 전체 요청을 취소합니다.</p>'
-            '<label><input type="checkbox" required name="confirm" value="yes"> '
+            '<p id="recovery-confirm" tabindex="-1"><strong data-recovery-confirm-count></strong>'
+            '접수 시각과 제출 횟수는 유지됩니다. 한 건이라도 상태가 바뀌면 선택한 전체 요청을 취소합니다.</p>'
+            '<div class="recovery-check"><label><input type="checkbox" required name="confirm" value="yes"> '
             '선택한 모든 접수의 이전 채점 작업이 종료되고 채점 환경이 정상임을 확인했습니다.</label>'
-            '<button type="submit">선택한 접수로 채점 복구</button>')
+            '<button type="submit">선택한 접수로 채점 복구</button></div>',
+            form_kind='grading-recovery') + '</div>'
     else:
         body += table
     body += f'<a class="ui-action" href="{root}">제출·채점 현황</a>'
@@ -95,7 +108,7 @@ def interrupted_page(ui, course, page, session):
         body += f'<a class="ui-action" href="{url}/page/{page - 1}">이전 {MAX_BATCH}건</a>'
     if count > offset + len(records):
         body += f'<a class="ui-action" href="{url}/page/{page + 1}">다음 {MAX_BATCH}건</a>'
-    return '중단된 채점', body
+    return '중단된 채점', body + history
 
 
 def review_panel(ui, course, sid, session, response):
@@ -139,17 +152,23 @@ def review_panel(ui, course, sid, session, response):
     return replace(response, body=panel + response.body)
 
 
-def request_retry(ui, course, sid, form):
+def _recheck_actor(reauthorize, course, actor):
+    if _retry_actor(reauthorize(), course) != actor:
+        raise PlatformAccessDenied()
+
+
+def request_retry(ui, course, sid, form, *, reauthorize):
     actor = _retry_actor(ui, course)
     if (set(form) != {'csrf', 'failure_at', 'confirm'} or form.get('confirm') != 'yes'
             or not isinstance(form.get('failure_at'), str)):
         raise ValueError('이전 채점 작업이 중지되었는지 확인한 뒤 복구를 요청하세요.')
     retry_interrupted(ui.assignments.state, course_key=course['course_key'], submission_id=sid,
-                      failure_at=form['failure_at'], actor_id=actor)
+                      failure_at=form['failure_at'], actor_id=actor,
+                      reauthorize=lambda: _recheck_actor(reauthorize, course, actor))
     return ui._redirect(ui._base(course) + '/submissions/' + quote(sid, safe=''))
 
 
-def request_batch(ui, course, form):
+def request_batch(ui, course, form, *, reauthorize):
     actor = _retry_actor(ui, course)
     url = ui._base(course) + '/submissions/interrupted'
     try:
@@ -163,11 +182,18 @@ def request_batch(ui, course, form):
             if not match or not isinstance(value, str) or not value:
                 raise ValueError('복구할 접수를 목록에서 다시 선택하세요.')
             selections[match[1]] = value
-        retry_interrupted_batch(ui.assignments.state, course_key=course['course_key'],
-                                selections=selections, actor_id=actor)
+        retries = retry_interrupted_batch(ui.assignments.state, course_key=course['course_key'],
+                                          selections=selections, actor_id=actor,
+                                          reauthorize=lambda: _recheck_actor(reauthorize, course, actor))
     except (ValueError, PlatformConflict) as exc:
         return InstructorPageFragment('채점 복구 확인 필요',
             f'<p role="alert">이 요청으로 복구한 접수가 없습니다. {escape(str(exc))}</p>'
             f'<a class="ui-action" href="{url}">중단된 채점 목록 다시 열기</a>',
             status=409 if isinstance(exc, PlatformConflict) else 400)
-    return ui._redirect(url)
+    # The write is already committed. A missing audit on re-read must never
+    # be presented as a rejected batch or cause a second POST.
+    try:
+        token = retry_receipt(ui.assignments.state, course['course_key'], retries)
+    except PlatformNotFound:
+        return ui._redirect(url)
+    return ui._redirect(url + '/requests/' + token)

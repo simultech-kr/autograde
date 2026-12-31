@@ -1,0 +1,52 @@
+#!/bin/bash
+# No host mounts. Consume only the three expected files, as the disposable VM user.
+set -euo pipefail
+shopt -s nullglob
+umask 077
+export LANG=C.UTF-8 TERM=dumb PYTHONUNBUFFERED=1
+cd "$HOME"
+for item in room.zip SHA256SUMS workers; do
+    tar -xOf /dev/vdc "$item" > "$item"
+done
+sha256sum --check SHA256SUMS
+release=$(python3.12 -ISB - <<'PY'
+from zipfile import ZipFile
+import re
+with ZipFile("room.zip") as z:
+    roots = {name.partition("/")[0] for name in z.namelist() if name != "__main__.py"}
+    if len(roots) != 1:
+        raise ValueError("Expected a single classroom release")
+    match = re.fullmatch(r"Autograde-Ubuntu-Field-R10\.49\.(38|39|40|41|44|45|46|48|49|50)", roots.pop())
+    if not match:
+        raise ValueError("Unrecognized classroom release")
+    print(match.group(1))
+PY
+)
+count=$(cat workers)
+[[ "$count" == 4 || "$count" == 8 ]]
+date -u
+node -v
+python3.12 --version
+docker --version
+uname -sm
+test -z "$(docker image ls -q)"
+offset=1
+for edition in standard google; do
+    echo "START $edition workers=$count"
+    python3.12 -ISB room.zip --edition "$edition" --rehearse --install-grader --workers "$count"
+    reports=("$HOME"/autograde-test-"$release"-"$edition"-*)
+    test "${#reports[@]}" = 1
+    out="${reports[0]}"
+    test -s "$out/RESULT.html"
+    test -s "$out/report.json"
+    test -z "$(docker ps -aq)"
+    test -z "$(find /tmp -name 'autograde-lab-*' -print -quit)"
+    sha256sum "$out/RESULT.html" "$out/report.json"
+    tar -C "$out" -cf "$HOME/$edition.tar" RESULT.html report.json
+    test "$(stat -c %s "$HOME/$edition.tar")" -lt 1000000
+    dd if="$HOME/$edition.tar" of=/dev/vdb seek="$offset" bs=1M conv=notrunc
+    offset=2
+    sync
+    date -u
+done
+echo FINISHED

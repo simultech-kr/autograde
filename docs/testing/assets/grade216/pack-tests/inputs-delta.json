@@ -1,0 +1,54 @@
+{
+  "current": {
+    "build_files": 19,
+    "bundle_sha256": "47c30f88a86f5c9453dcc035a4b8d93e0eccac347f6fb2bd69be3222b8c04477",
+    "candidate_sha256": "18e91402b22861c2127b9fb6192ffd8db8bd142c2c17e7ae8cc5e4029d542580",
+    "inputs_sha256": "9ea0049a8b0c4546049d54083843d698b5a033539747a908871cdccc5d70d3fe",
+    "installation_files": 487,
+    "production_approved": false,
+    "source_commit": "7e38d1d20d87abd2196773b41fe089cbe69626a9",
+    "synthetic_snapshot": true
+  },
+  "inputs": {
+    "build": {
+      "added": [],
+      "changed": [
+        "scripts/build_python_institution.py"
+      ],
+      "removed": []
+    },
+    "installation": {
+      "added": [
+        "src/autograde/backup_report_health.py"
+      ],
+      "changed": [
+        "README.md",
+        "src/autograde/assignment_admin.py",
+        "src/autograde/backup_health.py",
+        "src/autograde/deployment_backup.py",
+        "src/autograde/instructor_assignment_catalog.py",
+        "src/autograde/instructor_course_board.py",
+        "src/autograde/instructor_course_start.py",
+        "src/autograde/instructor_student_deadlines.py",
+        "src/autograde/instructor_web.py",
+        "src/autograde/operations_cli.py",
+        "src/autograde/operations_live_view.py",
+        "src/autograde/operations_readiness.py",
+        "src/autograde/operations_reasons.py",
+        "src/autograde/student_deadlines.py"
+      ],
+      "removed": []
+    }
+  },
+  "previous": {
+    "build_files": 19,
+    "bundle_sha256": "bd1ff6a6c11bde781fa95b256e5b3df095fe6dd22ff1e1fbc93c631cb9fa6ea1",
+    "candidate_sha256": "5389cd63cc491a5b2773a1c916b90c2c19ba3113b25bc10a94cc1870939b9c9e",
+    "inputs_sha256": "3b43aa59560d9988d792988849eba406474aa143440c1a1aead4c8559600763a",
+    "installation_files": 486,
+    "production_approved": false,
+    "source_commit": "3d1ca87cd4bab7af79e563882b7354489ce38dfb",
+    "synthetic_snapshot": true
+  },
+  "production_approved": false
+}

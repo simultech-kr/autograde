@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "disabled": {
+      "commands": 12,
+      "disabled_404": 0,
+      "exits": 3,
+      "submissions": 5
+    },
+    "legacy": {
+      "commands": 11,
+      "disabled_404": 0,
+      "exits": 3,
+      "submissions": 5
+    }
+  },
+  "passed": true,
+  "production_approved": false,
+  "windows_tested": false,
+  "wsl_zip_sha256": "6052783eb1dc375352689d6a39c48266ab5f7a64a53fe2f7e77ab2c49b260cbd",
+  "wslg_tested": false
+}

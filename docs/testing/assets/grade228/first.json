@@ -1,0 +1,41 @@
+{
+  "changed_receiver_refused": true,
+  "editions": {
+    "google": {
+      "cancel_clean": true,
+      "choices": "2",
+      "different_edition_refused": true,
+      "duplicate_refused": true,
+      "invalid_pin_refused": true,
+      "order_unchanged": true,
+      "prepared_files": 508,
+      "scratch_bytes": 240339988,
+      "wrong_signer_refused": true
+    },
+    "standard": {
+      "cancel_clean": true,
+      "choices": "1",
+      "different_edition_refused": true,
+      "duplicate_refused": true,
+      "invalid_pin_refused": true,
+      "order_unchanged": true,
+      "prepared_files": 507,
+      "scratch_bytes": 238228987,
+      "wrong_signer_refused": true
+    }
+  },
+  "installed": false,
+  "passed": true,
+  "production_approved": false,
+  "release": "81c570880dc0",
+  "screen": {
+    "chrome": "159.0.8154.113",
+    "external_requests": 0,
+    "layouts": 16,
+    "navigation": 4,
+    "shell_syntax": 6
+  },
+  "synthetic_signer": true,
+  "temporary_removed": true,
+  "zip_sha256": "43e4671fab218753a74ed97a88b2d95615c2a6852213deabbd87f88da3bbbad9"
+}

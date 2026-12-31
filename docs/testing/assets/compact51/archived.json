@@ -1,0 +1,28 @@
+{
+  "case_release": "R10.49.49",
+  "checked": true,
+  "counts": {
+    "extra": 12,
+    "missing": 6,
+    "source": 24,
+    "version": 8
+  },
+  "files": 618,
+  "full_sbom": false,
+  "legacy_case_release_mismatch": true,
+  "license_review_complete": false,
+  "live_host_inspected": false,
+  "packages": {
+    "npm": 74,
+    "wheel": 29
+  },
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.50",
+  "signed": false,
+  "supplier_contacted": false,
+  "warnings": [
+    "기존 R10.49.50 자료의 개별 근거 50건에 R10.49.49로 잘못 표기되어 있습니다. 올바른 표기를 사용하려면 새 폴더에 다시 생성하세요."
+  ],
+  "zip_sha256": "f05d257f380dda78798ad876fa18cec21ec5c708636c8cdf51c65b813f1a38c3"
+}

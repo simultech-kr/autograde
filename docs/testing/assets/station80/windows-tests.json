@@ -1,0 +1,18 @@
+{
+  "failed": 0,
+  "modules": [
+    "windows-field-guide.test.mjs",
+    "package-windows-classroom-check.test.mjs",
+    "check-windows-classroom.test.mjs"
+  ],
+  "node": "26.13.0",
+  "physical_seat_tested": false,
+  "production_approved": false,
+  "release_verified": true,
+  "revision": "R10.49.62",
+  "skipped": 0,
+  "sums_sha256": "ec55d9a398e28ccef53bf0a204a819f95d7e67e7f7dc28b73da4f596d25fe114",
+  "synthetic": true,
+  "tests": 51,
+  "transcript_sha256": "16f48f9345d7c8c3092cf9380943316fdf787ea7eaba222adf40d9ebaedc6197"
+}

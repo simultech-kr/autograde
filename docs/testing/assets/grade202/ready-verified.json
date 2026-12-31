@@ -1,0 +1,99 @@
+{
+  "archive_sha256": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+  "automatic_checks": true,
+  "bytes": 923705613,
+  "checked_both_signatures": true,
+  "checks": {
+    "backup": "ok",
+    "exports": "ok",
+    "external": "ok",
+    "next": "ok",
+    "portal": "ok",
+    "validation": "ok",
+    "workers": "ok"
+  },
+  "chrome": "159.0.8154.113",
+  "desk_sha256": "d4e9ef7b98c22406caa13a7bdb898c11a00e68488bafb8cbdfb93ae23719c995",
+  "external_provider": false,
+  "google_available": false,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "manual_acceptance": false,
+  "mfa": true,
+  "modified": false,
+  "offline_browser": true,
+  "offline_installed": true,
+  "offline_verified": true,
+  "operator_zip": "standard",
+  "passed": true,
+  "platform": "macos",
+  "prepared_files": 503,
+  "privileged_status_denied": true,
+  "production_approved": false,
+  "python_validation": [
+    100,
+    0
+  ],
+  "real_local_grading": true,
+  "real_portal": true,
+  "release": "3405e7cc80d5",
+  "release_id": "classroom-0ad88b327a9f9230",
+  "repeated_install": true,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "setup_create": true,
+  "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+  "source_files": 487,
+  "stopped": true,
+  "synthetic": true,
+  "teacher_passed_notice": true,
+  "teacher_scoped": true,
+  "temporary_signer": true,
+  "trial_sha256": "76c0d2b5d957289c859e217150ec8196e2fb2f29ffe71b5c62fc58eb6a01b11b",
+  "verified_backup": true,
+  "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+  "worker_count": 2
+}

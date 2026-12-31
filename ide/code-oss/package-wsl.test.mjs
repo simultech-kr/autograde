@@ -32,7 +32,7 @@ function fixture(t) {
   write('source/LICENSE.txt', 'Code OSS license');
   write('source/node_modules/runtime/index.js', '// production module');
   write('source/.env', 'MUST NOT SHIP'); write('source/.git/config', 'MUST NOT SHIP'); write('source/student_roster.csv', 'MUST NOT SHIP');
-  for (const file of ['wsl-launcher.mjs', 'shared-session.mjs', 'learning-profile.mjs', 'seat-reporter.mjs']) write(`launcher/${file}`, '// bundled launcher');
+  for (const file of ['wsl-launcher.mjs', 'institution-endpoint.mjs', 'shared-session.mjs', 'learning-profile.mjs', 'seat-reporter.mjs']) write(`launcher/${file}`, '// bundled launcher');
   write('launcher/runtime-settings.json', {});
   const editorPlan = { files: ['out/main.js', 'LICENSE.txt', 'node_modules/runtime/index.js'], links: {}, approvedBuiltins: ['autograde', 'autograde-ide-profile'] };
   const manifest = wslManifest({ version: '1.143.0', arch: 'x64', nodeVersion: '26.13.0', extensionVersion: '0.5.12',
@@ -193,6 +193,9 @@ test('real tar archive retains executable modes, links, licenses and the manifes
 
 test('actual bundled launcher reads generated manifest after relocation without the source checkout', async t => {
   const f = fixture(t);
+  const extension = 'extensions/autograde/package.json';
+  f.write('source/' + extension, { name: 'autograde-vscode', publisher: 'autograde', version: f.options.manifest.extensionVersion });
+  f.options.editorPlan.files.push(extension);
   f.options.launcherRoot = path.dirname(fileURLToPath(import.meta.url));
   const target = assembleWslPackage(f.options);
   const moved = path.join(f.root, 'moved real 런처'); fs.renameSync(target, moved);

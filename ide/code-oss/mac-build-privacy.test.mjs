@@ -22,9 +22,31 @@ const unix = {skip: process.platform === 'win32'};
 test('only a terminal sourceURL matching the staged JS module is removed', unix, t => {
   const {root, source, file, marker} = fixture(t);
   fs.writeFileSync(file, 'const s = "file:///public/file";\n' + marker);
-  assert.deepEqual(protectMacBuild(root, source), {removedSourceUrls: 1, strippedNativeFiles: 0});
+  assert.deepEqual(protectMacBuild(root, source), {
+    removedSourceUrls: 1, strippedNativeFiles: 0, removedInlineMaps: 0, removedMapBytes: 0,
+  });
   assert.equal(fs.readFileSync(file, 'utf8'), 'const s = "file:///public/file";\n');
   assert.equal(protectMacBuild(root, source).removedSourceUrls, 0);
+});
+
+test('trim only a matching compiler footer and retain original UTF-8 code bytes', unix, t => {
+  const {root, source, file} = fixture(t);
+  const marker = '//# sourceMappingURL=data:application/json;base64,';
+  const map = module => marker + Buffer.from(JSON.stringify({
+    version: 3, sources: [source + '/src/' + module], sourcesContent: ['private'], mappings: 'AA',
+  })).toString('base64') + '\n';
+  const code = 'console.log("수업");\n';
+  for (const bad of [map('b.ts'), map('a.ts') + 'code();', marker + '#', map('a.ts') + map('a.ts')]) {
+    fs.writeFileSync(file, code + bad);
+    assert.throws(() => protectMacBuild(root, source), /source map/);
+    assert.equal(fs.readFileSync(file, 'utf8'), code + bad);
+  }
+  fs.writeFileSync(file, code + map('a.ts'));
+  const counts = protectMacBuild(root, source);
+  assert.equal(counts.removedInlineMaps, 1);
+  assert.equal(counts.removedMapBytes, map('a.ts').length);
+  assert.deepEqual(fs.readFileSync(file), Buffer.from(code));
+  assert.equal(protectMacBuild(root, source).removedInlineMaps, 0);
 });
 
 test('unrecognized build paths or JS strings block publication without rewriting code', unix, t => {

@@ -1,0 +1,5 @@
+# Bash, Python 3.12. Activate the test environment and run from the repository root.
+export AUTOGRADE_SOURCE_TEST_KITS="$(cd ../output && pwd -P)" PYTHONPATH="$PWD:$PWD/src:$PWD/tests/integration"
+python3.12 -B -m pytest -p no:cacheprovider -q --tb=short tests/unit/test_{classroom55_receipt,classroom55_receipt_ubuntu,classroom55_builder,classroom55_components,classroom55_check,portal_intake,portal_intake_access,portal_intake_notices,portal_intake_ubuntu,institution_receiving,build_delivery_signature,delivery_signature_cli}.py
+
+306 passed in 66.90s (0:01:06)

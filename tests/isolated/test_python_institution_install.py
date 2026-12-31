@@ -36,6 +36,7 @@ from autograde.platform_state import PlatformStateStore
 from autograde.settings import AppPaths
 from classroom_https import _certificate, _ports, _stop, ROOT
 from test_python_https_classroom import _export, _login
+from test_python_lesson_export import _expected_course_shell
 from institution_capacity import enroll_one
 
 
@@ -676,8 +677,9 @@ def _check_practice_zip(root, code, payload):
     shell = hashlib.sha256(html[:offset])
     shell.update(memoryview(html)[stop:])
     provider = root / "source/src/autograde/python_lab_browser.py"
-    if provider.is_file() and b"_COURSE_NOTICES_SHA256" in provider.read_bytes():
-        assert shell.hexdigest() == "560c076de7dad22c810c649193175e8ae9eee8f521db68dbd55c9094868f8b3c"
+    source = provider.read_bytes() if provider.is_file() else b""
+    if b"_COURSE_NOTICES_SHA256" in source:
+        assert shell.digest() == _expected_course_shell(source)
         block = html.index(b',"notices":', stop) + 1
         notices = json.loads(b"{" + html[block:html.index(b"</script>", block)])["notices"]
         encoded = json.dumps(notices, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
@@ -848,6 +850,16 @@ def _submit_with_progress(submit, client, assignment, bundles, source, teacher, 
     return sid, result
 
 
+def _start_course(teacher, base, csrf):
+    """Review this section just before opening it, including on older installed releases."""
+    settings = teacher.request(base + "/settings")
+    form = dict(csrf=csrf, confirm="yes", status="active")
+    if b'name="opening_review"' in settings:
+        review, = re.findall(rb'name="opening_review" value="([0-9a-fA-F]{64})"', settings)
+        form["opening_review"] = review.decode("ascii")
+    teacher.request(base + "/status", expected=(303,), form=form)
+
+
 def _results_form(page, settings, field):
     """Read only the controls from the single section's opt-in form."""
     panel, = re.findall(rb'<section id="results-screen"[^>]*>(.*?)</section>', page, re.S)
@@ -902,7 +914,7 @@ def _prepare_syntax_lesson(demo, teacher, admin):
     base = teacher.request("/instructor/courses", expected=(303,), form=dict(
         csrf=csrf, code="py102", name="Python 문법", year="2026", semester="2", section="02", description="합성 수업"))
     key = base.split("/")[2]
-    teacher.request(base + "/status", expected=(303,), form=dict(csrf=csrf, confirm="yes", status="active"))
+    _start_course(teacher, base, csrf)
     pin = enroll_one(demo, teacher, key, student_key)
     assignment = demo["publish"](teacher, base, key, admin)
     return base, key, pin, assignment
@@ -1007,7 +1019,7 @@ def _check_student_attempts(portal, course, assignment, code, records, *, revert
 
 
 def _course(source, root, env, web, api, owner, image, *, class_size=None, web_class_size=None,
-            workers=None, precheck=False, browser=None, retained=None):
+            workers=None, precheck=False, browser=None, retained=None, case_review=None):
     from recovered_python_class import TrialClass
 
     demo = runpy.run_path(str(ROOT / "scripts/demo_python_class.py"))
@@ -1035,6 +1047,10 @@ def _course(source, root, env, web, api, owner, image, *, class_size=None, web_c
         time.sleep(.5)
     validation, = [card for card in report["checks"] if card["id"] == "validation"]
     assert validation["state"] == "ok" and "정답 100점, 오답 0점" in validation["summary"], validation
+    if (source / "src/autograde/instructor_export_cache.py").is_file():
+        exports, = [card for card in report["checks"] if card["id"] == "exports"]
+        assert exports["state"] == "ok" and "모의 ZIP" in exports["summary"], exports
+        print("Administrator export readiness passed without student data", flush=True)
     if (source / "src/autograde/operations_public.py").is_file():
         external, = [card for card in report["checks"] if card["id"] == "external"]
         assert external["state"] == "warning" and "14일 이내" in external["summary"], external
@@ -1044,7 +1060,7 @@ def _course(source, root, env, web, api, owner, image, *, class_size=None, web_c
     base = teacher.request("/instructor/courses", expected=(303,), form=dict(csrf=csrf, code="py101",
                            name="Python 입문", year="2026", semester="2", section="01", description="합성 수업"))
     key = base.split("/")[2]
-    teacher.request(base + "/status", expected=(303,), form=dict(csrf=csrf, confirm="yes", status="active"))
+    _start_course(teacher, base, csrf)
     pin = enroll_one(demo, teacher, key, "990001")
     bootstrap = "/instructor/api/v1/bootstrap"
     teacher.request(bootstrap, expected=(404,))
@@ -1145,8 +1161,13 @@ def _course(source, root, env, web, api, owner, image, *, class_size=None, web_c
     if web_class_size is not None:
         from institution_web_capacity import exercise_web_capacity
         portal.request("/student/api/logout", form=dict(csrf=auth["result"]["csrf"]))
+        # Earlier institution kits predate the restore endpoint.
+        submission_api = source / "src/autograde/python_web_submission.py"
+        check_restore = submission_api.is_file() and b"def restore(" in submission_api.read_bytes()
+        check_guidance = (source / "src/autograde/submission_guidance.py").is_file()
         metrics = exercise_web_capacity(demo, teacher, web, api, admin, trial, code, web_class_size,
-                                        _check_practice_zip, workers=workers)
+                                        _check_practice_zip, workers=workers, check_restore=check_restore,
+                                        check_guidance=check_guidance)
         print("WEB_CLASS_METRICS", json.dumps(metrics, allow_nan=False), flush=True)
     # Check the completed class, not just its warm-up student. In particular,
     # don't burst eight attachment requests ahead of the roster upload.
@@ -1166,7 +1187,9 @@ def _course(source, root, env, web, api, owner, image, *, class_size=None, web_c
         # Exercise those of the prior install after switching. Fresh installation
         # separately validates the new recipes before this transition is tried.
         retained["syntax"] = _prepare_syntax_lesson(demo, teacher, admin)
-    if (source / _TABLE_MODULE).is_file():
+    if case_review is not None:
+        case_review.exercise(_table_draft, teacher, demo, key, "fresh")
+    elif (source / _TABLE_MODULE).is_file():
         _table_draft(teacher, demo, key, "fresh", retained.setdefault("table", []) if retained is not None else [])
     return trial
 
@@ -1180,17 +1203,21 @@ def _check_grade_files(teacher, course, policy, record, source, *, student_key="
         return teacher.request(next(u for u in urls if u.startswith(f"{base}/{name}?") and "scope=all" in u))
 
     grades = download("grades.csv")
-    rows = list(csv.DictReader(io.StringIO(grades.decode("utf-8-sig"))))
-    assert len(rows) == count
-    row, = [row for row in rows if row["학번"] == student_key]
+    # This fixture publishes one assignment. Keep receipt IDs and version
+    # metadata in the ZIP manifest, with only its grade in the visible CSV.
+    header, *rows = csv.reader(io.StringIO(grades.decode("utf-8-sig")))
+    assert len(rows) == count and all(len(row) == 4 for row in rows)
+    row, = [row for row in rows if row[0] == student_key]
     sid, score, digest = record
-    assert row["학번"] == student_key and float(row["총점"]) == score
-    assert [v for k, v in row.items() if k.endswith(" 제출 ID")] == [sid]
+    assert float(row[2]) == float(row[3]) == score
+    assert sid.encode() not in grades
     payload = download("submissions.zip")
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         assert archive.read("grades.csv") == grades
         manifest = json.loads(archive.read("manifest.json"))
         assert manifest["policy"] == policy
+        assignment, = manifest["assignments"]
+        assert header == ["학번", "이름", assignment["title"], "총점"]
         assert len(manifest["students"]) == count
         student, = [item for item in manifest["students"] if item["student_key"] == student_key]
         item, = student["cells"]
@@ -1219,7 +1246,7 @@ def _check_grade_files(teacher, course, policy, record, source, *, student_key="
     return grades, payload
 
 
-def _table_draft(teacher, demo, course, phase, saved):
+def _table_draft(teacher, demo, course, phase, saved, *, retained=False, fractional=False):
     """Use the same HTTPS forms as the tested browser editor, keeping the new draft private."""
     print("Table draft started · " + phase, flush=True)
     base = f"/courses/{course}/instructor"
@@ -1228,18 +1255,20 @@ def _table_draft(teacher, demo, course, phase, saved):
     solution = shared + "print(x + y)\n"
     negative = shared + "print(abs(x + y))\n"
     corrected = "음수 결과를 그대로 출력하세요."
+    negative_score, weights = (0.3, (0.1, 0.7, 0.2)) if fractional else (60, (60, 40))
     reading_previous = phase == "upgrade" and bool(saved)
     if phase == "rollback" or reading_previous:
         path, prior = saved
         page = teacher.request(path)
-        assert (b"data-case-batch" in page) == reading_previous
+        assert (b"data-case-batch" in page) == (reading_previous or retained)
     else:
         new = teacher.request(base + "/assignments/new")
         field = demo["field"]
         path = teacher.request(base + "/drafts", expected=(303,), form=dict(
             csrf=field(new, "csrf"), creation_key=field(new, "creation_key"),
             mode="direct", language="python", platform="linux", no_deadline="yes",
-            title="부호가 있는 두 정수의 합", description="두 정수의 합을 한 줄로 출력하세요."))
+            title="부호가 있는 두 정수의 합" + (" · 소수 배점" if fractional else ""),
+            description="두 정수의 합을 한 줄로 출력하세요."))
         assert path.startswith(base + "/drafts/")
         page = teacher.request(path)
         assert b"<details data-case-batch" in page and b"data-batch-apply" in page
@@ -1263,11 +1292,14 @@ def _table_draft(teacher, demo, course, phase, saved):
 
         save("/python-code/starter", 1, starter=shared, starter_confirm="yes")
         save("/python-code/grading", 2, solution=solution, negative=negative)
-        receipt = save("", 3, tests_present="yes", negative_score="60",
-            test_0_title="기본 덧셈", test_0_weight="60", test_0_input="2 3", test_0_output="5\n",
+        # abs(x + y) passes two cases worth 0.1 and 0.2. The teacher enters 0.3.
+        extra = (dict(test_2_title="큰 양수", test_2_weight=str(weights[2]), test_2_input="321 8",
+                      test_2_output="329\n") if fractional else {})
+        receipt = save("", 3, tests_present="yes", negative_score=str(negative_score),
+            test_0_title="기본 덧셈", test_0_weight=str(weights[0]), test_0_input="2 3", test_0_output="5\n",
             test_0_public="yes", test_0_practice="yes",
-            test_1_title=private[0], test_1_weight="40", test_1_input=private[1], test_1_output="-9\n",
-            test_1_hint=corrected, test_1_evaluation="음수 합")
+            test_1_title=private[0], test_1_weight=str(weights[1]), test_1_input=private[1], test_1_output="-9\n",
+            test_1_hint=corrected, test_1_evaluation="음수 합", **extra)
         assert receipt["can_check"] and receipt["values"]["test_0_practice"] is True
         assert not receipt["values"]["test_1_public"] and not receipt["values"]["test_1_practice"]
         public_text = receipt["practice_preview"]["text"]
@@ -1284,14 +1316,21 @@ def _table_draft(teacher, demo, course, phase, saved):
     else:
         raise AssertionError("Checked table draft unavailable")
     preview = teacher.request(unescape(links[0])).decode()
-    assert "기본 덧셈" in preview and corrected in preview and re.search(r"\b60(?:\.0+)?\s*(?:점|/|／)", preview)
+    assert "기본 덧셈" in preview and corrected in preview
+    if fractional:
+        assert "<strong>0.3 / 1점</strong>" in preview and "321 8" not in preview
+    else:
+        assert re.search(r"\b60(?:\.0+)?\s*(?:점|/|／)", preview)
     assert not any(word in preview for word in private)
     with zipfile.ZipFile(io.BytesIO(teacher.request(path + "/downloads/grading.zip"))) as grading:
         content = {name: grading.read(name) for name in ("tests.json", "solution/main.py", "negative/main.py")}
     assert content["solution/main.py"] == solution.encode() and content["negative/main.py"] == negative.encode()
     policy = json.loads(content["tests.json"])
-    example, hidden = policy["tests"]
-    assert policy["negative_score"] == 60 and (example["weight"], hidden["weight"]) == (60, 40)
+    example, hidden = policy["tests"][:2]
+    assert policy["negative_score"] == negative_score and tuple(t["weight"] for t in policy["tests"]) == weights
+    if fractional:
+        last = policy["tests"][2]
+        assert not last["public"] and last["input"] == "321 8" and last["output"] == "329\n"
     assert example["public"] and example["practice"] and example["output"] == "5\n"
     assert not hidden["public"] and not hidden.get("practice") and hidden["hint"] == corrected
     assert hidden["input"] == private[1] and hidden["output"] == "-9\n"
@@ -1304,7 +1343,9 @@ def _table_draft(teacher, demo, course, phase, saved):
             print("Retained grading draft verified · original private files and preview", flush=True)
         else:
             saved.extend((path, content))
-        print(f"Table draft verified · {phase} two tests, private grader and student preview", flush=True)
+        if not fractional:
+            print(f"Table draft verified · {phase} two tests, private grader and student preview", flush=True)
+    return page
 
 
 def _check_draft_round_trip(teacher, demo, course, saved, phase):
@@ -1334,7 +1375,7 @@ def _check_draft_round_trip(teacher, demo, course, saved, phase):
 
 
 def _exercise_changed_server(trial, records, web, api, code, previous_code, phase, preview_draft, *,
-                             checker=None, cafe_draft=None, term_drafts=None,
+                             checker=None, cafe_draft=None, term_drafts=None, case_review=None,
                              workshop_draft=None, table_draft=None, feedback=False, feedback_reverted=False, precheck=None,
                              adding_results_settings=False, retained_catalog=False, student_attempts=False, attempts_reverted=False,
                              practice_root=None, practice_reverted=False, web_transition=False,
@@ -1459,7 +1500,9 @@ def _exercise_changed_server(trial, records, web, api, code, previous_code, phas
     portal.request("/student/api/logout", form=dict(csrf=auth["result"]["csrf"]))
     if precheck is not None:
         precheck(demo, teacher, phase)
-    if table_draft is not None:
+    if case_review is not None:
+        case_review.exercise(_table_draft, teacher, demo, trial.course, phase)
+    elif table_draft is not None:
         _table_draft(teacher, demo, trial.course, phase, table_draft)
     teacher.request("/instructor/logout", form=dict(csrf=csrf), expected=(303,))
     print(f"After {phase} · MFA, {len(records)} sources, latest 60 / best 100 in portal, CSV and ZIP", flush=True)
@@ -1617,7 +1660,8 @@ sys.stdout.buffer.write(json.dumps(result.as_dict(), ensure_ascii=False, separat
     return result
 
 
-def _switch_and_revert(root, source, candidate, env, profile, trial, web, api, snapshot, image, *, retained=None):
+def _switch_and_revert(root, source, candidate, env, profile, trial, web, api, snapshot, image, *,
+                       retained=None, case_review=None):
     entry = [sys.executable, "-B", candidate / "scripts/deploy/deploy.py"]
 
     def run(cmd, *args, reject=False):
@@ -1640,6 +1684,12 @@ def _switch_and_revert(root, source, candidate, env, profile, trial, web, api, s
     previous_code = (code / "solution.py").read_bytes()
     plan = run("upgrade-plan")
     assert plan["status"] == "upgrade-available"
+    if case_review is not None:
+        from institution_case_review import TRANSITION
+        assert plan["compatibility"]["reviewed_transition"] == TRANSITION
+        assert not plan["compatibility"]["migration_required"]
+        assert "semester_rollback_notice" not in plan["compatibility"]
+        print("Reviewed transition verified ·", TRANSITION, flush=True)
     grader = "src/autograde/platform_grader.py"
     grade_continuity = (b"def _shorten_rubric(" in (candidate / grader).read_bytes()
                         and b"def _shorten_rubric(" not in (source / grader).read_bytes())
@@ -1899,6 +1949,14 @@ def _switch_and_revert(root, source, candidate, env, profile, trial, web, api, s
                 assert not (root / "run/upgrade.json").exists()
                 assert {p: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).digest()) for p in paths} == before
                 compatibility = undo["compatibility"]
+                if case_review is not None:
+                    assert compatibility["reviewed_transition"] == TRANSITION
+                    assert compatibility["storage_sha256"] == plan["compatibility"]["target_sha256"]
+                    assert compatibility["target_sha256"] == plan["compatibility"]["storage_sha256"]
+                    assert compatibility["edition"] == plan["compatibility"]["edition"]
+                    feedback_notice = compatibility["semester_rollback_notice"]
+                    assert "R10.49.2" in feedback_notice and "소수 배점" in feedback_notice
+                    assert "기존 제출과 점수" in feedback_notice
                 if term_drafts is not None and "dates" in term_drafts:
                     assert compatibility["reviewed_transition"] == "term-schedule-r10.43-r10.44"
                     assert compatibility.get("proxy_policy") != "manual-review-required"
@@ -2025,7 +2083,7 @@ def _switch_and_revert(root, source, candidate, env, profile, trial, web, api, s
                     _check_progress_assets(root, web, enabled=progress)
                 trial, previous_code = _exercise_changed_server(
                     trial, records, web, api, code, previous_code, cmd, preview_draft,
-                    cafe_draft=cafe_draft, term_drafts=term_drafts,
+                    cafe_draft=cafe_draft, term_drafts=term_drafts, case_review=case_review,
                     checker=((target / _SEMESTER_CHECK).is_file() if (candidate / _SEMESTER_CHECK).is_file() else None),
                     precheck=precheck if _has_precheck(candidate) else None,
                     table_draft=(retained["table"] if budget and cmd == "upgrade"
@@ -2093,6 +2151,45 @@ def _installed_workers(root, web, api, expected):
     return starts[0]
 
 
+def _verify_install_pair(run):
+    """Allow a cold frontend build more time than an idempotency check."""
+    for step, limit, expected in (("initial", 900, "installed"), ("repeat", 120, "already-installed")):
+        try:
+            reply = run("install", limit)
+        except subprocess.TimeoutExpired:
+            # Never echo the command, local paths or captured process output.
+            print(f"INSTALL_TIMEOUT {step} {limit}", flush=True)
+            raise AssertionError("Installation check exceeded its time limit") from None
+        assert reply["status"] == expected
+
+
+@contextmanager
+def _running_installation(run, source):
+    """Always attempt cleanup, even when start fails before spawning a portal."""
+    started = False
+    try:
+        reply = run("start")
+        started = True
+        assert all(reply["checks"].values())
+        yield
+    finally:
+        before = time.monotonic()
+        stopped = run("stop")
+        assert not stopped["running"]
+        if (source / "src/autograde/workshops/faculty/author_draft.js").is_file():
+            # A released lock alone does not establish a clean shutdown.
+            elapsed = time.monotonic() - before
+            grace = runpy.run_path(str(source / "scripts/deploy/deployment_config.py"))["ASGI_PORTAL_GRACE"]
+            print(f"Portal stop completed in {elapsed:.3f}s (guard deadline {grace}s)", flush=True)
+            assert elapsed < grace, "Portal stop reached forced termination window; inspect before accepting"
+            # A refused start (e.g. occupied port) followed by the exact idle
+            # response has no shutdown report. Preserve the original error.
+            if ((started or stopped != {"running": False})
+                    and b"supports_stop_report" in (source / "scripts/deploy/supervisor.py").read_bytes()):
+                assert stopped.get("portal_shutdown") == "clean"
+                print("Portal process acknowledged a clean exit", flush=True)
+
+
 def test_python_institution_from_clean_archive(request, isolated_image, tmp_path):
     if not request.config.getoption("--rehearse-institution-install") or os.name != "posix":
         pytest.skip("Run only on a dedicated installation rehearsal host")
@@ -2125,6 +2222,11 @@ def test_python_institution_from_clean_archive(request, isolated_image, tmp_path
         candidate = _candidate_release(stage, env, request.config.getoption("--candidate-archive"),
                                        request.config.getoption("--candidate-sha256"))
         source = previous or candidate
+        review_module = "src/autograde/assignment_case_review.py"
+        case_review = None
+        if previous and (candidate / review_module).is_file() and not (previous / review_module).exists():
+            from institution_case_review import CaseReview
+            case_review = CaseReview()
         fixed = "src/autograde/fixed_stdio_grader.py"
         marker = b"PRE_BUDGET_RECIPE_SHA256"
         retained = ({} if previous and (previous / fixed).is_file() and (candidate / fixed).is_file()
@@ -2139,20 +2241,8 @@ def test_python_institution_from_clean_archive(request, isolated_image, tmp_path
         profile = stage / "test.json"
         entry = [sys.executable, "-B", source / "scripts/deploy/deploy.py"]
         def run(cmd, timeout=120):
-            started = time.monotonic()
             out = subprocess.check_output([*entry, cmd, "--profile", profile], env=env, cwd=source, timeout=timeout)
-            reply = json.loads(out.decode().strip().splitlines()[-1])["result"]
-            if cmd == "stop" and (source / "src/autograde/workshops/faculty/author_draft.js").is_file():
-                # The supervisor can reap a stuck process after grace expires.
-                # A released lock alone does not establish a clean shutdown.
-                elapsed = time.monotonic() - started
-                grace = runpy.run_path(str(source / "scripts/deploy/deployment_config.py"))["ASGI_PORTAL_GRACE"]
-                print(f"Portal stop completed in {elapsed:.3f}s (guard deadline {grace}s)", flush=True)
-                assert elapsed < grace, "Portal stop reached forced termination window; inspect before accepting"
-                if b"supports_stop_report" in (source / "scripts/deploy/supervisor.py").read_bytes():
-                    assert reply.get("portal_shutdown") == "clean"
-                    print("Portal process acknowledged a clean exit", flush=True)
-            return reply
+            return json.loads(out.decode().strip().splitlines()[-1])["result"]
         for platform in ("ubuntu", "windows-wsl2", "macos"):
             values = json.loads((source / f"config/deployment/institution-{platform}.example.json").read_text())
             if requested is not None and host == platform:
@@ -2167,8 +2257,7 @@ def test_python_institution_from_clean_archive(request, isolated_image, tmp_path
         profile.write_bytes(local)
         if workers is not None:
             assert json.loads(local)["worker_count"] == workers
-        assert run("install", 450)["status"] == "installed"
-        assert run("install")["status"] == "already-installed"
+        _verify_install_pair(run)
         manifest = json.loads((source / ".autograde-source-manifest.json").read_bytes())
         release = json.loads(local)["installation_id"] + "-" + hashlib.sha256(
             json.dumps(manifest, sort_keys=True).encode()).hexdigest()[:16]
@@ -2189,8 +2278,7 @@ def test_python_institution_from_clean_archive(request, isolated_image, tmp_path
             text = text.replace(f"listen {port} ssl;", f"listen 127.0.0.1:{port} ssl;")
         assert re.findall(r"^\s*listen\s+([^;]+);", text, flags=re.M) == [f"127.0.0.1:{p} ssl" for p in ports]
         conf.write_text(text)
-        try:
-            assert all(run("start")["checks"].values())
+        with _running_installation(run, source):
             # Simulate a common partial deployment, with both HTML pages still
             # served successfully and only public CSS assets returning 404.
             locations = root / "config/nginx-next.locations.conf"
@@ -2245,7 +2333,7 @@ def test_python_institution_from_clean_archive(request, isolated_image, tmp_path
                     print(f"Installed grading workers verified at startup · {workers}", flush=True)
                 trial = _course(source, root, env, web, api, password, isolated_image, class_size=class_size,
                                 web_class_size=web_class_size, workers=workers,
-                                precheck=not previous and _has_precheck(source), retained=retained,
+                                precheck=not previous and _has_precheck(source), retained=retained, case_review=case_review,
                                 browser=(browser, tmp_path) if browser else None)
                 if _DIRECT_CLAIM in (source / _PORTAL_TEMPLATE).read_text():
                     _check_claim_limits(conf.read_text())
@@ -2257,8 +2345,6 @@ def test_python_institution_from_clean_archive(request, isolated_image, tmp_path
                     assert client.web_retries_429 == 0
                     client.request("/v1/sessions/current", method="DELETE", expected=(204,))
                     print("HTTPS classroom · direct claim route and login limits verified", flush=True)
-        finally:
-            assert not run("stop")["running"]
         (stage / "backups").mkdir(mode=0o700)
         backup = subprocess.check_output([*entry, "backup", "--profile", profile, "--destination", stage / "backups"],
                                          env=env, cwd=source, timeout=90)
@@ -2271,12 +2357,9 @@ def test_python_institution_from_clean_archive(request, isolated_image, tmp_path
         print("Stopped installation · backup and offline rehearsal verified", flush=True)
         if previous:
             _switch_and_revert(root, previous, candidate, env, profile, trial, web, api, snapshot, isolated_image,
-                               retained=retained)
+                               retained=retained, case_review=case_review)
             return
         if b"--confirm-access-review" in (source / "src/autograde/operations_cli.py").read_bytes():
             _verify_restore_publications(root, env)
-        try:
-            assert all(run("start")["checks"].values())
+        with _running_installation(run, source):
             assert run("status")["running"]
-        finally:
-            assert not run("stop")["running"]

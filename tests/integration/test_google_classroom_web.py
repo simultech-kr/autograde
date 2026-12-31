@@ -31,6 +31,10 @@ class Classroom:
         assert session['sid']
         return PlatformResponse(303, None, {'Location': 'https://accounts.example.invalid/test'})
 
+    def classroom_connection(self, session):
+        assert session['sid']
+        return dict(expires=1_800_000_000, reference="synthetic") if self.connected else None
+
     def courses(self, session):
         assert session['sid']
         return self.active if self.connected else None
@@ -124,6 +128,39 @@ def test_preview_confirm_replay_course_isolation_and_no_teacher_grant_needed_for
     assert browser.post(BASE + '/registrations/roster', file=b'student_key\n1234\n').status == 409
     assert browser.post(BASE + '/students', student_key='1234').status == 409
     assert not provider.reads
+
+
+@pytest.mark.parametrize('preparing', [False, True])
+def test_csv_review_identifies_the_section_and_warns_before_granting_without_classroom(setup, preparing):
+    browser, state, *_ = setup
+    provider = browser.web.google = Classroom()
+    base = BASE
+    if preparing:
+        fields = {key: value for key, value in FIELDS.items() if key != 'classroom_id'}
+        response = browser.post('/instructor/courses', **dict(fields, name='<b>자료구조</b>'))
+        base = response.headers['Location']
+    path = base + '/registrations/google'
+    entry = browser.get(base + '/registrations').body.split('id="roster-management"', 1)[1]
+    assert entry.index('CSV 반영 전에 분반을 먼저 연결하세요') < entry.index('학생 명단 CSV')
+    assert path in entry
+    review = browser.post(path + '-roster', file=CONTENT)
+    assert review.status == 200
+    assert '대상 분반' in review.body and 'Classroom 미연결' in review.body
+    assert 'CSV만으로 수강이 승인될 수 있습니다' in review.body
+    assert '나중에 Classroom을 연결해도 이미 승인된 권한은 유지됩니다' in review.body
+    assert '활성화 코드 없이' in review.body
+    if preparing:
+        assert '&lt;b&gt;자료구조&lt;/b&gt;' in review.body and '<b>자료구조</b>' not in review.body
+        assert '이대로 수업 운영을 시작하면' in review.body and '지금 반영하면' not in review.body
+    else:
+        assert '지금 반영하면' in review.body
+    assert not provider.reads
+    # The teacher follows the warning. The stale CSV-only review must no longer work.
+    confirm = path + '-roster/confirm'
+    change = inputs(review, confirm)['change_id']
+    assert browser.post(path + '/link', classroom_id='100', confirm='yes').status == 200
+    assert browser.post(confirm, change_id=change, confirm='yes').status == 409
+    assert GoogleMembership(state).overview(base.split('/')[2])['total'] == 0
 
 
 def test_link_and_sync_ignore_forged_teacher_class_and_preserve_last_complete_roster(setup):
@@ -227,7 +264,11 @@ def test_only_selected_plugin_menus_and_routes_are_enabled(setup, student_login,
         default_login=student_login, default_classroom=classroom)
     assert (HUB in browser.get('/instructor').body) == classroom
     assert (GOOGLE in browser.get(BASE + '/students').body) == (student_login or classroom)
-    assert (GOOGLE in browser.get(BASE + '/registrations').body) == (student_login or classroom)
+    entry = browser.get(BASE + '/registrations').body
+    assert (GOOGLE in entry) == (student_login or classroom)
+    if classroom and not student_login:
+        assert '먼저 Classroom 수업을 연결한 뒤 학번·이메일 CSV' in entry
+        assert '활성화 코드는 필요 없습니다' not in entry
     assert browser.get(HUB).status == (200 if classroom else 403)
     assert browser.post(HUB + '/connect').status == (303 if classroom else 403)
     assert browser.post(HUB + '/import', **FIELDS).status == (303 if classroom else 403)
@@ -249,10 +290,23 @@ def test_only_selected_plugin_menus_and_routes_are_enabled(setup, student_login,
         assert '분반 전체 CSV' in browser.get(GOOGLE).body
     preview = browser.post(CSV, file=CONTENT)
     assert preview.status == 200
+    assert 'Classroom 미연결' not in preview.body
+    assert ('활성화 코드 없이' in preview.body) == student_login
+    assert ('활성화 코드를 개별 전달' in preview.body) == (not student_login)
+    if classroom:
+        assert 'CSV와 마지막으로 동기화한 Classroom 명단' in preview.body
+        assert '&lt;script&gt;운영체제' in preview.body and '<script>운영체제' not in preview.body
+    else:
+        assert 'Classroom 명단' not in preview.body
     change = inputs(preview, CSV + '/confirm')['change_id']
     response = browser.post(CSV + '/confirm', change_id=change, confirm='yes')
     assert response.status == 200, response.body
     assert ('Google 로그인 대기' in response.body) == student_login
+    managed = browser.get(BASE + '/registrations').body
+    assert ('CSV와 마지막으로 동기화한 Classroom 명단' in managed) == classroom
+    assert ('활성화 코드 없이' in managed) == student_login
+    assert ('활성화 코드를 개별 전달' in managed) == (not student_login)
+    assert provider.reads == (['100'] if classroom else [])
     if classroom and not student_login:
         assert '포털 회원 가입 대기' in response.body and '본인 확인 코드 발급' in browser.get(GOOGLE).body
         assert '일회용 코드 없이' not in browser.get(BASE + '/registrations').body
@@ -269,6 +323,8 @@ def test_disabled_linked_classroom_freezes_enrollment_and_prevents_replay(setup)
     policy.update(google_login=True, classroom=False, revision=0, actor='demo', reauthorize=lambda: None)
     body = browser.get(GOOGLE).body
     assert '꺼져 있습니다' in body and '/sync' not in body and CSV not in body
+    managed = browser.get(BASE + '/registrations').body
+    assert 'Classroom 연동이 꺼져 있습니다' in managed and '자동으로 연결됩니다' not in managed
     assert browser.post(CSV + '/confirm', change_id=change, confirm='yes').status == 403
     policy.update(google_login=False, classroom=False, revision=1, actor='demo', reauthorize=lambda: None)
     assert browser.post(BASE + '/registrations/roster', file=b'student_key\n0001\n').status == 409

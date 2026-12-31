@@ -1,0 +1,39 @@
+{
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "external_requests": 0,
+  "page_sha256": "109a1614ac610e77dfb2678fafe0e7c5b5e3b92d2cfe07655e05030828979912",
+  "passed": true,
+  "print_mocked": true,
+  "production_approved": false,
+  "rejected": 136,
+  "release": "f199b2ad85c3",
+  "report_pins": {
+    "google": {
+      "restored": "7572e39495a6c2abd9925228a323d27c3a3dd1e0799377586efb16df09fbc0c0",
+      "source": "5c921788569a83f7b706c2159696509bb42228ece3de1e552885763cc5c1d87e",
+      "target": "f3a488c2a7ecb967b41311b0d719ee7aa46254591622e0eea4fee58a98c2fa6e"
+    },
+    "standard": {
+      "restored": "1631772da7bd29e04696381928da6aaeea76764407f9d1a149b2d4c6ffa90419",
+      "source": "0fa45e885d6ab5e16431fc4eed9a1d1cfd74d94fad7051fbc756353c137a00d5",
+      "target": "08474ea73406bdd053654c77da817090422ffe5c6a66f349cf0cc5a1679681a7"
+    }
+  },
+  "scratch_removed": true,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "views": 20,
+  "widths": [
+    320,
+    375,
+    768,
+    1024,
+    1366
+  ]
+}

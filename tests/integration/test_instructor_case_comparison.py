@@ -8,7 +8,7 @@ import pytest
 from autograde import platform_state
 from autograde.course_admin import CourseAdminService, EnrollmentAdminService
 from autograde.instructor_web import InstructorWeb
-from test_course_portal import SECRET, WEB, claim, connect, cookie, csrf, login, portal, request
+from test_course_portal import SECRET, WEB, claim, connect, cookie, csrf, login, portal, register_member, request
 from test_instructor_submission_review import AUTH, BASE
 from test_review_feedback_access import ASSIGNMENT, COURSE, selected
 from test_submission_timeline import scenario
@@ -177,10 +177,8 @@ def test_cross_student_comparison_is_rejected_before_feedback_or_source_read(por
     state = service.state
     first = send(source, 'first')['submission']['submission_id']
     assess(state, first, BEFORE)
-    other = state.upsert_local_student(student_key='other', auth_subject='local:other')
-    state.upsert_enrollment(student_id=other.id, course_key=COURSE)
-    service.set_student_password(student_key='other', password='123456')
-    _, session = connect(api, claim(web, COURSE, '123456', 'other'))
+    register_member(state, '20260002', (COURSE,))
+    _, session = connect(api, claim(web, COURSE, student='20260002'))
     receipt = service.submit_bundle(session['access_token'], 'other-submit', ASSIGNMENT,
                                     io.BytesIO(source.path.read_bytes()), source.compressed_bytes)
     second = receipt['submission']['submission_id']

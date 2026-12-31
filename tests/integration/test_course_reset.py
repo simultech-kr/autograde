@@ -154,7 +154,7 @@ def test_unexpected_cross_course_change_rolls_back_and_restores_guard(records):
     assert fingerprint(paths) == plan["expected_state"]
 
 
-@pytest.mark.parametrize('version', [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20])
+@pytest.mark.parametrize('version', range(10, 29))
 def test_legacy_schema_reset_remains_supported(tmp_path, monkeypatch, version):
     import autograde.platform_state as module
     monkeypatch.setattr(module, '_LATEST_SCHEMA_VERSION', version)
@@ -167,6 +167,8 @@ def test_legacy_schema_reset_remains_supported(tmp_path, monkeypatch, version):
         db.execute("INSERT INTO platform_roster_bootstrap VALUES (1,2,'synthetic')")
     plan = reset_course(paths, 'come2201')
     assert ('bundle_submission_documents' in plan['counts']) == (version >= 14)
+    assert ('submission_guidance' in plan['counts']) == (version >= 28)
+    assert 'bundle_student_deadline_changes' not in plan['counts']
     assert apply(paths, plan)['mode'] == 'reset_complete'
     assert state.schema_version() == version
     assert state.list_course_student_summaries(course_key='come2201') == []
@@ -236,6 +238,12 @@ def published_documents(setup, tmp_path):
 
 def test_web_submission_reset_preserves_documents_other_course_and_restores_guards(published_documents):
     paths, state, admin, releases, submissions = published_documents
+    with state._write() as db:
+        for course, release in releases.items():
+            db.execute("""INSERT INTO instructor_guidance_groups
+                          (group_id,course_key,assignment_id,actor,case_filter,at,proof,count)
+                          VALUES(?,?,?,'teacher','failed:1','2026-09-01T00:00:00.000000Z',?,1)""",
+                       ('group-' + course, course, release.assignment_id, 'a' * 64))
     with state._connection() as db:
         documents = [tuple(row) for row in db.execute('SELECT * FROM assignment_document_revisions ORDER BY assignment_id,revision')]
         snapshots = [tuple(row) for row in db.execute('SELECT * FROM bundle_submission_documents ORDER BY submission_id')]
@@ -244,9 +252,13 @@ def test_web_submission_reset_preserves_documents_other_course_and_restores_guar
     other_receipts = [state.get_bundle_receipt(sid) for sid in submissions['come3105']]
     plan = reset_course(paths, 'come2201')
     assert plan['counts']['bundle_submission_documents'] == 2
+    assert plan['counts']['instructor_guidance_groups'] == 1
     result = apply(paths, plan)
     assert result['mode'] == 'reset_complete'
+    with state._connection() as db:
+        assert [r[0] for r in db.execute('SELECT course_key FROM instructor_guidance_groups')] == ['come3105']
     with sqlite3.connect(Path(result['backup_directory']) / 'state.sqlite3') as saved:
+        assert saved.execute('SELECT COUNT(*) FROM instructor_guidance_groups').fetchone()[0] == 2
         assert saved.execute('SELECT * FROM assignment_document_revisions ORDER BY assignment_id,revision').fetchall() == documents
         assert saved.execute('SELECT * FROM bundle_submission_documents ORDER BY submission_id').fetchall() == snapshots
     with state._connection() as db:
@@ -360,13 +372,34 @@ def test_reset_actual_claims_submissions_preserves_other_course(portal, tmp_path
     # Maintenance begins only after the test HTTP listeners are stopped.
     web.shutdown()
     api.shutdown()
+    with state._write() as db:
+        db.execute("""INSERT INTO submission_guidance
+            (submission_id,course_key,assignment_id,student_id,actor,revision,message,updated_at,acknowledged_at)
+            SELECT submission_id,course_key,assignment_id,student_id,'teacher',1,'private-' || course_key,
+                   received_at,received_at FROM bundle_submission_receipts""")
+    preview = reset_course(paths, "come2201")
+    assert preview['counts']['submission_guidance'] == 1
+    assert 'private-' not in json.dumps(preview)
+    # Even withdrawing a note changes the reviewed reset scope.
+    with state._write() as db:
+        db.execute("UPDATE submission_guidance SET message='',revision=2,acknowledged_at=NULL WHERE course_key='come2201'")
+    with pytest.raises(ValueError, match='changed since preview'):
+        apply(paths, preview)
     plan = reset_course(paths, "come2201")
+    assert plan['counts']['submission_guidance'] == 1
     assert plan["counts"]["bundle_submission_results"] == 1
     assert plan["counts"]["platform_assignment_acceptances"] == 1
     assert plan['counts']['download_diagnostic_attempts'] == 1
     assert plan['counts']['download_diagnostic_events'] == 1
-    apply(paths, plan)
+    result = apply(paths, plan)
+    assert 'private-' not in json.dumps(result)
+    notes = 'SELECT course_key,message,revision,acknowledged_at IS NOT NULL FROM submission_guidance ORDER BY course_key'
+    with sqlite3.connect(Path(result['backup_directory']) / 'state.sqlite3') as saved:
+        assert saved.execute(notes).fetchall() == [
+            ('come2201', '', 2, 0), ('come3105', 'private-come3105', 1, 1)]
     with sqlite3.connect(paths.database) as connection:
+        assert connection.execute(notes).fetchall() == [('come3105', 'private-come3105', 1, 1)]
+        assert not connection.execute('PRAGMA foreign_key_check').fetchall()
         assert connection.execute("SELECT COUNT(*) FROM bundle_assignment_releases").fetchone()[0] == 2
         assert connection.execute("SELECT COUNT(*) FROM bundle_submission_results").fetchone()[0] == 1
         assert connection.execute("SELECT COUNT(*) FROM platform_assignment_acceptances").fetchone()[0] == 1

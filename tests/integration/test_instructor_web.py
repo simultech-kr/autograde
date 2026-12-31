@@ -60,6 +60,14 @@ class Browser:
     def post(self, path, **form):
         return self.web.request('POST', path, dict(csrf=self.csrf, **form), self.cookies, WEB, AUTH)
 
+    def open_course(self, base):
+        settings = self.get(base + '/settings')
+        assert settings.status == 200
+        fields, = [item['fields'] for item in Forms(settings.body).forms if item['action'] == base + '/status']
+        assert fields['status'] == 'active' and fields['opening_review']
+        assert fields.pop('csrf') == self.csrf
+        return self.post(base + '/status', **fields, confirm='yes')
+
 
 @pytest.fixture
 def setup(tmp_path):
@@ -119,7 +127,7 @@ def test_create_dynamic_course_add_student_update_and_status(setup):
     assert '&lt;script&gt;Course&lt;/script&gt;' in page.body and '<script>Course</script>' not in page.body
     course = courses.get_course(course_key)
     assert browser.post(base + '/update', name='Changed', code='cse100', year='2026', semester='2', section='01', description='', revision=str(course['revision'])).status == 303
-    assert browser.post(base + '/status', status='active', confirm='yes').status == 303
+    assert browser.open_course(base).status == 303
     assert f'/app/student?course_key={course_key}' in browser.get(base).body
     added = browser.post(base + '/students', student_key='00123')
     assert added.status == 200 and '추가 대상 학번 <strong>00123</strong>' in added.body

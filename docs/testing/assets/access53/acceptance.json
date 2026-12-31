@@ -1,0 +1,64 @@
+{
+  "access_transitions_per_trial": 24,
+  "artifacts_sha256": {
+    "Autograde-Portal-Update-R10.49.53.zip": "6bbfbab22bc9372856997e8a7dfb5d37ab9ed4912fad5d236b3fd3c4be1526e7",
+    "Autograde-Server-R10.49.53-google-macos-arm64.zip": "3a955b026479046050c48bcc6c871620427d3d7bf1d677f01efb2ae9758c4281",
+    "Autograde-Server-R10.49.53-google-ubuntu-amd64.zip": "aaf64431dc430d70fa5d5f25c27f0a04c8633646ba3373fb1366f14efaf078ed",
+    "Autograde-Server-R10.49.53-google-ubuntu-arm64.zip": "d22334b95c895e2d69a9b197f6276685d61ce3358ca1c14c87f7d53be21de051",
+    "Autograde-Server-R10.49.53-standard-macos-arm64.zip": "c530bf27274a7160759b824ebf9877b49ad2d05f11ccfd0d222add94cd54b612",
+    "Autograde-Server-R10.49.53-standard-ubuntu-amd64.zip": "ed5e6e5a906f15e00caf35ee1a7621b2d6b59ce7198dd508a138f0cd968b2c57",
+    "Autograde-Server-R10.49.53-standard-ubuntu-arm64.zip": "16ea8b6cb6f3f8dce6e22e11b68e3d1b4b293c2961f699dee2dde383f79d4bde"
+  },
+  "evidence_sha256": {
+    "mac-new/google.json": "bdb8d3840a4dc3627bf02f03b1330193adf57ba63200e09aa153f1f5d1215de4",
+    "mac-new/standard.json": "5b302db14d5d1f28f9c20c50c5fdf99cfca6b46769bea89517cd0a30e4b714a8",
+    "mac-update/google.json": "2fef1711561210df20b96fa54a8d48139556c5c0a4a9e65b8af10141ce81ec33",
+    "mac-update/standard.json": "513ddadf3be6ba2ffa44de9ac058620722007c7d759db9ce594386ab965e2bb8",
+    "ubuntu-new/google.json": "fffa995f1ff9e60985813dd457b60d263971bb10d5d9b139b6dfa213b716d91e",
+    "ubuntu-new/staged.sha256": "3cf9f486d3e4ae025cc6cf03f78dde84109fe64f045fcf98ccec65d359d7dcd9",
+    "ubuntu-new/standard.json": "d5c0cf6752756bbcf5ad0fe4e13cc51a6d54cf56be488ce83b762570057cbe0b",
+    "ubuntu-new/vm.txt": "3b44318e6dc57fa5d48c8210cc48f0b8d9419443f2a415d633fd9fad6e764334",
+    "ubuntu-update/google.json": "dee1f8954fc740c37d436a13b3c4c4a55c48008735823b86dc9bce67c717d677",
+    "ubuntu-update/staged.sha256": "2eed5bf91588fdfc9c739ed733907a0a5d30501aecf0100e0da37bd5e940dcde",
+    "ubuntu-update/standard.json": "839f2b6d8dd47575be62f0b7fc31aad3778419811c7ab90053464c78259e4434",
+    "ubuntu-update/vm.txt": "b7650633e58940af3d0662e1fd4b07ead0e9c29bc9f77ea90dd2e9e27037ab07"
+  },
+  "external_google_account_tested": false,
+  "fresh_installs": 4,
+  "hash_only_targets": [
+    "ubuntu-amd64"
+  ],
+  "layouts_per_trial": 36,
+  "mac_browser_trials": 4,
+  "mac_fault_recovery_trials": 2,
+  "ok": true,
+  "portal_and_api_history": [
+    60,
+    100,
+    60
+  ],
+  "previous_best": 100,
+  "production_approved": false,
+  "program_rollbacks": 4,
+  "redistribution_approved": false,
+  "release": "R10.49.53",
+  "rollback": "portal-r10.49.53-r10.49.52",
+  "synthetic": true,
+  "tested_targets": [
+    "macos-arm64",
+    "ubuntu-arm64"
+  ],
+  "transition": "portal-r10.49.52-r10.49.53",
+  "ubuntu_vm_browser_tested": false,
+  "ubuntu_vm_fault_injection": false,
+  "upgrades": 4,
+  "verified_restores": 4,
+  "widths": [
+    1366,
+    1101,
+    1100,
+    768,
+    375,
+    320
+  ]
+}

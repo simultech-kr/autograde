@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>전산 담당자용 파일 확인 · Autograde R10.49.62</title>
+<style>__CSS__</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="mark" aria-hidden="true">A</span>Autograde</div>
+    <nav aria-label="파일 확인">
+      <a href="#select">파일 선택</a>
+      <a href="#sign">발행자 서명</a>
+      <a href="#result">확인 결과</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <div class="identity">기관 전산 담당자용 · R10.49.62<span>내부 시험 전용</span></div>
+  <h1>배포 파일 확인</h1>
+  <p>받은 파일을 열기 전에 <strong>검증기 자체의 SHA-256</strong>을 발행자에게 별도 신뢰 경로로 받은 값과 대조하세요.
+    값이 없거나 다르면 이 화면을 사용하지 마세요.</p>
+  <noscript>파일을 확인하려면 JavaScript를 지원하는 브라우저에서 신뢰할 수 있는 검증기를 열어 주세요.</noscript>
+  <div class="layout">
+    <div class="controls">
+      <section id="select" tabindex="-1" aria-labelledby="select-title">
+        <h2 id="select-title">배포 파일 6개 선택</h2>
+        <p id="files-help">목록에 있는 파일을 한 번에 선택하세요. ZIP은 압축을 풀지 마세요.</p>
+        <div class="picker">
+          <input id="files" type="file" multiple autocomplete="off" aria-describedby="files-help count">
+          <label for="files">파일 선택</label>
+          <span id="count">선택한 파일 없음</span>
+        </div>
+      </section>
+      <section id="sign" tabindex="-1" aria-labelledby="sign-title">
+        <h2 id="sign-title">발행자 서명 확인 <span id="mode">선택 사항</span></h2>
+        <p id="signature-help">서명을 받았다면 <bdi>delivery.json.sig</bdi> 파일과 별도 신뢰 경로로 받은 발행자의 공개키 지문을 모두 준비하세요.</p>
+        <div class="picker">
+          <input id="signature" type="file" autocomplete="off" aria-describedby="signature-help selected">
+          <label for="signature">서명 파일 선택</label>
+          <span id="selected">선택 안 함</span>
+        </div>
+        <label for="fingerprint">발행자 공개키 지문</label>
+        <input type="password" id="fingerprint" autocomplete="off" spellcheck="false"
+               autocapitalize="none" aria-describedby="format">
+        <p class="small" id="format"><bdi>SHA256:</bdi>으로 시작하는 공개키 지문입니다. 개인키나 비밀번호를 입력하지 마세요.</p>
+      </section>
+      <div class="actions">
+        <button type="button" id="verify" disabled>파일 확인</button>
+        <button type="button" id="reset" disabled>초기화</button>
+      </div>
+    </div>
+    <section id="result" tabindex="-1" aria-labelledby="result-title" data-state="idle">
+      <h2 id="result-title">확인 결과</h2>
+      <div class="notice" role="status" aria-atomic="true">
+        <h3 id="status">검증기 준비 중</h3>
+        <p id="message">준비가 끝나지 않으면 파일을 열지 마세요.</p>
+      </div>
+      <h3 class="list-title">기준 파일 목록</h3>
+      <ul id="rows" aria-label="파일별 대조 결과"></ul>
+      <p class="small">선택한 6개 파일의 이름·개수·크기·SHA-256을 확인합니다. 폴더의 다른 파일은 검사하지 않습니다. 파일이 바뀌면 다시 선택해 확인하세요.</p>
+    </section>
+  </div>
+  <footer>
+    <p>이 화면은 브라우저 안에서만 검사합니다. 선택한 파일을 실행하거나 입력 내용을 서버에 보내지 않습니다.</p>
+    <p><strong>서명이 일치해도 판매나 운영 승인은 별도입니다.</strong> 서버 소스와 비공개 채점 자료가 포함되어 있으므로 학생에게 전달하지 마세요.</p>
+  </footer>
+</main>
+<script type="application/octet-stream" id="manifest">__MANIFEST__</script>
+<script>__SCRIPT__</script>
+</body>
+</html>

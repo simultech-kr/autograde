@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; worker-src blob:; style-src 'sha256-sLIfomvp410Jje13CfEDI0B99RcA2rXhiXuTXc9ha64='; script-src 'sha256-4niSkE/waXlepn0/FUNUL/icmPdUgup6+gkPpxamDO8='">
+<title>복원 전후 정산 대조 · Autograde</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f3f6fa;--surface:#fff;--ink:#152c49;--dim:#465e77;--line:#c8d4df;--accent:#1252af;--wash:#eff5ff;--ok:#086447;--success:#e6f7ef;--warn:#833809;--attention:#fff2de}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--bg:#0f1722;--surface:#172536;--ink:#edf4ff;--dim:#b6c8dd;--line:#42576e;--accent:#a1caff;--wash:#1c304b;--ok:#84ebc1;--success:#113b33;--warn:#ffd392;--attention:#3f2d1c}}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.56 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:#122b48;color:white}
+.bar,main{width:min(92%,62rem);margin:auto}
+.bar,.brand,.heading,.outcome,.label{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.bar{padding:1rem 0;font-size:.9rem;color:#d3e3fa}
+.brand{font-size:1.2rem;color:white;font-weight:760;letter-spacing:-.035em;padding-right:1rem}
+.bar strong{margin-left:auto;color:#98eed8}
+main{padding:2.2rem 0}
+.heading,.outcome{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.55rem,4vw,2.1rem);letter-spacing:-.04em}
+h2{font-size:1.18rem;letter-spacing:-.025em}
+p{margin-top:.4rem;color:var(--dim)}
+button,summary{font:inherit;font-weight:650;cursor:pointer;min-height:44px}
+button{border:1px solid var(--line);color:var(--ink);background:var(--surface);border-radius:.5rem;padding:.55rem 1rem}
+button:enabled:hover{border-color:var(--accent);color:var(--accent)}
+button:disabled{cursor:default;color:var(--dim);background:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+details{margin:.5rem 0 1rem}
+summary{width:fit-content;padding:.55rem 0;color:var(--accent)}
+ol{margin:.3rem 0 1rem;padding-left:1.6rem}
+li{margin:.5rem 0}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.pair,#result{background:var(--surface);border:1px solid var(--line);border-radius:.85rem;padding:1.4rem;min-width:0}
+.label span{color:var(--accent);font-variant-numeric:tabular-nums;font-weight:720}
+.drop{display:flex;align-items:center;justify-content:center;gap:1rem;background:var(--wash);border:1px dashed var(--accent);color:var(--accent);padding:1.5rem .75rem;margin-top:1rem;width:100%;min-height:6.2rem}
+.drop:hover:enabled,.pair.drag .drop{box-shadow:inset 0 0 0 2px var(--accent)}
+.note{font-size:.91rem;margin-top:1rem}
+.pair.ready .note{color:var(--ok);font-weight:650}
+.pair.invalid .note{color:var(--warn);font-weight:650}
+#result{border-left:5px solid var(--accent);margin:1rem 0 1.5rem}
+#result[data-status=warning]{border-left-color:var(--warn);background:var(--attention)}
+#result[data-status=warning] h2{color:var(--warn)}
+#result[data-status=pass]{border-left-color:var(--ok);background:var(--success)}
+#result[data-status=pass] h2{color:var(--ok)}
+.outcome>div{flex:1 1 26rem}
+.outcome p{color:var(--ink);font-size:.95rem}
+#totals{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+#totals div{border-top:1px solid var(--line);padding-top:1rem}
+#totals p{font-variant-numeric:tabular-nums}
+aside{font-size:.91rem}
+aside h2{font-size:1rem}
+@media(max-width:680px){
+main{padding:1.2rem 0}.pairs,#totals{grid-template-columns:minmax(0,1fr)}
+.pair,#result{padding:1rem}.drop{margin-top:.6rem;min-height:3rem;padding:.8rem}.note{margin-top:.5rem}
+.brand{padding-right:0}.bar{font-size:.8rem}#print{width:100%}}
+@media print{
+*{color:#111!important;background:#fff!important}body{font-size:11pt}
+header{border-bottom:1px solid #555}.brand svg,.pairs,button,details,.heading+p{display:none}
+main{padding:1rem 0}#result{break-inside:avoid}#totals{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="brand" lang="en"><svg aria-hidden="true" viewBox="0 0 32 32" width="29" height="29"><path fill="#98eed8" d="M2 26 13 5h6L8 26zm12 0 7.5-14.5L30 26h-6l-2.4-4.7-2.3 4.7z"/></svg>Autograde</span><span>교수자 도구</span><strong>오프라인</strong></div></header>
+<main>
+<div class="heading"><h1>복원 전후 정산 대조</h1><button id="clear" disabled>전체 지우기</button></div>
+<p>같은 분반의 정산 ZIP을 두 개씩 선택하세요. 두 시점의 학생별 점수와 선택된 제출 파일을 비교합니다.</p>
+<p id="startup" role="alert">검사 도구를 준비합니다. 이 문구가 계속 보이면 원본 HTML 파일을 최신 Chrome에서 열어 주세요.</p>
+<div id="app" hidden>
+<details><summary>정산 ZIP 4개를 준비하는 방법</summary>
+<ol><li>채점과 공개를 마치고 추가 제출과 성적 변경을 멈춥니다. 시험 분반에서 먼저 진행하세요.</li>
+<li>교수자 포털의 <b>학기 과제 정산</b>에서 같은 과제 범위로 <b>최신 제출</b>과 <b>공개 최고점</b>을 각각 선택해 <b>전체 학생 제출물 ZIP</b>을 받습니다. 원본 두 개를 복원 전 폴더에 둡니다.</li>
+<li>백업 복원 후 새로 로그인해 같은 분반에서 같은 범위로 다시 받습니다. 복원 후 폴더에 따로 보관하세요. 저장 이름을 바꿔도 정산 기준은 자동으로 구분됩니다.</li>
+<li>압축을 풀거나 다시 저장하지 마세요. ZIP 하나당 최대 100MiB, 압축을 푼 크기 128MiB, 항목 10,000개까지 확인합니다. 선택한 두 파일의 순서는 상관없습니다.</li></ol>
+</details>
+<div class="pairs"><section id="before" class="pair" aria-labelledby="before-heading">
+<div class="label"><span aria-hidden="true">01</span><h2 id="before-heading">복원 전</h2></div>
+<button class="drop" aria-label="복원 전 ZIP 2개 선택" aria-describedby="before-note">
+<svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 15V3M7 8l5-5 5 5"/></svg>
+ZIP 2개 선택</button>
+<input type="file" accept=".zip" multiple hidden aria-label="복원 전 원본 정산 ZIP">
+<p id="before-note" class="note"></p></section><section id="after" class="pair" aria-labelledby="after-heading">
+<div class="label"><span aria-hidden="true">02</span><h2 id="after-heading">복원 후</h2></div>
+<button class="drop" aria-label="복원 후 ZIP 2개 선택" aria-describedby="after-note">
+<svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 15V3M7 8l5-5 5 5"/></svg>
+ZIP 2개 선택</button>
+<input type="file" accept=".zip" multiple hidden aria-label="복원 후 원본 정산 ZIP">
+<p id="after-note" class="note"></p></section></div>
+<section id="result" data-status="waiting" aria-labelledby="summary">
+<div class="outcome"><div role="status" aria-live="polite" aria-atomic="true"><h2 id="summary">정산 파일 선택 대기</h2><p id="next"></p></div>
+<button id="print" disabled>결과 인쇄 · PDF 저장</button></div>
+<div id="totals" hidden></div>
+</section>
+<aside><h2>확인 범위</h2>
+<p>선택된 최신 제출과 공개 최고점, ZIP 안의 점수표와 파일 목록을 대조합니다. 제출 이력 전체, 보고서, 별도로 올린 시험 점수와 접근 권한은 복원한 서버에서 확인하세요. 이 결과만으로 수업을 재개하지 마세요.</p>
+<p>파일은 이 브라우저 안에서만 읽습니다. 학생 이름·학번·파일명은 표시하거나 인쇄하지 않습니다. 인쇄할 때는 머리글과 바닥글을 꺼서 PC의 파일 경로를 숨기세요. 사용 후 전체 지우기를 누르고 내려받은 ZIP은 기관 방침에 따라 관리하세요.</p></aside>
+</div>
+</main>
+<script>"use strict";
+function analysisWorker() {
+// Read only the single-disk ZIP32 format used by InstructorSubmissionDownloads.
+// Never extract paths, run submissions, or retain their contents in the result.
+const SemesterZip = (() => {
+  "use strict";
+  const MiB = 1024 * 1024;
+  const decoder = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true});
+  const encoder = new TextEncoder();
+  const crcTable = Uint32Array.from({length:256}, (_, byte) => {
+    for (let i=0; i<8; i++) byte = (byte >>> 1) ^ ((byte & 1) ? 0xedb88320 : 0);
+    return byte;
+  });
+
+  class Failure extends Error {}
+  function requireValue(ok, code="archive") {
+    if (!ok) throw new Failure(code);
+  }
+  function active(signal) {
+    requireValue(!signal?.aborted, "cancelled");
+  }
+
+  async function sha256(bytes) {
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+    return "sha256:"+Array.from(digest,n => n.toString(16).padStart(2,"0")).join("");
+  }
+
+  // Match the server's portable spelling, including aliases of implicit parents.
+  // A zero separator orders each parent immediately before its descendants.
+  function pathKey(path) {
+    const keys = [];
+    for (const part of path.split("/")) {
+      const key = part.normalize("NFKC").toLowerCase().replaceAll("ß","ss").replaceAll("ς","σ");
+      // BundleStore checks Windows punctuation in the original spelling. Folding
+      // is for collisions and path safety, so e.g. "함수？.py" remains valid.
+      requireValue(key && !/[:<>"|?*]/.test(part) && !/[\/\\\x00-\x1f\x7f\ufeff]/u.test(key) &&
+        !/^[a-z]:/.test(key) && !/[. ]$/.test(key) &&
+        !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])([.:]|$)/.test(key) &&
+        key !== ".git" && key !== ".autograde");
+      requireValue(part.length <= 85 || encoder.encode(part).length <= 255);
+      keys.push(key);
+    }
+    return keys.join("\0");
+  }
+
+  function verifyPaths(entries) {
+    const order = entries.map(({path,dir}) => ({path,dir,key:pathKey(path)}));
+    order.sort((a,b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+    for (let i=1; i<order.length; i++) {
+      const prev = order[i-1], row = order[i];
+      requireValue(prev.key !== row.key && (prev.dir || !row.key.startsWith(prev.key+"\0")));
+      const a = prev.key.split("\0"), b = row.key.split("\0");
+      const left = prev.path.split("/"), right = row.path.split("/");
+      for (let j=0; j<a.length && a[j] === b[j]; j++) requireValue(left[j] === right[j]);
+    }
+  }
+
+  function directory(bytes) {
+    const view = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const u16 = i => view.getUint16(i,true), u32 = i => view.getUint32(i,true);
+    const end = bytes.length - 22;
+    requireValue(end >= 0 && u32(end) === 0x06054b50 && !u32(end+4) && !u16(end+20));
+    const total = u16(end+10), index = u32(end+16);
+    requireValue(total <= 10000, "limits");
+    requireValue(u16(end+8) === total && index + u32(end+12) === end);
+    let p = index, expanded = 0, next = 0;
+    const entries = [];
+    for (let i=0; i<total; i++) {
+      requireValue(p+46 <= end && u32(p) === 0x02014b50);
+      const flags = u16(p+8), method = u16(p+10), crc = u32(p+16);
+      const packed = u32(p+20), size = u32(p+24), length = u16(p+28);
+      const attrs = u32(p+38), kind = attrs >>> 28, offset = u32(p+42);
+      // No ZIP64, comments, additional streams, encryption, descriptors or extras.
+      requireValue(u16(p+4) === 0x314 && u16(p+6) === 20 && method === 8 &&
+        !(flags & ~0x800) && !u32(p+30) && !u32(p+34), "unsupported");
+      requireValue(length && length <= 4096+256 && p+46+length <= end);
+      const rawName = bytes.subarray(p+46,p+46+length);
+      requireValue((flags & 0x800) || rawName.every(byte => byte < 128));
+      const name = decoder.decode(rawName), dir = name.endsWith("/");
+      const path = dir ? name.slice(0,-1) : name;
+      requireValue(dir ? (kind === 4 && !size) : (kind === 8 || !kind));
+      requireValue(!(attrs & 0xffff & ~(dir ? 16 : 0)) && packed > 0);
+      expanded += size;
+      requireValue(expanded <= 128 * MiB, "limits");
+
+      // The server writes entries in central-directory order, with no gaps.
+      const start = offset + 30 + length;
+      requireValue(offset === next && start + packed <= index && u32(offset) === 0x04034b50);
+      requireValue(bytes.subarray(p+6,p+30).every((v,j) => v === bytes[offset+4+j]) &&
+        !u16(offset+28) && rawName.every((v,j) => v === bytes[offset+30+j]));
+      next = start + packed;
+      entries.push({path,dir,start,packed,size,crc});
+      p += 46 + length;
+    }
+    requireValue(next === index && p === end);
+    verifyPaths(entries);
+    for (const key of ["manifest.json", "grades.csv"]) {
+      requireValue(entries.some(entry => !entry.dir && entry.path === key), "missing");
+    }
+    return entries;
+  }
+
+  async function inflate(bytes, entry, signal) {
+    const {start, packed, size} = entry;
+    let cursor = start, used = 0, crc = 0xffffffff;
+    // Bound each compressed chunk, then enforce the declared size on actual output.
+    const source = new ReadableStream({pull(controller) {
+      if (cursor === start+packed) return controller.close();
+      const until = Math.min(start+packed, cursor+4096);
+      controller.enqueue(bytes.subarray(cursor,until));
+      cursor = until;
+    }});
+    const reader = source.pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+    const result = new Uint8Array(size);
+    try {
+      while (true) {
+        active(signal);
+        const {done, value} = await reader.read();
+        if (done) break;
+        requireValue(used + value.length <= size);
+        result.set(value,used);
+        used += value.length;
+        for (let i=0; i<value.length; i++) crc = crcTable[(crc ^ value[i]) & 255] ^ (crc >>> 8);
+      }
+    } catch (error) {
+      await reader.cancel().catch(() => {});
+      throw error;
+    }
+    requireValue(used === size && (~crc >>> 0) === entry.crc);
+    return result;
+  }
+
+  async function read(file, signal, progress = () => {}) {
+    try {
+      active(signal);
+      requireValue(Number.isSafeInteger(file?.size) && file.size >= 22);
+      requireValue(file.size <= 100 * MiB, "limits");
+      requireValue(typeof DecompressionStream === "function" && typeof ReadableStream === "function" &&
+        typeof crypto !== "undefined" && crypto.subtle, "unsupported");
+      try { new DecompressionStream("deflate-raw"); }
+      catch { throw new Failure("unsupported"); }
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      active(signal);
+      requireValue(bytes.byteLength === file.size);
+      const entries = directory(bytes);
+      progress(0,entries.length);
+      active(signal);
+      const result = {files:new Map(), directories:new Set(), archiveDigest:await sha256(bytes)};
+      for (const [i,entry] of entries.entries()) {
+        active(signal);
+        const value = await inflate(bytes,entry,signal);
+        active(signal);
+        if (entry.dir) result.directories.add(entry.path);
+        else if (entry.path === "manifest.json") result.manifest = value;
+        else if (entry.path === "grades.csv") result.csv = value;
+        else {
+          const digest = await sha256(value);
+          active(signal);
+          result.files.set(entry.path,{size:entry.size,sha256:digest});
+        }
+        progress(i+1,entries.length);
+      }
+      active(signal);
+      return result;
+    } catch (error) {
+      active(signal);
+      throw new Error(error instanceof Failure ? error.message : "archive");
+    }
+  }
+
+  return {read};
+})();
+
+// Only counts and fixed diagnostic codes cross the boundary to the instructor UI.
+const SemesterCheck = (() => {
+  "use strict";
+  const MiB = 1024 * 1024;
+  const policyText = {best: "공개 최고점", latest: "최신 제출"};
+  const digest = value => typeof value === "string" && /^sha256:[0-9a-f]{64}$/.test(value);
+  const text = s => typeof s === "string" && !/[\0\ud800-\udfff]/u.test(s);
+  const present = s => text(s) && !!s.trim();
+  const possible = n => Number.isFinite(n) && n >= 0;
+  const bool = value => typeof value === "boolean";
+  const instant = s => typeof s === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/.test(s) &&
+    Number.isFinite(Date.parse(s)) && new Date(s).toISOString() === s.slice(0, 23) + "Z";
+  const codes = new Set(["pair", "manifest", "grades", "missing", "source", "limits", "cancelled", "unsupported"]);
+  function check(value, code = "manifest") {
+    if (!value) throw new Error(code);
+  }
+  function shape(obj, names) {
+    check(obj && typeof obj === "object" && !Array.isArray(obj) &&
+          Object.keys(obj).length === names.length && names.every(name => Object.hasOwn(obj, name)));
+  }
+  function unique(seen, value) {
+    check(present(value) && !seen.has(value));
+    seen.add(value);
+  }
+  function active(signal) {
+    check(!signal?.aborted, "cancelled");
+  }
+
+  // Reject ambiguous keys before JSON.parse can silently keep the last value.
+  // Bound allocation even for malformed data that cannot come from this exporter.
+  function parseManifest(raw) {
+    const stack = [];
+    let objects = 0, commas = 0;
+    for (let i = 0; i < raw.length; i++) {
+      const c = raw[i];
+      if (c === "{" || c === "[") {
+        check(stack.length < 10 && ++objects <= 250000, "limits");
+        stack.push(new Set());
+      } else if (c === "}" || c === "]") {
+        check(stack.pop());
+      } else if (c === ",") {
+        check(++commas <= 3000000, "limits");
+      } else if (c === '"') {
+        const start = i;
+        for (i++; i < raw.length && raw[i] !== '"'; i++) if (raw[i] === "\\") i++;
+        check(i - start <= 256 * 1024, "limits");
+        let after = i + 1;
+        while (after < raw.length && /[\t\r\n ]/.test(raw[after])) after++;
+        if (raw[after] === ":") {
+          const keys = stack.at(-1);
+          check(keys && keys.size < 32 && i - start <= 128);
+          const key = raw.slice(start + 1, i);
+          unique(keys, key.includes("\\") ? JSON.parse(raw.slice(start, i + 1)) : key);
+        }
+      }
+    }
+    return JSON.parse(raw);
+  }
+
+  function csvText(value) {
+    // Python str.lstrip uses Unicode whitespace plus four ASCII separators.
+    return /^[\t\r\n]|^[\p{White_Space}\x1c-\x1f]*[=+\-@]/u.test(value) ? "'" + value : value;
+  }
+
+  // Match the exporter's title ordering, including collisions after spreadsheet escaping.
+  function scoreHeader(columns) {
+    const used = new Set(["학번", "이름", "총점"]);
+    const nextSuffix = new Map();
+    const header = ["학번", "이름"];
+    for (const column of columns) {
+      const base = csvText(column.title);
+      let title = base, n = nextSuffix.get(base) ?? 2;
+      while (used.has(title)) title = base + " (" + n++ + ")";
+      nextSuffix.set(base, n);
+      used.add(title);
+      header.push(title);
+    }
+    return [...header, "총점"];
+  }
+
+  // Compare against the precise CSV dialect emitted by semester_csv. Reading a
+  // field from its expected value keeps quoted newlines and commas unambiguous.
+  function csvReader(csv) {
+    check(csv.startsWith("\ufeff"), "grades");
+    let cursor = 1;
+    function take(token) {
+      check(csv.startsWith(token, cursor), "grades");
+      cursor += token.length;
+    }
+    function number(n) {
+      // Both Python float and integer representations occur in server reports.
+      if (Number.isSafeInteger(n) && csv.startsWith(String(n), cursor) &&
+          /[,\r]/.test(csv[cursor + String(n).length])) return String(n);
+      if (Object.is(n, -0)) return "-0.0";
+      if (n !== 0 && (n < 1e-4 || n >= 1e16)) {
+        return n.toExponential().replace(/e([+-])(\d)$/, "e$10$2");
+      }
+      return Number.isInteger(n) ? String(n) + ".0" : String(n);
+    }
+    function field(value) {
+      if (value === null) return "";
+      if (Number.isFinite(value)) return number(value);
+      check(text(value), "grades");
+      value = csvText(value);
+      return /[",\r\n]/.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value;
+    }
+    return {
+      row(cells) {
+        for (const [i, value] of cells.entries()) {
+          if (i) take(",");
+          take(field(value));
+        }
+        take("\r\n");
+      },
+      done() { check(cursor === csv.length, "grades"); }
+    };
+  }
+
+  async function component(value) {
+    const bytes = new TextEncoder().encode(value);
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    const prefix = value.replace(/[^A-Za-z0-9_-]+/g, "-");
+    let start = 0, end = prefix.length;
+    while (start < end && prefix[start] === "-") start++;
+    while (end > start && prefix[end - 1] === "-") end--;
+    const label = prefix.slice(start, Math.min(start + 64, end)) || "submission";
+    return label + "-" + Array.from(hash.subarray(0, 6), n => n.toString(16).padStart(2, "0")).join("");
+  }
+
+  // Entries are nonnegative. Accumulate exact binary units (2^-1074), then
+  // round once for comparison with Python's math.fsum, including partial marks.
+  function total(values) {
+    const view = new DataView(new ArrayBuffer(8));
+    let units = 0n;
+    for (const value of values) {
+      view.setFloat64(0, value);
+      const bits = view.getBigUint64(0);
+      const exponent = bits >> 52n;
+      const fraction = bits & ((1n << 52n) - 1n);
+      units += exponent ? (fraction | (1n << 52n)) << (exponent - 1n) : fraction;
+    }
+    const shift = Math.max(0, units.toString(2).length - 53);
+    if (!shift) return Number(units) * Number.MIN_VALUE;
+    let leading = units >> BigInt(shift);
+    const rest = units - (leading << BigInt(shift));
+    const half = 1n << BigInt(shift - 1);
+    if (rest > half || (rest === half && (leading & 1n))) leading++;
+    return Number(leading) * 2 ** (shift - 1074);
+  }
+
+  const labels = {
+    verifying: "제출 요청 검증 중", pinning: "제출할 코드 버전 확인 중", received: "제출 접수",
+    accepted: "제출 접수", queued: "채점 대기", running: "채점 중", graded: "채점 완료 · 공개 대기",
+    published: "결과 공개", rejected: "제출 확인 필요", infra_failed: "서버 처리 오류",
+    assessment_failed: "채점 설정 확인 필요", failed: "처리 오류", missing_receipt: "접수증 확인 필요",
+    outside_window: "접수 기간 확인 필요"
+  };
+  const latestKeys = ["submission_id","received_at","state","status","has_receipt"];
+  const cellKeys = [...latestKeys,"assignment_key","title","assignment_id","release_id","receipt_id",
+    "version","source_digest","score","max_score","latest","needs_review","directory"];
+  function attempt(entry) {
+    check(instant(entry.received_at) && present(entry.state) && present(entry.status) &&
+      entry.has_receipt === (entry.state !== "missing_receipt"));
+    if (entry.state === "published" && entry.status === "공개 상태 확인 필요") return false;
+    if (["graded","published"].includes(entry.state) && entry.status === "채점 결과 확인 필요") return false;
+    check(entry.status === (Object.hasOwn(labels, entry.state) ? labels[entry.state] : "상태 확인 필요"));
+    return entry.state === "published";
+  }
+
+  function inspectCell(cell, column, base, key, ids, counts) {
+    shape(cell, cellKeys);
+    check(cell.assignment_key === column.assignment_key && present(cell.title) &&
+          present(cell.assignment_id) && present(cell.release_id) && possible(cell.max_score) &&
+          bool(cell.has_receipt) && bool(cell.needs_review));
+    const last = cell.latest;
+    let published = false;
+    if (last !== null) {
+      shape(last, latestKeys);
+      unique(ids.submissions, last.submission_id);
+      published = attempt(last);
+    }
+    if (!cell.has_receipt) {
+      check(["submission_id","receipt_id","version","source_digest","received_at","directory","score"]
+        .every(k => cell[k] === null));
+      check(["assignment_id","release_id","title","max_score"].every(k => cell[k] === column[k]));
+      if (cell.state === "unsubmitted") {
+        check(!last && cell.status === "미제출" && !cell.needs_review);
+        counts.missing++;
+      } else {
+        check(counts.policy === "best" && last && cell.needs_review);
+        if (cell.state === "incomparable") check(cell.status === "배점·채점 기준이 달라 비교 확인 필요");
+        else check(!published && cell.state === "no_published_score" && cell.status === "공개 점수 없음 · " + last.status);
+      }
+    } else {
+      check(last && digest(cell.source_digest) && Number.isSafeInteger(cell.version) && cell.version > 0);
+      unique(ids.receipts, cell.receipt_id);
+      const chosenPublic = attempt(cell);
+      check(cell.needs_review === !published);
+      if (counts.policy === "best") check(chosenPublic);
+      if (last.submission_id === cell.submission_id) {
+        check(latestKeys.every(k => last[k] === cell[k]));
+      } else {
+        check(counts.policy === "best" && cell.received_at <= last.received_at);
+        unique(ids.submissions, cell.submission_id);
+        counts.earlier++;
+      }
+      if (chosenPublic || (cell.state === "graded" && cell.status === labels.graded)) {
+        check(cell.max_score > 0 && Number.isFinite(cell.score) && cell.score >= 0 && cell.score <= cell.max_score);
+      } else check(cell.score === null);
+      const directory = base + "/" + key + "-v" + cell.version;
+      check(cell.directory === directory, "source");
+      unique(ids.sources, directory);
+      counts.submissions++;
+    }
+    if (cell.score === null) counts.unscored++;
+  }
+
+  function inspectSources(doc, archive, ids, counts) {
+    const {files, directories} = archive;
+    for (const dir of [...ids.roster, ...ids.sources]) check(directories.has(dir), "missing");
+    const owner = path => path.split("/", 3).join("/");
+    for (const dir of directories) {
+      check(ids.roster.has(dir) || ids.sources.has(owner(dir)), "source");
+    }
+    const found = new Set();
+    for (const path of files.keys()) {
+      const root = owner(path);
+      check(ids.sources.has(root) && path.length > root.length + 1, "source");
+      found.add(root);
+    }
+    // A valid empty receipt still has a version directory. Only a complete
+    // inventory distinguishes it from a dropped file in an older archive.
+    if (!Object.hasOwn(doc, "file_inventory")) {
+      check(found.size === ids.sources.size, "missing");
+      return false;
+    }
+    const inventory = doc.file_inventory;
+    shape(inventory, ["schema","files"]);
+    check(inventory.schema === "autograde.semester-files.v1" && Array.isArray(inventory.files));
+    check(inventory.files.length <= 10000, "limits");
+    const names = new Set();
+    for (const item of inventory.files) {
+      shape(item, ["path","size","sha256"]);
+      unique(names, item.path);
+      const stored = files.get(item.path);
+      check(stored, "missing");
+      check(digest(item.sha256) && item.sha256 === stored.sha256 && Number.isSafeInteger(item.size) &&
+            item.size >= 0 && item.size === stored.size, "source");
+    }
+    check(names.size === files.size, "source");
+    counts.emptySubmissions = ids.sources.size - found.size;
+    return true;
+  }
+
+  async function reconcile(csvBytes, archive, signal) {
+    active(signal);
+    check(globalThis.crypto?.subtle, "unsupported");
+    check(csvBytes.length <= 25 * MiB && archive.manifest.length <= 128 * MiB &&
+          archive.files.size + archive.directories.size + 2 <= 10000, "limits");
+    check(csvBytes.length === archive.csv.length, "pair");
+    for (let i = 0; i < csvBytes.length; i++) check(csvBytes[i] === archive.csv[i], "pair");
+    const decoder = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true});
+    const doc = parseManifest(decoder.decode(archive.manifest));
+    const fields = ["schema","policy","snapshot_id","as_of","course_key","assignments","students",
+                    "review_count","review_students"];
+    if (Object.hasOwn(doc,"file_inventory")) fields.push("file_inventory");
+    shape(doc, fields);
+    check(doc.schema === "autograde.semester-submissions.v1" && present(doc.course_key) &&
+          instant(doc.as_of) && typeof doc.snapshot_id === "string" && /^[0-9a-f]{64}$/.test(doc.snapshot_id));
+    check(typeof doc.policy === "string" && Object.hasOwn(policyText, doc.policy) &&
+          Array.isArray(doc.students) && Array.isArray(doc.assignments));
+    const students = doc.students.length, assignments = doc.assignments.length;
+    check(students <= 5000 && assignments <= 1000 && students * assignments <= 100000, "limits");
+    const counts = {policy:doc.policy, students, assignments, submissions:0, files:archive.files.size,
+                    review:0, missing:0, unscored:0, earlier:0, unsettled:0, emptySubmissions:0, noPoints:0, verified:false};
+    const ids = {roster:new Set(), sources:new Set(), receipts:new Set(), submissions:new Set()};
+    const keys = [], seen = new Set();
+    const raw = decoder.decode(csvBytes);
+    const csv = csvReader(raw);
+    // Saved archives and bundled examples still use the original detailed header.
+    const legacy = raw.startsWith("\ufeff수업 식별자,");
+    const fullHeader = ["수업 식별자","기준 ID","기준 시각 (UTC)","반영 기준","학번","이름","수강 상태"];
+    for (const column of doc.assignments) {
+      shape(column, ["assignment_key","title","assignment_id","release_id","max_score","rubric_version"]);
+      unique(seen, column.assignment_key);
+      check(present(column.assignment_id) && present(column.title) && present(column.release_id) &&
+            possible(column.max_score) && present(column.rubric_version));
+      if (column.max_score === 0) counts.noPoints++;
+      keys.push(await component(column.assignment_key));
+      active(signal);
+      if (legacy) {
+        const label = column.title + " [" + column.assignment_key + "] ";
+        for (const suffix of ["점수","배점","상태","제출 ID","최신 접수 상태","최신 접수 ID","점검 필요"]) {
+          fullHeader.push(label + suffix);
+        }
+      }
+    }
+    csv.row(legacy ? [...fullHeader, "점검 건수","총점","총배점"] : scoreHeader(doc.assignments));
+    let reviewStudents = 0;
+    for (const student of doc.students) {
+      active(signal);
+      shape(student, ["student_key","name","active","total","total_max","review_count","directory","cells"]);
+      check(present(student.student_key) && text(student.name) && bool(student.active) &&
+            Array.isArray(student.cells) && student.cells.length === assignments);
+      check(student.directory === "students/" + await component(student.student_key), "source");
+      unique(ids.roster, student.directory);
+      const row = legacy
+        ? [doc.course_key, doc.snapshot_id, doc.as_of, policyText[doc.policy], student.student_key,
+           student.name, student.active ? "수강 중" : "이전 수강생"]
+        : [student.student_key, student.name];
+      let review = 0;
+      for (const [i, cell] of student.cells.entries()) {
+        inspectCell(cell, doc.assignments[i], student.directory, keys[i], ids, counts);
+        row.push(cell.score);
+        if (legacy) {
+          const last = cell.latest || cell;
+          row.push(cell.max_score, cell.status, cell.submission_id,
+                   last.status, last.submission_id, cell.needs_review ? "예" : "");
+        }
+        if (cell.needs_review) review++;
+      }
+      check(student.review_count === review);
+      counts.review += review;
+      if (review) reviewStudents++;
+      const complete = assignments > 0 && student.cells.every(cell => cell.score !== null);
+      if (!complete) counts.unsettled++;
+      check(student.total_max === total(student.cells.map(cell => cell.max_score)) &&
+            student.total === (complete ? total(student.cells.map(cell => cell.score)) : null));
+      csv.row(legacy ? [...row, student.review_count, student.total, student.total_max] : [...row, student.total]);
+    }
+    active(signal);
+    csv.done();
+    check(doc.review_count === counts.review && doc.review_students === reviewStudents);
+    counts.verified = inspectSources(doc, archive, ids, counts);
+    return counts;
+  }
+
+  async function compare(csv, archive, signal) {
+    try {
+      return await reconcile(csv, archive, signal);
+    } catch (error) {
+      // Do not leak file contents, paths or a JSON.parse diagnostic into the UI.
+      throw new Error(codes.has(error?.message) ? error.message : "manifest");
+    }
+  }
+  return {compare};
+})();
+
+// Dedicated local worker. Only aggregate counters and fixed codes leave this scope.
+(() => {
+  "use strict";
+  const pairs = new Map();
+  const reasons = new Set(["policies", "scope", "inventory", "read", "archive", "limits",
+    "unsupported", "manifest", "grades", "missing", "source", "pair"]);
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true});
+
+  function requireValue(ok, reason) {
+    if (!ok) throw new Error(reason);
+  }
+
+  async function hash(bytes) {
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    return Array.from(digest, n => n.toString(16).padStart(2, "0")).join("");
+  }
+
+  // Preserve array order while ignoring JSON indentation and object key order.
+  function canonical(row) {
+    return JSON.stringify(row, (_, value) => value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value);
+  }
+
+  // Hash a deterministic sequence of length-bounded groups instead of building
+  // a second monolithic JSON copy of a wide semester manifest.
+  async function fingerprint(rows) {
+    const chunks = [];
+    let buffer = "";
+    for (const row of rows) {
+      buffer += canonical(row) + "\n";
+      if (buffer.length >= 256 * 1024) {
+        chunks.push(await hash(encoder.encode(buffer)));
+        buffer = "";
+      }
+    }
+    if (buffer) chunks.push(await hash(encoder.encode(buffer)));
+    return hash(encoder.encode(chunks.join("")));
+  }
+
+  function* content(doc, archive) {
+    // The server's snapshot_id also describes fields outside the exported
+    // manifest. Neither it nor the capture instant proves that a file is new.
+    const {snapshot_id, as_of, students, file_inventory, ...common} = doc;
+    yield common;
+    yield* students;
+    yield file_inventory.schema;
+    yield* file_inventory.files;
+    // SemesterCheck has matched each path, byte count and digest against the
+    // actual ZIP files. Empty directories are absent from that inventory.
+    yield* [...archive.directories].sort();
+  }
+
+  async function inspect(file, signal) {
+    const archive = await SemesterZip.read(file, signal);
+    const counts = await SemesterCheck.compare(archive.csv, archive, signal);
+    requireValue(counts.verified === true, "inventory");
+    const doc = JSON.parse(decoder.decode(archive.manifest));
+    requireValue(Object.hasOwn(doc, "file_inventory"), "inventory");
+    const scope = await fingerprint([doc.course_key, doc.assignments,
+      ...doc.students.map(s => [s.student_key, s.name, s.active, s.directory])]);
+    const latest = await fingerprint(doc.students.map(s => s.cells.map(c => c.latest)));
+    const selections = new Map();
+    const byDirectory = new Map();
+    for (const student of doc.students) {
+      for (const cell of student.cells) {
+        if (!cell.has_receipt) continue;
+        const entry = [cell, [], []];
+        selections.set(cell.submission_id, entry);
+        byDirectory.set(cell.directory, entry);
+      }
+    }
+    for (const name of [...archive.directories].sort()) {
+      if (name.split("/").length < 3) continue;
+      byDirectory.get(name.split("/", 3).join("/"))[1].push(name);
+    }
+    for (const name of [...archive.files.keys()].sort()) {
+      byDirectory.get(name.split("/", 3).join("/"))[2].push([name, archive.files.get(name)]);
+    }
+    return {
+      counts, scope, latest, selections, instant:doc.as_of, original:archive.archiveDigest,
+      manifest:await fingerprint(content(doc, archive)), csv:await hash(archive.csv)
+    };
+  }
+
+  function combine(left, right) {
+    requireValue(left.counts.policy !== right.counts.policy, "policies");
+    const [latest, best] = left.counts.policy === "latest" ? [left, right] : [right, left];
+    requireValue(latest.scope === best.scope && latest.latest === best.latest, "scope");
+    for (const [id, chosen] of best.selections) {
+      if (latest.selections.has(id)) {
+        requireValue(canonical(latest.selections.get(id)) === canonical(chosen), "scope");
+      }
+    }
+    const a = latest.counts, b = best.counts;
+    // Never retain the parsed manifests, file objects or per-submission maps
+    // between messages. Store only fingerprints, instants and totals.
+    return {
+      scope:latest.scope, instants:[latest.instant, best.instant],
+      originals:[latest.original, best.original],
+      signature:[latest.manifest, latest.csv, best.manifest, best.csv],
+      counts:{students:a.students, assignments:a.assignments, latest:a.submissions, best:b.submissions,
+        review:Math.max(a.review, b.review), unsettled:Math.max(a.unsettled, b.unsettled),
+        empty:Math.max(a.emptySubmissions, b.emptySubmissions)}
+    };
+  }
+
+  function compare(before, after) {
+    if (!before || !after) return "waiting";
+    if (before.scope !== after.scope) return "scope";
+    if (before.originals.some(x => after.originals.includes(x)) ||
+        before.instants.some(x => after.instants.includes(x))) return "reused";
+    // Validated UTC timestamps have six fractional digits. Date.parse loses
+    // microseconds, so use their lexicographic order, independent of file names.
+    if (after.instants.some(a => before.instants.some(b => a < b))) return "reversed";
+    return before.signature.every((value, i) => after.signature[i] === value) ? "matched" : "changed";
+  }
+
+  async function receive(data) {
+    const slot = data?.slot;
+    if (slot !== "before" && slot !== "after") return;
+    pairs.delete(slot);
+    try {
+      const files = data.files;
+      requireValue(Array.isArray(files) && files.length === 2, "policies");
+      for (const file of files) {
+        requireValue(Number.isSafeInteger(file?.size) && typeof file.arrayBuffer === "function", "read");
+        requireValue(file.size <= 100 * 1024 * 1024, "limits");
+      }
+      const signal = new AbortController().signal;
+      const progress = done => self.postMessage({phase:"progress", slot, done, total:2});
+      progress(0);
+      const first = await inspect(files[0], signal);
+      progress(1);
+      const pair = combine(first, await inspect(files[1], signal));
+      progress(2);
+      pairs.set(slot, pair);
+      self.postMessage({phase:"result", slot, counts:pair.counts,
+        status:compare(pairs.get("before"), pairs.get("after"))});
+    } catch (error) {
+      pairs.delete(slot);
+      const reason = reasons.has(error?.message) ? error.message : "read";
+      self.postMessage({phase:"failed", slot, reason});
+    }
+  }
+
+  // Serialize all reads even if a second choice arrives before the first result.
+  let queue = Promise.resolve();
+  self.onmessage = ({data}) => {
+    queue = queue.then(() => receive(data));
+    return queue;
+  };
+})();
+
+}
+(() => {
+  "use strict";
+  const find = selector => document.querySelector(selector);
+  const panels = ["before", "after"];
+  const labels = {before:"복원 전", after:"복원 후"};
+  const totals = new Map();
+  const result = find("#result"), clear = find("#clear"), printButton = find("#print");
+  let worker, busy;
+  const guide = {
+    policies:"같은 시점의 ‘최신 제출’ 한 개와 ‘공개 최고점’ 한 개를 함께 선택하세요.",
+    scope:"같은 분반·과제·명단에서 성적 변경을 멈춘 뒤 받은 두 파일인지 확인하세요.",
+    inventory:"파일 목록을 확인할 수 없습니다. 현재 버전의 포털에서 받은 원본을 선택하세요.",
+    unsupported:"이 브라우저에서 ZIP을 읽을 수 없습니다. 최신 Chrome에서 원본 HTML을 열어 주세요.",
+    limits:"파일 크기나 항목 수가 한도를 넘었습니다. 두 시점의 과제 범위를 동일하게 줄여 다시 받으세요.",
+    manifest:"정산 기록을 읽을 수 없습니다. 전체 학생 제출물 ZIP 원본을 선택하세요.",
+    grades:"점수표와 정산 기록이 다릅니다. 파일을 따로 보관하고 담당자에게 확인을 요청하세요.",
+    source:"제출 파일과 기록이 다릅니다. 원본 ZIP을 보관하고 복원 담당자에게 알려 주세요.",
+    missing:"기록된 제출 파일이 없습니다. 전체 학생 제출물 ZIP을 다시 받아 확인하세요.",
+    pair:"ZIP 안의 점수표를 확인할 수 없습니다. 원본을 다시 받으세요.",
+    archive:"정산 ZIP을 읽을 수 없습니다. 압축을 풀거나 다시 묶지 않은 원본을 선택하세요.",
+    read:"파일을 열지 못했습니다. PC에서 읽을 수 있는 원본 ZIP 두 개를 다시 선택하세요."
+  };
+  const outcomes = {
+    scope:["비교 범위가 다릅니다", "분반, 과제 버전, 학생 명단과 수강 상태가 같은지 확인하세요."],
+    changed:["정산 내용이 달라졌습니다", "두 ZIP의 점수표와 제출 이력을 확인하세요. 점수가 같아도 접수 정보나 코드가 다를 수 있습니다."],
+    reused:["두 시점을 구분할 수 없습니다", "같은 ZIP 또는 같은 생성 시각이 감지됐습니다. 복원 후 새로 받은 두 파일을 선택하세요."],
+    reversed:["복원 후의 생성 시각이 더 이릅니다", "두 폴더의 순서와 서버 시계를 확인하고 복원 후 파일을 다시 받으세요."]
+  };
+  function show(reason, status, title, message) {
+    result.dataset.status = status;
+    result.dataset.reason = reason;
+    find("#summary").textContent = title;
+    find("#next").textContent = message;
+    printButton.disabled = totals.size !== 2;
+    const box = find("#totals");
+    box.replaceChildren();
+    for (const slot of panels) {
+      const c = totals.get(slot);
+      if (!c) continue;
+      const group = document.createElement("div");
+      const heading = document.createElement("strong");
+      heading.textContent = labels[slot] + " · " + c.students + "명 · 과제 " + c.assignments + "개";
+      const info = document.createElement("p");
+      info.textContent = "최신 제출 " + c.latest + "건 · 공개 최고점 " + c.best + "건";
+      group.append(heading, info);
+      box.append(group);
+    }
+    box.hidden = !totals.size;
+  }
+  function finish(reason) {
+    if (reason === "waiting") {
+      const other = totals.has("before") ? "복원 후" : "복원 전";
+      show(reason, "waiting", other + " 정산 ZIP을 선택하세요", "두 파일을 함께 선택하면 대조를 시작합니다.");
+    } else if (reason !== "matched") {
+      show(reason, "warning", ...outcomes[reason]);
+    } else {
+      const c = totals.get("before");
+      if (!c.students || !c.assignments || !c.latest || !c.best) {
+        show(reason, "warning", "비교할 제출물이 부족합니다", "제출과 점수 공개가 끝난 과제를 포함해 다시 확인하세요.");
+      } else if (c.empty) {
+        show(reason, "warning", "내용은 일치하지만 빈 제출물이 있습니다", "접수 이력에서 실제 제출 파일이 없는 학생을 확인하세요.");
+      } else if (c.review || c.unsettled) {
+        show(reason, "warning", "내용은 일치하지만 점검할 항목이 있습니다", "과제별 상세 화면에서 미확정 점수와 점검 필요 항목을 확인하세요.");
+      } else {
+        show(reason, "pass", "두 시점의 정산 내용이 일치합니다", "다음으로 복원 서버의 제출 이력, 보고서, 시험 점수와 접근 권한을 확인하세요.");
+      }
+    }
+  }
+  function lock(slot) {
+    busy = slot;
+    for (const button of document.querySelectorAll(".drop")) button.disabled = !!busy;
+    clear.disabled = !busy && !totals.size && !find(".pair.invalid");
+  }
+  function mark(slot, state, text) {
+    const panel = find("#" + slot);
+    panel.className = "pair " + state;
+    panel.querySelector(".note").textContent = text;
+    panel.querySelector("input").value = "";
+  }
+  function reset(failed=false) {
+    if (worker) worker.terminate();
+    worker = null;
+    totals.clear();
+    for (const slot of panels) mark(slot, "", "최신 제출 1개 · 공개 최고점 1개");
+    lock(null);
+    if (failed) show("read", "warning", "검사를 중단하고 입력을 지웠습니다", guide.unsupported);
+    else show("waiting", "waiting", "정산 파일 선택 대기", "각 칸에 ZIP 두 개를 함께 끌어 놓을 수도 있습니다.");
+  }
+  function start() {
+    const url = URL.createObjectURL(new Blob(["(", analysisWorker.toString(), ")();"], {type:"text/javascript"}));
+    try {
+      const current = new Worker(url);
+      current.onerror = current.onmessageerror = () => { if (worker === current) reset(true); };
+      current.onmessage = ({data}) => {
+        const {slot, phase} = data;
+        if (worker !== current || slot !== busy) return;
+        if (phase === "progress") {
+          mark(slot, "", "검사 중 · " + data.done + " / 2");
+          return;
+        }
+        if (phase === "result") {
+          totals.set(slot, data.counts);
+          mark(slot, "ready", "두 파일 확인 완료 · 다시 선택 가능");
+          finish(data.status);
+        } else {
+          const message = guide[data.reason] || guide.read;
+          mark(slot, "invalid", message);
+          show(data.reason, "warning", labels[slot] + " 파일을 다시 확인하세요", message);
+        }
+        lock(null);
+      };
+      return current;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  function select(slot, files) {
+    if (busy || !files.length) return;
+    totals.delete(slot);
+    mark(slot, "", "두 파일을 확인하고 있습니다.");
+    lock(slot);
+    show("reading", "waiting", labels[slot] + " 파일 검사 중", "중단하려면 전체 지우기를 누르세요.");
+    try {
+      if (!worker) worker = start();
+      worker.postMessage({slot, files:files.length === 2 ? files : []});
+    } catch {
+      reset(true);
+    }
+  }
+  for (const slot of panels) {
+    const panel = find("#" + slot);
+    const input = panel.querySelector("input");
+    panel.querySelector(".drop").onclick = () => input.click();
+    input.onchange = () => {
+      const files = Array.from(input.files);
+      input.value = "";
+      select(slot, files);
+    };
+    panel.ondragover = event => {
+      event.preventDefault();
+      if (!busy) panel.classList.add("drag");
+    };
+    panel.ondragleave = () => panel.classList.remove("drag");
+    panel.ondrop = event => {
+      event.preventDefault();
+      panel.classList.remove("drag");
+      select(slot, Array.from(event.dataTransfer.files));
+    };
+  }
+  for (const event of ["dragover", "drop"]) window.addEventListener(event, e => e.preventDefault());
+  printButton.onclick = () => window.print();
+  clear.onclick = () => { reset(); find("#before .drop").focus(); };
+  window.addEventListener("pagehide", () => reset());
+  reset();
+  find("#startup").hidden = true;
+  find("#app").hidden = false;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+{
+  "checks": [
+    {
+      "javascript": true,
+      "screenshots": {
+        "preview-1366.png": "c5f254647f52ebfd952d981ec74bf071340c6b43ddf5d453a7487d81c1109fd6",
+        "result-1366.png": "e25c2c24e41da758628e251b8d602653ac822f50c910959377c0cfbf78d19dad",
+        "submissions-1366.png": "8177894fd75c8dd96f83a2588c9eee4a6157c4b4c2d720302f784c6a0e3ddede",
+        "write-1366.png": "68b8c2b40f387a8eeda8bd45f9014754f36f12c174273ec222b32b425d08e092"
+      },
+      "stages": [
+        "selection",
+        "recovery",
+        "preview",
+        "detail",
+        "write",
+        "submissions",
+        "review",
+        "oversize-recovery",
+        "result",
+        "history",
+        "return"
+      ],
+      "width": 1366
+    },
+    {
+      "javascript": true,
+      "screenshots": {
+        "preview-375.png": "21bb7f25de340cc44a6fae84470debd81be2b4002b12fb817c80c5750b82bbb5",
+        "result-375.png": "adf411d539f776b975b70453594ab73e3472918bce59f6b56bb547fb34580896",
+        "submissions-375.png": "aaa57eba3daa8e0237e6460780ece0de0c1dfbcd3e8a348daee3353c16b67977",
+        "write-375.png": "402a8d3ba4ddac210b6b3f7f921d43763f26114731db615721eb17201195cdc2"
+      },
+      "stages": [
+        "selection",
+        "recovery",
+        "preview",
+        "detail",
+        "write",
+        "submissions",
+        "review",
+        "oversize-recovery",
+        "result",
+        "history",
+        "return"
+      ],
+      "width": 375
+    },
+    {
+      "javascript": false,
+      "screenshots": {},
+      "stages": [
+        "selection",
+        "recovery",
+        "preview",
+        "detail",
+        "write",
+        "submissions",
+        "review",
+        "result",
+        "history",
+        "return"
+      ],
+      "width": 320
+    }
+  ],
+  "chrome": "159.0.8154.113",
+  "compiled": [
+    {
+      "assessment": 80,
+      "checked_deferred_reason": true,
+      "compiled_submissions": 2,
+      "earlier_automatic_points": 40,
+      "language": "cpp",
+      "latest_automatic_points": 20,
+      "manual_points": 60,
+      "maximum": 100,
+      "official_maximum": 10,
+      "official_scores_before_after": [
+        10,
+        5
+      ],
+      "screenshots": {
+        "auto-assessment-1366.png": "d6f1a8a0081e8350550144affeb405e5d657194f4e9c4eaac9b7a508e1c0c2bc",
+        "auto-review-1366.png": "be15ceb12dbf6215cbe5c4f3cfe5aca710abc8414324b6668d8d4822f0b852b2",
+        "auto-select-1366.png": "f7ded92652614a30097a6ffb03344afcdc72d2305e413c26efc034339f0329c2"
+      },
+      "selected_tests": [
+        {
+          "case_id": "case_1",
+          "status": "passed"
+        },
+        {
+          "case_id": "case_3",
+          "status": "failed"
+        }
+      ],
+      "width": 1366
+    },
+    {
+      "assessment": 80,
+      "checked_deferred_reason": true,
+      "compiled_submissions": 2,
+      "earlier_automatic_points": 40,
+      "language": "c",
+      "latest_automatic_points": 20,
+      "manual_points": 60,
+      "maximum": 100,
+      "official_maximum": 10,
+      "official_scores_before_after": [
+        10,
+        5
+      ],
+      "screenshots": {
+        "auto-assessment-375.png": "4ea23226f0a9f44d96f2c2f3952fab9919390f0a8a233c626df8339c19a31a7d",
+        "auto-review-375.png": "c5965293e26363de1e15ff67384972cb952ce134ef3e3377654ab6ff67e7436e",
+        "auto-select-375.png": "c2442c4114f2212dc0befd1951507ae5b9e6e7d1eeb0b0785fbe24bcfee7eafb"
+      },
+      "selected_tests": [
+        {
+          "case_id": "case_1",
+          "status": "passed"
+        },
+        {
+          "case_id": "case_3",
+          "status": "failed"
+        }
+      ],
+      "width": 375
+    },
+    {
+      "assessment": 80,
+      "checked_deferred_reason": false,
+      "compiled_submissions": 2,
+      "earlier_automatic_points": 40,
+      "language": "cpp",
+      "latest_automatic_points": 20,
+      "manual_points": 60,
+      "maximum": 100,
+      "official_maximum": 10,
+      "official_scores_before_after": [
+        10,
+        5
+      ],
+      "screenshots": {},
+      "selected_tests": [
+        {
+          "case_id": "case_1",
+          "status": "passed"
+        },
+        {
+          "case_id": "case_3",
+          "status": "failed"
+        }
+      ],
+      "width": 320
+    }
+  ],
+  "inputs_sha256": {
+    "scripts/check_nextjs_pilot.py": "073f8022586b4339adb9cc8985117f34179e89c9d58b020493d1fa33f19d0c91",
+    "scripts/check_student_portal_fixture.py": "e8fb6d6190578cfdf9b5eb8f7a7809620d91867bf4c680136e91f6f24a90e487",
+    "scripts/maintenance/qa_run.py": "6cb32ec9f53316385b28223c0ed9438a910765591036ba7bb58dc86c1537d978",
+    "src/autograde/assignment_admin.py": "1202741c829b86d3f39196e6e1eeb4dbd66166f40cb45578d7edec78a4e0bcc0",
+    "src/autograde/assignment_admin_grader.py": "e8d5926b7d46aa3cd6cd6637d5245e3813a710498208aee55bd1b119b1526e5b",
+    "src/autograde/instructor_assignment_catalog.py": "6d21a98e57cc827dbc67580c11f5cea0df78010a2db8ce11639cbfba04d22b7e",
+    "src/autograde/instructor_browser.py": "d4cdce9aa824caf3658f9c50da46c2c506bd99cc6031181707c22096f93f419a",
+    "src/autograde/instructor_rubric.py": "4bbcaedaeea3553dad05a16b89009221c9ec1c7b05019e08c804db647cc37114",
+    "src/autograde/instructor_rubric_assessment.py": "0442657cd840458f89da029c0454d346d5b0b3e5b673818957e7b6a2dadd3f06",
+    "src/autograde/instructor_web.py": "0ee13d753a9e0246a7a14304150782430b457012629d423d9961b438af474faf",
+    "src/autograde/platform_bundle_worker.py": "8d72195fb05f2e13d09af17afa456217048251ce94a9bacba841af23c723e3c8",
+    "src/autograde/platform_grader.py": "3e11ad64bdd2dd59b687053ebec0e94253d11a336f0e058c5d7744ee4ef8fa50",
+    "src/autograde/platform_http.py": "3f0e8be0d6b304a5e13e2b97994a7502bb5bc0cf2121b3be8c008ee6c76e5e87",
+    "src/autograde/platform_state.py": "20cd6096e4d7ae868f440c50b298d36fe4ff5242122bfbcfbcb2a639a32262a2",
+    "src/autograde/published_grade.py": "e84dc9489be61b0f96b8c0f5c95f1d0b26182bc7b8a4400a65a144d8b8297e60",
+    "src/autograde/rubric_assessment.py": "fa29975570940f5cee62fedf50d403d5a65c042fe8033a562e95515a43fcf737",
+    "src/autograde/rubric_authoring.py": "fcb1afcf22d81d4b75574eb4da09973fa06ded524033ab66538f890d7f47e9d9",
+    "src/autograde/rubric_cases.py": "ef0d0512b1cb0f441a769ecd22bcc71138f559e2aa3b2c82a61026caff849d73",
+    "src/autograde/rubric_catalog.py": "ab059a048927f2c3a0979c0913d53b394e5d164026c2e733a8de627f3d30b864",
+    "src/autograde/rubric_engine.py": "fb837c226c7ddb136919186ca57159538098330d55f065e18d5229e5718d350d",
+    "src/autograde/rubric_store.py": "e9246d3e6480be70d6eae04a52c52c25fd72e4765d311548cecaee4986d4d442",
+    "tests/integration/test_assignment_role_consistency.py": "0d5c93de21708d54f3c190220086d6e2ee62d3a6295d2a775d51dfe001141801",
+    "tests/integration/test_connected_rubric_assessment.py": "9e4947334e2baf177dc0ae961d1cb3c878fd50515800ec32660e74db98f65903",
+    "tests/integration/test_course_open_submissions.py": "7230b5f47334bd259d3562a1bf13adc0cd3ab6f5253696a71f1008697903b2e6",
+    "tests/integration/test_instructor_assignment_list_controls.py": "85a4f2dac18aefb30f1c107d7119ea262d0b9a42e5fe45922e33dcc61c1e2ede",
+    "tests/integration/test_instructor_case_comparison.py": "f3d2d6a14db2ef6a74dde10df44a644d0080a8e5bb341100238d909ead42b60e",
+    "tests/integration/test_instructor_case_filter.py": "dae6d6b73f8a7a778e69eac5c4cf7a70d155ab1467a19d79da08106135372786",
+    "tests/integration/test_instructor_responsive.py": "c905d1f2afdd79fd122e8d671d5ef0c1018130acfea7811742d21557a1ed7643",
+    "tests/integration/test_instructor_rubric.py": "303273c0a6b052093325fa38f0d349dba302b0995d580648d734fc55c4bf4d1b",
+    "tests/integration/test_instructor_stable_menu.py": "ee6f93dd35ecce58abe6b23e1cd448a3f2aead8a484807977317c062de935cec",
+    "tests/integration/test_instructor_task_navigation.py": "8d6170e3268d312b83acb26e8d1a4de88099f7a4ff3f1310de1c9434a69f19c3",
+    "tests/integration/test_instructor_web.py": "fcf95dedf6fc1ae6536dafd4f42edba8e41501a3ae15013fb9ddb06e3c58afa1",
+    "tests/integration/test_portal_ui_navigation.py": "75125739cadf177b06d16c00580d5df8e00bb1c93461274f26c49b6cbf0ae75d",
+    "tests/integration/test_review_feedback_access.py": "d21e7132a90385969b2c9729b739b4629c940de3c2744eb79ff91daa70e156fb",
+    "tests/integration/test_rubric_assignment_deletion.py": "9febd1e580a5e68663029bf4ea42669e2eb417e317d10c38087dd09fe583a98c",
+    "tests/integration/test_rubric_authoring.py": "bd10b6bbf91f2b8f758ca3e174b57a88bbbbf3bab391caeeaeb38ffd5bcc981b",
+    "tests/integration/test_rubric_auto_authoring.py": "ec85e7c683afaa858dca1201c1136e474f3b0ca306276c8f0702ced631e1e3bf",
+    "tests/integration/test_rubric_case_evidence.py": "0899cd48a1415172370d05a53869603a5d2be6e8c42426590471fbde1fb283f8",
+    "tests/integration/test_rubric_local_workflow.py": "bca87b3fe2cf13bf4db4cefa629a03c8ae6ef76fbfe3468a3dc63202a05c3478",
+    "tests/integration/test_rubric_privacy_archive.py": "e007f3dc0b5a138dfa7ec938974695ee381c7076ffe9bbaa7b21f3b2c5311bf2",
+    "tests/integration/test_rubric_write_lifecycle.py": "70953e7aa110a74bd06799917f0770f7a5bfd45c9066e382a3af361b8efaef68",
+    "tests/integration/test_student_attempt_feedback.py": "5127d27a4276d6c8e3441fcd78dba1010a021a56e4f5a9ead40922400a2ab9f7",
+    "tests/isolated/check_rubric_workflow.py": "8644406c58ae116e865659aaf32b42a1fb96f1f6475be158f2e6f4eba2d5f3d8",
+    "tests/isolated/compiled_rubric.py": "f65855f79631f2e84b8c60979abbbc100378d3a20c08ded45ced10fcc18e4004",
+    "tests/unit/test_platform_grader.py": "4899a5d70a243f77eec1dcddd8ab51e1cfd9579c05481017df14af653e794cb8",
+    "tests/unit/test_qa_run.py": "63e291dbe950089b0572a47104c41ca5a358c3353e1015db1a1d0a0c64ab318b",
+    "tests/unit/test_rubric_case_display.py": "133a6230a9c380ce98ddbbbd56c7fa0b5bdf0c66e538175c843c8f96155939b1",
+    "tests/unit/test_rubric_engine.py": "7549aa4cc6c791c7d1bf876645c40d64f4eb244947ec0286406592884857f504",
+    "tests/unit/test_web_design_shell.py": "2d51390f6a9bed4b8301e1a3208baabade46e893b4e6c213fa7357569513310b"
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "synthetic": true,
+  "temporary_file_bytes": 261666877,
+  "tests": {
+    "automatic": 50,
+    "cleanup": 35,
+    "feedback": 90,
+    "navigation": 76,
+    "rubrics": 131
+  }
+}

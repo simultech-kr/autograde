@@ -11,12 +11,14 @@ import html
 from urllib.parse import quote
 
 from .instructor_browser import SCRIPT_HASH as INSTRUCTOR_SCRIPT_HASH
+from .instructor_navigation import results_url
 
 
 STYLE = r"""
 #ag-classroom .cr-toolbar,#ag-classroom .cr-live,#ag-classroom .cr-summary,#ag-classroom .cr-tabs{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 #ag-classroom .cr-toolbar{align-items:end;margin:16px 0}#ag-classroom .cr-toolbar label{display:flex;flex:1 1 200px;max-width:460px;min-width:0;flex-direction:column;gap:6px}
-#ag-classroom .cr-toolbar input,#ag-classroom .cr-toolbar select{width:100%;margin:0}
+#ag-classroom .cr-toolbar input,#ag-classroom .cr-toolbar select{width:100%;min-width:0;max-width:100%;margin:0}
+#ag-classroom [data-cr-assignment-note],#ag-classroom [data-cr-command-assignment]{overflow-wrap:anywhere}
 #ag-classroom .cr-live{justify-content:space-between;border-bottom:1px solid var(--border);padding:12px 0}
 #ag-classroom .cr-live time,#ag-classroom .cr-muted{color:var(--muted);font-size:.875rem}
 #ag-classroom .cr-summary{gap:0;border:1px solid var(--border);margin:16px 0}#ag-classroom .cr-summary>span{flex:1 1 145px;padding:14px 18px}#ag-classroom .cr-summary strong{display:block;font-size:1.3rem}
@@ -44,23 +46,61 @@ SCRIPT = r"""(() => {
   if (!root || !window.fetch || !window.AbortController) return;
   const q = selector => root.querySelector(selector);
   const course = root.dataset.courseKey;
-  if (!/^[a-z0-9_-]+$/.test(course || '')) return;
+  if (!/^[a-z0-9_-]{1,96}$/.test(course || '')) return;
+  const params = new URLSearchParams(location.search);
+  const requested = params.getAll('assignment_id');
+  const validTask = id => typeof id === 'string' && id.length > 0 && id.length <= 128 && !/[^A-Za-z0-9_-]/.test(id);
+  const legacy = params.getAll('legacy').length === 1 && params.get('legacy') === '1';
+  const base = '/courses/' + course + '/instructor';
+  const classroom = base + '/classroom' + (legacy ? '?legacy=1' : '');
+  const results = q('[data-cr-results]');
+  const direct = document.querySelector('nav.portal-navigation a[data-task="results"]');
+  const canonical = base + '/submissions', dashboard = '/app?course_key=' + course;
+  const resultTarget = legacy ? canonical + '?legacy=1' :
+    results.getAttribute('href') === dashboard ? dashboard : canonical;
+  const rail = direct && [dashboard, canonical, canonical + '?legacy=1'].includes(direct.getAttribute('href')) ? direct : null;
+  const nextRoom = '/app/classroom?course_key=' + course;
+  const entry = '/instructor/api/v1/entry?screen=classroom&course_key=' + course;
+  const withTask = (target, id) => id ? target + (target.includes('?') ? '&' : '?') + new URLSearchParams({assignment_id:id}) : target;
+  // Scope only the two direct task links, never the course chooser, other courses
+  // or student identifiers. The URL alone cannot confirm an assignment.
+  function links(id = '') {
+    results.href = withTask(resultTarget, id);
+    if (rail) rail.href = results.getAttribute('href');
+    q('[data-cr-next]').href = withTask(nextRoom, id);
+  }
   const prefix = '/instructor/api/v1/courses/' + encodeURIComponent(course) + '/classroom';
   const grid = q('.cr-grid'), dialog = q('dialog'), content = q('[data-cr-detail]');
   const assignmentSelect = q('[data-cr-assignment]'), filter = q('[data-cr-filter]'), search = q('[data-cr-search]');
+  const assignmentNames = new Map(), assignmentNote = q('[data-cr-assignment-note]');
   const labels = {online:'IDE 연결',stale:'신호 지연',offline:'연결 끊김',never_connected:'연결 기록 없음'};
   const activities = {workspace_opened:'과제 열기',file_saved:'실습 파일 저장',submission_started:'제출 시작',submission_finished:'제출 응답 확인',assignment_downloaded:'과제 다운로드',material_downloaded:'자료 다운로드',content_synced:'강의자료 동기화',session_started:'IDE 접속',session_ended:'IDE 연결 종료',heartbeat:'연결 신호'};
   const commandLabels = {notice:'공지 전달',open_assignment:'과제 열기',sync_materials:'자료 동기화',check_environment:'환경 점검',save_submit:'저장·제출'};
   const commandStates = {queued:'요청됨 · IDE 수신 대기',received:'IDE 수신 · 학생 확인 대기',accepted:'학생 수락 · 처리 중',completed:'처리 완료',declined:'학생 거절',failed:'처리 실패',expired:'요청 만료'};
-  const commandResults = {notice_acknowledged:'학생이 공지를 확인했습니다.',assignment_opened:'학생 IDE에서 과제를 열었습니다.',materials_synced:'강의자료 변경 파일 동기화를 완료했습니다.',environment_checked:'환경 점검 결과를 수신했습니다.',submission_received:'서버가 공식 제출을 접수했습니다. 채점 완료와는 다릅니다.',student_declined:'학생이 요청을 거절했습니다.',cancelled:'학생이 작업을 취소했습니다.',action_failed:'작업을 완료하지 못했습니다.',scope_changed:'학생 계정·서버·과제 연결이 변경되었습니다.',workspace_unavailable:'과제 폴더를 확인할 수 없습니다.',unsupported:'현재 IDE가 이 요청을 지원하지 않습니다.',submission_unconfirmed:'공식 제출 접수 여부를 확인하지 못했습니다.'};
+  const commandResults = {notice_acknowledged:'학생이 공지를 확인했습니다.',assignment_opened:'학생 IDE에서 과제를 열었습니다.',materials_synced:'강의자료 변경 파일 동기화를 완료했습니다.',environment_checked:'환경 점검 결과를 수신했습니다.',submission_received:'서버가 공식 제출을 접수했습니다. 채점 완료와는 다릅니다.',student_declined:'학생이 요청을 거절했습니다.',cancelled:'학생이 작업을 취소했습니다.',action_failed:'작업을 완료하지 못했습니다.',scope_changed:'학생 계정·서버·과제 연결이 변경되었습니다.',workspace_unavailable:'과제 폴더를 확인할 수 없습니다.',unsupported:'현재 IDE가 이 요청을 지원하지 않습니다.',submission_unconfirmed:'이번 요청으로 새로 접수된 답안이 확인되지 않았습니다. 다시 요청하기 전에 학생의 제출 이력과 접수 시각을 확인하세요.'};
   const commandIntents = new Map(), commandPanel = q('[data-cr-command-panel]'), commandForm = q('[data-cr-command-form]'), commandKind = q('[data-cr-command-kind]'), commandText = q('[data-cr-command-message]'), commandSend = q('[data-cr-command-send]');
   let commandController = null, commandGeneration = 0, commandScope = '', commandFeedback = '';
   let detailPending = false, detailFailed = false;
-  let assignment = new URL(location.href).searchParams.get('assignment_id') || '', data = null, selected = null, detail = null, tab = 'overview';
+  let assignment = requested[0] || '', confirmed = '', data = null, selected = null, detail = null, tab = 'overview';
   let source, controller, detailController, timer, watchdog, generation = 0, detailGeneration = 0, attempts = 0, terminal = false, stream = 'connecting', lastButton = null;
   const el = (tag, text, className) => { const node = document.createElement(tag); if (text != null) node.textContent = String(text); if (className) node.className = className; return node; };
   const icon = text => { const node = el('span',text,'cr-icon'); node.setAttribute('aria-hidden','true'); return node; };
   const timestamp = value => value ? new Date(value).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}) + ' KST' : '기록 없음';
+  let checkedAt = -Infinity;
+  function resetClock() {
+    checkedAt = -Infinity;
+    q('[data-cr-time]').textContent = '마지막 확인: 기록 없음';
+  }
+  function observeTime(time) {
+    if (typeof time !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z$/.test(time)) return false;
+    const instant = Date.parse(time);
+    if (!Number.isFinite(instant) || new Date(instant).toISOString().slice(0,19) !== time.slice(0,19)) return false;
+    if (instant > checkedAt) {
+      checkedAt = instant;
+      q('[data-cr-time]').textContent = '마지막 확인: ' + timestamp(time);
+    }
+    return true;
+  }
   const activity = kind => kind ? activities[kind] || '수업 활동' : '활동 기록 없음';
   const formal = s => s.submission.state === 'assignment_required' ? '과제 선택 필요' : s.submission.state === 'not_assigned' ? '배정 대상 아님' : s.submission.latest?.status_label ? (s.submission.submitted ? '공식 제출' : '공식 미제출') + ' · ' + s.submission.latest.status_label : s.submission.submitted ? '공식 제출 접수' : '공식 미제출';
   const score = s => !s ? '제출 없음' : ['graded','published'].includes(s.state) && s.score != null && s.max_score != null ? `${s.score} / ${s.max_score}점` : ['failed','rejected','infra_failed','assessment_failed'].includes(s.state) ? '처리 오류 · 이력 확인' : (s.status_label || '접수 완료') + ' · 점수 미확정';
@@ -73,12 +113,42 @@ SCRIPT = r"""(() => {
     q('[data-cr-detail-stale]').hidden = value === 'live';
   }
   function message(text) { q('[data-cr-error]').textContent = text || ''; q('[data-cr-error]').hidden = !text; }
-  function stop() { generation++; source?.close(); source = null; controller?.abort(); clearTimeout(timer); clearTimeout(watchdog); }
+  function stop() { links(); generation++; source?.close(); source = null; controller?.abort(); clearTimeout(timer); clearTimeout(watchdog); }
   function close() { selected = null; detail = null; detailGeneration++; detailController?.abort(); commandGeneration++; commandController?.abort(); commandController = null; commandScope = ''; commandPanel.hidden = true; if (dialog.open) dialog.close(); content.replaceChildren(); lastButton?.focus(); }
-  function denied(text) { terminal = true; stop(); close(); commandIntents.clear(); data = null; grid.replaceChildren(); q('[data-cr-summary]').replaceChildren(); q('[data-cr-auth]').hidden = false; status('denied'); message(text || '교수자 세션 또는 수업 권한이 변경되었습니다. 다시 인증해 주세요.'); }
+  function assignmentLabel(item) {
+    const title = item.title?.trim() || '제목 없는 과제';
+    const parts = (item.title_context || '').split(' · ');
+    const prefix = /^(?:과제|초안|Git) [0-9]+$/.test(parts[0]) ? parts.shift() : '';
+    return [prefix,title,parts.find(part => part.startsWith('마감'))].filter(Boolean).join(' · ');
+  }
+  const assignmentName = id => assignmentNames.get(id) || '선택한 과제 · 현재 조회 대상 없음';
+  function showAssignment() {
+    assignmentNote.textContent = assignment ? assignmentName(assignment) : '';
+    assignmentNote.hidden = !assignment;
+  }
+  function clearAssignments() {
+    resetClock();
+    assignmentNames.clear(); assignmentSelect.replaceChildren();
+    assignmentNote.textContent = ''; assignmentNote.hidden = true;
+    q('[data-cr-command-assignment]').textContent = '';
+  }
+  function denied(text, code) {
+    terminal = true; stop(); close(); commandIntents.clear(); clearAssignments();
+    data = null; grid.replaceChildren(); q('[data-cr-summary]').replaceChildren();
+    q('[data-cr-count]').textContent = ''; q('[data-cr-empty]').hidden = true;
+    filter.disabled = true; assignmentSelect.disabled = true; q('[data-cr-refresh]').disabled = true;
+    q('[data-cr-auth] a').href = withTask(entry, code === 401 && confirmed === assignment ? confirmed : '');
+    confirmed = '';
+    const missing = code === 'assignment';
+    q('[data-cr-auth]').hidden = missing;
+    q('[data-cr-reselect]').hidden = !missing;
+    status('denied');
+    message(missing ? '이 분반에서 선택한 과제를 확인할 수 없습니다. 현재 열려 있는 과제를 다시 선택해 주세요.'
+                    : text || '교수자 세션 또는 수업 권한이 변경되었습니다. 다시 인증해 주세요.');
+  }
   async function read(path, signal) {
     const response = await fetch(path,{credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'application/json'},signal});
-    let value; try { value = await response.json(); } catch (_) { throw new Error('서버 응답을 확인하지 못했습니다.'); }
+    let value; try { value = await response.json(); } catch (_) { throw Object.assign(new Error('서버 응답을 확인하지 못했습니다.'), {status:response.status}); }
     if (!response.ok) { const error = new Error(value?.error?.message || '요청을 처리하지 못했습니다.'); error.status = response.status; throw error; }
     if (value.contract_version !== '1' || value.course_key !== course || value.selected_assignment_id !== (assignment || null) || !/^[a-f0-9]{64}$/.test(value.version || '')) { const error = new Error('서버 응답 형식이 일치하지 않습니다. 서버와 웹 버전을 확인하세요.'); error.status = 403; throw error; }
     return value;
@@ -108,11 +178,16 @@ SCRIPT = r"""(() => {
   function apply(value) {
     if (value.contract_version !== '1' || value.course_key !== course || value.selected_assignment_id !== (assignment || null) || !Array.isArray(value.students) || !Array.isArray(value.assignments) || !value.summary || !/^[a-f0-9]{64}$/.test(value.version || '')) throw new Error('서버 응답 형식이 일치하지 않습니다.');
     if (new Set(value.students.map(s => s.student_key)).size !== value.students.length || value.students.some(s => !labels[s.connection?.state] || !s.submission || typeof s.student_key !== 'string')) throw new Error('학생 상태 응답을 확인하지 못했습니다.');
-    const changed = data?.version !== value.version; data = value; message(''); q('[data-cr-time]').textContent = '마지막 확인: ' + timestamp(value.server_time);
+    if (assignment && !value.assignments.some(item => item.assignment_id === assignment)) { denied('', 'assignment'); return; }
+    confirmed = root.dataset.courseStatus === 'active' && validTask(assignment) ? assignment : '';
+    links(confirmed);
+    const changed = data?.version !== value.version; data = value; message(''); observeTime(value.server_time);
     if (!changed) return;
-    const choices = [['','과제 선택 · 전체 수업 활동'],...value.assignments.map(a => [a.assignment_id,(a.title || a.assignment_key) + (a.title_context ? ' · ' + a.title_context : '')])];
-    if (assignment && !choices.some(([id]) => id === assignment)) choices.push([assignment,'선택한 과제 · 현재 조회 대상 없음']);
+    assignmentNames.clear();
+    for (const item of value.assignments) assignmentNames.set(item.assignment_id,assignmentLabel(item));
+    const choices = [['','과제 선택 · 전체 수업 활동'],...assignmentNames];
     assignmentSelect.replaceChildren(...choices.map(([id,title]) => { const option = el('option',title); option.value = id; return option; })); assignmentSelect.value = assignment;
+    showAssignment();
     filter.disabled = !assignment;
     q('[data-cr-summary]').replaceChildren(...[['수강생',value.summary.total],['IDE 연결',value.summary.online],['신호 지연',value.summary.stale],['공식 제출',assignment ? value.summary.submitted : null]].map(([label,number]) => { const item = el('span',label); item.append(el('strong',number == null ? '과제 선택' : number + '명')); return item; }));
     cards();
@@ -139,14 +214,21 @@ SCRIPT = r"""(() => {
     const timeout = setTimeout(() => current.abort(),15000);
     try {
       const value = await read(url(),current.signal); if (token !== generation || terminal) return; apply(value);
+      if (terminal) return;
       if (!window.EventSource) { status('reconnecting'); timer = setTimeout(connect,5000); return; }
       source = new EventSource(url('/events'));
-      source.addEventListener('snapshot',event => { if (token !== generation || terminal) return; try { apply(JSON.parse(event.data)); attempts = 0; status('live'); pulse(); } catch (_) { denied('서버 상태 응답을 확인하지 못했습니다. 다시 인증 후 연결해 주세요.'); } });
-      source.addEventListener('heartbeat',() => { if (token === generation && !terminal) { status('live'); pulse(); } });
+      source.addEventListener('snapshot',event => { if (token !== generation || terminal) return; try { apply(JSON.parse(event.data)); if (!terminal) { attempts = 0; status('live'); pulse(); } } catch (_) { denied('서버 상태 응답을 확인하지 못했습니다. 다시 인증 후 연결해 주세요.'); } });
+      source.addEventListener('heartbeat', event => {
+        if (token !== generation || terminal) return;
+        let time;
+        try { time = JSON.parse(event.data)?.server_time; } catch { return; }
+        if (observeTime(time)) { status('live'); pulse(); }
+      });
       source.addEventListener('access_revoked',() => { if (token === generation && !terminal) denied(); }); source.onerror = () => { if (token === generation && !terminal) retry(); }; pulse();
     } catch (error) {
       if (token !== generation || terminal) return;
-      if ([401,403,404].includes(error.status)) denied(error.message);
+      if (assignment && [400,404].includes(error.status)) denied('', 'assignment');
+      else if ([401,403,404].includes(error.status)) denied(error.message, error.status);
       else { message('서버에 연결하지 못했습니다. 마지막 확인 상태를 표시하며 재연결합니다.'); retry(); }
     } finally { clearTimeout(timeout); }
   }
@@ -168,17 +250,17 @@ SCRIPT = r"""(() => {
     const locked = !!commandController || commandIntents.has(scope);
     commandKind.disabled = !supported || locked; commandText.disabled = !supported || locked;
     commandText.required = commandKind.value === 'notice';
-    commandSend.disabled = !supported || !!commandController || !actions.includes(commandKind.value) || (commandKind.value !== 'notice' && !assignment);
+    commandSend.disabled = !supported || !!commandController || !actions.includes(commandKind.value) || (commandKind.value !== 'notice' && !assignmentNames.has(assignment));
     commandSend.textContent = commandController ? '접수 확인 중…' : commandIntents.has(scope) ? '같은 요청 다시 확인' : '학생에게 요청';
-    q('[data-cr-command-assignment]').textContent = '대상 과제: ' + (assignment || '미선택 · 공지만 가능') + ' · 요청 유효 시간 10분';
+    q('[data-cr-command-assignment]').textContent = '대상 과제: ' + (assignment ? assignmentName(assignment) : '미선택 · 공지만 가능') + ' · 요청 유효 시간 10분';
     q('[data-cr-command-save-warning]').hidden = commandKind.value !== 'save_submit';
-    q('[data-cr-command-assignment-warning]').hidden = commandKind.value === 'notice' || !!assignment;
+    q('[data-cr-command-assignment-warning]').hidden = commandKind.value === 'notice' || assignmentNames.has(assignment);
     q('[data-cr-command-feedback]').textContent = commandFeedback; q('[data-cr-command-feedback]').hidden = !commandFeedback;
   }
   commandKind.addEventListener('change',commandFormState);
   commandForm.addEventListener('submit',async event => {
     event.preventDefault();
-    if (commandController || terminal || !selected || !detail?.student?.controls?.supported || !detail.student.controls.actions.includes(commandKind.value) || (commandKind.value !== 'notice' && !assignment)) return;
+    if (commandController || terminal || !selected || !detail?.student?.controls?.supported || !detail.student.controls.actions.includes(commandKind.value) || (commandKind.value !== 'notice' && !assignmentNames.has(assignment))) return;
     const target = selected, scope = commandScope, token = ++commandGeneration;
     const payload = commandIntents.get(scope) || {csrf:root.dataset.csrf,kind:commandKind.value,message:commandText.value.trim(),...(assignment ? {assignment_id:assignment}:{}),request_key:requestKey()};
     commandIntents.set(scope,payload); commandController = new AbortController(); const current = commandController;
@@ -193,7 +275,7 @@ SCRIPT = r"""(() => {
       commandText.value = ''; commandFeedback = result.duplicate ? '기존 요청을 확인했습니다. 새 요청을 중복 생성하지 않았습니다. 아래 이력에서 상태를 확인하세요.' : '요청을 접수했습니다. IDE 수신과 학생 확인 결과를 아래 이력에서 확인하세요.'; void loadDetail();
     } catch (error) {
       if (token !== commandGeneration || selected !== target || terminal) return;
-      if ([401,403,404].includes(error.status)) denied(error.message);
+      if ([401,403,404].includes(error.status)) denied(error.message, error.status);
       else if (error.status >= 400 && error.status < 500 && ![408,409,429].includes(error.status)) { commandIntents.delete(scope); commandFeedback = error.message; }
       else commandFeedback = '전송 결과를 확인하지 못했습니다. 같은 요청 다시 확인을 눌러 중복 없이 확인하세요.';
     } finally { clearTimeout(timeout); if (commandController === current) commandController = null; if (token === commandGeneration && selected === target && !terminal) commandFormState(); }
@@ -206,7 +288,7 @@ SCRIPT = r"""(() => {
       const item = el('li'); item.dataset.commandId = command.command_id;
       const heading = el('div',null,'cr-command-heading'); heading.append(el('strong',commandLabels[command.kind] || 'IDE 요청'),el('span',command.status === 'expired' && command.accepted_at ? '만료 · 처리 결과 미확인' : commandStates[command.status] || '상태 확인 필요')); item.append(heading);
       if (command.message) item.append(el('p',command.message,'cr-command-message'));
-      item.append(el('p','과제: ' + (command.assignment_id || '수업 공지') + ' · 요청자: ' + command.created_by,'cr-muted'));
+      item.append(el('p','과제: ' + (command.assignment_id ? assignmentName(command.assignment_id) : '수업 공지') + ' · 요청자: ' + command.created_by,'cr-muted'));
       const result = commandResults[command.result_code] || (command.status === 'expired' ? command.accepted_at ? '수락 이후 결과가 도착하지 않았습니다. 이미 실행된 작업이 취소되었다는 뜻은 아닙니다.' : '요청 유효 시간이 지났습니다.' : '결과 대기');
       item.append(facts([['요청',timestamp(command.created_at)],['IDE 수신',timestamp(command.received_at)],['학생 확인',command.accepted_at ? '수락 · ' + timestamp(command.accepted_at) : command.status === 'declined' ? '거절 · ' + timestamp(command.finished_at) : '미확인'],['처리 결과',result + (command.finished_at ? ' · ' + timestamp(command.finished_at) : '')],['만료',timestamp(command.expires_at)]]));
       if (command.result?.submission_id) item.append(el('p','공식 제출 ID: ' + command.result.submission_id));
@@ -254,7 +336,7 @@ SCRIPT = r"""(() => {
       detail = response; renderDetail();
     } catch (error) {
       if (token !== detailGeneration || (current.signal.aborted && !timedOut)) return;
-      if ([401,403,404].includes(error.status)) denied(error.message);
+      if ([401,403,404].includes(error.status)) denied(error.message, error.status);
       else { detailFailed = true; if (!detail || tab !== 'control') content.replaceChildren(el('p','상세 기록을 불러오지 못했습니다. 다시 열어 확인해 주세요.')); }
     } finally { clearTimeout(timeout); if (token === detailGeneration) { detailPending = false; commandFormState(); } }
   }
@@ -267,16 +349,21 @@ SCRIPT = r"""(() => {
   q('[data-cr-close]').addEventListener('click',close); dialog.addEventListener('cancel',event => { event.preventDefault(); close(); });
   root.querySelectorAll('[data-cr-tab]').forEach(button => button.addEventListener('click',() => { tab = button.dataset.crTab; renderDetail(); }));
   assignmentSelect.addEventListener('change',() => {
-    close(); stop(); assignment = assignmentSelect.value; data = null; grid.replaceChildren(); q('[data-cr-summary]').replaceChildren(); filter.value = 'all'; terminal = false;
-    const address = new URL(location.href); if (assignment) address.searchParams.set('assignment_id',assignment); else address.searchParams.delete('assignment_id');
-    history.replaceState(null,'',address.href); status('connecting'); void connect();
+    if (terminal) return;
+    close(); stop(); resetClock(); confirmed = ''; assignment = assignmentSelect.value;
+    if (assignment && (!validTask(assignment) || !assignmentNames.has(assignment))) { denied('', 'assignment'); return; }
+    showAssignment(); data = null; grid.replaceChildren(); q('[data-cr-summary]').replaceChildren(); filter.value = 'all'; filter.disabled = true;
+    history.replaceState(null,'',withTask(classroom, assignment)); status('connecting'); void connect();
   });
   filter.addEventListener('change',cards); search.addEventListener('input',cards);
   q('[data-cr-refresh]').addEventListener('click',() => { if (!terminal) { attempts = 0; status('connecting'); void connect(); } });
   const visibility = () => { stop(); if (available()) void connect(); else if (!terminal) status('paused'); };
   document.addEventListener('visibilitychange',visibility); window.addEventListener('online',visibility); window.addEventListener('offline',visibility);
-  window.addEventListener('pagehide',() => { stop(); close(); data = null; grid.replaceChildren(); });
-  window.addEventListener('pageshow',event => { if (event.persisted) { terminal = false; data = null; close(); grid.replaceChildren(); void connect(); } });
+  window.addEventListener('pagehide',() => { stop(); close(); clearAssignments(); confirmed = ''; data = null; grid.replaceChildren(); q('[data-cr-auth] a').href = entry; });
+  window.addEventListener('pageshow',event => { if (event.persisted && !terminal) { stop(); resetClock(); data = null; close(); grid.replaceChildren(); void connect(); } });
+  q('[data-cr-reselect] a').href = classroom;
+  links();
+  if (requested.length > 1 || requested.length && !validTask(assignment)) { denied('', 'assignment'); return; }
   void connect();
 })();"""
 
@@ -290,12 +377,16 @@ def page(ui, course, session):
     escaped = html.escape(key, quote=True)
     csrf = html.escape(str((session or {}).get('csrf', '')), quote=True)
     auth = "/instructor/api/v1/entry?screen=classroom&course_key=" + quote(key, safe="")
-    body = f'''<style>{STYLE}</style><section id="ag-classroom" data-classroom-enhancement data-course-key="{escaped}" data-csrf="{csrf}">
+    results = results_url(ui, course) if ui else f'/courses/{key}/instructor/submissions'
+    status = html.escape(str(course.get('status', '')), quote=True)
+    body = f'''<style>{STYLE}</style><section id="ag-classroom" data-classroom-enhancement data-course-key="{escaped}" data-course-status="{status}" data-csrf="{csrf}">
 <p>학생 카드를 선택하면 코드·제출 기록과 수업 활동을 확인합니다. 학생 위치는 학번순으로 유지합니다.</p>
-<p><a href="/courses/{escaped}/instructor/submissions">제출·채점 현황</a> · <a href="/app/classroom?course_key={escaped}">새 교실 화면</a></p>
-<div class="cr-toolbar"><label>공식 제출 확인 과제<select data-cr-assignment><option value="">과제 선택 · 전체 수업 활동</option></select></label><button type="button" data-cr-refresh>다시 연결</button></div>
+<p><a data-cr-results href="{html.escape(results, quote=True)}">제출·채점 현황</a> · <a data-cr-next href="/app/classroom?course_key={escaped}">새 교실 화면</a></p>
+<div class="cr-toolbar"><label>공식 제출 확인 과제<select data-cr-assignment aria-describedby="cr-assignment-note"><option value="">과제 선택 · 전체 수업 활동</option></select></label><button type="button" data-cr-refresh>다시 연결</button></div>
+<p id="cr-assignment-note" data-cr-assignment-note hidden></p>
 <div class="cr-live"><strong data-cr-stream role="status">실시간 연결 확인 중</strong><time data-cr-time>마지막 확인: 기록 없음</time></div>
 <p class="cr-notice" data-cr-error role="alert" hidden></p><p data-cr-auth hidden><a href="{html.escape(auth, quote=True)}">교수자 인증</a></p>
+<p data-cr-reselect hidden><a href="/courses/{escaped}/instructor/classroom">과제 다시 선택</a></p>
 <p class="cr-notice" data-cr-stale hidden>브라우저 수신이 중단되었거나 재연결 중입니다. 카드는 마지막 확인 상태이며 학생 IDE의 연결 종료를 뜻하지 않습니다.</p>
 <div class="cr-summary" data-cr-summary></div>
 <div class="cr-toolbar"><label>학생 검색<input data-cr-search placeholder="학번 또는 이름" maxlength="120"></label><label>제출 상태<select data-cr-filter disabled><option value="all">전체</option><option value="submitted">제출</option><option value="unsubmitted">미제출</option></select></label><span data-cr-count>명단 확인 중</span></div>

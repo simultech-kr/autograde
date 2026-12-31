@@ -1,0 +1,68 @@
+{
+  "professor_package": {
+    "sha256": "794c24271666ac0ba58a257f61a2c8085752ebafc2733eeaef76ea47b759fd26",
+    "size": 37518954,
+    "signed": false,
+    "production_approved": false,
+    "license_review_complete": false,
+    "official_submission": false,
+    "release": "R10.49.32",
+    "checked": true,
+    "editor": "914acb4fe6a72f940c12c329e31e2cda2d9b4125cc5fe6d1c92142fb915f5958",
+    "projection": "35f5c7bd7b168f3c242a254b31588c13614404e2c7c14619f1beeceefd442e69",
+    "original_teacher": "211f544b7e2a2de00d3a7c271a6d00dda5e5e9e5d7a7eae0e6eca9fb41866d31",
+    "original_student": "8976b7a831e89db7c24a2b433fe5fe3c7db11f125cda2b2aed7d08d0d5fe531a"
+  },
+  "student_file": "Autograde-Student-Bicycle-8976b7a831.zip",
+  "projection": {
+    "offline_chrome": "159.0.8154.113",
+    "student_sha256": "8976b7a831e89db7c24a2b433fe5fe3c7db11f125cda2b2aed7d08d0d5fe531a",
+    "projection_sha256": "35f5c7bd7b168f3c242a254b31588c13614404e2c7c14619f1beeceefd442e69",
+    "public_passes": [
+      2,
+      3
+    ],
+    "fee_31": [
+      0,
+      500
+    ],
+    "custom": {
+      "40": 500,
+      "41": 1000
+    },
+    "errors": []
+  },
+  "portal": "local temporary loopback, worktree server, synthetic accounts, student submission API",
+  "grading": "Docker · sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "tests_after_extracting": [
+    "PASS · Chrome 159.0.8154.113 offline 100/0/0, practice 2/3 → 3/3 · teacher 211f544b7e2a2de00d3a7c271a6d00dda5e5e9e5d7a7eae0e6eca9fb41866d31 · student 8976b7a831e89db7c24a2b433fe5fe3c7db11f125cda2b2aed7d08d0d5fe531a",
+    "PASS · student ZIP rejected, 3 public + 2 private, renamed, isolated grading 100/0 and published",
+    "학생 수령·다운로드·채점 통과 · 60점 → 100점, 다른 학생 60점, 한 명 미제출",
+    "학기 정산 통과 · 전체 학생 CSV, ZIP 원본, 미제출 상태 확인",
+    ".PASS · cover, print, re-entry, renamed downloads, approval reset, draft and ZIP checks",
+    ".",
+    "2 passed in 53.32s"
+  ],
+  "regression": "89 passed in 75.06s (0:01:15)",
+  "instructor_observation": false,
+  "production_server_accessed": false,
+  "inputs": {
+    "scripts/bicycle_practice.py": "c3e9993af0211fa2481f4765d58c9fad1bd2a73205ada7b64044ccd2cf35e1a5",
+    "scripts/build_bicycle_lesson.py": "3e12bff97b14d5c555a94c59495516b1537b1f798e5cf2feb33346584b3b7696",
+    "scripts/bicycle_home.html": "d82d7fcb1137706eb22ee9d255f5f00a5017462a9895d052f83918a73cdb3084",
+    "scripts/bicycle_authoring.js": "eba507508a4c89251062d0842d147ed7132d893e9e29937121b03eef2f03e0d2",
+    "scripts/bicycle_authoring.css": "6628bc7d99d333177ca99899b4e941d0478ca23a21433433c212c8ec37f0b3bb",
+    "scripts/bicycle_lesson_ko.txt": "2aad6fb9b2bc003229c2c5b542599095f3bb8f91b58bd75c425b72ad6b15bf0d",
+    "src/autograde/assignment_admin.py": "f206e84318e897c789d844bd27958f80a56c09650b3d4169a252ee75c689ac45",
+    "scripts/demo_python_class.py": "f585ba44a053d19ca21987cdde8619b681ad38a741569b54e9d1eeadd044aaf3",
+    "tests/isolated/test_bicycle_authoring.py": "7862e04ae4642e120c352409500aeb408e1e0e7dc15d426a129ae8f55ccf846f",
+    "tests/isolated/check_bicycle_practice.py": "c406c0e233b9b0e6ccaf32d39ff11d54bd12c0c3884df1a7442338dc41189548",
+    "tests/integration/test_assignment_admin.py": "aeb857606ae0f7e6dc9b06dcfd6f791fd78fc0a27ec6fa9b5c8649b9dd8aa125"
+  },
+  "screenshots": {
+    "after.png": "c2087c43ebf705e0e69b02a4557a1111a44dd3311adfdc613543536cfa41fef8",
+    "before.png": "28e9a680a7d36622318851fbe0513ecf06737b5969f0f7aa45c0bff5835d01e8",
+    "cover.png": "0f663e4040cf31652468e61746c006c943f413141f9443888e464e8930d71e79",
+    "teacher.png": "e9b7c303d118c4ec06641f065db566650d263acb30979aa21b0e55b316a36431"
+  }
+}

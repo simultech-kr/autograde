@@ -1,0 +1,40 @@
+{
+  "archive_reproduced": true,
+  "failed": 0,
+  "files": {
+    "scripts/build_station_one.py": "acf90fc6eea9f2c1c39c5161994224b7c1d663b28034f4cd025047b3ce3aedbb",
+    "scripts/station_guide_one/guide.css": "7515a44da3ff5a55662e86692014c74446d5ca6ea68409c48a3d25b0fdfc06b0",
+    "scripts/station_guide_one/guide.html": "daf971241b3bd7e0f2d107212848f12a6aff316783dd18fa5fd0815cf53a8caa",
+    "scripts/station_guide_one/guide.js": "b0d1d33603bd2ce91a53635cb93998f4b47cbd68dc95d80c2ec1e2e4f75bd789",
+    "scripts/station_media.py": "51a489df795ff5b6abcc07ebd1915cee7a64608c980191d51be739972398cb84",
+    "scripts/station_one_entry.py": "c1a77f4c8a5699e43c120b21df2366d55c4adb22b2d1e9577f5d42db0bf95d3e",
+    "scripts/station_one_guide.py": "1a87898dc8fd244b993b80dfd5e7f914dcd0489fedc30c3cc7331cfd199af6be",
+    "tests/isolated/check_station_one_files.py": "bf0bbd3e32f245449dac89822cf1215d749b862cffcb5236b059664663a8502d",
+    "tests/isolated/check_station_one_guide.py": "c191f14413aa06d5ea28462abd8086e37235305df629d771a29dd7bd3b789e13",
+    "tests/isolated/classroom_vm/practice/README.md": "391f540e70dbdf2a5e2c04a837f6c060ac8d98449fff2456305d406bd465e266",
+    "tests/isolated/classroom_vm/practice/prepare.py": "ad4679334b23a447bed6150bb656f403984c79ddfe808ef939e89868ee8df1ff",
+    "tests/isolated/classroom_vm/practice/run.py": "24d4137d6ade21844400853b5e3d32f27efdc7a8c1b9b4a3aa32649d18ad5421",
+    "tests/isolated/classroom_vm/practice/trial.sh": "f7738b40c8f91db10b58a845d82ed14224361ea0f7d9fab69a63cd5161d7b50a"
+  },
+  "passed": 360,
+  "production_approved": false,
+  "pytest_files": {
+    "tests/unit/test_fit_acceptance.py": "1a28ebeecd352907ac6db9ebabcff8d1d1df80a3667d849970c5071184426bf3",
+    "tests/unit/test_fit_update.py": "7dd48521b3c30dcf62f82746aae4494bf0ab061a07e3ea422b4e75d1a8862a29",
+    "tests/unit/test_installed_fit.py": "5c629b947f19169f1e6d626f879f40bbc5ff9546cc43eac6cae3e08d57e7a620",
+    "tests/unit/test_operations_vm_fit.py": "6baaeb52b52cc088ffc3499f394162e33effa30c794cb0ebee074bfe80c77100",
+    "tests/unit/test_portal_classroom_station.py": "737747678ffb5405311b4ac9b0d4323aa0ae18cf828cf398aa425a2e341697a6",
+    "tests/unit/test_portal_trial.py": "eca35df0086566ce5d320be07175042b9609929556693bc9a23e9daa9896ff80",
+    "tests/unit/test_practice_vm.py": "bcab23f421f3c13b6e202a008eb288930ebf6581eef6f9b6f11a95f12f49cfb0",
+    "tests/unit/test_station_guide.py": "159204eaa2e51de9a1455d99d02b8959422bba7eedeaf1851a3584c26a53cc34",
+    "tests/unit/test_station_media.py": "af254405a89d9bb39bfac9c18c43b3537de3bc2d85704324f802f1101ba8917e",
+    "tests/unit/test_station_one_builder.py": "6fc5f94a72a7491b93e48c8618bc264fa797e60f26ebccb54c7801fb373862b0",
+    "tests/unit/test_station_one_entry.py": "f5c92412a79a77857909c7982322e9e3b91ca4e3e8be458d13d12a5a731c68ff",
+    "tests/unit/test_station_one_guide.py": "3daa532852ffb8a800efc3b9aa314a841b73b5f61627f32314d21ba1160da5c5",
+    "tests/unit/test_station_one_results.py": "59366293269288c5117c1febbbc745dfe3388270ea37a0f2f252e356beaad426",
+    "tests/unit/test_station_package.py": "bc35d59026c416a53dce94d7bdd0361292d7fa0ffa8290a70c4085fd890bca44"
+  },
+  "python": "3.12.7",
+  "release": "R10.49.54",
+  "skipped": 0
+}

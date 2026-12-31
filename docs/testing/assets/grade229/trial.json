@@ -1,0 +1,126 @@
+{
+  "active_receipts_preserved": true,
+  "backup_compared": true,
+  "cancelled_refused": true,
+  "grader_launched": false,
+  "histories": {
+    "google": [
+      "draft",
+      "activate",
+      "release",
+      "cancel"
+    ],
+    "standard": [
+      "draft",
+      "activate",
+      "release",
+      "replace"
+    ]
+  },
+  "ledger_actions": [
+    "init",
+    "draft",
+    "show",
+    "release/transition",
+    "activate/support",
+    "show",
+    "activate",
+    "release",
+    "respond",
+    "confirm",
+    "draft",
+    "show",
+    "release/transition",
+    "activate/support",
+    "show",
+    "activate",
+    "release",
+    "show",
+    "release/transition",
+    "respond",
+    "confirm",
+    "confirm/outdated",
+    "respond",
+    "confirm",
+    "cancel",
+    "release/transition",
+    "respond",
+    "confirm",
+    "confirm/outdated",
+    "backup",
+    "restore",
+    "show",
+    "show"
+  ],
+  "mac": {
+    "google": {
+      "check_only": true,
+      "existing_unchanged": true,
+      "files": 11,
+      "grader": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "kit_verified": true,
+      "partial_refused": true,
+      "prepared": 508,
+      "response_time_visible": true,
+      "unsigned_activation_refused": true,
+      "verified_signatures": 4,
+      "wrong_institution_refused": true
+    },
+    "standard": {
+      "check_only": true,
+      "existing_unchanged": true,
+      "files": 11,
+      "grader": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+      "kit_verified": true,
+      "partial_refused": true,
+      "prepared": 507,
+      "response_time_visible": true,
+      "unsigned_activation_refused": true,
+      "verified_signatures": 4,
+      "wrong_institution_refused": true
+    }
+  },
+  "old_response_not_confirmed": true,
+  "pages": [
+    {
+      "layouts": 8,
+      "links": [
+        "../status.json",
+        "receipt.json",
+        "components.html",
+        "grader-notices.txt",
+        "school/START.html#setup",
+        "ready/Autograde-Institution-Python/START-HERE.md",
+        "ready/portal-offline.html",
+        "school/START.html#admin"
+      ],
+      "requests": 0
+    },
+    {
+      "layouts": 8,
+      "links": [
+        "../status.json",
+        "receipt.json",
+        "components.html",
+        "grader-notices.txt",
+        "school/START.html#setup",
+        "ready/Autograde-Institution-Python/START-HERE.md",
+        "ready/portal-offline.html",
+        "school/START.html#admin"
+      ],
+      "requests": 0
+    }
+  ],
+  "passed": true,
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "replaced_refused": true,
+  "scratch_bytes": 683235836,
+  "server_installed": false,
+  "service_started": false,
+  "synthetic": true,
+  "temporary_removed": true,
+  "tool_sha256": "e9dcc3ef620369c717c2b58baca2f1a332e6459f2cd3f0e72235eb0bdab1a295",
+  "zip_sha256": "905f122e19473e86583f504703d6d04ef37afff5b093b0e67ce356d677283bf6"
+}

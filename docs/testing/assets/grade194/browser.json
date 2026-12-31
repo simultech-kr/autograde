@@ -1,0 +1,37 @@
+{
+  "chrome": "159.0.8154.113",
+  "client_storage_empty": true,
+  "external_requests": 0,
+  "filters": true,
+  "invalid_files": 4,
+  "invalid_reports": 26,
+  "keyboard": true,
+  "layouts": 160,
+  "offline": true,
+  "page_sha256": "0fe55a095d75e4e3f2d70436dd714ba72ebebe5c62a872425aaf7132f8d5177a",
+  "pagination": true,
+  "passed": true,
+  "print_rows_checked": true,
+  "production_approved": false,
+  "sample_sha256": [
+    "07b14f2042933c96e0707355b262c05a006f4131adf487c2541e865cc2dfb5bd"
+  ],
+  "stale_reads": 2,
+  "temporary_removed": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    640,
+    641,
+    768,
+    961,
+    1100,
+    1101,
+    1366,
+    1440
+  ]
+}

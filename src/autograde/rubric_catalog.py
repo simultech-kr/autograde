@@ -1,4 +1,6 @@
 """Optional rubric authoring adapter; never imports evidence or publishes grades."""
+from contextlib import contextmanager
+from hashlib import sha256
 import json
 import sqlite3
 
@@ -6,10 +8,38 @@ from .platform_auth import InvalidSignedValue, sign_browser_value, verify_browse
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound
 from .rubric_engine import RubricConflict, RubricNotFound, content_hash, validate_rubric
 from .rubric_store import RubricStore
+from .submission_presentation import active_release_guard
 
 
 WEB_ACTOR = 'shared_instructor_web'  # Explicit shared operator, not a personal identity.
 MAX_DOCUMENT_BYTES = 32 * 1024
+
+
+def check_target(db, document):
+    """Look up the current course and release even if a browser has an old page."""
+    course = document['course_key']
+    current = db.execute('SELECT status FROM admin_courses WHERE course_key=?', (course,)).fetchone()
+    if not current or current['status'] == 'archived':
+        raise PlatformAccessDenied('보관된 수업에서는 평가 기준이나 판정을 변경할 수 없습니다.')
+    if not db.execute(f"""SELECT 1 FROM bundle_assignment_releases a
+                          WHERE a.course_key=? AND a.assignment_id=? {active_release_guard(db)}""",
+                      (course, document['assignment_id'])).fetchone():
+        raise PlatformConflict('삭제된 과제입니다. 휴지통에서 과제를 복원한 뒤 다시 시도하세요.')
+
+
+@contextmanager
+def writable_target(state, document):
+    # Serialize the short catalog commit with archive/delete in the course DB.
+    # Always take the course lock before the ledger lock, after reading source files.
+    with state._write() as db:
+        check_target(db, document)
+        yield db
+
+
+def template_key(assignment):
+    if len(assignment) <= 80:
+        return 'review_' + assignment
+    return 'review_' + assignment[:55] + '_' + sha256(assignment.encode()).hexdigest()[:32]
 
 
 def open_web_catalog(paths, assignments, secret, *, evidence_source=None):
@@ -58,6 +88,13 @@ class RubricCatalog:
             raise PlatformConflict('삭제된 과제입니다. 보관 상태로 복원한 뒤 루브릭을 작성하세요.')
         return item
 
+    def case_options(self, course, target):
+        """Only offer named checks from the current instructor release."""
+        from .rubric_cases import case_weights
+
+        with self.assignments.state._connection() as db:
+            return list(case_weights(db, course['course_key'], target))
+
     def parse(self, course, raw):
         self._writable(course)
         if not isinstance(raw, str) or len(raw.encode('utf-8')) > MAX_DOCUMENT_BYTES:
@@ -93,9 +130,10 @@ class RubricCatalog:
                 'course': course['course_key'], 'digest': content_hash(rubric), 'sid': session['sid']}.items()):
             raise ValueError('검토 후 내용 또는 세션이 변경되었습니다. 미리보기를 다시 확인하세요.')
         try:
-            return self.store.register(rubric, actor)
+            with writable_target(self.assignments.state, rubric):
+                return self.store.register(rubric, actor)
         except RubricConflict as exc:
-            raise PlatformConflict('동일 버전은 변경할 수 없습니다. version을 올린 뒤 다시 검토하세요.') from exc
+            raise PlatformConflict('이미 등록된 버전입니다. 새 버전으로 다시 검토하세요.') from exc
 
     def get(self, course, rubric_id, version):
         try:
@@ -108,7 +146,7 @@ class RubricCatalog:
         item = self._assignment_for_authoring(course, assignment)
         return json.dumps({
             'schema_version': 'autograde.rubric.v1', 'course_key': course['course_key'],
-            'assignment_id': assignment, 'rubric_id': 'review_' + assignment[:80],
+            'assignment_id': assignment, 'rubric_id': template_key(assignment),
             'version': 1, 'title': item['title'][:180] + ' 평가 기준',
             'scoring': {'method': 'weighted_levels.v1', 'maximum_points': '100',
                         'decimal_places_display': 2, 'rounding': 'half_up_after_total',

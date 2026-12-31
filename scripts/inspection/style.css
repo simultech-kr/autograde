@@ -1,0 +1,32 @@
+.summary {grid-template-columns: repeat(6,minmax(0,1fr)); border-radius:.6rem}
+.summary div {min-width:0; padding:1rem}
+.summary strong {font-size:1.08rem;margin-top:.2rem;line-height:1.35}
+#start .scope {min-height:3.15em;margin-top:.7rem}
+.keep {display:flex; gap:.6rem; align-items:center;min-height:44px;font-weight:620;font-size:.96rem;cursor:pointer}
+#start pre {white-space:pre-wrap;word-break:break-all;border:1px solid var(--border);padding:1rem;line-height:1.5}
+#start pre code {overflow-wrap:anywhere;word-break:break-all}
+#input {min-height:9rem;word-break:break-all;font: .92rem/1.55 ui-monospace,monospace}
+.controls {justify-content:flex-start}
+.controls > * {flex:1 1 auto}
+.picker {min-height:46px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--line);color:var(--primary);background:var(--surface);font-size:.94rem;font-weight:630;line-height:1.4;border-radius:.48rem;padding:.7rem 1.05rem;position:relative;overflow:hidden}
+.picker:focus-within{outline:3px solid var(--primary);outline-offset:3px}
+.picker:hover{text-decoration:underline;text-underline-offset:3px}
+#reportFile {position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+#inventory,#observed {display:block;font-variant-numeric:tabular-nums}
+#observed:not(:empty){margin-top:.6rem}
+#problems .issue p:first-child{margin-top:0}
+@media(max-width:990px){
+  .summary {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .summary div:nth-child(4) {border-left:none}
+  .summary div:nth-child(n+4) {border-top:1px solid var(--border)}
+}
+@media(max-width:640px){
+  .summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .summary div:nth-child(odd){border-left:0}
+  .summary div:nth-child(even){border-left:1px solid var(--border)}
+  .summary div:nth-child(n+3){border-top:1px solid var(--border)}
+  .summary div{padding:.8rem}
+  .choices label{font-size:.88rem}
+  #start .controls>*{flex-basis:100%}
+}
+@media print{.summary div{padding:.45rem}.summary strong{font-size:10pt}.summary span{font-size:9pt}}

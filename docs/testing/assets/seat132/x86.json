@@ -1,0 +1,45 @@
+{
+  "arch": "amd64",
+  "diagnostic_canary_absent": true,
+  "emulated": true,
+  "events": [
+    [
+      "standard",
+      "web_build",
+      "web_signal"
+    ],
+    [
+      "standard",
+      "build-check",
+      "built"
+    ],
+    [
+      "google",
+      "build-check",
+      "built"
+    ]
+  ],
+  "grading_verified": false,
+  "host_docker_socket": false,
+  "host_mounts": false,
+  "inputs_sha256": {
+    "Autograde-Classroom-ac34029ae9c2-google-amd64.zip": "e90e99122f01b3ba11282768bf01d4794fb0612d1a2686deb1cf6fc179de72ec",
+    "Autograde-Classroom-ac34029ae9c2-standard-amd64.zip": "401d13bad90a2133b6280c508abf3a70ea8b0c6099cf54f9adc0c3dc8771ae04",
+    "Autograde-Install-Assist.pyz": "f0f3e553e809f5debf175190a5fd1e1f04546b8414f9eb97f7ef54d775bffb39",
+    "check.py": "3aa5ce0a70cbddf7d1cd26340e9919f4a7096ca60dca5a5ab4cdd8b85e65c447",
+    "node.tgz": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+    "wrapper": "671c43adbe6404a3c500408015570e53f6536e0e3e333bbecd775eb27c570ad2"
+  },
+  "installed": false,
+  "isolated_container": true,
+  "network": "none",
+  "node": "24.18.0",
+  "npm": "11.16.0",
+  "passed": true,
+  "production_approved": false,
+  "release": "ac34029ae9c2",
+  "start_sha256": "aa27875d00dff02ed41f321e84c418683e008dc8ab7c13a8285e4618cd3e654e",
+  "synthetic_signal": "SIGSEGV",
+  "temporary_container_removed": true,
+  "ubuntu": "24.04"
+}

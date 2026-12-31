@@ -1,14 +1,21 @@
-"""Seat monitoring against its real server-rendered DOM with deterministic I/O."""
+"""Seat and request monitoring against the real server-rendered DOM with deterministic I/O."""
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 
+from autograde.operations import OperationsService
+from autograde.operations_live_browser import SCRIPT as BOARD
 from autograde.operations_seats_browser import SCRIPT
 from autograde.operations_seats_view import render_seats, seat_view
+from autograde.operations_web import request
+from autograde.platform_http import HTTPActivity
+from autograde.platform_state import PlatformStateStore
+from autograde.settings import AppPaths
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -224,11 +231,7 @@ async function setup() {
 """
 
 
-@pytest.mark.parametrize('scenario', [
-    'filter', 'safe-refresh', 'editing', 'focused-clean', 'dirty-roundtrip', 'inventory', 'auth401', 'auth403',
-    'malformed', 'duplicate', 'oversize', 'unavailable', 'pause', 'pagehide', 'backoff', 'timeout', 'submit',
-])
-def test_seat_monitoring_browser(scenario):
+def _run_dom(script, payload, *args):
     node = ROOT / '.cache/node-v26.13.0-darwin-arm64/bin/node'
     if not node.is_file():
         node = shutil.which('node')
@@ -236,6 +239,18 @@ def test_seat_monitoring_browser(scenario):
                     if (folder / 'jsdom/package.json').is_file()), None)
     if not node or modules is None:
         pytest.skip('Node.js and jsdom are required for DOM behavior tests')
+    result = subprocess.run([str(node), '-e', script, *args], input=json.dumps(payload), text=True,
+                            capture_output=True, cwd=ROOT, timeout=15,
+                            env={**os.environ, 'NODE_PATH': str(modules)})
+    assert result.returncode == 0, result.stdout + result.stderr
+    return result.stdout
+
+
+@pytest.mark.parametrize('scenario', [
+    'filter', 'safe-refresh', 'editing', 'focused-clean', 'dirty-roundtrip', 'inventory', 'auth401', 'auth403',
+    'malformed', 'duplicate', 'oversize', 'unavailable', 'pause', 'pagehide', 'backoff', 'timeout', 'submit',
+])
+def test_seat_monitoring_browser(scenario):
     base = {'active': True, 'presence': 'recent', 'report_state': 'valid', 'cleanup': 'ok', 'update': 'current',
             'platform': 'win32', 'policy_state': 'matched', 'cleanup_mode': 'on_exit', 'reported_cleanup_mode': 'on_exit',
             'ide_version': '1.143.0', 'extension_version': '0.5.22', 'last_seen_at': '2026-11-06T09:00:00Z'}
@@ -247,8 +262,162 @@ def test_seat_monitoring_browser(scenario):
                'report': {'schema': 'autograde-seats-status-v1', 'available': True,
                           'observed_at': '2026-11-06T09:00:00Z', 'seats': [seat_view(seat) for seat in seats]},
                'html': '<!doctype html><html><body>' + render_seats(seats, 'synthetic-csrf') + '</body></html>'}
-    result = subprocess.run([str(node), '-e', HARNESS, scenario], input=json.dumps(payload), text=True,
-                            capture_output=True, cwd=ROOT, timeout=15,
-                            env={**os.environ, 'NODE_PATH': str(modules)})
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert f'seats {scenario} passed' in result.stdout
+    assert f'seats {scenario} passed' in _run_dom(HARNESS, payload, scenario)
+
+
+def test_login_panel_refreshes_without_resetting_help_or_disrupting_submissions(tmp_path):
+    paths = AppPaths(tmp_path / 'data').ensure()
+    PlatformStateStore(paths.database)
+    service = OperationsService(paths, workers=[SimpleNamespace(healthy=True)], cache_seconds=300)
+    web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=service)
+    app = HTTPActivity(32, 32)
+    app.submission_event('waited')
+    raw = dict(transport='uvicorn-asgi', web=app.snapshot(), api=HTTPActivity(32, 32).snapshot())
+    # Simulate an older listener which has no login counters.
+    raw['web'].pop('student_login_requests', None)
+    service.http_overview = lambda: raw
+
+    def status():
+        return json.loads(request(web, 'GET', '/instructor/operations/status', {}, {}).body)
+
+    _, html = request(web, 'GET', '/instructor/operations', {}, {})
+    before = status()
+    counts = dict(succeeded=0, rejected=0, limited=0, auth_busy=0, service_busy=0, failed=0)
+    raw['web']['student_login_requests'] = counts
+    empty = status()
+    counts.update(succeeded=40, rejected=1, limited=2, auth_busy=3, service_busy=4, failed=5)
+    _run_dom(r"""
+const assert = require('node:assert/strict');
+const {JSDOM} = require('jsdom');
+const input = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const dom = new JSDOM(input.html, {runScripts:'outside-only', url:'https://class.example/instructor/operations'});
+const doc = dom.window.document, panel = doc.querySelector('[data-ops-logins]');
+const board = dom.window.eval(input.script + '\noperationsBoard(null)');
+const values = () => [...panel.querySelectorAll('dd')].map(el=>el.textContent);
+assert.equal(panel.hidden, true);
+assert.equal(board.check(input.empty), true);
+assert.equal(panel.hidden, false);
+assert.deepEqual(values(), Array(6).fill('0건'));
+const help = panel.querySelector('details');
+help.open = true;
+assert.equal(board.check(input.active), true);
+assert.equal(help.open, true);
+assert.deepEqual(values(), ['40건','1건','2건','3건','4건','5건']);
+input.active.overview.student_login_requests.pop();
+assert.throws(()=>board.check(input.active), /invalid_board/);
+assert.equal(values()[5], '5건');
+assert.equal(board.check(input.before), true);
+assert.equal(panel.hidden, true);
+assert.deepEqual(values(), []);
+assert.equal(doc.querySelector('[data-ops-submissions]').hidden, false);
+assert.equal(doc.querySelector('[data-ops-submissions] dd').textContent, '1건');
+dom.window.close();
+""", dict(script=BOARD, html=html, before=before, empty=empty, active=status()))
+
+
+@pytest.mark.parametrize('transport', ['builtin-pilot', 'uvicorn-asgi'])
+def test_attachment_writes_refresh_independently_of_listener_and_login_totals(tmp_path, transport):
+    paths = AppPaths(tmp_path / 'data').ensure()
+    PlatformStateStore(paths.database)
+    service = OperationsService(paths, workers=[SimpleNamespace(healthy=True)], cache_seconds=300)
+    web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=service)
+    app, api = HTTPActivity(32, 32), HTTPActivity(32, 32)
+    app.student_login_response(200)
+    api.attachment_result('timeout')
+    raw = dict(transport=transport, web=app.snapshot(), api=api.snapshot())
+    service.http_overview = lambda: raw
+
+    def status():
+        return json.loads(request(web, 'GET', '/instructor/operations/status', {}, {}).body)
+
+    raw['web'].pop('attachment_transfers', None)
+    missing = status()
+    assert 'attachment_transfers' not in missing['overview']
+    raw['web']['attachment_transfers'] = dict(completed=0, interrupted=0, timed_out=0)
+    _, html = request(web, 'GET', '/instructor/operations', {}, {})
+    app.attachment_result()
+    app.attachment_result('timeout')
+    app.attachment_result('disconnect')
+    raw['web'] = app.snapshot()
+    active = status()
+    assert active['overview']['attachment_transfers'] == [
+        ['서버 쓰기 완료', '1건'], ['전송 중단', '2건'], ['그중 시간 초과', '1건']]
+    for invalid in (dict(completed=True, interrupted=2, timed_out=1),
+                    dict(completed=1, interrupted=0, timed_out=1),
+                    dict(completed=1, interrupted=1, timed_out=1, identity='private-sentinel')):
+        raw['web']['attachment_transfers'] = invalid
+        view = status()['overview']
+        assert 'attachment_transfers' not in view and len(view['listeners']) == 2
+        assert 'private-sentinel' not in json.dumps(view)
+    _run_dom(r"""
+const assert = require('node:assert/strict');
+const {JSDOM} = require('jsdom');
+const input = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const dom = new JSDOM(input.html, {runScripts:'outside-only', url:'https://class.example/instructor/operations'});
+const doc = dom.window.document, panel = doc.querySelector('[data-ops-attachments]');
+const board = dom.window.eval(input.script + '\noperationsBoard(null)');
+const values = () => [...panel.querySelectorAll('dd')].map(el=>el.textContent);
+assert.equal(panel.hidden, false);
+assert.deepEqual(values(), ['0건','0건','0건']);
+assert.match(panel.textContent, /다운로드가 완료됐는지는 알 수 없습니다/);
+assert.match(panel.textContent, /요청 ID.*http_attachment_interrupted/);
+const help = panel.querySelector('details');
+help.open = true;
+assert.equal(board.check(input.active), true);
+assert.deepEqual(values(), ['1건','2건','1건']);
+assert.equal(help.open, true);
+for (const absent of [input.missing, input.active]) {
+  if (absent === input.active) absent.overview.attachment_transfers.pop();
+  assert.equal(board.check(absent), true);
+  assert.equal(panel.hidden, true);
+  assert.deepEqual(values(), []);
+  assert.equal(doc.querySelector('[data-ops-http]').hidden, false);
+  assert.equal(doc.querySelector('[data-ops-logins] dd').textContent, '1건');
+  if (absent === input.missing) assert.equal(board.check(input.active), true);
+}
+dom.window.close();
+""", dict(script=BOARD, html=html, missing=missing, active=active))
+
+
+def test_live_submission_requests_appear_refresh_and_clear(tmp_path):
+    paths = AppPaths(tmp_path / 'data').ensure()
+    PlatformStateStore(paths.database)
+    service = OperationsService(paths, workers=[SimpleNamespace(healthy=True)], cache_seconds=300)
+    web = SimpleNamespace(principal=SimpleNamespace(role='admin'), operations=service)
+    activity, api = HTTPActivity(32, 32), HTTPActivity(32, 32)
+    service.http_overview = lambda: dict(transport='uvicorn-asgi', web=activity.snapshot(), api=api.snapshot())
+
+    def status():
+        return json.loads(request(web, 'GET', '/instructor/operations/status', {}, {}).body)
+
+    _, html = request(web, 'GET', '/instructor/operations', {}, {})
+    before = status()
+    for event in ('waited', 'expired', 'full', 'busy'):
+        activity.submission_event(event)
+    first = status()
+    activity.submission_event('busy')
+    _run_dom(r"""
+const assert = require('node:assert/strict');
+const {JSDOM} = require('jsdom');
+const input = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const dom = new JSDOM(input.html, {runScripts:'outside-only', url:'https://class.example/instructor/operations'});
+const doc = dom.window.document, panel = doc.querySelector('[data-ops-submissions]');
+const board = dom.window.eval(input.script + '\noperationsBoard(null)');
+const values = () => [...panel.querySelectorAll('dd')].map(el=>el.textContent);
+assert.equal(panel.hidden, true);
+assert.equal(board.check(input.before), true);
+assert.equal(panel.hidden, true);
+assert.equal(board.check(input.first), true);
+assert.equal(panel.hidden, false);
+assert.deepEqual(values(), ['1건','1건','1건','1건']);
+assert.equal(board.check(input.second), true);
+assert.equal(values()[3], '2건');
+input.second.overview.submission_requests.pop();
+assert.throws(()=>board.check(input.second), /invalid_board/);
+assert.equal(values()[3], '2건');
+assert.equal(board.check(input.before), true);
+assert.equal(panel.hidden, true);
+assert.deepEqual(values(), []);
+assert.equal(doc.querySelector('[data-ops-http]').hidden, false);
+dom.window.close();
+""", dict(script=BOARD, html=html, before=before, first=first, second=status()))

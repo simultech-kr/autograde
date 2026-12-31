@@ -92,6 +92,11 @@ def test_preview_matches_student_files_feedback_and_release_policy(lesson, polic
     draft, path = lesson.create(policy)
     job = draft["latest_check"]
     url = preview_url(lesson, path)
+    status, _, review = lesson.read(path)
+    assert status == 200
+    assert 'data-testid="publish-submission-method"' in review
+    assert review.index("웹 제출은 자동으로 허용되지 않습니다.") < review.index('action="' + path + '/publish"')
+    assert "연습 ZIP 배포와 웹 공식 제출을 모두 허용" in review
     assert urlsplit(url).path == path + "/student-preview"
     assert parse_qs(urlsplit(url).query) == parse_qs(CONTEXT) | {
         "revision": [str(draft["revision"])], "check": [job["job_id"]]}

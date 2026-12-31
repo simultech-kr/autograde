@@ -1,0 +1,26 @@
+{
+  "google-macos-arm64": {
+    "sha256": "fd17a74102b311edeff632151fb8a976519dd0130c0459a771a43982a16bd90e",
+    "size": 1850784
+  },
+  "google-ubuntu-amd64": {
+    "sha256": "2064030528e6fea56b79c20c3aab572d5fb73a3a6767787f982c1ab027c73565",
+    "size": 1850836
+  },
+  "google-ubuntu-arm64": {
+    "sha256": "6c359891dfc5b453d645e0d611a26d067d84a8b8bf27756eec9ed2f6dc32d538",
+    "size": 1721968
+  },
+  "standard-macos-arm64": {
+    "sha256": "f056f5dbd7cc68a2e9c8d38ef38733e1f68a9ef761ae0159bfb51f0f05f49af7",
+    "size": 1778292
+  },
+  "standard-ubuntu-amd64": {
+    "sha256": "f366d166f261603e3bd5c56c7a32c57006f83e6546d5c3e0bf5306d07b4fffa9",
+    "size": 1778340
+  },
+  "standard-ubuntu-arm64": {
+    "sha256": "ebd248402c0f5e5eeda7cb03cfb8a0ec33f6b4e5d1b4d6c398faa828a3539164",
+    "size": 1649472
+  }
+}

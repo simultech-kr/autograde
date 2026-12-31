@@ -1,0 +1,47 @@
+{
+  "admission_check_passed": false,
+  "archive_sha256": "081778b0ff230fe40bc63cee947bb6fdc1bd84d4f6a083efb1188d2f18c09e3f",
+  "baseline_only": true,
+  "google_available": false,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "modified": false,
+  "official_score": 60,
+  "operator_zip": "standard",
+  "passed": true,
+  "platform": "macos",
+  "production_approved": false,
+  "rejected_upload_persisted": true,
+  "release_id": "classroom-8c7e1a50882572aa",
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": true,
+  "source_commit": "3ef20a9bd729334be76e02d2464b2faf3cb9646d",
+  "source_files": 459,
+  "submissions": 1,
+  "synthetic": true,
+  "temporary_file_bytes": 680619364,
+  "wheel_sha256": "ac69aa418dbd4b6bdf4e6373c5f82beaa452dae1fdcbff7f80b084db79f3a12f",
+  "worker_count": 2
+}

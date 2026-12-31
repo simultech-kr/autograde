@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-__JS_PIN__'; base-uri 'none'; form-action 'none'">
+<title>퀴즈 점수로 배우는 반복문 · 교수자 시연</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header><div class="wrap"><span class="brand">Autograde Python</span><a href="START.html#course">수업 진행 순서로 돌아가기</a></div></header>
+<main>
+<p class="kicker">교수자용 · Python 입문 실습</p>
+<h1>70점 이상, 몇 번 연속으로 통과했을까요?</h1>
+<p>모의 수업을 캡처한 화면입니다. 실제 과제 등록과 제출은 시험 서버의 포털에서 진행하세요.</p>
+<nav aria-label="실습 순서" hidden>
+<button>1. 문제 선택</button><button>2. 검증·공개</button><button>3. 첫 제출</button>
+<button>4. 수정 힌트</button><button>5. 재제출</button><button>6. 코드 비교</button>
+</nav>
+<section class="tour">
+<div>
+<p class="kicker">01 / 06 · 교수자</p>
+<h2>조건과 예제를 확인합니다</h2>
+<p><strong>새 과제 등록 → 퀴즈 점수 분석 → 문제와 조건 선택</strong>을 엽니다. 점수 기준이 바뀌면 예제도 함께 바뀝니다.</p>
+<p>화면은 세 문제를 고른 예시입니다. 첫 수업에서는 <strong>최장 연속 통과</strong>만 선택하고 통과 기준을 <strong>70점</strong>으로 설정하세요.</p>
+<p><strong>문제와 예제 3개</strong>를 확인하고 <strong>과제 목록 확인</strong>을 누릅니다.</p>
+</div>
+<figure><img src="__IMAGE_1__" alt="최장 연속 통과의 통과 기준 70점과 공개 예제 세 개"><figcaption>문제 선택 화면 · 세 문제 중 두 번째 문제 사용</figcaption></figure>
+</section>
+<section class="tour">
+<div>
+<p class="kicker">02 / 06 · 교수자</p>
+<h2>비공개 초안을 검증합니다</h2>
+<p>한 문제 100점과 분반·일정을 확인하고 <strong>비공개 초안 만들기</strong>를 누릅니다. 화면에는 세 문제를 저장한 예시가 보입니다.</p>
+<p class="warn">정답을 열기 전에 학생 대상 화면 공유를 멈추세요.</p>
+<p><strong>02 · 70점 이상 최장 연속 통과</strong> 초안에서 검증을 시작합니다. 정답 100점과 예시 오답 60점을 확인하고 학생 화면을 미리 봅니다.</p>
+<p><strong>학생 공개 → 브라우저 + IDE</strong>에서 공개 대상을 확인하고 <strong>과제와 브라우저 실습 함께 공개</strong>를 누릅니다.</p>
+</div>
+<figure><img src="__IMAGE_2__" alt="비공개 초안 목록에서 02 · 70점 이상 최장 연속 통과의 초안 열기"><figcaption>비공개 과제 목록 · 초안 저장과 공개는 별도 단계</figcaption></figure>
+</section>
+<section class="tour">
+<div>
+<p class="kicker">03 / 06 · 모의 학생</p>
+<h2>통과 횟수를 모두 더하면?</h2>
+<p><strong>내 수업 → 브라우저에서 실습</strong>을 엽니다. <code>longest_streak(scores)</code>에서 <code>return -1</code> 한 줄을 앞 공백까지 전부 선택하고 아래 코드로 바꾸세요.</p>
+<details>
+<summary>첫 풀이 보기 · 함수 본문만</summary>
+<textarea id="attempt" aria-label="첫 풀이" rows="5" wrap="off" readonly spellcheck="false">__ATTEMPT__</textarea>
+<button data-copy="attempt" hidden>첫 풀이 복사</button>
+<span class="status" role="status"></span>
+</details>
+<p>공개 예제는 3개 중 2개를 통과합니다. <strong>제출 전 확인하기</strong>에서 답안·분반과 확인란을 확인하고 <strong>이 코드로 공식 제출</strong>을 한 번 누릅니다.</p>
+<span class="tag">첫 제출 60점 · 이전 최고점 없음</span>
+</div>
+<figure><img src="__IMAGE_3__" alt="첫 공식 제출 결과 60점, 테스트 3을 먼저 확인하라는 안내"><figcaption>학생의 첫 제출 결과 · 연습만 하면 공식 점수가 없습니다.</figcaption></figure>
+</section>
+<section class="tour">
+<div>
+<p class="kicker">04 / 06 · 모의 학생</p>
+<h2>기록이 끊긴 곳을 찾습니다</h2>
+<p><strong>평가 항목·수정 힌트 보기</strong>를 엽니다. 테스트 3과 5를 확인하세요.</p>
+<p>점수가 <code>71 72 69 70 70 75</code>라면 다섯 번 통과하지만 69점에서 연속 기록이 끊깁니다.</p>
+<p>앞 구간은 2회, 뒤 구간은 3회입니다. 정답은 더 긴 쪽인 <strong>3</strong>입니다.</p>
+<p class="warn">현재 횟수를 0으로 되돌릴 때도 가장 긴 기록은 남겨야 합니다.</p>
+</div>
+<figure><img src="__IMAGE_4__" alt="실패한 두 항목의 수정 힌트와 공개 예제 3의 기대 출력 3"><figcaption>수정이 필요한 항목 두 개 · 비공개 입력은 숨김</figcaption></figure>
+</section>
+<section class="tour">
+<div>
+<p class="kicker">05 / 06 · 모의 학생</p>
+<h2>현재 기록과 최대 기록을 나눕니다</h2>
+<p><strong>과제로 돌아가기 → 작성한 코드 이어서 실습</strong>에서 앞서 바꾼 함수 본문 전체를 교체하세요.</p>
+<p class="warn">시연자만 수정 코드를 확인하세요. 화면 공유를 멈춘 뒤 엽니다.</p>
+<details>
+<summary>수정 코드 보기 · 함수 본문만</summary>
+<textarea id="revision" aria-label="수정 코드" rows="9" wrap="off" readonly spellcheck="false">__REVISION__</textarea>
+<button data-copy="revision" hidden>수정 코드 복사</button>
+<span class="status" role="status"></span>
+<small>Esc 키로 코드를 가립니다. 이미 복사한 내용은 클립보드에 남습니다.</small>
+</details>
+<p>예제 3개를 모두 통과하면 <strong>제출 전 확인하기</strong>에서 수정한 답안을 확인한 뒤 다시 공식 제출합니다.</p>
+<span class="tag">최신 100점 · 이전 최고점 60점</span>
+</div>
+<figure><img src="__IMAGE_5__" alt="학생의 최신 점수 100점과 이전 제출 중 최고점 60점"><figcaption>두 번째 제출 결과 · 최신 점수와 이전 최고점 구분</figcaption></figure>
+</section>
+<section class="tour">
+<div>
+<p class="kicker">06 / 06 · 교수자</p>
+<h2>40점 오른 이유를 확인합니다</h2>
+<p><strong>학기 정산 → 과제별 점수·제출본 → 접수 이력 → 직전 제출과 코드 비교</strong>를 엽니다.</p>
+<p><strong>코드 변화 보기</strong>에서 통과 횟수를 더하던 풀이가 현재 기록과 최대 기록을 나눠 관리하도록 바뀌었는지 확인합니다.</p>
+<p>학생에게 물어보세요. “69점에서 0으로 바뀌는 값은 무엇인가요? 남겨 두어야 하는 값은 무엇인가요?”</p>
+<p><a href="START.html#course">실습 점수 공개와 수업 종료 절차 보기 →</a></p>
+</div>
+<figure><img src="__IMAGE_6__" alt="교수자 접수 이력에서 이전 60점, 현재 100점, 증감 +40점과 코드 변화 보기"><figcaption>교수자 비교 화면 일부 · 이전 60점에서 현재 100점으로 변경</figcaption></figure>
+</section>
+<div class="row" id="controls" hidden>
+<button id="prev">← 이전</button>
+<span role="status" id="progress"></span>
+<button class="primary" id="next">다음 →</button>
+</div>
+<footer>
+<p>기관 평가판 R10.49.44 · 1~2번은 과제 등록 화면, 3~6번은 Mac 시연판 1.13의 모의 제출 기록입니다. 두 시연의 분반과 학생은 독립적입니다.</p>
+<p>강사용 풀이를 포함합니다. 학생에게는 포털의 수강 안내 링크만 전달하세요.</p>
+</footer>
+</main>
+<dialog aria-labelledby="image-title">
+<div class="row"><strong id="image-title"></strong><button id="close" autofocus>닫기</button></div>
+<div id="full" tabindex="0"><img alt=""></div>
+</dialog>
+<script>__JS__</script></body></html>

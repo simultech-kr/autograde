@@ -1,0 +1,22 @@
+{
+  "duplicate_raw_installer_bytes": 55102001,
+  "failed_diagnostics_preserved": true,
+  "passed_generated_install_steps_replaced_after_retry": 667812049,
+  "production_approved": false,
+  "retained_failure_tree_bytes": 1563517,
+  "successful_run_scratch": {
+    "build1": 10751473,
+    "build2": 31804366,
+    "deployment1": 116076631,
+    "kit1": 72475285,
+    "kit2": 72475254,
+    "live1": 1233070269,
+    "live2": 1247790536,
+    "operator1": 88429809,
+    "pack1": 31809100,
+    "pack2": 52879472,
+    "pages1": 539517,
+    "run2": 1222544113
+  },
+  "total_logical_bytes": 4903559875
+}

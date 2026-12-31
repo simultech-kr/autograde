@@ -1,0 +1,42 @@
+.records {
+  container-type:inline-size;
+  margin-block:12px 20px;
+  min-width:0;
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  background:var(--surface);
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.records > .toolbar { background:var(--soft); padding:10px 16px; }
+.records > section { padding:16px; }
+.toolbar,.actions,.pager { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; }
+.toolbar { justify-content:space-between; }
+.toolbar > * { min-width:0; }
+.records .jump { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-block:4px 12px; }
+.records .jump input[type="number"] { box-sizing:border-box; width:5rem; min-height:var(--control-target); padding-inline:8px;
+  border:1px solid var(--border); border-radius:var(--radius-md); color:inherit; background:var(--surface); font:inherit; }
+.records h3 { margin:0; font-size:1.125rem; scroll-margin-block:24px; }
+.records small { display:block; color:var(--muted); font-size:.875rem; font-weight:400; }
+.records :is(button,a) { min-height:var(--control-target); }
+.row,.attempt { padding-block:16px; border-top:1px solid var(--border); }
+.row { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(15rem,1fr) minmax(12rem,auto); gap:12px; }
+.row dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0; }
+.row dt { color:var(--muted); font-size:.875rem; }
+.row dd { margin:0; font-weight:650; }
+.actions { justify-content:flex-end; gap:8px; }
+.attempt summary { cursor:pointer; min-height:var(--control-target); padding-block:10px; color:var(--link); }
+.attempt code { white-space:normal; }
+.pager { justify-content:center; padding-top:16px; border-top:1px solid var(--border); }
+@container (max-width: 48rem) {
+  .row { grid-template-columns:minmax(0,1fr); }
+  .actions { justify-content:flex-start; }
+  .actions:empty { display:none; }
+}
+@container (max-width: 26rem) {
+  .records > .toolbar { padding:12px; }
+  .records > section { padding:12px; }
+  .toolbar > button,.actions > * { flex:1 1 auto; }
+  .pager { gap:6px; font-size:.875rem; }
+  .pager button { padding-inline:8px; }
+}

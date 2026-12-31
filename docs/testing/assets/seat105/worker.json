@@ -1,0 +1,37 @@
+{
+  "cases": [
+    "test_restart_before_and_after_sqlite_commit[after-graded-graded]",
+    "test_restart_before_and_after_sqlite_commit[after-published-published]",
+    "test_restart_before_and_after_sqlite_commit[before-graded-running]",
+    "test_restart_before_and_after_sqlite_commit[before-published-graded]",
+    "test_restart_while_authorizing_retry[after]",
+    "test_restart_while_authorizing_retry[before]"
+  ],
+  "fixture_sha256": {
+    "test_fixed_stdio_acceptance.py": "183bd06fad9a2e31fa673abbe9958fbdd1b8e4dfc9fc4e611bad822e9d982e36",
+    "test_fixed_stdio_capacity.py": "91a33114a8535471aa85ba7260b38c8659a20e941e7072db2b8dd5d35bc4d609",
+    "test_worker_commit_recovery.py": "49f2c561f80a4708ea65c336bb8e02a21a9731a2ba1bc7d303159c54cd4a5f38"
+  },
+  "google_login_tested": false,
+  "host": "Darwin",
+  "machine": "arm64",
+  "oci_execution": false,
+  "passed": true,
+  "physical_seats": false,
+  "production_approved": false,
+  "public_network": false,
+  "python": "3.12.7",
+  "release_sha256": "9c946deca27903c5a3622fab594e492ad7f8022fa70976640498ed05fd8b82eb",
+  "scratch_removed": true,
+  "source_commit": "575f6dc0dd68705fce65161f9aefc9c8f3161a41",
+  "sqlite": "3.45.3",
+  "synthetic_grader": true,
+  "temporary_file_bytes": 11926811,
+  "tests": 6,
+  "wheel_runs": 1,
+  "wheel_sha256": "7761ef1882fb46e810c4099c79d7a117a4c40a48d331cc0ecdde8ceafbfda8e1",
+  "zip_sha256": {
+    "google": "ae08b7d55207986255f41b52b99a8f57080d76cfde58c21c2f49d81cf23a7cd1",
+    "standard": "2b8a6d959165c07b1c8ab9201f91dcc325890f9ebc2a2fa265a91b4bd13c8a2b"
+  }
+}

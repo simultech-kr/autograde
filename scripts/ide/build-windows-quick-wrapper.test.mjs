@@ -52,6 +52,8 @@ process.exit(Number(process.env.QUICK_WRAPPER_TEST_EXIT));
   invoke(['-Archive'], ['--archive']);
   invoke(['-BuildOutput', '.\\completed build'], ['--build-output', path.join(caller, 'completed build')]);
   invoke(['-Source', '.\\source [copy]'], ['--source', path.join(caller, 'source [copy]')]);
+  invoke(['-InstitutionProfile', '.\\public [profile].json', '-Archive'],
+    ['--institution-profile', path.join(caller, 'public [profile].json'), '--archive']);
   invoke(['-Source', '.\\source [copy]', '-BuildOutput', '.\\completed build',
     '-Output', '.\\new output', '-Archive'], [
     '--source', path.join(caller, 'source [copy]'),

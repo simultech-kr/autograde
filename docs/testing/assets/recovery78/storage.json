@@ -1,0 +1,16 @@
+{
+  "final_checklist_cleanup_only_free_delta": 430080,
+  "includes_admin_verifier_proof": false,
+  "measured_temporary_file_bytes": {
+    "duplicated_checklist_evidence": 444382,
+    "google": 2218541328,
+    "recovery-tests": 7793112,
+    "standard": 2192938552,
+    "standard-retry": 283900764,
+    "verified-suite": 91437093
+  },
+  "measured_total_bytes": 4795055231,
+  "physical_total_measured": false,
+  "production_approved": false,
+  "release": "R10.49.62"
+}

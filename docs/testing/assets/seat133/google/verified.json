@@ -1,0 +1,11 @@
+{
+  "archive_bytes": 10605086,
+  "archive_sha256": "2647fc1c8e8eb6a95d3d8e37995427b583770fbdcf551809a7fa47b309c1ef50",
+  "check": "google",
+  "passed": true,
+  "production_approved": false,
+  "render_verified": true,
+  "server_modules": 265,
+  "trial": true,
+  "wheel_sha256": "34384f6a7694e3154ae6cf45eb221ba3c4a9b3004a20a7008a903738602a36db"
+}

@@ -37,3 +37,23 @@ CycloneDX 1.6 스키마 검사까지 수행하려면 [구성 명세 확인 환�
 - **START.html**을 열면 패키지별 입력 구분과 고지 해시 대조 결과를 확인할 수 있다. 로컬 Chrome은 링크한 JSON을 같은 탭에서 열 수 있다.
 - **evidence.json**에는 원본 보고서, 번들 재현 결과, 입력 파일, 수정 전후 해시, 고지와 외부 참조의 연결을 기록한다.
 - **babel-inputs.cdx.json**은 번들 입력만 기록한 CycloneDX 1.6 명세다. 부분 명세로 표시하고 전체 런타임 의존성 그래프를 추정하지 않는다. `source-archive-sha256`은 원본 npm 압축 파일의 해시다.
+
+## 실습실 SDK 소스 대조
+
+Mac 10.48.1 실습 ZIP에 포함된 WASM의 소스 경로와 Emscripten SDK의 musl, compiler-rt 소스를 대조한다. [대조 도구](../../scripts/mac_trial_sdk_delta.py)는 고정된 공개 Git 트리에서 파일 목록과 원문 해시를 읽는다. 설치 앱과 기존 검토 기록은 바꾸지 않는다.
+
+```sh
+LAB="$HOME/Applications/AutogradeTrial-1048-1/.runtime/Autograde-Institution-Python/source/release/Autograde-Python-Lab.zip"
+REVIEW="$HOME/SDK-Review-10.48.1"
+python3.12 -IB scripts/mac_trial_sdk_delta.py --lab "$LAB" --collect "$REVIEW"
+python3.12 -IB scripts/mac_trial_sdk_delta.py --lab "$LAB" --verify "$REVIEW"
+```
+
+처음 수집할 때는 새 경로와 외부 네트워크가 필요하다. 재검사에는 수집한 두 JSON 파일과 원본 실습 ZIP을 사용하며 인터넷에 연결하지 않는다.
+
+| SDK 파일 | 대조한 수 | 기준 소스와 동일 | 내용 변경 | SDK에만 존재 |
+| --- | ---: | ---: | ---: | ---: |
+| musl | 1,628 | 1,438 | 162 | 28 |
+| compiler-rt builtins | 199 | 139 | 56 | 4 |
+
+WASM에서 확인한 compiler-rt 경로 14개 중 `absvti2.c`와 `negvti2.c`가 기준 소스와 달랐다. 경로와 기준 트리 사이의 차이가 기록되므로 독립 패키지의 배포 버전이나 실제 실행된 코드를 단정할 수 없다. 고지 원문과 독립 버전의 검토 상태는 그대로 유지한다.

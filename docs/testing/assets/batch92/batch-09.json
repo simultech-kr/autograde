@@ -1,0 +1,19 @@
+{
+  "checks_sha256": "fb2f4dc3dfd91845b8c2c56ec6bafccb4981d7776d63d350d884a142bdd126a3",
+  "modules": {
+    "tests/integration/test_instructor_responsive.py": 2,
+    "tests/integration/test_instructor_stable_menu.py": 8,
+    "tests/integration/test_instructor_task_navigation.py": 6,
+    "tests/integration/test_portal_ui_navigation.py": 2,
+    "tests/integration/test_python_decimal_grading.py": 7,
+    "tests/integration/test_student_attempt_feedback.py": 17,
+    "tests/integration/test_student_portal_ux.py": 7,
+    "tests/integration/test_submission_history.py": 4
+  },
+  "passed": true,
+  "portal_sha256": "6f6c4f5634f4c5217d15737232600b450322cda3d3df60f667acf643ef0b2e44",
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 65030791,
+  "tests": 53
+}

@@ -23,6 +23,7 @@ import os
 import sqlite3
 import stat
 import threading
+import time
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -31,7 +32,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
 from urllib.parse import urlsplit
 
-from .submission_presentation import VALID_SCORE_SQL
+from .submission_presentation import VALID_SCORE_SQL, bundle_previous_best
 from .course_labels import course_location_label
 from .domain import DatetimeValue, git_oid, utc_iso
 from .download_diagnostics import SCHEMA as _DOWNLOAD_DIAGNOSTICS_SCHEMA
@@ -44,6 +45,8 @@ from .student_material_batch_schema import SCHEMA as _STUDENT_MATERIAL_BATCH_SCH
 from .content_schema import SCHEMA as _CONTENT_SCHEMA
 from .classroom_schema import SCHEMA as _CLASSROOM_SCHEMA
 from .classroom_command_schema import SCHEMA as _CLASSROOM_COMMAND_SCHEMA
+from .submission_guidance_schema import SCHEMA as _SUBMISSION_GUIDANCE_SCHEMA
+from .student_deadlines import SCHEMA as _STUDENT_DEADLINE_SCHEMA, due_sql, effective_due
 from .extension_distribution_schema import SCHEMA as _EXTENSION_DISTRIBUTION_SCHEMA
 from .gitops import normalize_assignment_subpath
 from .platform_runner_image import (
@@ -68,6 +71,10 @@ class PlatformIdempotencyConflict(PlatformConflict):
     """An idempotency key was reused with a different request hash."""
 
 
+class PlatformSubmissionChanged(PlatformConflict):
+    """The latest submission changed after the student reviewed the assignment."""
+
+
 class PlatformSubmissionLimitExceeded(PlatformConflict):
     """A student exceeded an atomic submission admission limit."""
 
@@ -78,6 +85,10 @@ class PlatformSessionLimitExceeded(PlatformConflict):
 
 class PlatformInvalidTransition(PlatformStateError):
     pass
+
+
+class PlatformPublicationPending(PlatformInvalidTransition):
+    """The effective deadline has not arrived, including a concurrent extension."""
 
 
 class PlatformAccessDenied(PlatformStateError):
@@ -1572,6 +1583,8 @@ _MIGRATIONS = {
            CREATE INDEX idx_bundle_retry_course ON bundle_grading_retries(course_key, requested_at);
            CREATE INDEX idx_bundle_interrupted ON bundle_submission_requests(assignment_id, updated_at)
                WHERE state='infra_failed' AND failure_code IN ('worker_interrupted','sandbox_execution_failed');""",
+    28: _SUBMISSION_GUIDANCE_SCHEMA,
+    29: _STUDENT_DEADLINE_SCHEMA,
 }
 _LATEST_SCHEMA_VERSION = max(_MIGRATIONS)
 
@@ -1582,6 +1595,26 @@ def _require_bundle_release_not_deleted(connection, assignment_id):
         "SELECT 1 FROM instructor_assignment_deletions WHERE assignment_id=?", (assignment_id,),
     ).fetchone():
         raise PlatformConflict("삭제된 과제입니다. 복원한 뒤 다시 시도하세요.")
+
+
+def _bundle_failure_time(connection: sqlite3.Connection, submission_id: str, now: str) -> str:
+    """A confirmation for one interruption must never identify a later attempt."""
+    if not connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='bundle_grading_retries'"
+    ).fetchone():  # Pre-v27 receipts have no recovery history.
+        return now
+    # The worker holds the same write lock as recovery. Only disambiguate
+    # identical ticks, never advance a reset clock to a future high-water mark.
+    used = connection.execute(
+        "SELECT failure_at FROM bundle_grading_retries "
+        "WHERE submission_id=? AND failure_at>=? ORDER BY failure_at",
+        (submission_id, now),
+    )
+    for (stamp,) in used:
+        if stamp != now:
+            break
+        now = utc_iso(datetime.fromisoformat(now) + timedelta(microseconds=1))
+    return now
 
 
 def _required_text(value: str, field: str) -> str:
@@ -1705,7 +1738,7 @@ def _finite_score(value: float, field: str) -> float:
     return normalized
 
 
-def _review_feedback(connection, course_key, row):
+def _review_feedback(connection, course_key, row, *, exact_keys=False):
     """Project only the selected receipt's student-visible feedback in the review snapshot."""
     from .platform_grader import GradingError
     from .published_grade import read_public_grade
@@ -1723,8 +1756,8 @@ def _review_feedback(connection, course_key, row):
     if connection.execute("""SELECT COUNT(*) FROM sqlite_master WHERE type='table'
             AND name IN ('admin_courses','instructor_assignment_deletions','instructor_assignment_drafts')""").fetchone()[0] != 3:
         return unavailable
-    receipt = connection.execute("""
-        SELECT t.result_policy, t.opens_at, t.due_at, a.due_at AS current_due_at,
+    receipt = connection.execute(f"""
+        SELECT t.result_policy, t.opens_at, t.due_at, {due_sql('t.student_id')} AS current_due_at,
                t.accepted_at, g.created_at
         FROM bundle_submission_receipts t
         JOIN bundle_assignment_releases a ON a.assignment_id=t.assignment_id AND a.course_key=t.course_key
@@ -1769,7 +1802,8 @@ def _review_feedback(connection, course_key, row):
         elif policy != 'immediate':
             return unavailable
 
-        public = read_public_grade(connection, row)
+        public = (read_public_grade(connection, row, exact_keys=True) if exact_keys
+                  else read_public_grade(connection, row))
     except (GradingError, ValueError, TypeError, OverflowError, RecursionError):
         return unavailable
     if not public.rubric and not public.diagnostics:
@@ -1862,6 +1896,47 @@ class PlatformStateStore:
                 del scope.session_touches
                 del scope.idle
 
+    def _enter_sqlite(self, connection: sqlite3.Connection, *, opening: bool) -> None:
+        """Retry only lock admission, never the request, transaction body or commit.
+
+        SQLite can return BUSY before invoking its busy handler, for example
+        during WAL recovery. Keep the existing timeout as a single budget
+        across retries. Release the schema gate before sleeping.
+        """
+        timeout = self.busy_timeout_ms
+        deadline = time.monotonic() + timeout / 1000
+        sql = "PRAGMA journal_mode = WAL" if opening else "BEGIN IMMEDIATE"
+        shortened = False
+        try:
+            for delay in (0.01, 0.04, 0.12, None):
+                wait = min(0.5, max(0.0, deadline - time.monotonic()))
+                acquired = opening and self._schema_lock.acquire(timeout=wait)
+                try:
+                    try:
+                        # Charge time spent waiting for the local gate to the same budget.
+                        remaining = max(0, round((deadline - time.monotonic()) * 1000))
+                        if shortened or remaining < timeout:
+                            connection.execute(f"PRAGMA busy_timeout = {remaining}")
+                            shortened = True
+                        connection.execute(sql)
+                        return
+                    finally:
+                        if acquired:
+                            self._schema_lock.release()
+                except sqlite3.OperationalError as exc:
+                    code = getattr(exc, "sqlite_errorcode", None)
+                    exc.autograde_stage = "wal" if opening else "begin"
+                    left = deadline - time.monotonic()
+                    if (type(code) is not int or code & 255 not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+                            or connection.in_transaction or delay is None or left <= delay):
+                        raise
+                    time.sleep(delay)
+                    if time.monotonic() >= deadline:
+                        raise
+        finally:
+            if shortened:
+                connection.execute(f"PRAGMA busy_timeout = {int(timeout)}")
+
     @contextmanager
     def _connection(self) -> Iterator[sqlite3.Connection]:
         self._prepare_database_path()
@@ -1893,12 +1968,7 @@ class PlatformStateStore:
             # synchronized class login. Coordinate just that initialization,
             # never the request, password checks, queries or transaction.
             # If another opener is stuck, fall back to SQLite's own locking.
-            acquired = self._schema_lock.acquire(timeout=min(0.5, self.busy_timeout_ms / 1000))
-            try:
-                connection.execute("PRAGMA journal_mode = WAL")
-            finally:
-                if acquired:
-                    self._schema_lock.release()
+            self._enter_sqlite(connection, opening=True)
             yield connection
         finally:
             connection.close()
@@ -1906,7 +1976,7 @@ class PlatformStateStore:
     @contextmanager
     def _write(self) -> Iterator[sqlite3.Connection]:
         with self._connection() as connection:
-            connection.execute("BEGIN IMMEDIATE")
+            self._enter_sqlite(connection, opening=False)
             try:
                 yield connection
             except sqlite3.IntegrityError as exc:
@@ -3201,6 +3271,25 @@ class PlatformStateStore:
             return course_key, False
         return course_location_label(dict(row)), bool(row["remote_practice_enabled"])
 
+    @staticmethod
+    def _label_ide_bundles(connection, session, now, items):
+        """Annotate only the IDE's authorized rows, using the portal's visible siblings.
+
+        A claim may expose just one ID. Checking only the projected rows would
+        drop its registration number. Keep the existing IDE response shape.
+        """
+        from .assignment_choice import display_title
+        from .student_portal_data import visible_title_contexts
+
+        ids = {item["assignment_id"] for item in items
+               if item["delivery_mode"] == "bundle" and item["status"] != "unavailable"}
+        if not ids:
+            return
+        contexts = visible_title_contexts(connection, session.course_key, now, ids, student_id=session.student_id)
+        for item in items:
+            if item["delivery_mode"] == "bundle" and (context := contexts.get(item["assignment_id"])):
+                item["title"] = display_title(item["title"], context, include_due=False)
+
     def list_accepted_assignment_catalog(
         self, *, access_token_hash: str, course_key: str,
         at: Optional[DatetimeValue] = None,
@@ -3248,7 +3337,7 @@ class PlatformStateStore:
                        COALESCE(b.active, g.active, 0) AS active,
                        COALESCE(b.ready, g.ready, 0) AS ready,
                        COALESCE(b.opens_at, g.opens_at) AS opens_at,
-                       COALESCE(b.due_at, g.due_at) AS due_at,
+                       COALESCE({due_sql("e.student_id", "b")}, g.due_at) AS due_at,
                        {deletion_select} AS deleted
                 FROM platform_assignment_acceptances AS a
                 JOIN platform_enrollments AS e ON e.id = a.enrollment_id
@@ -3300,6 +3389,7 @@ class PlatformStateStore:
                     "can_reconnect": status == "available",
                     "can_submit": authorized and status == "available", "status": status,
                 })
+            self._label_ide_bundles(connection, session, now, catalog)
         return catalog
 
     def list_course_summaries(self, *, limit: int = 1_000) -> List[Mapping[str, Any]]:
@@ -4240,6 +4330,16 @@ class PlatformStateStore:
                     "UPDATE device_authorizations SET state = 'consumed', consumed_at = ?, "
                     "updated_at = ? WHERE authorization_id = ?",
                     (now, now, auth["authorization_id"]),
+                )
+                # The first successful exchange wins, even for simultaneous
+                # approvals. A delayed poll from another approved seat must
+                # never replace it. The winner is already consumed, and new
+                # approvals cannot enter until this transaction commits.
+                connection.execute(
+                    "UPDATE device_authorizations SET state = 'denied', denied_at = ?, "
+                    "updated_at = ? WHERE student_id = ? AND course_key = ? "
+                    "AND state = 'approved'",
+                    (now, now, student_id, course_key),
                 )
                 result = connection.execute(
                     "SELECT * FROM platform_sessions WHERE session_id = ?", (session_id,)
@@ -6458,12 +6558,13 @@ class PlatformStateStore:
         if not isinstance(available_only, bool):
             raise TypeError("available_only must be a boolean")
         now = utc_iso(at)
-        self.authorize_access_token(
+        _, student = self.authorize_access_token(
             access_token_hash=access_token_hash, course_key=course_key, at=now
         )
         course_key = _required_text(course_key, "course_key")
-        query = "SELECT * FROM bundle_assignment_releases WHERE course_key = ?"
-        parameters: List[Any] = [course_key]
+        query = (f"SELECT a.*, {due_sql('?')} AS effective_due_at "
+                 "FROM bundle_assignment_releases a WHERE course_key = ?")
+        parameters: List[Any] = [student.id, course_key]
         if available_only:
             query += (
                 " AND active = 1 AND ready = 1"
@@ -6487,15 +6588,15 @@ class PlatformStateStore:
         if not isinstance(require_available, bool):
             raise TypeError("require_available must be a boolean")
         now = utc_iso(at)
-        self.authorize_access_token(
+        _, student = self.authorize_access_token(
             access_token_hash=access_token_hash, course_key=course_key, at=now
         )
         with self._connection() as connection:
             row = connection.execute(
-                "SELECT * FROM bundle_assignment_releases "
+                f"SELECT a.*, {due_sql('?')} AS effective_due_at FROM bundle_assignment_releases a "
                 "WHERE assignment_id = ? AND course_key = ?",
                 (
-                    _required_text(assignment_id, "assignment_id"),
+                    student.id, _required_text(assignment_id, "assignment_id"),
                     _required_text(course_key, "course_key"),
                 ),
             ).fetchone()
@@ -6678,7 +6779,9 @@ class PlatformStateStore:
         source_path: str,
         source_digest: str,
         source_size_bytes: int,
+        publish_source: Optional[Callable[[], object]] = None,
         endpoint: str = "/v1/bundle-submissions",
+        expected_latest: Optional[str] = None,
         max_outstanding_per_student: int = 3,
         max_daily_per_student: int = 50,
         at: Optional[DatetimeValue] = None,
@@ -6721,23 +6824,28 @@ class PlatformStateStore:
                     "session was revoked before bundle submission receipt"
                 )
 
-            return self._admit_bundle_submission(
+            outcome = self._admit_bundle_submission(
                 connection, student_id=student.id, session_id=session.session_id,
                 submission_id=submission_id, receipt_id=receipt_id, course_key=course_key,
                 assignment_id=assignment_id, endpoint=endpoint, idempotency_key=idempotency_key,
                 request_hash=request_hash, source=lambda: (source_path, source_digest, source_size_bytes),
+                expected_latest=expected_latest,
                 max_outstanding_per_student=max_outstanding_per_student,
                 max_daily_per_student=max_daily_per_student, now=now,
             )
+            # A staged IDE upload becomes durable only after all admission and
+            # receipt checks. A publication failure rolls back the receipt too.
+            if publish_source is not None and not outcome.replayed:
+                publish_source()
+            return outcome
 
-    def _admit_bundle_submission(
-        self, connection: sqlite3.Connection, *, student_id: int, session_id: str,
-        submission_id: str, receipt_id: str, course_key: str, assignment_id: str,
-        endpoint: str, idempotency_key: str, request_hash: str,
-        source: Callable[[], Tuple[str, str, int]], max_outstanding_per_student: int,
-        max_daily_per_student: int, now: str,
-    ) -> BundleSubmissionCreateOutcome:
-        """Shared receipt transaction. Callers authenticate the actor in this same write."""
+    def _check_bundle_admission(
+        self, connection: sqlite3.Connection, *, student_id: int,
+        course_key: str, assignment_id: str, endpoint: str, idempotency_key: str,
+        request_hash: str, max_outstanding_per_student: int, max_daily_per_student: int,
+        now: str, expected_latest: Optional[str] = None,
+    ) -> Union[BundleSubmissionCreateOutcome, Mapping[str, Any]]:
+        """Read-only snapshot for replay and eligibility. Never reserves an attempt."""
         utc_day = now[:10]
         existing = connection.execute(
             """
@@ -6766,19 +6874,37 @@ class PlatformStateStore:
             WHERE a.assignment_id = ? AND a.course_key = ?
               AND a.active = 1 AND a.ready = 1
               AND (a.opens_at IS NULL OR a.opens_at <= ?)
-              AND (a.due_at IS NULL OR a.due_at > ?)
               AND EXISTS (
                   SELECT 1 FROM platform_enrollments AS e
                   WHERE e.student_id = ? AND e.course_key = a.course_key
                     AND e.active = 1
               )
             """,
-            (assignment_id, course_key, now, now, student_id),
+            (assignment_id, course_key, now, student_id),
         ).fetchone()
         if assignment is None:
             raise PlatformAccessDenied(
                 "bundle assignment is unavailable for this enrollment"
             )
+        # Freeze the effective cutoff in this receipt, without changing the
+        # release or any earlier submission. Idempotent replays return above.
+        due = effective_due(connection, assignment_id, student_id, assignment["due_at"])
+        if due is not None and now >= due:
+            raise PlatformAccessDenied("bundle assignment is unavailable for this enrollment")
+        assignment = dict(assignment, due_at=due)
+
+        # Only a new attempt needs the reviewed baseline. Replays above retain
+        # their original receipt even after another window submits. Use the
+        # same tie-break as the assignment list, inside the admission write.
+        if expected_latest is not None:
+            latest = connection.execute(
+                """SELECT submission_id FROM bundle_submission_requests
+                   WHERE student_id=? AND assignment_id=?
+                   ORDER BY received_at DESC, rowid DESC LIMIT 1""",
+                (student_id, assignment_id),
+            ).fetchone()
+            if (latest["submission_id"] if latest else "none") != expected_latest:
+                raise PlatformSubmissionChanged("latest submission changed")
 
         # A new idempotency key is an intentional new attempt, even when the
         # archive is unchanged. Only transport retries of that key replay.
@@ -6811,8 +6937,27 @@ class PlatformStateStore:
             raise PlatformSubmissionLimitExceeded(
                 "daily bundle submission limit was reached"
             )
+        return assignment
 
-        # Web uploads are bounded and stay in memory until all admission checks pass.
+    def _admit_bundle_submission(
+        self, connection: sqlite3.Connection, *, student_id: int, session_id: str,
+        submission_id: str, receipt_id: str, course_key: str, assignment_id: str,
+        endpoint: str, idempotency_key: str, request_hash: str,
+        source: Callable[[], Tuple[str, str, int]], max_outstanding_per_student: int,
+        max_daily_per_student: int, now: str, expected_latest: Optional[str] = None,
+    ) -> BundleSubmissionCreateOutcome:
+        """Shared receipt transaction. Callers authenticate the actor in this same write."""
+        assignment = self._check_bundle_admission(
+            connection, student_id=student_id, course_key=course_key, assignment_id=assignment_id,
+            endpoint=endpoint, idempotency_key=idempotency_key, request_hash=request_hash,
+            expected_latest=expected_latest,
+            max_outstanding_per_student=max_outstanding_per_student,
+            max_daily_per_student=max_daily_per_student, now=now,
+        )
+        if isinstance(assignment, BundleSubmissionCreateOutcome):
+            return assignment
+        utc_day = now[:10]
+        # Publish only after the current write transaction has repeated all checks.
         source_path, source_digest, source_size_bytes = source()
         try:
             connection.execute(
@@ -6975,6 +7120,10 @@ class PlatformStateStore:
                     "bundle submission cannot transition from "
                     f"{row['state']} to {destination}"
                 )
+            if destination == BundleSubmissionState.INFRA_FAILED.value and failure_code in (
+                "worker_interrupted", "sandbox_execution_failed"
+            ):
+                now = _bundle_failure_time(connection, submission_id, now)
             connection.execute(
                 "UPDATE bundle_submission_requests "
                 "SET state = ?, updated_at = ?, failure_code = ?, "
@@ -7003,6 +7152,7 @@ class PlatformStateStore:
         rubric: Optional[Mapping[str, Any]] = None,
         diagnostics: Optional[List[Mapping[str, Any]]] = None,
         at: Optional[DatetimeValue] = None,
+        confirm_retry: bool = False,
     ) -> Tuple[BundleSubmissionRequest, BundleSubmissionResult]:
         submission_id = _required_text(submission_id, "submission_id")
         result_id = _required_text(result_id, "result_id")
@@ -7022,6 +7172,25 @@ class PlatformStateStore:
                 raise PlatformNotFound(
                     f"bundle submission {submission_id!r} was not found"
                 )
+            if confirm_retry and request["state"] in ("graded", "published"):
+                # An ambiguous acknowledgement is safe only if this exact result
+                # and its original receipt are present in the same transaction.
+                existing = connection.execute(
+                    """SELECT g.* FROM bundle_submission_results AS g
+                       JOIN bundle_submission_receipts AS t
+                         ON t.submission_id=g.submission_id AND t.student_id=g.student_id
+                        AND t.source_digest=g.source_digest AND t.max_score=g.max_score
+                       WHERE g.submission_id=? AND g.result_id=? AND g.student_id=?
+                         AND t.assignment_id=? AND g.source_digest=?
+                         AND g.score=? AND g.max_score=? AND g.rubric_json=?
+                         AND g.diagnostics_json=? AND g.created_at=?
+                         AND (g.published_at IS NOT NULL)=?""",
+                    (submission_id, result_id, request["student_id"], request["assignment_id"],
+                     request["source_digest"], score, max_score, rubric_json, diagnostics_json,
+                     now, request["state"] == "published"),
+                ).fetchone()
+                if existing is not None:
+                    return self._bundle_submission(request), self._bundle_result(existing)
             if request["state"] != BundleSubmissionState.RUNNING.value:
                 raise PlatformInvalidTransition(
                     f"bundle submission cannot be graded from {request['state']}"
@@ -7100,8 +7269,10 @@ class PlatformStateStore:
                     f"bundle submission cannot be published from {request['state']}"
                 )
             assignment = connection.execute("SELECT * FROM bundle_assignment_releases WHERE assignment_id = ?", (request["assignment_id"],)).fetchone()
-            if assignment["result_policy"] == "after_deadline" and assignment["due_at"] > now:
-                raise PlatformInvalidTransition("result cannot be published before the current deadline")
+            if assignment["result_policy"] == "after_deadline":
+                due = effective_due(connection, request["assignment_id"], request["student_id"], assignment["due_at"])
+                if due is None or due > now:
+                    raise PlatformPublicationPending("result cannot be published before the current deadline")
             changed = connection.execute(
                 "UPDATE bundle_submission_results SET published_at = ? "
                 "WHERE submission_id = ? AND published_at IS NULL",
@@ -7199,22 +7370,10 @@ class PlatformStateStore:
             ).fetchall()
         return selected, [dict(item) for item in history]
 
-    def get_bundle_previous_best(self, submission_id: str):
+    def get_bundle_previous_best(self, submission_id: str, *, at: Optional[DatetimeValue] = None):
         """Caller must authorize the current submission first. Never disclose provisional grades."""
         with self._connection() as connection:
-            row = connection.execute(
-                f"""SELECT p.submission_id, p.received_at, g.score, g.max_score
-                   FROM bundle_submission_requests current
-                   JOIN bundle_submission_requests p ON p.student_id=current.student_id
-                     AND p.assignment_id=current.assignment_id
-                   JOIN bundle_submission_results g ON g.submission_id=p.submission_id AND g.student_id=p.student_id
-                   WHERE {VALID_SCORE_SQL} AND current.submission_id=? AND p.state='published' AND g.published_at IS NOT NULL
-                     AND (p.received_at < current.received_at OR
-                          (p.received_at=current.received_at AND p.rowid < current.rowid))
-                   ORDER BY g.score DESC, p.received_at DESC, p.rowid DESC LIMIT 1""",
-                (_required_text(submission_id, 'submission_id'),),
-            ).fetchone()
-        return dict(row) if row else None
+            return bundle_previous_best(connection, _required_text(submission_id, 'submission_id'), utc_iso(at))
 
     def get_bundle_submission(self, submission_id: str) -> BundleSubmissionRequest:
         with self._connection() as connection:
@@ -7292,6 +7451,63 @@ class PlatformStateStore:
                 "bundle submission was not found for this student"
             )
         return self._bundle_submission(row)
+
+    def lookup_owned_bundle_receipt(
+        self, *, session: PlatformSession, access_token_hash: str, assignment_id: str,
+        idempotency_key: str, at: DatetimeValue,
+    ) -> Optional[tuple[BundleSubmissionRequest, str, str]]:
+        """Find a committed IDE request and the latest ID in a single read snapshot.
+
+        An absent key can still be in flight. Never repair records or charge a
+        student's submission allowance during this read.
+        """
+        now = utc_iso(at)
+        student, course = session.student_id, session.course_key
+        endpoint = f"/v1/assignments/{assignment_id}/submissions"
+        identity = (student, endpoint, assignment_id, idempotency_key)
+        with self._connection() as db:
+            db.execute("BEGIN")
+            if self._active_bundle_session_row(
+                db, session_id=session.session_id, student_id=student,
+                access_token_hash=access_token_hash, course_key=course, now=now,
+            ) is None:
+                raise PlatformAccessDenied("session revoked before receipt lookup")
+            # The deadline blocks new submissions, not confirmation of an old one.
+            if not db.execute(
+                """SELECT 1 FROM bundle_assignment_releases
+                   WHERE assignment_id=? AND course_key=? AND active=1 AND ready=1
+                     AND (opens_at IS NULL OR opens_at<=?)""", (assignment_id, course, now)
+            ).fetchone():
+                raise PlatformAccessDenied("assignment is not available")
+            row = db.execute(
+                """SELECT r.*, t.release_id AS receipt_release
+                   FROM bundle_submission_idempotency_keys k
+                   LEFT JOIN bundle_submission_requests r
+                     USING (submission_id, student_id, assignment_id, endpoint, idempotency_key, request_hash)
+                   LEFT JOIN bundle_submission_receipts t
+                     ON t.submission_id=r.submission_id AND t.student_id=r.student_id
+                     AND t.assignment_id=r.assignment_id AND t.course_key=?
+                     AND t.source_digest=r.source_digest AND t.source_size_bytes=r.source_size_bytes
+                     AND t.received_at=r.received_at
+                   WHERE k.student_id=? AND k.endpoint=? AND k.assignment_id=? AND k.idempotency_key=?""",
+                (course, *identity),
+            ).fetchone()
+            if row is None:
+                if db.execute(
+                    """SELECT 1 FROM bundle_submission_requests
+                       WHERE student_id=? AND endpoint=? AND assignment_id=? AND idempotency_key=?""",
+                    identity,
+                ).fetchone():
+                    raise PlatformStateError("missing receipt mapping")
+                return None
+            if not row["receipt_release"]:
+                raise PlatformStateError("inconsistent submission receipt")
+            latest = db.execute(
+                """SELECT submission_id FROM bundle_submission_requests
+                   WHERE student_id=? AND assignment_id=?
+                   ORDER BY received_at DESC, rowid DESC LIMIT 1""", (student, assignment_id)
+            ).fetchone()
+            return self._bundle_submission(row), row["receipt_release"], latest["submission_id"]
 
     def list_owned_bundle_submissions(
         self, *, access_token_hash: str, course_key: str, assignment_id: str,
@@ -7444,7 +7660,7 @@ class PlatformStateStore:
         now = utc_iso(at)
         with self._connection() as connection:
             rows = connection.execute(
-                """
+                f"""
                 SELECT r.*
                 FROM bundle_submission_requests AS r
                 JOIN bundle_assignment_releases AS a
@@ -7452,10 +7668,7 @@ class PlatformStateStore:
                 WHERE a.course_key = ? AND r.state = 'graded'
                   AND (
                       a.result_policy IN ('immediate', 'score_only')
-                      OR (
-                          a.result_policy = 'after_deadline'
-                          AND a.due_at IS NOT NULL AND a.due_at <= ?
-                      )
+                      OR (a.result_policy = 'after_deadline' AND {due_sql("r.student_id")} <= ?)
                   )
                 ORDER BY r.received_at, r.submission_id
                 LIMIT ?
@@ -7507,7 +7720,7 @@ class PlatformStateStore:
         parameters.append(limit)
         with self._connection() as connection:
             rows = connection.execute(
-                """
+                f"""
                 WITH download_summary AS (
                     SELECT student_id, assignment_id, COUNT(*) AS download_count,
                            MIN(downloaded_at) AS first_downloaded_at,
@@ -7548,7 +7761,7 @@ class PlatformStateStore:
                     a.assignment_id,
                     a.assignment_key,
                     a.release_id,
-                    a.title, a.due_at,
+                    a.title, {due_sql('p.id')} AS due_at,
                     COALESCE(d.download_count, 0) AS download_count,
                     d.first_downloaded_at,
                     d.last_downloaded_at,
@@ -7738,14 +7951,14 @@ class PlatformStateStore:
     ) -> str:
         modes: list[str] = []
         bundle = connection.execute(
-            """
-            SELECT 1 FROM bundle_assignment_releases
+            f"""
+            SELECT 1 FROM bundle_assignment_releases a
             WHERE assignment_id = ? AND course_key = ?
               AND active = 1 AND ready = 1
               AND (opens_at IS NULL OR opens_at <= ?)
-              AND (due_at IS NULL OR due_at > ?)
+              AND (due_at IS NULL OR {due_sql("?")} > ?)
             """,
-            (assignment_id, course_key, now, now),
+            (assignment_id, course_key, now, student_id, now),
         ).fetchone()
         if bundle is not None:
             modes.append("bundle")
@@ -8044,7 +8257,7 @@ class PlatformStateStore:
             created_at=row["created_at"],
             updated_at=row["updated_at"],
             opens_at=row["opens_at"],
-            due_at=row["due_at"],
+            due_at=row["effective_due_at"] if "effective_due_at" in row.keys() else row["due_at"],
             environment_package=row["environment_package"] if "environment_package" in row.keys() else None,
         )
 

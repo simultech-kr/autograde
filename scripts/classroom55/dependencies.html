@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@jshash@@'; style-src 'sha256-@@csshash@@'; base-uri 'none'; form-action 'none'">
+<title>설치판 구성 검토 · Autograde</title>
+<style>@@css@@</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" width="31" height="31"><rect width="32" height="32" rx="8" fill="#215be1"/><path d="M7 23 15 8h2l8 15M11 18l4 4 7-8" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>Autograde</span>
+  <nav aria-label="검토 메뉴"><a id="browse" href="#explore">구성 탐색</a><a id="reviews" href="#explore">검토 필요</a><a href="#download">파일 받기</a></nav>
+  <span class="release">R10.49.60 · 내부 검토용</span>
+</div></header>
+<main class="wrap">
+  <section class="intro" aria-label="대상 설치판">
+    <div><h1>설치판 구성 검토</h1><p>패키지를 선택해 어떤 구성 요소가 영향을 받는지 확인하세요.</p></div>
+    <label for="profile">설치판 선택<select id="profile"></select></label>
+  </section>
+  <div id="stats">
+    <div><span>구성 항목</span><b id="total"></b></div>
+    <div><span>의존 관계</span><b id="connections"></b></div>
+    <div><span>검토 필요</span><b id="pending"></b></div>
+  </div>
+  <section class="grid" id="explore" aria-label="구성 탐색">
+    <aside>
+      <div class="controls">
+        <div class="between"><h2>구성 요소</h2><span id="count" role="status"></span></div>
+        <input type="search" id="query" aria-label="이름, 버전 또는 검토 번호 검색" placeholder="이름, 버전 또는 검토 번호" autocomplete="off">
+        <select id="group" aria-label="범위 선택"><option value="all">전체 항목</option><option value="npm">웹 포털 · npm</option><option value="python">서버 · Python</option><option value="debian">채점기 · Debian</option><option value="other">내장 코드 및 기타 파일</option><option value="pending">검토 필요</option></select>
+      </div>
+      <div id="results" tabindex="-1"></div>
+    </aside>
+    <article id="details" tabindex="-1" aria-label="선택한 구성 요소">
+      <div class="between"><span id="category"></span><button type="button" id="back" disabled>← 이전 항목</button></div>
+      <div id="identity"><h2 id="name"></h2><span id="version"></span></div>
+      <p id="note"></p>
+      <div id="question" hidden></div>
+      <div id="relationships">
+        <section><h3>이 항목이 사용하는 패키지 <span id="outCount"></span></h3><div id="uses"></div></section>
+        <section><h3>이 항목을 사용하는 패키지 <span id="inCount"></span></h3><div id="usedBy"></div></section>
+      </div>
+      <section id="route"><h3>상위 구성 요소 경로</h3><div id="crumbs"></div></section>
+      <section id="sources"><h3>근거 자료</h3><dl id="evidence"></dl><div id="notices"></div></section>
+    </article>
+  </section>
+  <section id="download" aria-label="파일 받기">
+    <div class="between"><h2>파일 받기</h2><span>선택한 설치판 기준</span></div>
+    <p id="bundle"></p>
+    <div class="links"><a id="bom" download>구성 명세 · CycloneDX 1.6</a><a id="excluded" download>제외 항목과 사유 · JSON</a><a id="summary" download>6종 비교 요약 · JSON</a></div>
+    <details><summary>판독 범위와 설치 파일 지문</summary>
+      <p id="limits"></p>
+      <p>의존 관계는 npm의 설치·개발 선언, Python의 유효한 패키지 요구 사항, Debian의 필수 의존 선언을 대조했습니다. 파일에 포함된 코드와 프로그램의 실행 중 호출 관계는 별개입니다. 학생 IDE와 장비에 설치된 소프트웨어는 확인 범위에서 제외했습니다.</p>
+      <p>검토 필요 건수는 서버의 검토 대상 수입니다. 담당자 회신을 적용하지 않았습니다. 이 자료는 부분 명세이며 제3자 코드 재배포와 판매는 승인되지 않았습니다.</p>
+      <p>통합 설치 ZIP의 SHA-256</p><code id="archive"></code>
+    </details>
+  </section>
+  <footer>Autograde · 내부 기술 검토 자료<a href="#profile">설치판 선택으로 돌아가기 ↑</a></footer>
+</main>
+<noscript>탐색하려면 JavaScript를 켜세요. 구성 명세와 요약은 같은 폴더의 JSON 파일에서도 확인할 수 있습니다.</noscript>
+<script type="application/json" id="data">@@data@@</script>
+<script>@@js@@</script>
+</body></html>

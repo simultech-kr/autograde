@@ -1,0 +1,49 @@
+{
+  "attempts": [
+    {
+      "attempt": "verified",
+      "empty_directories": 7,
+      "mode": "replace",
+      "operator": "google",
+      "work_files": 0
+    },
+    {
+      "attempt": "failed",
+      "empty_directories": 4,
+      "mode": "replace",
+      "operator": "standard",
+      "work_files": 0
+    },
+    {
+      "attempt": "verified",
+      "empty_directories": 7,
+      "mode": "replace",
+      "operator": "standard",
+      "work_files": 0
+    },
+    {
+      "attempt": "verified",
+      "empty_directories": 4,
+      "mode": "upgrade",
+      "operator": "google",
+      "work_files": 0
+    },
+    {
+      "attempt": "failed",
+      "empty_directories": 4,
+      "mode": "upgrade",
+      "operator": "standard",
+      "work_files": 0
+    },
+    {
+      "attempt": "verified",
+      "empty_directories": 4,
+      "mode": "upgrade",
+      "operator": "standard",
+      "work_files": 0
+    }
+  ],
+  "production_approved": false,
+  "retained_work_files": 0,
+  "synthetic": true
+}

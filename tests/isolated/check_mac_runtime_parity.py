@@ -28,6 +28,23 @@ EXCLUDED = ("client-only", "server-only", "babel-packages", "unistore", "@next/f
 PAGES = ("/app", "/app/student", "/app/classroom", "/app/preview", "/app/preview/portal")
 HEALTH, LAB, MISSING = "/app/healthz", "/app/python-lab/frame", "/app/not-a-page"
 LIMIT = 8 << 20
+# SHA-256 of .next/BUILD_ID -> (release, count, SHA-256 of {relative path: file SHA-256}).
+# Derived from the full PYZs pinned in scripts/build_mac_classroom_runtime.py.
+# Never select a profile by the observed number of files or by the install folder name.
+STATIC_PROFILES = {
+    "e379e8f441b2a7e192006fc3f00021bc01275ca1deb6da88316a66bf85bc601e":
+        ("10.49.2", 33, "7519a57607f841a2f05e51214155c504fde9958a9c047dde0d0aa0078aaa9948"),
+    "e85b7c9f68701341677602ce55e003a18abe769dd4e2041e7b62e5d6ce5dcd1e":
+        ("10.46.1", 32, "20f1f01bf0b1eb2d8d2b53953c8f30ee1d729d82254a297aec350fca98ff56f6"),
+    "7b5797744b0a762779c2670692ce855e0154f41fe42b783181e02a3edf9546df":
+        ("10.47.0", 32, "822568aa326754cd55c4df11ba47bd201f77e1fd0d3a18e5d8167c2150dd60f8"),
+    "67cac588f449c1144987a9c0a3268448e05ae01b2a941ae0c6e9579049d0c924":
+        ("10.48.0", 32, "000d778699a63d8578865685bf62b862fec63d7dca5b54fba5b5a8862989a8df"),
+    "37ff2e93f91dbbed93dfb8e7bd5e89e913deef99184edb84eb2f32b8e9c5d963":
+        ("10.48.1", 32, "692f1eae8447fdd582df326bea81c3717a66a5a44081bbe221b36a4e1a6f7c3e"),
+    "61db4aeeeac14c00b85830dd6696abd20661da100f8758bab47f746de0b380cb":
+        ("10.49.0", 33, "a72f7a79d0c29c1b61ce27d567f6bbbf679f9e9bea10cd2bb957da7a3a5e0a1f"),
+}
 
 
 class ParityError(ValueError):
@@ -135,7 +152,15 @@ def page(port, path, seen):
     return status, headers.get_content_type(), sha256(policy).hexdigest(), sha256(body).hexdigest()
 
 
-def snapshot(root, seen):
+def verify_static(assets, profile):
+    _, count, expected = profile
+    require(len(assets) == count, "unexpected static file count")
+    inventory = {path: digest for path, (_, digest) in assets.items()}
+    data = json.dumps(inventory, sort_keys=True, separators=(",", ":")).encode()
+    require(sha256(data).hexdigest() == expected, "unexpected static files or contents")
+
+
+def snapshot(root, seen, profile):
     with TemporaryDirectory(prefix="autograde-parity-", dir="/private/tmp") as folder:
         with server(root, Path(folder)) as (web, port):
             pages = [page(port, path, seen) for path in (HEALTH, *PAGES, LAB, MISSING)]
@@ -148,7 +173,7 @@ def snapshot(root, seen):
                 status, headers, data = fetch(port, "/app/_next/static/" + quote(name))
                 require(status == 200 and data == item.read_bytes(), "static content mismatch")
                 assets[name] = (headers.get_content_type(), sha256(data).hexdigest())
-            require(len(assets) == 32, "unexpected static file count")
+            verify_static(assets, profile)
             return pages, assets
 
 
@@ -185,11 +210,14 @@ def compare(original, compact):
                     "wrong compact profile")
     build = (original / WEB / ".next/BUILD_ID").read_bytes()
     require(build and build == (compact / WEB / ".next/BUILD_ID").read_bytes(), "different web builds")
+    profile = STATIC_PROFILES.get(sha256(build).hexdigest())
+    require(profile is not None, "unknown web build")
     seen = set()
-    baseline = snapshot(original, seen)
-    require(snapshot(compact, seen) == baseline, "web responses differ")
+    baseline = snapshot(original, seen, profile)
+    require(snapshot(compact, seen, profile) == baseline, "web responses differ")
     pages, assets = baseline
     return dict(schema="autograde.mac-runtime-parity.v1", passed=True, synthetic=True, production_approved=False,
+                release=profile[0], static_inventory_sha256=profile[2],
                 page_count=len(pages) - 1, not_found_verified=True, static_files=len(assets),
                 cli_files=check_startup_files(original, seen),
                 normalized_responses_sha256=sha256(json.dumps(pages).encode()).hexdigest(),
@@ -218,7 +246,7 @@ def main():
         # No user paths, raw responses or process output in diagnostics.
         reason = str(exc) if isinstance(exc, ParityError) else "runtime or file check failed"
         sys.exit("Synthetic web parity failed: " + reason)
-    print("Verified seven local routes, a missing page and 32 static files.")
+    print(f"Verified seven local routes, a missing page and {result['static_files']} static files.")
 
 
 if __name__ == "__main__":

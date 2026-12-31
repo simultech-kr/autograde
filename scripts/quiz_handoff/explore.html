@@ -1,0 +1,26 @@
+<section id="explore" aria-labelledby="explore-title">
+  <div class="row">
+    <h2 id="explore-title">69점이 70점으로 바뀌면?</h2>
+    <span class="tag">통과 기준 70점 이상</span>
+  </div>
+  <p>여섯 번의 퀴즈에서 통과한 횟수와 가장 길게 연속으로 통과한 횟수를 비교해 보세요.</p>
+  <div class="trace-layout">
+    <div>
+      <ol id="scores" aria-label="퀴즈 점수">
+        <li>71</li><li>72</li><li class="break">69</li><li>70</li><li>70</li><li>75</li>
+      </ol>
+      <div class="trace-tools" hidden>
+        <button id="score-toggle">세 번째 점수를 70으로 변경</button>
+        <button id="trace-next" class="primary">한 단계 실행</button>
+        <button id="trace-reset">처음부터</button>
+      </div>
+    </div>
+    <div id="trace" aria-live="polite" aria-atomic="true">
+      <div class="trace-pair">
+        <span>전체 통과 <b id="score-count">5</b>회</span><span>최장 연속 <b id="score-best">3</b>회</span>
+      </div>
+      <p>현재 연속 <strong id="trace-now">0</strong>회　지금까지 최장 <strong id="trace-best">0</strong>회</p>
+      <p id="trace-state">69에서 통과 기록이 끊겨 연속 구간은 앞의 2회, 뒤의 3회로 나뉩니다.</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,26 @@
+{
+  "activation": true,
+  "archive_sha256": "2305542b007fe8364c4b3e7f84928964204ac44833d0916096bd7c5b32f11e68",
+  "autosave": true,
+  "exercise_lab_sha256": "cd187fe73106f7a2394ea654b22851ce850e1146372c7cf59715aca4f73470b6",
+  "first_grade": 100,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "installed_imports_checked": true,
+  "installed_package_files": 269,
+  "next_build_id": "lm0qXYdQ2FqPaceZtOIF4",
+  "official_submissions_from_autosave": 0,
+  "screenshots": {
+    "activation-issued-1366.png": "81a2531f877e6f7f57a7dd4f66e9db7b43f888c99d45d5c1980333a7878fff82",
+    "activation-issued-375.png": "fd769b59d8d46746953dd6b1f5e851758efb3fbeeb00e28202ad72ab4a992f7e",
+    "activation-needed-1366.png": "731543d62c8b13f2cc873efc7131957a095777b018f98289ec14981e1a972161",
+    "activation-needed-375.png": "d3ca38a2419eb3e42931a4edd772691eccd1e43579910830cadeb5d351a70818",
+    "autosave-conflict.png": "3bf6f717ae57ccc8f91285a2cde68aefee0ecd105a9f83e8d56d15645dbec171",
+    "autosave-mobile.png": "e70848dbb8ed0b2212512d23ed068bed329d165b5ca333b1d9cedb3c901542eb",
+    "autosave-opt-in.png": "174fb28963186178e31c577071699c2edf119fad8c9b56ced7dc3ab6d5d86a9b",
+    "autosave-saved.png": "a7db81c3f7998412616d6cbcbb29fa06dc83199e2933ebc191b9fbfb84114dfa"
+  },
+  "semver_component": "semver@7.8.6",
+  "semver_provenance_sha256": "0324ca5c4e4fd362a1d60db7d6003fcaedbfc439709813822a5d1a3229a55013",
+  "semver_verified": true,
+  "wheel_sha256": "f4622171cb484c26e2532358c51964953ce83dd495a9dd94d34e87511f1390fa"
+}

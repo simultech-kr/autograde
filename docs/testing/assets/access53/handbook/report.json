@@ -1,0 +1,36 @@
+{
+  "bad_origins_rejected": 16,
+  "chrome": "159.0.8154.113",
+  "dark_and_light": true,
+  "external_requests": 0,
+  "handouts": {
+    "operator": {
+      "example_sha256": "ee10fdb4c628ecefc8b9361c39f157a105b227ebcaecf710d96febb05ade560b",
+      "pages": 1,
+      "path": "/instructor"
+    },
+    "student": {
+      "example_sha256": "a3b254ef372ec10319f5019a06e883ba4c0b99a9778158e277e7c5c6500927d5",
+      "pages": 1,
+      "path": "/app/student"
+    },
+    "teacher": {
+      "example_sha256": "915bea5951a35770cf0564048e154c47d16bf4386de70c6f781610d2d08be718",
+      "pages": 1,
+      "path": "/instructor"
+    }
+  },
+  "no_script_fallback": true,
+  "ok": true,
+  "saved_addresses": 0,
+  "sha256": "e4e65378366eaaf2afc2a256fc0a7cdc264c1aab04f7886ea320e2080afdeda5",
+  "views": 36,
+  "widths": [
+    320,
+    375,
+    640,
+    768,
+    1101,
+    1366
+  ]
+}

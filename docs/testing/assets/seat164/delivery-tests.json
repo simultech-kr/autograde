@@ -1,0 +1,10 @@
+{
+  "loopback": true,
+  "passed": 13,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_check_receipt_delivery.py": "4c67adf18ac8e973fe09838b10bad94ade3e8f83e628acd439b15cf140e3c853"
+  }
+}

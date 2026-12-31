@@ -3,6 +3,7 @@
 import * as fs from 'node:fs';
 import { compilePolicyRuntime } from './policy-runtime.mjs';
 import { protectMacBuild } from './mac-build-privacy.mjs';
+import { patchMacSharedClose } from './mac-shared-close.mjs';
 import { bundleDesktopWorkbench } from './desktop-workbench.mjs';
 import { agentDependency } from './classroom-runtime.mjs';
 import { prepareClassroomDistribution } from './distribution-inventory.mjs';
@@ -256,6 +257,7 @@ export function packageMacos({ source, node, output, institutionProfile, zip = t
       approvedBuiltins: plan.approvedBuiltins, extensionVersion: checked.extensionVersion, policy: 'standard',
       minimumMacOS: '13.5', upstreamCommit: upstream.commit, nodeVersion: nodeInfo.version, distribution: 'macos-shared-lab-pilot' };
     fs.writeFileSync(path.join(resources, 'autograde/bundle.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+    patchMacSharedClose(app);
     fs.writeFileSync(path.join(contents, 'Info.plist'), infoPlist(version, process.arch));
     execFileSync('/usr/bin/xcrun', ['clang', '-arch', process.arch === 'x64' ? 'x86_64' : 'arm64', '-fobjc-arc', '-framework', 'Cocoa', '-mmacosx-version-min=13.5', nativeSource, '-o', path.join(contents, 'MacOS/AutogradeLauncher')], { stdio: 'inherit' });
     execFileSync('/usr/bin/plutil', ['-lint', path.join(contents, 'Info.plist')], { stdio: 'inherit' });

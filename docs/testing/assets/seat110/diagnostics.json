@@ -1,0 +1,26 @@
+{
+  "groups": [
+    {
+      "options": [
+        "scripts/ide/check-ubuntu-classroom-python.test.mjs",
+        "scripts/ide/check-practice-build.test.mjs",
+        "scripts/ide/check-windows-classroom.test.mjs",
+        "scripts/ide/package-windows-classroom-check.test.mjs",
+        "scripts/ide/windows-field-guide.test.mjs",
+        "ide/code-oss/linux-endpoints.test.mjs"
+      ],
+      "tests": 100
+    },
+    {
+      "options": [
+        "--test-name-pattern=the installer pins",
+        "scripts/ide/install-ubuntu-ide.test.mjs"
+      ],
+      "tests": 1
+    }
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 21654
+}

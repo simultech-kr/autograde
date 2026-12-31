@@ -1,0 +1,36 @@
+{
+  "active_network_checks": false,
+  "components_pending": 43,
+  "external_google_account_tested": false,
+  "mac_installations": {
+    "google": "aa707c2b86b55b21f0ed8ac2075182ba724cf21f48a490f470225887571ef8ef",
+    "standard": "44628a9c387e0f9bc7af9dbe5b2ce9a5248ae1c126fda9390d548a334080d9e1"
+  },
+  "physical_seats": false,
+  "production_approved": false,
+  "receipt_checks": {
+    "chrome": 13,
+    "mac": 13,
+    "publisher_verified": false,
+    "ubuntu_amd64": 5,
+    "ubuntu_arm64": 5
+  },
+  "redistribution_approved": false,
+  "release": "R10.49.58",
+  "signed": false,
+  "verified_artifacts": {
+    "Autograde-Classroom-R10.49.58-google-macos-arm64.zip": "203e130dc028ba99926b177f52aaa6622c2ae6205d8433df28473a8b378f5d82",
+    "Autograde-Classroom-R10.49.58-google-ubuntu-amd64.zip": "0d7ca56233dbbdded34584e8669ffdf7d623093b5a5270f2caa0746bad5013ab",
+    "Autograde-Classroom-R10.49.58-google-ubuntu-arm64.zip": "532345bba0a545e66cdf8ebdb29fb592f1ea0908cfecef5b99b1fa114879a241",
+    "Autograde-Classroom-R10.49.58-standard-macos-arm64.zip": "3c99a32c13737f3973f52cad44231b2c44bfae8cf66bf67bc6144998ffda850c",
+    "Autograde-Classroom-R10.49.58-standard-ubuntu-amd64.zip": "ebb34bb9472025a188e75efe10d62dbb984d3fed306e6a23c75b79870e52f1d8",
+    "Autograde-Classroom-R10.49.58-standard-ubuntu-arm64.zip": "69f0d43236f3eb0c19c8407ce09416b70f0e31291fac66dacb3ea02f9b764762",
+    "Autograde-Portal-Update-R10.49.58.zip": "f69adbfee34b7759b54757e9291602058b644b855811146695e634f1159ffed0",
+    "Autograde-Server-R10.49.58-google-macos-arm64.zip": "0f68e79831235e31308626f7fde01238bd12ec9248061af8de5ac5cbc8940585",
+    "Autograde-Server-R10.49.58-google-ubuntu-amd64.zip": "169596ec30e3e1e75536d46726b7bce6044056841b67b956bb28d2199358d19e",
+    "Autograde-Server-R10.49.58-google-ubuntu-arm64.zip": "be01e7f67d86ec1ce1f52321714c1f7d489eacf1f13f463dfb851f3e2efc8f1f",
+    "Autograde-Server-R10.49.58-standard-macos-arm64.zip": "52953b25666450862842fabccde2613661f9fed6e7815e9e8bdaa46c24e4985d",
+    "Autograde-Server-R10.49.58-standard-ubuntu-amd64.zip": "48353d49d0fd513a09936443d2ec062496c58da3e9ac873783feaf1056f95228",
+    "Autograde-Server-R10.49.58-standard-ubuntu-arm64.zip": "c8cf666bcb9efb76a1048f8dac007106a74b2ee98c26697ec6fee8b5858c8c69"
+  }
+}

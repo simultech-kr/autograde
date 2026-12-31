@@ -1,0 +1,11 @@
+{
+  "modules": [
+    "tests/unit/test_lookup_continuity.py",
+    "tests/unit/test_receipt_continuity.py"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 12381606,
+  "tests": 26
+}

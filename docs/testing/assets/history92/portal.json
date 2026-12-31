@@ -1,0 +1,79 @@
+{
+  "base_commit": "2eae2a11538e3b52bb27effd920afe9a73af01c3",
+  "checks_sha256": "d5eae75bfda213362bfa2b90bf42eb1535f400acde1a3b11411acf0bf7efea51",
+  "checks_unchanged": true,
+  "chrome": "159.0.8154.113",
+  "next": "16.4.6",
+  "node": "v26.13.0",
+  "passed": true,
+  "portal_sha256": "6f6c4f5634f4c5217d15737232600b450322cda3d3df60f667acf643ef0b2e44",
+  "portal_unchanged": true,
+  "python": "3.12.7",
+  "python_collected": 26744,
+  "python_passed": 1645,
+  "schema": "autograde.portal-checkout.v1",
+  "screens": [
+    "catalog_controls",
+    "portal_admin_navigation",
+    "portal_menu_fit",
+    "portal_menu_loading",
+    "portal_navigation",
+    "portal_navigation_archived",
+    "student_attempts_next",
+    "student_handoff",
+    "student_navigation_return",
+    "student_records"
+  ],
+  "server_fixtures": {
+    "checks_sha256": "d5eae75bfda213362bfa2b90bf42eb1535f400acde1a3b11411acf0bf7efea51",
+    "passed": true,
+    "portal_sha256": "6f6c4f5634f4c5217d15737232600b450322cda3d3df60f667acf643ef0b2e44",
+    "production_approved": false,
+    "scratch_removed": true,
+    "temporary_file_bytes": 1153361650,
+    "tests": 1645
+  },
+  "source_files": 7688,
+  "source_sha256": "01ec3578a37a71d768e074361f00560f42fc2552aa438235eea5cd4337ba175a",
+  "source_unchanged": true,
+  "steps": [
+    {
+      "name": "source",
+      "passed": true,
+      "seconds": 3.98
+    },
+    {
+      "name": "dependencies",
+      "passed": true,
+      "seconds": 8.3
+    },
+    {
+      "name": "collection",
+      "passed": true,
+      "seconds": 28.13
+    },
+    {
+      "name": "server",
+      "passed": true,
+      "seconds": 415.83
+    },
+    {
+      "name": "web",
+      "passed": true,
+      "seconds": 70.03
+    },
+    {
+      "name": "browser",
+      "passed": true,
+      "seconds": 86.81
+    },
+    {
+      "name": "source_review",
+      "passed": true,
+      "seconds": 2.21
+    }
+  ],
+  "uv": "0.10.9",
+  "web_passed": 583,
+  "worktree_changes": true
+}

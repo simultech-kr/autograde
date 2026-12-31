@@ -1,0 +1,22 @@
+{
+  "modules": [
+    "first_class_doctor",
+    "first_class_doctor_guide",
+    "first_class_build_matrix",
+    "install_diagnosis",
+    "qa_storage",
+    "workspace_storage",
+    "stable_run",
+    "stable_retry",
+    "first_class_delivery",
+    "first_class_receiving",
+    "first_class_ubuntu_guest",
+    "first_class_intake",
+    "first_class_recovery",
+    "first_class_release",
+    "first_class_bus"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "tests": 461
+}

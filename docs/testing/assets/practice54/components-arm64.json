@@ -1,0 +1,454 @@
+{
+  "cpu": "arm64",
+  "full_sbom": false,
+  "grader": {
+    "arch": "arm64",
+    "archive_sha256": "3013a372a6dd2582d759bdb22f2a1910ed5b4aaaedf65c3318f1898c58b26320",
+    "debian_package_count": 105,
+    "inventory_sha256": "28cf729bef57f77337e16a8fbe1e58cbe94e21409a34a7350ae501e1d1ca6eac",
+    "manifest_sha256": "457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+    "notice_count": 124,
+    "notices": {
+      "notices/CPython.txt": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "notices/common-licenses/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "notices/common-licenses/Artistic.txt": "b7fd9b73ea99602016a326e0b62e6646060d18febdd065ceca8bb482208c3d88",
+      "notices/common-licenses/BSD.txt": "5d588eb3b157d52112afea935c88a7ff9efddc1e2d95a42c25d3b96ad9055008",
+      "notices/common-licenses/CC0-1.0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "notices/common-licenses/GFDL-1.2.txt": "d8e94ae5fdb5433fcae2961aeb1a8cf17174d6f4a0465d24bf37dd8a038bd439",
+      "notices/common-licenses/GFDL-1.3.txt": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+      "notices/common-licenses/GFDL.txt": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+      "notices/common-licenses/GPL-1.txt": "d77d235e41d54594865151f4751e835c5a82322b0e87ace266567c3391a4b912",
+      "notices/common-licenses/GPL-2.txt": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "notices/common-licenses/GPL-3.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "notices/common-licenses/GPL.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "notices/common-licenses/LGPL-2.1.txt": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "notices/common-licenses/LGPL-2.txt": "681e386e44a19d7d0674b4320272c90e66b6610b741e7e6305f8219c42e85366",
+      "notices/common-licenses/LGPL-3.txt": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "notices/common-licenses/LGPL.txt": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "notices/common-licenses/MPL-1.1.txt": "f849fc26a7a99981611a3a370e83078deb617d12a45776d6c4cada4d338be469",
+      "notices/common-licenses/MPL-2.0.txt": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+      "notices/debian/adduser.txt": "b143053a4862ab354831487b5f8bd31dc9ffdc589d15de9d9c764332a0209796",
+      "notices/debian/apt.txt": "b4701305243d8d746f4acaafe15d94f946251b05691bd6917fef41dd15e9ee12",
+      "notices/debian/base-files.txt": "fd7e4aae7e7b05f217bcf2d02322825c360e66c52c4c2f1b28d784d6297a1c23",
+      "notices/debian/base-passwd.txt": "0f1cde79bd80a75f9029ae9a8c252b642223027ef36f6989c63a8230aae576a7",
+      "notices/debian/bash.txt": "06319d84c3e5ed096036f6a9310a030c7e84e50dff2b8a6792285c83ec0ada73",
+      "notices/debian/bsdutils.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+      "notices/debian/ca-certificates.txt": "e85e1bcad3a915dc7e6f41412bc5bdeba275cadd817896ea0451f2140a93967c",
+      "notices/debian/coreutils.txt": "24e86c5ca53d6bfd8e0c47988160daa62d10a74997fe11f651e1d9533c78bff6",
+      "notices/debian/dash.txt": "d98c53f281321baad38164aa9ae6e368a9253be6ec51bd26a759b5e72b326f4a",
+      "notices/debian/debconf.txt": "57163c71bd8a5289660892827dd0dfaa7fef47f89deedc9dc6711ced7d0a28d7",
+      "notices/debian/debian-archive-keyring.txt": "b32aecaae84643700a33bc9ee83fa9b36938d35aa7b61b5042092eca77ddb732",
+      "notices/debian/debianutils.txt": "fd2d797e208bcfb713510e47a89867191180943e1167d44c2acd8ff1b88e5c10",
+      "notices/debian/diffutils.txt": "8654d7cc7cdae1f31bb67a3ce5bf35d512c0bdfffd071df757edc54153cc7930",
+      "notices/debian/dpkg.txt": "7442bdadcd44e818fddd786057db07639cc68225c389c7c240d3bb3984b05173",
+      "notices/debian/e2fsprogs.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+      "notices/debian/findutils.txt": "8fbcc77ed31f480a85654e9b6d1d25cbb95b62e9dc5159ae1565bca684c3e1dc",
+      "notices/debian/gcc-12-base.txt": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "notices/debian/gpgv.txt": "84dab06b5c1baf3a7a45c3cdc5f98fb121234e98fdd6266c3f773d54fcdc4f54",
+      "notices/debian/grep.txt": "42d9b4d610396b1e8d1303dcb9487af3f5a2d2709623cf03a04cf76acdf6c5e3",
+      "notices/debian/gzip.txt": "1ca5dd5098fe2e1c0f0d05196f5b3da8b414a807702e6ca8b536eb5fd3059130",
+      "notices/debian/hostname.txt": "94189fc5a9a7b7224d96e1a0cfdfe9be0df2018b04bf21d591627ab96b30cad1",
+      "notices/debian/init-system-helpers.txt": "7534601cc4fa513804d16490359f5831e7b6a1212da3bbf948bebdd4c8799783",
+      "notices/debian/libacl1.txt": "9a2dfb4a5abc7e84be2cc41f1089be665519c9409549296f6c19de57ab1d37c2",
+      "notices/debian/libapt-pkg6.0.txt": "b4701305243d8d746f4acaafe15d94f946251b05691bd6917fef41dd15e9ee12",
+      "notices/debian/libattr1.txt": "0cbec745d85ea775450b2d54fac55277197f429e52d611f72852ed420450620e",
+      "notices/debian/libaudit-common.txt": "6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc",
+      "notices/debian/libaudit1.txt": "6c7011e93f643b112c4cc3622131e28a30477afad6c4f5efe466b13aa7f603cc",
+      "notices/debian/libblkid1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+      "notices/debian/libbz2-1.0.txt": "832ed535ff3c3d025a8d2348eb1b697b89addcf2eaadbc17650262040b9145e2",
+      "notices/debian/libc-bin.txt": "40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987",
+      "notices/debian/libc6.txt": "40c7e1f2118531f038ca22999bd976901254e1bc5cd1b0f0211bdd064c599987",
+      "notices/debian/libcap-ng0.txt": "49b5db19990a3e3cc1a9ed716aed231f6f3c1c217e58f62ae4dc2818c6d3e9cc",
+      "notices/debian/libcap2.txt": "e60a5642e12e340060e4e519a65b2eb0330be2917854841c644e36268f607d54",
+      "notices/debian/libcom-err2.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+      "notices/debian/libcrypt1.txt": "5a5e7ca0e9f3f9679977e3a3e9ede45ad92885a3297ea78e766979f9866c5a16",
+      "notices/debian/libdb5.3.txt": "8b53da37d73289d9df7317b3a2dbe16491f1fa9fec8b77b86d69704b40ce2c26",
+      "notices/debian/libdebconfclient0.txt": "cf63099896d1c0f6529c41b8d95738e6fea342ffba609187d339c4f38ce36ecc",
+      "notices/debian/libext2fs2.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+      "notices/debian/libffi8.txt": "f83d2ecba1ea4d99957e81c50bebbd076a128194288a3ec22cc8ccdb77c43087",
+      "notices/debian/libgcc-s1.txt": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "notices/debian/libgcrypt20.txt": "95db2f9da663f2bfe2aabe9c72fce9d6c9ae767b912f397d7823f50bd55a1a7d",
+      "notices/debian/libgdbm6.txt": "8bea8cf2f94cd8b37a0b8b3a2b974122b9194c1165e6ad508e366c74679e8817",
+      "notices/debian/libgmp10.txt": "7d366aef5ba325150246de1d7820c4c9926cd27ca61a69948492b26cd3b61601",
+      "notices/debian/libgnutls30.txt": "bb7e5c24b3e27bbba5671dd710d159a0066833bda4caa1d55d8027ffed539337",
+      "notices/debian/libgpg-error0.txt": "8760fd36efa1d7186f8769d4e76a3e678045b94d54465bf6f2db5eb871c7c27f",
+      "notices/debian/libgssapi-krb5-2.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "notices/debian/libhogweed6.txt": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93",
+      "notices/debian/libidn2-0.txt": "41702469f28e8ff406345e3d1dd0c741f11bdfca319264f67036efd6aaa79e4b",
+      "notices/debian/libk5crypto3.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "notices/debian/libkeyutils1.txt": "c62fe37d22203046611112bc10a9e03a39a7f73bec1b061e7c615326166d9ff5",
+      "notices/debian/libkrb5-3.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "notices/debian/libkrb5support0.txt": "936728f4181718f42951b881c1e8f1386bf6b2723c4fbc533c374d6f42c71816",
+      "notices/debian/liblz4-1.txt": "d3be0f43fe14da244f97c451bbae789c0acf868612598a69f5f22a289abeca40",
+      "notices/debian/liblzma5.txt": "a2dc8fac0f496e1c58aff67018cf0c6b88336316afa5642f9335b71642e28aa8",
+      "notices/debian/libmd0.txt": "4365ef6255ad553fce69dd4bc0e093472c5d0e41b8ea493a545cc926ce171aa6",
+      "notices/debian/libmount1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+      "notices/debian/libncursesw6.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+      "notices/debian/libnettle8.txt": "ca2ca597320220c00ef6dc0fe5d0d82025548d6d4ba80e85615eb691f9021f93",
+      "notices/debian/libnsl2.txt": "7d9c79b73fd956319a90cd210441498b225e00960352c4c6d447436481bb0eec",
+      "notices/debian/libp11-kit0.txt": "ed139379f7c874f0ee75f3ddcc2e01091dd828d84ee1a0bdff6a1c5673ee6e58",
+      "notices/debian/libpam-modules-bin.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+      "notices/debian/libpam-modules.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+      "notices/debian/libpam-runtime.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+      "notices/debian/libpam0g.txt": "9596b9028339d66c285422237728d6170e1e29d0b0d9adf0e9f1bda82e2391ce",
+      "notices/debian/libpcre2-8-0.txt": "030511beb4d9d620ad09914c369c36ec0528dcf301d1923cc643c948ee7c6a38",
+      "notices/debian/libreadline8.txt": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+      "notices/debian/libseccomp2.txt": "6da0653a365b80ab31478dbfe9e7c358e80d58b6d2b52b4e16b4dbb42d7d9f5c",
+      "notices/debian/libselinux1.txt": "641806738b0c6a3d03168c2649e6b94205198bb66cd557e6bae3a20b71c9bb0b",
+      "notices/debian/libsemanage-common.txt": "e00e6a86c598f9e24ced0180a70a5f2f2e45e133d93adf2b17ce8a06ce4b1b51",
+      "notices/debian/libsemanage2.txt": "e00e6a86c598f9e24ced0180a70a5f2f2e45e133d93adf2b17ce8a06ce4b1b51",
+      "notices/debian/libsepol2.txt": "78d2a34606a0302057ec499a3b3c07bcbc43ca334064ce4c80891a0f69c8f6c6",
+      "notices/debian/libsmartcols1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+      "notices/debian/libsqlite3-0.txt": "78e9df8f8153c91c762ec970b82d224ac4d30f05aa7773e7e17e268141e53873",
+      "notices/debian/libss2.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+      "notices/debian/libssl3.txt": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+      "notices/debian/libstdc++6.txt": "da8191658b3452ce9caf31638ba61dab31a38c619fa39df119812e050f592fd3",
+      "notices/debian/libsystemd0.txt": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3",
+      "notices/debian/libtasn1-6.txt": "572ad60ad184d8f52c6dc66d83a61a68f137db560b3452ce00588c9ecf128a65",
+      "notices/debian/libtinfo6.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+      "notices/debian/libtirpc-common.txt": "401dcf98d8ef2b712ec6ab310dbf727fc2cdce290bfde5b6d0b609a927530217",
+      "notices/debian/libtirpc3.txt": "401dcf98d8ef2b712ec6ab310dbf727fc2cdce290bfde5b6d0b609a927530217",
+      "notices/debian/libudev1.txt": "a7d06854714a1ca99f6dbd1a1641dde5bcf28635be149f6554449618f8f427f3",
+      "notices/debian/libunistring2.txt": "0035f89e5317f3cec389383e8727788521b0fde3e75cea881fa0e92e1d48cb57",
+      "notices/debian/libuuid1.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+      "notices/debian/libxxhash0.txt": "a123c93b07e781919ae996276ac02bb1c8b19dfde88176cd1240ab277c14a4ce",
+      "notices/debian/libzstd1.txt": "35e85e8e9bbb71492c5f5dddf39ed65b68775a02ad8d710c25d097b497f06c49",
+      "notices/debian/login.txt": "a4c3e5b19700dd3cc5961663d204bd7150f65f913314682aede5931548c436d5",
+      "notices/debian/logsave.txt": "1ca415a294c0e56958c4f795b3f1f69ea3479bca53d7811f5cdd020a258949db",
+      "notices/debian/mawk.txt": "167d04422f2fdf76ab565878c23be8ba0c2ebb2c57a5dac0a5a59ccd27e747a5",
+      "notices/debian/mount.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+      "notices/debian/ncurses-base.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+      "notices/debian/ncurses-bin.txt": "f0974fb41778e23c94111ff90da0546de8971f8270c58877283d372e6bd7f17e",
+      "notices/debian/netbase.txt": "795b66147ea5ad692991caa7008ece551fb0fa88b9c53656223bd1518dc58ab2",
+      "notices/debian/openssl.txt": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35",
+      "notices/debian/passwd.txt": "a4c3e5b19700dd3cc5961663d204bd7150f65f913314682aede5931548c436d5",
+      "notices/debian/perl-base.txt": "b52f3ca17b45473cb0da6ec46748949101fcf0dda1fd5d8b306e6c97fd41af4d",
+      "notices/debian/readline-common.txt": "3591a8e4de849d910c5ee9045388344ef151c23b10cf8c6b1950f89f1ba1569c",
+      "notices/debian/sed.txt": "719320e425e8e6da53a55e0fcfa2f2ed9b1332cea16abd65321bd651b2a88568",
+      "notices/debian/sysvinit-utils.txt": "ad7cb339e58a88918a883d553ca236795191f027e158788a8b33f747ff502fb2",
+      "notices/debian/tar.txt": "bea61e0c172868e07845cf50423f97f093a9a46de167dbbe333a38be610c8e00",
+      "notices/debian/tzdata.txt": "cb61132bc0fc7b26ef5a82ee18b2fb644a1362f4f286ed980ff22e408471f59a",
+      "notices/debian/usr-is-merged.txt": "9836bfe2ef94505bbf29701e8c90799ab1a5fd966d26d60d019a822cdbf3d61a",
+      "notices/debian/util-linux-extra.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+      "notices/debian/util-linux.txt": "30539a2df6a89d844f43c727505a3193a60515f8ec6cdede8cc515ed22941d1c",
+      "notices/debian/zlib1g.txt": "9e5b96d63773a5d177ba264254390f792be07e41748ebd94730981c6cac31cc6",
+      "notices/pip.txt": "634300a669d49aeae65b12c6c48c924c51a4cdf3d1ff086dc3456dc8bcaa2104"
+    },
+    "os": "linux",
+    "path": "grader.pyz",
+    "pip_vendored_count": 18,
+    "pip_version": "25.0.1",
+    "python_version": "3.12.14",
+    "sha256": "e7729450bf44014ab6e8c39c92d76e8722d4b371f8dd36ac934fb83c91b7533c",
+    "size": 46992314,
+    "upstream": "docker.io/library/python:3.12-slim-bookworm@sha256:0f5b26b9518d002b6173fd61daad821fa340635ebfec5bba471013f9ca114579"
+  },
+  "internal_only": true,
+  "license_review_complete": false,
+  "origins": {
+    "field": {
+      "path": "Autograde-Ubuntu-Field-R10.49.46.zip",
+      "sha256": "63de301b78e5e848bcb7f7572302a3e9486339fed56b929073eba26cb1c2ceb4"
+    },
+    "grader": {
+      "path": "Autograde-Ubuntu-Field-R10.49.46/arm64/Autograde-Ubuntu-Field-R10.49.46-arm64.zip",
+      "sha256": "bfe9356e07572c832f4208722a88bf40b396b2fedf1cc6079387a01ff04100bd"
+    },
+    "wheels": {
+      "path": "Autograde-Ubuntu-Field-R10.49.46/offline/google/ubuntu-arm64.zip",
+      "sha256": "d3926703de45ab0e382860670c1a458552e03525db3c9f5a1e9e0dad6faf1114"
+    }
+  },
+  "production_approved": false,
+  "qa_sha256": "abb43de6abe2bde152a598ecdbc720667388c9d5c6730848cea88788c37a4d70",
+  "redistribution_approved": false,
+  "release": "R10.49.54",
+  "schema": "autograde.station-media.v1",
+  "size": 55575847,
+  "wheels": [
+    {
+      "declared": "MPL-2.0",
+      "name": "certifi",
+      "notices": {
+        "certifi-2026.11.20.dist-info/licenses/LICENSE": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7"
+      },
+      "path": "wheels/certifi-2026.11.20-py3-none-any.whl",
+      "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+      "size": 127913,
+      "version": "2026.11.20"
+    },
+    {
+      "declared": "MIT-0",
+      "name": "cffi",
+      "notices": {
+        "cffi-2.1.1.dist-info/licenses/LICENSE": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63"
+      },
+      "path": "wheels/cffi-2.1.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "sha256": "68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890",
+      "size": 222389,
+      "version": "2.1.1"
+    },
+    {
+      "declared": "MIT",
+      "name": "charset-normalizer",
+      "notices": {
+        "charset_normalizer-3.5.3.dist-info/licenses/LICENSE": "6d0d41bfe170ac6c7dc248c9a63e254d0fb45a60d50a8257d0af92c6e249b887"
+      },
+      "path": "wheels/charset_normalizer-3.5.3-py3-none-any.whl",
+      "sha256": "96e268b0cbda016ac519513294fcd17032264085b600abaac58b93049477e132",
+      "size": 68878,
+      "version": "3.5.3"
+    },
+    {
+      "declared": "BSD-3-Clause",
+      "name": "click",
+      "notices": {
+        "click-8.5.0.dist-info/licenses/LICENSE.txt": "9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d"
+      },
+      "path": "wheels/click-8.5.0-py3-none-any.whl",
+      "sha256": "255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360",
+      "size": 125251,
+      "version": "8.5.0"
+    },
+    {
+      "declared": "Apache-2.0 OR BSD-3-Clause",
+      "name": "cryptography",
+      "notices": {
+        "cryptography-50.0.2.dist-info/licenses/LICENSE": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb",
+        "cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+        "cryptography-50.0.2.dist-info/licenses/LICENSE.BSD": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb"
+      },
+      "path": "wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+      "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "size": 4737859,
+      "version": "50.0.2"
+    },
+    {
+      "declared": "PSFL",
+      "name": "defusedxml",
+      "notices": {
+        "defusedxml-0.7.1.dist-info/LICENSE": "b80ce9da8c42a1f91079627fbbe2bf27210ae108a0ffe5f077d5b08e076c24c8"
+      },
+      "path": "wheels/defusedxml-0.7.1-py2.py3-none-any.whl",
+      "sha256": "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61",
+      "size": 25604,
+      "version": "0.7.1"
+    },
+    {
+      "declared": "BSD-3-Clause",
+      "name": "dill",
+      "notices": {
+        "dill-0.4.1.dist-info/LICENSE": "f669d63bebf765baaa0b20d8b0c1193296a7e0ea0c22c50a308b74d76ab3939c"
+      },
+      "path": "wheels/dill-0.4.1-py3-none-any.whl",
+      "sha256": "1e1ce33e978ae97fcfcff5638477032b801c46c7c65cf717f95fbc2248f79a9d",
+      "size": 120019,
+      "version": "0.4.1"
+    },
+    {
+      "declared": "MIT",
+      "name": "et_xmlfile",
+      "notices": {
+        "et_xmlfile-2.0.0.dist-info/AUTHORS.txt": "7f038029ea5463605dd2278d300099a381bce9e90dda83ccab2042346b6c8107",
+        "et_xmlfile-2.0.0.dist-info/LICENCE.python": "4ccdaaebc0f44b83720ec0399bb7ab329adce067dd62f73c5535a2dc05628ab2",
+        "et_xmlfile-2.0.0.dist-info/LICENCE.rst": "0c84bb42f5d367e5ebf9fc2dde35b16141df5ee0fdc189250858bc6c5560f69e"
+      },
+      "path": "wheels/et_xmlfile-2.0.0-py3-none-any.whl",
+      "sha256": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa",
+      "size": 18059,
+      "version": "2.0.0"
+    },
+    {
+      "declared": "Apache 2.0",
+      "name": "google-auth",
+      "notices": {
+        "google_auth-2.63.7.dist-info/licenses/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "path": "wheels/google_auth-2.63.7-py3-none-any.whl",
+      "sha256": "f16b9bebc3ce358cbc1196d2ce052c8aad0742a0ab869ec07f85de586abb6058",
+      "size": 283441,
+      "version": "2.63.7"
+    },
+    {
+      "declared": "MIT",
+      "name": "h11",
+      "notices": {
+        "h11-0.16.0.dist-info/licenses/LICENSE.txt": "37db5bb85926db28a427a25867f10b1232003aea1be69ccb851138adb8e6f361"
+      },
+      "path": "wheels/h11-0.16.0-py3-none-any.whl",
+      "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+      "size": 37515,
+      "version": "0.16.0"
+    },
+    {
+      "declared": "BSD-3-Clause",
+      "name": "idna",
+      "notices": {
+        "idna-3.22.dist-info/licenses/LICENSE.md": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04"
+      },
+      "path": "wheels/idna-3.22-py3-none-any.whl",
+      "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+      "size": 70668,
+      "version": "3.22"
+    },
+    {
+      "declared": "MIT",
+      "name": "iniconfig",
+      "notices": {
+        "iniconfig-2.3.0.dist-info/licenses/LICENSE": "3409fa91f7ace557894632676656e32264fe5ef7581535725dc9a23774551bd4"
+      },
+      "path": "wheels/iniconfig-2.3.0-py3-none-any.whl",
+      "sha256": "f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12",
+      "size": 7484,
+      "version": "2.3.0"
+    },
+    {
+      "declared": "MIT",
+      "name": "openpyxl",
+      "notices": {
+        "openpyxl-3.1.5.dist-info/LICENCE.rst": "0c84bb42f5d367e5ebf9fc2dde35b16141df5ee0fdc189250858bc6c5560f69e"
+      },
+      "path": "wheels/openpyxl-3.1.5-py2.py3-none-any.whl",
+      "sha256": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2",
+      "size": 250910,
+      "version": "3.1.5"
+    },
+    {
+      "declared": "Apache-2.0 OR BSD-2-Clause",
+      "name": "packaging",
+      "notices": {
+        "packaging-26.3.dist-info/licenses/LICENSE": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+        "packaging-26.3.dist-info/licenses/LICENSE.APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+        "packaging-26.3.dist-info/licenses/LICENSE.BSD": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"
+      },
+      "path": "wheels/packaging-26.3-py3-none-any.whl",
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "size": 129956,
+      "version": "26.3"
+    },
+    {
+      "declared": "MIT",
+      "name": "pluggy",
+      "notices": {
+        "pluggy-1.6.0.dist-info/licenses/LICENSE": "d6b65e6c213a5d0b577911d34d6e5949b9f59d76c238c5071a2f3fc16cfb2606"
+      },
+      "path": "wheels/pluggy-1.6.0-py3-none-any.whl",
+      "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+      "size": 20538,
+      "version": "1.6.0"
+    },
+    {
+      "declared": "BSD-2-Clause",
+      "name": "pyasn1",
+      "notices": {
+        "pyasn1-0.6.5.dist-info/licenses/LICENSE.rst": "2aad5fc00f705c4a1addb83eed10a6a75d286a3779f0cf8519d87e62bc4735fd"
+      },
+      "path": "wheels/pyasn1-0.6.5-py3-none-any.whl",
+      "sha256": "4017b0fce125096b8573b39c989fdb1a4b19cf761e683398184550fea0e66587",
+      "size": 84807,
+      "version": "0.6.5"
+    },
+    {
+      "declared": "BSD",
+      "name": "pyasn1_modules",
+      "notices": {
+        "pyasn1_modules-0.4.2.dist-info/licenses/LICENSE.txt": "2aad5fc00f705c4a1addb83eed10a6a75d286a3779f0cf8519d87e62bc4735fd"
+      },
+      "path": "wheels/pyasn1_modules-0.4.2-py3-none-any.whl",
+      "sha256": "29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a",
+      "size": 181259,
+      "version": "0.4.2"
+    },
+    {
+      "declared": "BSD-3-Clause",
+      "name": "pycparser",
+      "notices": {
+        "pycparser-3.12.dist-info/licenses/LICENSE": "0a9e78156ae8b96caf1b4f11ac2df424b83de29736f9e757630548a6272fdf90"
+      },
+      "path": "wheels/pycparser-3.12-py3-none-any.whl",
+      "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+      "size": 62600,
+      "version": "3.12"
+    },
+    {
+      "declared": "BSD-2-Clause",
+      "name": "Pygments",
+      "notices": {
+        "pygments-2.21.0.dist-info/licenses/AUTHORS": "71a83872ad82f57be692cf827e048e2cd51d45169cfa1ea3f28706d97a872c0f",
+        "pygments-2.21.0.dist-info/licenses/LICENSE": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17"
+      },
+      "path": "wheels/pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "size": 1250147,
+      "version": "2.21.0"
+    },
+    {
+      "declared": "MIT",
+      "name": "pyjevsim",
+      "notices": {
+        "pyjevsim-2.1.1.dist-info/licenses/LICENSE": "a79ab26dddd3a103a6cbfb52200bdc4ae2e9f944e440b56268ff5d636bdcd022"
+      },
+      "path": "wheels/pyjevsim-2.1.1-py3-none-any.whl",
+      "sha256": "f4d1aa9f2017fa5b8fa57e1f34ae467b492a1d9ef7815b1d84eaeaf861770f3e",
+      "size": 64626,
+      "version": "2.1.1"
+    },
+    {
+      "declared": "MIT",
+      "name": "pytest",
+      "notices": {
+        "pytest-8.4.2.dist-info/licenses/AUTHORS": "c2017d6288262cf9c39aecc8e51df3422a9f2bbca1e4b55d28491022070c7577",
+        "pytest-8.4.2.dist-info/licenses/LICENSE": "ca836a5f9ecca3b2f350230faa20a48fb8b145653b5568d784862df864706b9b"
+      },
+      "path": "wheels/pytest-8.4.2-py3-none-any.whl",
+      "sha256": "872f880de3fc3a5bdc88a11b39c9710c3497a547cfa9320bc3c5e62fbf272e79",
+      "size": 365750,
+      "version": "8.4.2"
+    },
+    {
+      "declared": "Apache-2.0",
+      "name": "python-multipart",
+      "notices": {
+        "python_multipart-0.0.31.dist-info/licenses/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "path": "wheels/python_multipart-0.0.31-py3-none-any.whl",
+      "sha256": "8408153d68a9773291fc1da39a8b85a50044bddbabd2dd72e9229776b7b15e28",
+      "size": 29996,
+      "version": "0.0.31"
+    },
+    {
+      "declared": "Apache-2.0",
+      "name": "requests",
+      "notices": {
+        "requests-2.34.2.dist-info/licenses/LICENSE": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+        "requests-2.34.2.dist-info/licenses/NOTICE": "f5110972dedad2b4e9d314518daf3b7d72d6e02e499acd802181de6f74571dcc"
+      },
+      "path": "wheels/requests-2.34.2-py3-none-any.whl",
+      "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+      "size": 73075,
+      "version": "2.34.2"
+    },
+    {
+      "declared": "MIT",
+      "name": "urllib3",
+      "notices": {
+        "urllib3-2.8.1.dist-info/licenses/LICENSE.txt": "130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686"
+      },
+      "path": "wheels/urllib3-2.8.1-py3-none-any.whl",
+      "sha256": "12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435",
+      "size": 137362,
+      "version": "2.8.1"
+    },
+    {
+      "declared": "BSD-3-Clause",
+      "name": "uvicorn",
+      "notices": {
+        "uvicorn-0.54.0.dist-info/licenses/LICENSE.md": "efe1acf3e62fb99c288b0ec73e5a773b7268ef4320fe757ea994214e4b63c371"
+      },
+      "path": "wheels/uvicorn-0.54.0-py3-none-any.whl",
+      "sha256": "505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf",
+      "size": 87427,
+      "version": "0.54.0"
+    }
+  ]
+}

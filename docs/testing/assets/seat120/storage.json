@@ -1,0 +1,18 @@
+{
+  "base_preparation_files_remaining_at_disk_release": 10656,
+  "base_vm_files_removed": 17259056613,
+  "catalog_bytes": 57088,
+  "clone_and_input_bytes": {
+    "field": 17433157093,
+    "google": 17433075173,
+    "standard": 17433044453
+  },
+  "deferred_trial_rechecked": true,
+  "free_bytes_change_during_disk_release": 9060093952,
+  "generated_zip_bytes_not_retained": 659323840,
+  "original_media_changed": false,
+  "preparation_in_use": true,
+  "production_approved": false,
+  "temporary_only": true,
+  "temporary_zip_trials_removed": true
+}

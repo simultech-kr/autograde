@@ -13,7 +13,7 @@ import tarfile
 import pytest
 
 from autograde.assignment_admin import AssignmentAdminService, _archive_files, _document
-from autograde.course_admin import CourseAdminService, EnrollmentAdminService
+from autograde.course_admin import CourseAdminService
 from autograde.platform_bundle import BundleStore
 from autograde.platform_bundle_worker import BundleSubmissionProcessor
 from autograde.platform_grader import PilotLocalGrader
@@ -23,7 +23,7 @@ from autograde.platform_state import PlatformConflict, PlatformNotFound, Platfor
 from autograde.settings import AppPaths
 from autograde.workshop_catalog import load_workshops, register_workshop, run_catalog
 from autograde.workspace import WorkspaceBuilder
-from test_course_portal import API, WEB, SECRET, serving, request, login, cookie, csrf, connect
+from test_course_portal import API, WEB, SECRET, serving, request, login, cookie, csrf, connect, register_member
 
 CATALOG = Path(__file__).resolve().parents[2] / 'examples' / 'come2201-2026f'
 DATES = ['2026-09-23', '2026-09-30', '2026-10-07', '2026-10-14', '2026-10-28',
@@ -50,14 +50,19 @@ def submit_http(server, token, assignment_id, key, artifact):
         connection.close()
 
 
+def _course_now():
+    # The API must not read a result published in its future by a real-time worker.
+    return datetime(2026, 9, 22, 4, tzinfo=timezone.utc)
+
+
 @pytest.fixture(scope='module')
 def workshops(tmp_path_factory):
     # Pin the teaching calendar so this test remains meaningful after the term.
     from autograde import assignment_admin, platform_portal
     patch = pytest.MonkeyPatch()
     real_utc = assignment_admin.utc_iso
-    patch.setattr(assignment_admin, 'utc_iso', lambda value=None: real_utc(value) if value else '2026-09-22T04:00:00+00:00')
-    patch.setattr(platform_portal, 'utc_iso', lambda value=None: real_utc(value) if value else '2026-09-22T04:00:00+00:00')
+    patch.setattr(assignment_admin, 'utc_iso', lambda value=None: real_utc(value) if value else _course_now().isoformat())
+    patch.setattr(platform_portal, 'utc_iso', lambda value=None: real_utc(value) if value else _course_now().isoformat())
     paths = AppPaths.from_value(tmp_path_factory.mktemp('come2201-labs') / 'data').ensure()
     state = PlatformStateStore(paths.database)
     courses = CourseAdminService(state)
@@ -175,12 +180,22 @@ def test_existing_v12_database_gets_deleted_column(tmp_path, monkeypatch):
     admin = AssignmentAdminService(state, AppPaths.from_value(tmp_path / 'artifacts').ensure())
     draft = admin.create_draft('come2201', title='Preserved')
     with state._write() as db:
+        # v12 had neither the soft-delete column nor the partial index that depends on it.
+        db.execute('DROP INDEX IF EXISTS instructor_drafts_unpublished')
         db.execute('ALTER TABLE instructor_assignment_drafts DROP COLUMN deleted_at')
     upgraded = PlatformStateStore(state.database)
     assert upgraded.schema_version() == PlatformStateStore.LATEST_SCHEMA_VERSION
+    unpublished = """SELECT draft_id FROM instructor_assignment_drafts
+                     INDEXED BY instructor_drafts_unpublished
+                     WHERE course_key=? AND published_assignment_id IS NULL AND deleted_at IS NULL"""
     with upgraded._connection() as db:
         assert db.execute('SELECT deleted_at FROM instructor_assignment_drafts WHERE draft_id=?', (draft['draft_id'],)).fetchone()[0] is None
-    assert AssignmentAdminService(upgraded, admin.paths).get_draft('come2201', draft['draft_id'])['title'] == 'Preserved'
+        assert [row[0] for row in db.execute(unpublished, ('come2201',))] == [draft['draft_id']]
+    restored = AssignmentAdminService(upgraded, admin.paths)
+    assert restored.get_draft('come2201', draft['draft_id'])['title'] == 'Preserved'
+    restored.delete_draft('come2201', draft['draft_id'], draft['revision'])
+    with upgraded._connection() as db:
+        assert db.execute(unpublished, ('come2201',)).fetchall() == []
 
 
 @pytest.mark.parametrize('index', range(10))
@@ -190,15 +205,15 @@ def test_student_claim_download_submit_and_current_score(workshops, tmp_path, in
     store = BundleStore(paths.bundles)
     service = StudentPlatformService(state=state, server_secret=SECRET, course_key='come2201',
         public_base_url=API, bundle_store=store, instructor_token='synthetic-instructor-token-123456',
-        now=lambda: datetime(2026, 9, 22, 4, tzinfo=timezone.utc))
-    student = f'QA-{index:02d}'
-    EnrollmentAdminService(state, SECRET).add_student('come2201', student_key=student, password=f'{index+1:06d}')
+        now=_course_now)
+    student = f'992058{index:02d}'
+    register_member(state, student, ['come2201'])
     portal = CoursePortal({'come2201': service}, SECRET, WEB, API)
     api = CourseAPI({'come2201': service}, SECRET)
     with ExitStack() as stack:
         web = stack.enter_context(serving(portal, WEB))
         api_server = stack.enter_context(serving(api, API))
-        status, headers, html = login(web, 'come2201', f'{index+1:06d}', student)
+        status, headers, html = login(web, 'come2201', student=student)
         assert status == 200
         assert all(escape(other['title']).encode() in html for other in rows)
         status, _, html = request(web, '/courses/come2201/claims', method='POST', cookie=cookie(headers),
@@ -215,7 +230,7 @@ def test_student_claim_download_submit_and_current_score(workshops, tmp_path, in
             assert not any('solution' in name or 'tests.json' in name for name in archive.getnames())
         grader = PilotLocalGrader()
         stack.callback(grader.close)
-        processor = BundleSubmissionProcessor(state=state, course_key='come2201',
+        processor = BundleSubmissionProcessor(state=state, course_key='come2201', now=_course_now,
             workspace_builder=WorkspaceBuilder(paths.workspaces), grader=grader)
         for attempt, expected in [('solution', 100), ('negative', 0)]:
             source = tmp_path / attempt

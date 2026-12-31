@@ -1,0 +1,25 @@
+{
+  "bootstrap": "2814c623729bcceb9f2a49fa33fd31e519717271af8ab145bedde73bf72eae84",
+  "delivery": "3fe85df605c0f68b5873d4c62bf7b4a6350fd7dbb8d6a6e9db0eb497fd47bf37",
+  "matched": {
+    "__main__.py": "a72fb925e00b9b67e460fb4bea26c198f5f5bf1014fade1dd3d2763091b41e14",
+    "amd64/Autograde-Ubuntu-Field-R10.49.45-amd64.zip": "1a3c8e920736762ed63182d0ead56f5eb0cd2a6c279ee14929aa3e329508de85",
+    "amd64/README.md": "95ce200ff10ca6dcb89c6a898c2ea17b0bc4e545310d7b9ef5ba9afcd82a4551",
+    "amd64/START.html": "42dd68ed3c4cdab1d8863e9c43509074adcf644d2ce7f642bea92f2e8dbd3c15",
+    "arm64/Autograde-Ubuntu-Field-R10.49.45-arm64.zip": "dcb6bef32dc3f3a8a3afb96a4b2ca33eea394da9337a38775d8286ab3c6ba4ea",
+    "arm64/README.md": "18d4165dfe9cb3a8481dea871ec293207ef7cb6e08993d02ea95311d936e755f",
+    "arm64/START.html": "0a571b4a641ef8859dc451d4f6da37e73908bf950068cc03459217324a6baabb",
+    "check-lab.py": "e1ede2ec1bcfbe03433957bdaf8200b57bf20e8d1072ef06672695fa04b7b364",
+    "offline/google/ubuntu-amd64.zip": "039e07610a71fa8423f0957d8d2bbf94d4902f57085d8f59d3efc6e41ee7a9b5",
+    "offline/google/ubuntu-arm64.zip": "d3926703de45ab0e382860670c1a458552e03525db3c9f5a1e9e0dad6faf1114",
+    "offline/standard/ubuntu-amd64.zip": "94f7a4297cadc45b54e9734900efa8c00b8418c13eddc0b2912f4ea297f33d7d",
+    "offline/standard/ubuntu-arm64.zip": "051c5b48d37edc87b8baa68b67bbf137c53efbf9a39075808a5eb3bdb43d202e"
+  },
+  "production_approved": false,
+  "release": "R10.49.45",
+  "runner": "6e5bc6fee8c8f41ebf590828e793fdae34c8ca717fee31e9e749439fefa3331d",
+  "server": {
+    "google": "eea637540b3958464d54f6b6af6bfa761c3d3fd8f689c7b36901ca442b44ea8a",
+    "standard": "3a64475ca3c05cd4691d3e3de18148876fb291dd645451418ef089ca07aa38b5"
+  }
+}

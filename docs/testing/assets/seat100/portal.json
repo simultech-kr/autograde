@@ -1,0 +1,128 @@
+{
+  "api_outcomes": {
+    "checkpoints 200": 7,
+    "classroom-event 200": 17,
+    "classroom-poll 200": 26,
+    "grade-result 200": 5,
+    "health 200": 4,
+    "other 200": 35,
+    "other 201": 3,
+    "other 202": 5,
+    "other 204": 2,
+    "screen-share disabled 404": 5,
+    "submission 200": 10
+  },
+  "api_requests": 119,
+  "archive_sha256": "c9c68abed79739f68b3ab9efd8af051b71f63133534402e4dff8f8bfccd6c2af",
+  "clean_exits": 2,
+  "client": "linux-x64-x11",
+  "empty_after_exit": 3,
+  "extension": "0.5.40",
+  "google_available": false,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "interrupted_exits": 1,
+  "linux_ide_sha256": "faa37c8a79a7525db48fa1535f0ecaca94f7da07dbf02733f23f8b883efc4fed",
+  "linux_sums_sha256": "98bfcfb0cee37ce417ca6d98fd38b38c1259b8a9b4809111d8c252c77082b2b8",
+  "modified": false,
+  "operator_zip": "standard",
+  "passed": true,
+  "platform": "macos",
+  "production_approved": false,
+  "release_id": "classroom-92f31e5bd40209ec",
+  "replacement_restore": true,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "saved_dirty_editor": true,
+  "scores": [
+    {
+      "capture": "score-1.png",
+      "previous_best": null,
+      "score": 60,
+      "seat": "A",
+      "sha256": "ebf44d3247d17f387e64564720f32a7b386cc2875dd94500b8eda3a051fb8313"
+    },
+    {
+      "capture": "score-2.png",
+      "previous_best": 60,
+      "score": 100,
+      "seat": "A",
+      "sha256": "df454473dc2f60dd15a28513dfb3b7770bca4f9e5b339c1509c48fccf0db4ec8"
+    },
+    {
+      "capture": "score-3.png",
+      "previous_best": 100,
+      "score": 60,
+      "seat": "A",
+      "sha256": "dcbc5afb2b87d3da3f784de731dd27b49c720e36f20485b8ef163346e3d2dc87"
+    },
+    {
+      "capture": "score-4.png",
+      "previous_best": null,
+      "score": 100,
+      "seat": "B",
+      "sha256": "7f7d7c7c7017a3ae799c3b20f56fb46feee25b152e97aef5bb1c05cf0fe02427"
+    },
+    {
+      "capture": "score-5.png",
+      "previous_best": 100,
+      "score": 100,
+      "seat": "A",
+      "sha256": "c6d723f87960bb29b7422f3f8449a9846cb0c3906d1f790e1cb783593c2d9402"
+    }
+  ],
+  "scratch_removed": true,
+  "source_commit": "d4ee4e6a1a4d7e5a4b031ec33eba045fef0d83a0",
+  "source_files": 459,
+  "students": 2,
+  "synthetic": true,
+  "temporary_file_bytes": 1263044843,
+  "test_font_sha256": "6bcb2a0703aa137e874fc2dffa85f6c21ba9a67fa329e81b8c801663af7e992a",
+  "ubuntu_image": "sha256:1e131a4aeec7cf326ef23cae17e3d2a8e05df6cd440e1bea807fca3c92a506b9",
+  "unique_receipts": 5,
+  "wheel_sha256": "fdbb1333c43bb4a076333ef1b1ad721bf9572427631d2c213134785d36b7b9cd",
+  "worker_count": 2
+}

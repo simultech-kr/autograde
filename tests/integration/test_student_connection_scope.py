@@ -1,5 +1,6 @@
 """One SQLite connection per Next student request, never a cached authorization."""
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 import json
 import sqlite3
 import threading
@@ -8,9 +9,11 @@ import pytest
 
 from autograde.course_admin import CourseAdminService
 from autograde.course_runtime import CourseRuntimeRegistry
-from autograde import student_registration, student_workbench_api
-from test_course_portal import csrf, portal
+from autograde import student_portal_api, student_registration, student_workbench_api
+from autograde.student_registration_web import GoogleRenewal
+from test_course_portal import claim, connect, csrf, portal
 from test_student_browser_sessions import CookieBrowser
+from test_student_portal_home import submit
 
 
 @pytest.fixture
@@ -117,3 +120,92 @@ def test_home_does_not_return_data_after_roster_revocation_during_read(classroom
     assert status == 403 and "result" not in json.loads(raw)
     # The member is still signed in. Only the stale course snapshot was denied.
     assert browser.request("/student/api/privacy")[0] == 200
+
+
+def test_assignment_polls_overlap_on_distinct_request_connections(classroom, monkeypatch):
+    browser, _ = classroom
+    _login(browser)
+    original = student_portal_api.submission_overview
+    barrier = threading.Barrier(2)
+    connections = []
+
+    def overlap(state, *args, **kwargs):
+        with state._connection() as connection:
+            connections.append(connection)
+            barrier.wait(5)
+        return original(state, *args, **kwargs)
+
+    monkeypatch.setattr(student_portal_api, "submission_overview", overlap)
+    courses = ("come3105", "come2201")
+    paths = [f"/student/api/course/{key}/assignments/asn_{key}" for key in courses]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(browser.request, paths))
+    for key, (status, headers, raw) in zip(courses, responses):
+        assert status == 200 and headers["Cache-Control"] == "no-store"
+        result = json.loads(raw)["result"]
+        assert result["assignment_scope"] == f"asn_{key}"
+        assert [row["assignment_id"] for row in result["overview"]["assignments"]] == [f"asn_{key}"]
+    assert len(connections) == len(set(connections)) == 2
+    for connection in connections:
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            _ = connection.in_transaction
+
+
+@pytest.mark.parametrize("change, expected", [
+    ("logout", 403), ("verified", 403), ("enrollment", 403), ("revision", 403),
+    ("hidden", 404), ("deadline", 404), ("unrelated", 200),
+    ("renewal_pending", 200), ("renewal_confirmed", 200), ("replaced", 403), ("expired", 403),
+])
+def test_scoped_result_refreshes_authority_and_visibility_before_returning(
+        classroom, portal, tmp_path, monkeypatch, change, expected):
+    browser, state = classroom
+    web, api, _, facade, _ = portal
+    _, tokens = connect(api, claim(web, "come3105"))
+    sid = submit(portal, tmp_path, number=1, token=tokens["access_token"], score=9, published=True)
+    _login(browser)
+    original = facade._confirm_student_session
+    changed = threading.Event()
+
+    def change_after_session_check(course, cookies, key, session):
+        original(course, cookies, key, session)
+        if change == "logout":
+            facade._revoke_browser_sessions(cookies)
+        elif change in {"renewal_pending", "renewal_confirmed", "replaced", "expired"}:
+            members = facade.members
+            digest, member, _ = members.session(cookies)
+            with members.lock:
+                if change == "expired":
+                    monkeypatch.setattr(facade, "clock", lambda: member.expires)
+                elif change == "replaced":
+                    members.sessions[digest] = replace(member, csrf="different-login")
+                else:
+                    # The Google callback updates only its proof under the
+                    # existing cookie. The actual login extension rotates it.
+                    proof = GoogleRenewal("request")
+                    if change == "renewal_confirmed":
+                        proof = replace(proof, generation=1, expires=facade.clock() + 90)
+                    members.sessions[digest] = replace(member, google_renewal=proof)
+        elif change == "deadline":
+            state.extend_bundle_deadline("asn_come3105", course_key=course, due_at="2099-01-01T00:00:00Z",
+                                         reason="Synthetic test", actor="test")
+        elif change in {"hidden", "unrelated"}:
+            target = course if change == "hidden" else "come2201"
+            state.set_bundle_assignment_availability(f"asn_{target}", course_key=target, ready=False)
+        else:
+            with state._write() as db:
+                db.execute({
+                    "verified": "UPDATE student_accounts SET verified=0 WHERE student_key='20260001'",
+                    "enrollment": "UPDATE platform_enrollments SET active=0 WHERE course_key='come3105'",
+                    "revision": "UPDATE admin_courses SET auth_revision=auth_revision+1 WHERE course_key='come3105'",
+                }[change])
+        changed.set()
+
+    monkeypatch.setattr(facade, "_confirm_student_session", change_after_session_check)
+    status, _, raw = browser.request("/student/api/course/come3105/assignments/asn_come3105")
+    assert changed.is_set() and status == expected
+    assert b"PRIVATE_GRADER" not in raw
+    if expected == 200:
+        latest = json.loads(raw)["result"]["overview"]["latest"][0]
+        assert latest["submission_id"] == sid and latest["score"] == 9
+    else:
+        assert "result" not in json.loads(raw) and sid.encode() not in raw

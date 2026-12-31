@@ -1,0 +1,56 @@
+{
+  "catalog_sha256": "a8ac0a3ec87b5d35c6d53c3079e1a3e6da80eb970bb6bca7b7977015294b525b",
+  "checked_existing_reports": true,
+  "chrome": "159.0.8154.113",
+  "delivery_signature_checked": false,
+  "distribution_zip": true,
+  "editions": [
+    "standard",
+    "google"
+  ],
+  "external_requests": 0,
+  "includes_server": false,
+  "installations": 0,
+  "installed": false,
+  "layouts": 400,
+  "mismatches_blocked": true,
+  "orders_created": 0,
+  "passed": true,
+  "previous": "3405e7cc80d5",
+  "printed_expiry": true,
+  "production_approved": false,
+  "release": "3d1ca87cd4ba",
+  "replayed_route_flags": true,
+  "reviewed_installers": 2,
+  "rollback_supported": false,
+  "sums_sha256": "0f7a4925dc392afc04609adcc92ea9ef8ffc154234e958dcc445a9560ea283d0",
+  "support_lookup": true,
+  "tasks": {
+    "google": 17,
+    "standard": 16
+  },
+  "temporary_removed": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "tool_files": 9,
+  "ubuntu_receipts": {
+    "google": "b02b5e22b0d3562baf0880baf15e3b5a42c372d1fbe7827b8b4858a650b68ae7",
+    "standard": "fcbb2e74094c4903d4c7119295284ab66ae053ee1fb0a9edad7df803037df159"
+  },
+  "verified": true,
+  "widths": [
+    320,
+    375,
+    390,
+    560,
+    561,
+    768,
+    920,
+    921,
+    1024,
+    1366
+  ],
+  "zip_sha256": "99fcd73f135b5be21c85227c6f92213e231a23196a1345fd5dc1c249edbbf68e"
+}

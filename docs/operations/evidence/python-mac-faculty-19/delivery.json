@@ -1,0 +1,87 @@
+{
+  "local_app_pair": {
+    "candidate": "R10.49.40",
+    "editions": {
+      "google": {
+        "backend_files": 269,
+        "sha256": "4ad6b8227f8d76885852866edc0f2bdce85e190f781d2b0e92c8ce8c0b1e636b",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "e067c4666089fe7474865ddc6014df8f7bb013e9404f0e690fd435d396120982"
+      },
+      "standard": {
+        "backend_files": 269,
+        "sha256": "8efc0e02fbcc7f8d2e6ec9d1af6ab379ec689264e88e726f82e41d36be6ff8a8",
+        "shared_inputs": [
+          "config/nginx-autograde-next.locations.conf.example",
+          "config/nginx-autograde-portal.conf.example",
+          "release/Autograde-Python-Lab.zip",
+          "web/next.config.ts",
+          "web/package-lock.json",
+          "web/package.json",
+          "web/tsconfig.json"
+        ],
+        "web_source_files": 87,
+        "wheel": "e067c4666089fe7474865ddc6014df8f7bb013e9404f0e690fd435d396120982"
+      }
+    },
+    "input_comparison_only": true
+  },
+  "review_check": {
+    "matched": true,
+    "review_files": 360,
+    "app_files": 7836,
+    "server_editions": 2,
+    "production_approved": false
+  },
+  "review_browser": {
+    "chrome": "159.0.8154.113",
+    "views": [
+      {
+        "width": 1366,
+        "scheme": "light",
+        "external_requests": 0,
+        "exceptions": 0
+      },
+      {
+        "width": 320,
+        "scheme": "dark",
+        "external_requests": 0,
+        "exceptions": 0
+      },
+      {
+        "width": 375,
+        "scheme": "light",
+        "external_requests": 0,
+        "exceptions": 0
+      },
+      {
+        "width": 768,
+        "scheme": "dark",
+        "external_requests": 0,
+        "exceptions": 0
+      }
+    ]
+  },
+  "archives": [
+    {
+      "name": "Autograde-Python-Delivery-Review-1.9-R10.49.40.zip",
+      "sha256": "5d6a6352e62989c6874c19a95050f36a0b2eca44ec176c0345b84cdc6caf7d1c",
+      "manifest_sha256": "24bbee006632a04d1dc7f57f101385cb619c3bc3a567687c091d796bf02d10c1"
+    },
+    {
+      "name": "Autograde-Python-Notice-Sources-1.9-R10.49.40.zip",
+      "sha256": "507925cab297644cdb908922050dcfe1eccd35ed76cfb85cb19cb45db1f2a8fd",
+      "manifest_sha256": "e320d6047863df322fce03597de1f557c8326c5ea6187a3f8c8ca65bf79b22c6"
+    }
+  ],
+  "production_approved": false
+}

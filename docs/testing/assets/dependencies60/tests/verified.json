@@ -1,0 +1,20 @@
+{
+  "modules": [
+    "classroom_debian_graph",
+    "classroom_wheel_graph",
+    "classroom_npm_graph",
+    "classroom_dependencies",
+    "classroom_debian_evidence",
+    "classroom_distribution_review",
+    "classroom_review_media",
+    "classroom_helper_evidence",
+    "classroom_vendor_evidence",
+    "server_trial"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.60",
+  "sums_sha256": "382804d04aa2b0bfbc99f99f677369ad3a885da45bf07a31922ded26f931cfbd",
+  "temporary_file_bytes": 716189,
+  "tests": 263
+}

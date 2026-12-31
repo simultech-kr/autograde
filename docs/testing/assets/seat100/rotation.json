@@ -1,0 +1,76 @@
+{
+  "interrupted": {
+    "events": [
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 1,
+        "terminal": true,
+        "version": "0.5.40"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 1
+      },
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 2,
+        "terminal": true,
+        "version": "0.5.40"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 2
+      },
+      {
+        "concurrentLaunch": "blocked",
+        "event": "rotation-verified",
+        "firstEditorExit": "SIGKILL",
+        "lateHistoryWrite": "rejected",
+        "localStudentBindings": 2,
+        "outsideFile": "preserved",
+        "seats": 2,
+        "staleBinding": "rejected"
+      }
+    ],
+    "log_sha256": "3f7e5a390120a999489906698ea79dc8677eb22945b88d8eb5670d8f1ebca323"
+  },
+  "normal": {
+    "events": [
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 1,
+        "terminal": true,
+        "version": "0.5.40"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 1
+      },
+      {
+        "event": "seat-ready",
+        "gui": "x11",
+        "sandbox": "user-namespace",
+        "seat": 2,
+        "terminal": true,
+        "version": "0.5.40"
+      },
+      {
+        "event": "session-cleaned",
+        "seat": 2
+      },
+      {
+        "event": "rotation-verified",
+        "lateHistoryWrite": "rejected",
+        "outsideFile": "preserved",
+        "seats": 2
+      }
+    ],
+    "log_sha256": "314fd94b8dcf113c76b2830c3525b26500a9afd72a7c2ec8ecd36c3d3e241b70"
+  }
+}

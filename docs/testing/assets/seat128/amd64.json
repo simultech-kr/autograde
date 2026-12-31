@@ -1,0 +1,66 @@
+{
+  "apt_network": true,
+  "archive_sha256": {
+    "google": "f9045a2b79000304c350b4aea73c0e61756bdbf729cbf5aeda18a12d9b3f07ea",
+    "standard": "c3f948b732b371b56c7163d94d46ae547ceae41412dcbf66174e2ceb43cd79f9"
+  },
+  "driver_sha256": "cd75db92a726df120fb6fe672ea6805fae000746683c28e7c790ea96b0fdb947",
+  "editions": {
+    "google": {
+      "corrupted_archive_rejected": true,
+      "corrupted_runtime_rejected": true,
+      "docker_socket_absent": true,
+      "inputs_unchanged": true,
+      "launcher": {
+        "action": "build-check",
+        "arch": "amd64",
+        "edition": "google",
+        "image": "docker.io/library/autograde-kit-python-312-4427763a1ba36f5a@sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+        "installed": false,
+        "offline": true,
+        "ok": true,
+        "ready": true,
+        "release": "43753621c90a",
+        "temporary_removed": true
+      },
+      "loopback_only": true,
+      "scratch_empty": true
+    },
+    "standard": {
+      "corrupted_archive_rejected": true,
+      "corrupted_runtime_rejected": true,
+      "docker_socket_absent": true,
+      "inputs_unchanged": true,
+      "launcher": {
+        "action": "build-check",
+        "arch": "amd64",
+        "edition": "standard",
+        "image": "docker.io/library/autograde-kit-python-312-4427763a1ba36f5a@sha256:4427763a1ba36f5aa8f656a03e5d00f3b8d61f5dd950c73df6c14f8c7640f8ab",
+        "installed": false,
+        "offline": true,
+        "ok": true,
+        "ready": true,
+        "release": "43753621c90a",
+        "temporary_removed": true
+      },
+      "loopback_only": true,
+      "scratch_empty": true
+    }
+  },
+  "grading_tested": false,
+  "handoff_sha256": {
+    "google": "62461b9ee09fd9a1da2818e40fe8583f718437d4911717f1eefdd3a208ec360b",
+    "standard": "3d7a2cb68e65c5dc6355a24797b84aae1903dcc3fae36c3675a4807c3521fa0d"
+  },
+  "install_network": false,
+  "installer_sha256": "f8f8c05984ca7db2217187c624daa586c3992f1915ab8291beb1163c1fc968bd",
+  "node": "v26.15.1",
+  "node_sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+  "passed": true,
+  "production_approved": false,
+  "real_workstations": false,
+  "runtime_sha256": "e3463bc0922df25fef0bb55b0c114eb2bc1acfd53d30e19b1443e1441759c73c",
+  "temporary_resources_removed": true,
+  "ubuntu": "24.04",
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2"
+}

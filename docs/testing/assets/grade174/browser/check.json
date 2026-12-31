@@ -1,0 +1,19 @@
+{
+  "browser": "159.0.8154.113",
+  "synthetic": true,
+  "retry_sheet": true,
+  "manual_republication": true,
+  "unpublished_after_restore": true,
+  "versions": [
+    1,
+    2
+  ],
+  "student_values": [
+    "95.0%"
+  ],
+  "review_widths": [
+    1366,
+    320,
+    390
+  ]
+}

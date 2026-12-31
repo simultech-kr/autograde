@@ -7,8 +7,8 @@
 | VS Code | [README](../../extensions/vscode/README.md) | [DEVELOPMENT](../../extensions/vscode/DEVELOPMENT.md) |
 | Visual Studio Community | [README](../../extensions/visualstudio/README.md) | [DEVELOPMENT](../../extensions/visualstudio/DEVELOPMENT.md) |
 
-소개는 현재 0.5.1 구현 기준이다. 기존 빌드·API·보안 경계·시험 내용은 삭제하지 않고
-같은 확장 디렉터리의 DEVELOPMENT.md로 분리했다.
+아래 소개 작성 예시는 0.5.1 기준이다. VS Code 0.5.42 내부 시험에는 [설치와 사용 안내](vscode-progress.md)를 사용한다.
+이전 빌드·API·보안 경계·시험 내용은 같은 확장 디렉터리의 DEVELOPMENT.md에 있다.
 
 소개 페이지에는 다음을 포함한다.
 

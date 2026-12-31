@@ -1,0 +1,273 @@
+{
+  "account_checks": {
+    "admin": {
+      "grant_from_backup": true,
+      "local_time_verified": true
+    },
+    "faculty_history_denied": 403,
+    "starts": [
+      {
+        "cookie": {
+          "http_only": true,
+          "path": "/",
+          "secure": true,
+          "split": false,
+          "strict": true
+        },
+        "deploy_sha256": "208d5f1379116e2e7a620312c2636ad3d0e71730b2a3d71fd729ae23cc95956f",
+        "installed_sources_matched": true,
+        "release": "R10.49.54",
+        "wheel_sha256": "ef35b624498c6954e1161f0ea0bba9a5675d02d9b298411a9f0aaadd81d8d073"
+      },
+      {
+        "cookie": {
+          "http_only": true,
+          "path": "/",
+          "secure": true,
+          "split": false,
+          "strict": true
+        },
+        "deploy_sha256": "208d5f1379116e2e7a620312c2636ad3d0e71730b2a3d71fd729ae23cc95956f",
+        "installed_sources_matched": true,
+        "release": "R10.49.54",
+        "wheel_sha256": "ef35b624498c6954e1161f0ea0bba9a5675d02d9b298411a9f0aaadd81d8d073"
+      },
+      {
+        "cookie": {
+          "http_only": true,
+          "path": "/instructor/login",
+          "secure": true,
+          "split": true,
+          "strict": true
+        },
+        "deploy_sha256": "4f616245aae07e7772bc79092f5ae5cb22b739549f3d73006d3790d40c790225",
+        "installed_sources_matched": true,
+        "release": "R10.49.55",
+        "wheel_sha256": "85384c7356c166057a22510a68eaa289e5a020784a188868fd610fe15571e7dd"
+      },
+      {
+        "cookie": {
+          "http_only": true,
+          "path": "/",
+          "secure": true,
+          "split": false,
+          "strict": true
+        },
+        "deploy_sha256": "208d5f1379116e2e7a620312c2636ad3d0e71730b2a3d71fd729ae23cc95956f",
+        "installed_sources_matched": true,
+        "release": "R10.49.54",
+        "wheel_sha256": "ef35b624498c6954e1161f0ea0bba9a5675d02d9b298411a9f0aaadd81d8d073"
+      }
+    ]
+  },
+  "account_mfa": [
+    "admin",
+    "instructor"
+  ],
+  "admin_readiness_checked": true,
+  "after": "b68986840bcd561111d700bb2e0734a35d037d1574bbf6b1225118921e0c265e",
+  "backup_checks": 2,
+  "before": "48d657ee944063c94b3ae0b94b79dbe9cad3c83c9c72d30b38892f27b32c9556",
+  "cache_release": "R10.49.54",
+  "classroom_sha256": "39f00a2407706fbde5feb6bbe66e6321a2bc27749e702ee0940e5644479b2d78",
+  "clean_stops": 4,
+  "content_commit_preserved": true,
+  "docker": true,
+  "edition": "google",
+  "elapsed_seconds": 197.4,
+  "external_google_account_tested": false,
+  "grader": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "guided": true,
+  "idempotent_update": true,
+  "instructor_semester_csv_preserved": true,
+  "interruption_recovery": true,
+  "local_google_config_checked": true,
+  "lock_named_material_preserved": true,
+  "loopback": true,
+  "maintenance_sha256": "ab2828ff24c474003f6bd42f918e11501a0af358d38bae39af505cbab53e5042",
+  "missing_css_recovery": true,
+  "navigation": {
+    "catalog_served": true,
+    "existing_proxy_preserved": true,
+    "fit_assets": {
+      "compact_css": true,
+      "instructor_js": true,
+      "materials_visit": true,
+      "python_menu": true,
+      "routes": 3,
+      "student_breadcrumb": true
+    },
+    "grade_filters_retained": true,
+    "next_pages_verified": 2,
+    "readiness_restricted": true,
+    "same_course_menu": true,
+    "source_parent_verified": true,
+    "student_return_served": true,
+    "task_count": 15
+  },
+  "offline_sha256": "ad229647748a0700707e63499842a701fa3a4c73a8827bee372aaec502138037",
+  "ok": true,
+  "operator_status": {
+    "rolled_back": {
+      "code": "ready",
+      "kit_sha256": "ad229647748a0700707e63499842a701fa3a4c73a8827bee372aaec502138037",
+      "operations_sha256": "118d454eed545470ef835856c74b0948fe5e786ba8af822a9c4b7b848c18a891",
+      "release": "R10.49.54",
+      "routes_per_scope": 8
+    },
+    "upgraded": {
+      "code": "ready",
+      "kit_sha256": "6db066ef7014cc2deb60b12740d4a5147a42a36b54a0dd8cbeb7ad617622ffb3",
+      "operations_sha256": "4bde747b039f3e07ecffb6dff6d97f05cbac0c3f620d00eda6af6b2895d83db7",
+      "rejected_code": "integrity",
+      "rejected_kit_sha256": "ad229647748a0700707e63499842a701fa3a4c73a8827bee372aaec502138037",
+      "release": "R10.49.55",
+      "routes_per_scope": 8
+    }
+  },
+  "platform": "linux",
+  "post_submission_backup_receipts": 3,
+  "preservation": {
+    "assignment_history_compared": true,
+    "assignments": 3,
+    "closure_history_compared": true,
+    "closure_history_source": "installation",
+    "external_digest_checked": true,
+    "identity_history_compared": true,
+    "material_objects": 1,
+    "reference_closures": 0,
+    "seat_history_compared": true,
+    "submission_history_compared": true,
+    "submission_receipts": 2
+  },
+  "previous_best": 100,
+  "prior_grades": [
+    60,
+    100
+  ],
+  "private_material_and_history_verified": true,
+  "production_approved": false,
+  "resubmission": 60,
+  "rollback": {
+    "backup_checks": 2,
+    "configured_files_and_databases_equal": true,
+    "draft_materials_and_mfa_verified": true,
+    "latest_and_best_exports_verified": true,
+    "latest_score": 60,
+    "new_backup_verified": true,
+    "previous_best": 100,
+    "program_only": true,
+    "resubmission_preserved": true,
+    "stale_backup_blocked": true,
+    "submission_sources_verified": 3,
+    "transition": "portal-r10.49.55-r10.49.54"
+  },
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "schema": {
+    "data_changed": false,
+    "from_schema": 28,
+    "to_schema": 28,
+    "verified": true
+  },
+  "scoped_instructor_403": [
+    "accounts",
+    "admin/plugins"
+  ],
+  "short_lived_certificate_warnings": 2,
+  "stale_account_backup_rejected": true,
+  "student_private_source_restored": true,
+  "submission_sources_verified": 3,
+  "synthetic": true,
+  "transition": "portal-r10.49.54-r10.49.55",
+  "update_sha256": "b7263b754090bcae89c636d6e12e64d2f47700f2ed7262526ecc297788c20aa6",
+  "wrong_sha_rejected": true
+}

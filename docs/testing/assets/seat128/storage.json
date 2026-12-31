@@ -1,0 +1,10 @@
+{
+  "archives": 4,
+  "catalog_bytes": 57144,
+  "largest_single_zip_bytes": 164123187,
+  "passed": true,
+  "production_approved": false,
+  "synthetic_signer": true,
+  "temporary_vm_bytes": 34841205780,
+  "temporary_zip_bytes": 651298374
+}

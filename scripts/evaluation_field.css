@@ -1,0 +1,21 @@
+.attempts{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;background:var(--paper)}
+.attempts caption{font-size:1.08rem;font-weight:720;text-align:left;padding-block:0 .65rem}
+.attempts caption span{color:var(--soft);font-size:.9rem;font-weight:500;display:inline-block;margin-inline-start:.5rem}
+.attempts th,.attempts td{padding:.78rem 1rem;text-align:right;border-block-end:1px solid var(--line)}
+.attempts th:first-child{text-align:left}
+.attempts thead{font-size:.92rem;color:var(--soft);border-block-start:1px solid var(--line)}
+.attempts tbody tr:last-child{background:var(--tint);color:var(--link);font-weight:720}
+@media (min-width:54.01rem){
+ #class article{grid-row:span 3}
+ article a{align-self:stretch}
+}
+@media (max-width:32rem){
+ .attempts th,.attempts td{padding:.7rem .35rem}
+ .attempts thead{font-size:.83rem}
+ .attempts caption span{margin:0;display:block}
+}
+@media print{
+ main section[hidden]{display:block}
+ nav,.actions,.skip{display:none}
+ article,aside,.attempts{break-inside:avoid}
+}

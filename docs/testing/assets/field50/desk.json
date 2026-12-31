@@ -1,0 +1,30 @@
+{
+  "chrome": "159.0.8154.113",
+  "widths": [
+    1280,
+    768,
+    740,
+    375,
+    320
+  ],
+  "offline": true,
+  "synthetic": true,
+  "direct": "a9f77cafbf88a6702004f4d006831485c1215de00e58ea08c81a912a19745859",
+  "embedded": "55313d7fb85b1a12f6e5c809ae100819e4cfd1038a33a9686a73fbea2ca30d3c",
+  "version": "R10.49.50",
+  "official_approval": false,
+  "external_requests": 0,
+  "previous_checklist_rejected": true,
+  "previous_measurement_rejected": true,
+  "samples_excluded": true,
+  "example_count": 4,
+  "reset_after_new_measurement": true,
+  "sticky_menu": true,
+  "keyboard": true,
+  "korean_time": true,
+  "slow_blocked": true,
+  "checks": {
+    "standard": 12,
+    "google": 13
+  }
+}

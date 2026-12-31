@@ -1,0 +1,25 @@
+{
+  "catalog_sha256": "1585ebbb75ed592bfe13a92d9f8fa5e3a79c7f2985d295a9242f75c089a695dd",
+  "copy_mocked": true,
+  "external_requests": 0,
+  "page_sha256": "07cc119542ecb9733b2af8d2d5845482d08c5cf33ec0924c566d68da3320565d",
+  "passed": true,
+  "print_mocked": true,
+  "production_approved": false,
+  "release": "ac34029ae9c2",
+  "reset": true,
+  "selection_fallback": true,
+  "selections": 40,
+  "synthetic": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    375,
+    768,
+    1024,
+    1280
+  ]
+}

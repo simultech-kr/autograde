@@ -1,0 +1,18 @@
+{
+  "identity_scopes": 40,
+  "official_submissions": 0,
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "sequential": true,
+  "stale_restore_blocked": true,
+  "synthetic": true,
+  "temporary_file_bytes": 2632922,
+  "versions_downloaded_and_matched": 41,
+  "wall_seconds": {
+    "first_backup": 4.25,
+    "latest_backup": 4.339,
+    "rehearse": 3.411,
+    "restore": 3.353
+  }
+}

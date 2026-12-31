@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { assertLinuxStorage, loadWslBundle, cleanWslEnvironment, inspectWslEnvironment, checkWslSandbox,
-  preflightWsl, wslRuntimeBase, wslLaunchSpec, runWslSession, wslFailure, WslLaunchError, isWslLauncherEntry } from './wsl-launcher.mjs';
+  preflightWsl, parseWslInvocation, verifyWslInvocation, wslRuntimeBase, wslLaunchSpec, runWslSession, wslFailure, WslLaunchError, isWslLauncherEntry } from './wsl-launcher.mjs';
+import { institutionProfileSha256 } from './institution-endpoint.mjs';
 import { sharedSessionLayout, prepareSharedSession, cleanupSharedSession, SESSION_MARKER } from './shared-session.mjs';
 
 // WSL prerequisites are simulated here. Session tests use real POSIX child
@@ -32,6 +33,8 @@ function fixture(t) {
   write(path.join(install, 'wsl-package.json'), manifest);
   write(path.join(install, 'autograde/runtime-settings.json'), { 'files.hotExit': 'onExit' });
   write(path.join(install, 'editor/app/out/main.js'), '// fake compiled editor');
+  write(path.join(install, 'editor/app/extensions/autograde/package.json'),
+    { name: 'autograde-vscode', publisher: 'autograde', version: manifest.extensionVersion });
   write(path.join(install, manifest.executable), '#!/bin/sh\nexit 0\n', 0o700);
   write(path.join(install, manifest.node), 'runtime placeholder', 0o700);
   const load = () => loadWslBundle(install, { platform: 'linux', statfs: linuxDisk });
@@ -88,6 +91,43 @@ test('bundle does not follow executable or runtime links outside its installatio
   assert.throws(f.load, error => error.code === 'bundle_invalid');
 });
 
+test('WSL ready and each shortcut launch match the verified institution and installed extension before creating a seat', t => {
+  const f = fixture(t), plain = f.load().manifest;
+  assert.equal(preflightWsl(f.load(), { environment, sandbox }).institutionProfileSha256, undefined);
+  const institutionId = 'campus', apiUrl = 'https://api.campus.example', portalUrl = 'https://portal.campus.example';
+  const profile = {schema:'autograde.ide-institution.v1', institutionId, apiUrl, portalUrl};
+  const pin = institutionProfileSha256(profile), defaults = {'autograde.serviceBaseUrl':apiUrl,
+    'autograde.studentPortalBaseUrl':portalUrl, 'autograde.discovery.enabled':true,
+    'autograde.discovery.trustedServers':[{institutionId,displayName:institutionId,apiUrl,portalUrl}]};
+  write(path.join(f.install, 'wsl-package.json'), {...plain, institutionProfileSha256:pin});
+  assert.throws(f.load, {code:'institution_settings_invalid'});
+  write(path.join(f.install, 'autograde/institution-profile.json'), profile);
+  assert.throws(f.load, {code:'institution_settings_invalid'});
+  write(path.join(f.install, 'autograde/runtime-settings.json'), defaults);
+  const bundle = f.load(), ready = preflightWsl(bundle, { environment, sandbox });
+  assert.equal(ready.extensionVersion, plain.extensionVersion);
+  assert.equal(ready.institutionProfileSha256, pin);
+  assert.equal(JSON.stringify(ready).includes(apiUrl), false);
+  const version = ['--expect-extension', plain.extensionVersion], bound = [...version, '--expect-institution', pin];
+  assert.deepEqual(parseWslInvocation(['--check']), {check:true});
+  assert.deepEqual(parseWslInvocation([]), {check:false});
+  verifyWslInvocation(parseWslInvocation(bound), bundle.manifest);
+  verifyWslInvocation(parseWslInvocation(version), plain);
+  for (const [args, manifest] of [[version,bundle.manifest], [bound,plain],
+    [[...version,'--expect-institution','0'.repeat(64)],bundle.manifest], [['--expect-extension','0.5.11'],plain]]) {
+    assert.throws(() => verifyWslInvocation(parseWslInvocation(args), manifest), {code:'shortcut_mismatch'});
+  }
+  for (const args of [['--check', ...bound], ['--expect-extension'], ['--expect-institution',pin],
+    ['--expect-extension','1.x'], [...version, '--expect-institution'], [...version, '--expect-institution',pin.toUpperCase()],
+    [...bound, '--unsafe-disable-sandbox'], [...version,...version]]) {
+    assert.throws(() => parseWslInvocation(args), {code:'bundle_invalid'});
+  }
+  write(path.join(f.install, 'editor/app/extensions/autograde/package.json'),
+    { name:'autograde-vscode', publisher:'autograde', version:'0.5.11' });
+  assert.throws(f.load, {code:'extension_mismatch'});
+  assert.deepEqual(roots(f.base), []);
+});
+
 test('sandbox prerequisites never fall back to disabling Chromium protection', t => {
   const f = fixture(t), bundle = f.load();
   const probe = (exe, args, options) => {
@@ -108,14 +148,18 @@ test('spawn uses bundled executable, local GUI and disposable caches without inh
     NODE_OPTIONS: '--require secret', ELECTRON_RUN_AS_NODE: '1', VSCODE_PORTABLE: '/old',
     NODE_ENV: 'development', VSCODE_DEV: '1', VSCODE_APPDATA: '/old', VSCODE_DEV_SERVER_URL: 'http://localhost',
     LD_PRELOAD: '/bad', AUTOGRADE_SESSION_ROOT: '/old', CHROME_DEVEL_SANDBOX: '/untrusted', WSLENV: 'NODE_OPTIONS',
-    AUTOGRADE_WSLG: 'inherited', BASH_ENV: '/shared/startup', SSH_AUTH_SOCK: '/shared/agent' };
+    AUTOGRADE_WSLG: 'inherited', BASH_ENV: '/shared/startup', SSH_AUTH_SOCK: '/shared/agent',
+    GITHUB_TOKEN: 'synthetic', GIT_CONFIG_GLOBAL: '/old/gitconfig', PYTHONSTARTUP: '/old/start.py' };
   const clean = cleanWslEnvironment(env);
   assert.deepEqual(Object.keys(clean).sort(), ['DISPLAY', 'PATH', 'XDG_RUNTIME_DIR']);
+  const desktop = { WAYLAND_DISPLAY: 'wayland-0', PULSE_SERVER: 'unix:/mnt/wslg/PulseServer',
+    WSL_DISTRO_NAME: 'Ubuntu', WSL_INTEROP: '/run/WSL/42_interop', SSL_CERT_FILE: '/etc/ssl/cert.pem' };
+  assert.deepEqual(cleanWslEnvironment(desktop), desktop);
   const spec = wslLaunchSpec(bundle, layout, environment, sandbox, env);
   assert.equal(spec.options.env.NODE_ENV, 'production');
   assert.equal(spec.options.env.VSCODE_PORTABLE, layout.runtime);
   assert.equal(Object.keys(spec.options.env).some(key => /^VSCODE_(DEV|APPDATA)/i.test(key)), false);
-  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter']) {
+  for (const flag of ['--disable-updates', '--disable-telemetry', '--disable-crash-reporter', '--use-inmemory-secretstorage']) {
     assert.ok(spec.args.includes(flag), flag);
   }
   for (const folder of ['user-data', 'extensions', 'shared-data']) {
@@ -127,10 +171,10 @@ test('spawn uses bundled executable, local GUI and disposable caches without inh
   assert.equal(spec.executable, path.join(f.install, f.manifest.executable));
   assert.equal(spec.options.env.AUTOGRADE_LEARNING_LIFETIME, 'shared');
   assert.equal(spec.options.env.AUTOGRADE_WSLG, '1');
-  assert.equal(spec.options.env.XDG_CONFIG_HOME, path.join(layout.root, 'config'));
-  assert.equal(spec.options.env.XDG_CACHE_HOME, path.join(layout.root, 'cache'));
-  assert.equal(spec.options.env.HOME, path.join(layout.root, 'home'));
-  assert.equal(spec.options.env.HISTFILE, path.join(layout.root, 'home/.shell_history'));
+  assert.equal(spec.options.env.XDG_CONFIG_HOME, path.join(layout.root, 'config', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
+  assert.equal(spec.options.env.XDG_CACHE_HOME, path.join(layout.root, 'cache', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
+  assert.equal(spec.options.env.HOME, path.join(layout.root, 'home', Buffer.from(layout.sessionId, 'hex').toString('base64url')));
+  assert.equal(spec.options.env.HISTFILE, path.join(spec.options.env.HOME, '.shell_history'));
   assert.equal(spec.options.env.BASH_ENV, undefined); assert.equal(spec.options.env.SSH_AUTH_SOCK, undefined);
   assert.equal(spec.options.env.XDG_RUNTIME_DIR, '/mnt/wslg/runtime-dir');
   assert.equal(spec.options.env.NODE_OPTIONS, undefined);

@@ -1,0 +1,50 @@
+{
+  "all_97_input_hashes_checked": true,
+  "arch": "ubuntu-amd64",
+  "artifacts": {
+    "guest.log": "6acb739140d90d2e7e99297a6f8c87851ac35bc621a68f2972f84b7651755ada",
+    "input.tar": "1f51aa02e92a10b47d1308b0bc4720a38683cb97fd555c00e848e99a0a876fa9",
+    "report.raw": "d01afaabce39c010b4d6f7282c382da777dbcff5bc25ced7a43a08eb17232aee",
+    "staged.sha256": "673cce9fd986d43e87f86d2cc2ac4d514bc570672a16d98b8d72144e8efa5696"
+  },
+  "attempt": 4,
+  "browser_tested": false,
+  "changed_qa_inputs_vs_final": [],
+  "classroom_sha256": "ef1dc5274065126ff646f5c6991dfbea32f0bb3e386115cad5f683ff05912778",
+  "cleanup_failed": true,
+  "completed": [
+    "first_install",
+    "start_checks"
+  ],
+  "edition": "standard",
+  "emulated": true,
+  "exception_type": "RuntimeError",
+  "expected_status": "https",
+  "external_google_account_tested": false,
+  "guest_exit": 1,
+  "guest_network": "loopback-only",
+  "native_hardware": false,
+  "node": "26.15.1",
+  "observed_deploy_status": "stopped",
+  "operation": "status",
+  "passed": false,
+  "production_approved": false,
+  "python": "3.12.3",
+  "release": "R10.49.62",
+  "report_written": false,
+  "retried": false,
+  "reused_blank_os_builder": true,
+  "revised_host_verifier_accepted": false,
+  "service_signals": {
+    "portal": [],
+    "supervisor": [],
+    "web": [
+      "Ready in"
+    ]
+  },
+  "stage": "initial service, internal status before proxy",
+  "synthetic": true,
+  "tcg_thread": "single",
+  "underlying_error_known": false,
+  "vcpu": 1
+}

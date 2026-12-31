@@ -1,0 +1,28 @@
+{
+  "delivery_signature_checked": false,
+  "entries": {
+    "Receive.py": "a14c101e29a119cb897f55d1d4b7f3b9f78bb93ad5b1f697c78d031310b81fc8",
+    "SHA256SUMS": "db1018cdbc90180a96fa4fbc1495facd4957fb77514a531b06cf3ad67c05d4f5",
+    "START.html": "f0127aa5eca7c86f25a94fcc7b66a9779b0f4e5bac2595ab4bf4292bc6ee691a",
+    "Start.py": "a8b340a9ff3019f2c25328601b1ce2f9cf2766fb93697b5e21b77b723ca54fd2",
+    "help/Install-Check.pyz": "03009bef54086da17a02a8c4e614b63da12b61840e7d7be8ac5d48394f9f87ab",
+    "help/START-HERE.md": "69d70272c355fb4079b3b2bf848c5c15a02f588ffa26dfc67be5ceee6de34feb",
+    "intake/Offline-Intake.pyz": "c12674a9700f0147df85956ac44339190d6a466df5b0d8cc9b190933c32d02b5",
+    "intake/Update-Intake.pyz": "71afa2764f997b1bbd0e31e6120417f711b0e1d4b82a0fd1a2ca25a1d9ce5aa0",
+    "intake/delivery.json": "a8ac0a3ec87b5d35c6d53c3079e1a3e6da80eb970bb6bca7b7977015294b525b",
+    "prepare.html": "549d9de40111351439ff0f5ddd88dafc1bf274a2eeaeba3412ed143c0689d068",
+    "site/Inspect.pyz": "b0a4dffe3b1e69bb19b3f3e33f052e22009cb09ad7f285b369480086df702bf1",
+    "site/START.html": "1747ae4dd1acd411656da78ab48db13525aa528fd8e898056ed0785bf93b79ff"
+  },
+  "includes_server": false,
+  "installed": false,
+  "orders_created": 0,
+  "previous": "99fcd73f135b5be21c85227c6f92213e231a23196a1345fd5dc1c249edbbf68e",
+  "production_approved": false,
+  "release": "3d1ca87cd4ba",
+  "sums_sha256": "db1018cdbc90180a96fa4fbc1495facd4957fb77514a531b06cf3ad67c05d4f5",
+  "tool_files": 12,
+  "verified": true,
+  "zip_bytes": 492502,
+  "zip_sha256": "a752abb14f66468084989fbd3753480a74244571fb53d1d7b987bcb51aa07f7b"
+}

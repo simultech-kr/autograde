@@ -1,0 +1,15 @@
+{
+  "inputs": {
+    "scripts/check_portal_checkout.py": "a2f7924c6e06a0b6b641f69dc042b146c4afc7810a3681f3e02c79e30c5cfc86",
+    "scripts/maintenance/qa_run.py": "6cb32ec9f53316385b28223c0ed9438a910765591036ba7bb58dc86c1537d978",
+    "scripts/portal_browser_smoke.py": "264368b276eb5cf1b6388ba8c63ea44feada07e2cb45fb6a0b0daaa0285ca3de",
+    "scripts/portal_checkout_report.html": "8f03ecf1a2f7ec8d680fe4ca4bc610b15273c5145ca0d2bc0a726ad2bb7b4e36",
+    "tests/unit/test_portal_checkout.py": "47c2951f2397080b6f524ed99f286e4089f7c21e61df9a0ab3fe3ed8f2854465",
+    "tests/unit/test_qa_run.py": "63e291dbe950089b0572a47104c41ca5a358c3353e1015db1a1d0a0c64ab318b"
+  },
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 252231,
+  "tests": 91
+}

@@ -1,0 +1,54 @@
+{
+  "removed_copies": [
+    {
+      "copy": "build/grading59/chrome5/score-1280.png",
+      "retained": "docs/testing/assets/score-refresh/score-1280.png",
+      "sha256": "ed2401a51a1553efcacddc33127ff38aab48bb60966cf8a06d14fcd506d3a17a",
+      "logical_bytes": 133385
+    },
+    {
+      "copy": "build/grading59/chrome5/score-375.png",
+      "retained": "docs/testing/assets/score-refresh/score-375.png",
+      "sha256": "fc95700b8d75fc6776b11446fe3b9d9822290967775afe984622ec3e7af6b9c3",
+      "logical_bytes": 102605
+    },
+    {
+      "copy": "build/grading59/chrome5/waiting-1280.png",
+      "retained": "docs/testing/assets/score-refresh/waiting-1280.png",
+      "sha256": "75a06dba933bcffe4b841a1d5ed799c200cc31af278d39dd71b0596324b339ae",
+      "logical_bytes": 124070
+    },
+    {
+      "copy": "build/grading59/chrome5/waiting-375.png",
+      "retained": "docs/testing/assets/score-refresh/waiting-375.png",
+      "sha256": "58030aadf409a789021b196fbe499106cccff2dd33efededd6c31eedcb3637d8",
+      "logical_bytes": 109771
+    },
+    {
+      "copy": "build/labels93/handoff2-chrome/instructor-result-1440.png",
+      "retained": "docs/testing/assets/labels93/instructor-result-1440.png",
+      "sha256": "7271d20c75a8df8c2bf51fe98ff0c8d583f4cd198662d62d4efd350a8501d39c",
+      "logical_bytes": 31324
+    },
+    {
+      "copy": "build/labels93/handoff2-chrome/instructor-result-390.png",
+      "retained": "docs/testing/assets/labels93/instructor-result-390.png",
+      "sha256": "21d01263e4c5bcf76f5874290f90cc31b132dd673ddc8c5bb17010c4691754b5",
+      "logical_bytes": 36768
+    },
+    {
+      "copy": "build/labels93/handoff2-chrome/student-result-1440.png",
+      "retained": "docs/testing/assets/labels93/student-result-1440.png",
+      "sha256": "d260c72abb61e6ef52a7fa00cd8e1c33c83b135ddb3382d81e77880d19a560b0",
+      "logical_bytes": 47900
+    },
+    {
+      "copy": "build/labels93/handoff2-chrome/student-result-390.png",
+      "retained": "docs/testing/assets/labels93/student-result-390.png",
+      "sha256": "3f01dcce4c1b97ea52cb6842001e45cbca9c100215f615b053217291fa3acd6a",
+      "logical_bytes": 44048
+    }
+  ],
+  "logical_bytes": 629871,
+  "originals_verified": true
+}

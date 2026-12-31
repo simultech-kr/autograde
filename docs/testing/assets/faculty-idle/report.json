@@ -1,0 +1,26 @@
+{
+  "browser": "159.0.8154.113",
+  "mode": "loopback-http",
+  "clock": "simulated",
+  "menu_widths": [
+    1366,
+    375,
+    320
+  ],
+  "warning_widths": [
+    1366,
+    375,
+    320
+  ],
+  "before_timeout_seconds": 110,
+  "activity": [
+    "GET",
+    "POST",
+    "GET"
+  ],
+  "expired_status": 401,
+  "setup_removed": true,
+  "recovery_removed": true,
+  "revoked_reader_status": 401,
+  "page_errors": []
+}

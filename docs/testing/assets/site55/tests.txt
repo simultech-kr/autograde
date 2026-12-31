@@ -1,0 +1,6 @@
+Python 3.12 · 검증 전용 환경에서 저장소 루트 기준 Bash 명령
+export AUTOGRADE_SOURCE_TEST_KITS="$(cd ../output && pwd -P)"
+export PYTHONPATH="$PWD:$PWD/src:$PWD/tests/integration"
+python3.12 -B -m pytest -p no:cacheprovider -q --tb=short tests/unit/test_{site55_builder,site55_receipt,site55_probe,site55_guide,site55_install,operations_probe,operations_portal,public_check_kit,public_tls_probe,account_release_probe,account_acceptance,station55_field,station55_builder,station55_guide,practice_vm55}.py
+
+552 passed in 8.08s

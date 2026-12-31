@@ -1,0 +1,24 @@
+{
+  "actual_google_signin": false,
+  "cause_confirmed": false,
+  "edition": "google",
+  "engine_stopped": true,
+  "grading_tested": false,
+  "hashes": {
+    "ag-init": "3df70daacb36c92b30876d84835c5ce8bada0ab8f7c71cfef127463d68e821de",
+    "ag-trial": "db1a060903a9f57ba5b0552db29c0022bb244e61b7277a9d5bb886f22c11fd0a",
+    "assemble": "180569baa23edb349723bc4b5ae3e50ba9c867cc2942ac1c19d9232740d95c8a",
+    "guest.log": "3044985767dce8b674e8fd01ce16463800f451ac5b3d289409515512207b628c",
+    "input.tar": "e6a5b99ccd644fb221400e5bef9df3ecbfd6761b0626c049cb4edcb9f90fe661",
+    "node.tgz": "783130984963db7ba9cbd01089eaf2c2efb055c7c1693c943174b967b3050cb8",
+    "report.raw": "45e0cdebf5f1fa8163c338f8f1caa159fc98bb74ca0d4cf5634918fc87f7e52f"
+  },
+  "installed": false,
+  "native_hardware": false,
+  "passed": false,
+  "preflight": true,
+  "production_approved": false,
+  "release": "ac34029ae9c2",
+  "signal": "SIGSEGV",
+  "stage": "next_build_worker"
+}

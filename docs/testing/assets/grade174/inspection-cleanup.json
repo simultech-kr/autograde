@@ -1,0 +1,28 @@
+{
+  "copies": [
+    {
+      "bytes": 9864625,
+      "copy": "build/python-professor-check/after41b/inspection/ubuntu-standard/Autograde-Institution-Python.tar.gz",
+      "edition": "standard",
+      "inspection_sha256": "fd78179ba80f62aa5525f477d3e0fef0b052f32de2c10880c4f66e20559282c8",
+      "removed": true,
+      "retained": "build/python-professor-check/after41b/results/standard.tar.gz",
+      "sha256": "e281a3c83dbe233e4a086955a4d9ad43c5c96bca27281d43088e7030cdc1a46f",
+      "verification_sha256": "3ea2f2cbf65981d9ff26ca5bc77b8b3f8b698f27f3fcdee7fc8943d36e6cbb62"
+    },
+    {
+      "bytes": 9876066,
+      "copy": "build/python-professor-check/after41b/inspection/ubuntu-google/Autograde-Institution-Python.tar.gz",
+      "edition": "google",
+      "inspection_sha256": "cb0dd8cd09c2667fb7b48b0464eb48f009fcb17ae3aab1968a104c6d37b16fe7",
+      "removed": true,
+      "retained": "build/python-professor-check/after41b/results/google.tar.gz",
+      "sha256": "2c60b22a45b8f5d34d78a60ce40da324b1b45ae529bb33439c3dacb1314bd5df",
+      "verification_sha256": "cc10deed718be5015673bdac80755219f6a1e4fce02d273ad97a41fd19246985"
+    }
+  ],
+  "production_approved": false,
+  "release": "R10.49.24",
+  "synthetic": true,
+  "total_bytes": 19740691
+}

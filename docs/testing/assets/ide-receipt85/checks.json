@@ -1,0 +1,17 @@
+{
+  "production_approved": false,
+  "sha256": {
+    "docs/testing/assets/receipt85-home/SHA256SUMS": "3c3e956b134cbf6ccb5bd974bb5e2da1496463e91b3c9dcf135803522c6e0cce",
+    "scripts/maintenance/ide_receipt_preview.py": "aa9e5d9583efc1e37d324cdbc6052b9a0075befe55f52bf4fe04410721b2b001",
+    "scripts/maintenance/qa_run.py": "6cb32ec9f53316385b28223c0ed9438a910765591036ba7bb58dc86c1537d978",
+    "tests/integration/test_codeoss_api_failure_scenarios.py": "f026f35010d9f518586c1242da6f6c46baaf8c4cad1e3a27cf3b515c37bff819",
+    "tests/integration/test_codeoss_receipt_recovery.py": "a5e2d039b47fb04b464dde97cd5d610afe7f9c6bc7af7dd290720da29de82f5c",
+    "tests/isolated/check_receipt85_home.py": "80871869fab4d24357641b295495decd5a2a0abef17f56398c5f12d8157b9da0",
+    "tests/isolated/ide_receipt85/client.cjs": "455a6d1e6894a148303851ce0aeaa4c05973d1124ac29204de831b239c864a5c",
+    "tests/isolated/ide_receipt85/host.py": "1a8f53cd544598a9009746e00836afea20541812beeb961769e0278ef6e3eed0",
+    "tests/isolated/ide_receipt85/host_fixture.py": "06f22c67eab62e2d96b3885df83478924695898fc84d1b5bbdcee47ff53a7ac2",
+    "tests/isolated/verify_vscode_python.py": "363a6bd720c2a00b960c1531d3b4bcea9cb4f3e9099cac09c0b01f3e64964ae3",
+    "tests/unit/test_ide_receipt_preview.py": "934adc163cfede92b9c6995f1c4506915c1df930a40275c571056536f4b4df8d",
+    "tests/unit/test_qa_run.py": "63e291dbe950089b0572a47104c41ca5a358c3353e1015db1a1d0a0c64ab318b"
+  }
+}

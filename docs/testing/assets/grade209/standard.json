@@ -1,0 +1,152 @@
+{
+  "archive_sha256": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+  "backup_receipts": 4,
+  "bytes": 1241364993,
+  "certificate_reason": true,
+  "checked_exports": [
+    "latest",
+    "best"
+  ],
+  "deadline_grants": 1,
+  "deadline_private_reason": true,
+  "deadline_receipts_checked": 4,
+  "deadline_students_checked": 2,
+  "draft_preserved_and_published": true,
+  "external_certificate_warning": true,
+  "google_available": false,
+  "history_count": 1,
+  "history_download": true,
+  "history_read_only": true,
+  "history_teacher_denied": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "latest": [
+    60,
+    100
+  ],
+  "local_https": true,
+  "maintenance_sha256": "929ab822bdd1945561f21bf8a1ce63cec1a523d128b2a9bc839d7b69c5739877",
+  "mfa": true,
+  "modified": false,
+  "operator_zip": "standard",
+  "other_downloads_denied": true,
+  "passed": true,
+  "platform": "macos",
+  "previous_best": [
+    100,
+    60
+  ],
+  "previous_student_cookies_rejected": true,
+  "privileged_status_denied": true,
+  "production_approved": false,
+  "python_validation": [
+    100,
+    0
+  ],
+  "release_id": "classroom-0ad88b327a9f9230",
+  "release_name_registered": false,
+  "report_score_after_resubmission": 100,
+  "reports_saved": 1,
+  "restart_preserved_migration": true,
+  "restart_schema": 29,
+  "restore_rehearsed_after_restart": true,
+  "retained_empty_directories": 4,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "scratch_removed": false,
+  "source_commit": "3405e7cc80d5485c347894d03bca3aae916bf6f3",
+  "source_files": 487,
+  "stopped": true,
+  "submitted": 2,
+  "support_fingerprint": "3448a0899a955335",
+  "synthetic": true,
+  "target_commit": "3d1ca87cd4bab7af79e563882b7354489ce38dfb",
+  "target_sha256": "5d11b00cb410b6abd0233bfde02c485758548e666c554ee837210f1307a3897e",
+  "teacher_scoped": true,
+  "ttl_present": true,
+  "updater_sha256": "913257b525d742f64c3808f584e9bd81b3338cc5c0ca8d20bc6cffbdbd7bb6e6",
+  "upgrade": {
+    "backup_checks": 2,
+    "migration_rehearsal": {
+      "data_changed": false,
+      "from_schema": 28,
+      "to_schema": 29,
+      "verified": true
+    },
+    "no_pending_upgrade": true,
+    "proxy_changed": false,
+    "restore_rehearsal": true,
+    "rollback_supported": false,
+    "stale_backup_rejected": true,
+    "status": "upgraded",
+    "unchanged_files_before_start": 44
+  },
+  "wheel_sha256": "1706326ce9681e19bb707ce4efa5ffbd2182e8bf400a78a4342f056f8eed1c80",
+  "worker_card": "ok",
+  "worker_count": 2
+}

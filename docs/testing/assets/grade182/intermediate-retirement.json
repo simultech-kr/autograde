@@ -1,0 +1,31 @@
+{
+  "files": [
+    {
+      "archive": "Autograde-Python-R10.49.18/operations/Autograde-Python-Setup-R10.49.18.zip",
+      "archive_sha256": "481dcb9f8a09e9021250d4d7a32088ee17b01867ae1fe43bbe31b56f6ab62eee",
+      "copy": "build/python-professor-check/roll18/release/Autograde-Python-Institution-R10.49.18.zip",
+      "delivery_manifest": "c0172c04013df603230b11d5035e10a768ffdc8a315566b2a38762e2d20e5b84",
+      "member_sha256": "7f27bac5d1f5c5ad040d967f1df5a602a316104cf147dd203d17d95e85e7a346",
+      "name": "Autograde-Python-Institution-R10.49.18.zip",
+      "original_reverified": true,
+      "removed": true,
+      "size": 114872041
+    },
+    {
+      "archive": "Autograde-Python-R10.49.19/operations/Autograde-Python-Setup-R10.49.19.zip",
+      "archive_sha256": "4deab7cd2d53f471616a2652fea6b0f3c20e7b05889a404cbc3b666270c57763",
+      "copy": "build/python-professor-check/roll19/release/Autograde-Python-Institution-R10.49.19.zip",
+      "delivery_manifest": "0277ffb630cd65e4ffbd53938a85db591de6b48b410cd37325571b49a92b1ecc",
+      "member_sha256": "25cbeaec2074ee8781d4ede9c932d82ab0338614d114555fce3dedbfe626c4a0",
+      "name": "Autograde-Python-Institution-R10.49.19.zip",
+      "original_reverified": true,
+      "removed": true,
+      "size": 115028846
+    }
+  ],
+  "logical_file_bytes": 229900887,
+  "observed_free_after": 398560845824,
+  "observed_free_before": 398331412480,
+  "production_approved": false,
+  "synthetic": true
+}

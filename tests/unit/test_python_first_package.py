@@ -61,7 +61,10 @@ $("lessons").hidden = assigned;
 (assigned ? "이 과제의 " : "네 실습의 ")
 (assigned ? "" : "같은 주제를 고른 뒤 ")
 """.encode() + b"\n".join(old.encode() for old, _ in browser._COURSE_GUIDANCE)
-    page = (_pin(script) + browser._PREFIX + b"[]" + browser._SUFFIX +
+    script += b"\nreset();\n})();"
+    page = (_pin(script) +
+            b'<textarea id="source" spellcheck="false"></textarea><button class="solid" id="run"></button>' +
+            browser._PREFIX + b"[]" + browser._SUFFIX +
             b'"tiny","notices":[1,2,3,4,5,6,7,8,9],"version":1}</script><script>' + script + b"</script>")
     template = tmp_path.resolve() / browser.PACKAGE
     template.write_bytes(_zip({browser.PAGE: page}))

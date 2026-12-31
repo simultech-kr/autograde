@@ -1,0 +1,37 @@
+<section id="panel-results" aria-labelledby="results-title" hidden>
+  <article>
+    <div class="kicker">실습실 운영 · 실제 서버 측정</div>
+    <h2 id="results-title">20명이 동시에 제출하면<br>얼마나 기다릴까요?</h2>
+    <p>모의 학생 20명이 두 번씩 제출한 40건의 점수를 확인했습니다. 10명의 점수가 올랐고 10명의 점수가 내려갔습니다. 두 경우 모두 이전 점수를 대조했습니다.</p>
+    <div class="actions"><a id="results" class="primary" href="results.html" target="_blank" rel="noopener">측정 결과 자세히 보기 ↗</a></div>
+    <small>Ubuntu 24.04 ARM64 가상 머신 · 8 vCPU · 8 GiB · 표준판. 각 조건에서 한 번 측정했습니다. 실습실 네트워크와 브라우저 화면 표시 시간은 제외했습니다.</small>
+  </article>
+  <aside>
+    <div class="row"><h3>가장 긴 대기시간</h3><label>작업자 <select id="staff"><option value="4">4개</option><option value="8">8개</option></select></label></div>
+    <b class="big" id="worst" role="status"></b>
+    <p>제출 요청부터 점수 조회까지 · 비교 기준 30초</p>
+    <hr>
+    <div class="bar">첫 제출<meter id="first" min="0" high="30" optimum="0" max="60" aria-label="첫 제출 최장 대기시간"></meter><b id="first-time"></b></div>
+    <div class="bar">재제출<meter id="final" min="0" high="30" optimum="0" max="60" aria-label="재제출 최장 대기시간"></meter><b id="final-time"></b></div>
+    <p id="target"></p>
+  </aside>
+</section>
+<script>
+const trials = @@runs@@;
+const scale = Math.max(60, ...Object.values(trials).flatMap(Object.values));
+const time = seconds => seconds.toFixed(1) + '초';
+function showTrial(){
+  const row = trials[byId('staff').value];
+  for(const key of ['first','final']){
+    byId(key).max = scale;
+    byId(key).value = row[key];
+    byId(key+'-time').textContent = time(row[key]);
+  }
+  const max = Math.max(row.first, row.final);
+  byId('worst').textContent = time(max);
+  for(const key of ['target','worst']) byId(key).dataset.over = String(max > 30);
+  byId('target').textContent = max <= 30 ? '이 시험에서는 모두 30초 안에 조회했습니다.' : '이 시험에서는 30초를 넘긴 학생이 있었습니다.';
+}
+byId('staff').addEventListener('change',showTrial);
+showTrial();
+</script>

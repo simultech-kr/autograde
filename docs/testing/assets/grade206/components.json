@@ -1,0 +1,182 @@
+{
+  "build_network": false,
+  "containers_removed": true,
+  "docker_socket": false,
+  "driver_sha256": "23df82bf8b8488c6f1344a41f9dc16ffe923c47f848b5e8eaec553022417c465",
+  "editions": {
+    "google": {
+      "degraded": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": false,
+        "next": false,
+        "student_bootstrap": true,
+        "student_portal": false,
+        "web": true
+      },
+      "edition": "google",
+      "http": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "installer_sha256": "74f24e44ae50545cf4d2209a131afba2676cb257f2eb32cf046254a3e460eb63",
+      "offline_sha256": "8d4296e00ef9ee6e891e7ddf17b014d8f369be256435ceee927254e905932790",
+      "portal_check": {
+        "after": {
+          "health": "ok",
+          "instructor": "ok",
+          "student": "ok"
+        },
+        "before": {
+          "health": "ok",
+          "instructor": "ok",
+          "student": "ok"
+        },
+        "https": {
+          "health": "ok",
+          "instructor": "ok",
+          "student": "ok"
+        }
+      },
+      "recovered": true,
+      "requested_web_exits": [
+        143,
+        143
+      ],
+      "servers_stopped": true,
+      "startup_denied": "runner_image_runtime_unavailable",
+      "stopped": {
+        "after": {
+          "health": "connection",
+          "instructor": "connection",
+          "student": "connection"
+        },
+        "before": {
+          "health": "connection",
+          "instructor": "connection",
+          "student": "connection"
+        },
+        "https": {
+          "health": "http_503",
+          "instructor": "http_503",
+          "student": "http_503"
+        }
+      },
+      "synthetic_google_config": true,
+      "untrusted_tls_rejected": true
+    },
+    "standard": {
+      "degraded": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": false,
+        "next": false,
+        "student_bootstrap": true,
+        "student_portal": false,
+        "web": true
+      },
+      "edition": "standard",
+      "http": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "installer_sha256": "d4089d1bc84044868c0e9132ea35b40d9e176f8940645ea82179ae8170b2ba4b",
+      "offline_sha256": "b5ac3e2caa2cac65a2607ad66163afaaf77d427552aa449642936fd44684d530",
+      "portal_check": {
+        "after": {
+          "health": "ok",
+          "instructor": "ok",
+          "student": "ok"
+        },
+        "before": {
+          "health": "ok",
+          "instructor": "ok",
+          "student": "ok"
+        },
+        "https": {
+          "health": "ok",
+          "instructor": "ok",
+          "student": "ok"
+        }
+      },
+      "recovered": true,
+      "requested_web_exits": [
+        143,
+        143
+      ],
+      "servers_stopped": true,
+      "startup_denied": "runner_image_runtime_unavailable",
+      "stopped": {
+        "after": {
+          "health": "connection",
+          "instructor": "connection",
+          "student": "connection"
+        },
+        "before": {
+          "health": "connection",
+          "instructor": "connection",
+          "student": "connection"
+        },
+        "https": {
+          "health": "http_503",
+          "instructor": "http_503",
+          "student": "http_503"
+        }
+      },
+      "synthetic_google_config": false,
+      "untrusted_tls_rejected": true
+    }
+  },
+  "full_service_started": false,
+  "grading_tested": false,
+  "host_mounts": false,
+  "loopback_only": true,
+  "node_sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd",
+  "nonroot": true,
+  "os_setup_network": true,
+  "passed": true,
+  "physical_server": false,
+  "portal_check_sha256": "e64bf027738153d67a7b249f14e49c469f4434727a17b1064cf49899cd21fbd1",
+  "production_approved": false,
+  "real_google_checked": false,
+  "release": "3405e7cc80d5",
+  "synthetic_installation": true,
+  "target": "ubuntu-amd64",
+  "temporary_image_removed": true,
+  "ubuntu": "24.04",
+  "ubuntu_image": "ubuntu@sha256:261d8cb462e9e7dba34577fd5e443220b1d9cc650157958bbab4523a5c5124e2"
+}

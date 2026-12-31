@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>공용 PC 교대 점검 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--paper:#fff;--fg:#162844;--muted:#435a75;--line:#cbd6e3;--key:#144da8;--note:#e8f1ff}
+@media(prefers-color-scheme:dark){:root{--bg:#101824;--paper:#192737;--fg:#eff4ff;--muted:#c1cfe0;--line:#47576e;--key:#9fc3ff;--note:#213754}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,header div{max-width:1060px;margin:auto;padding:0 clamp(16px,4vw,44px)}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header div,nav{display:flex;align-items:center;flex-wrap:wrap;gap:0 20px}header div{justify-content:space-between;padding-block:12px}
+a{color:var(--key);text-underline-offset:4px}nav a,summary{display:inline-flex;align-items:center;min-height:44px}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--key);outline-offset:3px}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(28px,4.1vw,40px);line-height:1.25;margin-bottom:12px;letter-spacing:-.035em}
+h2{font-size:22px;line-height:1.45;margin-bottom:10px}
+section{margin-block:36px}p+p{margin-top:10px}
+aside,section>p,footer,figcaption{color:var(--muted)}
+aside{border-left:4px solid var(--key);padding:12px 18px;background:var(--note);margin-top:18px}
+article,.list{background:var(--paper);border:1px solid var(--line);border-radius:10px}
+article{display:grid;grid-template-columns:1fr minmax(0,1fr);gap:28px;align-items:center;padding:22px;margin-bottom:16px}
+h3{color:var(--key);font-size:19px;margin:0 0 10px}
+figure{text-align:center;min-width:0}figure a{display:block;padding:8px;background:#f3f5fa;border-radius:6px}
+img{max-width:100%;display:block;margin:auto;height:auto}
+figcaption{font-size:14px;margin-top:6px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--key);text-decoration:underline;text-underline-offset:4px}
+summary:before{content:"＋";padding-right:.4em}details[open] summary:before{content:"−"}
+.list{padding:4px 18px;margin:16px 0}
+label{display:flex;gap:12px;align-items:baseline;padding:14px 0;cursor:pointer}
+label+label{border-top:1px solid var(--line)}
+input{accent-color:var(--key);width:19px;height:19px;flex:none;align-self:flex-start;margin:3px 0 0}
+footer{border-top:1px solid var(--line);padding:20px 0 36px;font-size:14px}
+@media(max-width:760px){article{grid-template-columns:1fr;padding:16px;gap:14px}header div{gap:0}nav{gap:0 14px;font-size:15px}section{margin-block:24px}}
+@media print{body{color:#111;background:white;font-size:11pt}nav,figure,details{display:none}article,.list{break-inside:avoid;border:none;padding:0}article{display:block}section{margin-block:20px}label{padding:8px 0}}
+</style>
+</head>
+<body>
+<header><div><strong>Autograde · 실습실 운영</strong><nav aria-label="문서 메뉴"><a href="#check">교대 순서</a><a href="#screens">화면 안내</a><a href="#lab">현장 시험</a></nav></div></header>
+<main>
+<section id="check">
+<h1>다음 학생에게 자리를 넘기기 전에</h1>
+<p>탭을 닫아도 로그인은 유지될 수 있습니다. 사용한 포털과 IDE를 각각 종료하세요.</p>
+<div class="list">
+<label><input autocomplete="off" type="checkbox"><span><b>먼저 작업을 확인하세요.</b> 보고서의 저장 상태를 확인하고 공식 제출 이력에서 방금 보낸 답안의 접수번호를 확인합니다. 보고서 저장과 답안 제출은 별도입니다.</span></label>
+<label><input autocomplete="off" type="checkbox"><span><b>상단에서 로그아웃하세요.</b> 다른 탭에 작업이 남아 있다면 ‘계속 작업하기’를 선택합니다. 저장을 마친 뒤 다시 로그아웃하고 로그인 화면을 확인합니다.</span></label>
+<label><input autocomplete="off" type="checkbox"><span><b>사용한 계정과 파일을 확인하세요.</b> Google을 사용했다면 Google에서도 로그아웃합니다. 개인 저장소로 내보낸 사본은 보관하고 공용 PC의 다운로드, 휴지통, 클립보드를 정리합니다.</span></label>
+<label><input autocomplete="off" type="checkbox"><span><b>실습용 창을 모두 닫으세요.</b> IDE를 종료하고 전용 브라우저 시작 도구를 썼다면 정리 완료를 확인합니다.</span></label>
+</div>
+<aside><b>로그아웃이나 정리가 끝나지 않았다면</b> 다음 학생이 로그인하지 않도록 하고 담당자에게 좌석 번호와 오류가 나타난 단계만 알려 주세요. 비밀번호나 수령 코드는 전달하지 마세요.</aside>
+</section>
+<section id="screens">
+<h2>화면에 따라 선택하기</h2>
+<article><div><h3>다른 탭에 저장할 작업이 있을 때</h3>
+<p>‘계속 작업하기’를 선택하고 보고서를 열었던 탭으로 이동합니다. 저장 후 같은 보고서를 다시 열어 내용을 확인하세요.</p>
+<p>저장하지 않은 작업을 지우고 로그아웃하면 이전 탭에서도 초안을 복구하지 못할 수 있습니다.</p>
+<details><summary>좁은 화면에서 보기</summary><figure><img src="confirm-375.png" alt="375픽셀 화면에서는 계속 작업하기가 위에, 로그아웃이 아래에 표시됩니다."></figure></details></div>
+<figure><a href="confirm-1366.png"><img src="confirm-1366.png" alt="다른 탭 작업 경고와 계속 작업하기, 로그아웃 단추"></a><figcaption>보고서 작성 중 다른 탭에서 로그아웃</figcaption></figure></article>
+<article><div><h3>탭 상태를 확인할 수 없을 때</h3>
+<p>브라우저가 다른 탭의 상태 확인을 허용하지 않았습니다. 직접 열어 둔 탭을 확인한 뒤 로그아웃하세요. 브라우저 설정을 바꿀 필요는 없습니다.</p></div>
+<figure><a href="restricted.png"><img src="restricted.png" alt="작업 상태를 확인할 수 없을 때 표시하는 안내"></a><figcaption>브라우저 권한이 제한된 경우</figcaption></figure></article>
+<article><div><h3>로그인 상태가 바뀌었을 때</h3>
+<p>이전 탭은 닫고 본인이 로그인한 창에서 계속하세요. 새 학생의 로그인은 유지됩니다. 다른 사람의 정보가 보이면 해당 좌석 사용을 중지하고 담당자에게 알리세요.</p></div>
+<figure><a href="changed.png"><img src="changed.png" alt="학생 정보 없이 로그인 상태가 바뀌었다고 안내하는 화면"></a><figcaption>계정 전환 후 이전 탭 · 클릭하면 원본 보기</figcaption></figure></article>
+</section>
+<section id="lab"><h2>담당자 현장 시험</h2>
+<p>운영 계정 대신 별도 시험 분반과 두 시험 계정을 사용하세요. 화면은 개발 소스와 로컬 Chrome으로 검증한 예시입니다. 기관별 설치본에서는 다시 확인해야 합니다.</p>
+<div class="list">
+<label><input type="checkbox" autocomplete="off"><span>학생 A의 보고서를 수정하고 저장 전 다른 탭의 로그아웃을 취소합니다. 같은 내용이 남아 있어야 합니다.</span></label>
+<label><input type="checkbox" autocomplete="off"><span>A의 저장과 로그아웃을 마친 뒤 B로 로그인합니다. A의 이전 탭에 B의 학번·수업·성적이 나타나지 않아야 합니다.</span></label>
+<label><input type="checkbox" autocomplete="off"><span>공용 IDE를 종료한 뒤 같은 PC에서 다시 실행합니다. 이전 코드·셸 기록·인증 정보가 보이지 않고 기관 주소와 명시적으로 외부에 보관한 사본이 유지돼야 합니다.</span></label>
+</div>
+<p>체크 항목은 서버에 전송되지 않습니다. 확인 결과가 필요하면 인쇄해 기관에서 별도로 보관하세요.</p>
+</section>
+<footer>내부 검토용 · 합성 계정 · 다음 설치본 반영 전<br><a href="before.json">수정 전 시험 결과</a> · <a href="after.json">수정 후 시험 결과</a></footer>
+</main>
+</body>
+</html>

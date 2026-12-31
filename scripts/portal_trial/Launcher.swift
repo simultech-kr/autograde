@@ -233,7 +233,12 @@ private final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate 
         let commands = Pipe(), events = Pipe()
         process.currentDirectoryURL = resources
         process.executableURL = URL(fileURLWithPath: python)
-        process.arguments = ["-IB", resources.appendingPathComponent("trial.py").path] + (practice ? ["--offline"] : [])
+        #if FACULTY_LIVE
+        let program = practice ? "trial.py" : "live_entry.py"
+        #else
+        let program = "trial.py"
+        #endif
+        process.arguments = ["-IB", resources.appendingPathComponent(program).path] + (practice ? ["--offline"] : [])
         let allowed = ["HOME", "USER", "TMPDIR", "LOGNAME", "LANG", "LC_CTYPE", "__CF_USER_TEXT_ENCODING"]
         var env = ProcessInfo.processInfo.environment.filter { allowed.contains($0.key) }
         env["PATH"] = path
@@ -532,8 +537,13 @@ private final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate 
         reveal()
         let alert = NSAlert()
         alert.messageText = "수업 시연을 종료할까요?"
+        #if FACULTY_LIVE
+        alert.informativeText = practice ? "연습 코드가 삭제됩니다. 따로 저장한 파일은 남습니다." :
+            "임시 수업, 답안, 성적과 받은 파일을 삭제합니다. 보관할 자료가 있으면 취소한 뒤 수업 전환 창에서 ‘Finder에서 자료 열기’를 누르세요. 필요한 파일을 임시 폴더 밖으로 복사하세요."
+        #else
         alert.informativeText = practice ? "실습 창의 코드가 삭제됩니다. 필요한 코드는 실습 창에서 먼저 파일로 저장하세요. 내려받은 파일은 남습니다." :
-            "미공개 초안, 공개한 과제와 제출 기록이 삭제됩니다. 보관할 자료가 있다면 취소하고 수업을 다시 열어 교수자용 ZIP을 받으세요. 내려받은 파일과 별도로 저장한 암호화 복구본은 남습니다."
+            "종료하면 초안, 과제, 학생 답안과 성적이 삭제됩니다. 보관하려면 취소하고 수업을 다시 여세요.\n\n‘학기 수업 보관’으로 과제와 채점 자료를 받으세요. 학생 답안과 성적은 ‘성적표·답안 정산 열기’에서 따로 받으세요.\n\n내려받은 파일과 별도로 저장한 암호화 복구본은 남습니다."
+        #endif
         alert.addButton(withTitle: "취소")
         alert.addButton(withTitle: "종료하고 삭제")
         alert.buttons.last?.hasDestructiveAction = true

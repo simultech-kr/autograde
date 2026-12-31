@@ -1,0 +1,42 @@
+{
+  "allowed_local_navigations" : 40,
+  "engine" : "macOS WKWebView",
+  "external_network_tested" : false,
+  "file_only" : true,
+  "guide_variants" : [
+    "portal",
+    "google"
+  ],
+  "height" : 940,
+  "html_sha256" : {
+    "first-class-58.html" : "6066dcd0d5cbedb9018134292703d04620e39ff5f2ece311bd41fdffd572250d",
+    "operations.html" : "3eae11a3579df2f955794adcb7d287bc330d22e22f74b512c88111b4a27e9ab5",
+    "portal-accounts.html" : "08a396f7f6c98e31dd1aa84baf81ede520cef7bdac4523557968b597ec457b74",
+    "START.html" : "fca8c07d6872bcbd2e07b4c4370d21578e41ca104d1a721b1d30051f9aad4f81"
+  },
+  "live_portal" : false,
+  "max_geometry_change_px" : 0,
+  "max_horizontal_overflow_px" : 0,
+  "min_link_height_px" : 46,
+  "mobile_device_tested" : false,
+  "ok" : true,
+  "page_layouts" : 32,
+  "production_approved" : false,
+  "release" : "R10.49.58",
+  "return_to_start_checks" : 8,
+  "role_clicks" : 64,
+  "safari_app_tested" : false,
+  "synthetic" : true,
+  "themes" : [
+    "light",
+    "dark"
+  ],
+  "top_link_transitions" : 32,
+  "webkit_build" : "22625.2.8.11.9",
+  "widths" : [
+    320,
+    375,
+    768,
+    1366
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "clone_cleanup": [
+    {
+      "edition": "standard",
+      "logical_bytes": 17433187660,
+      "observed_free_delta_bytes": 2328215552
+    },
+    {
+      "edition": "google",
+      "logical_bytes": 17433218380,
+      "observed_free_delta_bytes": 2334576640
+    }
+  ],
+  "final_regression_logical_bytes": 626033987,
+  "initial_regression_cleanup": {
+    "busy_scratch": false,
+    "cleanup_retried": true,
+    "modules": [
+      "seat_update",
+      "seat_update_delivery",
+      "progress_update",
+      "retry_update",
+      "login_update_distribution",
+      "upgrade_backup",
+      "upgrade_release",
+      "upgrade_compatibility",
+      "upgrade_schema",
+      "upgrade_student_seat",
+      "fast_update_recovery",
+      "stable_retry",
+      "stable_run",
+      "qa_run",
+      "ubuntu_seat_update",
+      "ubuntu_seat_reuse",
+      "ubuntu_login_host",
+      "login_update_proof",
+      "relocation_vm",
+      "verified_builds"
+    ],
+    "passed": true,
+    "passed_tests": 873,
+    "production_approved": false,
+    "results_sha256": "54a2f5647dee23d652881579d5e0bc50b63828b85227d5178099b81cc1d43454",
+    "scratch_removed": true
+  },
+  "initial_regression_logical_bytes": 626003990,
+  "logical_retired_bytes": 53377500477,
+  "preparation_retained": 10670,
+  "vm_files": 52125462500
+}

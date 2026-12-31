@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="referrer" content="no-referrer">
+<title>실습실 두 좌석 점검 · Autograde</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<header><strong>Autograde</strong><span>__VERSION__</span><b>기관 시험용</b></header>
+<main>
+<h1>실습실 두 좌석 점검</h1>
+<p class="lead">학교망에 연결된 시험 PC 두 대에서 접속을 점검하고, 시험 계정으로 수업 과정을 확인하세요.</p>
+<noscript>이 파일을 최신 브라우저에서 열고 JavaScript를 허용하세요.</noscript>
+<nav aria-label="점검 단계">
+<a href="#prepare" aria-current="page"><span>01</span>점검 준비</a>
+<a href="#seats"><span>02</span>좌석 점검</a>
+<a href="#compare"><span>03</span>결과 비교</a>
+<a href="#field"><span>04</span>현장 확인</a>
+</nav>
+<div id="workspace">
+<aside aria-labelledby="target-title">
+<h2 id="target-title">점검 대상</h2>
+<form id="settings" autocomplete="off" novalidate>
+<label for="portal">학생 포털 주소</label>
+<input id="portal" type="text" inputmode="url" placeholder="https://portal.example.edu" required spellcheck="false" autocapitalize="none" aria-describedby="url-hint target-error">
+<label for="api">채점 API 주소</label>
+<input id="api" type="text" inputmode="url" placeholder="https://api.example.edu" required spellcheck="false" autocapitalize="none" aria-describedby="url-hint target-error">
+<div class="api-hint">
+<button id="pair" type="button" class="flat" hidden>포털 주소에서 포트만 20000으로 바꿔 입력</button>
+<p class="sub" id="url-hint">포털과 다른 호스트 또는 포트를 입력하세요.</p>
+</div>
+<p role="alert" id="target-error"></p>
+<button class="primary" type="submit" id="start">회차 코드 만들기</button>
+<details id="resume">
+<summary>기존 회차 이어서 확인</summary>
+<p class="sub" id="resume-note">기존 포털과 API 주소를 위에 입력하고, 좌석 JSON에서 <code>visit</code> 값 32자리만 복사하세요. 두 파일은 다시 선택해야 합니다. 주소와 확인 표시는 저장되지 않습니다.</p>
+<label for="resume-code">기존 회차 코드</label>
+<input id="resume-code" type="text" autocomplete="off" aria-describedby="resume-note resume-error" autocapitalize="none" spellcheck="false">
+<p role="alert" id="resume-error"></p>
+<button type="submit" id="continue">기존 회차 결과 비교</button>
+</details>
+</form>
+<section id="active" hidden>
+<dl><dt>학생 포털</dt><dd id="portal-value"></dd><dt>채점 API</dt><dd id="api-value"></dd>
+<dt>공통 회차 코드</dt><dd><code id="visit"></code></dd></dl>
+<button id="restart" type="button" aria-haspopup="dialog">주소 변경 · 새 회차</button>
+</section>
+<div class="settings-pair">
+<label>시험 좌석<select id="seat" autocomplete="off"><option value="A">좌석 A</option><option value="B">좌석 B</option></select></label>
+<label>운영체제<select id="os" autocomplete="off"><option value="windows">Windows</option><option value="mac">macOS</option><option value="linux">Linux</option></select></label>
+</div>
+<fieldset id="features"><legend>현장에서 사용할 기능</legend>
+<label><input type="checkbox" autocomplete="off" id="oauth">Google 로그인</label>
+<label><input type="checkbox" autocomplete="off" id="classroom">Google Classroom</label>
+<p class="sub">사용하는 기능만 선택해 직접 확인 항목에 추가하세요.</p>
+</fieldset>
+</aside>
+<div id="action">
+<section id="prepare" aria-labelledby="prep-title">
+<h2 id="prep-title" tabindex="-1">점검 준비</h2>
+<p>이 안내는 담당자 PC 한 곳에서만 여세요. 두 시험 좌석에는 점검 도구와 각 좌석의 명령만 전달합니다.</p>
+<ol class="steps">
+<li><strong>실제 수업 환경과 같은 두 좌석을 고르세요.</strong>서로 다른 PC를 A와 B로 정하고 날짜와 시각을 맞추세요. 일반 계정에서 Python 3.12를 사용합니다.</li>
+<li><strong>양쪽 PC에 도구 한 개를 복사하세요.</strong>각각 쓰기 가능한 빈 점검 폴더에 두세요. 담당자가 별도 경로로 받은 지문과 아래 값을 대조한 뒤 진행합니다.</li>
+</ol>
+<div class="asset"><h3>좌석 점검 도구</h3><code id="tool"></code><details><summary>SHA-256 지문 보기</summary><code id="pin"></code></details></div>
+<ol class="steps" start="3">
+<li><strong>기관에서 받은 두 주소를 입력하세요.</strong>학생이 웹에서 여는 포털 주소와 IDE가 채점 서버에 연결할 때 쓰는 API 주소입니다. 경로 없이 HTTPS 주소만 입력하세요.</li>
+</ol>
+<ul class="addresses">
+<li><strong>같은 서버에서 포트를 나눠 쓰는 경우</strong> 포털 주소가 <code>:20010</code>으로 끝나면 API 칸 아래에 버튼이 나타납니다. 채점 서버가 같은 호스트의 <code>:20000</code>을 쓸 때만 눌러 자동으로 채우세요.</li>
+<li><strong>둘 다 기본 443 포트를 쓰는 경우</strong> 서로 다른 호스트 이름을 입력하세요. 두 주소 모두 <code>:443</code>을 생략할 수 있습니다.</li>
+</ul>
+<p>주소를 확인하고 <strong>회차 코드 만들기</strong>를 누르세요. 두 좌석이 같은 코드를 사용합니다.</p>
+<p class="notice">이 페이지는 외부와 통신하지 않습니다. 각 좌석의 명령만 지정한 서버에 접속합니다. 창을 닫거나 새로고침하면 입력 내용과 표시가 사라집니다. 두 JSON 원본은 보관하고, 다시 열 때 ‘기존 회차 이어서 확인’을 선택하세요.</p>
+<a class="next" href="#seats">좌석 점검으로 이동 →</a>
+</section>
+<section id="seats" aria-labelledby="seat-title" hidden>
+<h2 id="seat-title" tabindex="-1">좌석 점검</h2>
+<p>점검 대상에서 좌석과 운영체제를 선택하세요. 해당 PC의 점검 폴더에서 명령을 검토한 뒤 실행합니다.</p>
+<div id="commands" hidden>
+<div class="toolbar"><h3 id="shell"></h3><button type="button" id="copy" class="primary">명령 복사</button></div>
+<pre tabindex="0" aria-label="점검 도구 지문 대조 및 실행 명령"><code id="command"></code></pre>
+<p id="copy-status" role="status"></p>
+<p>생성할 파일 <code id="filename"></code></p>
+<p class="sub">기존 파일은 덮어쓰지 않습니다. 재시도할 때는 새 빈 폴더에서 실행하세요. 점검에 실패해도 JSON이 만들어졌다면 원인을 확인할 수 있습니다.</p>
+<p class="notice">다른 PC에서는 해당 좌석과 운영체제를 다시 선택해 명령을 복사하세요. 두 결과 파일을 이 창으로 가져오세요.</p>
+<a class="next" href="#compare">두 파일 비교하기 →</a>
+</div>
+</section>
+<section id="compare" aria-labelledby="compare-title" hidden>
+<h2 id="compare-title" tabindex="-1">결과 비교</h2>
+<p>같은 회차의 좌석별 JSON 원본을 선택하세요. 최근 2시간 안에 실행한 기록만 받습니다. 미래 시각은 최대 2분까지 허용합니다.</p>
+<div id="comparison" hidden>
+<div class="slots">
+<section><h3>좌석 A</h3><input id="file-A" type="file" accept=".json" hidden>
+<button type="button" id="read-A" aria-describedby="status-A">A 파일 선택</button>
+<p role="status" id="status-A"></p></section>
+<section><h3>좌석 B</h3><input id="file-B" type="file" accept=".json" hidden>
+<button type="button" id="read-B" aria-describedby="status-B">B 파일 선택</button>
+<p role="status" id="status-B"></p></section>
+</div>
+<p role="status" id="automatic"></p>
+<div id="results" hidden>
+<table><caption>좌석별 접속 점검</caption>
+<thead><tr><th scope="col">자동 점검 항목</th><th scope="col">좌석 A</th><th scope="col">좌석 B</th></tr></thead>
+<tbody id="checks"></tbody></table>
+<div id="advice"></div>
+</div>
+<p class="notice">주소와 회차를 대조하는 지문은 전자서명이 아닙니다. 서로 다른 두 PC에서 직접 실행했는지 담당자가 확인하세요.</p>
+<a class="next" href="#field">현장 확인으로 이동 →</a>
+</div>
+</section>
+<section id="field" aria-labelledby="field-title" hidden>
+<h2 id="field-title" tabindex="-1">현장 확인</h2>
+<p>전용 시험 분반과 합성 계정만 사용하세요. 담당자가 실제로 확인한 항목에만 표시합니다.</p>
+<div id="worksheet" hidden>
+<div class="progress"><div><h3>좌석 자동 점검</h3><p id="auto-summary"></p></div><div><h3>담당자 직접 확인</h3><p id="manual-summary" role="status"></p></div></div>
+<fieldset id="tasks"><legend>직접 확인 항목</legend></fieldset>
+<p id="optional" class="sub"></p>
+<p class="notice">이 기록은 현장 시험용입니다. 기관 인수, 실제 학생 접수와 상용 배포 승인에는 별도 검토가 필요합니다. 인쇄물에서 주소와 파일 경로를 숨기려면 브라우저의 머리글·바닥글을 끄세요.</p>
+<button id="print" type="button" class="primary">점검 기록 인쇄</button>
+</div>
+</section>
+<div id="need-visit" hidden><p class="notice">먼저 점검 대상에 두 주소를 입력하고 회차 코드를 만드세요.</p><button type="button" id="focus-target">주소 입력으로 이동</button></div>
+</div>
+</div>
+</main>
+<footer>담당자 전용 · 학생 자료, 계정이나 비밀번호를 입력하지 마세요. 점검 파일은 이 창에서만 읽습니다.</footer>
+<dialog id="confirm" aria-labelledby="confirm-title">
+<h2 id="confirm-title">현재 회차를 마칠까요?</h2>
+<p>기존 좌석 결과와 직접 확인 표시가 이 창에서 사라집니다. 디스크의 파일은 유지됩니다. 필요한 기록은 먼저 인쇄하세요.</p>
+<div class="toolbar"><button type="button" id="cancel" autofocus>돌아가기</button><button type="button" id="clear">회차 종료</button></div>
+</dialog>
+<article id="printout" aria-label="점검 인쇄본"></article>
+<script>__SCRIPT__</script>
+</body>
+</html>

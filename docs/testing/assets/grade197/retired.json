@@ -1,0 +1,41 @@
+{
+  "copies": [
+    {
+      "actions": [
+        "eligible",
+        "removed",
+        "restored",
+        "removed",
+        "retired"
+      ],
+      "bytes": 688393030,
+      "copy": "semester-institution-r1019/source/mac/Autograde-Class-Mac-arm64.zip",
+      "live_sha256": "90316ed9f355ecbb1d78e6422037c8ecc4dab08d677239d8efbc43ecf1f90ab4",
+      "receipt": ".retired-trial-R10.19.json",
+      "release": "R10.19",
+      "sha256": "2743e8abad0026ef9fb32e13e1e5b89514ee085c9e072534f424d95ac8f36c3c",
+      "source": "python-handoff-037/trial/Autograde-Class-Mac-arm64.zip",
+      "status": "retired",
+      "verified_restoration": true
+    },
+    {
+      "actions": [
+        "eligible",
+        "removed",
+        "restored",
+        "removed",
+        "retired"
+      ],
+      "bytes": 688434092,
+      "copy": "semester-institution-r1020/verified-input/mac/Autograde-Class-Mac-arm64.zip",
+      "live_sha256": "d2675e50ab4cb508be7a7385ee820b51f320b91d70da53effef2e437142ae594",
+      "receipt": ".retired-trial-R10.20.json",
+      "release": "R10.20",
+      "sha256": "7a202f87bdfa40a7846aabcb54bcc5c4f42afa8f543c6c992b42735405934f7a",
+      "source": "python-handoff-038/final-trial/Autograde-Class-Mac-arm64.zip",
+      "status": "retired",
+      "verified_restoration": true
+    }
+  ],
+  "logical_bytes": 1376827122
+}

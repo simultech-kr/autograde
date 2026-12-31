@@ -1,0 +1,14 @@
+{
+  "artifacts": 7,
+  "production_approved": false,
+  "rejected": {
+    "absent": "시작 화면과 11개 원본 폴더",
+    "incomplete_build_materials": "원본 자료로 서버 묶음 재조립",
+    "other_page": "시작 화면과 11개 원본 폴더",
+    "truncated": "시작 화면과 11개 원본 폴더"
+  },
+  "release": "R10.49.58",
+  "synthetic": true,
+  "unchanged": true,
+  "verified_folders": 11
+}

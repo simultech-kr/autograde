@@ -11,6 +11,7 @@ const lines = require('node:readline').createInterface({ input: process.stdin })
 const version = process.argv[2];
 const pkg = path.join(process.env.HOME, '.local/share/autograde-ide', version);
 const node = path.join(pkg, 'runtime/bin/node');
+const installer = path.join(process.env.HOME, 'trial', 'install-python-demo.sh');
 let phase = 'local TLS';
 
 function publish(request) {
@@ -66,7 +67,7 @@ async function installSeat() {
       phase = args.length ? 'install recheck' : 'install fresh';
       console.error('Ubuntu QA start:', phase);
       hits.length = 0;
-      const out = await run('/bin/bash', ['/trial/install-python-demo.sh', ...args,
+      const out = await run('/bin/bash', [installer, ...args,
         '--portal-url', origin, '--api-url', origin]);
       assert.deepEqual(hits.sort(), ['/app/healthz', '/readyz', '/v1/healthz']);
       assert.ok(out.includes('3/3 정상') && out.includes('31 → 500') && out.includes('21 → 결과 42'));
@@ -89,7 +90,7 @@ async function installSeat() {
     }
     phase = 'install strict settings';
     hits.length = 0;
-    const recheck = ['/trial/install-python-demo.sh', '--check-classroom', '--portal-url', origin, '--api-url', origin];
+    const recheck = [installer, '--check-classroom', '--portal-url', origin, '--api-url', origin];
     const strict = await run('/bin/bash', [...recheck, '--verify-settings'], '', 2);
     assert.ok(strict.includes('settings_mismatch') && !strict.includes('3/3 정상'));
     assert.deepEqual(hits, []);

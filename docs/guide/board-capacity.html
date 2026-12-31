@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'sha256-5dj0tNuPaAsdfBtB7/cmhP0ctPB4o2Kvf76vS7yF3fE='; script-src 'sha256-okUj6Vo0RnRdZsJtlHMXmnKnZSTYJMmvad4gDej5BAc='">
+<title>제출과 결과 공개 읽기 · Autograde 교수자 안내</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fa;--paper:white;--ink:#122440;--muted:#495c74;--line:#d4dee9;
+--accent:#164fba;--done:#187658;--queue:#b96307;--quiet:#eaf1ff;--bar:#c9d1dd}
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.65 system-ui,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);
+word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main,header>div{width:min(100% - 40px,920px);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header>div, .line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{min-height:64px;padding-block:10px}header b{font-size:1.15rem;letter-spacing:-.03em}
+header b span{color:var(--accent)}p, h1, h2, dl, dd{margin:0}
+h1{font-size:clamp(1.75rem,4vw,2.45rem);line-height:1.28;letter-spacing:-.045em;margin:36px 0 10px}
+p,dt,header small{color:var(--muted)}small{font-size:.9rem}
+h2{font-size:1.15rem;line-height:1.4}
+section{background:var(--paper);margin:24px 0 32px;padding:clamp(16px,4vw,32px);border:1px solid var(--line);border-radius:12px}
+select,button{color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:8px 14px;min-height:44px;
+font:inherit;font-weight:600;border-radius:6px;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:var(--quiet);border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#time{color:var(--accent);font-weight:700}
+dl{margin:28px 0 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 12px}
+dl>div{border-inline-start:1px solid var(--line);padding-inline-start:20px}
+dt{font-size:.92rem}dd{font-size:1.8rem;line-height:1.3;font-weight:720}
+.bar{height:18px;display:flex;overflow:hidden;border-radius:5px;background:var(--bar)}
+.done,.waiting{display:inline-block;height:100%;vertical-align:baseline;background:var(--done)}
+.waiting{background:repeating-linear-gradient(125deg,var(--queue) 0 4px,var(--paper) 4px 6px)}
+dt i{width:12px;height:12px!important;margin-inline-end:5px;border:1px solid var(--line)}
+#hint{min-height:4.8em;padding:12px 0;color:var(--ink);line-height:1.55}
+.controls{padding-top:18px;border-top:1px solid var(--line)}
+input{width:100%;height:38px;margin:2px 0;cursor:pointer;accent-color:var(--accent)}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+article{margin-bottom:36px}
+article p{margin-top:10px}article strong{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:18px 0 32px;color:var(--muted);font-size:.9rem}
+@media(max-width:620px){
+main,header>div{width:calc(100% - 28px)}h1{margin-top:22px}header>div{gap:6px}
+dl{grid-template-columns:repeat(2,1fr);margin:18px 0}dl>div{padding-inline-start:10px}
+.steps{display:grid;grid-template-columns:1fr 1fr}
+.steps button{padding-inline:4px;font-size:.93rem}
+#hint{min-height:7.85em}}
+@media(prefers-color-scheme:dark){
+:root{--bg:#101822;--paper:#172331;--ink:#f2f6ff;--muted:#c0cee0;--line:#46566a;--accent:#9bbdff;
+--done:#57d5ac;--queue:#ffb651;--quiet:#25374d;--bar:#48586e}}
+@media print{header,select,.controls{display:none}section{break-inside:avoid}h1{margin-top:0}}
+</style>
+</head>
+<body>
+<header><div><b><span>Autograde</span>　교수자 안내</b><small>모의 수업 · 40명 · 저장한 기록</small></div></header>
+<main>
+<h1>전원 제출했는데 공개 인원이 왜 줄었나요?</h1>
+<p>현황판은 학생마다 가장 최근에 제출한 답안 한 건을 집계합니다. 다시 제출하면 새 점수가 나올 때까지 그 학생은 ‘채점·공개 대기’로 이동합니다.</p>
+<noscript>시점별 기록을 보려면 브라우저에서 JavaScript를 켜세요.</noscript>
+<section aria-label="기록 탐색" hidden>
+<div class="line"><h2>부호가 있는 두 정수의 합</h2>
+<select id="edition" aria-label="설치판 선택"><option value="standard">일반판</option><option value="google">Google 연동판</option></select></div>
+<dl>
+<div><dt>전체 제출</dt><dd id="sent"></dd></div>
+<div><dt>재제출</dt><dd id="again"></dd></div>
+<div><dt><i class="waiting"></i>채점·공개 대기</dt><dd id="waiting"></dd></div>
+<div><dt><i class="done"></i>최신 결과 공개</dt><dd id="done"></dd></div>
+</dl>
+<div class="bar" aria-hidden="true"><span class="done"></span><span class="waiting"></span></div>
+<p id="hint"></p>
+<div class="controls">
+<div class="line"><label for="sample">기록 시점</label><output id="time" for="sample"></output></div>
+<input id="sample" type="range" min="0" step="1">
+<div class="steps" role="group" aria-label="주요 시점으로 이동">
+<button>첫 제출</button><button>첫 결과 공개</button><button>재제출</button><button>최종 공개</button>
+</div>
+</div>
+</section>
+<article>
+<h2>수업 중에는 이렇게 확인하세요</h2>
+<p><strong>미제출자를 확인할 때</strong>　전체 제출 인원을 먼저 보세요. 이 수업에서는 40명이 두 번씩 제출했습니다. 공식 접수는 80건이고 제출 인원은 40명입니다. 재제출 인원은 전체 제출 인원에 포함됩니다.</p>
+<p><strong>점수가 내려갔을 때</strong>　학생별 제출 이력에서 최신 결과와 이전 최고점을 함께 보세요. 이 수업에서 20명의 점수는 100점에서 0점으로, 나머지 20명은 60점에서 100점으로 바뀌었습니다. 0점도 채점이 끝나면 공개 인원에 포함됩니다.</p>
+<p><strong>화면이 멈췄을 때</strong>　연결 상태와 마지막 확인 시각을 보고 ‘지금 확인’을 누르세요. 자동 확인을 멈췄다면 연결이 복구돼도 멈춘 상태가 유지됩니다. ‘자동 확인 다시 시작’을 누르면 10초마다 갱신합니다.</p>
+</article>
+<footer>포털 검토판 f199b2ad85c3 · 한 Mac에서 모의 학생 40명이 제출한 Python 과제입니다. 현황판을 약 1초 간격으로 직접 확인한 관측값입니다. 시간은 최초 집계부터의 경과 시간이며, 실제 교내망의 응답 시간은 환경에 따라 달라집니다. 두 판 모두 자체 계정으로 시험했습니다.</footer>
+</main>
+<script>
+'use strict';
+const data={"standard":[["initial",0.061,0,0,0,0],["connect",0.186,0,0,0,0],["connect",1.243,0,0,0,0],["connect",2.294,0,0,0,0],["connect",3.348,0,0,0,0],["connect",4.392,0,0,0,0],["connect",5.444,0,0,0,0],["first",5.515,0,0,0,0],["first",6.57,40,0,40,0],["first",7.731,40,0,32,8],["first",8.791,40,0,28,12],["first",9.851,40,0,24,16],["first",10.977,40,0,16,24],["first",12.034,40,0,12,28],["first",13.099,40,0,8,32],["first",14.165,40,0,0,40],["first",15.225,40,0,0,40],["first",16.283,40,0,0,40],["first",17.343,40,0,0,40],["second",17.413,40,0,0,40],["second",18.464,40,40,40,0],["second",19.615,40,40,32,8],["second",20.667,40,40,28,12],["second",21.734,40,40,24,16],["second",22.806,40,40,16,24],["second",23.867,40,40,12,28],["second",24.947,40,40,8,32],["second",26.002,40,40,1,39],["second",27.064,40,40,0,40],["second",28.108,40,40,0,40],["second",29.158,40,40,0,40]],"google":[["initial",0.063,0,0,0,0],["connect",0.193,0,0,0,0],["connect",1.244,0,0,0,0],["connect",2.302,0,0,0,0],["connect",3.362,0,0,0,0],["connect",4.416,0,0,0,0],["connect",5.458,0,0,0,0],["first",5.53,0,0,0,0],["first",6.589,40,0,40,0],["first",7.751,40,0,32,8],["first",8.824,40,0,28,12],["first",9.884,40,0,24,16],["first",10.948,40,0,16,24],["first",12.0,40,0,12,28],["first",13.074,40,0,8,32],["first",14.135,40,0,3,37],["first",15.201,40,0,0,40],["first",16.266,40,0,0,40],["first",17.328,40,0,0,40],["second",17.397,40,0,0,40],["second",18.45,40,40,40,0],["second",19.61,40,40,35,5],["second",20.669,40,40,28,12],["second",21.756,40,40,24,16],["second",22.821,40,40,20,20],["second",23.898,40,40,13,27],["second",24.966,40,40,8,32],["second",26.048,40,40,4,36],["second",27.117,40,40,0,40],["second",28.182,40,40,0,40],["second",29.226,40,40,0,40],["second",30.279,40,40,0,40]]};
+const el=id=>document.getElementById(id);
+const control=el('sample'),edition=el('edition'),steps=[...document.querySelectorAll('button')];
+let rows,marks;
+function show(i){
+  const [phase,t,sent,again,waiting,done]=rows[i];
+  control.value=i;
+  const stage=({initial:'수업 준비',connect:'과제 수령',first:'첫 제출',second:again?'재제출':'재제출 직전'})[phase];
+  const stamp=stage+' · '+t.toFixed(2)+'초';
+  el('time').textContent=stamp;
+  control.setAttribute('aria-valuetext',stamp+', 제출 '+sent+'명, 재제출 '+again+'명, 대기 '+waiting+'명, 공개 '+done+'명');
+  for(const [id,n] of Object.entries({sent,again,waiting,done}))el(id).textContent=n+'명';
+  document.querySelector('.bar .done').style.width=(done*2.5)+'%';
+  document.querySelector('.bar .waiting').style.width=(waiting*2.5)+'%';
+  steps.forEach((b,j)=>b.setAttribute('aria-pressed',String(marks[j]===i)));
+  el('hint').textContent=!sent?'아직 공식 제출이 없습니다. 과제를 수령해도 제출 인원은 늘지 않습니다.':
+    waiting?(again?'재제출한 학생 중 ':'처음 제출한 학생 중 ')+waiting+'명이 결과를 기다리고 있습니다. 처리 오류는 0명입니다.':
+    again?'재제출한 40명의 새 결과가 모두 공개됐습니다. 이전 최고점은 별도로 확인할 수 있습니다.':
+    '첫 제출 결과가 모두 공개됐습니다. 이제 ‘재제출’을 눌러 인원이 어떻게 바뀌는지 확인하세요.';
+}
+function select(j){
+  rows=data[edition.value];
+  marks=[rows.findIndex(r=>r[2]>0),rows.findIndex(r=>r[5]===40),rows.findIndex(r=>r[3]>0),rows.length-1];
+  control.max=rows.length-1;
+  show(marks[j]);
+}
+control.addEventListener('input',()=>show(Number(control.value)));
+steps.forEach((b,j)=>b.addEventListener('click',()=>show(marks[j])));
+edition.addEventListener('change',()=>select(marks.includes(+control.value)?marks.indexOf(+control.value):2));
+select(2);
+document.querySelector('section').hidden=false;
+</script>
+</body></html>

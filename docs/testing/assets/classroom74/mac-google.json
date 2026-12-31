@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.61",
+  "result": {
+    "archive": "Autograde-Classroom-R10.49.61-google-macos-arm64.zip",
+    "checked_members": 19,
+    "classroom": {
+      "clean_stops": 2,
+      "edition": "google",
+      "external_google_account_tested": false,
+      "fresh": {
+        "checks_per_seat": 10,
+        "duplicate_refused": true,
+        "missing_detected": true,
+        "number_retry": true,
+        "offline_comparison": true,
+        "passed": 20,
+        "seats": 20
+      },
+      "latest": 60,
+      "loopback": true,
+      "new_visit_required": true,
+      "pair_checked": true,
+      "physical_seats": false,
+      "platform": "macos-arm64",
+      "previous_best": 100,
+      "release": "R10.49.61",
+      "replacement": {
+        "checks_per_seat": 10,
+        "duplicate_refused": true,
+        "missing_detected": true,
+        "number_retry": true,
+        "offline_comparison": true,
+        "passed": 40,
+        "seats": 40
+      },
+      "restored": true,
+      "server_sha256": "21dd0ca053037a714e8ddb63784b828e7cb8c839b1c5cfad52938f23c815b7d4",
+      "synthetic": true,
+      "tool_sha256": "a9c34d280db7d7fede586a1db84bc24b8e4a924ad637a23a2aa4dd95f670b180"
+    },
+    "compact_sha256": "89dfeb13291988b6a3faf689a0873ee906170a57cc64a22e46e303f774f4ef5e",
+    "content_and_download_history_preserved": true,
+    "ide_history_restored": true,
+    "locked_setup_verified": true,
+    "operations_denied_for_faculty": 403,
+    "preflight": {
+      "check": "ready",
+      "install-grader": "ready",
+      "verify-only": "verified"
+    },
+    "sha256": "34bfaa8e75cc58a53b199a24043d438c3c28e67f1a53f696a4af33d3349203fc"
+  },
+  "scratch_removed": true,
+  "temporary_file_bytes": 1467139650
+}

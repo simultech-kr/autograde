@@ -50,7 +50,8 @@ def panel(web, course, session):
     base = escape(web._base(course))
     title = '<section id="results-screen"><h3>교수자 결과 화면</h3>'
     name = escape(course_location_label(course))
-    legacy = f'<a class="ui-action" href="{base}/submissions?legacy=1">기본 화면 열기</a>'
+    legacy = (f'<a class="ui-action" href="{base}/submissions?legacy=1">기본 결과 화면 열기</a>'
+              f'<a class="ui-action" href="{base}/classroom?legacy=1">기본 실습 교실 열기</a>')
     try:
         action, token, _ = _review(web, course, session)
     except (ValueError, OSError):
@@ -64,13 +65,19 @@ def panel(web, course, session):
     if active:
         url = escape('/app?' + urlencode({'course_key': course['course_key']}))
         links.append(f'<a class="button" href="{url}">새 결과 화면 열기</a>')
+        links.append(f'<a class="ui-action" href="{base}/classroom">새 실습 교실 열기</a>')
     links.append(legacy)
     if web.operations is not None:
         links.append('<a class="ui-action" href="/instructor/operations">서버·실습실 운영</a>')
     body += '<div class="actions">' + ''.join(links) + '</div>'
     if action is None:
         if course['status'] == 'preparation':
-            body += '<p>아래 운영 상태를 ‘운영’으로 변경한 뒤 이 분반을 연결할 수 있습니다.</p>'
+            body += (
+                '<p>준비 중인 분반은 수업 운영을 시작한 뒤 연결할 수 있습니다. '
+                '운영을 시작하면 학생이 수강 신청할 수 있으며 준비 중으로 되돌릴 수 없습니다.</p>'
+                f'<div class="actions"><a class="ui-action" href="{base}/students">학생 명단 확인</a>'
+                '<a class="ui-action" href="#course-status">수업 운영 시작 전 확인</a></div>'
+            )
         elif course['status'] == 'active':
             body += '<p>새 결과 화면에 100개 분반이 연결되어 있습니다. 사용하지 않는 분반을 먼저 해제하세요.</p>'
         else:
@@ -78,10 +85,10 @@ def panel(web, course, session):
         return body + '</section>'
 
     if active:
-        help_text = '연결을 해제하면 이 분반의 ‘제출·채점 현황’이 기본 화면으로 열립니다.'
+        help_text = '연결을 해제하면 이 분반의 ‘실습 교실’과 ‘제출·채점 현황’이 기본 화면으로 열립니다.'
         label, button = '이 분반을 기본 화면으로 되돌립니다.', '연결 해제'
     else:
-        help_text = ('연결하면 담당 교수자가 ‘제출·채점 현황’에서 새 결과 화면을 사용합니다. '
+        help_text = ('연결하면 담당 교수자가 ‘실습 교실’과 ‘제출·채점 현황’에서 새 화면을 사용합니다. '
                      '먼저 수업 시작 준비 점검에서 Next.js 실행과 외부 접속을 확인하세요.')
         label, button = '이 분반만 새 결과 화면에 연결합니다.', '이 분반 연결'
     body += f'<p>{help_text} 담당 권한, 학생 점수와 공개 상태는 그대로 유지됩니다.</p>'

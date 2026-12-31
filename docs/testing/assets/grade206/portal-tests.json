@@ -1,0 +1,13 @@
+{
+  "passed": 272,
+  "production_approved": false,
+  "skipped": 0,
+  "temporary_removed": true,
+  "tests": {
+    "tests/unit/test_inspection_cli.py": "21dc64f94c6bde48b514732f35a9f63b4d42ef112fd251ceb8a0891697e1f36c",
+    "tests/unit/test_inspection_routes.py": "bea8d92a6b633340a840c853f26a6f8e763117d220e022894ab00d1d34c17b89",
+    "tests/unit/test_portal_health_engine.py": "b515af2cfc6dd2ce9fe384119036a659f363cbbab57f83a432381992beb1edbf",
+    "tests/unit/test_portal_health_kit.py": "98eaa8de53e63fba73d03fa65c63c6753a8d6b23504670aaaae5d9df2be7c17c",
+    "tests/unit/test_ubuntu_inventory.py": "5f22f661f93d41e64c4c941a84b02babc98df6131681008b441ba940b7d6f8ca"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "excludes": [
+    "unmeasured files",
+    "container memory and disk",
+    "prior Windows and Ubuntu work"
+  ],
+  "includes": {
+    "Python diagnostics version": 136995187,
+    "build1": 7142545996,
+    "expired synthetic request": 136994343,
+    "google": 1246745499,
+    "http1": 35097443,
+    "mac_current": 3670603206,
+    "mac_expanded": 1822692323,
+    "mac_legacy": 3670599367,
+    "pack1": 38523179,
+    "pack2": 38523179,
+    "previous address warning": 136995253,
+    "staged ZIP with sidecar": 615968630,
+    "standard": 1232022070,
+    "tests4": 136995385,
+    "ui1": 32373,
+    "units1": 2528736,
+    "verified duplicate delivery1": 21071065,
+    "verified duplicate delivery2": 21071065,
+    "verified duplicate source1": 2537800,
+    "verified duplicate source2": 2537800
+  },
+  "physical_savings_measured": false,
+  "retained_mac_bytes": 616019574,
+  "retained_server_bytes": 21071065,
+  "retained_source_bytes": 2537800,
+  "verified_logical_bytes": 20111079899
+}

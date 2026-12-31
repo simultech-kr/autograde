@@ -1,4 +1,5 @@
 """Authenticated, read-only Classroom import and course-scoped Google enrollment."""
+from datetime import datetime
 from urllib.parse import urlencode
 
 from .course_labels import course_location_label
@@ -10,7 +11,7 @@ from .instructor_responsive import result_table
 from .instructor_web import _button, _checkbox, _e, _value
 from .platform_service import PlatformResponse
 from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotFound
-from .student_portal_view import deadline
+from .student_portal_view import KST, deadline
 from .student_registration import RegistrationError
 
 
@@ -47,6 +48,24 @@ def _available(web, *, classroom=True):
 
 def _connect(web, session):
     return web._form(_HUB + '/connect', session, _button('교수자 Google 계정 연결'))
+
+
+def _connection(web, session):
+    access = web.google.classroom_connection(session)
+    if access is None:
+        return ''
+    until = datetime.fromtimestamp(access['expires'], KST)
+    day = '내일 ' if until.date() > datetime.now(KST).date() else ''
+    return ('<section class="ui-panel" id="classroom-access" data-classroom-connection '
+            'style="word-break:keep-all;overflow-wrap:anywhere"><h3>Classroom 조회 중</h3>'
+            f'<p>조회 만료 예정 <strong><time datetime="{until.isoformat(timespec="seconds")}">'
+            f'{day}{until:%H:%M:%S}</time></strong> · 한국 시간</p>'
+            '<p>현재 로그인에서 모든 분반의 조회를 종료합니다. '
+            '분반 연결과 명단은 유지되며 포털은 계속 사용할 수 있습니다.</p>'
+            + web._form(_HUB + '/disconnect', session,
+                f'<input type="hidden" name="connection" value="{_e(access["reference"])}">'
+                '<button type="submit" class="secondary">Classroom 조회 종료</button>')
+            + '</section>')
 
 
 def _class_label(item):
@@ -108,6 +127,18 @@ def instructor_request(web, method, path, form, session, *, reauthorize):
         return unavailable
     if method == 'POST' and path == _HUB + '/connect' and set(form) == {'csrf'}:
         return web.google.connect(session)
+    if method == 'POST' and path == _HUB + '/disconnect':
+        if set(form) != {'csrf', 'connection'} or not _value(form, 'connection'):
+            raise ValueError('현재 연결을 다시 확인하세요.')
+        web = reauthorize()
+        link = f'<a class="ui-action secondary" href="{_HUB}">Classroom 수업 연결로 돌아가기</a>'
+        if not web.google.disconnect(session['sid'], reference=_value(form, 'connection')):
+            return InstructorPageFragment('현재 연결 확인',
+                '<p class="notice warning" role="alert">연결이 바뀌었거나 만료되어 종료하지 않았습니다. '
+                '현재 연결을 다시 확인하세요.</p>' + link, status=409)
+        return InstructorPageFragment('Classroom 조회를 종료했습니다',
+            '<p role="status">분반 연결과 가져온 명단은 유지됩니다. '
+            'Classroom을 다시 조회하려면 Google 계정을 연결하세요.</p>' + link)
     creating = method == 'POST' and path == _HUB + '/import'
     if creating:
         if not can_manage_courses(web):
@@ -122,7 +153,8 @@ def instructor_request(web, method, path, form, session, *, reauthorize):
         selected = _select_class(courses, identifier) if identifier or creating else None
     except ValueError as exc:
         return InstructorPageFragment('Classroom 연결 확인',
-            f'<p class="notice error" role="alert">{_e(exc)}</p>' + _connect(web, session), status=400)
+            f'<p class="notice error" role="alert">{_e(exc)}</p>' + _connect(web, session)
+            + _connection(reauthorize(), session), status=400)
     web = reauthorize()
     unavailable = _available(web)
     if unavailable:
@@ -135,7 +167,8 @@ def instructor_request(web, method, path, form, session, *, reauthorize):
             path = web._base(course) + '/' + _ROSTER
             return InstructorPageFragment('이미 연결한 수업',
                 f'<p>{_e(_class_label(selected))} · {_e(course_location_label(course))}에 연결되어 있습니다.</p>'
-                f'<a class="ui-action primary" href="{path}">연결된 분반 명단 관리</a>', status=409 if creating else 200)
+                f'<a class="ui-action primary" href="{path}">연결된 분반 명단 관리</a>'
+                + _connection(web, session), status=409 if creating else 200)
         assigned = set(linked.values())
         available = [course for key, course in local.items() if key not in assigned]
     if creating:
@@ -156,11 +189,13 @@ def instructor_request(web, method, path, form, session, *, reauthorize):
         body += _import_panel(web, session, selected, available)
     if courses:
         body += '<details><summary>다른 Google 계정 사용</summary>' + _connect(web, session) + '</details>'
-    return 'Google Classroom 수업 연결', body
+    return 'Google Classroom 수업 연결', body + _connection(web, session)
 
 
 def _classroom_panel(web, course, session, path, summary, selected):
     body = '<section class="ui-panel"><h3>Classroom 수업 연결</h3>'
+    if web.google.classroom_connection(session):
+        body += f'<a class="ui-action secondary" href="{_HUB}#classroom-access">조회 시간 확인·종료</a>'
     if summary['classroom_id']:
         if selected and selected != summary['classroom_id']:
             body += '<p class="notice warning" role="alert">이미 다른 Classroom 수업이 연결된 분반입니다. 새 분반을 선택하세요.</p>'
@@ -218,17 +253,47 @@ def _roster_panel(path, summary, page):
     return body + '</section>'
 
 
-def _preview(web, path, session, preview):
+def roster_notice(web, course, flags, *, reviewing=False):
+    """Explain the current section's admission rule without fetching a Google roster."""
+    with web.students.state._connection() as db:
+        link = db.execute('SELECT classroom_name FROM google_classrooms WHERE course_key=?',
+                          (course['course_key'],)).fetchone()
+    if link and not flags.classroom:
+        return ('<p class="notice warning">이 분반의 Classroom 연동이 꺼져 있습니다. 기존 수강 권한은 유지됩니다. '
+                '신규 연결과 CSV 변경은 기관 관리자가 연동을 다시 켠 뒤 진행하세요.</p>')
+    if not link and not flags.google_login:
+        return ('<p class="notice warning">이 분반의 Google 로그인이 중지되었습니다. '
+                'Classroom 명단을 사용하려면 먼저 분반을 연결하고 학번·이메일 CSV를 확인하세요.</p>')
+    body = ''
+    if link:
+        body = (f'<p><strong>Classroom · {_e(link["classroom_name"])}</strong><br>'
+                'CSV와 마지막으로 동기화한 Classroom 명단에 이메일이 모두 있는 학생만 새로 연결합니다.</p>')
+    elif flags.classroom:
+        effect = '이 분반에서는'
+        if course['status'] == 'preparation':
+            effect = '이대로 수업 운영을 시작하면'
+        elif reviewing:
+            effect = '지금 반영하면'
+        body = ('<p class="notice warning"><strong>Classroom 미연결</strong><br>'
+                f'{effect} Classroom에 참여하지 않은 학생도 CSV만으로 수강이 승인될 수 있습니다. '
+                '나중에 Classroom을 연결해도 이미 승인된 권한은 유지됩니다. '
+                '두 명단을 대조하려면 먼저 Classroom 수업을 연결하세요.</p>')
+    if flags.google_login:
+        return body + ('<p>학생은 CSV에 등록한 Google 계정으로 로그인합니다. 명단과 계정이 일치하면 '
+                       '별도 회원가입, 수강 신청, 활성화 코드 없이 자동으로 연결됩니다.</p>')
+    return body + ('<p>학생은 학번과 비밀번호로 포털에 가입하고 수강 신청합니다. '
+                   '처음 본인 확인을 하는 학생에게만 활성화 코드를 개별 전달하세요.</p>')
+
+
+def _preview(web, course, path, session, preview):
     rows = [(_e(row['student_key']), _e(row['email'])) for row in preview['sample']]
     body = ('<section class="ui-panel"><h3>Google 수강 명단 교체</h3>'
-            '<p>아직 반영하지 않았습니다. 학번과 이메일이 올바르게 짝지어졌는지 확인하세요.</p>'
+            f'<p><strong>대상 분반 · {_e(course_location_label(course))}</strong></p>'
+            + roster_notice(web, course, enabled_plugins(web), reviewing=True)
+            + '<p>아직 반영하지 않았습니다. 학번과 이메일이 올바르게 짝지어졌는지 확인하세요.</p>'
             f'<p>총 {preview["total"]}명 · 추가 {preview["added"]}명 · 기존 {preview["existing"]}명 · 제외 {preview["removed"]}명</p>'
             + result_table(['학번', 'Google 이메일'], rows, f'CSV 첫 {len(rows)}명')
             + '<p>이번 CSV는 이 분반의 Google 명단 전체를 교체합니다. 기존 수강 권한은 유지됩니다.</p>')
-    if enabled_plugins(web).google_login:
-        body += '<p>새 학생은 교수자에게 제출한 Google 계정으로 로그인합니다.</p>'
-    else:
-        body += '<p>Classroom과 CSV 양쪽에서 확인한 학생이 포털 계정으로 수강 신청하고 본인 확인을 거칩니다.</p>'
     body += web._form(path + '-roster/confirm', session,
         f'<input type="hidden" name="change_id" value="{_e(preview["change_id"])}">'
         + _checkbox('confirm', '대상 분반과 학번·이메일, 제외 인원을 확인했습니다.') + _button('Google 명단 반영'))
@@ -286,10 +351,12 @@ def course_request(web, method, course, route, form, session, *, reauthorize):
             return 'Classroom 수업 연결', body
         if flags.google_login:
             body += '<p>학생이 실제로 로그인할 Google 계정의 이메일을 적어 주세요.</p>'
-        else:
+        elif course['status'] == 'active':
             body += ('<p>Classroom 수강 명단의 이메일을 적어 주세요. 학생은 학번과 비밀번호로 포털에 가입하고 수강 신청합니다. '
                      '본인 확인을 마치려면 교수자가 신규 학생에게 코드를 발급하세요.</p>'
                      f'<a class="ui-action secondary" href="{base}/registrations#identity-code">본인 확인 코드 발급</a>')
+        else:
+            body += '<p>Classroom 수강 명단에서 사용하는 이메일과 학번을 등록하세요. 수업을 시작한 뒤 학생이 수강 신청과 본인 확인을 진행합니다.</p>'
         body += ('<section class="ui-panel"><h3>학번·Google 이메일 CSV 등록</h3>'
                  '<p>UTF-8 CSV의 열 이름은 <code>student_key,email</code> 또는 <code>학번,이메일</code>입니다. '
                  '최대 1 MiB, 10,000명까지 등록할 수 있습니다.</p>'
@@ -307,7 +374,7 @@ def course_request(web, method, course, route, form, session, *, reauthorize):
             if set(form) != {'csrf', 'file'}:
                 raise ValueError('학번과 이메일이 있는 CSV 파일을 선택하세요.')
             preview = store.preview_csv(key, form['file'], actor=actor, reauthorize=reauthorize)
-            return _preview(web, path, session, preview)
+            return _preview(web, course, path, session, preview)
         if route == _CSV + '/confirm':
             if set(form) != {'csrf', 'change_id', 'confirm'} or form['confirm'] != 'yes':
                 raise ValueError('Google 명단 교체 내용을 확인하세요.')
@@ -340,4 +407,4 @@ def _preparation_notice(course, base):
     if course['status'] != 'preparation':
         return ''
     return ('<p class="notice">현재 준비 중인 분반입니다. 명단을 등록한 뒤 '
-            f'<a href="{base}/settings">수업 설정</a>에서 운영을 시작하면 학생이 참여할 수 있습니다.</p>')
+            f'<a href="{base}/settings#course-status">수업 설정</a>에서 운영을 시작하면 학생이 참여할 수 있습니다.</p>')

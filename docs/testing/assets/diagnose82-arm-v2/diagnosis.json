@@ -1,0 +1,37 @@
+{
+  "code": "passed",
+  "edition": "standard",
+  "node_version": "v26.15.1",
+  "ok": true,
+  "previous_best": 100,
+  "production_approved": false,
+  "receipt_sha256": "bfe8e0c15a72f1897b8a446bf918598bce0a980872b9fdc6b6629d66d4918a07",
+  "release": "R10.49.62",
+  "restored": true,
+  "runs": [
+    {
+      "phase": "initial",
+      "result": "exit",
+      "stop_requested": true,
+      "value": 143
+    },
+    {
+      "phase": "restored",
+      "result": "exit",
+      "stop_requested": true,
+      "value": 143
+    }
+  ],
+  "schema": "autograde.web-diagnosis.v1",
+  "scores": [
+    60,
+    100,
+    60
+  ],
+  "server_sha256": "4ea00aac7a791d70898020cf25368607ba4444f3c439cc371b8a9cc845c86da8",
+  "stage": "verified",
+  "station_sha256": "820656c07a72f8ccf15beee07c43fa3c6361298a81d1a20867899439f73efea2",
+  "synthetic": true,
+  "target": "ubuntu-arm64",
+  "verified": true
+}

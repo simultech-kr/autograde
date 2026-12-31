@@ -1,9 +1,9 @@
 """Instructor-only report configuration and read-only inspection of pinned drafts."""
 import re
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from . import lab_reports
-from .instructor_assignment_catalog import assignment_catalog_context, assignment_context_url
+from .instructor_assignment_catalog import assignment_catalog_context
 from .instructor_navigation import can_manage_reports
 from .instructor_page import InstructorPageFragment
 from .instructor_responsive import result_table
@@ -12,6 +12,11 @@ from .platform_state import PlatformAccessDenied, PlatformConflict, PlatformNotF
 
 
 _LIMIT = 16
+_ROSTER_PAGE_SIZE = 50
+_FILTERS = {
+    'all': '전체 수강생', 'unsaved': '보고서 미저장', 'saved': '보고서 저장',
+    'missing': '코드 미제출', 'submitted': '코드 접수', 'former': '이전 수강생 작성본',
+}
 _STYLE = """
 .report-context{display:flex;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin:16px 0}
 .report-context h3{margin:0;color:var(--text);font-size:1.35rem}
@@ -38,6 +43,14 @@ _STYLE = """
 .report-source{white-space:pre-wrap;overflow-wrap:anywhere;max-height:32rem;overflow:auto;
   background:var(--surface-raised);padding:14px;line-height:1.65}
 .report-history li{margin-bottom:10px}
+.shell nav.report-filters{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:16px 0}
+.report-filters a.ui-action{display:inline-flex;gap:8px;align-items:center;margin:0;min-height:44px}
+.report-filters a.ui-action[aria-current="true"]{border-color:var(--accent);background:var(--soft);
+  color:var(--link);box-shadow:inset 0 -3px var(--accent)}
+.report-filters a.ui-action[data-progress="former"]{margin-inline-start:auto}
+@media(max-width:600px){.report-filters a.ui-action{flex:1 1 9rem;justify-content:space-between}}
+#report-list{scroll-margin-top:5rem}
+#report-list .meta{display:block;margin-top:4px}
 @media(max-width:480px){.report-fields{grid-template-columns:minmax(0,1fr)}}
 """
 
@@ -47,14 +60,28 @@ def authorize(web, course):
         raise PlatformAccessDenied()
 
 
+def _roster_context(context):
+    """Keep only non-identifying filter state, independently of the assignment search."""
+    values = {}
+    mode = context.get('progress')
+    if isinstance(mode, str) and mode in _FILTERS and mode != 'all':
+        values['progress'] = mode
+    page = context.get('roster_page')
+    if isinstance(page, str) and re.fullmatch('[1-9][0-9]{0,4}', page) and page != '1':
+        values['roster_page'] = page
+    return values
+
+
 def report_context_url(path, context):
     """Only trusted route paths are passed in. The optional origin is a token, never a URL."""
+    context = context or {}
     params = assignment_catalog_context(context)
-    if (context or {}).get('via') == 'assignment':
-        url = assignment_context_url(path, params)
-        return url + ('&' if params else '?') + 'via=assignment'
-    params.pop('visibility', None)
-    return assignment_context_url(path, params)
+    if context.get('via') == 'assignment':
+        params['via'] = 'assignment'
+    else:
+        params.pop('visibility', None)
+    params.update(_roster_context(context))
+    return path + ('?' + urlencode(params) if params else '')
 
 
 def settings_link(web, course, assignment, path, context):
@@ -92,7 +119,7 @@ def _catalog(web, course, form, reauthorize):
         context['page'] = str(data['page'])
     body = ('<div class="report-catalog" data-testid="report-catalog">'
             '<p>과제별로 보고서 양식을 설정하고 학생이 저장한 글과 코드를 확인하세요. '
-            '저장 학생 수는 공식 제출 여부와 관계없이 집계합니다.</p>'
+            '저장 학생 수에는 이전 수강생의 작성본도 포함됩니다. 보고서 관리에서 현재 수강생의 저장과 코드 접수를 따로 확인하세요.</p>'
             f'<form class="catalog-tools" method="get" action="{_e(path)}"><div>'
             '<label for="report-search">과제명 검색</label>'
             f'<input type="search" id="report-search" name="q" value="{_e(search)}" maxlength="200"></div>'
@@ -139,7 +166,7 @@ def _catalog(web, course, form, reauthorize):
 def _submitted(form):
     if _value(form, 'state') not in ('on', 'off') or not re.fullmatch(r'[0-9]{1,10}', _value(form, 'revision')):
         raise ValueError('현재 보고서 설정을 다시 열어 주세요.')
-    if any(key not in {'csrf', 'state', 'revision', 'q', 'visibility', 'page', 'via'}
+    if any(key not in {'csrf', 'state', 'revision', 'q', 'visibility', 'page', 'via', 'progress', 'roster_page'}
            and not re.fullmatch(r'b([1-9]|1[0-6])_(order|title|prompt|required)', key) for key in form):
         raise ValueError('블록은 최대 16개까지 설정할 수 있습니다.')
     blocks = []
@@ -183,9 +210,11 @@ def _editor(path, session, context, setting, *, edited=None):
     revision = edited.get('revision', setting['version'])  # Never retry a stale edit as a new revision.
     recovery = ' data-recovered' if edited else ''
     via = '<input type="hidden" name="via" value="assignment">' if context.get('via') == 'assignment' else ''
+    roster = ''.join(f'<input type="hidden" name="{key}" value="{value}">'
+                     for key, value in _roster_context(context).items())
     body = (f'<form method="post" action="{_e(path)}" data-testid="report-template" data-dirty-guard{recovery}>'
             f'<input type="hidden" name="csrf" value="{_e(session["csrf"])}">'
-            f'<input type="hidden" name="revision" value="{_e(revision)}">' + _assignment_context_fields(context) + via
+            f'<input type="hidden" name="revision" value="{_e(revision)}">' + _assignment_context_fields(context) + via + roster
             + '<label>학생 포털 보고서 작성<select name="state">'
             f'<option value="off"{"" if enabled else " selected"}>사용 안 함</option>'
             f'<option value="on"{" selected" if enabled else ""}>사용</option></select></label>'
@@ -215,19 +244,79 @@ def _student_label(report):
     return _e(f'{name} ({key})' if name and name != key else key)
 
 
-def _list(path, context, reports):
-    body = f'<section id="report-list"><h3>학생별 작성본 · {len(reports)}명</h3>'
-    if not reports:
-        return body + '<p>아직 저장한 학생이 없습니다. 첫 저장 후 이곳에서 작성 내용과 버전 이력을 볼 수 있습니다.</p></section>'
-    rows = []
-    for row in reports:
-        href = report_context_url(f'{path}/{row["student_id"]}', context)
-        student = _student_label(row)
-        rows.append((student, _e(_timestamp(row['saved_at']).replace('T', ' ')),
-                     f'버전 {_e(row["version"])}', f'양식 {_e(row["template_version"])}',
-                     f'<a class="ui-action" aria-label="{_e(row["student_key"])} 작성본 보기" href="{_e(href)}">작성본 보기</a>'))
-    return body + result_table(('학생 · 학번', '마지막 저장 (KST)', '보고서', '적용 양식', '상세'), rows,
-                               '한 번 이상 보고서를 저장한 학생만 표시됩니다.') + '</section>'
+def _student_row(path, context, student, report):
+    submitted = student.get('submitted')
+    if submitted is None:  # historical records never enter the active submission counts
+        code = ()
+    elif submitted:
+        code = ('<span class="ui-badge" data-tone="success">접수</span>',)
+    else:
+        code = ('<span class="ui-badge" data-tone="neutral">미제출</span>',)
+    if not report:
+        return (_student_label(student), '미저장', *code, '—', '—')
+    href = report_context_url(f'{path}/{student["student_id"]}', context)
+    version = (f'저장 · 버전 {_e(report["version"])}'
+               f'<span class="meta">양식 {_e(report["template_version"])}</span>')
+    return (_student_label(student), version, *code, _e(_timestamp(report['saved_at']).replace('T', ' ')),
+            f'<a class="ui-action" aria-label="{_e(student["student_key"])} 작성본 보기" href="{_e(href)}">작성본 보기</a>')
+
+
+def _list(path, context, overview):
+    roster, reports = overview['roster'], overview['reports']
+    body = '<section id="report-list" tabindex="-1">'
+    if roster is None:
+        body += f'<h3>학생별 작성본 · {len(reports)}명</h3>'
+        if not reports:
+            return body + '<p>아직 저장한 학생이 없습니다. 첫 저장 후 이곳에서 작성 내용과 버전 이력을 볼 수 있습니다.</p></section>'
+        body += '<p>보고서 작성이 열려 있지 않아 저장 이력만 표시합니다.</p>'
+        group, label, selected = 'history', '학생별 작성본', reports
+    else:
+        groups = {
+            'all': roster, 'unsaved': [r for r in roster if not r['report']],
+            'saved': [r for r in roster if r['report']],
+            'missing': [r for r in roster if not r['submitted']],
+            'submitted': [r for r in roster if r['submitted']], 'former': reports,
+        }
+        group = context.get('progress', 'all')
+        label, selected = _FILTERS[group], groups[group]
+        body += (f'<h3>학생별 작성 현황 · 현재 수강생 {len(roster)}명</h3>'
+                 '<p>보고서는 첫 저장부터 집계합니다. 공식 코드는 채점 전이라도 접수되면 표시합니다. '
+                 '두 항목은 독립적이므로 한 학생이 여러 조건에 해당할 수 있습니다.</p>'
+                 '<nav class="report-filters" aria-label="보고서 저장과 공식 코드 접수 조건">')
+        for key, text in _FILTERS.items():
+            if key == 'former' and not reports and group != key:
+                continue
+            current = ' aria-current="true"' if group == key else ''
+            href = report_context_url(path, dict(context, progress=key, roster_page='1'))
+            body += (f'<a class="ui-action" data-progress="{key}"{current} href="{_e(href)}#report-list">'
+                     f'{text} <strong>{len(groups[key])}명</strong></a>')
+        body += '</nav>'
+        if group == 'former':
+            body += '<p>현재 수강 명단에 없는 학생의 저장 이력입니다. 현재 수강생 집계에서 제외합니다.</p>'
+        if not selected:
+            message = '현재 수강생이 없습니다.' if group == 'all' else f'‘{label}’에 해당하는 학생이 없습니다.'
+            return body + f'<p class="notice">{message}</p></section>'
+
+    pages = (len(selected) + _ROSTER_PAGE_SIZE - 1) // _ROSTER_PAGE_SIZE
+    page = min(pages, int(context.get('roster_page', '1')))
+    current = dict(context, roster_page=str(page))
+    start = (page - 1) * _ROSTER_PAGE_SIZE
+    records = selected[start:start + _ROSTER_PAGE_SIZE]
+    saved_only = group in {'history', 'former'}
+    rows = [_student_row(path, current, r, r if saved_only else r['report']) for r in records]
+    headers = ('학생 · 학번', '실습 보고서') + (() if saved_only else ('공식 코드',)) + ('마지막 저장 (KST)', '상세')
+    body += result_table(headers, rows, f'{label} · {len(selected)}명')
+    if pages > 1:
+        body += '<nav class="material-pagination" aria-label="학생별 작성 현황 페이지">'
+        if page > 1:
+            href = report_context_url(path, dict(context, roster_page=str(page - 1)))
+            body += f'<a href="{_e(href)}#report-list">이전 학생</a>'
+        body += f'<span>{page} / {pages} 페이지</span>'
+        if page < pages:
+            href = report_context_url(path, dict(context, roster_page=str(page + 1)))
+            body += f'<a href="{_e(href)}#report-list">다음 학생</a>'
+        body += '</nav>'
+    return body + '</section>'
 
 
 def _source(label, value):
@@ -290,6 +379,9 @@ def request(web, method, course, match, form, session, *, reauthorize):
         return _catalog(web, course, form, reauthorize)
     if 'via' in form and _value(form, 'via') != 'assignment':
         raise ValueError('보고서 관리 화면을 다시 열어 주세요.')
+    if (_value(form, 'progress', 'all') not in _FILTERS or
+            not re.fullmatch('[1-9][0-9]{0,4}', _value(form, 'roster_page', '1'))):
+        raise ValueError('학생별 작성 현황의 조회 조건을 확인하세요.')
     assignment, student, commit = match.groups()
     key = course['course_key']
     state = web.assignments.state
@@ -317,15 +409,16 @@ def request(web, method, course, match, form, session, *, reauthorize):
                       f'입력한 내용을 확인하거나 <a href="{_e(href)}">저장된 설정 다시 열기</a></div>')
         else:
             return web._redirect(report_context_url(path, form) + '#report-status')
-    setting = lab_reports.setting(state, key, assignment)
-    reports = lab_reports.list_reports(state, key, assignment)
+    overview = lab_reports.list_reports(state, key, assignment, overview=True)
+    setting = overview['setting']
     reauthorize()
     version = f'저장된 양식 {setting["version"]}' if setting['version'] else '기본 양식'
     body = (f'<div id="report-status" class="report-context"><h3>{_e(item["title"])}</h3>{_status(setting, item["visibility"])}'
             f'<span class="meta">{_e(version)} · {_VISIBILITY[item["visibility"]]}</span></div>'
             '<p>학생이 보고서를 저장하면 교수자가 작성 중인 내용과 연결한 코드를 볼 수 있습니다. '
             '보고서 저장은 공식 제출이나 점수에 반영되지 않습니다.</p>' + notice)
-    body += ('<section><details' + (' open' if not reports or notice else '') + '><summary>보고서 양식과 사용 설정</summary>'
+    editing = notice or not (overview['roster'] or overview['reports'])
+    body += ('<section><details' + (' open' if editing else '') + '><summary>보고서 양식과 사용 설정</summary>'
              + _editor(path, session, form, setting, edited=form if notice else None) + '</details></section>')
-    body += _list(path, form, reports)
+    body += _list(path, form, overview)
     return InstructorPageFragment('실습 보고서 관리', body, status, _STYLE)

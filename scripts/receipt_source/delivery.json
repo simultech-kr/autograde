@@ -1,0 +1,68 @@
+{
+  "artifacts": [
+    {
+      "audience": "institution",
+      "chunks": [
+        "8b4aef71abad86e2e714ed8f9a335a44422e5af34e7bcc3963f5932cea768a8c",
+        "1b8d6969ea9a1395054649a8f26574cef6cca6976a58512ed6b3ed2846fd03b8",
+        "5b5c03912aa1e4cc03f344e4fb8c1cd5b3aba65fa01874ee3c22959792cf4452"
+      ],
+      "name": "Autograde-Portal-Update-R10.49.62.zip",
+      "release": "R10.49.62",
+      "sha256": "fb00ce12fae5086ccba31ccf1ebded7be6bb28facdcba2aa04fa37f4e675668a",
+      "size": 21083108
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "252461ff26c90ff6420b1281e828dbe6beca2818bdd8c4367d90e88a8e68e69c"
+      ],
+      "name": "Autograde-Replacement-R10.49.62.zip",
+      "release": "R10.49.62",
+      "sha256": "252461ff26c90ff6420b1281e828dbe6beca2818bdd8c4367d90e88a8e68e69c",
+      "size": 5396210
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "416526775d6f40ec9a73af12f195b2520763e9e082cd681d5ccee210d6529a73"
+      ],
+      "name": "REPLACEMENT.md",
+      "release": "R10.49.62",
+      "sha256": "416526775d6f40ec9a73af12f195b2520763e9e082cd681d5ccee210d6529a73",
+      "size": 13995
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "c286178e384964aff06e7001440106651cdb3f7a53a1bf57007e3ecc59533f82"
+      ],
+      "name": "SHA256SUMS",
+      "release": "R10.49.62",
+      "sha256": "c286178e384964aff06e7001440106651cdb3f7a53a1bf57007e3ecc59533f82",
+      "size": 440
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "95304fea6c65bc65d8689ad7eeb6e9d83b65a8e0ad99ac67a11842ac71b7a69a"
+      ],
+      "name": "START.html",
+      "release": "R10.49.62",
+      "sha256": "95304fea6c65bc65d8689ad7eeb6e9d83b65a8e0ad99ac67a11842ac71b7a69a",
+      "size": 10179
+    },
+    {
+      "audience": "institution",
+      "chunks": [
+        "24b80f6da6332c6c61d1ee97a8d608b1ffd37490bfc83bc3e8f30bac93ff6221"
+      ],
+      "name": "UPDATE.md",
+      "release": "R10.49.62",
+      "sha256": "24b80f6da6332c6c61d1ee97a8d608b1ffd37490bfc83bc3e8f30bac93ff6221",
+      "size": 14072
+    }
+  ],
+  "production_approved": false,
+  "schema": "autograde.delivery.v1"
+}

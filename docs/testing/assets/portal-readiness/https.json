@@ -1,0 +1,269 @@
+{
+  "authenticated_requests": false,
+  "clean_stop": true,
+  "diagnostic_sha256": "9ddc6215af200ac6d05a9e0fd2791ae100e3159f2f0bef518dcb86f178a66284",
+  "edition": "standard",
+  "installation": "R10.49.47",
+  "loopback": true,
+  "ok": true,
+  "operator_sha256": "8af20338e72eed3e6daa53b92dce4b0f1f0b4ceaa8ba6e1e57f62502dbebabcb",
+  "production_approved": false,
+  "scenarios": {
+    "cookie_dropped": {
+      "admin_card": "error",
+      "admin_summary": "attention",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "student_bootstrap": "cookie_policy",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "cli_exit": 2,
+      "cli_state": "error",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "css_404": {
+      "admin_card": "error",
+      "admin_summary": "attention",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "not_found"
+      },
+      "cli_exit": 2,
+      "cli_state": "error",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "healthy": {
+      "admin_card": "ok",
+      "admin_summary": "ready",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "cli_exit": 0,
+      "cli_state": "ok",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "instructor_404": {
+      "admin_card": "error",
+      "admin_summary": "attention",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "not_found",
+        "javascript": "not_checked",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "not_checked"
+      },
+      "cli_exit": 2,
+      "cli_state": "error",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "javascript_html": {
+      "admin_card": "error",
+      "admin_summary": "attention",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "wrong_content",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "cli_exit": 2,
+      "cli_state": "error",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "javascript_mixed_role": {
+      "admin_card": "error",
+      "admin_summary": "attention",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "stale_bundle",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "cli_exit": 2,
+      "cli_state": "error",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "login_404": {
+      "admin_card": "error",
+      "admin_summary": "attention",
+      "checks": {
+        "instructor_login": "not_found",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "cli_exit": 2,
+      "cli_state": "error",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "missing_no_store": {
+      "admin_card": "error",
+      "admin_summary": "attention",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "student_bootstrap": "cache_policy",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "cli_exit": 2,
+      "cli_state": "error",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "renewal_warning": {
+      "admin_card": "ok",
+      "admin_summary": "attention",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "cli_exit": 2,
+      "cli_state": "warning",
+      "external": "warning",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "restored": {
+      "admin_card": "ok",
+      "admin_summary": "ready",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "student_bootstrap": "ok",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "cli_exit": 0,
+      "cli_state": "ok",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "student_404": {
+      "admin_card": "error",
+      "admin_summary": "attention",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "not_checked",
+        "student_bootstrap": "ok",
+        "student_portal": "not_found",
+        "stylesheet": "not_checked"
+      },
+      "cli_exit": 2,
+      "cli_state": "error",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    },
+    "wrong_api_origin": {
+      "admin_card": "error",
+      "admin_summary": "attention",
+      "checks": {
+        "instructor_login": "ok",
+        "instructor_portal": "ok",
+        "javascript": "ok",
+        "student_bootstrap": "api_mismatch",
+        "student_portal": "ok",
+        "stylesheet": "ok"
+      },
+      "cli_exit": 2,
+      "cli_state": "error",
+      "external": "ok",
+      "health": {
+        "ide_api": 200,
+        "public_api": 200,
+        "public_next": 200,
+        "public_web": 200
+      }
+    }
+  },
+  "server_sha256": "1134fe3d9aa662795943a47bfca6edfbe95e9067460bc92c3c32b66a0ac14217",
+  "synthetic": true,
+  "verified_https": true,
+  "worker_and_backup_inputs": "synthetic"
+}

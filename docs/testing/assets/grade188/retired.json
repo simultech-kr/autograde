@@ -1,0 +1,108 @@
+{
+  "removed_copies": [
+    {
+      "copy": "build/grading59/board2/completed.png",
+      "retained": "docs/testing/assets/score-refresh/operations-cleared.png",
+      "sha256": "7ce9d55956f594664e2326880247a7a9b4dc08a65a53fce7fae6fb8f7ddcb1ad",
+      "logical_bytes": 133258
+    },
+    {
+      "copy": "build/grading59/board2/desktop.png",
+      "retained": "docs/testing/assets/score-refresh/operations.png",
+      "sha256": "63d7932c824a8219bf1af1dfc551438c5eae59ad9dd1378a2d60b252258498af",
+      "logical_bytes": 136463
+    },
+    {
+      "copy": "build/grading59/board2/mobile.png",
+      "retained": "docs/testing/assets/score-refresh/operations-mobile.png",
+      "sha256": "4f20c211b190240acabb79078a3419e695b4aea89b9e1e99b06ddf3bdd4e38c7",
+      "logical_bytes": 58082
+    },
+    {
+      "copy": "build/operations58/board6/completed.png",
+      "retained": "docs/testing/assets/operations-live/completed.png",
+      "sha256": "051438ad13b90166847a33f1626b0f3878473336967bb25eeff99082ac476c35",
+      "logical_bytes": 122664
+    },
+    {
+      "copy": "build/operations58/board6/desktop.png",
+      "retained": "docs/testing/assets/operations-live/desktop.png",
+      "sha256": "1fe81e29cc75c8372391285aa466e5d09d89c00264c436e6bf0824bf8be952dc",
+      "logical_bytes": 123915
+    },
+    {
+      "copy": "build/operations58/board6/mobile.png",
+      "retained": "docs/testing/assets/operations-live/mobile.png",
+      "sha256": "67782cc2c262a7f2437e420bb3f1c6612892cbbd55c91fabb0ef651109a83ff1",
+      "logical_bytes": 54956
+    },
+    {
+      "copy": "build/operations58/student-final/last-deadline.png",
+      "retained": "docs/testing/assets/operations-live/last-deadline.png",
+      "sha256": "db10b8fdf201805de04221b0b3009cf26d65ee607d1c42477db54662cc82496e",
+      "logical_bytes": 23936
+    },
+    {
+      "copy": "build/operations58/student-final/python-1366.png",
+      "retained": "docs/testing/assets/operations-live/python-1366.png",
+      "sha256": "ac96d67f685751fec6c93910f756559fce98d7553c292517faf19137c7e26d8c",
+      "logical_bytes": 83010
+    },
+    {
+      "copy": "build/operations58/student-final/python-320.png",
+      "retained": "docs/testing/assets/operations-live/python-320.png",
+      "sha256": "e21557096e33357d9e7a9ba0769c72aa5d975e4b2874b927aa3c0599c6551f70",
+      "logical_bytes": 66155
+    },
+    {
+      "copy": "build/institution50/visit-final/visit-1366.png",
+      "retained": "docs/testing/assets/institution50/visit-1366.png",
+      "sha256": "15477d9734dbc43f1dd0e98fb157893a8c19ecb67b6cb00f23823de88c9db0c9",
+      "logical_bytes": 196125
+    },
+    {
+      "copy": "build/institution50/visit-final/visit-320.png",
+      "retained": "docs/testing/assets/institution50/visit-320.png",
+      "sha256": "397e89082a96643fed8d5f01bdf7dcf5fd358fd3988788f81fc4bf35e8d95b6c",
+      "logical_bytes": 69583
+    },
+    {
+      "copy": "build/institution50/visit-final/visit-375.png",
+      "retained": "docs/testing/assets/institution50/visit-375.png",
+      "sha256": "52cd17242b6e57206267bd6eef9e6f87c8a71edfb7ee74124628fcc6a06d3dd0",
+      "logical_bytes": 77329
+    },
+    {
+      "copy": "build/notices52/loading2/checking-1366.png",
+      "retained": "docs/testing/assets/portal-menu-loading/checking-1366.png",
+      "sha256": "49472600698c57bc318d3f4ac167492ab905e1d8642489a1e54d2273a228896e",
+      "logical_bytes": 45900
+    },
+    {
+      "copy": "build/notices52/loading2/checking-375.png",
+      "retained": "docs/testing/assets/portal-menu-loading/checking-375.png",
+      "sha256": "25cf6e97d142590fac031a7be0acdeee36022928fe066680b9b0bf6254164af9",
+      "logical_bytes": 40255
+    },
+    {
+      "copy": "build/notices52/loading2/ready-1366.png",
+      "retained": "docs/testing/assets/portal-menu-loading/ready-1366.png",
+      "sha256": "1e1ebf0d519b04fb97aad6110bf9e50fed9e4e560460ef60c30f595f196f8dae",
+      "logical_bytes": 147685
+    },
+    {
+      "copy": "build/notices52/loading2/ready-375.png",
+      "retained": "docs/testing/assets/portal-menu-loading/ready-375.png",
+      "sha256": "04a68fe4e08e6ec1d22a6cf594445704a582310cc0c78326227725beca608336",
+      "logical_bytes": 62168
+    }
+  ],
+  "retained_reports": [
+    "docs/testing/assets/score-refresh/operations.json",
+    "docs/testing/assets/operations-live/report.json",
+    "docs/testing/assets/operations-live/student-geometry.json",
+    "docs/testing/assets/institution50/visit.json",
+    "docs/testing/assets/portal-menu-loading/geometry.json"
+  ],
+  "logical_bytes": 1441484
+}

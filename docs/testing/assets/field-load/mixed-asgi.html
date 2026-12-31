@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>마감 직전 채점 시험 · Autograde</title><style>
+:root{color-scheme:light dark;--bg:#f6f8fb;--card:white;--ink:#172a43;--mute:#465d76;--line:#ced8e5;
+--py:#1a57ba;--c:#00716b;--alert:#a13521}
+@media(prefers-color-scheme:dark){:root{--bg:#101824;--card:#1b293a;--ink:#eff5ff;--mute:#becce1;
+--line:#44556e;--py:#99bdff;--c:#68dbc9;--alert:#ffb7a9}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;
+word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}main{max-width:1040px;margin:auto;padding:30px clamp(16px,4vw,48px)}
+h1,h2,h3,p,dl,dd{margin:0}h1{font-size:clamp(25px,4vw,34px);line-height:1.25;margin-top:23px}
+h2{font-size:20px;margin:24px 0 10px}h3{font-size:17px}p{margin:7px 0}
+header,footer,small,.note,dt{font-size:14px;color:var(--mute)}header,footer{padding:12px 0;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);border-bottom:0;margin-top:25px}strong{color:var(--ink)}
+.courses,.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+article,.chart,.facts{padding:18px;border:1px solid var(--line);background:var(--card);break-inside:avoid}
+article dl,.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}article dl{margin:12px 0}dd{font-size:20px;font-weight:680}
+.py{color:var(--py)}.c{color:var(--c)}.miss{color:var(--alert)}
+.row{display:grid;gap:16px;grid-template-columns:minmax(145px,1fr) 2fr 2fr;align-items:center}
+.row+.row{border-top:1px solid var(--line);padding:9px 0}
+.row>span{display:grid;grid-template-columns:1fr 6em;align-items:center;text-align:right}
+i{display:block;background:currentColor;height:10px;border-left:1px solid currentColor;print-color-adjust:exact}
+@media(max-width:720px){.courses{grid-template-columns:1fr}.chart{padding:12px}.row{grid-template-columns:1fr 1fr;gap:5px 14px}
+.row>:first-child{grid-column:1/-1}.row>span{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px}}
+@media(max-width:400px){.facts{grid-template-columns:1fr}}
+@media print{body{font-size:10pt;background:white;color:black}main{padding:0}
+h1{font-size:18pt;margin-top:8px}h2{font-size:14pt;margin-top:10px;break-after:avoid}
+header,footer,dt,.note,small{font-size:9pt;color:#333}
+.courses,.facts{grid-template-columns:1fr 1fr;margin:10px 0}.chart,.facts,article{padding:9px 13px;background:white}
+.row{grid-template-columns:1fr 2fr 2fr}.row>:first-child{grid-column:auto}.row+.row{padding:5px 0}
+.row>span{display:grid}.py{color:#1748a4}.c{color:#00615b}}
+</style></head><body><main>
+<header>Autograde　/　수업 준비　/　합성 수업 2개 · 작업자 4개</header>
+<h1>마감 직전 40명 제출</h1>
+<p><strong class="">목표 시간 미지정 · 실측값만 표시</strong></p>
+<p>접수 40건 · 채점 40건 · 공개 40건</p>
+<h2>접수부터 첫 점수 응답까지</h2><div class="courses">
+<article><h3 class="py">Python · 마감 후 공개 · 20명</h3><dl><div><dt>95백분위</dt><dd>15.398초</dd></div><div><dt>최장</dt><dd>15.845초</dd></div></dl><p>마감 전 채점 11건 · 마감 전 공개 0건</p><small>처음 배정된 순서 1번째</small></article><article><h3 class="c">C · 즉시 공개 · 20명</h3><dl><div><dt>95백분위</dt><dd>12.006초</dd></div><div><dt>최장</dt><dd>12.374초</dd></div></dl><p>마감 전 채점 9건 · 마감 전 공개 9건</p><small>처음 배정된 순서 5번째</small></article></div>
+<p class="note">95백분위는 한 분반 20명의 시간을 짧은 순으로 정렬한 19번째 값입니다. 목표 시간은 가장 오래 기다린 학생까지 포함해 판정합니다.</p>
+<h2>어느 구간에서 기다렸나요?</h2><div class="chart"><div class="row"><b>구간</b><b class="py">Python</b><b class="c">C</b></div><div class="row"><div>접수 → 배정</div><span class="py"><i aria-hidden="true" style="width:100.000%"></i>12.205초</span><span class="c"><i aria-hidden="true" style="width:88.190%"></i>10.763초</span></div><div class="row"><div>배정 → 실행</div><span class="py"><i aria-hidden="true" style="width:11.823%"></i>1.443초</span><span class="c"><i aria-hidden="true" style="width:5.810%"></i>0.709초</span></div><div class="row"><div>실행 → 채점 완료</div><span class="py"><i aria-hidden="true" style="width:15.192%"></i>1.854초</span><span class="c"><i aria-hidden="true" style="width:9.430%"></i>1.151초</span></div><div class="row"><div>채점 완료 → 공개</div><span class="py"><i aria-hidden="true" style="width:63.423%"></i>7.741초</span><span class="c"><i aria-hidden="true" style="width:0.076%"></i>0.009초</span></div><div class="row"><div>공개 → 응답 확인</div><span class="py"><i aria-hidden="true" style="width:4.027%"></i>0.491초</span><span class="c"><i aria-hidden="true" style="width:3.714%"></i>0.453초</span></div></div>
+<p class="note">구간별 95백분위는 서로 다른 학생에게서 나올 수 있어 더하지 않습니다. 모든 막대는 같은 초 단위를 사용합니다.</p>
+<p>접수부터 배정까지 길면 채점 작업자와 서버 여유를 확인하세요. Python은 마감 전에 채점이 끝나도 공개 시각까지 기다립니다.</p>
+<h2>접수와 권한 확인</h2><dl class="facts"><div><dt>교수자 점수 일치</dt><dd>40건</dd></div><div><dt>마감 후 재시도 시 기존 접수증 반환</dt><dd>40건</dd></div><div><dt>마감 후 신규 제출 거절</dt><dd>2건</dd></div><div><dt>다른 학생의 결과 조회 거절</dt><dd>2건</dd></div></dl>
+<footer>시험 종료 2026-12-27T13:43:03.864163Z · uvicorn-asgi · Docker 28.5.2<br>
+합성 계정으로 로컬 HTTP를 0.5초마다 조회했습니다. 학교망·프록시·학생 IDE에서의 대기 시간은 별도로 확인하세요.</footer>
+</main></body></html>

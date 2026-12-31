@@ -1,0 +1,12 @@
+{
+  "modules": [
+    "receipt_update",
+    "python_web_submission",
+    "restore_submission_history"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "temporary_file_bytes": 144366814,
+  "tests": 93
+}

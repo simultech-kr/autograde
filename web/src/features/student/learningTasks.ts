@@ -8,7 +8,10 @@ export function learningTasks(home: LearningHome, courses: Course[], now: number
     const course = courses.find(course => course.enrolled && course.course_key === entry.course_key);
     if (!course) continue;
     const knownAssignments = new Set(entry.overview.assignments.map(item=>item.assignment_id));
-    const assignments: Assignment[] = [...entry.overview.assignments, ...entry.overview.latest.filter(item=>!knownAssignments.has(item.assignment_id)).map(row=>({assignment_id:row.assignment_id, assignment_key:row.assignment_key, title:row.title, opens_at:null, due_at:null, accepted_at:null}))];
+    const assignments: Assignment[] = [...entry.overview.assignments, ...entry.overview.latest
+      .filter(item=>!knownAssignments.has(item.assignment_id))
+      .map(row=>({assignment_id:row.assignment_id, assignment_key:row.assignment_key, title:row.title,
+        title_context:row.title_context, opens_at:null, due_at:null, accepted_at:null}))];
     for (const assignment of assignments) {
       const receipt = entry.overview.latest.find(row => row.assignment_id === assignment.assignment_id), state = submissionState(receipt);
       const opens = assignment.opens_at ? Date.parse(assignment.opens_at) : -Infinity;

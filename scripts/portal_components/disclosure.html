@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'sha256-@CSS_HASH@';script-src 'sha256-@JS_HASH@';base-uri 'none';form-action 'none'">
+<title>구성 요소와 고지 원문 · Autograde</title>
+<style>@CSS@</style>
+</head>
+<body>
+<header><div class="wrap">
+  <strong><svg aria-hidden="true" width="32" height="32" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#129985"/><path d="M7 27 18 8l11 19M12 20h12" fill="none" stroke="#fff" stroke-width="3.6"/></svg> Autograde</strong>
+  <span>공급사 전용 · <code>@VERSION@</code></span>
+</div></header>
+<main class="wrap">
+  <h1>구성 요소와 고지 원문</h1>
+  <p>수업 서버에 사용할 설치판과 장비를 선택하세요. 설치 ZIP과 대조한 의존성 원본을 검토할 수 있습니다.</p>
+  <noscript>검색은 JavaScript가 필요합니다. <a href="inventory.json">전체 목록 열기</a></noscript>
+  <section class="selection" aria-label="납품 환경">
+    <label>설치판<select id="edition" autocomplete="off"><option value="">설치판 선택</option></select></label>
+    <label>서버 환경<select id="target" autocomplete="off"><option value="">환경 선택</option></select></label>
+    <a class="action" id="bom" hidden download>명세 받기 · CycloneDX 1.6 ↓</a>
+    <p id="tip" role="status">두 항목을 모두 선택하면 해당 환경의 명세를 받을 수 있습니다.</p>
+  </section>
+  <div id="result" hidden>
+    <h2 id="title"></h2>
+    <section class="panel">
+      <div id="filters" role="group" aria-label="패키지 표시 범위">
+        <button data-kind="all" type="button">전체</button>
+        <button data-kind="missing" type="button">직접 고지 없음</button>
+        <button data-kind="pypi" type="button">Python</button>
+        <button data-kind="npm" type="button">웹</button>
+      </div>
+      <div class="searchbar">
+        <label><span>목록 검색</span><input id="query" type="search" maxlength="120" placeholder="이름, 버전, 라이선스 또는 고지 파일 경로" autocomplete="off"></label>
+        <button id="clear" type="button">초기화</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="heading" aria-hidden="true"><span>패키지</span><span>버전</span><span>라이선스 선언</span><span>고지</span></div>
+      <div id="rows"></div>
+    </section>
+    <section class="supplement panel">
+      <h2>서버와 실습 파일에 포함된 원문</h2>
+      <p>Next.js 압축 파일의 내장 고지와 설치 때 교체하는 semver의 고지는 각각 확인하세요.</p>
+      <div id="vendor"></div>
+      <details><summary id="labLabel"></summary><div id="lab"></div></details>
+    </section>
+    <details class="panel" id="pins"><summary>원본 파일의 SHA-256과 검토 범위</summary>
+      <dl id="sources"></dl>
+      <p id="scope"></p>
+    </details>
+  </div>
+  <footer>설치 전 대조 자료 · 설치된 운영체제·채점 컨테이너·패키지 내부의 모든 코드를 포괄하지 않습니다. 배포권 검토와 승인은 별도로 진행하세요.
+    <a id="inventory" href="inventory.json" download>전체 구성 목록 JSON ↓</a>
+  </footer>
+</main>
+<script>@JS@</script>
+</body>
+</html>

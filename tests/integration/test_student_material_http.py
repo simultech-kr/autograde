@@ -19,7 +19,7 @@ from autograde.platform_state import PlatformStateStore
 from autograde.settings import AppPaths
 from autograde.student_materials import StudentMaterialService
 from test_course_portal import register_member, request, serving
-from test_exam_paper_http import HTTPBrowser
+from test_exam_paper_http import HTTPBrowser, assert_closed_download, assert_no_course_controls
 from test_instructor_upload_http import send
 from test_instructor_web import AUTH, WEB
 
@@ -268,7 +268,9 @@ def test_download_rejects_anonymous_get_and_bad_csrf(material_http):
     student = student_login(env)
     assert request(env.server, target, method="POST", origin=WEB, data={"csrf": student.csrf})[0] == 403
     assert student.get(target)[0] in (404, 405)
-    assert student.post(target, csrf="wrong")[0] == 403
+    status, _, body = student.post(target, csrf="wrong")
+    assert status == 403
+    assert_no_course_controls(body, student.csrf)
     assert request_count(env, path) == 0
     assert_file(student.post(target))
 
@@ -305,8 +307,29 @@ def test_download_enforces_start_inclusive_end_exclusive_on_stale_pages(material
     env.clock[0] = NOW
     assert_file(student.post(download_path(path)))
     env.clock[0] = NOW + timedelta(hours=1)
-    assert student.post(download_path(path))[0] == 403
+    assert_closed_download(student.post(download_path(path)), STUDENT_BASE, path, student, "개별 학습 자료")
     assert request_count(env, path) == 1
+
+
+def test_expiry_during_download_does_not_restore_the_previous_student_menu(material_http, monkeypatch):
+    env = material_http
+    path = publish_material(env)
+    student = student_login(env)
+    original_csrf = student.csrf
+    download = env.materials.download_snapshot
+    now = env.portal.clock()
+
+    def close_and_expire(*args):
+        env.clock[0] = NOW + timedelta(hours=1)
+        env.portal.clock = lambda: now + 601
+        return download(*args)
+
+    monkeypatch.setattr(env.materials, 'download_snapshot', close_and_expire)
+    status, _, body = student.post(download_path(path))
+    assert status == 403
+    assert_no_course_controls(body, original_csrf)
+    assert STUDENT_BASE.encode() not in body
+    assert request_count(env, path) == 0
 
 
 @pytest.mark.parametrize("change", ["archive", "enrollment", "course", "password", "session"])
@@ -328,7 +351,11 @@ def test_stale_session_cannot_download_after_access_revocation(material_http, ch
     else:
         now = env.portal.clock()
         env.portal.clock = lambda: now + 601
-    assert student.post(download_path(path))[0] in (403, 404)
+    original_csrf = student.csrf
+    response = student.post(download_path(path))
+    assert response[0] in (403, 404)
+    if change != 'archive':
+        assert_no_course_controls(response[2], original_csrf)
     assert request_count(env, path) == 0
 
 

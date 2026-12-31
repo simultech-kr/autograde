@@ -1,0 +1,108 @@
+{
+  "name": "Autograde-Python-Mac-Preview.zip",
+  "sha256": "71d8643950d0f72bdde9f928e255a5dd07abbf9f443426552d434df3f27b7580",
+  "size_bytes": 166777533,
+  "version": "1.13.0",
+  "build_number": "14",
+  "server": "R10.49.44",
+  "faculty_sha256": "1cb5ae6ced2d584e87090f5b7bf0f1af8200042b466bf6f3137a5ac210fa20eb",
+  "classroom_tour_sha256": "294d6b7735398a1b88e72f5e42358e67bd4442297d44e0ec3624a1d2dccebe01",
+  "application_files": 2875,
+  "prepared_files_bytes": 377379740,
+  "changed_after_trial": false,
+  "signature": "ad-hoc",
+  "notarized": false,
+  "production_approved": false,
+  "classroom_stages": [
+    "ENGINE",
+    "FILES",
+    "PORTAL",
+    "BROWSER",
+    "AUTHOR",
+    "SAVE",
+    "FIRST",
+    "RETRY",
+    "CLEAN",
+    "PASSED"
+  ],
+  "section_stages": [
+    "ENGINE",
+    "FILES",
+    "PORTAL",
+    "BROWSER",
+    "CHECKCOPY",
+    "CHECKPUBLISH",
+    "CHECKRESTORE",
+    "CHECKRETRY",
+    "CHECKRESULTS",
+    "CLEAN",
+    "PASSED"
+  ],
+  "workbook_stages": [
+    "ENGINE",
+    "FILES",
+    "PORTAL",
+    "BROWSER",
+    "PREVIEW",
+    "CHECKDRAFT",
+    "CHECKGRADE",
+    "CHECKRESULTS",
+    "CLEAN",
+    "PASSED"
+  ],
+  "workbook_sha256": "da9eae00e3848ac32766549f33124277dc299f841d5b18ac5c714badc006352a",
+  "architecture": "arm64",
+  "minimum_macos": "15.0",
+  "compact": {
+    "build": "14",
+    "cli_extra": 114,
+    "cli_sha256": "54cc33cd9bc66b7da84b4b8645097359bffff68523677f75bae56cde8df56208",
+    "excluded_directories": [
+      "next/dist/compiled/@next/font/",
+      "next/dist/compiled/babel-packages/",
+      "next/dist/compiled/client-only/",
+      "next/dist/compiled/server-only/",
+      "next/dist/compiled/unistore/"
+    ],
+    "license_review_complete": false,
+    "next": "16.4.6",
+    "node": "26.15.0",
+    "notice_inventory_sha256": "e52516a873f1d45d4d9408299f0736c2514c8452c7985030ae79fe3e81594a29",
+    "omitted": {
+      "bytes": 86517940,
+      "files": 4975,
+      "tree_sha256": "2a1f363a9aba027bb8e5ef2be0dc3c0d6984d7382793ab91e89437730341225e"
+    },
+    "original": {
+      "bytes": 102580011,
+      "files": 5821,
+      "tree_sha256": "117b29a22cac5268d89c01afa9135078806bf3706d95b8d3657ef83e9836b936"
+    },
+    "parent_version": "1.12.0",
+    "parent_zip_sha256": "b82e84827c6f7998649067bdcc0d15b3f7d2411f47d2b5cb23fad303aa7bab5b",
+    "production_approved": false,
+    "schema": "autograde.mac-compact.v1",
+    "selected": {
+      "bytes": 16062071,
+      "files": 846,
+      "tree_sha256": "44900c63f18a56796c03b08e3578851a63d4bc4f0f1202a0d7b35706bb0773d8"
+    },
+    "server": "R10.49.44",
+    "trace_files": {
+      ".next/next-minimal-server.js.nft.json": "e7a707f73b5b1d1afa55659296ef9cc2f329e9ce63cf17dc0ba7d7f422f83c6e",
+      ".next/next-server.js.nft.json": "950bdf61909877503a78d6a2a1f0e4392a1eea8992cfb3414fa43f6aa5a10c39",
+      ".next/server/app/_global-error/page.js.nft.json": "2ec189b84e1d6762244f19006bf147d320ff7bc058f693d99549259b7c46744a",
+      ".next/server/app/_not-found/page.js.nft.json": "2ec189b84e1d6762244f19006bf147d320ff7bc058f693d99549259b7c46744a",
+      ".next/server/app/classroom/page.js.nft.json": "03898d7d86048538ea1ce01446b35b404d7077a516f03ade9fa1f815e358b366",
+      ".next/server/app/healthz/route.js.nft.json": "6a495534c287de2c16df686f83d8b9311855d5e8e7f38aa3ed9241993aeba681",
+      ".next/server/app/page.js.nft.json": "2a57a27f527fd95d17dfd28746151d24fb35eca4d7347ab132aad2fe7939afb5",
+      ".next/server/app/preview/page.js.nft.json": "5653656c3e49e57e6a710802a5b0d55f31830bd1a8c959c93f83ea20d1371058",
+      ".next/server/app/preview/portal/page.js.nft.json": "29da124c6b416796cffc2605ad7e35200fa0a88276085ede1192ca58dab05552",
+      ".next/server/app/python-lab/frame/route.js.nft.json": "1b9668adc1dc6d2bb44511a30b576b8bf911f4a34e89302e22a9e994a482a141",
+      ".next/server/app/student/page.js.nft.json": "f31ce418450cc0868a59733e45c938d95b1f5cc65ce9860a8b93b4baf98fbda8",
+      ".next/server/middleware.js.nft.json": "2fc19d4bbf6a6c92497c02ddf287ab3b011d8320655a238847ac5ba7edee9aa7"
+    },
+    "traced_modules": 654,
+    "version": "1.13.0"
+  }
+}

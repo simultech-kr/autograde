@@ -1,0 +1,36 @@
+{
+  "after_final_cleanup_free_bytes": 439821045760,
+  "automatically_removed_bytes": 3947410455,
+  "before_final_cleanup_free_bytes": 438754340864,
+  "cleanup_after_final_recheck": {
+    "duplicate_reports": 28680,
+    "duplicate_update": 21090422,
+    "logs": 147043,
+    "replaced_preflight_trials": 1008754136,
+    "temporary_raw_archives": 27715828
+  },
+  "cleanup_after_verified_runs": {
+    "cases": 379667686,
+    "final": 41954379,
+    "guide": 31667,
+    "mac-google": 1623836386,
+    "mac-standard": 1605856654,
+    "preflight": 0,
+    "programs": 64134242,
+    "regression62": 41941676,
+    "source": 48806250,
+    "switch": 141181515
+  },
+  "final_removed_bytes": 1057736109,
+  "logical_removed_bytes": 5005146564,
+  "mac_result_pairs_retained_bytes": 47712,
+  "passed": true,
+  "production_approved": false,
+  "release": "R10.49.63",
+  "retries_resolved": [
+    "installation_socket_path",
+    "nginx_missing_from_path"
+  ],
+  "update_bytes": 21090422,
+  "update_sha256": "bbe3d1ae72665f3075378a4da707b1ef2d6402d4c3630ef173d222e04bfb1513"
+}

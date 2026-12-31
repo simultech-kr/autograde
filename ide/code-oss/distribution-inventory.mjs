@@ -1,19 +1,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { canonical, digest } from './release-channel.mjs';
+import { digest } from './release-channel.mjs';
+import { readInstitutionProfile, institutionProfileSha256, loadInstitutionDefaults } from './institution-endpoint.mjs';
 import { agentDependency, assertClassroomPath, prepareClassroomEditor, prepareDesktopRuntime } from './classroom-runtime.mjs';
 
-export function institutionProfile(value) {
-  if (!value || value.schema !== 'autograde.ide-institution.v1' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(value.institutionId ?? '')
-    || Object.keys(value).some(key => !['schema', 'institutionId', 'apiUrl', 'portalUrl'].includes(key))) throw new Error('Institution profile must contain only public institution and endpoint fields');
-  const origin = raw => {
-    const url = new URL(raw);
-    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error('Institution endpoints must be HTTPS origins without credentials');
-    return url.origin;
-  };
-  return {schema: value.schema, institutionId: value.institutionId, apiUrl: origin(value.apiUrl), portalUrl: origin(value.portalUrl)};
-}
+export { institutionProfile } from './institution-endpoint.mjs';
 function readRegular(file, max = 4 * 1024 * 1024) {
   const stat = fs.lstatSync(file);
   if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size > max) throw new Error('Distribution input must be a bounded regular file');
@@ -21,7 +13,7 @@ function readRegular(file, max = 4 * 1024 * 1024) {
 }
 /** Called inside an owned build directory, before any OS signing or archive creation. */
 export function applyInstitutionProfile(runtimeDirectory, profileFile) {
-  const profile = institutionProfile(JSON.parse(readRegular(profileFile).toString('utf8')));
+  const profile = readInstitutionProfile(profileFile);
   const settingsFile = path.join(runtimeDirectory, 'runtime-settings.json'), settings = JSON.parse(readRegular(settingsFile).toString('utf8'));
   settings['autograde.serviceBaseUrl'] = profile.apiUrl;
   settings['autograde.studentPortalBaseUrl'] = profile.portalUrl;
@@ -31,7 +23,9 @@ export function applyInstitutionProfile(runtimeDirectory, profileFile) {
   const profilePath = path.join(runtimeDirectory, 'institution-profile.json');
   fs.writeFileSync(profilePath, `${JSON.stringify(profile, null, 2)}\n`, {flag: 'wx', mode: 0o644});
   fs.writeFileSync(settingsFile, `${JSON.stringify(settings, null, 2)}\n`);
-  return {profile, sha256: digest(canonical(profile))};
+  const sha256 = institutionProfileSha256(profile);
+  loadInstitutionDefaults(settingsFile, sha256);
+  return {profile, sha256};
 }
 
 // Keep the archive verifier in scripts/ide/package-linux-python-demo.py in sync.

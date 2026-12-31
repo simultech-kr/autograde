@@ -1,0 +1,11 @@
+{
+  "checked": true,
+  "file": "Autograde-Queue-R10.49.62.pyz",
+  "operator_sha256": "11db0c2eeead57b2f6038229a2e4aeeb4209e5e998a8c9d7cc177cf4cd9d430c",
+  "production_approved": false,
+  "redistribution_approved": false,
+  "release": "R10.49.62",
+  "sha256": "9536b31dfffa4f48537195157514b532cd703a95a48b825e9709225ae5551280",
+  "signed": false,
+  "size": 46277
+}

@@ -1,0 +1,89 @@
+{
+  "checker_sha256": "7fa598ad5badfd291f53a6db4b86e2d94db648cd537257be180e62e4132da3a6",
+  "macos": "Apple Silicon",
+  "production_approved": false,
+  "profiles": {
+    "google/macos-arm64": {
+      "checked_utc": "2026-12-26T21:55:59+00:00",
+      "components": 89,
+      "files": 14176,
+      "report_sha256": "3e4d1a672be6a88aa7cd8c2ab674860bf00ef726e1daf0ac0586f9d98548889f",
+      "review": {
+        "absent_optional": 2,
+        "matched": 28,
+        "other_profile": 9,
+        "parent_matched": 6,
+        "test_only": 5
+      }
+    },
+    "google/ubuntu-amd64": {
+      "checked_utc": "2026-12-26T21:59:49+00:00",
+      "components": 89,
+      "files": 14176,
+      "report_sha256": "197be1a73b4fe821e5bdde668741aaacea630d35973aacc964c83f39c9d72c9e",
+      "review": {
+        "absent_optional": 2,
+        "matched": 28,
+        "other_profile": 9,
+        "parent_matched": 6,
+        "test_only": 5
+      }
+    },
+    "google/ubuntu-arm64": {
+      "checked_utc": "2026-12-26T21:55:58+00:00",
+      "components": 89,
+      "files": 14176,
+      "report_sha256": "400f9b3e4484e0fd3d95f5fa97a56d0d708d8f2971b070fbcb7dd1ae97c009d8",
+      "review": {
+        "absent_optional": 2,
+        "matched": 29,
+        "other_profile": 8,
+        "parent_matched": 6,
+        "test_only": 5
+      }
+    },
+    "standard/macos-arm64": {
+      "checked_utc": "2026-12-26T21:55:58+00:00",
+      "components": 81,
+      "files": 13808,
+      "report_sha256": "227939917e518bba0c7221c761931ffc1b01ea3185827fb6cfc1c9aa8cc7433c",
+      "review": {
+        "absent_optional": 2,
+        "matched": 27,
+        "other_profile": 10,
+        "parent_matched": 6,
+        "test_only": 5
+      }
+    },
+    "standard/ubuntu-amd64": {
+      "checked_utc": "2026-12-26T21:59:47+00:00",
+      "components": 81,
+      "files": 13808,
+      "report_sha256": "fd976bb0f54bcdc0492b1e6031d032030a4a4266c4265ad626982f53b5825efb",
+      "review": {
+        "absent_optional": 2,
+        "matched": 27,
+        "other_profile": 10,
+        "parent_matched": 6,
+        "test_only": 5
+      }
+    },
+    "standard/ubuntu-arm64": {
+      "checked_utc": "2026-12-26T21:55:58+00:00",
+      "components": 81,
+      "files": 13808,
+      "report_sha256": "9a1b856ceb7d09bbe2a84dee6ed85a36cd7c9f368658a86c9c988458f0b96b97",
+      "review": {
+        "absent_optional": 2,
+        "matched": 28,
+        "other_profile": 9,
+        "parent_matched": 6,
+        "test_only": 5
+      }
+    }
+  },
+  "redistribution_approved": false,
+  "reference_sha256": "995bb0fc4a4ac8d560b844ef9d9a67586326cfef3be136cad846da24d3f5809d",
+  "release": "R10.49.50",
+  "ubuntu": "24.04 Docker ARM64 and emulated x86-64"
+}

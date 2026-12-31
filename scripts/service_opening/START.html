@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>학교 시험 서버 · Autograde 설치 도우미</title>
+<style>
+@BASE@
+nav{gap:10px 20px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+header a{font-weight:600}.highlight{display:inline-block;border:1px solid var(--blue);padding:7px 12px;border-radius:6px;text-decoration:none}
+article,summary{scroll-margin-top:16px}h3{font-size:16px;margin:16px 0 4px}
+article p:last-child{margin-bottom:0}.key{margin:12px 0}pre{user-select:all;overflow-wrap:anywhere}
+</style>
+<header><strong>Autograde</strong><a href="../START.html">← 수령 내용과 채점기</a></header>
+<main>
+<h1>학교 시험 서버 설치</h1>
+<p>기관 평가판 · 81c570880dc0 · 새 시험 서버 전용</p>
+<nav aria-label="단계 이동"><a href="#setup">처음 설정</a><a href="#admin">설치 후 수업 준비</a><a href="#lab">서버와 좌석</a><a href="#help">설치 중단 점검</a></nav>
+<div class="hint">학교별 발급 상태와 서명을 확인한 폴더에서 진행합니다. 기존 수업이나 복원할 백업이 있거나, 취소·교체 통지를 받았다면 여기서 멈추세요.</div>
+<article id="setup">
+<h2><strong>01</strong> &nbsp; 장비와 설치판 확인</h2>
+<p><a href="../receipt.json">수령 기록</a>의 설치판과 기종을 확인하세요. 표준판은 <code>standard</code>, Google 연동판은 <code>google</code>입니다. 서버 구성은 <a href="../components.html">구성·고지</a>에서 확인하세요.</p>
+<p>먼저 <a href="../START.html">받은 채점기 점검</a>의 이미지와 격리 실행을 확인합니다. 그다음 <a href="../ready/Autograde-Institution-Python/START-HERE.md">동봉 문서</a> 1~2단계에서 필수 도구와 기관 설정 항목을 확인하세요. 명령이 실패하면 다음 줄을 실행하지 마세요.</p>
+<fieldset>
+<legend>서버 운영체제 선택</legend>
+<input type="radio" id="mac" name="os" checked><label for="mac">Mac · Apple Silicon</label>
+<input type="radio" id="ubuntu" name="os"><label for="ubuntu">Ubuntu 24.04</label>
+<p class="mac">Mac 시험 장비에서는 이 화면의 Mac 명령을 사용합니다. 동봉 문서의 Linux 서비스 등록은 건너뜁니다.</p>
+<p class="ubuntu">ARM64·AMD64용 전달 파일을 점검했습니다. 실제 Ubuntu 장비에서 설치와 재기동 확인이 필요합니다.</p>
+<p><b>첫 Bash 창</b> · <code>classroom/ready/Autograde-Institution-Python</code> 폴더에서 일반 계정으로 진행합니다.</p>
+<pre class="mac">shasum -a 256 -c SHA256SUMS
+cd source
+umask 077
+profile="$PWD/../classroom.local"
+cp -n config/deployment/institution-macos.example.json "$profile"
+nano "$profile"</pre>
+<pre class="ubuntu">sha256sum -c SHA256SUMS
+cd source
+umask 077
+profile="$PWD/../classroom.local"
+cp -n config/deployment/institution-ubuntu.example.json "$profile"
+nano "$profile"</pre>
+<p>새 설치 경로, 웹·API HTTPS 주소, 인증서와 키의 경로, 허용 대역, 확인한 <code>runner_image</code>를 지정하세요. <code>uvicorn-asgi</code>와 <code>python</code> 값은 유지합니다. Google 연동판에서 연동을 시험할 때만 <code>"google_client_enabled": true</code>를 추가하세요.</p>
+<p><b>새 Bash 창</b> · <code>classroom/ready</code>에서 파일 확인, 빌드 시험, 환경 점검, 새로 설치 순서로 진행합니다. 첫 창은 그대로 둡니다.</p>
+<p class="key"><a class="highlight" href="../ready/portal-offline.html">오프라인 설치 명령 보기 →</a></p>
+<h2 id="admin"><strong>02</strong> &nbsp; 설치 후 수업 준비</h2>
+<p><code>installed</code>와 <code>restore_pending=false</code>이면 처음의 <code>source</code> 창에서 아래 명령을 실행합니다. 일반 설치 명령은 건너뜁니다. 복원 대기 중이면 관리자 등록과 기동을 멈추세요.</p>
+<pre class="mac">bash scripts/deploy/macos.sh setup-status --profile "$profile"</pre>
+<pre class="ubuntu">bash scripts/deploy/ubuntu.sh setup-status --profile "$profile"</pre>
+<p>동봉 문서 3~7단계에서 <code>first_admin</code> 결과를 따릅니다. <code>ready</code>이면 계정을 다시 만들지 않습니다. 두 시험 학생으로 포털 로그인, 연습 ZIP 수신, 제출·재제출, 최신 점수와 이전 최고점을 대조하고 백업·복원을 확인하세요.</p>
+</fieldset></article>
+<article id="lab">
+<h2><strong>03</strong> &nbsp; 서버와 두 좌석 점검</h2>
+<p>서버 기동과 HTTPS 연결을 확인한 뒤 <code>classroom/school</code>에서 Bash를 여세요. 수령 기록의 <code>edition</code>과 <code>target</code>을 입력합니다.</p>
+<pre>read -r -p '설치판 (standard, google) &gt; ' edition
+read -r -p '기종 (macos-arm64, ubuntu-arm64, ubuntu-amd64) &gt; ' target
+ticket=$(python3.12 -ISB -c 'import secrets; print(secrets.token_hex(16))')
+python3.12 -ISB Lab.pyz --expect "$edition" --target "$target" --ticket "$ticket" --save</pre>
+<p>설치 폴더와 결과를 담을 새 폴더의 절대 경로를 입력합니다. 결과는 도구와 설치 폴더 밖으로 지정하세요. <code>report.json</code>의 <code>ok</code>가 참이고 <code>room.json</code>이 생성된 경우에만 진행합니다. 실패하면 서버 주소, 인증서, 설치판을 점검하세요.</p>
+<h3>서로 다른 두 실습실 PC에서 15분 안에 확인</h3>
+<p>각 PC의 빈 폴더에 <code>Seat.pyz</code>와 이번 <code>room.json</code>만 복사하세요. 아래는 Bash 예시입니다. 좌석 A와 B를 구분하고 서버 관리자가 별도로 확인한 <code>report.json</code>의 <code>room</code> 값 64자를 입력합니다.</p>
+<pre>read -r -p '좌석 (A, B) &gt; ' seat
+read -r -p '서버가 표시한 room 지문 &gt; ' room
+python3.12 -ISB Seat.pyz "$seat" --match "$room"</pre>
+<p>두 좌석의 결과에서 <code>ok</code>가 참인지 확인하고 결과를 회수하세요. 시간 초과 시 서버부터 다시 점검합니다. 좌석 PC에서 점검 도구와 요청·결과를 정리하세요. 수령 기록과 로그인 정보는 옮기지 마세요.</p>
+<p>관리자 화면에서 <b>서버·실습실 운영 → 수업 시작 준비 점검</b>을 실행하세요. Python 예제 채점과 좌석 교대 후 이전 학생의 자료가 남지 않는지 확인합니다.</p>
+</article>
+<details open><summary id="help">설치 중단 점검</summary>
+<p>작업이 완전히 종료된 뒤 <code>classroom/school</code>에서 실행합니다. 처음 설치한 상태를 읽기만 합니다.</p>
+<pre>read -r -p '설치판 (standard, google) &gt; ' edition
+ready=$(cd ../ready/Autograde-Institution-Python &amp;&amp; pwd -P) &amp;&amp;
+python3.12 -ISB Offline-Intake.pyz inspect --release 81c570880dc0 --expect "$edition" --source "$ready/source" --profile "$ready/classroom.local"</pre>
+<p><code>installed</code>는 종료값 1이어도 설치 완료 기록이 있습니다. 2단계로 돌아가세요. <code>check_prerequisites</code>이면 원인을 해결하고 환경 점검부터 다시 진행합니다. 다른 경고가 나오면 폴더를 보존하고 담당자에게 확인하세요.</p>
+</details>
+<footer>기관 시험용 · 이 안내서는 파일을 전송하거나 설치를 실행하지 않습니다. 실제 수업 운영과 외부 재배포는 별도 승인이 필요합니다.</footer>
+</main></html>

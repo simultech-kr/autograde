@@ -13,6 +13,7 @@ const overloaded = (status: number, retryAfter: string, code = "temporarily_unav
 
 test("overloaded reads honor seconds and HTTP-date Retry-After without ever changing origin or method", async t => {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now });
+  t.mock.method(Math, "random", () => .5);
   const calls: number[] = [];
   const request = studentRequest(home, undefined, undefined, async (url, options) => {
     assert.equal(url, home);
@@ -29,11 +30,11 @@ test("overloaded reads honor seconds and HTTP-date Retry-After without ever chan
     return Response.json({ ready: true });
   });
   await flush();
-  t.mock.timers.tick(1999); await flush(); assert.deepEqual(calls, [0]);
-  t.mock.timers.tick(1); await flush(); assert.deepEqual(calls, [0, 2000]);
-  t.mock.timers.tick(2999); await flush(); assert.deepEqual(calls, [0, 2000]);
+  t.mock.timers.tick(2249); await flush(); assert.deepEqual(calls, [0]);
+  t.mock.timers.tick(1); await flush(); assert.deepEqual(calls, [0, 2250]);
+  t.mock.timers.tick(2999); await flush(); assert.deepEqual(calls, [0, 2250]);
   t.mock.timers.tick(1); assert.deepEqual(await request, { ready: true });
-  assert.deepEqual(calls, [0, 2000, 5000]);
+  assert.deepEqual(calls, [0, 2250, 5250]);
 });
 
 test("a bare Nginx 429 or malformed delay is spread across the class and bounded to three attempts", async t => {
@@ -78,6 +79,35 @@ test("course, activity, grades and consent reads recover once while login and cl
   assert.equal(saves, 1);
 });
 
+test("password sign-in exposes bounded retry times without resending a password or masking credential errors", async t => {
+  t.mock.timers.enable({apis:["Date","setTimeout"], now});
+  t.mock.method(Math, "random", () => .5);
+  for (const [response, expected] of [
+    [overloaded(503, "2", "student_auth_busy"), 2250],
+    [overloaded(503, "invalid", "invalid_request"), 2250],
+    [overloaded(503, new Date(now + 7000).toUTCString(), "storage_busy"), 7250],
+    [overloaded(503, "99999"), 120000],
+    [new Response("busy", {status:429}), 2250],
+    [new Response("busy", {status:503, headers:{"Retry-After":"5"}}), 5250],
+    [overloaded(429,"900","rate_limited"), 900000],
+    [overloaded(429,"9".repeat(350),"rate_limited"), 900000],
+    [overloaded(429,"900","temporarily_unavailable"), 120000],
+    [overloaded(403,"120","invalid_request"), null],
+    [overloaded(401,"120","login_required"), null],
+    [overloaded(503,"10","login_required"), null],
+    [overloaded(429,"10","invalid_csrf"), null],
+  ] as const) {
+    const calls: string[] = [];
+    const started = Date.now();
+    await assert.rejects(studentRequest("/student/api/login", {password:"synthetic"}, undefined, async (_, options) => {
+      calls.push(options!.method!);
+      return response;
+    }), (error: unknown) => error instanceof StudentApiError && error.status === response.status &&
+      error.retryAt === (expected === null ? undefined : started + expected));
+    assert.deepEqual(calls, ["POST"]);
+  }
+});
+
 test("authentication, permission, semantic errors, malformed responses and network failures are final", async () => {
   for (const [status, code] of [[401, "login_required"], [403, "course_denied"], [404, "not_found"],
     [409, "conflict"], [500, "busy"], [502, "busy"], [503, "login_required"], [503, "result_unavailable"]] as const) {
@@ -88,16 +118,55 @@ test("authentication, permission, semantic errors, malformed responses and netwo
     assert.equal(calls, 1);
   }
   let calls = 0;
-  await assert.rejects(studentRequest(home, undefined, undefined, async () => {
-    calls++; return new Response("{", { status: 503, headers: { "Content-Type": "application/json" } });
-  }), StudentContractError);
+  for (const status of [200, 401, 403]) {
+    await assert.rejects(studentRequest(home, undefined, undefined, async () => {
+      calls++; return new Response("{", { status, headers: { "Content-Type": "application/json" } });
+    }), StudentContractError);
+  }
   await assert.rejects(studentRequest(home, undefined, undefined, async () => {
     calls++; throw new Error("offline");
   }), (error: unknown) => error instanceof StudentApiError && error.code === "network_error");
   await assert.rejects(studentRequest("//other.invalid" + home, undefined, undefined, async () => {
     calls++; return Response.json({});
   }), StudentContractError);
-  assert.equal(calls, 2);
+  assert.equal(calls, 4);
+});
+
+test("unreadable overload replies remain temporary, including gateway timeouts", async t => {
+  t.mock.timers.enable({ apis:["Date"], now });
+  for (const status of [408, 429, 500, 502, 503, 504]) {
+    for (const type of ["application/json", "text/html"]) {
+      let calls = 0;
+      await assert.rejects(studentRequest(course, undefined, undefined, async () => {
+        calls++;
+        return new Response(type === "text/html" ? "<html>timeout</html>" : "{", {
+          status, headers:{"Content-Type":type, "Retry-After":"30"}});
+      }), (error:unknown) => error instanceof StudentApiError && error.status === status &&
+        error.code === "temporarily_unavailable" && error.retryAt! >= now + 30000 && error.retryAt! < now + 30500);
+      assert.equal(calls,1);
+    }
+  }
+});
+
+test("submission and receipt lookup expose bounded manual retry delays and never replay writes", async t => {
+  t.mock.timers.enable({ apis:["Date"], now });
+  t.mock.method(Math, "random", () => .5);
+  const path = course + "/assignments/one/submissions";
+  for (const action of ["submit", "lookup"]) {
+    for (const [status, header, delay] of [
+      [503, "1", 1250], [429, new Date(now + 5000).toUTCString(), 5250],
+      [429, "9".repeat(350), 120000], [503, "bad", 750], [408, "0", 750]
+    ] as const) {
+      let calls = 0;
+      await assert.rejects(studentRequest(path, {action,request_id:"same"}, undefined, async () => {
+        calls++; return overloaded(status, header);
+      }), (error:unknown) => error instanceof StudentApiError && error.retryAt === now + delay);
+      assert.equal(calls,1);
+    }
+  }
+  await assert.rejects(studentRequest(path, {request_id:"one"}, undefined,
+    async () => overloaded(429,"90","submission_limit_exceeded")),
+    (error:unknown) => error instanceof StudentApiError && error.retryAt === undefined);
 });
 
 test("logout or a course switch cancels queued retries and pre-aborted requests make no network calls", async t => {
@@ -155,6 +224,7 @@ test("a stalled bootstrap has one fresh GET within the original budget and respe
 
 test("the twenty-second deadline covers backoff and every fetch, including a stalled retry", async t => {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now });
+  t.mock.method(Math, "random", () => 0);
   let calls = 0;
   const failure = assert.rejects(studentRequest(home, undefined, undefined, async (_url, options) => {
     if (++calls === 1) return overloaded(503, "18");
@@ -170,5 +240,48 @@ test("the twenty-second deadline covers backoff and every fetch, including a sta
       attempts++; return overloaded(429, value, "rate_limited");
     }), (error: unknown) => error instanceof StudentApiError && error.status === 429);
     assert.equal(attempts, 1);
+  }
+});
+
+test("guidance acknowledgements are scoped POSTs and never auto-retried", async()=>{
+  const path = course + "/submissions/bsub_one/guidance/acknowledge";
+  let count=0;
+  const fetcher:typeof fetch=async()=>{count++;return overloaded(503,"0");};
+  const fields = {csrf:"proof",revision:"2"};
+  await assert.rejects(studentRequest(path,undefined,undefined,fetcher),StudentContractError);
+  for(const invalid of [path+"?id=1",path.replace("bsub_one","../account"),path.replace("bsub_one","one")]){
+    await assert.rejects(studentRequest(invalid,fields,undefined,fetcher),StudentContractError);
+  }
+  await assert.rejects(studentRequest(path,fields,undefined,fetcher),StudentApiError);
+  assert.equal(count,1);
+});
+
+test("draft POSTs expose a bounded, staggered 429 delay to the editor without replaying any action", async t => {
+  t.mock.timers.enable({apis:["Date"],now});
+  t.mock.method(Math,"random",() => .5);
+  const path=course + "/assignments/one/practice-draft";
+  for (const action of ["status","save","restore","delete"]) {
+    for (const [reply,expected] of [
+      [() => new Response("<html>busy</html>",{status:429}),2250],
+      [() => overloaded(429,"0","rate_limited"),2250],
+      [() => overloaded(429,"invalid"),2250],
+      [() => overloaded(429,"6","busy"),6250],
+      [() => overloaded(429,new Date(now+10000).toUTCString()),10250],
+      [() => overloaded(429,"9".repeat(350)),120000],
+      [() => overloaded(429,"5","invalid_csrf"),null],
+      [() => overloaded(429,"5","submission_limit_exceeded"),null],
+      [() => overloaded(409,"5","draft_changed"),null],
+      [() => overloaded(503,"5"),null],
+      [() => new Response("unknown",{status:408}),null],
+    ] as const) {
+      let calls=0;
+      await assert.rejects(studentRequest(path,{action},undefined,async (_,options) => {
+        calls++;
+        assert.equal(options?.method,"POST");
+        return reply();
+      }), (error:unknown) => error instanceof StudentApiError &&
+        error.retryAt === (expected === null ? undefined : now+expected));
+      assert.equal(calls,1);
+    }
   }
 });

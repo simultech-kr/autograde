@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-aqEK2d0VnA9GjbXdk3adFG5RH98uvMR61pALNynpXmM='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>설치판 선택 · Autograde</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fa;--paper:white;--ink:#152642;--sub:#51617b;--rule:#d4deeb;--blue:#194fb8;--tint:#edf4ff;--focus:#963400;--cta:#174ec5}
+@media(prefers-color-scheme:dark){:root{--bg:#101720;--paper:#192332;--ink:#f1f5fc;--sub:#b3c4dd;--rule:#3e4e65;--blue:#99beff;--tint:#233957;--focus:#ffb36b;--cta:#245bc9}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--paper);border-bottom:1px solid var(--rule)}
+main,.top,footer{width:min(1096px,92%);margin:auto}.top,.logo,.actions,.sheethead{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.top,.sheethead{justify-content:space-between}.top{min-height:68px;padding:12px 0}
+.logo{font-weight:750;letter-spacing:-.03em;font-size:21px}
+.mark{display:grid;place-items:center;background:var(--cta);border-radius:7px;width:32px;height:32px;color:white;font:bold 18px monospace}
+.meta,small,footer,p,li{color:var(--sub)}.meta,small,footer{font-size:14px}
+h1,h2,p,ol,dl{margin:0}h1{font-size:clamp(1.65rem,3vw,2.25rem);letter-spacing:-.04em;margin:32px 0 4px}h2,legend{font-size:19px;line-height:1.5;font-weight:700;letter-spacing:-.02em}legend{padding:0;line-height:44px}
+.grid{margin:26px 0 18px;display:grid;grid-template-columns:1fr 1.07fr;gap:20px;align-items:start}
+section{min-width:0;border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:clamp(16px,2.5vw,28px)}
+fieldset{min-width:0;padding:0;margin:0;border:none}
+fieldset+fieldset{margin-top:24px}
+legend span,.accent{font-weight:700;color:var(--blue)}legend span{margin-right:10px}
+fieldset>p{font-size:14px;margin:0 0 12px}
+code{font: .91em/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+label{display:flex;gap:12px;align-items:center;border:1px solid var(--rule);border-radius:8px;padding:13px 14px;margin-top:9px;cursor:pointer}
+label:has(:checked){background:var(--tint);border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+label:hover,button:hover{border-color:var(--blue)}small{display:block;margin-top:1px}input{flex-shrink:0;margin:0;accent-color:var(--cta);width:19px;height:19px}
+:focus-visible,label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
+button,textarea{color:inherit;background:var(--paper);font:inherit;border:1px solid var(--rule);border-radius:7px}
+button{min-height:44px;font-size:15px;font-weight:650;padding:8px 14px;cursor:pointer}
+button.primary{background:var(--cta);color:white;border-color:var(--cta)}
+#reset{border:0;color:var(--blue);padding:4px 6px}
+#prompt{padding:28px 14px;background:var(--bg);border-radius:8px;text-align:center;margin:14px 0}
+#order{margin:10px 0 0}#file{display:block;font-size:14px;font-weight:650;background:var(--tint);padding:12px;border-radius:6px;margin:8px 0}
+dt{font-size:14px;color:var(--sub)}dd{margin:2px 0 15px;line-height:1.4}dd code{display:block;max-width:32ch;font-size:13px;word-break:break-all}
+textarea{display:block;width:100%;resize:vertical;min-height:116px;field-sizing:content;padding:10px;font-size:14px;line-height:1.55;margin:6px 0 12px;overflow-wrap:anywhere;word-break:normal}
+#note{margin-top:7px;font-size:14px;color:var(--blue)}
+aside{border-top:1px solid var(--rule);margin-top:18px;padding-top:17px}ol{font-size:14px;margin-top:6px;padding-left:20px}li+li{margin-top:4px}
+footer{padding:0 0 25px}#printText{display:none}
+@media(max-width:850px){.grid{grid-template-columns:1fr;gap:14px;margin-top:20px}h1{margin-top:22px}}
+@media(max-width:500px){.top{gap:4px}.meta{width:100%;font-size:13px}.actions button{flex:auto}}
+@media print{:root{color-scheme:light;--bg:#fff;--paper:white;--ink:#000;--sub:#222;--rule:#aaa;--blue:#111;--tint:#fff}
+body{font-size:12pt}.grid{display:block}.actions,button,#note,textarea,body:has(#order:not([hidden])) #choices{display:none}
+#printText{display:block;white-space:pre-wrap;margin:8px 0}section{break-inside:avoid}h1{margin-top:16px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="logo"><span class="mark" aria-hidden="true">&gt;_</span>Autograde</div><span class="meta">기관 설치형 · 내부 시험용 · ac34029ae9c2</span></div></header>
+<main>
+<h1>수업 서버 설치판 선택</h1>
+<p>새 Ubuntu 24.04 서버에 맞는 설치 파일 한 개를 선택하세요. 학생 PC의 운영체제는 선택에 영향을 주지 않습니다.</p>
+<noscript>이 안내서는 JavaScript가 필요합니다. 기관 담당자에게 서버 CPU와 로그인 방식을 알려 주세요.</noscript>
+<div class="grid">
+<section id="choices" aria-label="설치 환경">
+<fieldset><legend><span>01</span>서버 CPU</legend>
+<p>서버 터미널에서 <code>dpkg --print-architecture</code>를 실행하고 출력과 같은 항목을 고르세요.</p>
+<label><input type="radio" name="arch" value="amd64"><span><strong>Intel 또는 AMD 64비트</strong><small>amd64 · x86-64</small></span></label>
+<label><input type="radio" name="arch" value="arm64"><span><strong>ARM 64비트</strong><small>arm64 · AArch64</small></span></label>
+</fieldset>
+<fieldset><legend><span>02</span>수업 로그인 방식</legend><p>현재 기관에서 승인한 연동 범위에 맞춰 선택하세요.</p>
+<label><input type="radio" name="edition" value="standard"><span><strong>표준판</strong><small>학번과 포털 비밀번호로 수업을 운영합니다.</small></span></label>
+<label><input type="radio" name="edition" value="google"><span><strong>Google 연동판</strong><small>Google 로그인과 Classroom을 개별 설정할 수 있습니다. 기관 승인과 인증 설정이 필요합니다.</small></span></label>
+</fieldset>
+</section>
+<section aria-labelledby="result">
+<div class="sheethead"><h2 id="result">설치 파일 요청</h2><button id="reset" type="button">다시 선택</button></div>
+<p id="prompt" role="status">CPU와 로그인 방식을 모두 선택하면 요청할 파일이 표시됩니다.</p>
+<div id="order" hidden>
+<div class="accent" id="selected" role="status"></div><code id="file"></code>
+<dl><dt>ZIP 파일의 SHA-256</dt><dd><code id="pin"></code></dd></dl>
+<strong id="requestLabel">담당자에게 보낼 내용</strong>
+<textarea id="request" aria-labelledby="requestLabel" readonly></textarea><p id="printText"></p>
+<div class="actions"><button type="button" id="copy" class="primary">요청 문구 복사</button><button id="print" type="button">인쇄</button></div>
+<p role="status" id="note"></p>
+</div>
+<aside><strong>파일을 받으면</strong>
+<ol>
+<li>발행자 공개키 지문과 검증 도구를 별도의 신뢰 경로로 확보합니다.</li>
+<li>독립 검증 도구의 <code>VERIFY.html</code>을 열고 ZIP, 서명, 공개키 지문을 확인합니다. 이 화면의 확인값만으로는 발행자를 확인할 수 없습니다.</li>
+<li>검증을 통과하면 ZIP을 풀고 <code>START.html</code>의 서버 설치와 수업 점검을 따릅니다.</li>
+</ol></aside>
+</section>
+</div></main>
+<footer>이 페이지는 기기 안에서만 작동합니다. 파일을 요청하거나 설치하지 않습니다. 기존 수업 서버를 교체할 때는 이전 절차를 먼저 확인하세요.</footer>
+<script>
+const packages=[{"arch": "amd64", "edition": "standard", "name": "Autograde-Classroom-ac34029ae9c2-standard-amd64.zip", "sha256": "401d13bad90a2133b6280c508abf3a70ea8b0c6099cf54f9adc0c3dc8771ae04", "size": 164113525}, {"arch": "amd64", "edition": "google", "name": "Autograde-Classroom-ac34029ae9c2-google-amd64.zip", "sha256": "e90e99122f01b3ba11282768bf01d4794fb0612d1a2686deb1cf6fc179de72ec", "size": 164128990}, {"arch": "arm64", "edition": "standard", "name": "Autograde-Classroom-ac34029ae9c2-standard-arm64.zip", "sha256": "49717ef7234cd889e782fcf3c1006707bcf059fbe818a861f38d0893049295bd", "size": 161532571}, {"arch": "arm64", "edition": "google", "name": "Autograde-Classroom-ac34029ae9c2-google-arm64.zip", "sha256": "d3c69122c6dfb2eecd345ca361925b37598c9fb1c0d2360a82ce6b51f5cc4af8", "size": 161548036}];
+const byId=id=>document.getElementById(id);
+const fields=Array.from(document.querySelectorAll('input[type=radio]'));
+function fitRequest(){
+ const box=byId('request');
+ if(!box.value || CSS.supports('field-sizing','content')) return;
+ box.style.height='auto';
+ box.style.height=(box.scrollHeight+2)+'px';
+}
+window.addEventListener('resize',fitRequest);
+function refresh(){
+ const selected=name=>fields.find(f=>f.name===name && f.checked)?.value;
+ const arch=selected('arch'), edition=selected('edition');
+ const item=packages.find(p=>p.arch===arch && p.edition===edition);
+ byId('order').hidden=!item;
+ byId('prompt').hidden=!!item;
+ for(const id of ['file','selected','pin','note','printText']) byId(id).textContent='';
+ byId('request').value='';
+ if(!item){
+   byId('prompt').textContent=arch?'로그인 방식을 선택하세요.':edition?'서버 CPU를 선택하세요.':'CPU와 로그인 방식을 모두 선택하면 요청할 파일이 표시됩니다.';
+   return;
+ }
+ const variant=edition==='standard'?'표준판':'Google 연동판';
+ byId('selected').textContent=variant+' · '+arch+' · '+(item.size/1048576).toFixed(1)+' MiB';
+ byId('file').textContent=item.name;
+ byId('pin').textContent=item.sha256;
+ byId('request').value='Ubuntu 24.04 '+arch+' 서버에서 Autograde '+variant+'으로 시험하려고 합니다.\n'+item.name+'\n위 설치 파일과 delivery.json.sig, publisher.pub를 요청합니다. 발행자 지문과 검증 도구는 별도 경로로 안내해 주세요.';
+ byId('printText').textContent=byId('request').value;
+ fitRequest();
+}
+for(const field of fields) field.addEventListener('change',refresh);
+byId('reset').onclick=()=>{for(const f of fields) f.checked=false; refresh(); fields[0].focus();};
+byId('copy').onclick=async()=>{
+ const value=byId('request').value;
+ if(!value) return;
+ try{
+   await navigator.clipboard.writeText(value);
+   if(value===byId('request').value) byId('note').textContent='복사했습니다. 기관 담당자에게 직접 전달하세요.';
+ }catch{
+   if(value!==byId('request').value) return;
+   byId('request').focus(); byId('request').select();
+   byId('note').textContent='선택된 내용을 Ctrl+C 또는 ⌘C로 복사하세요.';
+ }
+};
+byId('print').onclick=()=>window.print();
+window.addEventListener('pageshow',refresh);
+refresh();
+</script>
+</body>
+</html>

@@ -64,16 +64,17 @@ def request(portal, method, path, form, cookies, origin):
         if portal.members is None or portal.privacy is None:
             return _json(404, code='not_found', message='학생 계정 기능이 준비되지 않았습니다.')
         try:
+            _, member, _account = portal.members.session(cookies)
+            if dismiss_all:
+                if set(form) != {'csrf', 'policy_version'} or not all(isinstance(value, str) for value in form.values()):
+                    return _json(400, code='invalid_request', message='안내 화면을 새로 열어 주세요.')
+                if not hmac.compare_digest(form['csrf'].encode(), member.csrf.encode()):
+                    return _json(403, code='invalid_request', message='학생 포털에서 다시 시도하세요.')
+                if form['policy_version'] != POLICY_VERSION:
+                    return _json(400, code='invalid_request', message='새 안내 내용을 확인해 주세요.')
+            result = portal.privacy.overview(member.member_verifier, allowed_courses=set(portal.services))
             with portal.lock:
-                _, member, _account = portal.members.session(cookies)
-                if dismiss_all:
-                    if set(form) != {'csrf', 'policy_version'} or not all(isinstance(value, str) for value in form.values()):
-                        return _json(400, code='invalid_request', message='안내 화면을 새로 열어 주세요.')
-                    if not hmac.compare_digest(form['csrf'].encode(), member.csrf.encode()):
-                        return _json(403, code='invalid_request', message='학생 포털에서 다시 시도하세요.')
-                    if form['policy_version'] != POLICY_VERSION:
-                        return _json(400, code='invalid_request', message='새 안내 내용을 확인해 주세요.')
-                result = portal.privacy.overview(member.member_verifier, allowed_courses=set(portal.services))
+                portal.members.confirm_session(cookies, member)
                 # These reminders last only for this login; no consent is stored.
                 sessions = [(row, portal._session(row['course_key'], cookies)[1]) for row in result['consents']]
                 if dismiss_all:
@@ -112,7 +113,7 @@ def request(portal, method, path, form, cookies, origin):
             raw, _session = portal._login_session(course, form, cookies, destination='privacy')
             return PlatformResponse(303, None, {'Location': f'/courses/{course}/privacy', **portal._login_headers(course, raw)})
         with portal.lock:
-            _, session = portal._session(course, cookies)
+            key, session = portal._session(course, cookies)
             _, member, _account = portal.members.session(cookies)
             member_verifier = member.member_verifier
             if method == 'POST':
@@ -132,10 +133,12 @@ def request(portal, method, path, form, cookies, origin):
                     raise ValueError('동의 상태를 새로 확인하세요.')
                 result = portal.privacy.record(session.credential, decision=form['decision'],
                     policy_version=form['policy_version'], revision=int(form['revision']), member_verifier=member_verifier)
-            else:
-                result = portal.privacy.snapshot(session.credential, member_verifier=member_verifier)
-            result['prompt_dismissed'] = getattr(session, 'privacy_prompt_dismissed', None) == POLICY_VERSION
+            dismissed = session.privacy_prompt_dismissed == POLICY_VERSION
+        if method == 'GET':
+            result = portal.privacy.snapshot(session.credential, member_verifier=member_verifier)
+        result['prompt_dismissed'] = dismissed
         if api:
+            portal._confirm_student_session(course, cookies, key, session)
             return _json(200, result)
         if method == 'POST':
             return PlatformResponse(303, None, {'Location': f'/courses/{course}/privacy'})
@@ -155,7 +158,8 @@ def request(portal, method, path, form, cookies, origin):
             for event in result['history']:
                 body += '<li>' + escape(event['created_at']) + ' · ' + _LABELS[event['decision']] + ' · ' + escape(event['policy_version']) + '</li>'
             body += '</ul></details>'
-        return portal._page('정보 활용 설정', body, navigation=portal._student_nav(course, 'privacy'), wide=True)
+        response = portal._page('정보 활용 설정', body, wide=True, navigation=portal._student_nav(course, 'privacy', session))
+        return portal._checked_student_page(course, cookies, key, session, response)
     except (PlatformAPIError, PlatformAccessDenied, ValueError, PlatformConflict) as exc:
         status = exc.status if isinstance(exc, PlatformAPIError) else 409 if isinstance(exc, PlatformConflict) else 400 if isinstance(exc, ValueError) else 403
         if not api and method == 'GET' and status in {401, 403}:

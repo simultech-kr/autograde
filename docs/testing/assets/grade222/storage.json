@@ -1,0 +1,15 @@
+{
+  "duplicate_checker": 66881,
+  "ephemeral_records": 346,
+  "ignored_directory": true,
+  "logical_file_bytes": 2064031171,
+  "physical_reclaimed_bytes": null,
+  "previous_release_archive_retained": true,
+  "production_approved": false,
+  "release": "e27cbae6b282",
+  "release_unchanged": true,
+  "retained_empty_directories": 12,
+  "superseded_synthetic": 685525670,
+  "synthetic": true,
+  "verified_live_scratch": 1378438274
+}
