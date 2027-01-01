@@ -4,7 +4,7 @@
 
 | 대상 | 준비할 파일 | 확인 범위 |
 | --- | --- | --- |
-| 학생 PC 한 대 | Ubuntu Desktop 24.04 x86-64용 IDE 0.5.41 ZIP | 접속, 제출, 재제출, 좌석 교대와 작업 복원 |
+| 학생 PC 한 대 | [0.5.41 설치 스크립트](#github에서-바로-설치) 또는 IDE ZIP | 접속, 제출, 재제출, 좌석 교대와 작업 복원 |
 | 평가 서버 한 대 | 기종별로 서명된 `shipment`와 `Autograde-School-Lab-81c570880dc0.zip` | Ubuntu 24.04 AMD64 또는 ARM64에 Python 수업 서버 설치 |
 | 실습실 인수 | 위 서버와 서로 다른 실물 PC 두 대 | 관리자가 발급한 같은 점검 회차로 두 좌석 확인 |
 
@@ -14,7 +14,31 @@
 
 1. 새 일반 계정으로 Ubuntu 그래픽 데스크톱에 로그인합니다. `dpkg --print-architecture`가 `amd64`여야 합니다. 여유 공간 3 GiB 이상과 GTK, `libatomic1:amd64`, 한글 글꼴, `unzip`이 필요합니다. IDE에는 Node.js와 Python 3.12가 포함됩니다. 관리자 권한으로 IDE를 실행하거나 Chromium 격리 기능을 끄지 마세요.
 2. 현재 평가판의 기본 학생 웹 주소는 `https://ai.cbchoi.info:20010`, API 주소는 `https://ai.cbchoi.info:20000`입니다. 다른 서버를 시험한다면 먼저 전산 담당자가 [기관 기본 주소 설정](../../ide/code-oss/linux/INSTALL-LINUX.md#기관-서버를-모든-좌석에서-기본으로-열기)을 확인하고 아래 두 주소도 교체하세요. URL 인수는 설정과 대조할 값입니다. 입력한 주소를 기기에 저장하지 않습니다.
-3. [미서명 내부 시험판 전달 폴더](ubuntu-seat-0541.md#전달-폴더와-설치)의 ZIP을 받은 디렉터리에서 Bash로 실행하세요. 별도 경로로 전달받은 지문도 대조합니다.
+3. GitHub에서 바로 설치하거나 오프라인 전달 ZIP을 사용합니다. 두 경로 모두 동일한 미서명 시험판입니다.
+
+### GitHub에서 바로 설치
+
+Ubuntu 그래픽 터미널에서 일반 계정으로 실행합니다. `curl`, `unzip`, `sha256sum`, `tar`, `flock`과 여유 공간 4 GiB를 준비하세요. 다음 명령은 [GitHub Release](https://github.com/simultech-kr/autograde/releases/tag/ide-linux-v0.5.41)의 스크립트와 525 MiB ZIP, 압축 내부 파일을 대조합니다. 파일을 새로 받을 수 있는 폴더에서 실행하세요.
+
+```bash
+curl -qfsSL --proto '=https' --proto-redir '=https' -o install-ubuntu-lab.sh \
+  https://github.com/simultech-kr/autograde/releases/download/ide-linux-v0.5.41/install-ubuntu-lab.sh &&
+printf '%s  %s\n' baeaa5991f9e628ad40b6efdb33aa309f82b70c772bf6ab90833a9a7ee1b5c4a install-ubuntu-lab.sh | sha256sum -c - &&
+bash install-ubuntu-lab.sh
+```
+
+편집기 창이 자동으로 닫힐 때까지 기다리세요. **3/3 정상**이면 앱 메뉴의 **Autograde IDE**를 엽니다. 연결 오류가 있으면 학생 로그인 전에 다음 명령으로 재점검합니다. 확인하려는 기관의 두 주소를 입력하세요. 기존 설치를 유지하고 ZIP을 다시 받지 않습니다.
+
+```bash
+bash install-ubuntu-lab.sh --check-classroom \
+  --portal-url https://ai.cbchoi.info:20010 --api-url https://ai.cbchoi.info:20000
+```
+
+종료 코드 1은 다운로드·파일 확인·설치 과정에서 중단된 경우입니다. 설치기 출력을 확인하고 해결한 뒤 같은 명령을 반복하세요. 종료 코드 2는 설치 후 수업 점검에서 문제가 발견된 경우입니다. [연결 진단](ubuntu-seat-0541.md#연결을-다시-확인할-때)을 참고하세요. 정상이라면 [모의 수업](#모의-수업)으로 이동합니다.
+
+### 전달받은 ZIP으로 설치
+
+[시험판 전달 폴더](ubuntu-seat-0541.md#전달-폴더와-설치)의 ZIP을 받은 디렉터리에서 Bash로 실행하세요. 별도 경로로 전달받은 지문도 대조합니다.
 
 ```bash
 portal=https://ai.cbchoi.info:20010
