@@ -1,0 +1,48 @@
+{
+  "browser_layouts": 504,
+  "external_provider": false,
+  "mac": [
+    {
+      "edition": "standard",
+      "files": 507,
+      "latest": 60,
+      "packages": 79,
+      "paired_seats": 2,
+      "practice_downloads": 2,
+      "previous_best": 100,
+      "report_versions": 3,
+      "restored_receipts": 2,
+      "restored_sources": 2,
+      "retained_empty_directories": 4,
+      "setup_runs": 3,
+      "signatures": 4,
+      "temporary_bytes_removed": 1584183235
+    },
+    {
+      "edition": "google",
+      "files": 508,
+      "latest": 60,
+      "packages": 87,
+      "paired_seats": 2,
+      "practice_downloads": 2,
+      "previous_best": 100,
+      "report_versions": 3,
+      "restored_receipts": 2,
+      "restored_sources": 2,
+      "retained_empty_directories": 4,
+      "setup_runs": 3,
+      "signatures": 4,
+      "temporary_bytes_removed": 1601167686
+    }
+  ],
+  "physical_seats": false,
+  "production_approved": false,
+  "real_orders": 0,
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "synthetic_profiles": 6,
+  "tests": 240,
+  "ubuntu_installed": false,
+  "verified": true,
+  "zip_sha256": "79939e61b567ae30049fe8812fc9b946a7fa98a4b23c30b44b723d8488e63150"
+}

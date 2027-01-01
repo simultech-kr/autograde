@@ -1,0 +1,24 @@
+{
+  "modules": [
+    "service_school_lab",
+    "service_school_page",
+    "service_school",
+    "service_registry",
+    "service_opening",
+    "service_components",
+    "service_lab",
+    "service_lab_tools",
+    "service_order",
+    "service_offline",
+    "classroom_accept_seat",
+    "classroom_accept_server",
+    "school_ledger_gate",
+    "school_intake_desk",
+    "current_portal"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 240
+}

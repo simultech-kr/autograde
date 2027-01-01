@@ -6,12 +6,14 @@ import json
 import os
 from pathlib import Path
 import platform
+import pwd
 import re
 import runpy
 import secrets
 import subprocess
 import sys
 import traceback
+from types import SimpleNamespace
 from unittest.mock import patch
 from zipfile import ZipFile
 
@@ -26,7 +28,7 @@ import check_opening_mac as installer
 import check_installed_deadlines as due
 import check_deadlines_lab_class as seats
 import institution_web_capacity as web
-from restore_class import _replace
+from restore_class import _download, _replace
 from playwright.sync_api import expect, sync_playwright
 
 kit, lesson, progress = live.kit, live.lesson, live.operations.progress
@@ -209,9 +211,12 @@ def run_lesson(app, demo, admin, teacher, base, key):
 
     def submit(client, task, store, source):
         assert tasks == [task]
-        sid, result = demo["submit"](client, task, store, source)
-        assert re.fullmatch(r"[a-f0-9]{64}", result["source_sha256"])
-        attempts[progress.AUTHOR].append((sid, result["source_sha256"], result["score"], source))
+        # The API identifies the complete submitted bundle, including its manifest.
+        bundle = demo["_submission_bundle"](store, source)
+        version = "sha256:" + live.digest(bundle.path.read_bytes())
+        sid, result = demo["submit_bundle"](client, task, bundle)
+        assert result["source_sha256"] == bundle.digest == version
+        attempts[progress.AUTHOR].append((sid, result["score"], version, source))
         if len(attempts[progress.AUTHOR]) == 1:
             due._extend(demo, teacher, base, task, personal)
         return sid, result
@@ -239,12 +244,18 @@ def check_restored(app, demo, key, lesson_data):
         for student, password in pins.items():
             portal, csrf = web._login(demo, app.web, student, password)
             try:
-                overview, _, _ = web._overview(portal, scope, key, student, task)
+                overview, token, revision = web._overview(portal, scope, key, student, task)
+                seat = web.WebSeat(portal, csrf, scope, token, revision)
+                trial = SimpleNamespace(course=key, assignment=task)
+                for attempt in attempts[progress.AUTHOR]:
+                    _download(seat, trial, attempt, denied=student != progress.AUTHOR)
                 report = progress._report(portal, csrf, scope + "/report", "load")
                 if student == progress.AUTHOR:
                     first, second = attempts[student]
                     latest, = overview["latest"]
-                    assert (latest["submission_id"], latest["score"], latest["code_version"]) == (second[0], 60, second[1])
+                    assert (latest["submission_id"], latest["score"], latest["code_version"]) == second[:3]
+                    assert [(r["submission_id"], r["score"], r["code_version"])
+                            for r in overview["history"]] == [second[:3], first[:3]]
                     assert (latest["previous_best_id"], latest["previous_best_score"]) == (first[0], 100)
                     assert len(report["history"]) == 3 and report["blocks"][0]["markdown"] == progress.DRAFT
                     evidence = report["blocks"][0]["evidence"]
@@ -255,7 +266,8 @@ def check_restored(app, demo, key, lesson_data):
             finally:
                 portal.request("/student/api/logout", form=dict(csrf=csrf))
     app.log.update(restored_scores=True, restored_versions=3, restored_peer_isolated=True,
-                   restored_current_code=True, restored_deadlines=True)
+                   restored_current_code=True, restored_deadlines=True, source_versions_checked=2,
+                   peer_source_denials=2)
 
 
 def run(args):
@@ -268,7 +280,12 @@ def run(args):
     delivery = lab.build(args.media, args.media / lab.ZIP, check=True)
     assert delivery["release"] == lab.RELEASE == live.VERSION == RELEASE
     assert delivery == json.loads(_read(PROOFS / "grade230/kit.json", 8192))
-    endpoint = live.local_docker()
+    # The received installer uses the user's Docker Desktop socket. Confirm the
+    # active context addresses that same socket before starting the trial.
+    socket = Path(pwd.getpwuid(os.getuid()).pw_dir) / ".docker/run/docker.sock"
+    assert socket.resolve(strict=True) == socket and socket.is_socket() and socket.stat().st_uid == os.getuid()
+    assert socket.samefile(Path(live.local_docker().removeprefix("unix://")))
+    endpoint = "unix://" + str(socket)
     args.image = live.grader_for(TARGET)
     assert args.image == progress.IMAGE
     lesson.RunnerImageAvailabilityChecker().check(lesson.normalize_runner_image(args.image))

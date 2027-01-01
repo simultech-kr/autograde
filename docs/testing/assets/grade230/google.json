@@ -1,0 +1,181 @@
+{
+  "approval_exported": false,
+  "archive_sha256": "8675cd6b61db8ddb2615450b74c4170377e5a2e81f97944a23e6be6265ab028f",
+  "bytes": 1601167686,
+  "chrome": "159.0.8154.113",
+  "deadlines_private": true,
+  "distinct_seat_runs": true,
+  "external_provider": false,
+  "first_receipt_unchanged": true,
+  "google_available": true,
+  "grader_reused": true,
+  "image": "docker.io/library/autograde-kit-python-312-457e0286fc132c45@sha256:457e0286fc132c4531ea071629ae6959095aa4074f172cd271aedb6950714ae6",
+  "individual_deadline_minutes": 45,
+  "installed_bom_sha256": "ea6bb9ebff197b3d16bd6cb00488ee58eaa8b8cd8fe8454ebf16404e26715bcb",
+  "latest": 60,
+  "local_docker": true,
+  "local_https": true,
+  "manual_checks": 0,
+  "mfa": true,
+  "modified": false,
+  "offline_browser": true,
+  "offline_installed": true,
+  "offline_verified": true,
+  "operator_zip": "google",
+  "packages": 87,
+  "passed": true,
+  "peer_source_denials": 2,
+  "physical_seats": false,
+  "platform": "macos",
+  "practice_bytes": 6856049,
+  "practice_downloads": 2,
+  "prepared_files": 508,
+  "previous_best": 100,
+  "privileged_diagnostics_denied": true,
+  "production_approved": false,
+  "public_examples": 3,
+  "python_validation": [
+    100,
+    0
+  ],
+  "readiness_passed": 7,
+  "real_portal": true,
+  "recipient_matched": true,
+  "redistribution_approved": false,
+  "release": "81c570880dc0",
+  "repeated_install": true,
+  "replacement_restore": true,
+  "report_progress": {
+    "enrolled": 2,
+    "filters_checked": true,
+    "linked_scores": [
+      100,
+      60
+    ],
+    "peer_isolated": true,
+    "saved": 1,
+    "submitted": 1,
+    "teacher_history": true,
+    "versions": 3
+  },
+  "restored_current_code": true,
+  "restored_deadlines": true,
+  "restored_peer_isolated": true,
+  "restored_receipts": 2,
+  "restored_scores": true,
+  "restored_versions": 3,
+  "retained_empty_directories": 4,
+  "routes": [
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    },
+    {
+      "https": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      },
+      "internal": {
+        "api": true,
+        "api_route": true,
+        "instructor_login": true,
+        "instructor_portal": true,
+        "next": true,
+        "student_bootstrap": true,
+        "student_portal": true,
+        "web": true
+      }
+    }
+  ],
+  "schema": 29,
+  "scratch_removed": false,
+  "seat_checks": {
+    "A": {
+      "api": "ok",
+      "api_route": "ok",
+      "instructor_login": "ok",
+      "instructor_portal": "ok",
+      "next": "ok",
+      "student_bootstrap": "ok",
+      "student_portal": "ok",
+      "web": "ok"
+    },
+    "B": {
+      "api": "ok",
+      "api_route": "ok",
+      "instructor_login": "ok",
+      "instructor_portal": "ok",
+      "next": "ok",
+      "student_bootstrap": "ok",
+      "student_portal": "ok",
+      "web": "ok"
+    }
+  },
+  "seat_folders_removed": true,
+  "setup_active": true,
+  "setup_create": true,
+  "setup_ready": true,
+  "signed_files": 11,
+  "source_commit": "81c570880dc046dc3110f98dc56bb60676ad38b7",
+  "source_files": 491,
+  "source_versions_checked": 2,
+  "stopped": true,
+  "student_and_ide_agree": true,
+  "synthetic": true,
+  "target": "macos-arm64",
+  "tls_rejected_and_recovered": true,
+  "trial_sha256": "fd5f386142e5564d56d7d8be6f81a299c40b5dd6ff56953a5ec053979f1b85da",
+  "unapproved_export_blocked": true,
+  "verified_backups": 2,
+  "verified_signatures": 4,
+  "verified_status": true,
+  "wheel_sha256": "85390f04dbf499de78f29983321b7d255648f7416e5e9ebc1f02ad18e13f39ed",
+  "worker_count": 2,
+  "zip_sha256": "79939e61b567ae30049fe8812fc9b946a7fa98a4b23c30b44b723d8488e63150"
+}

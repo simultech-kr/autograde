@@ -6,7 +6,9 @@
 
 | 설치 상태 | 다음 단계 |
 | --- | --- |
-| 새 시험 장비에 설치할 발급 번호가 있음 | [학교별 수령과 설치 준비](operations/service-school.md#학교의-수령-절차) · [파일 지문 확인](testing/service-school.md#수령할-파일) |
+| Ubuntu 24.04 실습실에서 직접 시험 | [학생 PC 설치 · 새 시험 서버 준비 · 제출과 좌석 교대](operations/ubuntu-school-lab.md) |
+| 새 장비용 `School-Lab` 통합 ZIP을 받음 | [학교별 수령부터 두 좌석 인수까지](operations/service-school-lab.md) · [시험 기록과 화면](testing/service-school-lab.md) |
+| 수령 전용 `School-Intake` 도구를 받음 | [학교별 수령과 설치 준비](operations/service-school.md#학교의-수령-절차) · [파일 지문 확인](testing/service-school.md#수령할-파일) |
 | 기관별 발급을 관리하는 공급사 | [발급·교체·취소·복원](operations/service-school.md#한-학교에-발급하기) · [발급 대장 예시](testing/assets/grade229/registry/report.png) |
 | 내부에서 직접 설치를 연습 | [첫 설치 도구와 설치 순서](operations/direct-install.md) · [Mac 설치 및 Ubuntu 파일 확인](testing/direct-install.md) |
 | 기존 학교판 `3d1ca87cd4ba`에서 갱신할 예정 | [설치판별 파일 선택과 복귀 절차](operations/attachment-update.md) · [전환 전후 비교 화면](testing/assets/grade226/review/review.png) |
@@ -19,9 +21,9 @@
 | --- | --- | --- |
 | 학생 | [수강하고 첫 과제 제출하기](operations/first-portal-class.md#학생) | [재제출 점수 읽기](operations/graded-return.md) · [공용 PC에서 로그아웃을 잊은 경우](operations/student-seat-turnover.md) |
 | 교수자 | [수강생과 첫 과제 등록하기](operations/first-portal-class.md#교수자) | [수업 서버 상태 읽기](operations/lesson-monitor.md) · [미제출 확인](operations/course-deadlines.md) · [학생 한 명의 마감 연장](operations/individual-deadlines.md) · [보고서 저장과 코드 접수](operations/python-lab-reports.md#교수자가-확인할-내용) · [성적표 공개와 복원](operations/course-gradebook.md) · [복원 전후 정산 대조](guide/restore-check.html) |
-| 실습실 담당자 | [갱신 후 두 좌석 확인](operations/service-lab.md#3-서버와-좌석-점검) · [기존 학교판 두 좌석 확인](operations/deadlines-lab.md#3-서버-연결과-학생-좌석) · [교대 시험하기](operations/seat-handover.md) | [교대 점검표](guide/seat-handover.html) · [모의 수업 점수 대조](guide/class-scores.html) · [이전 자리의 IDE 연결 끊기](operations/student-ide-connection.md) |
-| 기관 전산 담당자 | [학교별 자료 수령과 첫 수업](operations/deadlines-lab.md) · [포털·채점기 명세와 고지](operations/school-evidence.md) · [기존 서버 갱신과 현장 점검](operations/deadlines-desk.md) | [포털이 열리지 않을 때](operations/portal-health.md) · [갱신과 복귀](testing/operations-install.md#설치판-선택) · [받은 판별 안내](#설치-도구와-검증-기록) |
-| 공급사 담당자 | [학교별 발급](operations/deadlines-school.md#공급사에서-발급하기) · [교체 이력과 취소](operations/deadlines-school.md#교체-이력과-취소) | [수령·좌석·수업 시험](testing/deadlines-lab.md) · [구성 명세와 고지 검증](testing/school-evidence.md) · [출하 판단](operations/commercial-readiness.md#현재-출하-판단) |
+| 실습실 담당자 | [신규 설치 후 두 좌석 확인](operations/service-school-lab.md#서버와-두-좌석의-현장-확인) · [갱신 후 두 좌석 확인](operations/service-lab.md#3-서버와-좌석-점검) · [교대 시험하기](operations/seat-handover.md) | [교대 점검표](guide/seat-handover.html) · [모의 수업 점수 대조](guide/class-scores.html) · [이전 자리의 IDE 연결 끊기](operations/student-ide-connection.md) |
+| 기관 전산 담당자 | [학교별 자료 수령과 첫 수업](operations/service-school-lab.md) · [기존 서버 갱신과 복귀](operations/attachment-update.md) | [포털이 열리지 않을 때](operations/portal-health.md) · [받은 판별 안내](#설치-도구와-검증-기록) |
+| 공급사 담당자 | [학교별 발급](operations/service-school.md#한-학교에-발급하기) · [교체 이력과 취소](operations/service-school.md#대장과-복원) | [수령·좌석·수업 시험](testing/service-school-lab.md) · [구성 명세와 고지 검증](testing/service-school.md#확인한-동작) · [출하 판단](operations/commercial-readiness.md#현재-출하-판단) |
 | Git 파일럿 운영자 | [Python 포털과 Next.js 실행하기](operations/pilot-full-stack-launcher.md) | [기능별 상세 문서](#기능별-상세-문서) |
 | 개발·검증 담당자 | [학생별 마감판 갱신과 기록 대조](testing/deadlines-update.md#재설치-없이-대조하기) · [Ubuntu 두 판의 갱신과 신규 설치](testing/deadlines-ubuntu.md#시험-기록-대조) · [수업 준비 점검판 대조](testing/readiness-delivery.md#기록과-배포-파일-대조) | [40명 모의 수업과 복원](testing/history-class.md) · [AMD64 설치 상태](testing/history-x86.md) · [포털 중단과 복구](testing/ubuntu-portal-components.md) · [디스크 사용량](operations/build-storage.md) · [구버전 사본 복원](operations/build-storage.md#구버전-시험-사본을-정리했을-때) |
 

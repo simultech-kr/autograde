@@ -1,5 +1,18 @@
 # 개발 중간 산출물 자동 정리
 
+## 새 학교 통합 설치 시험
+
+새 학교의 [수령 도구와 실습실 점검](service-school-lab.md)을 함께 시험하며 생성한 임시 파일을 정리했습니다. 한 번에 회수한 디스크 공간과 누적 파일 크기는 다릅니다. 아래 수치는 시험별 논리 크기입니다.
+
+| 시험 | 정리한 파일 크기 | 남은 빈 디렉터리 |
+| --- | ---: | ---: |
+| [중단된 설치·제출 검사·단위시험](../testing/assets/grade230/scratch.json) | 2,070,895,915바이트 | 4 |
+| [표준판 수업과 복원](../testing/assets/grade230/standard.json) | 1,584,183,235바이트 | 4 |
+| [Google 연동판 수업과 복원](../testing/assets/grade230/google.json) | 1,601,167,686바이트 | 4 |
+| 합계 | 5,256,246,836바이트 | 12 |
+
+대상은 시험 전용 경로의 합성 자료입니다. 세 차례의 Docker 마운트 경로에는 파일이 없으며 빈 디렉터리는 강제로 지우지 않았습니다. [기록 대조](../testing/service-school-lab.md#기록-대조)에 필요한 설치 원본과 수령·점검 도구, 시험 결과, 이전 학교판은 유지합니다. 실제 학교의 발급 대장이나 요청·수령 원본은 정리 대상으로 삼지 않습니다.
+
 ## 학교별 수령과 구판 시연 사본
 
 개발 Mac의 `build/python-class-demo`에서 보관 중인 배포 원본과 같은 **사본 53개, 202,266,898바이트**를 정리했습니다. [대조 목록](../testing/assets/grade229/cleanup/dry-run.jsonl) · [삭제 결과](../testing/assets/grade229/cleanup/removed.jsonl) · [사후 검증](../testing/assets/grade229/cleanup/retired.jsonl)

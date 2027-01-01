@@ -1,5 +1,7 @@
 # Autograde 작업 공간 관리
 
+- 새 학교용 `81c570880dc0` 통합 ZIP은 [수령·실습실·복원 기록 대조](docs/testing/service-school-lab.md#기록-대조)부터 진행합니다. 단순 확인에 새 주문·설치·채점은 필요 없습니다. [시험 파일 관리](docs/operations/build-storage.md#새-학교-통합-설치-시험)에 따라 검증 기록과 매체를 유지하고 마운트 경로를 강제 삭제하지 마세요.
+
 - 기관 코드와 발급 번호가 있는 학교의 `81c570880dc0` 수령은 [학교별 발급 기록 대조](docs/testing/service-school.md#기록-대조)부터 진행합니다. 실제 기관의 대장·서명·설치본을 시험에 사용하지 마세요. [구판 시연 사본 53개](docs/operations/build-storage.md#학교별-수령과-구판-시연-사본)의 복원 기록과 보관 원본은 유지합니다.
 
 - 새 학교의 `81c570880dc0` 설치는 [최초 설치 자료 대조](docs/testing/direct-install.md#기록-대조)를 먼저 실행합니다. 수령 도구만 점검할 때 설치 패키지 6개와 시험 주문을 다시 만들지 마세요. [구판 실습 ZIP 보관·복원](docs/operations/build-storage.md#새-학교-최초-설치와-구판-작업-사본)의 원본과 확인 기록을 유지하세요.

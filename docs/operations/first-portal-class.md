@@ -58,6 +58,8 @@
 
 ## 전산 담당자
 
+**학교 평가판 `81c570880dc0`**을 처음 설치하면 [학교별 통합 ZIP과 실습실 인수 안내](service-school-lab.md)를 따르세요. 수령 전용 ZIP으로 이미 설치했다면 원래 수령 기록으로 [사전 검수](service-school-lab.md#사전-검수)부터 진행합니다. 수업이 있는 `3d1ca87cd4ba`에서 전환하려면 [기존 서버 갱신과 복귀](attachment-update.md)를 확인하고 [갱신 전용 점검 도구](service-lab.md)를 사용하세요.
+
 **운영 이력판 `3405e7cc80d5`을 받았다면** [설치 도우미](history-desk.md)에서 시작하세요. 설치 후 [패키지 대조](installed-pack.md), [교수자·학생 포털 연결 확인](portal-health.md), [모의 수업과 좌석 교대](history-desk.md#수업-재개-전-확인) 순으로 진행합니다. 실물 Ubuntu AMD64 서버에서는 [설치 검증이 진행 중](../testing/history-x86.md)입니다.
 
 ### 이전 기관 설치판과 Git 서버

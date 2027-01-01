@@ -1,0 +1,10 @@
+{
+  "modules": [
+    "service_school_records"
+  ],
+  "passed": true,
+  "production_approved": false,
+  "scratch_removed": true,
+  "skipped": 0,
+  "tests": 21
+}

@@ -1,0 +1,26 @@
+{
+  "prior_attempts": [
+    {
+      "attempt": "interrupted_install",
+      "bytes": 1024845569,
+      "empty_directories": 0,
+      "remaining_files": 0,
+      "synthetic": true
+    },
+    {
+      "attempt": "submission_check_failed",
+      "bytes": 1026514903,
+      "empty_directories": 4,
+      "remaining_files": 0,
+      "synthetic": true
+    },
+    {
+      "attempt": "interrupted_tests",
+      "bytes": 19535443,
+      "empty_directories": 0,
+      "remaining_files": 0,
+      "synthetic": true
+    }
+  ],
+  "production_approved": false
+}
